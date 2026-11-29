@@ -3779,24 +3779,24 @@
 
       /* 빛의 날개 2장 — 헤드 양옆에서 뒤로 펼쳐지는 반투명 깃 */
       var cWings = [];
-      var wingL = new T.Sprite(new T.SpriteMaterial({
-        map: wingTexture('set_cel_l', true, '#fff6e0', '#ffc46b'), color: new T.Color('#ffffff'),
-        transparent: true, opacity: 0.52, blending: T.AdditiveBlending, depthWrite: false
+      var wingL = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+        map: wingTexture('set_cel_l', true, '#fff6e0', '#ffc46b'), color: new T.Color('#ffcb7d'),
+        transparent: true, opacity: 0.75, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
       }));
       wingL.name = 'celWingL';
       wingL.scale.set(268, 232, 1);
       wingL.position.set(-152, 196, -76);
-      wingL.material.rotation = -0.20;
+      wingL.rotation.z = -0.20;
       g.add(wingL);
       cWings.push({ m: wingL, side: -1, base: 268, x: 152, y: 196 });
-      var wingR = new T.Sprite(new T.SpriteMaterial({
-        map: wingTexture('set_cel_r', false, '#eaf6ff', '#7fd8ff'), color: new T.Color('#ffffff'),
-        transparent: true, opacity: 0.52, blending: T.AdditiveBlending, depthWrite: false
+      var wingR = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+        map: wingTexture('set_cel_r', false, '#eaf6ff', '#7fd8ff'), color: new T.Color('#8fdcff'),
+        transparent: true, opacity: 0.75, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
       }));
       wingR.name = 'celWingR';
       wingR.scale.set(268, 232, 1);
       wingR.position.set(152, 196, -76);
-      wingR.material.rotation = 0.20;
+      wingR.rotation.z = 0.20;
       g.add(wingR);
       cWings.push({ m: wingR, side: 1, base: 268, x: 152, y: 196 });
 
@@ -4315,8 +4315,8 @@
         var wsc4 = WG2.base * (1 + 0.04 * wflap + 0.24 * cburst);
         WG2.m.scale.set(wsc4, wsc4 * 1.01, 1);
         WG2.m.position.x = WG2.side * (WG2.x + 10 * Math.abs(wflap) + 26 * cburst);
-        WG2.m.material.opacity = 0.50 + 0.14 * Math.abs(wflap) + 0.16 * cburst;
-        WG2.m.material.rotation = WG2.side * (0.20 + 0.07 * wflap + 0.16 * cburst);
+        WG2.m.material.opacity = 0.66 + 0.16 * Math.abs(wflap) + 0.18 * cburst;
+        WG2.m.rotation.z = WG2.side * (0.20 + 0.07 * wflap + 0.16 * cburst);
       }
     }
     /* 성좌 궤도 2겹 — 라켓을 감싸며 돌고, 발동 순간 빠르게 훑습니다 */
@@ -5272,15 +5272,15 @@
       }
       /* 빛의 날개 2장 — 정타 순간 타점에서 활짝 펼쳐집니다 */
       var wingsTone = [['#f6fbff', '#ffdca8'], ['#f6fbff', '#bfe8ff']];
-      var kwl = new T.Sprite(new T.SpriteMaterial({
-        map: wingTexture('kit9_l', true, wingsTone[0][0], wingsTone[0][1]), color: new T.Color('#ffffff'),
-        transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+      var kwl = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+        map: wingTexture('kit9_l', true, wingsTone[0][0], wingsTone[0][1]), color: new T.Color('#ffd08a'),
+        transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, side: T.DoubleSide
       }));
       kwl.visible = false; kwl.frustumCulled = false; kwl.userData = { side: -1 };
       scene.add(kwl); cWings2.push(kwl);
-      var kwr = new T.Sprite(new T.SpriteMaterial({
-        map: wingTexture('kit9_r', false, wingsTone[1][0], wingsTone[1][1]), color: new T.Color('#ffffff'),
-        transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+      var kwr = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+        map: wingTexture('kit9_r', false, wingsTone[1][0], wingsTone[1][1]), color: new T.Color('#9fe4ff'),
+        transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, side: T.DoubleSide
       }));
       kwr.visible = false; kwr.frustumCulled = false; kwr.userData = { side: 1 };
       scene.add(kwr); cWings2.push(kwr);
@@ -5660,7 +5660,7 @@
           WK.position.x += WSD.side * (wsz * 0.16);
           WK.position.y += 20;
           WK.scale.set(wsz, wsz * 0.94, 1);
-          WK.material.rotation = WSD.side * (0.22 + 0.24 * wq);
+          WK.rotation.z = WSD.side * (0.22 + 0.24 * wq);
           WK.material.opacity = Math.max(0, 0.92 * (1 - clamp01(after / 720)) * (0.55 + 0.45 * wq));
           WK.visible = after < 740;
         }
@@ -5737,8 +5737,8 @@
       }
       airG.position.y = 0;
       /* bm-v1.109.0 — 셀레스티얼 크라운은 왕관·날개가 헤드 위로 솟아 그대로 두면 잘립니다. 16% 여유 */
-      fitPad = (look.set && look.set.id === 'celestialCrown') ? 1.46 : 1;
-      fitShiftY = (look.set && look.set.id === 'celestialCrown') ? 40 : 0;
+      fitPad = (look.set && look.set.id === 'celestialCrown') ? 1.22 : 1;
+      fitShiftY = (look.set && look.set.id === 'celestialCrown') ? 50 : 0;
       fitCamera();
       return look;
     }

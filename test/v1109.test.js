@@ -103,8 +103,8 @@
     includes(r3, 'var distH = (spec.span * 0.515 * fitPad) / tan;', 'fit 에 배율 적용');
     includes(r3, 'camera.position.set(0, fitShiftY, Math.max(distH, distW) * 1.02);', '카메라 위치');
     includes(r3, 'camera.lookAt(0, fitShiftY, 0);', '시선 중심');
-    includes(r3, "fitPad = (look.set && look.set.id === 'celestialCrown') ? 1.46 : 1;", '셀레스티얼만 46% 여유');
-    includes(r3, "fitShiftY = (look.set && look.set.id === 'celestialCrown') ? 40 : 0;", '셀레스티얼만 위로 40');
+    includes(r3, "fitPad = (look.set && look.set.id === 'celestialCrown') ? 1.22 : 1;", '셀레스티얼만 22% 여유');
+    includes(r3, "fitShiftY = (look.set && look.set.id === 'celestialCrown') ? 50 : 0;", '셀레스티얼만 위로 50');
   });
 
   /* ============================================================
