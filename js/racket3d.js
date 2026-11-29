@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.110.0';
+  var REV = '1.111.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -6284,6 +6284,76 @@
       _shatS = new T.Vector3(1, 1, 1), _shatP2 = new T.Vector3(), _shatQ2 = new T.Quaternion(),
       _shatE = new T.Euler(), _shatQ3 = new T.Quaternion();
 
+    /* ============================================================
+     * bm-v1.111.0 — 파편 지오메트리: 네모 블록 → 쐐기·크리스탈 조각
+     *
+     *  bm-v1.110.0 까지는 파편이 전부 BoxGeometry(직육면체)여서, 부서지는 순간
+     *  '네모 블록'이 흩어지는 것처럼 보였습니다. 이제 기둥 하나를 비스듬히 깎아
+     *  끝을 뾰족하게 만든 쐐기(prysm), 끝이 두 갈래로 뾰족한 크리스탈 조각,
+     *  면이 다듬어진 다각 기둥을 섞어 진짜 카본·크리스탈이 깨져 나가는 입체감을 냅니다.
+     *  조각 수(38)와 재조립 계약(0.68초 복구)은 그대로입니다.
+     * ============================================================ */
+    /* 여덟 꼭짓점으로 만든 다면체 — 끝으로 갈수록 얇아지는 쐐기 조각 */
+    function prismGeom(p) {
+      var faces = [
+        [0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6],
+        [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2],
+        [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]
+      ];
+      var pos = [];
+      for (var i = 0; i < faces.length; i++) {
+        for (var j = 0; j < 3; j++) {
+          var v = p[faces[i][j]];
+          pos.push(v[0], v[1], v[2]);
+        }
+      }
+      var g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.computeVertexNormals();
+      return g;
+    }
+    /* 카본 쐐기 — 한쪽은 두꺼운 단면, 반대쪽은 칼날처럼 얇은 끝 */
+    function wedgeGeom(len, thick, depth, seed) {
+      var r1 = Math.abs(Math.sin(seed * 12.9898)) % 1;
+      var r2 = Math.abs(Math.sin(seed * 7.233 + 1.7)) % 1;
+      var r3 = Math.abs(Math.sin(seed * 4.117 + 3.1)) % 1;
+      var T = thick * (0.74 + r1 * 0.50);
+      var D = depth * (0.68 + r2 * 0.54);
+      var T2 = T * (0.16 + r3 * 0.24);
+      var D2 = D * (0.20 + r1 * 0.28);
+      var hx = len / 2;
+      var tipY = (r2 - 0.5) * T * 0.55, tipZ = (r3 - 0.5) * D * 0.5;
+      var p = [
+        [-hx, -T / 2, -D / 2], [-hx, T / 2, -D / 2],
+        [hx, T2 / 2 + tipY, -D2 / 2 + tipZ], [hx, -T2 / 2 + tipY, -D2 / 2 + tipZ],
+        [-hx, -T / 2, D / 2], [-hx, T / 2, D / 2],
+        [hx, T2 / 2 + tipY, D2 / 2 + tipZ], [hx, -T2 / 2 + tipY, D2 / 2 + tipZ]
+      ];
+      return prismGeom(p);
+    }
+    /* 크리스탈 조각 — 양 끝이 뾰족한 이중 피라미드(스트링·결정에) */
+    function crystalGeom(len, rad, seed) {
+      var g = new T.OctahedronGeometry(1, 0);
+      var r1 = Math.abs(Math.sin(seed * 9.781)) % 1;
+      g.scale(len * 0.5 * (0.86 + r1 * 0.28), rad * (0.82 + r1 * 0.36), rad * (0.78 + (1 - r1) * 0.3));
+      return g;
+    }
+    /* 다각 기둥 조각 — 샤프트·그립을 낮은 면 수로 끊어 '잘린 카본 튜브'처럼 */
+    function facetGeom(rTop, rBottom, h, sides, seed) {
+      var g = new T.CylinderGeometry(rTop, rBottom, h, sides, 1);
+      /* 단면을 조금씩 비틀어 기계로 자른 느낌을 없앱니다 */
+      var p = g.attributes.position;
+      for (var i = 0; i < p.count; i++) {
+        if (Math.abs(p.getY(i)) < h * 0.49) continue;
+        var a = Math.abs(Math.sin(i * 3.771 + seed)) % 1;
+        p.setX(i, p.getX(i) * (0.9 + a * 0.2));
+        p.setZ(i, p.getZ(i) * (1.06 - a * 0.18));
+      }
+      p.needsUpdate = true;
+      g.computeVertexNormals();
+      return g;
+    }
+
     function shatterDrop() {
       if (shatG) {
         scene.remove(shatG);
@@ -6309,12 +6379,20 @@
       var frameMat = frameMaterial(T, look).clone();
       frameMat.emissive = new T.Color('#ffe2b0');
       frameMat.emissiveIntensity = 0;
+      frameMat.side = T.DoubleSide;      /* bm-v1.111.0 — 얇아진 쐐기 조각도 뒤에서 비치지 않게 */
+      /* 조각은 본체보다 어둡게 — 밝은 재질 그대로면 면이 다 뭉개져 종이 조각처럼 보입니다.
+       *  (발광은 그대로라 어두운 몸통의 모서리가 빛나는 '카본 조각'이 됩니다) */
+      frameMat.color.multiplyScalar(0.52);
       var strMat = stringMaterial(T, look.string.color).clone();
       strMat.emissive = new T.Color('#fff0c8');
       strMat.emissiveIntensity = 0;
+      strMat.side = T.DoubleSide;
+      strMat.color.multiplyScalar(0.62);
       var gripMat = gripMaterial(T, look.grip.color, look.grip.weave).clone();
       gripMat.emissive = new T.Color('#ffe2b0');
       gripMat.emissiveIntensity = 0;
+      gripMat.side = T.DoubleSide;
+      gripMat.color.multiplyScalar(0.55);
       var shaftMat = new T.MeshPhysicalMaterial({
         color: new T.Color('#101317'), metalness: 0.30, roughness: 0.30,
         clearcoat: 0.85, clearcoatRoughness: 0.10, envMapIntensity: 0.75,
@@ -6339,7 +6417,7 @@
         });
       }
 
-      /* ① 헤드 프레임 — 링을 16조각으로 뚝뚝 끊어 놓은 모양 */
+      /* ① 헤드 프레임 — 링을 16조각으로 뚝뚝 끊어 놓은 쐐기(끝이 뾰족한 카본 조각) */
       var N = 16;
       for (var k = 0; k < N; k++) {
         var a0 = (k / N) * Math.PI * 2, a1 = ((k + 1) / N) * Math.PI * 2;
@@ -6347,13 +6425,13 @@
         var x1 = Math.cos(a1) * gm.rx, y1 = Math.sin(a1) * gm.ry + headCY;
         var len = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) * 1.04;
         var ang = Math.atan2(y1 - y0, x1 - x0);
-        add(new T.Mesh(new T.BoxGeometry(len, gm.hoop * (1.30 + (k % 3) * 0.24), gm.hoop * (1.15 + (k % 4) * 0.18)), frameMat),
+        add(new T.Mesh(wedgeGeom(len, gm.hoop * (1.42 + (k % 3) * 0.30), gm.hoop * (1.55 + (k % 4) * 0.26), k + 1), frameMat),
           (x0 + x1) / 2, (y0 + y1) / 2, (k % 3 - 1) * 0.9, ang);
         /* 조각마다 살짝 기울여 두면 빛을 받는 면이 달라져 '깨진 유리'처럼 읽힙니다 */
         list[list.length - 1].m.rotation.x = (k % 5 - 2) * 0.11;
         list[list.length - 1].m.rotation.y = (k % 4 - 1.5) * 0.16;
       }
-      /* ② 거트 — 헤드 안쪽에서 뽑힌 짧은 줄 12가닥 */
+      /* ② 거트 — 헤드 안쪽에서 뽑힌 짧은 크리스탈 가닥 12개(양 끝이 뾰족합니다) */
       for (var s2 = 0; s2 < 12; s2++) {
         var sr1 = Math.abs(Math.sin(s2 * 12.9898)) % 1;
         var sr2 = Math.abs(Math.sin(s2 * 7.233)) % 1;
@@ -6361,26 +6439,27 @@
         var sgx = (sr2 - 0.5) * gm.rx * 1.5;
         var slen = gm.ry * (0.30 + sr1 * 0.34);
         var vertical = s2 % 2 === 0;
-        add(new T.Mesh(new T.BoxGeometry(vertical ? 0.65 : slen, vertical ? slen : 0.65, 0.6), strMat),
-          sgx, sgy, (sr2 - 0.5) * 3);
+        var sg2 = crystalGeom(slen, 0.62, s2 + 3);
+        if (!vertical) sg2.rotateZ(Math.PI / 2);
+        add(new T.Mesh(sg2, strMat), sgx, sgy, (sr2 - 0.5) * 3);
       }
-      /* ③ 샤프트 3도막 */
+      /* ③ 샤프트 3도막 — 면이 다듬어진 카본 튜브 조각 */
       var shaftLen = neckY - (gm.gripLen + gm.cone * 0.6);
       for (var q3 = 0; q3 < 3; q3++) {
         var sh3 = shaftLen / 3;
-        add(new T.Mesh(new T.CylinderGeometry(gm.shaftR * 1.05, gm.shaftR * 0.98, sh3 * 0.92, 12, 1), shaftMat),
+        add(new T.Mesh(facetGeom(gm.shaftR * (1.02 + (q3 % 2) * 0.10), gm.shaftR * 0.94, sh3 * 0.92, q3 === 1 ? 5 : 6, q3 + 11), shaftMat),
           0, gm.gripLen + gm.cone * 0.6 + sh3 * (q3 + 0.5), 0);
       }
       /* ④ 콘 1 + 그립 5도막 */
-      add(new T.Mesh(new T.CylinderGeometry(gm.gripR * 0.72, gm.shaftR * 1.3, gm.cone * 0.9, 16, 1), shaftMat),
+      add(new T.Mesh(facetGeom(gm.gripR * 0.72, gm.shaftR * 1.3, gm.cone * 0.9, 6, 21), shaftMat),
         0, gm.gripLen + gm.cone * 0.45, 0);
       for (var g5 = 0; g5 < 5; g5++) {
         var gl = gm.gripLen / 5;
-        add(new T.Mesh(new T.CylinderGeometry(gm.gripR, gm.gripR, gl * 0.94, 16, 1), gripMat),
+        add(new T.Mesh(facetGeom(gm.gripR, gm.gripR * 0.93, gl * 0.94, 6, g5 + 31), gripMat),
           0, gl * (g5 + 0.5), 0);
       }
-      /* ⑤ 참 1 */
-      add(new T.Mesh(new T.OctahedronGeometry(4.6, 0), charmMat), 0, neckY - 22.5, 6.5);
+      /* ⑤ 참 1 — 크리스탈 결정 조각 */
+      add(new T.Mesh(new T.OctahedronGeometry(5.2, 0), charmMat), 0, neckY - 22.5, 6.5);
 
       shatG = g;
       shatSig = look.sig;
@@ -6469,7 +6548,9 @@
       var m = shat.mats;
       for (var i = 0; i < m.length; i++) {
         if (!m[i] || !m[i].emissive) continue;
-        m[i].emissiveIntensity = (i === 4 ? 0.2 : 0) + v * (i === 4 ? 0.6 : 0.95);
+        /* bm-v1.111.0 — 조각의 면(각)이 보이도록 발광을 조금 낮춥니다.
+         *  너무 밝으면 쐐기의 면이 다 날아가 종이 조각처럼 보입니다. */
+        m[i].emissiveIntensity = (i === 4 ? 0.2 : 0) + v * (i === 4 ? 0.45 : 0.62);
       }
     }
 
@@ -6905,6 +6986,18 @@
             /* 정타 직후 몇 프레임은 폭발·균열의 기준점도 이 머리로 맞춥니다.
              *  (예전에는 스윙 계산 시점 좌표라 섬광·균열이 왼쪽 화면 밖에서 터졌습니다) */
             if (after >= 0 && after < 40) hitPos.copy(_camHead);
+          } else if (cl >= R2.WIND_MS) {
+            /* bm-v1.111.0 — 공중 스매시도 머리를 따라갑니다.
+             *  백스윙에서 폭발적으로 돌 때 머리가 왼쪽으로 크게 넘어가 헤드 절반이
+             *  화면 밖에 걸렸습니다. 강타처럼 100% 따라가면 이번엔 손잡이가 오른쪽 밖으로
+             *  밀리므로, 머리 이동량의 35%만 시선을 옮기고 임팩트 뒤에는 천천히 풉니다. */
+            rootG.updateMatrixWorld(true);
+            _camHead.set(0, spec.headCY, 0).applyMatrix4(parts.model.matrixWorld);
+            var airK = easeInOut3(clamp01((cl - R2.WIND_MS) / Math.max(1, R2.HIT_AT - R2.WIND_MS)));
+            var airBack = after > 0 ? Math.max(0, 1 - after / 520) : 1;
+            lookX = _camHead.x * 0.35 * airK * airBack;
+            /* 셔틀·임팩트가 화면 가운데 살짝 위에 오도록 아주 조금만 위로 */
+            lookY = Math.max(-40, Math.min(90, _camHead.y * 0.10)) * airK * airBack;
           }
           /* 정타 반동 — 라켓면이 살짝 휘었다 떨리며 돌아옵니다 (bm-v1.94.0)
            * 몸통 회전은 그대로 두고 헤드 쪽에만 짧은 진동을 더해 ‘손에 남는 맛’을 만듭니다. */
@@ -6920,7 +7013,7 @@
           var rollAmp = 0;
           if (after >= 0) {
             var boom = Math.max(0, 1 - after / 420);
-            var amp = (smashKind === 'slam' ? 30 : 40) * boom * boom;
+            var amp = (smashKind === 'slam' ? 30 : 26) * boom * boom;
             camera.position.x = Math.sin(after / 7.5) * amp;
             camera.position.y = Math.cos(after / 10.5) * amp * 0.7;
             rollAmp = Math.sin(after / 6.2) * amp * (smashKind === 'slam' ? 0.0014 : 0.0011);
@@ -6929,7 +7022,7 @@
           }
           /* 스윙 동안 카메라가 살짝 물러나 헤드가 화면 밖으로 나가지 않게
            * (+ 정타 순간 아주 짧게 밀고 들어오는 펀치) */
-          var dollyMax = smashKind === 'slam' ? 0.44 : 0.10;
+          var dollyMax = smashKind === 'slam' ? 0.44 : 0.24;
           var dollyT = cl < R2.HIT_AT
             ? 1 + dollyMax * easeInOut3(clamp01(cl / R2.HIT_AT))
             : 1 + dollyMax * (1 - easeOut3(clamp01(after / 700)));
