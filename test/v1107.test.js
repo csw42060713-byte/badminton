@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1107.test.js — bm-v1.107.0 (2026-11-29 16시 AI 고도화)
+ * test/v1107.test.js — bm-v1.108.0 (2026-11-29 16시 AI 고도화)
  *
  *   전완 회내(Pronation) 기반 스매시·클리어 메커니즘 & 초심자 팔꿈치 의존 교정
  *   근거: Phomsoupha M., Jeuvrey J., Laffaye G. (2020),
@@ -48,7 +48,7 @@
   /* =========================================================
    * 1. 켜지는 조건
    * ========================================================= */
-  test('v1.107 회내: 약점으로 스매시를 고르면 교정 카드가 켜진다', function () {
+  test('v1.108 회내: 약점으로 스매시를 고르면 교정 카드가 켜진다', function () {
     var an = analyze({ cond: 7, intensity: 6, minutes: 60, weakness: ['스매시'] });
     ok(an.pronation, '카드 있음');
     eq(an.pronation.on, true, '켜짐');
@@ -59,13 +59,13 @@
     eq(an.guard.pronation.on, true, '관절 보호 체크와 같은 카드');
   });
 
-  test('v1.107 회내: 하이클리어 약점도 같은 카드를 켠다', function () {
+  test('v1.108 회내: 하이클리어 약점도 같은 카드를 켠다', function () {
     var an = analyze({ cond: 7, intensity: 5, minutes: 50, weakness: ['클리어'] });
     eq(an.pronation.on, true, '켜짐');
     includes(an.pronation.reason, '스매시·클리어', '제목 문구');
   });
 
-  test('v1.107 회내: 팔꿈치·손목 통증이면 통증 단계로 켜진다', function () {
+  test('v1.108 회내: 팔꿈치·손목 통증이면 통증 단계로 켜진다', function () {
     var elbow = analyze({ cond: 6, intensity: 6, minutes: 60, pain: ['팔꿈치'], weakness: ['드라이브'] });
     eq(elbow.pronation.on, true, '팔꿈치');
     eq(elbow.pronation.level, 'pain', '통증 단계');
@@ -75,7 +75,7 @@
     eq(wrist.pronation.level, 'pain', '통증 단계');
   });
 
-  test('v1.107 회내: 둘 다 아니면 꺼져 있고 문구도 비어 있다', function () {
+  test('v1.108 회내: 둘 다 아니면 꺼져 있고 문구도 비어 있다', function () {
     var an = analyze({ cond: 7, intensity: 5, minutes: 40, weakness: ['드라이브'] });
     eq(an.pronation.on, false, '꺼짐');
     eq(an.pronation.level, '', '단계 없음');
@@ -86,7 +86,7 @@
   /* =========================================================
    * 2. 급수별 교정 드릴
    * ========================================================= */
-  test('v1.107 급수: 초심·D조는 벽치기·토스, C~A조는 섀도우·하프 스매시, 선수부·자강은 연속·점프', function () {
+  test('v1.108 급수: 초심·D조는 벽치기·토스, C~A조는 섀도우·하프 스매시, 선수부·자강은 연속·점프', function () {
     var low = analyze({ cond: 7, intensity: 5, minutes: 40, weakness: ['스매시'] }, '초심');
     eq(low.pronation.tier, 'low', '초심 단계');
     eq(low.pronation.tierLabel, '초심·D조', '단계 이름');
@@ -114,7 +114,7 @@
     });
   });
 
-  test('v1.107 급수: 드릴은 늘 새 객체로 돌려준다(카드 다시 그려도 안 흔들림)', function () {
+  test('v1.108 급수: 드릴은 늘 새 객체로 돌려준다(카드 다시 그려도 안 흔들림)', function () {
     var an = analyze({ cond: 7, intensity: 5, minutes: 40, weakness: ['스매시'] }, 'B조');
     an.pronation.drills[0].name = '바꿈';
     var again = analyze({ cond: 7, intensity: 5, minutes: 40, weakness: ['스매시'] }, 'B조');
@@ -124,7 +124,7 @@
   /* =========================================================
    * 3. 검증 수치 — 내부 stats에 정확히
    * ========================================================= */
-  test('v1.107 수치: 논문 값(16%·8%·70%·2,430°/s·33.9/20.9·39%)이 내부 stats에 그대로', function () {
+  test('v1.108 수치: 논문 값(16%·8%·70%·2,430°/s·33.9/20.9·39%)이 내부 stats에 그대로', function () {
     var p = AI.PRONATION;
     eq(p.headVelocityPct, 16, '헤드 속도 +16%');
     eq(p.accelPct, 8, '가속도 +8%');
@@ -143,7 +143,7 @@
   /* =========================================================
    * 4. 화면 — 관절 보호 체크 안에 함께 펼쳐진다
    * ========================================================= */
-  test('v1.107 화면: 스매시 약점이면 관절 보호 체크 안에 회내 교정 블록이 나온다', function () {
+  test('v1.108 화면: 스매시 약점이면 관절 보호 체크 안에 회내 교정 블록이 나온다', function () {
     var an = analyze({ cond: 7, intensity: 6, minutes: 60, weakness: ['스매시'] });
     var html = BM.views.log.analysisCard(an, { ui: {}, data: { records: [] } });
     includes(html, 'data-fold="guard"', '관절 보호 체크 접기');
@@ -155,20 +155,20 @@
     includes(html, '전완 회내', '접기 요약에도 이름');
   });
 
-  test('v1.107 화면: 팔꿈치 통증이면 통증 단계로 그려진다', function () {
+  test('v1.108 화면: 팔꿈치 통증이면 통증 단계로 그려진다', function () {
     var an = analyze({ cond: 6, intensity: 6, minutes: 60, pain: ['팔꿈치'], weakness: ['드라이브'] });
     var html = BM.views.log.analysisCard(an, { ui: {}, data: { records: [] } });
     includes(html, 'data-pronation="pain"', '통증 단계 블록');
   });
 
-  test('v1.107 화면: 둘 다 아니면 회내 블록도 접기도 그리지 않는다', function () {
+  test('v1.108 화면: 둘 다 아니면 회내 블록도 접기도 그리지 않는다', function () {
     var an = analyze({ cond: 7, intensity: 5, minutes: 40, weakness: ['드라이브'] });
     var html = BM.views.log.analysisCard(an, { ui: {}, data: { records: [] } });
     excludes(html, 'data-pronation', '회내 블록 없음');
     excludes(html, 'data-fold="guard"', '관절 보호 체크 접기도 없음(기존 그대로)');
   });
 
-  test('v1.107 화면: 회내만 켜지고 다른 보호 블록이 없어도 접기가 사라지지 않는다', function () {
+  test('v1.108 화면: 회내만 켜지고 다른 보호 블록이 없어도 접기가 사라지지 않는다', function () {
     var an = analyze({ cond: 8, intensity: 4, minutes: 30, weakness: ['드라이브'], pain: ['손목'] });
     var html = BM.views.log.analysisCard(an, { ui: {}, data: { records: [] } });
     includes(html, 'data-fold="guard"', '접기 유지');
@@ -178,7 +178,7 @@
   /* =========================================================
    * 5. 말투 — 영어 약어·통계 기호 없이
    * ========================================================= */
-  test('v1.107 말투: 화면 문구에 DOI·영어 약어·통계 기호가 없다', function () {
+  test('v1.108 말투: 화면 문구에 DOI·영어 약어·통계 기호가 없다', function () {
     var an = analyze({ cond: 6, intensity: 6, minutes: 60, pain: ['팔꿈치'], weakness: ['스매시'] });
     var body = joinText({
       title: an.pronation.title, reason: an.pronation.reason,
@@ -197,7 +197,7 @@
   /* =========================================================
    * 6. 오해 교정 — 팔꿈치·손목 보호 가이드 문구
    * ========================================================= */
-  test('v1.107 오해 교정: 손목 스냅 대신 팔뚝 돌리기(회내)로 바뀐다', function () {
+  test('v1.108 오해 교정: 손목 스냅 대신 팔뚝 돌리기(회내)로 바뀐다', function () {
     var arm = AI.jointGuard(['팔꿈치'], ['스매시'], { intensity: 6, minutes: 60 }).arm;
     var guides = joinText(arm.guides);
     includes(guides, '팔뚝 돌리기(회내)', '새 가이드');
@@ -209,7 +209,7 @@
   /* =========================================================
    * 7. 보호 — 기존 기능은 그대로
    * ========================================================= */
-  test('v1.107 보호: 추천 드릴 3개·맞춤처방 JSON·관절 보호 체크 부위 목록은 그대로', function () {
+  test('v1.108 보호: 추천 드릴 3개·맞춤처방 JSON·관절 보호 체크 부위 목록은 그대로', function () {
     var an = analyze({ cond: 6, intensity: 9, minutes: 100, pain: ['어깨', '팔꿈치'], weakness: ['스매시', '풋워크'] });
     eq(an.drills.drills.length, 3, '드릴 3개');
     ok(an.sheetPatch['추천드릴'].indexOf('drills') >= 0, '추천드릴 JSON');
@@ -219,7 +219,7 @@
     eq(an.guard.label, '어깨 외 2곳', '부위 줄임표 그대로');
   });
 
-  test('v1.107 보호: 같은 입력이면 같은 결과(순수 함수)', function () {
+  test('v1.108 보호: 같은 입력이면 같은 결과(순수 함수)', function () {
     var a = analyze({ cond: 6, intensity: 7, minutes: 70, weakness: ['스매시'], pain: ['손목'] });
     var b = analyze({ cond: 6, intensity: 7, minutes: 70, weakness: ['스매시'], pain: ['손목'] });
     eq(JSON.stringify(a.pronation), JSON.stringify(b.pronation), '결과 동일');
@@ -228,17 +228,17 @@
   /* =========================================================
    * 8. 버전 · 파일
    * ========================================================= */
-  test('v1.107 버전: sw · app · push · TWA · README · 테스트 목록', function () {
+  test('v1.108 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push 버전');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersion, '1.107.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 101, 'TWA 업로드 코드 +1');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README 변경 이력');
-    includes(readRoot('sw.js'), 'bm-v1.107.0', 'sw 변경 이력');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersion, '1.108.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 102, 'TWA 업로드 코드 +1');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.108.0', 'sw 변경 이력');
     includes(readRoot('test/run.js'), 'v1107.test.js', '테스트 목록');
     includes(readRoot('js/ai.js'), '[PHOM20P]', '출처 주석');
     includes(readRoot('js/ai.js'), '10.14529/hsm200212', 'DOI 주석');

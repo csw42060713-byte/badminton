@@ -105,7 +105,9 @@
     none: '기본 스매시', fire: '불꽃 스매시', ice: '얼음 스매시',
     thunder: '번개 셔틀', slam: '바닥 강타',
     /* bm-v1.106.0 — 새 임팩트 2종 */
-    riptide: '아쿠아 리플', ember: '용암 균열'
+    riptide: '아쿠아 리플', ember: '용암 균열',
+    /* bm-v1.108.0 — 최상위 임팩트 */
+    celestial: '셀레스티얼 프리즘'
   };
 
   function swingLayer(lo, hi, gain) {
@@ -133,6 +135,11 @@
       out.push(noise(HIT_AT + 0.008, 0.620, 0.26, 1180, 9, 'bandpass'));  /* 링 공명 1 */
       out.push(noise(HIT_AT + 0.008, 0.520, 0.18, 2140, 12, 'bandpass')); /* 링 공명 2 */
       out.push(noise(HIT_AT + 0.020, 0.090, 0.22, 5200, 1.2, 'highpass')); /* 파편 */
+      /* bm-v1.108.0 — 파편이 라켓으로 다시 빨려 들어오며 "착" 맞춰지는 소리(0.68초) */
+      out.push(tone(HIT_AT + 0.676, 0.300, 0.11, 1568, 'triangle', 0));
+      out.push(tone(HIT_AT + 0.696, 0.260, 0.085, 2093, 'sine', 0));
+      out.push(tone(HIT_AT + 0.716, 0.230, 0.060, 1046, 'sine', 0));
+      out.push(noise(HIT_AT + 0.650, 0.240, 0.095, 3200, 1.4, 'bandpass', 6800));
       return out;
     }
 
@@ -210,13 +217,39 @@
       return out;
     }
 
+    /* bm-v1.108.0 — 셀레스티얼 프리즘: 정타 + 맑은 크리스탈 화음 + 위로 호르는 별빛 기운
+     *  · 세 음(F6 · A6 · C7)을 쌓아 '왕관'처럼 밝고 고급스러운 메이저 화음을 만듭니다(삼각파=유리 같음).
+     *  · 결정이 부딪는 아주 짧은 클링을 좌우로 흘리고, 마지막에 먼 별빛처럼 옅게 번지는 잔향을 덧붙입니다.
+     *  · 다른 임팩트(불·얼음·용암)보다 개수가 많지만 모두 짧은 층이라 모바일에서도 가볍습니다. */
+    if (id === 'celestial') {
+      out.push(swingLayer(900, 3200, 0.15));
+      hitCore(out);
+      /* 크리스탈 화음 — F6 · A6 · C7 (밝은 장3화음) */
+      var CEL = [1397, 1760, 2093, 2794, 3520];
+      for (var q = 0; q < CEL.length; q++) {
+        out.push(tone(HIT_AT + 0.003 + q * 0.011, 0.42 + q * 0.075,
+          0.14 - q * 0.018, CEL[q], q % 2 ? 'triangle' : 'sine', 0));
+      }
+      /* 결정이 부딪는 짧은 클링 — 좌우로 번갈아 */
+      var CLINK = [0, 0.030, 0.062, 0.098];
+      for (var qq = 0; qq < CLINK.length; qq++) {
+        out.push(tone(HIT_AT + CLINK[qq], 0.075, 0.10 - qq * 0.014,
+          2637 + (qq % 3) * 660, 'sine', 0));
+      }
+      /* 별빛이 흐르는 바람 — 위로 올라가며 옅어지는 하이패스 */
+      out.push(noise(HIT_AT + 0.010, 0.360, 0.16, 1200, 0.9, 'highpass', 6800));
+      out.push(noise(HIT_AT + 0.090, 0.240, 0.10, 4800, 1.4, 'bandpass', 7200));
+      /* 먼 잔향 — 낮게 깔리는 공기 */
+      out.push(tone(HIT_AT + 0.012, 0.320, 0.12, 523, 'sine', 392));
+      return out;
+    }
+
     /* 기본(그 밖의 효과 포함) — 스윙 + 정타 + 짧게 빠지는 바람 */
     out.push(swingLayer(700, 2800, 0.17));
     hitCore(out);
     out.push(noise(HIT_AT + 0.010, 0.180, 0.14, 900, 1.1, 'bandpass', 380));
     return out;
   }
-
   function signature(fx, kind) {
     return (kind === 'slam' ? 'slam' : String(fx || 'none')) + '|' +
       layers(fx, kind).map(function (l) {
@@ -286,7 +319,7 @@
    *  · 시각(ms)은 부르는 쪽(racket3d/racketcustom)이 넘겨 줍니다 —
    *    화면의 링·스파크와 소리가 같은 순간에 터집니다.
    *  · 음소거·자동재생 규칙(손짓 안에서만)은 기존 play 와 똑같이 지킵니다. */
-  var MOTION_LABEL = { twist: '손목 트위스트', showcase: '쇼케이스 스핀', flip: '공중 3연속 스핀' };
+  var MOTION_LABEL = { twist: '손목 트위스트', showcase: '쇼케이스 스핀', flip: '공중 3연속 스핀', prismspin: '프리즘 크라운 스핀' };
   function motionLayers(kind, timing) {
     var out = [];
     var spins = (timing && timing.spins && timing.spins.length) ? timing.spins : [80];
@@ -305,6 +338,13 @@
     out.push(noise(L + 0.008, 0.38, 0.15, 1550, 9, 'bandpass'));
     out.push(noise(L + 0.020, 0.055, 0.20, 5200, 1.2, 'highpass'));
     if (kind === 'flip') out.push(tone(L + 0.004, 0.34, 0.26, 92, 'sine', 38));  /* 3바퀴의 무게 */
+    /* bm-v1.108.0 — 프리즘 크라운 스핀: 착지 순간 얹히는 별빛 화음(매우 옅게) */
+    if (kind === 'prismspin') {
+      var PCH = [1397, 1760, 2093, 2794];
+      for (var pc = 0; pc < PCH.length; pc++) {
+        out.push(tone(L + 0.002 + pc * 0.014, 0.30 + pc * 0.06, 0.085 - pc * 0.014, PCH[pc], 'triangle', 0));
+      }
+    }
     return out;
   }
   function playMotion(kind, timing) {

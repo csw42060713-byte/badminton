@@ -151,15 +151,20 @@
     ok(RC.rarityOf('legend').rank === 3, '레전드가 가장 높다');
   });
 
-  test('v1.84 등급: 해금 가격이 등급을 따라 하트 1~5개다(일반 1 · 레어 2 · 에픽 3 · 레전드 5)', function () {
-    var band = { common: [1, 1], rare: [2, 2], epic: [3, 3], legend: [4, 5] };
+  test('v1.84 등급: 해금 가격이 등급을 따라 하트 1~7개다(일반 1 · 레어 2 · 에픽 3 · 레전드 4~7)', function () {
+    /* bm-v1.108.0 — 카테고리별 1위 '최상위 파츠'는 레전드 안에서도 가장 비싼 4~7하트입니다 */
+    var band = { common: [1, 1], rare: [2, 2], epic: [3, 3], legend: [4, 7] };
     var checked = 0;
     RC.SLOTS.forEach(function (slot) {
       RC.itemsOf(slot).forEach(function (it) {
         var cost = RC.priceOf(slot, it.id);
         if (!cost) { ok(it.free || it.id === 'none', slot + ':' + it.id + ' 무료는 기본 파츠뿐'); checked++; return; }
-        /* 스매시 연출은 값이 카드에 직접 적혀 있습니다(불꽃 2 · 얼음·번개 3) */
-        if (it.smash) { ok(cost >= 2 && cost <= 3, slot + ':' + it.id + ' 스매시 하트 ' + cost); checked++; return; }
+        /* 스매시 연출은 값이 카드에 직접 적혀 있습니다(불꽃 2 · 얼음·번개 3 · 최상위 6) */
+        if (it.smash) {
+          ok(cost >= 2 && cost <= 7, slot + ':' + it.id + ' 스매시 하트 ' + cost);
+          if (cost >= 6) ok(it.rarity === 'legend', slot + ':' + it.id + ' 비싼 스매시는 레전드');
+          checked++; return;
+        }
         var range = band[it.rarity];
         ok(range, slot + ':' + it.id + ' 등급 있음');
         ok(cost >= range[0] && cost <= range[1], slot + ':' + it.id + ' ' + it.rarity + ' 하트 ' + cost);
@@ -196,9 +201,9 @@
   test('v1.84 효과: 효과 칸에 8종, 없음은 무료 · 나머지는 하트 2~5개', function () {
     eq(RC.SLOTS.indexOf('effect'), 5, '여섯 번째 칸');
     var list = RC.itemsOf('effect');
-    /* bm-v1.107.0 — 물결·용암 임팩트 2종이 더해져 열여섯 종(스매시 11종) */
-    eq(list.length, 16, '열여섯 종');
-    eq(list.filter(function (it) { return it.smash; }).length, 11, '스매시 연출 11종');
+    /* bm-v1.108.0 — 셀레스티얼 프리즘 임팩트가 더해져 열일곱 종(스매시 12종) */
+    eq(list.length, 17, '열일곱 종');
+    eq(list.filter(function (it) { return it.smash; }).length, 12, '스매시 연출 12종');
     var byId = {};
     list.forEach(function (it) { byId[it.id] = it; });
     eq(byId.none.rarity, 'common', '없음 일반');
@@ -389,15 +394,15 @@
 
   test('v1.81 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersionCode, 101, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersionCode, 102, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README');
     includes(readRoot('test/run.js'), 'test/v181.test.js', '테스트 목록');
   });
 

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1106.test.js — bm-v1.107.0
+ * test/v1106.test.js — bm-v1.108.0
  *
  *   ① [관리자] 승우 님 계정 `⚡ 바로 완성하기` 전체 허용 — 공개 4종 + 히든 7종 모두,
  *      미보유 파츠·발견 전 히든이라도 버튼이 뜨고, 누르면 하트 0으로 자동 해금·장착
@@ -66,9 +66,9 @@
    * ① 관리자 계정 — 11종 전부 바로 완성
    * ============================================================ */
 
-  test('v1.106 관리자: 공개 6종 + 히든 9종 모두 "⚡ 바로 완성하기" 대상이다', function () {
-    eq(RC.SETS.length, 15, '세트 15종');
-    eq(RC.HIDDEN_SETS.length, 9, '히든 9종');
+  test('v1.106 관리자: 공개 6종 + 히든 10종 모두 "⚡ 바로 완성하기" 대상이다', function () {
+    eq(RC.SETS.length, 16, '세트 16종');
+    eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     var c = custom(bare());
     RC.SETS.forEach(function (s) {
       ok(RC.setMine(c, s, true), '관리자 · ' + s.name + ' 가능');
@@ -121,7 +121,7 @@
     eq(spent, 0, '구매 경로를 부르지 않는다');
   });
 
-  test('v1.106 관리자: 15종을 하나씩 다 입혀도 전부 발동한다', function () {
+  test('v1.106 관리자: 16종을 하나씩 다 입혀도 전부 발동한다', function () {
     RC.SETS.forEach(function (s) {
       var state = stateOf(custom(bare()), true, 0);
       state.actions = { setGear: function (p) { state.me.theme.gear.custom = p.custom; return { ok: true }; } };
@@ -271,10 +271,10 @@
    * ============================================================ */
 
   test('v1.106 보호: 기존 세트·파츠·모션·3D·전체화면 API 는 그대로', function () {
-    eq(RC.SETS.length, 15, '세트 15종');
-    eq(RC.HIDDEN_SETS.length, 9, '히든 9종');
+    eq(RC.SETS.length, 16, '세트 16종');
+    eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸');
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip', '모션 3종');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종');
     var html = RC.sheetBody(stateOf(custom(bare()), false));
     includes(html, 'data-rk-full="1"', '전체화면 버튼');
     includes(html, 'data-rk-slam="1"', '바닥 강타');
@@ -319,16 +319,16 @@
     includes(r3, "kit.kind === 'water'", '물결 정타 애니메이션');
     includes(r3, "kit.kind === 'lava'", '용암 정타 애니메이션');
     /* 서버 가격표 */
-    var sql = readRoot('supabase/heart-rpc-v1.106-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.108-all.sql');
     ["effect:riptide", "effect:ember", "frame:teal", "frame:copper", "string:aqua", "grip:aqua", "charm:pearl"].forEach(function (k) {
       includes(sql, "when '" + k + "'", 'SQL ' + k);
     });
   });
 
   test('v1.106 새 세트: 공개 2종·히든 2종이 실제 파츠로 발동하고 새 연출을 쓴다', function () {
-    eq(RC.SETS.length, 15, '세트 15종(공개 6 · 히든 9)');
+    eq(RC.SETS.length, 16, '세트 16종(공개 6 · 히든 10)');
     eq(RC.SETS.filter(function (s) { return !s.hidden; }).length, 6, '공개 6종');
-    eq(RC.HIDDEN_SETS.length, 9, '히든 9종');
+    eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     ['aquaRipple', 'copperForge', 'abyss', 'magmaCore'].forEach(function (id) {
       var s = RC.setById(id);
       ok(!!s, id + ' 세트');
@@ -352,16 +352,16 @@
   });
 
   test('v1.106 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersion, '1.107.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 101, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersion, '1.108.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 102, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1106.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.107.0', 'sw 캐시 설명');
+    includes(readRoot('sw.js'), 'bm-v1.108.0', 'sw 캐시 설명');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

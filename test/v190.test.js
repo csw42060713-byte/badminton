@@ -329,13 +329,13 @@
     ok(html.indexOf('js/smashsound.js') < html.indexOf('js/racket3d.js'), '소리 모듈이 3D 보다 먼저');
     var sw = readRoot('sw.js');
     includes(sw, "'./js/smashsound.js'", '서비스워커 캐시');
-    includes(sw, "var VERSION = 'bm-v1.107.0'", '캐시 버전');
+    includes(sw, "var VERSION = 'bm-v1.108.0'", '캐시 버전');
   });
 
   test('v1.90 보호: 효과·모션·파츠·폴백이 그대로다', function () {
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸');
     eq(RC.BODY_IDS.length, 4, '바디 4종');
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip', '모션 3종');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종');
     eq(R3.available(), false, 'Node(WebGL 없음)은 2D 폴백');
     includes(readRoot('js/racketcustom.js'), 'function drawSmash', '2D 스매시 연출 보존');
     includes(readRoot('js/racket3d.js'), 'function dispose', '렌더러 정리 보존');
@@ -355,15 +355,15 @@
 
   test('v1.90 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersion, '1.107.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 101, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersion, '1.108.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 102, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v190.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

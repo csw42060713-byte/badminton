@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v197.test.js — bm-v1.107.0
+ * test/v197.test.js — bm-v1.108.0
  *
  *   승우 님 제보(2026-11-28): "터치오류 고쳐줘"
  *   추가 요청: "그리고 이미 한번 조합한건 바로 완성하기 버튼 있으면 편할거 같아"
@@ -229,10 +229,10 @@
    * ============================================================ */
 
   test('v1.97 보호: 스매시·모션·세트 11종·전체화면·3D API 는 그대로', function () {
-    eq(RC.SETS.length, 15, '조합 15종');
-    eq(RC.HIDDEN_SETS.length, 9, '히든 9종');
+    eq(RC.SETS.length, 16, '조합 16종');
+    eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸');
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip', '모션 3종');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종');
     ['smash', 'slam', 'motion', 'hold', 'resume', 'view', 'fit', 'paint'].forEach(function (k) {
       includes(readRoot('js/racketcustom.js'), k + ':', '기존 ' + k + ' API 유지');
     });
@@ -245,16 +245,16 @@
   });
 
   test('v1.97 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersion, '1.107.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 101, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersion, '1.108.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 102, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v197.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.107.0', 'sw 캐시 설명');
+    includes(readRoot('sw.js'), 'bm-v1.108.0', 'sw 캐시 설명');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

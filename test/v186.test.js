@@ -192,11 +192,13 @@
    * 6. 라켓 모션 칩 — 하트로 열기
    * ============================================================ */
 
-  test('v1.86 모션: 3종(트위스트·쇼케이스·플립)과 하트 가격 1/2/3', function () {
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip', '모션 3종');
+  test('v1.86 모션: 4종(트위스트·쇼케이스·플립·프리즘 크라운)과 하트 가격 1/2/3/7', function () {
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종');
     eq(RC.priceOf('motion', 'twist'), 1, '트위스트 ❤1');
     eq(RC.priceOf('motion', 'showcase'), 2, '쇼케이스 ❤2');
     eq(RC.priceOf('motion', 'flip'), 3, '플립 ❤3');
+    /* bm-v1.108.0 — 카테고리 1위 최상위 모션 7하트 */
+    eq(RC.priceOf('motion', 'prismspin'), 7, '프리즘 크라운 스핀 ❤7');
     eq(RC.isPartSlot('motion'), true, '파츠 슬롯으로 인정');
     eq(RC.isPartSlot('body'), true, '바디도');
     eq(RC.isPartSlot('nope'), false, '모르는 슬롯은 아님');
@@ -217,14 +219,14 @@
     var st = { me: { key: 'u_admin', email: 'csw42060713@gmail.com', nick: '관리자' }, data: { idx: BM.domain.index([]), hearts: { balance: 0 } }, ui: {} };
     eq(RC.isAdminUser(st), true, '관리자');
     var html = RC.stageHtml(st);
-    eq((html.match(/data-rk-motion=/g) || []).length, 3, '칩 3개');
+    eq((html.match(/data-rk-motion=/g) || []).length, 4, '칩 4개');
     excludes(html, 'is-lock', '관리자는 잠금 표시 없음');
   });
 
   test('v1.86 모션: 잠긴 모션 칩은 하트 가격을 보여 주고, 서버 가격표에 motion 행이 있다', function () {
     var st = { me: { key: 'u_me', nick: '나', theme: { theme: 'th_night' } }, data: { idx: BM.domain.index([]), hearts: { balance: 3 } }, ui: {} };
     var html = RC.stageHtml(st);
-    eq((html.match(/data-rk-motion=/g) || []).length, 3, '칩 3개');
+    eq((html.match(/data-rk-motion=/g) || []).length, 4, '칩 4개');
     includes(html, 'is-lock', '잠김 표시');
     includes(html, '❤ 1', '트위스트 가격');
     includes(html, '❤ 3', '플립 가격');
@@ -250,7 +252,7 @@
     var fMid = RC.motionPose('flip', RC.MOTION_MS.flip * 0.45);
     ok(fMid.dy < -20, '공중으로 뜬다 ' + fMid.dy.toFixed(1));
     ok(fMid.roll > 1.2, '회전 중 ' + fMid.roll.toFixed(2));
-    /* bm-v1.107.0 — flip 은 '한 바퀴'가 아니라 3바퀴(1080°) 콤보입니다 */
+    /* bm-v1.108.0 — flip 은 '한 바퀴'가 아니라 3바퀴(1080°) 콤보입니다 */
     var fEnd = RC.motionPose('flip', RC.MOTION_MS.flip);
     ok(Math.abs(fEnd.dy) < 2, '착지');
     ok(Math.abs(fEnd.roll - Math.PI * 6) < 0.01, '3바퀴(6π)를 마쳐 제자리 ' + fEnd.roll.toFixed(3));
@@ -320,15 +322,15 @@
 
   test('v1.86 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersion, '1.107.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 101, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersion, '1.108.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 102, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README');
     includes(readRoot('test/run.js'), 'test/v186.test.js', '테스트 목록');
   });
 

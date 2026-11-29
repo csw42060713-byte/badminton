@@ -77,9 +77,9 @@
    * 1. 세트 정의 — 공개 4 · 히든 7
    * ============================================================ */
 
-  test('v1.95 세트: 공개 4종 + 히든 7종 = 11종이고 조건이 화면에 보인다', function () {
-    eq(RC.SETS.length, 15, '세트 15종');
-    eq(hidden.length, 9, '히든 9종');
+  test('v1.95 세트: 공개 6종 + 히든 10종 = 16종이고 조건이 화면에 보인다', function () {
+    eq(RC.SETS.length, 16, '세트 16종');
+    eq(hidden.length, 10, '히든 10종');
     eq(RC.SETS.filter(function (s) { return !s.hidden; }).length, 6, '공개 6종');
     RC.SETS.forEach(function (s) {
       ok(s.id && s.name && s.emoji && s.fx && s.color, s.id + ' 기본 정보');
@@ -196,7 +196,7 @@
     var before = RC.setBonusHtml(stateOf({ frame: 'gold', string: 'gold', grip: 'gold',
       unlocked: ['frame:gold', 'string:gold', 'grip:gold'] }));
     includes(before, '??? 히든 조합', '발견 전 ???');
-    includes(before, '히든 0/9 발견', '0/9 표시');
+    includes(before, '히든 0/10 발견', '0/10 표시');
     includes(before, '썬더 골드 풀세트 발동!', '노랑 풀세트 배지');
     includes(before, '전체 낙뢰', '낙뢰 문구');
     includes(before, '조합 도감', '도감 접기');
@@ -206,7 +206,7 @@
     c.found = [hidden[0].id];
     var after = RC.setBonusHtml(stateOf(c, null));
     includes(after, '팬텀 라이트닝', '발견한 히든 이름');
-    includes(after, '히든 1/9 발견', '1/7 표시');
+    includes(after, '히든 1/10 발견', '1/10 표시');
     includes(after, '발동 중', '발동 표시');
     includes(after, '보랏빛 낙뢰', '연출 이름');
   });
@@ -226,9 +226,9 @@
    * 3. 파츠 라인업 — 그립 8색 · 임팩트 6종
    * ============================================================ */
 
-  test('v1.95 파츠: 그립에 세트 색 8종이 더해져 15종이다', function () {
+  test('v1.95 파츠: 그립에 세트 색 8종이 더해지고 최상위 1종까지 18종이다', function () {
     var grips = RC.itemsOf('grip');
-    eq(grips.length, 17, '그립 17종');
+    eq(grips.length, 18, '그립 18종');
     ['gold', 'crimson', 'ice', 'emerald', 'violet', 'rose', 'white', 'sunset'].forEach(function (id) {
       var it = RC.itemOf('grip', id);
       ok(!!it, '그립 ' + id);
@@ -243,10 +243,10 @@
     includes(readRoot('js/racket3d.js'), 'gripBumpOf', '3D 결 선택');
   });
 
-  test('v1.95 파츠: 임팩트 6종이 더해져 효과 14종이고 하트는 2~5', function () {
+  test('v1.95 파츠: 임팩트와 최상위 효과까지 효과 17종이고 하트는 2~7', function () {
     var list = RC.itemsOf('effect');
-    eq(list.length, 16, '효과 16종');
-    eq(list.filter(function (it) { return it.smash; }).length, 11, '스매시 11종');
+    eq(list.length, 17, '효과 17종');
+    eq(list.filter(function (it) { return it.smash; }).length, 12, '스매시 12종');
     ['goldbolt', 'void', 'wind', 'blossom', 'snow', 'aurora'].forEach(function (id) {
       var it = RC.itemOf('effect', id);
       ok(!!it, '임팩트 ' + id);
@@ -257,8 +257,8 @@
       includes(readRoot('js/racketcustom.js'), "'" + id + "'", id + ' 팔레트 연결');
     });
     /* 프레임·거트도 세트 색이 늘었다 */
-    eq(RC.itemsOf('frame').length, 13, '프레임 13종');
-    eq(RC.itemsOf('string').length, 12, '거트 12종');
+    eq(RC.itemsOf('frame').length, 14, '프레임 14종');
+    eq(RC.itemsOf('string').length, 13, '거트 13종');
   });
 
   test('v1.95 보호: 파츠가 늘어도 열림 기록이 잘리지 않는다(상한 80)', function () {
@@ -351,9 +351,9 @@
    * 5. SQL — 새 그립·임팩트도 하트로 살 수 있다
    * ============================================================ */
 
-  test('v1.95 SQL: 최신 가격표(heart-rpc-v1.106-all.sql)에 77개 품목이 모두 있다', function () {
+  test('v1.95 SQL: 최신 가격표(heart-rpc-v1.108-all.sql)에 84개 품목이 모두 있다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.106-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.108-all.sql');
     includes(sql, 'bm_racket_price', '가격표');
     includes(sql, 'grant execute on function public.heart_balance', '잔액 함수 권한');
     includes(readRoot('supabase/heart-rpc-v1.95-all.sql'), 'grant execute on function public.heart_spend', '구매 함수 권한(v1.95)');
@@ -374,8 +374,8 @@
     Object.keys(RC.BODIES).forEach(function (id) {
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
-    /* bm-v1.107.0 — 물결·용암 파츠 9종이 더해져 77개 */
-    eq(Object.keys(app).length, 77, '앱 77개 품목');
+    /* bm-v1.108.0 — 물결·용암 9종 + 최상위 7종 = 84개 */
+    eq(Object.keys(app).length, 84, '앱 84개 품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격 일치'); });
     ['grip:gold', 'grip:violet', 'effect:aurora', 'effect:snow', 'frame:gold'].forEach(function (k) {
       ok(db[k] != null, 'SQL 에 ' + k);
@@ -389,7 +389,7 @@
 
   test('v1.95 보호: 기존 파츠 id·가격·칸·모션·스매시가 그대로다', function () {
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸 유지');
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip', '모션 3종 유지');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종 유지');
     eq(RC.priceOf('frame', 'matte'), 0, '매트 무료');
     eq(RC.priceOf('frame', 'carbon'), 2, '카본 2');
     eq(RC.priceOf('frame', 'onyx'), 4, '오닉스 4');
@@ -414,16 +414,16 @@
 
   test('v1.95 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersion, '1.107.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 101, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersion, '1.108.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 102, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v195.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.107.0', 'sw 이력');
+    includes(readRoot('sw.js'), 'bm-v1.108.0', 'sw 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

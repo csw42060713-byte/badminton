@@ -54,7 +54,11 @@
         { id: 'rose', name: '로즈 쿼츠', color: '#d97d95', heart: 3, rarity: 'epic', finish: 'metal', shine: '#ffe3ea', note: '분홍빛 메탈' },
         /* bm-v1.106.0 — 새 세트용 프레임 2종: 깊은 바다빛 틸 · 구리빛 코퍼 */
         { id: 'teal', name: '딥 틸 티탄', color: '#11697a', heart: 4, rarity: 'legend', finish: 'metal', shine: '#b9f4ff', note: '깊은 바다빛 메탈' },
-        { id: 'copper', name: '코퍼 브론즈', color: '#a8653a', heart: 3, rarity: 'epic', finish: 'metal', shine: '#ffd9b0', note: '구리빛 메탈' }
+        { id: 'copper', name: '코퍼 브론즈', color: '#a8653a', heart: 3, rarity: 'epic', finish: 'metal', shine: '#ffd9b0', note: '구리빛 메탈' },
+        /* bm-v1.108.0 — 👑 카테고리 1위 최상위 레전드 프레임
+         *  짙은 미드나잇 오팔 금속에 각도마다 무지갯빛이 도는 프리즘 코팅(irid).
+         *  3D 는 실제 박막 간섭(iridescence) 재질로 그려, 돌릴 때마다 색이 흐릅니다. */
+        { id: 'celestia', name: '셀레스티얼 오팔', color: '#3c3f8e', heart: 7, rarity: 'legend', finish: 'metal', shine: '#e6ecff', irid: true, note: '오팔빛 프리즘 메탈' }
       ]
     },
     string: {
@@ -73,7 +77,9 @@
         { id: 'emerald', name: '에메랄드', color: '#2fd6a5', heart: 2, rarity: 'rare' },
         /* bm-v1.106.0 — 물결 세트용 거트: 맑은 아쿠아 · 구리빛 코퍼 */
         { id: 'aqua', name: '아쿠아', color: '#7ff0e6', heart: 2, rarity: 'rare' },
-        { id: 'copper', name: '코퍼', color: '#e08a4a', heart: 2, rarity: 'rare' }
+        { id: 'copper', name: '코퍼', color: '#e08a4a', heart: 2, rarity: 'rare' },
+        /* bm-v1.108.0 — 👑 카테고리 1위 거트: 별빛이 흐르는 프리즘 화이트 */
+        { id: 'starlight', name: '스타라이트 프리즘', color: '#dbe6ff', heart: 4, rarity: 'legend', note: '별빛이 흐르는 프리즘 거트' }
       ]
     },
     grip: {
@@ -99,7 +105,9 @@
         { id: 'sunset', name: '선셋 오렌지', color: '#ff8a5c', heart: 2, rarity: 'rare' },
         /* bm-v1.106.0 — 물결 세트용 그립: 아쿠아 천공 · 코퍼 */
         { id: 'aqua', name: '아쿠아', color: '#63e0d6', heart: 2, rarity: 'rare', weave: 'perf', note: '물빛 천공 오버그립' },
-        { id: 'copper', name: '코퍼', color: '#b97247', heart: 2, rarity: 'rare', note: '구리빛 오버그립' }
+        { id: 'copper', name: '코퍼', color: '#b97247', heart: 2, rarity: 'rare', note: '구리빛 오버그립' },
+        /* bm-v1.108.0 — 👑 카테고리 1위 그립: 오로라빛 천공 오버그립 */
+        { id: 'royalaurora', name: '로열 오로라', color: '#4b45b5', heart: 4, rarity: 'legend', weave: 'perf', note: '오로라빛 천공 오버그립' }
       ]
     },
     stencil: {
@@ -111,7 +119,9 @@
         { id: 'crown', name: '왕관', color: '#f2c14e', heart: 3, rarity: 'epic' },
         { id: 'shuttle', name: '셔틀콕', color: '#eef2f4', heart: 2, rarity: 'rare' },
         /* bm-v1.105.0 — 챔피언 스타: 헤드 가운데 금빛 별 하나로 가장 멀리서도 보이는 마크 */
-        { id: 'star', name: '챔피언 스타', color: '#ffd84a', heart: 3, rarity: 'epic', note: '멀리서도 보이는 별 마크' }
+        { id: 'star', name: '챔피언 스타', color: '#ffd84a', heart: 3, rarity: 'epic', note: '멀리서도 보이는 별 마크' },
+        /* bm-v1.108.0 — 👑 카테고리 1위 스텐실: 작은 별 다섯으로 만든 왕관 */
+        { id: 'starcrown', name: '스타 크라운', color: '#efe6ff', heart: 4, rarity: 'legend', note: '별빛으로 그린 왕관 마크' }
       ]
     },
     charm: {
@@ -123,7 +133,9 @@
         { id: 'streak', name: '연속 7일', color: '#ff9a8b', heart: 2, rarity: 'rare' },
         { id: 'ace', name: '에이스', color: '#8fd0ff', heart: 5, rarity: 'legend' },
         /* bm-v1.106.0 — 심연 세트용 참: 은은히 빛나는 진주 */
-        { id: 'pearl', name: '심해 진주', color: '#dff6ff', heart: 3, rarity: 'epic', note: '물빛으로 빛나는 진주' }
+        { id: 'pearl', name: '심해 진주', color: '#dff6ff', heart: 3, rarity: 'epic', note: '물빛으로 빛나는 진주' },
+        /* bm-v1.108.0 — 👑 카테고리 1위 참: 프리즘 결정이 매달린 혜성 */
+        { id: 'comet', name: '프리즘 코멧', color: '#bfe3ff', heart: 6, rarity: 'legend', note: '프리즘 결정이 달린 혜성 참' }
       ]
     },
     /* 색이 아니라 '연출' — 3D 라켓 캔버스에서 움직입니다 */
@@ -148,7 +160,9 @@
         { id: 'aurora', name: '오로라', color: '#9be7ff', heart: 3, rarity: 'legend', smash: true, note: '초록·보라 오로라' },
         /* bm-v1.106.0 — 새 임팩트 2종: 물결(아쿠아 리플) · 용암(마그마 코어) */
         { id: 'riptide', name: '아쿠아 리플', color: '#5ff0e6', heart: 3, rarity: 'epic', smash: true, note: '물결 링이 사방으로 퍼져' },
-        { id: 'ember', name: '용암 균열', color: '#ff8b3c', heart: 3, rarity: 'epic', smash: true, note: '바닥이 갈라지며 불티가 솟아' }
+        { id: 'ember', name: '용암 균열', color: '#ff8b3c', heart: 3, rarity: 'epic', smash: true, note: '바닥이 갈라지며 불티가 솟아' },
+        /* bm-v1.108.0 — 👑 카테고리 1위 효과: 라켓을 감싸 올라가는 별빛 리본과 프리즘 결정 */
+        { id: 'celestial', name: '셀레스티얼 프리즘', color: '#a9c9ff', heart: 6, rarity: 'legend', smash: true, note: '별빛 리본이 감싸 올라가' }
       ]
     }
   };
@@ -161,10 +175,12 @@
     items: [
       { id: 'twist', name: '손목 트위스트', color: '#7fd8ff', heart: 1, rarity: 'rare', note: '8자 스냅 트위스트 · 손목 반동' },
       { id: 'showcase', name: '쇼케이스 스핀', color: '#f2c14e', heart: 2, rarity: 'epic', note: '한 바퀴 스냅 회전 · 딱 멈춤' },
-      { id: 'flip', name: '공중 3연속 스핀', color: '#ff8a2f', heart: 3, rarity: 'legend', note: '고속 3회전 · 착지 충격파' }
+      { id: 'flip', name: '공중 3연속 스핀', color: '#ff8a2f', heart: 3, rarity: 'legend', note: '고속 3회전 · 착지 충격파' },
+      /* bm-v1.108.0 — 👑 카테고리 1위 모션: 두 바퀴 상승 회전 → 별빛 안착 */
+      { id: 'prismspin', name: '프리즘 크라운 스핀', color: '#c9d8ff', heart: 7, rarity: 'legend', note: '떠올라 두 바퀴 · 별빛 착지' }
     ]
   };
-  var MOTIONS = ['twist', 'showcase', 'flip'];
+  var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin'];
 
   var SLOTS = ['frame', 'string', 'grip', 'stencil', 'charm', 'effect'];
   var FX_TAB = { frame: '테두리', string: '거트', grip: '그립', stencil: '스텐실', charm: '참', effect: '효과' };
@@ -346,7 +362,7 @@
    *  라켓 아래 바닥 오라 색이 바뀌고, 세트마다 다른 특수 연출이 켜집니다.
    *
    *  · 공개 6종 — 조건을 화면에 그대로 보여 줍니다(무엇을 사면 되는지 바로 보임).
-   *  · 히든 9종 — 조건을 숨기고 '??? 히든 조합 (0/9 발견)'으로만 표시합니다.
+   *  · 히든 10종 — 조건을 숨기고 '??? 히든 조합 (0/10 발견)'으로만 표시합니다.
    *    맞추는 순간 축하 토스트 + 3D 연출 + 발견 목록에 영구 기록(found).
    *  · 모든 조건은 실제로 존재하는 파츠 id 만 씁니다 — 어떤 조합도 100% 발동 가능합니다
    *    (test/v195.test.js 가 SETS 의 모든 need 를 PARTS 와 대조합니다).
@@ -354,7 +370,7 @@
    *    (새 시트 칸·새 DB 컬럼 없음, 예전 저장값과 그대로 호환).
    * ============================================================ */
   var SETS = [
-    /* ---------- 히든 9 (먼저 — 같은 조합이면 히든이 우선) ---------- */
+    /* ---------- 히든 10 (먼저 — 같은 조합이면 히든이 우선) ---------- */
     {
       id: 'phantom', name: '팬텀 라이트닝', emoji: '🌩', hidden: true, fx: 'voidbolt',
       color: '#a487ff', color2: '#efe6ff', tag: '보랏빛 낙뢰', hint: '오닉스 티타늄 프레임 · 미드나잇 블랙 거트 · 바이올렛 그립 · 보이드/번개/골드번개 효과',
@@ -411,6 +427,15 @@
       hint: '코퍼 브론즈 프레임 · 코퍼 거트 · 크림슨 그립 · 용암 균열/블레이즈 효과',
       desc: '바닥이 갈라지고 용암 불티가 라켓을 감싸요',
       need: [['frame', 'copper'], ['string', 'copper'], ['grip', 'crimson'], ['effect', ['ember', 'blaze']]]
+    },
+    /* bm-v1.108.0 — 👑 최상위 히든 세트: 오팔 프레임 · 스타라이트 거트 · 로열 오로라 그립 · 셀레스티얼 효과
+     *  네 칸이 모두 '카테고리 1위 최고가' 파츠라, 모으는 사람에게 가장 먼 목표가 됩니다. */
+    {
+      id: 'celestialCrown', name: '셀레스티얼 크라운', emoji: '👑', hidden: true, fx: 'celestial',
+      color: '#a9c9ff', color2: '#e8eeff', tag: '별빛 왕관',
+      hint: '셀레스티얼 오팔 프레임 · 스타라이트 프리즘 거트 · 로열 오로라 그립 · 셀레스티얼 프리즘 효과',
+      desc: '라켓을 감싸 올라가는 별빛 리본이 왕관처럼 빛나요',
+      need: [['frame', 'celestia'], ['string', 'starlight'], ['grip', 'royalaurora'], ['effect', 'celestial']]
     },
     /* ---------- 공개 6 (조건을 화면에 그대로) ---------- */
     {
@@ -956,6 +981,10 @@
       s += '<path d="M24 32L24 22L28.5 26L32 19L35.5 26L40 22L40 32Z"/>';
     } else if (id === 'shuttle') {
       s += '<path d="M27 19L37 19L34 29L30 29Z"/><circle cx="32" cy="31.5" r="2.1" fill="' + col + '" stroke="none"/>';
+    } else if (id === 'starcrown') {
+      /* bm-v1.108.0 — 별빛 왕관: 작은 왕관 + 정수리 하나의 반짝임 */
+      s += '<path d="M23.5 33.5L23.5 23.5L27.8 27.4L32 21L36.2 27.4L40.5 23.5L40.5 33.5Z"/>' +
+        '<path d="M32 15.6L32.8 17.9L35.1 18.7L32.8 19.5L32 21.8L31.2 19.5L28.9 18.7L31.2 17.9Z" fill="' + col + '" stroke="none"/>';
     }
     return s + '</g>';
   }
@@ -975,6 +1004,10 @@
       s += '<path d="M40 62C43.4 65 43.2 69.4 40 70.2C36.8 69.4 36.6 65 40 62Z" fill="' + col + '" stroke="none" opacity="0.92"/>';
     } else if (id === 'ace') {
       s += '<path d="M40 61.8L41.4 65.2L45 65.5L42.2 67.8L43.1 71.2L40 69.3L36.9 71.2L37.8 67.8L35 65.5L38.6 65.2Z" fill="' + col + '" stroke="none"/>';
+    } else if (id === 'comet') {
+      /* bm-v1.108.0 — 프리즘 코메트: 길게 늘인 결정 + 짧은 꼬리 */
+      s += '<path d="M40 60.4L41.7 65.2L46.4 66.9L41.7 68.6L40 73.4L38.3 68.6L33.6 66.9L38.3 65.2Z" fill="' + col + '" stroke="none"/>' +
+        '<path d="M36.4 60.6L33.6 57.6" opacity="0.65"/>';
     }
     return s + '</g>';
   }
@@ -1066,6 +1099,15 @@
         '<path d="M32 6C34.4 8.6 34.6 10.6 32 12.6C29.4 10.6 29.6 8.6 32 6Z" fill="#ff8b3c"/>' +
         '<path d="M8 30L19 26L17 31L28 28L25 34L38 31L34 38L47 34L44 40L56 37" fill="none" stroke="#ffb066" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>' +
         '<circle cx="21" cy="18" r="1.6" fill="#ffcf8a"/><circle cx="44" cy="20" r="1.4" fill="#ffcf8a" opacity="0.8"/></g>';
+    }
+    /* bm-v1.108.0 — 셀레스티얼: 헤드를 감싸는 옅은 프리즘 이중 고리 + 세 별 */
+    if (id === 'celestial') {
+      return '<g opacity="0.95">' +
+        '<circle cx="32" cy="27" r="23.5" fill="none" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>' +
+        '<circle cx="32" cy="27" r="26.4" fill="none" stroke="#d9c9ff" stroke-width="0.8" opacity="0.38"/>' +
+        '<path d="M49 8L49.9 10.9L52.8 11.8L49.9 12.7L49 15.6L48.1 12.7L45.2 11.8L48.1 10.9Z" fill="#ffffff"/>' +
+        '<path d="M15 32L15.8 34.4L18.2 35.2L15.8 36L15 38.4L14.2 36L11.8 35.2L14.2 34.4Z" fill="#ffe9c9" opacity="0.9"/>' +
+        '<path d="M46 44L46.7 46L48.7 46.7L46.7 47.4L46 49.4L45.3 47.4L43.3 46.7L45.3 46Z" fill="#d9c9ff" opacity="0.8"/></g>';
     }
     return '<g fill="#f2c14e" opacity="0.95">' +
       '<path d="M49 8L50.4 12L54 13.4L50.4 14.8L49 18.8L47.6 14.8L44 13.4L47.6 12Z"/>' +
@@ -2694,6 +2736,9 @@
     /* bm-v1.106.0 — 물결 · 용암 */
     riptide: { core: '#f4ffff', hot: '#cdfbff', mid: '#5ff0e6', deep: '#1c8fa8', ring: '#9ff6ee', tail: 'rgba(95,240,230,', mist: 'rgba(205,251,255,' },
     ember: { core: '#fff6e0', hot: '#ffcf8a', mid: '#ff8b3c', deep: '#b8340c', ring: '#ffb066', tail: 'rgba(255,139,60,', mist: 'rgba(255,205,150,' },
+    /* bm-v1.108.0 — 셀레스티얼: 별빛 화이트 코어 + 오팔 블루 (따뜻한 크림색은 쓰지 않습니다 —
+     *  스매시 궤적·섬광이 노랗게 뜨거워 보이면 '얼음빛 왕관'이 아니라 불꽃처럼 보입니다) */
+    celestial: { core: '#ffffff', hot: '#eaf2ff', mid: '#a9c9ff', deep: '#4a4bb8', ring: '#d9c9ff', tail: 'rgba(169,201,255,', mist: 'rgba(232,238,255,' },
     none: { core: '#ffffff', hot: '#eaffb0', mid: '#c6f24e', deep: '#7fd8ff', ring: '#c6f24e', tail: 'rgba(198,242,78,', mist: 'rgba(220,255,170,' }
   };
   function smashPalette(id) { return SMASH_PALETTE[id] || SMASH_PALETTE.none; }
@@ -2704,6 +2749,8 @@
     if (f === 'goldbolt' || f === 'void' || f === 'aurora') return 'thunder';
     if (f === 'wind' || f === 'snow' || f === 'riptide') return 'ice';
     if (f === 'blossom' || f === 'ember') return 'fire';
+    /* bm-v1.108.0 — 2D 폴백에서도 셀레스티얼은 결정 조각(얼음 결)으로 그립니다 */
+    if (f === 'celestial') return 'ice';
     return 'none';
   }
 
@@ -2823,7 +2870,7 @@
    *      ④ 돌릴 때 따라다니는 실 같은 선/리본은 쓰지 않습니다(사용자 피드백).
    *  · 자세 값만 돌려주므로 매 프레임 할당이 없습니다(60fps).
    * ============================================================ */
-  var MOTION_MS = { twist: 1700, showcase: 1800, flip: 2000 };
+  var MOTION_MS = { twist: 1700, showcase: 1800, flip: 2000, prismspin: 2100 };
 
   /* 모션별 '한 방' 시점 — f 는 재생 시간에 대한 비율(0~1).
    *  · spin = 회전 피크(짧은 원형 바람 링 + 튀는 스파크)
@@ -2845,6 +2892,13 @@
       { f: 0.52, kind: 'spin', power: 0.70 },
       { f: 0.72, kind: 'spin', power: 0.85 },
       { f: 0.86, kind: 'land', power: 1.00 }
+    ],
+    /* bm-v1.108.0 — 프리즘 크라운 스핀: 천천히 떠올라 두 바퀴(720°), 마지막에 별빛 안착 */
+    prismspin: [
+      { f: 0.30, kind: 'spin', power: 0.52 },
+      { f: 0.52, kind: 'spin', power: 0.70 },
+      { f: 0.74, kind: 'spin', power: 0.88 },
+      { f: 0.90, kind: 'land', power: 1.00 }
     ]
   };
   function motionDur(kind) { return MOTION_MS[kind] || 2000; }
@@ -2918,6 +2972,27 @@
         var decs = Math.exp(-lts * 30);
         out.sq = 1 - 0.05 * decs * Math.sin(lts * 220);
         out.dy += 4 * decs * Math.sin(lts * 200);
+      }
+    } else if (kind === 'prismspin') {
+      /* 프리즘 크라운 스핀 — bm-v1.108.0
+       *  · 공중 3연속 스핀의 '힘'과 쇼케이스의 '우아함' 사이: 살짝 떠올라
+       *    두 바퀴(720°)를 부드러운 가속·감속으로 그리고, 마지막에 별빛처럼 내려앉습니다.
+       *  · 속도 곡선을 smoothstep 으로 두어 끝 구간에서 저절로 느려져 '미끄러지듯' 서고,
+       *    착지 뒤에는 아주 작은 반동(눌렸다 부푸는)만 남깁니다 — 촌스러운 튐 없음. */
+      var PS0 = 0.12, PS1 = 0.88;
+      var liftP = Math.sin(clamp01((p - 0.05) / 0.86) * Math.PI);
+      out.dy = -liftP * 38;
+      var psp = clamp01((p - PS0) / (PS1 - PS0));
+      var pe = psp * psp * (3 - 2 * psp);
+      out.roll = pe * TAU * 2;
+      out.yaw = liftP * 0.50 + Math.sin(psp * Math.PI * 2) * 0.18;
+      out.pitch = -liftP * 0.20 + Math.sin(psp * Math.PI * 3) * 0.055 * liftP;
+      var pt = p - PS1;
+      if (pt > 0) {
+        var p2 = Math.max(0, pt - 0.03);
+        var pdec = Math.exp(-p2 * 11);
+        out.dy += 4.6 * pdec * Math.sin(p2 * 26);
+        out.sq = 1 - 0.045 * pdec * Math.sin(p2 * 30);
       }
     } else {
       /* 공중 3연속 스핀 — 1080°(3바퀴) 콤보 (bm-v1.102.0)
@@ -4727,7 +4802,7 @@
 
   /* 라켓 모션 칩 — 3D 아래에서 눌러 바로 감상 (bm-v1.86.0)
    *  · 열린 모션은 바로 재생, 잠긴 모션은 첫 탭 = 미리보기 · 두 번째 탭 = 하트로 열기 */
-  var MOTION_EMOJI = { twist: '🌀', showcase: '✨', flip: '💫' };
+  var MOTION_EMOJI = { twist: '🌀', showcase: '✨', flip: '💫', prismspin: '👑' };
   function motionChipsHtml(state) {
     var c = customOf(state && state.me);
     var admin = isAdminUser(state);

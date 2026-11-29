@@ -317,20 +317,24 @@
    * 5. 하트로 여는 파츠 · 관리자 전체 해금
    * ============================================================ */
 
-  test('v1.84 하트: 등급별 1~5하트, 기본 파츠·파워 77은 무료', function () {
+  test('v1.84 하트: 등급별 1~7하트, 기본 파츠·파워 77은 무료', function () {
     eq(RC.priceOf('frame', 'matte'), 0, '기본 프레임 무료');
     eq(RC.priceOf('string', 'white'), 1, '일반 1하트');
     eq(RC.priceOf('frame', 'carbon'), 2, '레어 2하트');
     eq(RC.priceOf('frame', 'navy'), 3, '에픽 3하트');
     eq(RC.priceOf('charm', 'ace'), 5, '레전드 5하트');
+    /* bm-v1.108.0 — 카테고리 1위 최상위 파츠는 레전드 안에서도 가장 비싼 4~7하트 */
+    eq(RC.priceOf('frame', 'celestia'), 7, '최상위 프레임 7하트');
     eq(RC.priceOf('body', 'power77'), 0, '파워 77 무료');
     eq(RC.priceOf('body', 'aero'), 2, '에어로 2하트');
     eq(RC.priceOf('body', 'smash'), 5, '스매시 맥스 5하트');
     RC.SLOTS.forEach(function (slot) {
       RC.itemsOf(slot).forEach(function (it) {
         var p = RC.priceOf(slot, it.id);
-        ok(p >= 0 && p <= 5, slot + ':' + it.id + ' 하트 ' + p);
+        ok(p >= 0 && p <= 7, slot + ':' + it.id + ' 하트 ' + p);
         if (!it.free) ok(p >= 1, slot + ':' + it.id + ' 유료는 최소 1하트');
+        /* 6하트 이상은 카테고리 최상위(레전드) 한 종뿐 */
+        if (p >= 6) ok(it.rarity === 'legend', slot + ':' + it.id + ' 6하트 이상은 레전드');
       });
     });
   });
@@ -539,15 +543,15 @@
 
   test('v1.84 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.108.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.108.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.108.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
-    eq(twa.appVersion, '1.107.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 101, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.107.0', 'README');
+    eq(twa.appVersionName, '1.108.0', 'TWA 이름');
+    eq(twa.appVersion, '1.108.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 102, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.108.0', 'README');
     includes(readRoot('test/run.js'), 'test/v185.test.js', '테스트 목록');
   });
 
