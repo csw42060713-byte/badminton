@@ -6902,6 +6902,9 @@
             var backK = after > 0 ? Math.max(0.42, 1 - after / (R2.SMASH_MS * 0.85)) : 1;
             lookX = _camHead.x * 0.92 * frameK * backK;
             lookY = _camHead.y * 0.92 * frameK * backK;
+            /* 정타 직후 몇 프레임은 폭발·균열의 기준점도 이 머리로 맞춥니다.
+             *  (예전에는 스윙 계산 시점 좌표라 섬광·균열이 왼쪽 화면 밖에서 터졌습니다) */
+            if (after >= 0 && after < 40) hitPos.copy(_camHead);
           }
           /* 정타 반동 — 라켓면이 살짝 휘었다 떨리며 돌아옵니다 (bm-v1.94.0)
            * 몸통 회전은 그대로 두고 헤드 쪽에만 짧은 진동을 더해 ‘손에 남는 맛’을 만듭니다. */

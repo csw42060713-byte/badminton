@@ -87,7 +87,7 @@ def main():
         # 안전한 기본값으로 여러 시각을 훑습니다
         if what in ('all', 'slam'):
             for i, d in enumerate([0, 60, 150, 260, 380, 470, 560, 650, 720, 820]):
-                frame(346 + d, 'slamv4_%02d' % i, 'slam')
+                frame(346 + d, 'slamv5_%02d' % i, 'slam')
         if what in ('all', 'fx'):
             for fx in ['fire', 'snow', 'thunder', 'lava', 'aqua']:
                 frame(346 + 60, 'airv2_%s_hit' % fx, 'air', fx)
