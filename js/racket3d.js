@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.96.0';
+  var REV = '1.110.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -213,6 +213,39 @@
       rg.addColorStop(0.4, 'rgba(' + col + ',0.35)');
       rg.addColorStop(1, 'rgba(' + col + ',0)');
       g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    });
+  }
+
+  /* bm-v1.110.0 — 바닥 강타의 방사형 섬광 — 중심에서 사방으로 뻗는 빛살 판.
+   *  파편이 흩어지는 순간 바닥에서 한 번 크게 터져 '정말 부딪혔다'는 느낌을 줍니다. */
+  function burstTexture(key, col) {
+    return canvasDraw('burst_' + key, 256, 256, function (g, w, h) {
+      var cx = w / 2, cy = h / 2;
+      var rg = g.createRadialGradient(cx, cy, 2, cx, cy, cx);
+      rg.addColorStop(0, 'rgba(' + col + ',0.95)');
+      rg.addColorStop(0.16, 'rgba(' + col + ',0.55)');
+      rg.addColorStop(0.55, 'rgba(' + col + ',0.14)');
+      rg.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = rg; g.fillRect(0, 0, w, h);
+      /* 긴 빛살 18개 + 짧은 빛살 18개 — 길이를 번갈아 두어 별 모양이 됩니다 */
+      g.globalCompositeOperation = 'lighter';
+      var N = 36;
+      for (var i = 0; i < N; i++) {
+        var a = (i / N) * Math.PI * 2 + (i % 2) * 0.06;
+        var len = (i % 2 ? 0.55 : 1) * cx * (0.82 + (i % 5) * 0.035);
+        var wid = i % 2 ? 2.2 : 5.4;
+        var x1 = cx + Math.cos(a) * len, y1 = cy + Math.sin(a) * len;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(a + 0.5) * 7, cy + Math.sin(a + 0.5) * 7);
+        g.lineTo(x1, y1);
+        g.lineTo(cx + Math.cos(a - 0.5) * 7, cy + Math.sin(a - 0.5) * 7);
+        g.closePath();
+        g.fillStyle = 'rgba(' + col + ',' + (i % 2 ? 0.30 : 0.55) + ')';
+        g.fill();
+        g.strokeStyle = 'rgba(255,255,255,' + (i % 2 ? 0.28 : 0.62) + ')';
+        g.lineWidth = wid * 0.36;
+        g.beginPath(); g.moveTo(cx, cy); g.lineTo(x1, y1); g.stroke();
+      }
     });
   }
 
@@ -4742,6 +4775,7 @@
     var motionKind = '', motionAt = 0, motionOn = false;
     var holdAt = null;
     var hitPos = new T.Vector3(0, 60, 120);
+    var _camHead = new T.Vector3();      /* bm-v1.110.0 — 이 프레임의 머리 위치(강타 구도) */
     var launchDir = new T.Vector3(0.2, -0.9, 0.5).normalize();
     /* 셔틀이 실제로 날아오는 시작점·방향 (bm-v1.90.0 — 방향을 눈으로 읽게) */
     var inStart = new T.Vector3(-560, 540, -880);
@@ -5871,6 +5905,9 @@
       /* 나가는 방향 — 들어온 축을 뒤집어 코트 아래 대각선으로 꽂습니다 */
       launchDir.set(-inDir.x * 0.55 - 0.30, -Math.abs(inDir.y) * 0.55 - 0.92, 0.46).normalize();
       shuttle.visible = kind !== 'slam';
+      /* bm-v1.110.0 — 강타는 셔틀을 쓰지 않습니다. 지난 스매시의 셔틀 잔상·안내선이
+       * 화면 왼쪽에 식은 채 남아 '화면 밖에서 터지는 것'처럼 보이던 문제를 막습니다. */
+      if (kind === 'slam') { shuttleTrail.visible = false; inGuide.visible = false; }
       shuttle.position.copy(hitPos);
       shuttle.rotation.set(0, 0, 0);
       shuttle.scale.setScalar(1);      /* 지난 연출의 확대가 남지 않게 */
@@ -6129,20 +6166,44 @@
       slamRing.scale.setScalar(1);
       slamRing.material.opacity = 0.42;   /* bm-v1.108.0 — 파편 연출과 겹치므로 한 단계 낮춤 */
       slamRing.visible = true;
-      /* 균열 — 바닥에서 사방으로 */
+      /* 균열 — 바닥에서 사방으로 (bm-v1.110.0: 18줄기 + 갈라진 잔가지) */
       var pos = [], i;
-      for (i = 0; i < 14; i++) {
-        var a = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
-        var len = 120 + Math.random() * 220;
-        var r0 = 20 + Math.random() * 30;
+      for (i = 0; i < 18; i++) {
+        var a = (i / 18) * Math.PI * 2 + Math.random() * 0.32;
+        var len = 150 + Math.random() * 260;
+        var r0 = 18 + Math.random() * 26;
         pos.push(where.x + Math.cos(a) * r0, fy + 1, where.z + Math.sin(a) * r0);
         pos.push(where.x + Math.cos(a) * len, fy + 1, where.z + Math.sin(a) * len * 0.6);
+        /* 잔가지 — 중간에서 조금 돌아 나가는 짧은 선 */
+        var bm = 0.42 + Math.random() * 0.24;
+        var bx = where.x + Math.cos(a) * len * bm, bz = where.z + Math.sin(a) * len * bm * 0.6;
+        var ba = a + (i % 2 ? 0.5 : -0.5) * (0.4 + Math.random() * 0.4);
+        var bl = len * (0.26 + Math.random() * 0.22);
+        pos.push(bx, fy + 1, bz);
+        pos.push(bx + Math.cos(ba) * bl, fy + 1, bz + Math.sin(ba) * bl * 0.6);
       }
       slamCrack.geometry.dispose();
       slamCrack.geometry = new T.BufferGeometry();
       slamCrack.geometry.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-      slamCrack.material.opacity = 0.7;
+      slamCrack.material.opacity = 0.92;
       slamCrack.visible = true;
+      /* 방사형 섬광 + 바닥에 번지는 빛 — 균열이 빛을 머금은 것처럼 */
+      shatFlare.position.set(where.x, fy + 2.5, where.z);
+      shatFlare.scale.setScalar(150);
+      shatFlare.material.opacity = 0.95;
+      shatFlare.visible = true;
+      shatKick.position.set(where.x, where.y + 4, where.z + 6);
+      shatKick.scale.set(70, 70, 1);
+      shatKick.material.opacity = 0.95;
+      shatKick.visible = true;
+      shatShock.position.set(where.x, where.y + 2, where.z);
+      shatShock.scale.set(90, 90, 1);
+      shatShock.material.opacity = 0.85;
+      shatShock.visible = true;
+      shatFloorGlow.position.set(where.x, fy + 1.5, where.z);
+      shatFloorGlow.scale.setScalar(300);
+      shatFloorGlow.material.opacity = 0.8;
+      shatFloorGlow.visible = true;
       /* 먼지·파편 */
       var dp = debris.geometry.attributes.position;
       for (i = 0; i < dp.count; i++) {
@@ -6184,6 +6245,41 @@
     }));
     shatRing.visible = false;
     scene.add(shatRing);
+    /* bm-v1.110.0 — 바닥 충돌 순간의 방사형 섬광과 바닥에 번지는 빛,
+     *  그리고 파편마다 따라붙는 스파클. 파편이 '네모 블록'으로만 보이지 않게 합니다. */
+    var shatFlare = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+      map: burstTexture('slam', '255,232,186'), color: new T.Color('#fff0cf'),
+      transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+    }));
+    shatFlare.rotation.x = -Math.PI / 2;
+    shatFlare.visible = false;
+    scene.add(shatFlare);
+    var shatFloorGlow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+      map: glowTexture('shat_floor', '255,214,150'), color: new T.Color('#ffd9a0'),
+      transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+    }));
+    shatFloorGlow.rotation.x = -Math.PI / 2;
+    shatFloorGlow.visible = false;
+    scene.add(shatFloorGlow);
+    var SHAT_SPARK_PER = 3;
+    var shatSpark = pointCloud(T, 38 * SHAT_SPARK_PER, 26, '#fff2c8', particleTexture(), 0);
+    shatSpark.visible = false;
+    scene.add(shatSpark);
+    var shatSparkOff = null;
+    /* bm-v1.110.0 — 충돌 섬광·충격 명(항상 카메라를 바라보는 스프라이트라
+     *  바닥에 놓인 판이 옆에서 보여 사라지는 일이 없습니다) */
+    var shatKick = new T.Sprite(new T.SpriteMaterial({
+      map: glowTexture('shat_kick', '255,238,202'), color: new T.Color('#fff6dc'),
+      transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+    }));
+    shatKick.visible = false;
+    scene.add(shatKick);
+    var shatShock = new T.Sprite(new T.SpriteMaterial({
+      map: softRingTexture('shat_shock', '#ffe6b8', false), color: new T.Color('#ffe6b8'),
+      transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+    }));
+    shatShock.visible = false;
+    scene.add(shatShock);
     var _shatM = new T.Matrix4(), _shatP = new T.Vector3(), _shatQ = new T.Quaternion(),
       _shatS = new T.Vector3(1, 1, 1), _shatP2 = new T.Vector3(), _shatQ2 = new T.Quaternion(),
       _shatE = new T.Euler(), _shatQ3 = new T.Quaternion();
@@ -6208,18 +6304,28 @@
       scene.add(g);
       var list = [];
 
-      var frameMat = frameMaterial(T, look);
-      var strMat = stringMaterial(T, look.string.color);
-      var gripMat = gripMaterial(T, look.grip.color, look.grip.weave);
+      /* bm-v1.110.0 — 파편은 복제한 재질을 씁니다. 파편만 스스로 빛나야(테두리 발광)
+       *  진짜 라켓이 같이 빛나지 않습니다. */
+      var frameMat = frameMaterial(T, look).clone();
+      frameMat.emissive = new T.Color('#ffe2b0');
+      frameMat.emissiveIntensity = 0;
+      var strMat = stringMaterial(T, look.string.color).clone();
+      strMat.emissive = new T.Color('#fff0c8');
+      strMat.emissiveIntensity = 0;
+      var gripMat = gripMaterial(T, look.grip.color, look.grip.weave).clone();
+      gripMat.emissive = new T.Color('#ffe2b0');
+      gripMat.emissiveIntensity = 0;
       var shaftMat = new T.MeshPhysicalMaterial({
         color: new T.Color('#101317'), metalness: 0.30, roughness: 0.30,
-        clearcoat: 0.85, clearcoatRoughness: 0.10, envMapIntensity: 0.75
+        clearcoat: 0.85, clearcoatRoughness: 0.10, envMapIntensity: 0.75,
+        emissive: new T.Color('#ffe2b0'), emissiveIntensity: 0
       });
       var charmMat = new T.MeshPhysicalMaterial({
         color: new T.Color(look.charm.id === 'none' ? '#8fd0ff' : look.charm.color),
         metalness: 0.9, roughness: 0.20, clearcoat: 1,
         emissive: new T.Color(look.charm.id === 'none' ? '#8fd0ff' : look.charm.color), emissiveIntensity: 0.2
       });
+      var shatMats = [frameMat, strMat, gripMat, shaftMat, charmMat];
 
       function add(mesh, px, py, pz, rz) {
         mesh.position.set(px, py, pz);
@@ -6241,8 +6347,11 @@
         var x1 = Math.cos(a1) * gm.rx, y1 = Math.sin(a1) * gm.ry + headCY;
         var len = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) * 1.04;
         var ang = Math.atan2(y1 - y0, x1 - x0);
-        add(new T.Mesh(new T.BoxGeometry(len, gm.hoop * 1.45, gm.hoop * 1.3), frameMat),
-          (x0 + x1) / 2, (y0 + y1) / 2, 0, ang);
+        add(new T.Mesh(new T.BoxGeometry(len, gm.hoop * (1.30 + (k % 3) * 0.24), gm.hoop * (1.15 + (k % 4) * 0.18)), frameMat),
+          (x0 + x1) / 2, (y0 + y1) / 2, (k % 3 - 1) * 0.9, ang);
+        /* 조각마다 살짝 기울여 두면 빛을 받는 면이 달라져 '깨진 유리'처럼 읽힙니다 */
+        list[list.length - 1].m.rotation.x = (k % 5 - 2) * 0.11;
+        list[list.length - 1].m.rotation.y = (k % 4 - 1.5) * 0.16;
       }
       /* ② 거트 — 헤드 안쪽에서 뽑힌 짧은 줄 12가닥 */
       for (var s2 = 0; s2 < 12; s2++) {
@@ -6275,7 +6384,17 @@
 
       shatG = g;
       shatSig = look.sig;
-      shat = { on: false, list: list, started: false };
+      shat = { on: false, list: list, started: false, mats: shatMats };
+      /* 스파클 자리 — 파편마다 3개씩, 조각 주변에 흩어져 반짝입니다 */
+      shatSparkOff = new Float32Array(list.length * SHAT_SPARK_PER * 3);
+      for (var so = 0; so < list.length * SHAT_SPARK_PER; so++) {
+        var sf = list[Math.floor(so / SHAT_SPARK_PER)];
+        var rr = gm.hoop * 0.9 + (so % 3) * gm.hoop * 0.5;
+        var aa = (so * 2.399) % (Math.PI * 2);
+        shatSparkOff[so * 3] = Math.cos(aa) * rr;
+        shatSparkOff[so * 3 + 1] = Math.sin(aa) * rr;
+        shatSparkOff[so * 3 + 2] = ((so % 5) - 2) * 3.2;
+      }
       return shat;
     }
 
@@ -6307,7 +6426,7 @@
         var ry0 = ((f.home.y - (spec.headCY || 500)) / (spec.ry || 120)) * 0.55;
         var rz0 = (i % 7 - 3) * 0.22;
         f.dir.set(rx0 + (i % 5 - 2) * 0.16, ry0 + 0.62 + (i % 4) * 0.26, rz0 + 0.55 + (i % 3) * 0.1).normalize();
-        f.dist = 250 + (i % 9) * 46 + (i % 4) * 34;
+        f.dist = 150 + (i % 9) * 26 + (i % 4) * 20;
         f.spin = f.spin || new T.Vector3();
         f.spin.set((i % 5 - 2) * 1.9, (i % 3 - 1) * 2.6, (i % 7 - 3) * 1.5);
         f.m.visible = true;
@@ -6320,6 +6439,9 @@
       modelG.visible = false;
       shatFlash.visible = false;
       shatRing.visible = false;
+      shatSpark.visible = true;
+      shatSpark.material.opacity = 0.92;
+      setShatGlow(0.85);
     }
 
     /* 연출을 어느 순간 멈춰도 라켓은 반드시 깨끗한 정상 상태로 */
@@ -6332,6 +6454,48 @@
       if (modelG) modelG.visible = true;
       shatFlash.visible = false;
       shatRing.visible = false;
+      shatSpark.visible = false;
+      shatFlare.visible = false;
+      shatFloorGlow.visible = false;
+      shatKick.visible = false;
+      shatShock.visible = false;
+      setShatGlow(0);
+    }
+
+    /* 파편 발광 — 흩어지는 순간 가장 밝고, 다시 맞추면 사라집니다 */
+    function setShatGlow(k) {
+      var v = Math.max(0, Math.min(1.4, k));
+      if (!shat || !shat.mats) return;
+      var m = shat.mats;
+      for (var i = 0; i < m.length; i++) {
+        if (!m[i] || !m[i].emissive) continue;
+        m[i].emissiveIntensity = (i === 4 ? 0.2 : 0) + v * (i === 4 ? 0.6 : 0.95);
+      }
+    }
+
+    /* 파편을 따라붙는 스파클 — 같은 점을 찍으면 흰 열룩이 되므로,
+     *  조각 자리에서 조금씩 떨어진 세 점을 반짝입니다. */
+    function updateShatSpark(after) {
+      if (!shatSpark.visible || !shat || !shat.list || !shatSparkOff) return;
+      var p = shatSpark.geometry.attributes.position;
+      var wob = Math.sin(after * 0.018) * 1.6;
+      for (var i = 0; i < shat.list.length && i * SHAT_SPARK_PER < p.count; i++) {
+        var mp = shat.list[i].m.position;
+        for (var s = 0; s < SHAT_SPARK_PER; s++) {
+          var o = (i * SHAT_SPARK_PER + s) * 3;
+          var tw = Math.sin(after * 0.026 + (i * 7 + s * 3)) * 0.5 + 0.5;
+          var k = 0.55 + tw * 0.75;
+          p.setXYZ(i * SHAT_SPARK_PER + s,
+            mp.x + shatSparkOff[o] * k + wob,
+            mp.y + shatSparkOff[o + 1] * k + wob * 0.6,
+            mp.z + shatSparkOff[o + 2]);
+        }
+      }
+      p.needsUpdate = true;
+      /* 다시 맞추는 마당에서는 스파클이 조각을 따라 빨려 들어가며 짧게 사라집니다 */
+      var f = after <= SHAT_FLY ? 1 : Math.max(0, 1 - (after - SHAT_FLY) / SHAT_BACK);
+      shatSpark.material.opacity = 0.92 * f * (0.72 + 0.28 * Math.abs(Math.sin(after * 0.02)));
+      shatSpark.material.size = 24 + 8 * Math.abs(Math.sin(after * 0.014));
     }
 
     function updateShatter(after) {
@@ -6366,8 +6530,13 @@
           shatRing.visible = false;
           shat.on = false;            /* started 는 그대로 — 같은 스매시에서 다시 부서지지 않음 */
         }
+        setShatGlow(0);
         return;
       }
+      /* 발광 — 흩어질 때 가장 세게 빛나고, 맞추는 동안 은은히 가라앉습니다 */
+      setShatGlow(t <= SHAT_FLY
+        ? 1.05 - 0.35 * (t / SHAT_FLY)
+        : 0.70 * (1 - clamp01((t - SHAT_FLY) / SHAT_BACK)));
       modelG.updateMatrixWorld(true);
       var flyE = easeOut3(clamp01(t / SHAT_FLY));
       for (i = 0; i < shat.list.length; i++) {
@@ -6407,6 +6576,9 @@
         modelG.visible = true;
         for (i = 0; i < shat.list.length; i++) shat.list[i].m.visible = false;
         shatG.visible = false;
+        shatSpark.visible = false;
+      } else {
+        updateShatSpark(t);
       }
     }
 
@@ -6519,7 +6691,14 @@
         var n = 0;
         if (shat && shat.list) for (var i = 0; i < shat.list.length; i++) if (shat.list[i].m.visible) n++;
         return { on: !!(shat && shat.on), total: shat ? shat.list.length : 0, shown: n,
-          group: !!(shatG && shatG.visible), model: !!(modelG && modelG.visible) };
+          group: !!(shatG && shatG.visible), model: !!(modelG && modelG.visible),
+          flare: !!(shatFlare && shatFlare.visible), floor: !!(shatFloorGlow && shatFloorGlow.visible),
+          spark: !!(shatSpark && shatSpark.visible), crack: !!(slamCrack && slamCrack.visible),
+          look: [Math.round(camera.position.x), Math.round(camera.position.y), Math.round(camera.rotation.x * 100) / 100],
+          hp: [Math.round(hitPos.x), Math.round(hitPos.y), Math.round(hitPos.z)],
+          kick: !!(shatKick && shatKick.visible), shock: !!(shatShock && shatShock.visible),
+          air: [Math.round(airG.position.x), Math.round(airG.position.y)],
+          shat0: shat && shat.list[0] ? [Math.round(shat.list[0].start.x), Math.round(shat.list[0].start.y)] : null };
       },
       /* 점검용 — 모션을 원하는 시점에 멈춰 두고, 한 방의 나이를 고정해 캡처합니다 */
       motionHold: function (ms) {
@@ -6698,7 +6877,8 @@
           if (cl > R2.HIT_AT) aimK = Math.max(0, 1 - (cl - R2.HIT_AT) / 240);
           if (smashKind === 'slam') {
             /* 바닥 강타는 라켓이 눕기 때문에 시선을 조금 올려 코트와 머리가 함께 보이게 */
-            airG.position.y += 96 * easeInOut3(clamp01(cl / R2.HIT_AT));
+            airG.position.y += 168 * easeInOut3(clamp01(cl / R2.HIT_AT));
+            airG.position.x += 34 * easeInOut3(clamp01(cl / R2.HIT_AT));
             /* 강타는 옆에서 눕기 때문에, 얼굴(거트)이 보이게 살짝 돌려 줍니다 */
             aimG.rotation.y += 0.55 * easeInOut3(clamp01(cl / R2.HIT_AT));
           } else {
@@ -6709,6 +6889,20 @@
 
           /* 정타 순간 · 강한 카메라 셰이크 (위치 + 살짝 기울기) */
           var after = cl - R2.HIT_AT;
+          /* bm-v1.110.0 — 바닥 강타는 눈을 임팩트 지점으로 끌어옵니다.
+           *  예저에는 머리가 화면 왼쪽 아래에 걸려 위쪽 2/3이 비었습니다.
+           *  부서지는 머리와 바닥 균열이 화면 가운데 함께 담기게 합니다. */
+          var lookX = 0, lookY = 0;
+          if (smashKind === 'slam') {
+            /* 지금 화면에 실제로 보이는 머리 위치 — 강타는 몸을 위로 띄우고 옆으로 돌리므로
+             * 계산 시점의 머리(hitPos)가 아니라 ‘이 프레임의’ 머리를 봐야 합니다. */
+            rootG.updateMatrixWorld(true);
+            _camHead.set(0, spec.headCY, 0).applyMatrix4(parts.model.matrixWorld);
+            var frameK = easeInOut3(clamp01(cl / R2.HIT_AT));
+            var backK = after > 0 ? Math.max(0.42, 1 - after / (R2.SMASH_MS * 0.85)) : 1;
+            lookX = _camHead.x * 0.92 * frameK * backK;
+            lookY = _camHead.y * 0.92 * frameK * backK;
+          }
           /* 정타 반동 — 라켓면이 살짝 휘었다 떨리며 돌아옵니다 (bm-v1.94.0)
            * 몸통 회전은 그대로 두고 헤드 쪽에만 짧은 진동을 더해 ‘손에 남는 맛’을 만듭니다. */
           if (after >= 0) {
@@ -6720,26 +6914,29 @@
           } else {
             modelG.position.x = 0;
           }
+          var rollAmp = 0;
           if (after >= 0) {
             var boom = Math.max(0, 1 - after / 420);
-            var amp = (smashKind === 'slam' ? 46 : 40) * boom * boom;
+            var amp = (smashKind === 'slam' ? 30 : 40) * boom * boom;
             camera.position.x = Math.sin(after / 7.5) * amp;
             camera.position.y = Math.cos(after / 10.5) * amp * 0.7;
-            camera.lookAt(0, 0, 0);
-            camera.rotation.z += Math.sin(after / 6.2) * amp * (smashKind === 'slam' ? 0.0014 : 0.0011);
+            rollAmp = Math.sin(after / 6.2) * amp * (smashKind === 'slam' ? 0.0014 : 0.0011);
           } else {
             camera.position.x = 0; camera.position.y = 0;
-            camera.lookAt(0, 0, 0);
           }
           /* 스윙 동안 카메라가 살짝 물러나 헤드가 화면 밖으로 나가지 않게
            * (+ 정타 순간 아주 짧게 밀고 들어오는 펀치) */
-          var dollyMax = smashKind === 'slam' ? 0.72 : 0.10;
+          var dollyMax = smashKind === 'slam' ? 0.44 : 0.10;
           var dollyT = cl < R2.HIT_AT
             ? 1 + dollyMax * easeInOut3(clamp01(cl / R2.HIT_AT))
             : 1 + dollyMax * (1 - easeOut3(clamp01(after / 700)));
           if (after >= 0) dollyT -= 0.045 * Math.max(0, 1 - after / 170);
           var baseZ = camera.userData.baseZ || camera.position.z;
           camera.position.z = baseZ * dollyT;
+          /* 자리를 다 정한 뒤에 바라봐야 시선이 정확합니다 — 예전에는 물러나기 전에
+           * lookAt 을 해서 스윙 중 시선이 조금씩 흘렀습니다. */
+          camera.lookAt(lookX, lookY, 0);
+          camera.rotation.z += rollAmp;
           camera.updateProjectionMatrix();
 
           /* 셔틀콕 — 날아오기 → 임팩트 → 코르크 반전 초고속 발사 */
@@ -6767,6 +6964,13 @@
             /* 한 프레임이 크게 밀려도(느린 기기) 정타 연출은 딱 한 번 반드시 터집니다 */
             if (!impactOn) {
               impactOn = true;
+              /* bm-v1.110.0 — 강타는 몸을 띄우고 돌린 뒤의 ‘진짜 머리’에서 터져야 합니다.
+               *  예전에는 스윙 계산 시점의 머리 좌표라 폭발·균열이 머리에서 떨어져
+               *  화면 왼쪽 밖에서 터지는 것처럼 보였습니다. */
+              if (smashKind === 'slam') {
+                rootG.updateMatrixWorld(true);
+                hitPos.set(0, spec.headCY, 0).applyMatrix4(parts.model.matrixWorld);
+              }
               flash.visible = true;
               star.visible = true;
               spawnImpact();
@@ -6799,7 +7003,34 @@
             var st2 = clamp01(after / (R2.BOOM_MS || 520));
             slamRing.scale.setScalar(1 + st2 * (smashKind === 'slam' ? 520 : 900));
             slamRing.material.opacity = (smashKind === 'slam' ? 0.42 : 0.85) * (1 - st2);
-            slamCrack.material.opacity = 0.7 * (1 - st2 * 0.8);
+            slamCrack.material.opacity = 0.92 * (1 - st2 * 0.8);
+            /* 섬광은 260ms 동안 사방으로 크게 번지고, 바닥 빛은 520ms 동안 사라집니다 */
+            if (shatKick.visible) {
+              var kk = clamp01(after / 260);
+              var ks = 70 + easeOut3(kk) * 640;
+              shatKick.scale.set(ks, ks, 1);
+              shatKick.material.opacity = 0.95 * (1 - kk) * (1 - kk);
+              if (kk >= 1) shatKick.visible = false;
+            }
+            if (shatShock.visible) {
+              var sk = clamp01(after / 420);
+              var ss = 90 + easeOut3(sk) * 1020;
+              shatShock.scale.set(ss, ss, 1);
+              shatShock.material.opacity = 0.85 * (1 - sk) * (1 - sk);
+              if (sk >= 1) shatShock.visible = false;
+            }
+            if (shatFlare.visible) {
+              var fk = clamp01(after / 300);
+              shatFlare.scale.setScalar(150 + easeOut3(fk) * 980);
+              shatFlare.material.opacity = 0.95 * (1 - fk) * (1 - fk);
+              if (fk >= 1) shatFlare.visible = false;
+            }
+            if (shatFloorGlow.visible) {
+              var gk = clamp01(after / (R2.BOOM_MS || 520));
+              shatFloorGlow.scale.setScalar(300 + gk * 240);
+              shatFloorGlow.material.opacity = 0.8 * (1 - gk);
+              if (gk >= 1) shatFloorGlow.visible = false;
+            }
             updateDebris();
             if (st2 >= 1) { slamRing.visible = false; slamCrack.visible = false; debris.visible = false; }
           }
