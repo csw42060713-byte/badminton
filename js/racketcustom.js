@@ -51,7 +51,10 @@
         { id: 'ice', name: '글레이셔 블루', color: '#8fc9e6', heart: 3, rarity: 'epic', finish: 'metal', shine: '#e8f8ff', note: '서리 낀 메탈' },
         { id: 'emerald', name: '에메랄드 티탄', color: '#1f9d78', heart: 3, rarity: 'epic', finish: 'metal', shine: '#b6ffe6', note: '초록빛 메탈' },
         { id: 'violet', name: '미드나잇 바이올렛', color: '#4a3aa8', heart: 3, rarity: 'epic', finish: 'metal', shine: '#d9ccff', note: '보랏빛 메탈' },
-        { id: 'rose', name: '로즈 쿼츠', color: '#d97d95', heart: 3, rarity: 'epic', finish: 'metal', shine: '#ffe3ea', note: '분홍빛 메탈' }
+        { id: 'rose', name: '로즈 쿼츠', color: '#d97d95', heart: 3, rarity: 'epic', finish: 'metal', shine: '#ffe3ea', note: '분홍빛 메탈' },
+        /* bm-v1.106.0 — 새 세트용 프레임 2종: 깊은 바다빛 틸 · 구리빛 코퍼 */
+        { id: 'teal', name: '딥 틸 티탄', color: '#11697a', heart: 4, rarity: 'legend', finish: 'metal', shine: '#b9f4ff', note: '깊은 바다빛 메탈' },
+        { id: 'copper', name: '코퍼 브론즈', color: '#a8653a', heart: 3, rarity: 'epic', finish: 'metal', shine: '#ffd9b0', note: '구리빛 메탈' }
       ]
     },
     string: {
@@ -67,7 +70,10 @@
         { id: 'black', name: '미드나잇 블랙', color: '#2b3036', heart: 2, rarity: 'rare' },
         { id: 'ice', name: '아이스 블루', color: '#a9e8ff', heart: 2, rarity: 'rare' },
         { id: 'violet', name: '바이올렛', color: '#8f7bf2', heart: 2, rarity: 'rare' },
-        { id: 'emerald', name: '에메랄드', color: '#2fd6a5', heart: 2, rarity: 'rare' }
+        { id: 'emerald', name: '에메랄드', color: '#2fd6a5', heart: 2, rarity: 'rare' },
+        /* bm-v1.106.0 — 물결 세트용 거트: 맑은 아쿠아 · 구리빛 코퍼 */
+        { id: 'aqua', name: '아쿠아', color: '#7ff0e6', heart: 2, rarity: 'rare' },
+        { id: 'copper', name: '코퍼', color: '#e08a4a', heart: 2, rarity: 'rare' }
       ]
     },
     grip: {
@@ -90,7 +96,10 @@
         { id: 'violet', name: '바이올렛', color: '#6f55d6', heart: 3, rarity: 'epic', weave: 'perf', note: '보랏빛 천공 오버그립' },
         { id: 'rose', name: '로즈 핑크', color: '#ffb0c6', heart: 2, rarity: 'rare' },
         { id: 'white', name: '아크 화이트', color: '#eef2f4', heart: 1, rarity: 'common', weave: 'towel', note: '보송보송 타월 결' },
-        { id: 'sunset', name: '선셋 오렌지', color: '#ff8a5c', heart: 2, rarity: 'rare' }
+        { id: 'sunset', name: '선셋 오렌지', color: '#ff8a5c', heart: 2, rarity: 'rare' },
+        /* bm-v1.106.0 — 물결 세트용 그립: 아쿠아 천공 · 코퍼 */
+        { id: 'aqua', name: '아쿠아', color: '#63e0d6', heart: 2, rarity: 'rare', weave: 'perf', note: '물빛 천공 오버그립' },
+        { id: 'copper', name: '코퍼', color: '#b97247', heart: 2, rarity: 'rare', note: '구리빛 오버그립' }
       ]
     },
     stencil: {
@@ -112,7 +121,9 @@
         { id: 'medal', name: '체전 메달', color: '#f2c14e', heart: 3, rarity: 'epic' },
         { id: 'attend30', name: '30일 출석', color: '#c6f24e', heart: 2, rarity: 'rare' },
         { id: 'streak', name: '연속 7일', color: '#ff9a8b', heart: 2, rarity: 'rare' },
-        { id: 'ace', name: '에이스', color: '#8fd0ff', heart: 5, rarity: 'legend' }
+        { id: 'ace', name: '에이스', color: '#8fd0ff', heart: 5, rarity: 'legend' },
+        /* bm-v1.106.0 — 심연 세트용 참: 은은히 빛나는 진주 */
+        { id: 'pearl', name: '심해 진주', color: '#dff6ff', heart: 3, rarity: 'epic', note: '물빛으로 빛나는 진주' }
       ]
     },
     /* 색이 아니라 '연출' — 3D 라켓 캔버스에서 움직입니다 */
@@ -134,7 +145,10 @@
         { id: 'wind', name: '에메랄드 윈드', color: '#45e0b0', heart: 3, rarity: 'epic', smash: true, note: '초록 바람 소용돌이' },
         { id: 'blossom', name: '체리 블라썸', color: '#ff9ec4', heart: 3, rarity: 'epic', smash: true, note: '분홍 꽃잎이 흩날려' },
         { id: 'snow', name: '스노우 스톰', color: '#dff3ff', heart: 3, rarity: 'epic', smash: true, note: '눈보라가 몰아쳐' },
-        { id: 'aurora', name: '오로라', color: '#9be7ff', heart: 3, rarity: 'legend', smash: true, note: '초록·보라 오로라' }
+        { id: 'aurora', name: '오로라', color: '#9be7ff', heart: 3, rarity: 'legend', smash: true, note: '초록·보라 오로라' },
+        /* bm-v1.106.0 — 새 임팩트 2종: 물결(아쿠아 리플) · 용암(마그마 코어) */
+        { id: 'riptide', name: '아쿠아 리플', color: '#5ff0e6', heart: 3, rarity: 'epic', smash: true, note: '물결 링이 사방으로 퍼져' },
+        { id: 'ember', name: '용암 균열', color: '#ff8b3c', heart: 3, rarity: 'epic', smash: true, note: '바닥이 갈라지며 불티가 솟아' }
       ]
     }
   };
@@ -331,8 +345,8 @@
    *  프레임 · 거트 · 그립(히든은 효과·참까지)을 한 계열로 맞추면 3D 쇼룸에서
    *  라켓 아래 바닥 오라 색이 바뀌고, 세트마다 다른 특수 연출이 켜집니다.
    *
-   *  · 공개 4종 — 조건을 화면에 그대로 보여 줍니다(무엇을 사면 되는지 바로 보임).
-   *  · 히든 7종 — 조건을 숨기고 '??? 히든 조합 (0/7 발견)'으로만 표시합니다.
+   *  · 공개 6종 — 조건을 화면에 그대로 보여 줍니다(무엇을 사면 되는지 바로 보임).
+   *  · 히든 9종 — 조건을 숨기고 '??? 히든 조합 (0/9 발견)'으로만 표시합니다.
    *    맞추는 순간 축하 토스트 + 3D 연출 + 발견 목록에 영구 기록(found).
    *  · 모든 조건은 실제로 존재하는 파츠 id 만 씁니다 — 어떤 조합도 100% 발동 가능합니다
    *    (test/v195.test.js 가 SETS 의 모든 need 를 PARTS 와 대조합니다).
@@ -340,7 +354,7 @@
    *    (새 시트 칸·새 DB 컬럼 없음, 예전 저장값과 그대로 호환).
    * ============================================================ */
   var SETS = [
-    /* ---------- 히든 7 (먼저 — 같은 조합이면 히든이 우선) ---------- */
+    /* ---------- 히든 9 (먼저 — 같은 조합이면 히든이 우선) ---------- */
     {
       id: 'phantom', name: '팬텀 라이트닝', emoji: '🌩', hidden: true, fx: 'voidbolt',
       color: '#a487ff', color2: '#efe6ff', tag: '보랏빛 낙뢰', hint: '오닉스 티타늄 프레임 · 미드나잇 블랙 거트 · 바이올렛 그립 · 보이드/번개/골드번개 효과',
@@ -383,7 +397,22 @@
       desc: '라켓 뒤로 초록·보라 오로라 커튼이 흘러요',
       need: [['frame', 'violet'], ['string', 'violet'], ['grip', 'violet'], ['effect', ['aurora', 'prism']]]
     },
-    /* ---------- 공개 4 (조건을 화면에 그대로) ---------- */
+    /* bm-v1.106.0 — 새 히든 2종: 심해(물결) · 마그마(용암) */
+    {
+      id: 'abyss', name: '심연의 왕관', emoji: '🌊', hidden: true, fx: 'riptide',
+      color: '#4ad9e6', color2: '#cdfbff', tag: '심해의 물결',
+      hint: '딥 틸 티탄 프레임 · 아쿠아 거트 · 파스텔 민트 그립 · 심해 진주/에이스 참',
+      desc: '라켓 아래로 물결이 번지고 진주빛 물방울이 떠올라요',
+      need: [['frame', 'teal'], ['string', 'aqua'], ['grip', 'mint'], ['charm', ['pearl', 'ace']]]
+    },
+    {
+      id: 'magmaCore', name: '마그마 코어', emoji: '🌋', hidden: true, fx: 'ember',
+      color: '#ff7a2f', color2: '#ffcf8a', tag: '갈라진 용암',
+      hint: '코퍼 브론즈 프레임 · 코퍼 거트 · 크림슨 그립 · 용암 균열/블레이즈 효과',
+      desc: '바닥이 갈라지고 용암 불티가 라켓을 감싸요',
+      need: [['frame', 'copper'], ['string', 'copper'], ['grip', 'crimson'], ['effect', ['ember', 'blaze']]]
+    },
+    /* ---------- 공개 6 (조건을 화면에 그대로) ---------- */
     {
       id: 'thunderGold', name: '썬더 골드', emoji: '⚡', hidden: false, fx: 'lightning',
       color: '#ffd200', color2: '#fff6c2', tag: '전체 낙뢰', tone: '노랑',
@@ -407,6 +436,19 @@
       color: '#8a6cff', color2: '#d9ccff', tag: '어둠 스파크', tone: '블랙',
       desc: '보랏빛 어둠 스파크가 라켓을 감싸요',
       need: [['frame', 'onyx'], ['string', 'black'], ['grip', 'black']]
+    },
+    /* bm-v1.106.0 — 새 공개 2종: 물결(아쿠아 리프) · 용암(코퍼 포지) */
+    {
+      id: 'aquaRipple', name: '아쿠아 리프', emoji: '💧', hidden: false, fx: 'riptide',
+      color: '#4ad9e6', color2: '#cdfbff', tag: '물결 파문', tone: '아쿠아',
+      desc: '라켓에서 물결이 퍼져 나가고 물방울이 맺혀요',
+      need: [['frame', 'teal'], ['string', 'aqua'], ['grip', 'aqua']]
+    },
+    {
+      id: 'copperForge', name: '코퍼 포지', emoji: '🔥', hidden: false, fx: 'ember',
+      color: '#e2743a', color2: '#ffd9a0', tag: '용암 열기', tone: '코퍼',
+      desc: '구리빛 라켓에 열기가 오르고 불티가 튀어요',
+      need: [['frame', 'copper'], ['string', 'copper'], ['grip', 'copper']]
     }
   ];
   var HIDDEN_SETS = SETS.filter(function (s) { return s.hidden; });
@@ -543,6 +585,10 @@
    * 히든은 발견 목록에 있을 때 */
   function setMine(c, set, admin) {
     if (!set) return false;
+    /* bm-v1.106.0 — 관리자(승우 님) 계정은 "내계정은 그냥 완성다되게 해주라" 요청대로
+     *  공개 6종 + 히든 9종 전부, 아직 못 연 파츠·발견 전 히든이라도 '⚡ 바로 완성하기'가
+     *  항상 뜹니다(누르면 applySet 이 미보유 파츠까지 하트 0으로 열어 바로 장착). */
+    if (admin) return true;
     var st = normalizeCustom(c);
     if (set.hidden) {
       if (foundOf(st).indexOf(set.id) >= 0) return true;
@@ -1004,6 +1050,22 @@
         '<path d="M35 0L27 13H32L29 24L39 9H33.6L37 0Z" fill="#7fd8ff"/>' +
         '<path d="M20 14L16 22H19L17.6 28L23 20H20.4L22 14Z" fill="#d6ecff" opacity="0.85"/>' +
         '<path d="M45 20L42 27H44.6L42.8 33L47 26H44.6L46 20Z" fill="#d6ecff" opacity="0.7"/></g>';
+    }
+    /* bm-v1.106.0 — 새 임팩트 2종의 미니 아이콘 */
+    if (id === 'riptide') {
+      return '<g opacity="0.95">' +
+        '<path d="M32 3C35.6 7.4 37 10 37 12.4C37 15.4 34.8 17.4 32 17.4C29.2 17.4 27 15.4 27 12.4C27 10 28.4 7.4 32 3Z" fill="#5ff0e6"/>' +
+        '<path d="M17 20C17 22 15.6 23 14 23C12.4 23 11 22 11 20" fill="none" stroke="#cdfbff" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M53 20C53 22 51.6 23 50 23C48.4 23 47 22 47 20" fill="none" stroke="#cdfbff" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M22 33C22 35.6 20.2 36.8 18.4 36.8C16.6 36.8 14.8 35.6 14.8 33C14.8 30.4 16.6 27.6 18.4 25.4C20.2 27.6 22 30.4 22 33Z" fill="#9ff6ee" opacity="0.75"/>' +
+        '<path d="M49 33C49 35.6 47.2 36.8 45.4 36.8C43.6 36.8 41.8 35.6 41.8 33C41.8 30.4 43.6 27.6 45.4 25.4C47.2 27.6 49 30.4 49 33Z" fill="#9ff6ee" opacity="0.75"/></g>';
+    }
+    if (id === 'ember') {
+      return '<g opacity="0.95">' +
+        '<path d="M32 2C36 6.4 37 10.4 32 14C27 10.4 28 6.4 32 2Z" fill="#ffcf8a"/>' +
+        '<path d="M32 6C34.4 8.6 34.6 10.6 32 12.6C29.4 10.6 29.6 8.6 32 6Z" fill="#ff8b3c"/>' +
+        '<path d="M8 30L19 26L17 31L28 28L25 34L38 31L34 38L47 34L44 40L56 37" fill="none" stroke="#ffb066" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>' +
+        '<circle cx="21" cy="18" r="1.6" fill="#ffcf8a"/><circle cx="44" cy="20" r="1.4" fill="#ffcf8a" opacity="0.8"/></g>';
     }
     return '<g fill="#f2c14e" opacity="0.95">' +
       '<path d="M49 8L50.4 12L54 13.4L50.4 14.8L49 18.8L47.6 14.8L44 13.4L47.6 12Z"/>' +
@@ -2629,6 +2691,9 @@
     blossom: { core: '#fff6fa', hot: '#ffd3e6', mid: '#ff9ec4', deep: '#c94a7a', ring: '#ffc2da', tail: 'rgba(255,158,196,', mist: 'rgba(255,220,235,' },
     snow: { core: '#ffffff', hot: '#eafaff', mid: '#c6ecff', deep: '#7fb6d9', ring: '#dff3ff', tail: 'rgba(223,243,255,', mist: 'rgba(235,250,255,' },
     aurora: { core: '#f4ffff', hot: '#c6ffe9', mid: '#7ce7d0', deep: '#4f7be0', ring: '#9be7ff', tail: 'rgba(124,231,208,', mist: 'rgba(190,235,255,' },
+    /* bm-v1.106.0 — 물결 · 용암 */
+    riptide: { core: '#f4ffff', hot: '#cdfbff', mid: '#5ff0e6', deep: '#1c8fa8', ring: '#9ff6ee', tail: 'rgba(95,240,230,', mist: 'rgba(205,251,255,' },
+    ember: { core: '#fff6e0', hot: '#ffcf8a', mid: '#ff8b3c', deep: '#b8340c', ring: '#ffb066', tail: 'rgba(255,139,60,', mist: 'rgba(255,205,150,' },
     none: { core: '#ffffff', hot: '#eaffb0', mid: '#c6f24e', deep: '#7fd8ff', ring: '#c6f24e', tail: 'rgba(198,242,78,', mist: 'rgba(220,255,170,' }
   };
   function smashPalette(id) { return SMASH_PALETTE[id] || SMASH_PALETTE.none; }
@@ -2637,8 +2702,8 @@
     if (f === 'fire' || f === 'ice' || f === 'thunder') return f;
     /* 새 임팩트도 결은 가장 가까운 연출(불·얼음·번개)을 빌려 그리고, 색은 팔레트가 정합니다 */
     if (f === 'goldbolt' || f === 'void' || f === 'aurora') return 'thunder';
-    if (f === 'wind' || f === 'snow') return 'ice';
-    if (f === 'blossom') return 'fire';
+    if (f === 'wind' || f === 'snow' || f === 'riptide') return 'ice';
+    if (f === 'blossom' || f === 'ember') return 'fire';
     return 'none';
   }
 
@@ -4729,8 +4794,8 @@
   /* ---------- 세트 조합 배지 + 도감 (bm-v1.95.0) ----------
    *  · 발동 중이면 맨 위에 '⚡ 썬더 골드 풀세트 발동! (전체 낙뢰)'를 크게,
    *  · 아직이면 가장 가까운 공개 세트의 '2/3 노랑 파츠'를 보여 줘서 모을 맛을 냅니다.
-   *  · 도감은 <details>로 접어 둬 시트가 길어지지 않게 — 공개 4종은 조건을 그대로,
-   *    히든 7종은 발견 전엔 '??? 히든 조합'과 아주 짧은 힌트만 보입니다. */
+   *  · 도감은 <details>로 접어 둬 시트가 길어지지 않게 — 공개 6종은 조건을 그대로,
+   *    히든 9종은 발견 전엔 '??? 히든 조합'과 아주 짧은 힌트만 보입니다. */
   function setChipsHtml(hit) {
     return '<div class="rkset__need">' + hit.need.map(function (n) {
       return '<span class="rkset__chip' + (n.got ? ' is-got' : '') + '">' +
@@ -4760,7 +4825,7 @@
       pct = Math.round(next.hit.hits / Math.max(1, next.hit.total) * 100);
       prog = next.hit.total - next.hit.hits + '개 더 맞추면 발동';
     } else {
-      head = '조합 보너스 11종';
+      head = '조합 보너스 ' + SETS.length + '종';
       tag = '프레임 · 거트 · 그립을 같은 색으로';
       desc = '같은 계열 파츠를 맞추면 3D 쇼룸에 특별한 연출이 켜져요';
       hit = { need: [], hits: 0, total: 1 };
@@ -4796,44 +4861,64 @@
     }
     var rows = rowsArr.map(function (r) {
       var s = r.s, h = r.h, got = r.got;
+      /* bm-v1.97.0 — 이미 한 번 맞춘 조합은 '⚡ 바로 완성하기' 한 번으로 다시 입습니다.
+       *  · 지금 이 조합이 발동 중이면 '이미 적용 중' 표시
+       *  · 한 번이라도 맞춰 본 조합(공개는 보유 파츠로 맞출 수 있는 것 · 히든은 발견된 것)만 버튼
+       *  · bm-v1.106.0 — 관리자(승우 님) 계정은 미발견 히든 줄에서도 ⚡ 버튼이 바로 뜨고,
+       *    일반 유저에게는 미발견 히든에 버튼도 정답도 보이지 않습니다. */
+      var activeNow = !!(cur && cur.set.id === s.id);
+      var canApply = !activeNow && setMine(c, s, admin);
+      var applyLabel = (s.hidden && !got) ? '히든 조합 바로 완성하기' : (s.name + ' 조합 바로 완성하기');
+      var applyHtml = activeNow
+        ? '<em class="rkset__on">이미 적용 중</em>'
+        : (canApply
+          ? '<button type="button" class="rkset__apply" data-rk-apply-set="' + s.id + '"' +
+            ' aria-label="' + U.esc(applyLabel) + '">' +
+            '<span aria-hidden="true">⚡</span> 바로 완성하기</button>'
+          : '');
       if (s.hidden && !got) {
-        /* bm-v1.96.0 — 2개 이상 맞으면 "나머지"까지 바로 공개합니다.
+        /* bm-1.96.0 — 2개 이상 맞으면 "나머지"까지 바로 공개합니다.
          *  · 0~1개: 몇 개 맞았는지 + 어떤 자리가 비었는지(?)만
-         *  · 2개 이상: ✨ 근접 배지 + 남은 조건 이름 + 탭하면 바로 그 탭으로 */
+         *  · 2개 이상: ✨ 근접 배지 + 남은 조건 이름 + 탭하면 바로 그 탭으로
+         *  · bm-v1.106.0(도감 스포일러 제보) — 0~1개 상태에서는 s.hint(정답 파츠 이름·색)를
+         *    절대 쓰지 않습니다. 예전엔 '??? 히든 조합' 바로 아래 줄에 정답 조합이 그대로
+         *    적혀 숨은 조합을 찾는 재미가 반감됐습니다(이제 감성 힌트 = 세트 태그만). */
         var nearOn = h.hits >= 2;
         var bits = h.need.map(function (n) {
           return n.got ? '✓ ' + n.label + ' ' + n.name : (nearOn ? '+ ' + n.label + ' ' + partNames(n) : '? ' + n.label);
         }).join('   ');
         var left = h.need.filter(function (n) { return !n.got; });
+        var teaser = nearOn ? (s.hint || s.tag) : ((s.tag || '???') + ' · 맞출수록 힌트가 열려요');
         return '<li class="rkset__row is-secret' + (nearOn ? ' is-near' : '') + '" data-rk-need="' + s.id + ':' + h.hits + '">' +
           '<b class="rkset__n">??? 히든 조합' +
             (nearOn ? ' <i class="rkset__nearb">✨ ' + h.hits + '/' + h.total + ' 근접</i>' : '') + '</b>' +
-          '<span class="rkset__t">' + U.esc(s.hint || s.tag) + '</span>' +
+          '<span class="rkset__t">' + U.esc(teaser) + '</span>' +
           '<i class="rkset__s">' + h.hits + '/' + h.total + '</i>' +
           '<em class="rkset__c">' + U.esc(bits) + '</em>' +
           (nearOn && left.length
             ? '<div class="rkset__hintchips">' + left.map(hintChip).join('') + '</div>'
             : '') +
+          (admin ? applyHtml : '<small class="rkset__why is-dim">발견하면 ⚡ 바로 완성할 수 있어요</small>') +
           '</li>';
       }
-      /* bm-v1.97.0 — 이미 한 번 맞춘 조합은 '⚡ 바로 완성하기' 한 번으로 다시 입습니다.
-       *  · 지금 이 조합이 발동 중이면 '이미 적용 중' 표시
-       *  · 한 번이라도 맞춰 본 조합(공개는 보유 파츠로 맞출 수 있는 것 · 히든은 발견된 것)만 버튼 */
-      var activeNow = !!(cur && cur.set.id === s.id);
-      var canApply = !activeNow && setMine(c, s, admin);
-      var applyHtml = activeNow
-        ? '<em class="rkset__on">이미 적용 중</em>'
-        : (canApply
-          ? '<button type="button" class="rkset__apply" data-rk-apply-set="' + s.id + '"' +
-            ' aria-label="' + U.esc(s.name + ' 조합 바로 완성하기') + '">' +
-            '<span aria-hidden="true">⚡</span> 바로 완성하기</button>'
-          : '');
+      /* bm-v1.106.0(버튼 노출 기준 제보) — 일반 유저가 하트는 있는데 '왜 ⚡ 버튼이 없지?'
+       *  헷갈리던 문제: 못 채운 이유를 한 줄로 (못 연 파츠 이름 + 몇 개만 더 열면 되는지). */
+      var whyHtml = '';
+      if (!admin && !activeNow && !canApply) {
+        var lack = setApplyPlan(c, s, false).missing;
+        if (lack.length) {
+          var lackNames = lack.slice(0, 2).map(function (m) { return m.label + ' ' + m.name; }).join(' · ');
+          if (lack.length > 2) lackNames += ' 외 ' + (lack.length - 2) + '개';
+          whyHtml = '<small class="rkset__why">🔒 미보유 파츠 ' + lack.length + '개(' + U.esc(lackNames) +
+            ')를 열면 바로 완성 · 하트로 열기</small>';
+        }
+      }
       return '<li class="rkset__row' + (got ? ' is-found' : '') + '">' +
         '<b class="rkset__n">' + s.emoji + ' ' + U.esc(s.name) + '</b>' +
         '<span class="rkset__t">' + U.esc(s.tag + (s.hidden ? ' · 히든' : '')) + '</span>' +
         '<i class="rkset__s">' + (activeNow ? '발동 중' : (got ? '맞춤 완료' : h.hits + '/' + h.total)) + '</i>' +
         '<em class="rkset__c">' + U.esc(needText(s)) + '</em>' +
-        applyHtml + '</li>';
+        applyHtml + whyHtml + '</li>';
     }).join('');
     /* 상단 배지 — 2개 이상 맞은 히든이 있으면 '나머지 조건'을 바로 떠 놓습니다 */
     var nearHtml = '';
@@ -4989,6 +5074,7 @@
     }
     /* bm-v1.96.0 — 전체화면 상태는 시트 다시 그리기를 건너도 유지 */
     if (host.classList) host.classList.toggle('is-rkfull', fullOn);
+    if (fullOn) setSheetChrome(true, host);   /* 다시 그린 뒤에도 감춤 유지(bm-v1.106.0) */
     mount3d(host, ctx);
     syncMini(host);
     firePendingBurst();
@@ -5030,6 +5116,40 @@
     return true;
   }
 
+  /* bm-v1.106.0 — 3D '전체화면'에서 시트의 다른 카드·도감(펼침 ▴)이
+   *  어떤 상태에서도 남지 않도록 CSS 와 함께 DOM 에서도 직접 감춥니다.
+   *  · 폰에 예전 styles.css 가 캐시로 남아 있어도, 마크업이 한 겹 들어가 직계 선택자가
+   *    빗나간 상태에서도 3D 칸만 남습니다(나갈 때 원래대로 되돌립니다). */
+  function hideSheetEl(el, hide) {
+    if (!el) return;
+    if (hide) {
+      el.setAttribute('hidden', '');
+      el.style.display = 'none';
+    } else {
+      el.removeAttribute('hidden');
+      el.style.display = '';
+    }
+  }
+
+  function setSheetChrome(hide, host) {
+    if (!hasDom) return;
+    var root = (host && host.querySelector) ? host : (document.querySelector ? document : null);
+    var sheetEl = (root && root.querySelector) ? root.querySelector('.sheet') : null;
+    if (!sheetEl) sheetEl = document.querySelector ? document.querySelector('.sheet') : null;
+    if (!sheetEl) return;
+    var kids = sheetEl.querySelectorAll('.rksheet > *');
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList && kids[i].classList.contains('rk3d')) {
+        hideSheetEl(kids[i], false);
+        continue;
+      }
+      hideSheetEl(kids[i], hide);
+    }
+    /* 만약 다른 카드가 3D 칸 안쪽으로 붙어 버린 상태라면 그때도 감춥니다 */
+    var stray = sheetEl.querySelectorAll('.rk3d .rkset, .rk3d .rkpick, .rk3d .rkbrag');
+    for (var j = 0; j < stray.length; j++) hideSheetEl(stray[j], hide);
+  }
+
   /* bm-v1.96.0 — 3D 쇼룸 전체화면 토글.
    *  · 3D 칸과 시트 패널을 화면 전체(100dvh)로 키우고, 아래 파츠 선택창·상단 헤더는 숨깁니다.
    *  · 남는 것은 3D 캔버스 + 아래 플로팅 컨트롤(스매시 · 바닥 강타 · 모션 칩) + 오른쪽 위 ✕ 뿐.
@@ -5048,6 +5168,8 @@
       el.style.height = '';
     }
     if (sheetEl) sheetEl.classList.toggle('is-rkfull', fullOn);
+    /* bm-v1.106.0 — 시트의 다른 카드·도감은 전체화면에서 DOM 에서도 감춥니다 */
+    setSheetChrome(fullOn, host);
     var btn = el.querySelector('[data-rk-full]');
     if (btn) {
       btn.classList.toggle('is-on', fullOn);
@@ -6161,7 +6283,7 @@
     pointsToday: pointsToday,
     lastLogDate: lastLogDate, conditionOf: conditionOf,
     svg: svg, drawRacket: drawRacket, miniHtml: miniHtml, personHtml: personHtml, peekOf: peekOf,
-    /* bm-v1.95.0 — 세트 조합 보너스 (공개 4 · 히든 7) */
+    /* bm-v1.95.0 — 세트 조합 보너스 (공개 6 · 히든 9) */
     SETS: SETS, HIDDEN_SETS: HIDDEN_SETS, setById: setById, setHit: setHit, setHitRaw: setHitRaw, activeSet: activeSet, activeSetRaw: activeSetRaw,
     nextSet: nextSet, foundOf: foundOf, hiddenFoundCount: hiddenFoundCount, newlyFound: newlyFound,
     needText: needText, needIds: needIds, autoHint: autoHint, setBonusHtml: setBonusHtml, mergeFound: mergeFound,

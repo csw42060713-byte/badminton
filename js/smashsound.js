@@ -103,7 +103,9 @@
    */
   var LABEL = {
     none: '기본 스매시', fire: '불꽃 스매시', ice: '얼음 스매시',
-    thunder: '번개 셔틀', slam: '바닥 강타'
+    thunder: '번개 셔틀', slam: '바닥 강타',
+    /* bm-v1.106.0 — 새 임팩트 2종 */
+    riptide: '아쿠아 리플', ember: '용암 균열'
   };
 
   function swingLayer(lo, hi, gain) {
@@ -173,6 +175,38 @@
       }
       out.push(tone(HIT_AT + 0.002, 0.260, 0.20, 2400, 'sawtooth', 90));  /* 지지직 내려오는 전류 */
       out.push(noise(HIT_AT + 0.060, 0.420, 0.17, 120, 0.7, 'lowpass'));  /* 멀리 우르릉 */
+      return out;
+    }
+
+    /* bm-v1.106.0 — 아쿠아 리플: 정타 + "첨벙" 물이 터지는 소리 + 물방울이 떨어지는 잔물결 */
+    if (id === 'riptide') {
+      out.push(swingLayer(800, 2600, 0.16));
+      hitCore(out);
+      /* 첨벙 — 낮게 퍼지는 물소리 */
+      out.push(noise(HIT_AT + 0.002, 0.300, 0.34, 900, 0.7, 'lowpass', 260));
+      out.push(noise(HIT_AT + 0.010, 0.150, 0.26, 1600, 1.6, 'bandpass', 700));
+      /* 물방울 — 맑은 방울이 살짝씩 늦게 떨어집니다 */
+      var DROP = [1174, 1568, 2093, 1760, 2637];
+      for (var w = 0; w < DROP.length; w++) {
+        out.push(tone(HIT_AT + 0.030 + w * 0.036, 0.090 + w * 0.012, 0.085 - w * 0.008,
+          DROP[w], 'sine', DROP[w] * 1.16));
+      }
+      out.push(noise(HIT_AT + 0.120, 0.360, 0.10, 3400, 1.2, 'highpass'));  /* 물보라 잔결 */
+      return out;
+    }
+
+    /* bm-v1.106.0 — 용암 균열: 정타 + 낮게 울리는 땅울림 + 갈라지는 바위 + 불티 타닥 */
+    if (id === 'ember') {
+      out.push(swingLayer(560, 1900, 0.18));
+      hitCore(out);
+      out.push(tone(HIT_AT, 0.420, 0.50, 104, 'sine', 40));       /* 땅울림 */
+      out.push(noise(HIT_AT + 0.004, 0.260, 0.40, 420, 0.8, 'lowpass', 120)); /* 갈라지는 바위 */
+      out.push(noise(HIT_AT + 0.020, 0.120, 0.22, 2600, 3.0, 'bandpass'));   /* 금이 가는 소리 */
+      for (var e = 0; e < 7; e++) {
+        out.push(noise(HIT_AT + 0.048 + e * 0.042, 0.032, 0.10 + (e % 3) * 0.02,
+          1100 + (e % 4) * 420, 3.4, 'bandpass'));                /* 불티 타닥 */
+      }
+      out.push(tone(HIT_AT + 0.010, 0.300, 0.14, 74, 'sawtooth', 42));      /* 뜨거운 웅웅 */
       return out;
     }
 

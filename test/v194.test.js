@@ -317,15 +317,15 @@
 
   test('v1.94 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.105.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.105.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.105.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261129-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.106.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.106.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.106.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.105.0', 'TWA 이름');
-    eq(twa.appVersion, '1.105.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 99, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.105.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.106.0', 'TWA 이름');
+    eq(twa.appVersion, '1.106.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 100, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.106.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v194.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

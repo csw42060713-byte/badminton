@@ -8113,7 +8113,24 @@ body {
   flex: 1 1 auto; height: 100%; min-height: 0;
   display: flex; flex-direction: column; padding: 0;
 }
-.sheet.is-rkfull .rksheet > *:not(.rk3d) { display: none; }
+.sheet.is-rkfull .rksheet > *:not(.rk3d) { display: none !important; }
+/* bm-v1.106.0 — 3D 전체화면에서는 도감(펼침 ▴)·카드가 어떤 상태에서도
+ *  비치거나 화면 밑으로 튀어나오지 않습니다. 예전 규칙은 '.rksheet > *' 직계만 숨겨,
+ *  마크업이 한 겹 들어간 상태(카드가 3D 칸 안쪽으로 붙은 경우)에는 맨 아래에 시트 접기
+ *  기호(▴)가 그대로 남아 보였습니다 → 후손 선택자 + !important 로 확실히 가립니다. */
+.sheet.is-rkfull .rkset,
+.sheet.is-rkfull .rkpick,
+.sheet.is-rkfull .rkbrag,
+.sheet.is-rkfull .rkhero,
+.sheet.is-rkfull .rkhearts,
+.sheet.is-rkfull .rkstagebadge,
+.sheet.is-rkfull .rkundo,
+.sheet.is-rkfull .rkactions,
+.sheet.is-rkfull .rkwp { display: none !important; }
+.sheet.is-rkfull .rkset__book summary::after,
+.sheet.is-rkfull .rkset__book[open] summary::after,
+.sheet.is-rkfull summary::after { content: none !important; }
+.sheet.is-rkfull .sheet__panel { overflow: hidden; }
 
 /* 3D 칸을 화면 전체로 */
 .rk3d.is-full {
@@ -8695,6 +8712,16 @@ button.post__rk:active { transform: scale(0.94); }
   background: color-mix(in srgb, var(--sc, #c6f24e) 7%, transparent);
 }
 .rkset__row.is-secret { opacity: 0.7; border-style: dashed; border-color: var(--line); }
+/* bm-v1.106.0 — 일반 유저 '왜 ⚡ 버튼이 없지?' 한 줄 안내(못 연 파츠 · 발견 전 히든) */
+.rkset__why {
+  grid-column: 1 / -1;
+  display: block; margin-top: 2px;
+  font-size: 10.2px; font-weight: 800; letter-spacing: -0.1px; line-height: 1.4;
+  color: color-mix(in srgb, var(--sc, #c6f24e) 42%, var(--muted));
+  word-break: keep-all;
+}
+.rkset__why.is-dim { font-weight: 700; opacity: 0.86; color: var(--muted); }
+.rkset__row.is-secret .rkset__why { grid-column: 1 / -1; }
 .rkset__n { font-size: 11.4px; font-weight: 900; color: var(--text); letter-spacing: -0.2px; }
 .rkset__t { font-size: 10.4px; font-weight: 700; color: var(--muted); align-self: center; }
 .rkset__s { font-size: 10.2px; font-weight: 900; color: color-mix(in srgb, var(--sc, #c6f24e) 58%, var(--muted)); align-self: center; white-space: nowrap; }

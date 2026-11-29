@@ -1355,8 +1355,8 @@
       var y1 = Math.sin(ang) * ry * (1.4 + Math.abs(Math.cos(seed * 1.3 + a)) * 0.9);
       for (s = 0; s < BOLT_SEG; s++) {
         var t0 = s / BOLT_SEG, t1 = (s + 1) / BOLT_SEG;
-        var jx = Math.sin(seed * 6.1 + a * 4.3 + s * 2.7) * 16;
-        var jy = Math.cos(seed * 3.7 + a * 2.1 + s * 3.3) * 14;
+        var jx = Math.sin(seed * 6.1 + a * 4.3 + s * 2.7) * 9;
+        var jy = Math.cos(seed * 3.7 + a * 2.1 + s * 3.3) * 8;
         buf[k++] = x0 + (x1 - x0) * t0 + jx * t0;
         buf[k++] = y0 + (y1 - y0) * t0 + jy * t0;
         buf[k++] = z + Math.sin(seed + s) * 8;
@@ -1600,6 +1600,54 @@
       var aPts = pointCloud(T, 50, 26, '#ffffff', glowTexture('fx_aur_pts', hexRgb(col)), 0.9);
       host.add(aPts);
       out.bits.push({ ring: aBands[0], ring2: aBands[1], points: aPts, mode: 'orbit', seed: 9 });
+    } else if (id === 'riptide') {
+      /* bm-v1.106.0 — 아쿠아 리플: 헤드에서 퍼져 나가는 물결 링 3겹 + 떠오르는 물방울 + 물빛 볕
+       *  · 얼음(뾰족한 결정) · 바람(나선)과 겹치지 않게 '둥근 링이 밀려 나가는' 움직임만 씁니다. */
+      var ripples = [];
+      for (i = 0; i < 3; i++) {
+        /* 헤드보다 큰 반지름 + 앞쪽(z +)에 두어야 물결 고리가 실제로 보입니다 */
+        var rp = new T.Mesh(new T.TorusGeometry(rx * (1.22 + i * 0.17), 3.6 - i * 0.6, 6, 96),
+          new T.MeshBasicMaterial({
+            color: new T.Color(i === 1 ? '#ffffff' : '#8ffff2'), transparent: true, opacity: 0.78,
+            blending: T.AdditiveBlending, depthWrite: false
+          }));
+        rp.position.set(0, 0, 7 + i * 5);
+        host.add(rp);
+        ripples.push(rp);
+      }
+      var drops = pointCloud(T, 44, 15, '#ffffff', glowTexture('fx_riptide', hexRgb(col)), 0.92);
+      host.add(drops);
+      var crest = new T.Sprite(new T.SpriteMaterial({
+        map: glowTexture('fx_riptide_crest', '205,251,255'), color: new T.Color('#bff8ff'),
+        transparent: true, opacity: 0.3, blending: T.AdditiveBlending, depthWrite: false
+      }));
+      crest.position.z = -12;
+      crest.scale.set(rx * 2.1, ry * 1.9, 1);
+      host.add(crest);
+      out.bits.push({ ripples: ripples, crest: crest, points: drops, mode: 'rise', seed: 21, riseH: 170, rx: rx, ry: ry });
+    } else if (id === 'ember') {
+      /* bm-v1.106.0 — 용암 균열: 헤드 뒤로 갈라진 마그마 줄기 + 솟는 불티 + 붉은 열기
+       *  · 불꽃(혀 스프라이트)과 구분되게 '선으로 갈라지는 균열 + 작은 불티'만 씁니다. */
+      var crackGeo = new T.BufferGeometry();
+      var crackBuf = new Float32Array(BOLT_ARMS * BOLT_SEG * 6);
+      boltFill(crackBuf, rx * 0.72, ry * 0.7, 2.7, -12);
+      crackGeo.setAttribute('position', new T.BufferAttribute(crackBuf, 3));
+      var crack = new T.LineSegments(crackGeo, new T.LineBasicMaterial({
+        color: new T.Color('#ffb066'), transparent: true, opacity: 0.7,
+        blending: T.AdditiveBlending, depthWrite: false
+      }));
+      crack.frustumCulled = false;
+      host.add(crack);
+      var heat = new T.Sprite(new T.SpriteMaterial({
+        map: glowTexture('fx_ember_heat', '255,120,40'), color: new T.Color(col),
+        transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false
+      }));
+      heat.scale.set(rx * 2.4, ry * 2.1, 1);
+      heat.position.z = -26;
+      host.add(heat);
+      var magmaPts = pointCloud(T, 56, 20, '#ffffff', glowTexture('fx_ember_pts', '255,178,110'), 0.95);
+      host.add(magmaPts);
+      out.bits.push({ crack: crack, heat: heat, points: magmaPts, mode: 'rise', seed: 22, riseH: 285 });
     } else if (id === 'fire' || id === 'ice' || id === 'thunder') {
       var mapKey = id === 'fire' ? '255,150,70' : (id === 'ice' ? '170,230,255' : '160,215,255');
       var em = pointCloud(T, 64, 56, '#ffffff', glowTexture('sm_' + id, mapKey), 0.95);
@@ -1727,6 +1775,25 @@
           pe.scale.setScalar(0.7 + 0.5 * Math.abs(Math.sin(t * 0.9 + k)));
         }
       }
+      if (b.ripples) {
+        /* 물결 — 가운데에서 바깥으로 밀려 나가며 옅어지는 링 3겹(서로 다른 박자) */
+        for (k = 0; k < b.ripples.length; k++) {
+          var rph = ((t * 0.34 + k / b.ripples.length) % 1);
+          var rsc = 0.92 + rph * 0.3;
+          b.ripples[k].scale.set(rsc, rsc, 1);
+          b.ripples[k].rotation.z = -t * 0.3 + k;
+          b.ripples[k].material.opacity = 0.8 * (1 - rph * 0.85) * (0.8 + 0.2 * Math.sin(t * 3 + k));
+        }
+      }
+      if (b.crest) {
+        b.crest.rotation.z = -t * 0.45;
+        b.crest.material.opacity = 0.26 + Math.sin(t * 2.2) * 0.1;
+      }
+      if (b.crack) {
+        /* 균열 — 천천히 숨 쉬는 마그마 빛 */
+        b.crack.material.opacity = 0.58 + Math.abs(Math.sin(t * 1.7)) * 0.34;
+      }
+      if (b.heat) b.heat.material.opacity = 0.2 + Math.abs(Math.sin(t * 1.9 + 0.6)) * 0.14;
       if (b.halo) b.halo.material.opacity = 0.32 + Math.sin(t * 3.1) * 0.1;
       if (b.flames) {
         for (k = 0; k < b.flames.length; k++) {
@@ -1812,6 +1879,24 @@
    * ============================================================ */
 
   function rgbaOf(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
+
+  /* bm-v1.106.0 — 물결 링 텍스처: 가운데가 비고 테두리가 밝은 고리(작게 그려도 보이게 두껍게) */
+  function rippleTexture(key, col) {
+    var rgb = hexRgb(col);
+    return canvasDraw('ripple_' + key, 256, 256, function (g, w, h) {
+      var c = w / 2;
+      g.clearRect(0, 0, w, h);
+      var rg = g.createRadialGradient(c, c, 0, c, c, c);
+      rg.addColorStop(0, rgbaOf(rgb, 0.04));
+      rg.addColorStop(0.66, rgbaOf(rgb, 0.1));
+      rg.addColorStop(0.80, rgbaOf(rgb, 0.5));
+      rg.addColorStop(0.88, rgbaOf(rgb, 0.95));
+      rg.addColorStop(0.95, rgbaOf(rgb, 0.22));
+      rg.addColorStop(1, rgbaOf(rgb, 0));
+      g.fillStyle = rg;
+      g.fillRect(0, 0, w, h);
+    });
+  }
 
   /* 바닥 오라의 가장 큰 층 — 가운데가 밝고 가장자리로 부드럽게 사라지는 원판 */
   function auraDiscTexture(col) {
@@ -2170,6 +2255,8 @@
     cyclone: 'wind', wind: 'wind',
     confetti: 'gold', champion: 'gold', goldbolt: 'gold', prism: 'gold', gold: 'gold',
     cyber: 'neon', speed: 'neon',
+    riptide: 'water', abyss: 'water', aquaRipple: 'water',
+    ember: 'lava', magmaCore: 'lava', copperForge: 'lava',
     aurora: 'aurora'
   };
   function impactKindOf(fx) {
@@ -2768,6 +2855,45 @@
       g.add(out.bits.rift.group);
       out.bits.vortex = buildVortexDisc(T, col, col2);
       g.add(out.bits.vortex.group);
+    } else if (fx === 'riptide') {
+      /* bm-v1.106.0 — 아쿠아 리프/심연: 바닥에서 퍼지는 물결 링 + 물빛 안개 + 떠오르는 물방울 */
+      out.bits.waves = buildFloorRipples(T, col, col2, floorY);
+      g.add(out.bits.waves.group);
+      var wmist = new T.Mesh(new T.PlaneGeometry(1200, 1200), new T.MeshBasicMaterial({
+        map: auraDiscTexture(col), color: new T.Color(col2), transparent: true, opacity: 0.18,
+        blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+      }));
+      wmist.rotation.x = -Math.PI / 2;
+      wmist.position.set(0, floorY + 26, -20);
+      g.add(wmist);
+      out.bits.waterMist = wmist;
+      var bubbles = pointCloud(T, 120, 16, '#ffffff', glowTexture('set_aqua_' + rgb, '205,251,255'), 0.9);
+      g.add(bubbles);
+      out.bits.bubbles = { pts: bubbles, n: 120 };
+    } else if (fx === 'ember') {
+      /* bm-v1.106.0 — 코퍼 포지/마그마: 바닥이 갈라지고 용암 못 + 불티가 솟습니다 */
+      out.bits.rift = buildFloorRift(T, '#ff9a52', col2, floorY);
+      g.add(out.bits.rift.group);
+      var pool2 = new T.Mesh(new T.PlaneGeometry(1250, 1250), new T.MeshBasicMaterial({
+        map: auraDiscTexture(col), color: new T.Color('#ffb066'), transparent: true, opacity: 0.24,
+        blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+      }));
+      pool2.rotation.x = -Math.PI / 2;
+      pool2.position.set(0, floorY + 8, -4);
+      g.add(pool2);
+      out.bits.lavaPool = pool2;
+      var magmaPts = pointCloud(T, 150, 20, '#ffffff', glowTexture('set_magma_' + rgb, '255,190,120'), 0.95);
+      g.add(magmaPts);
+      out.bits.magma = { pts: magmaPts, n: 150 };
+      out.rain = buildRain(T, { kind: 'fire', col: col, col2: col2, n: 10, floorY: floorY, seed: 7.3 });
+      g.add(out.rain.group);
+      out.bits.warm = new T.Mesh(new T.PlaneGeometry(1100, 1100), new T.MeshBasicMaterial({
+        map: auraDiscTexture(col2), color: new T.Color(col), transparent: true, opacity: 0.22,
+        blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+      }));
+      out.bits.warm.rotation.x = -Math.PI / 2;
+      out.bits.warm.position.set(0, floorY + 30, -10);
+      g.add(out.bits.warm);
     }
     return out;
   }
@@ -2799,6 +2925,31 @@
     });
   }
 
+  /* bm-v1.106.0 — 바닥에서 퍼져 나가는 물결 링(수면에 돌을 던진 느낌) */
+  function buildFloorRipples(T, col, col2, floorY) {
+    var g = new T.Group();
+    var rings = [], i;
+    for (i = 0; i < 4; i++) {
+      var m = new T.Mesh(new T.TorusGeometry(210, 3.4 - i * 0.5, 8, 100),
+        new T.MeshBasicMaterial({
+          color: new T.Color(i % 2 ? '#e2fdff' : col), transparent: true, opacity: 0.42,
+          blending: T.AdditiveBlending, depthWrite: false
+        }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(0, floorY + 5 + i * 0.8, -6);
+      g.add(m);
+      rings.push(m);
+    }
+    var glow = new T.Mesh(new T.PlaneGeometry(1050, 1050), new T.MeshBasicMaterial({
+      map: auraDiscTexture(col), color: new T.Color(col2), transparent: true, opacity: 0.2,
+      blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+    }));
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.y = floorY + 4;
+    g.add(glow);
+    return { group: g, rings: rings, glow: glow };
+  }
+
   /* 세트 연출을 걷어낼 때 지오메트리·재질만 정리합니다(텍스처는 캐시라 그대로) */
   function disposeGroup(g) {
     if (!g) return;
@@ -2822,6 +2973,40 @@
     if (b.rift) {
       b.rift.lines.material.opacity = 0.36 + Math.abs(Math.sin(t * 2.3)) * 0.42;
       b.rift.glow.material.opacity = 0.14 + Math.abs(Math.sin(t * 1.4 + 0.7)) * 0.14;
+    }
+    /* bm-v1.106.0 — 물결(퍼지는 링 · 물빛 안개 · 떠오르는 물방울)와 용암 못 */
+    if (b.waves) {
+      for (i = 0; i < b.waves.rings.length; i++) {
+        var wph = ((t * 0.34 + i / b.waves.rings.length) % 1);
+        var wsc = 0.5 + wph * 1.35;
+        b.waves.rings[i].scale.set(wsc, wsc, 1);
+        b.waves.rings[i].material.opacity = 0.5 * (1 - wph) * (0.7 + 0.3 * Math.sin(t * 2.6 + i));
+      }
+      b.waves.glow.material.opacity = 0.16 + Math.sin(t * 1.1) * 0.05;
+    }
+    if (b.waterMist) b.waterMist.material.opacity = 0.14 + Math.sin(t * 1.3 + 0.4) * 0.05;
+    if (b.bubbles) {
+      var bb = b.bubbles.pts.geometry.attributes.position;
+      for (k = 0; k < b.bubbles.n; k++) {
+        var q1 = Math.abs(Math.sin(k * 8.31)) % 1;
+        var q2 = Math.abs(Math.sin(k * 3.93)) % 1;
+        var lifeB = ((t * (0.12 + q1 * 0.14) + q1) % 1);
+        var radB = 40 + lifeB * 210 + q2 * 60;
+        bb.setXYZ(k, Math.cos(k * 2.7 + lifeB * 3) * radB, -320 + lifeB * 560, Math.sin(k * 1.9 + lifeB * 2) * radB * 0.45 - 20);
+      }
+      bb.needsUpdate = true;
+    }
+    if (b.lavaPool) b.lavaPool.material.opacity = 0.2 + Math.abs(Math.sin(t * 1.5)) * 0.1;
+    if (b.magma) {
+      var mg = b.magma.pts.geometry.attributes.position;
+      for (k = 0; k < b.magma.n; k++) {
+        var g1 = Math.abs(Math.sin(k * 7.13)) % 1;
+        var g2 = Math.abs(Math.sin(k * 4.61)) % 1;
+        var lifeM = ((t * (0.14 + g1 * 0.15) + g1) % 1);
+        var radM = 60 + lifeM * 200;
+        mg.setXYZ(k, Math.cos(k * 2.1 + t * 0.8) * radM, -340 + lifeM * 620, Math.sin(k * 1.5 + t * 0.6) * radM * 0.5 - 30);
+      }
+      mg.needsUpdate = true;
     }
     if (b.vortex) {
       b.vortex.a.rotation.z = t * 0.26;
@@ -3865,6 +4050,58 @@
       var aur = [], q2;
       for (q2 = 0; q2 < 3; q2++) aur.push(mkSprite(auraDiscTexture('#c6ffe9'), '#9be7ff'));
       K.parts.aurora = aur;
+      /* ⑧ bm-v1.106.0 — 물결: 타점에서 퍼지는 물결 링 3겹 + 튀는 물방울 12개 */
+      var wRings = [], wDrops = [], wi;
+      for (wi = 0; wi < 3; wi++) {
+        var wm2 = new T.Mesh(new T.TorusGeometry(70, 2.2 - wi * 0.4, 6, 80),
+          new T.MeshBasicMaterial({
+            color: new T.Color('#dffdff'), transparent: true, opacity: 0,
+            blending: T.AdditiveBlending, depthWrite: false
+          }));
+        wm2.visible = false;
+        wm2.frustumCulled = false;
+        scene.add(wm2);
+        wRings.push(wm2);
+      }
+      var dropTex = glowTexture('kit_water', '170,240,255');
+      for (wi = 0; wi < 12; wi++) wDrops.push(mkSprite(dropTex, '#e6feff'));
+      K.parts.water = { rings: wRings, drops: wDrops };
+      /* ⑨ bm-v1.106.0 — 용암: 바닥을 가르는 균열 3겹 + 뜨거운 암석 조각 10개 */
+      var lCracks = [], lRocks = [], li2, cw, cs;
+      for (li2 = 0; li2 < 3; li2++) {
+        var cpos = [];
+        for (cw = 0; cw < 14; cw++) {
+          var ca = (cw / 14) * Math.PI * 2 + li2 * 0.42;
+          var cr0 = 26 + (cw % 3) * 18;
+          var clen = 130 + (cw % 5) * 74;
+          for (cs = 0; cs < 3; cs++) {
+            var ct0 = cs / 3, ct1 = (cs + 1) / 3;
+            cpos.push(Math.cos(ca) * (cr0 + clen * ct0), 0, Math.sin(ca) * (cr0 + clen * ct0) * 0.6);
+            cpos.push(Math.cos(ca) * (cr0 + clen * ct1), 0, Math.sin(ca) * (cr0 + clen * ct1) * 0.6);
+          }
+        }
+        var cgeo = new T.BufferGeometry();
+        cgeo.setAttribute('position', new T.Float32BufferAttribute(cpos, 3));
+        var cmesh = new T.LineSegments(cgeo, new T.LineBasicMaterial({
+          color: new T.Color('#ffb066'), transparent: true, opacity: 0,
+          blending: T.AdditiveBlending, depthWrite: false
+        }));
+        cmesh.visible = false;
+        cmesh.frustumCulled = false;
+        scene.add(cmesh);
+        lCracks.push(cmesh);
+      }
+      var rockGeo = new T.IcosahedronGeometry(11, 0);
+      for (li2 = 0; li2 < 10; li2++) {
+        var rk = new T.Mesh(rockGeo, new T.MeshBasicMaterial({
+          color: new T.Color('#ffb066'), transparent: true, opacity: 0,
+          blending: T.AdditiveBlending, depthWrite: false
+        }));
+        rk.visible = false;
+        scene.add(rk);
+        lRocks.push(rk);
+      }
+      K.parts.lava = { cracks: lCracks, rocks: lRocks };
       kit = K;
       return kit;
     }
@@ -3881,7 +4118,7 @@
         parts2.bolt[i].mat.color = new T.Color(kit.col2);
       }
       for (i = 0; i < parts2.spikes.list.length; i++) {
-        parts2.spikes.list[i].material.color = new T.Color(kit.col2);
+        parts2.spikes.list[i].material.color = new T.Color(kit.col);
         parts2.spikes.list[i].visible = false;
       }
       for (i = 0; i < parts2.flames.length; i++) {
@@ -3903,6 +4140,22 @@
       for (i = 0; i < parts2.aurora.length; i++) {
         parts2.aurora[i].material.color = new T.Color(kit.col2);
         parts2.aurora[i].visible = false;
+      }
+      for (i = 0; i < parts2.water.rings.length; i++) {
+        parts2.water.rings[i].material.color = new T.Color(kit.col);
+        parts2.water.rings[i].visible = false;
+      }
+      for (i = 0; i < parts2.water.drops.length; i++) {
+        parts2.water.drops[i].material.color = new T.Color(kit.col2);
+        parts2.water.drops[i].visible = false;
+      }
+      for (i = 0; i < parts2.lava.cracks.length; i++) {
+        parts2.lava.cracks[i].material.color = new T.Color(kit.col);
+        parts2.lava.cracks[i].visible = false;
+      }
+      for (i = 0; i < parts2.lava.rocks.length; i++) {
+        parts2.lava.rocks[i].material.color = new T.Color(kit.col);
+        parts2.lava.rocks[i].visible = false;
       }
       /* 조각이 퍼질 방향은 정타 때 한 번만 정합니다 */
       kit.dirs = [];
@@ -3953,6 +4206,21 @@
       if (kit.kind === 'aurora') {
         for (i = 0; i < P.aurora.length; i++) P.aurora[i].visible = true;
       }
+      if (kit.kind === 'water') {
+        for (i = 0; i < P.water.rings.length; i++) {
+          P.water.rings[i].position.copy(hitPos);
+          P.water.rings[i].visible = true;
+        }
+        for (i = 0; i < P.water.drops.length; i++) P.water.drops[i].visible = true;
+      }
+      if (kit.kind === 'lava') {
+        for (i = 0; i < P.lava.cracks.length; i++) {
+          var ck0 = P.lava.cracks[i];
+          ck0.position.set(hitPos.x, floorY + 5 + i * 0.6, hitPos.z - 10);
+          ck0.visible = true;
+        }
+        for (i = 0; i < P.lava.rocks.length; i++) P.lava.rocks[i].visible = true;
+      }
     }
 
     /* 정타 뒤 시간(after ms)에 따른 테마 임팩트 */
@@ -3976,7 +4244,7 @@
           sm2.position.copy(hitPos).addScaledVector(d, len * 0.5);
           sm2.quaternion.setFromUnitVectors(up3, d);
           sm2.scale.set(0.7 + grow * 0.6, len / 170, 0.7 + grow * 0.6);
-          sm2.material.opacity = Math.max(0, 0.92 * (1 - t));
+          sm2.material.opacity = Math.max(0, 0.82 * (1 - t) * (1 - t * 0.35));
           sm2.visible = after < 460;
         }
       }
@@ -3987,9 +4255,9 @@
           var rise = 40 + easeOut3(clamp01(after / 380)) * 210;
           P.flames[i].position.set(hitPos.x + Math.cos(a) * rad, hitPos.y + rise * (0.5 + (i % 3) * 0.22),
             hitPos.z + Math.sin(a) * rad * 0.7);
-          var fs = 70 + (1 - t) * 90;
+          var fs = 46 + (1 - t) * 54;
           P.flames[i].scale.set(fs, fs * 1.5, 1);
-          P.flames[i].material.opacity = Math.max(0, 0.9 * (1 - t) * (1 - t));
+          P.flames[i].material.opacity = Math.max(0, 0.95 * (1 - t) * (1 - t * 0.6));
         }
       }
       if (kit.kind === 'wind') {
@@ -4033,6 +4301,50 @@
           au.position.set(hitPos.x + (i - 1) * 40, hitPos.y + 30 + i * 24, hitPos.z);
           au.scale.set(asc, asc * 0.8, 1);
           au.material.opacity = Math.max(0, 0.8 * (1 - t));
+        }
+      }
+      /* bm-v1.106.0 — 물결: 타점에서 링이 밀려 나가고 물방울이 사방으로 튀며 떨어집니다 */
+      if (kit.kind === 'water') {
+        for (i = 0; i < P.water.rings.length; i++) {
+          var wp = clamp01((after - i * 60) / 400);
+          var wr2 = P.water.rings[i];
+          /* 타점에서 퍼지는 물결 — 카메라를 향한 고리가 바깥으로 밀려 나갑니다 */
+          var wsc2 = 0.42 + easeOut3(wp) * (1.35 - i * 0.22);
+          wr2.scale.set(wsc2, wsc2, 1);
+          wr2.rotation.z = after * 0.001 * (i % 2 ? -1 : 1);
+          wr2.material.opacity = Math.max(0, 0.62 * (1 - wp) * (i === 0 ? 1 : 0.6));
+          wr2.visible = after < 580 && wp > 0;
+        }
+        for (i = 0; i < P.water.drops.length; i++) {
+          var wd2 = P.water.drops[i];
+          var wv2 = kit.dirs[i % kit.dirs.length];
+          var wdist = 26 + easeOut3(clamp01(after / 380)) * (240 + (i % 4) * 46);
+          wd2.position.copy(hitPos).addScaledVector(wv2, wdist);
+          wd2.position.y -= clamp01(after / 560) * 90;
+          var wds2 = 34 + (1 - t) * 26 + (i % 3) * 6;
+          wd2.scale.set(wds2, wds2 * 1.35, 1);
+          wd2.material.opacity = Math.max(0, 0.9 * (1 - t) * (1 - t));
+        }
+      }
+      /* bm-v1.106.0 — 용암: 바닥 균열이 번지고 뜨거운 조각이 튀어 올랐다 떨어집니다 */
+      if (kit.kind === 'lava') {
+        for (i = 0; i < P.lava.cracks.length; i++) {
+          var ck2 = P.lava.cracks[i];
+          var cgrow = 0.35 + easeOut3(clamp01(after / 260)) * 1.35;
+          ck2.visible = after < 580;
+          ck2.scale.set(cgrow, 1, cgrow);
+          ck2.material.opacity = Math.max(0, 0.86 * (1 - t) * (0.62 + 0.38 * Math.abs(Math.sin(after * 0.05 + i))));
+        }
+        for (i = 0; i < P.lava.rocks.length; i++) {
+          var rk2 = P.lava.rocks[i];
+          var rv2 = kit.dirs[(i + 5) % kit.dirs.length];
+          var rd2 = 22 + easeOut3(clamp01(after / 400)) * (215 + (i % 3) * 62);
+          rk2.position.copy(hitPos).addScaledVector(rv2, rd2);
+          rk2.position.y -= clamp01(after / 560) * 170;
+          rk2.rotation.set(after * 0.007 * (i % 3 + 1), after * 0.005 * (i % 2 + 1), i);
+          var rs2 = (1 - t) * (0.85 + (i % 4) * 0.28) + 0.16;
+          rk2.scale.setScalar(rs2);
+          rk2.material.opacity = Math.max(0, 0.95 * (1 - t));
         }
       }
     }
@@ -4080,6 +4392,10 @@
         var wKind = impactKindOf(look.effect.id);
         if (wKind === 'ice' || wKind === 'fire') {
           setScene = buildWeatherScene(T, { fx: wKind, color: look.effect.color, color2: '#ffffff' }, floorY);
+          if (setScene) scene.add(setScene.group);
+        } else if (wKind === 'water' || wKind === 'lava') {
+          /* bm-v1.106.0 — 물결·용암 효과만 입어도 같은 연출이 바닥에서 살아나게 */
+          setScene = buildSetScene(T, { fx: wKind === 'water' ? 'riptide' : 'ember', color: look.effect.color, color2: '#ffffff' }, floorY);
           if (setScene) scene.add(setScene.group);
         }
       }
