@@ -551,22 +551,28 @@
      *  파랑 → 라벤더 → 샴패인으로 천천히 물들며 흘러 '오팔'처럼 보입니다.
      *  (지원하지 않는 WebGL1 기기에서는 그냥 금속 프레임으로 보입니다.) */
     if (metal && look.frame.irid) {
+      /* bm-v1.109.0 — 셀레스티얼 오팔을 '진주빛 홀로그램'으로 끌어올렸습니다.
+       *  v1.108 은 짙은 남보라 금속이라 다른 보급형 프레임과 실루엣 차이가 거의 없었습니다.
+       *  이제 바탕을 진주 화이트 쪽으로 크게 밝히고, 간섭 두께 범위를 넓혀
+       *  돌릴 때 골드·시안·라벤더가 한꺼번에 흐릅니다(발광은 renderFrame 이 색을 천천히 돌립니다). */
       if ('iridescence' in mat) {
         mat.iridescence = 1;
-        mat.iridescenceIOR = 1.9;
-        if ('iridescenceThicknessRange' in mat) mat.iridescenceThicknessRange = [220, 760];
+        mat.iridescenceIOR = 2.25;
+        if ('iridescenceThicknessRange' in mat) mat.iridescenceThicknessRange = [110, 1000];
       }
-      mat.color = c.clone().multiplyScalar(1.08);
-      mat.metalness = 0.62;
-      mat.roughness = 0.13;
-      mat.envMapIntensity = 2.1;
+      var opal = c.clone().lerp(new T.Color('#d9e2ff'), 0.40);
+      mat.color = opal.clone().multiplyScalar(1.02);
+      mat.metalness = 0.36;
+      mat.roughness = 0.065;
+      mat.envMapIntensity = 3.0;
       mat.clearcoat = 1;
-      mat.clearcoatRoughness = 0.05;
-      mat.emissive = c.clone().multiplyScalar(0.14);
-      mat.emissiveIntensity = 1;
+      mat.clearcoatRoughness = 0.03;
+      mat.emissive = opal.clone().multiplyScalar(0.24);
+      mat.emissiveIntensity = 1.1;
+      mat.specularIntensity = 1.0;
       mat.sheen = 1;
       if ('sheenColor' in mat) mat.sheenColor = new T.Color(look.frame.shine || '#e6ecff');
-      if ('sheenRoughness' in mat) mat.sheenRoughness = 0.25;
+      if ('sheenRoughness' in mat) mat.sheenRoughness = 0.18;
     }
     return mat;
   }
@@ -1583,7 +1589,7 @@
         var cn0 = new T.Sprite(new T.SpriteMaterial({
           map: flameTexture(),
           color: new T.Color(i % 2 ? '#ffb347' : '#ff7a2f'),
-          transparent: true, opacity: 0.62, blending: T.AdditiveBlending, depthWrite: false
+          transparent: true, opacity: 0.52, blending: T.AdditiveBlending, depthWrite: false
         }));
         var a0 = (i / 6) * Math.PI * 2 - Math.PI / 2;
         cn0.position.set(Math.cos(a0) * rx * 0.74, Math.sin(a0) * ry * 0.58 - 12, -18);
@@ -1736,99 +1742,157 @@
       host.add(magmaPts);
       out.bits.push({ crack: crack, heat: heat, points: magmaPts, mode: 'rise', seed: 22, riseH: 285 });
     } else if (id === 'celestial') {
-      /* bm-v1.108.0 — 👑 셀레스티얼 프리즘 (라켓 연출)
-       *  '라켓을 감싸며 올라가는 빛'을 네 겹으로 나누어, 어느 프레임을 잡아도
-       *  큰 회색 면이 아니라 가는 빛줄기·작은 결정·반짝임으로 읽히게 했습니다.
-       *   ① 빛 고리 2겹 — 끊김 없는 부드러운 띠가 반대 방향으로 천천히 돌며 숨 쉽니다.
-       *   ② 별빛 리본 2겹 + 코어 1겹 — 헤드를 감아 올라가는 나선. 넓고 옅은 겹 위에
-       *      아주 가는 밝은 선을 하나 얹어 '빛의 궤적'으로 보이게 합니다.
-       *   ③ 프리즘 결정 6 — 작은 보석 알갱이가 제 궤도로 떠돌며 돕니다.
-       *   ④ 보케 8 + 별 4 — 공기감과 깊이. 별은 제 박자로 트윙클합니다. */
-      /* 공통으로 깔리는 흰 코어 광휘는 셀레스티얼에서는 너무 크고 밝아
-       * 가운데가 뭉개진 흰 덩어리로 보입니다 — 작고 옅게 줄입니다. */
+      /* bm-v1.109.0 — 👑 셀레스티얼 프리즘 (라켓 연출) 2차 대개편
+       *  "별로 특별한 거 같지 않은데" 피드백을 그대로 반영했습니다.
+       *  v1.108 은 ① 짙은 남보라 프레임 ② 가는 회색 선 리본 ③ 작은 별 5개라
+       *  다른 보급형 라켓과 실루엣 차이가 거의 없었습니다. 지금은 다섯 겹이 서로 다른 박자로 삽니다.
+       *   ① 프리즘 리본 3겹 — 시안→라벤더→샴페인→핑크가 길이 따라 흐르는 넓은 빛줄기
+       *   ② 별빛 코어 2겹 — 리본 위에 얹는 아주 가는 흰 선(빛이 흐르는 방향이 보임)
+       *   ③ 성좌 후광 — 라켓 뒤에서 천천히 도는 금빛·시안 고리 2겹 + 그 위에 박힌 별 12개
+       *   ④ 프리즘 결정 8 + 3색 별빛 파티클 54 — 라켓을 가리지 않고 주변을 돕니다
+       *   ⑤ 보케 8 + 별 6 — 공기감과 깊이
+       *  공통으로 깔리는 흰 코어 광휘는 셀레스티얼에서는 너무 크고 밝아
+       *  가운데가 뭉개진 흰 덩어리로 보입니다 — 작고 옅게 줄입니다. */
       for (var cb = 0; cb < out.bits.length; cb++) {
         if (out.bits[cb].core) {
-          out.bits[cb].base = 0.20;
-          out.bits[cb].aw *= 0.55;
-          out.bits[cb].ah *= 0.55;
-          out.bits[cb].core.material.opacity = 0.20;
+          out.bits[cb].base = 0.16;
+          out.bits[cb].aw *= 0.50;
+          out.bits[cb].ah *= 0.50;
+          out.bits[cb].core.material.opacity = 0.16;
           out.bits[cb].core.scale.set(out.bits[cb].aw, out.bits[cb].ah, 1);
         }
       }
-      var cRings = [], cRingBase = [];
+
+      /* ③ 성좌 후광 — 라켓 뒤에서 도는 고리 2겹 + 고리에 박힌 별 12개 */
+      var cHaloG = new T.Group();
+      cHaloG.position.set(0, 0, -44);
+      /* 뒤에서 은은하게 번지는 오팔 광휘 — 헤드 뒤가 살짝 젖어 보이게 */
+      var cOpal = new T.Sprite(new T.SpriteMaterial({
+        map: glowTexture('fx_cel_opal', '198,214,255'), color: new T.Color('#d6e4ff'),
+        transparent: true, opacity: 0.14, blending: T.AdditiveBlending, depthWrite: false
+      }));
+      cOpal.scale.set(rx * 3.4, ry * 3.2, 1);
+      cOpal.position.z = -30;
+      cHaloG.add(cOpal);
+      /* 무지개 프리즘 후광 2겹 — 서로 반대로 천천히 돌며 '성좌'처럼 색이 흐릅니다 */
+      var cPrism = [];
       for (i = 0; i < 2; i++) {
-        var cr2 = new T.Sprite(new T.SpriteMaterial({
-          map: softRingTexture('fx_cel_' + i + hexRgb(i ? '#d9c9ff' : col), i ? '#d9c9ff' : col, false),
-          color: new T.Color(i ? '#e8dcff' : col), transparent: true, opacity: 0.16,
+        var phm = new T.Sprite(new T.SpriteMaterial({
+          map: prismHaloTexture('a' + i), color: new T.Color('#ffffff'),
+          transparent: true, opacity: i ? 0.34 : 0.52,
           blending: T.AdditiveBlending, depthWrite: false
         }));
-        cr2.position.set(0, 0, -12 - i * 18);
-        var rb0 = rx * (2.28 - i * 0.46);
-        cr2.scale.set(rb0, rb0, 1);
-        host.add(cr2);
-        cRings.push(cr2);
-        cRingBase.push(rb0);
+        var phs = rx * (i ? 3.5 : 2.9);
+        phm.scale.set(phs, phs, 1);
+        phm.position.z = -34 - i * 16;
+        phm.material.rotation = i ? 2.1 : 0.4;
+        cHaloG.add(phm);
+        cPrism.push(phm);
       }
-
-      /* 별빛 리본 — 넓고 옅은 겹 + 좁고 밝은 코어 */
-      var cRibs = [];
+      var cHaloRings = [];
+      var HALO_COL = ['#ffdca8', '#a8dcff'];
+      for (i = 0; i < 1; i++) {
+        var hr2 = new T.Mesh(new T.TorusGeometry(rx * (1.24 + i * 0.20), 2.4 - i * 0.7, 6, 96),
+          new T.MeshBasicMaterial({
+            color: new T.Color(HALO_COL[i]), transparent: true, opacity: 0.42,
+            blending: T.AdditiveBlending, depthWrite: false
+          }));
+        hr2.position.z = -6 - i * 12;
+        hr2.rotation.set(i ? 0.40 : 0, i ? 0.24 : 0, i ? 0.12 : 0);
+        cHaloG.add(hr2);
+        cHaloRings.push(hr2);
+      }
+      /* 고리 뒤에 깔리는 부드러운 빛 띠 — 가는 철사 고리가 아니라 빛으로 보이게 */
+      var cHaloGlow = [];
       for (i = 0; i < 2; i++) {
+        var hg2 = new T.Sprite(new T.SpriteMaterial({
+          map: softRingTexture('fx_cel_hg' + i + hexRgb(HALO_COL[i]), HALO_COL[i], false),
+          color: new T.Color(HALO_COL[i]), transparent: true, opacity: 0.24,
+          blending: T.AdditiveBlending, depthWrite: false
+        }));
+        var hgr = rx * (1.24 + i * 0.20) * 2.6;
+        hg2.scale.set(hgr, hgr, 1);
+        hg2.position.z = -8 - i * 12;
+        hg2.material.rotation = (i ? 0.5 : -0.3);
+        hg2.material.opacity = 0.30;
+        cHaloG.add(hg2);
+        cHaloGlow.push(hg2);
+      }
+      var cHaloStars = [];
+      for (i = 0; i < 12; i++) {
+        var hst = new T.Sprite(new T.SpriteMaterial({
+          map: starTexture(), color: new T.Color(i % 3 === 0 ? '#ffe9c9' : (i % 3 === 1 ? '#ffffff' : '#bcd8ff')),
+          transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false
+        }));
+        hst.userData = { a: (i / 12) * Math.PI * 2, r: rx * (1.24 + (i % 2) * 0.20), s: 24 + (i % 4) * 7, ph: i * 0.77 };
+        hst.scale.set(hst.userData.s, hst.userData.s, 1);
+        cHaloG.add(hst);
+        cHaloStars.push(hst);
+      }
+      host.add(cHaloG);
+
+      /* ① 프리즘 리본 3겹 — 무지갯빛이 길이 따라 흐르는 넓은 빛줄기 */
+      var cRibs = [];
+      var RIB_TONE = ['#ffffff', '#fff6e2', '#ffeaf4'];
+      for (i = 0; i < 3; i++) {
         var rpts = [];
-        for (var s3 = 0; s3 <= 44; s3++) {
-          var u3 = s3 / 44;
-          var ang3 = u3 * Math.PI * 2 * 1.15 + i * Math.PI * 1.06;
-          var rad3 = rx * (1.03 + 0.10 * Math.sin(u3 * Math.PI));
+        for (var s3 = 0; s3 <= 46; s3++) {
+          var u3 = s3 / 46;
+          var ang3 = u3 * Math.PI * 2 * 1.18 + i * Math.PI * 0.72;
+          var rad3 = rx * (0.98 + 0.13 * Math.sin(u3 * Math.PI) + i * 0.05);
           rpts.push(new T.Vector3(
             Math.cos(ang3) * rad3,
-            -ry * 1.02 + u3 * ry * 2.48,
-            Math.sin(ang3) * 22 - 12
+            -ry * 1.12 + u3 * ry * 2.66,
+            Math.sin(ang3) * 26 - 10 + i * 5
           ));
         }
-        var rib = new T.Mesh(trailRibbon(T, rpts, 5.2, 1.5), new T.MeshBasicMaterial({
-          map: ribbonTexture('fx_cel_rib' + i + hexRgb(i ? '#ffd9a8' : '#a8c6ff'), i ? '#ffd9a8' : '#a8c6ff'),
-          color: new T.Color(i ? '#ffd9a8' : '#a8c6ff'), transparent: true, opacity: 0.44,
+        var ribM2 = new T.Mesh(trailRibbon(T, rpts, 24.0 - i * 3.2, 4.0), new T.MeshBasicMaterial({
+          map: prismRibbonTexture('a' + i, i),
+          color: new T.Color(RIB_TONE[i]), transparent: true, opacity: 0.82,
           blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
         }));
-        rib.frustumCulled = false;
-        host.add(rib);
-        cRibs.push(rib);
+        ribM2.frustumCulled = false;
+        host.add(ribM2);
+        cRibs.push(ribM2);
       }
-      /* 코어 — 리본 위에 얹는 아주 가는 밝은 선(빛이 흐르는 방향이 보입니다) */
-      var cCore = new T.Mesh(trailRibbon(T, (function () {
-        var pts = [];
-        for (var s4 = 0; s4 <= 44; s4++) {
-          var u4 = s4 / 44;
-          var a4 = u4 * Math.PI * 2 * 1.15 + Math.PI * 0.06;
-          var r4 = rx * (1.03 + 0.10 * Math.sin(u4 * Math.PI));
-          pts.push(new T.Vector3(Math.cos(a4) * r4, -ry * 1.02 + u4 * ry * 2.48, Math.sin(a4) * 22 - 12));
+      /* ② 별빛 코어 2겹 — 리본 위에 얹는 아주 가는 밝은 선 */
+      var cCores = [];
+      for (i = 0; i < 2; i++) {
+        var ptsC = [];
+        for (var s4 = 0; s4 <= 46; s4++) {
+          var u4 = s4 / 46;
+          var a4 = u4 * Math.PI * 2 * 1.18 + i * Math.PI * 0.72 + 0.05;
+          var r4 = rx * (0.98 + 0.13 * Math.sin(u4 * Math.PI) + i * 0.05);
+          ptsC.push(new T.Vector3(Math.cos(a4) * r4, -ry * 1.12 + u4 * ry * 2.66, Math.sin(a4) * 26 - 12 + i * 5));
         }
-        return pts;
-      })(), 1.8, 0.7), new T.MeshBasicMaterial({
-        map: ribbonTexture('fx_cel_core', '#ffffff'),
-        color: new T.Color('#ffffff'), transparent: true, opacity: 0.66,
-        blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
-      }));
-      cCore.frustumCulled = false;
-      host.add(cCore);
+        var coreM2 = new T.Mesh(trailRibbon(T, ptsC, 2.8, 0.9), new T.MeshBasicMaterial({
+          map: ribbonTexture('fx_cel_core_v9' + i, '#ffffff'),
+          color: new T.Color(i ? '#fff0d4' : '#ffffff'), transparent: true, opacity: 0.88,
+          blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+        }));
+        coreM2.frustumCulled = false;
+        host.add(coreM2);
+        cCores.push(coreM2);
+      }
 
-      /* 프리즘 결정 — 작은 보석 알갱이(화면에서 8~14px) */
+      /* ④ 프리즘 결정 — 작은 보석 알갱이(화면에서 10~16px) */
       var cCry = [];
       var cryMat = new T.MeshPhysicalMaterial({
-        color: new T.Color('#bcd4ff'), metalness: 0.15, roughness: 0.03,
-        clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2,
-        emissive: new T.Color('#5f7fe0'), emissiveIntensity: 0.45,
-        transparent: true, opacity: 0.45, flatShading: true
+        color: new T.Color('#dceeff'), metalness: 0.15, roughness: 0.02,
+        clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.8,
+        emissive: new T.Color('#7fa2ff'), emissiveIntensity: 0.75,
+        transparent: true, opacity: 0.62, flatShading: true
       });
       if ('iridescence' in cryMat) {
-        cryMat.iridescence = 1; cryMat.iridescenceIOR = 2.0;
-        if ('iridescenceThicknessRange' in cryMat) cryMat.iridescenceThicknessRange = [140, 640];
+        cryMat.iridescence = 1; cryMat.iridescenceIOR = 2.2;
+        if ('iridescenceThicknessRange' in cryMat) cryMat.iridescenceThicknessRange = [110, 900];
       }
-      for (i = 0; i < 6; i++) {
-        var cg = new T.Mesh(new T.OctahedronGeometry(2.0 + (i % 3) * 0.9, 0), cryMat);
+      for (i = 0; i < 8; i++) {
+        var cg = new T.Mesh(new T.OctahedronGeometry(2.3 + (i % 3) * 1.0, 0), cryMat);
         cg.userData = {
-          a: (i / 6) * Math.PI * 2 + 0.4,
+          a: (i / 8) * Math.PI * 2 + 0.4,
           sp: 0.24 + (i % 4) * 0.07,
-          r: 1.0 + (i % 3) * 0.10,
+          r: 1.04 + (i % 3) * 0.13,
           z: -26 + (i % 4) * 12
         };
         cg.scale.set(0.8, 1.6, 0.8);
@@ -1836,11 +1900,20 @@
         cCry.push(cg);
       }
 
-      /* 보케 — 아주 옅은 둥근 빛이 천천히 떠오릅니다 */
+      /* ④ 별빛 파티클 3색 — 시안·샴페인·핑크가 라켓 주변을 제 궤도로 돕니다 */
+      var SPARK = ['175,228,255', '255,214,160', '255,186,224'];
+      var cSparks = [];
+      for (i = 0; i < 3; i++) {
+        var spk = pointCloud(T, 18, 15, '#ffffff', glowTexture('fx_cel_spk' + i, SPARK[i]), 0.95);
+        host.add(spk);
+        cSparks.push({ pts: spk, n: 18, seed: i * 9.3 });
+      }
+
+      /* ⑤ 보케 — 아주 옅은 둥근 빛이 천천히 떠오릅니다 */
       var cBokeh = [];
-      var BOKE = ['#a9c9ff', '#ffe9c9', '#d9c9ff'];
+      var BOKE = ['#a9c9ff', '#ffe4c2', '#e2ccff', '#ffc9e2'];
       for (i = 0; i < 8; i++) {
-        var bc = BOKE[i % 3];
+        var bc = BOKE[i % 4];
         var bk = new T.Sprite(new T.SpriteMaterial({
           map: glowTexture('fx_cel_bk' + i + hexRgb(bc), hexRgb(bc)),
           color: new T.Color(bc), transparent: true, opacity: 0,
@@ -1849,7 +1922,7 @@
         bk.userData = {
           x: Math.cos((i / 8) * Math.PI * 2 + 0.9) * rx * (1.02 + (i % 3) * 0.42),
           z: -44 + (i % 5) * 13,
-          s: 18 + (i % 4) * 12,
+          s: 20 + (i % 4) * 13,
           ph: (i * 0.137) % 1,
           sp: 0.07 + (i % 4) * 0.016
         };
@@ -1857,17 +1930,21 @@
         cBokeh.push(bk);
       }
 
-      /* 별 반짝임 — 라켓 주변에 박혀 제 박자로 빛납니다 */
+      /* ⑤ 별자리 — 라켓 둘레에 크고 작은 네 갈래 별 10개가 제 박자로 빛납니다 */
       var cStars = [];
-      for (i = 0; i < 4; i++) {
+      for (i = 0; i < 10; i++) {
+        var stcol = i % 3 === 0 ? '#ffe4b0' : (i % 3 === 1 ? '#ffffff' : '#bfe6ff');
         var sts = new T.Sprite(new T.SpriteMaterial({
-          map: starTexture(), color: new T.Color(i % 2 ? '#ffffff' : '#ffe9c9'),
-          transparent: true, opacity: 0.3, blending: T.AdditiveBlending, depthWrite: false
+          map: starTexture(), color: new T.Color(stcol),
+          transparent: true, opacity: 0.4, blending: T.AdditiveBlending, depthWrite: false
         }));
-        var sa = (i / 4) * Math.PI * 2 + 0.55;
+        var sa = (i / 10) * Math.PI * 2 + 0.55;
+        var sr2 = rx * (1.28 + (i % 3) * 0.34);
         sts.userData = {
-          x: Math.cos(sa) * rx * 1.34, y: Math.sin(sa) * ry * 1.10, z: -20 + (i % 3) * 10,
-          s: 12 + (i % 3) * 5, ph: i * 1.7, sp: 0.85 + (i % 3) * 0.35
+          x: Math.cos(sa) * sr2,
+          y: Math.sin(sa) * ry * (0.92 + (i % 4) * 0.16),
+          z: -26 + (i % 3) * 14,
+          s: 26 + (i % 4) * 9, ph: i * 1.7, sp: 0.75 + (i % 3) * 0.35
         };
         sts.position.set(sts.userData.x, sts.userData.y, sts.userData.z);
         host.add(sts);
@@ -1875,7 +1952,10 @@
       }
 
       out.bits.push({
-        cel: { rings: cRings, ringBase: cRingBase, ribs: cRibs, core: cCore, crystals: cCry, bokeh: cBokeh, stars: cStars },
+        cel: {
+          halo: cHaloG, haloRings: cHaloRings, haloGlow: cHaloGlow, haloStars: cHaloStars, opal: cOpal, prism: cPrism,
+          ribs: cRibs, cores: cCores, crystals: cCry, sparks: cSparks, bokeh: cBokeh, stars: cStars
+        },
         mode: 'celestial', seed: 31, rx: rx, ry: ry
       });
     } else if (id === 'fire' || id === 'ice' || id === 'thunder') {
@@ -2066,33 +2146,73 @@
         b.bolt.material.opacity = 0.55 + Math.abs(Math.sin(t * 21)) * 0.45;
       }
       if (b.cel) {
-        /* bm-v1.108.0 — 셀레스티얼 연출의 시간 변화 (네 겹이 서로 다른 박자) */
+        /* bm-v1.109.0 — 셀레스티얼 연출의 시간 변화 (성좌 후광·프리즘 리본·결정·별빛 파티클이 서로 다른 박자) */
         var C = b.cel, q, d;
-        for (q = 0; q < C.rings.length; q++) {
-          d = C.rings[q];
-          d.rotation.z = t * (q ? -0.15 : 0.21);
-          d.material.opacity = 0.22 + Math.sin(t * 1.45 + q * 1.7) * 0.075;
-          var cb2 = C.ringBase[q] * (1 + Math.sin(t * 1.15 + q * 0.9) * 0.028);
-          d.scale.set(cb2, cb2, 1);
+        if (C.halo) {
+          C.halo.rotation.z = t * 0.085;
+          C.halo.rotation.y = Math.sin(t * 0.20) * 0.10;
+        }
+        for (q = 0; q < C.haloRings.length; q++) {
+          var HR = C.haloRings[q];
+          HR.rotation.z = t * (q ? -0.22 : 0.16);
+          HR.material.opacity = (q ? 0.34 : 0.46) + Math.sin(t * 1.3 + q * 1.9) * 0.12;
+        }
+        for (q = 0; q < C.haloGlow.length; q++) {
+          C.haloGlow[q].material.opacity = 0.10 + Math.sin(t * 0.95 + q * 2.1) * 0.04;
+        }
+        if (C.opal) C.opal.material.opacity = 0.05 + Math.sin(t * 0.7) * 0.02;
+        for (q = 0; q < C.prism.length; q++) {
+          C.prism[q].material.rotation = (q ? -1 : 1) * t * (q ? 0.055 : 0.085) + (q ? 2.1 : 0.4);
+          C.prism[q].material.opacity = (q ? 0.34 : 0.50) + Math.sin(t * 0.8 + q * 1.6) * 0.08;
+        }
+        for (q = 0; q < C.haloStars.length; q++) {
+          var HS = C.haloStars[q], HSd = HS.userData;
+          HS.position.set(Math.cos(HSd.a) * HSd.r, Math.sin(HSd.a) * HSd.r * 0.96, 0);
+          var htw = Math.pow(Math.max(0, Math.sin(t * 1.2 + HSd.ph)), 2.2);
+          HS.material.opacity = 0.28 + 0.66 * htw;
+          var hsc = HSd.s * (0.66 + 0.5 * htw);
+          HS.scale.set(hsc, hsc, 1);
         }
         for (q = 0; q < C.ribs.length; q++) {
           d = C.ribs[q];
-          d.rotation.y = t * (q ? -0.32 : 0.27);
-          d.rotation.z = Math.sin(t * 0.62 + q * 1.3) * 0.055;
-          d.position.y = Math.sin(t * 0.85 + q * 1.1) * 3;
-          d.material.opacity = (q ? 0.20 : 0.26) + Math.sin(t * 1.75 + q * 2.2) * 0.075;
+          d.rotation.y = t * (q % 2 ? -0.26 : 0.22) + q * 0.4;
+          d.rotation.z = Math.sin(t * 0.58 + q * 1.3) * 0.05;
+          d.position.y = Math.sin(t * 0.85 + q * 1.1) * 3.4;
+          d.material.opacity = (q === 1 ? 0.44 : 0.54) + Math.sin(t * 1.55 + q * 2.2) * 0.10;
+        }
+        for (q = 0; q < C.cores.length; q++) {
+          d = C.cores[q];
+          d.rotation.y = t * (q % 2 ? -0.26 : 0.22) + q * 0.4;
+          d.rotation.z = Math.sin(t * 0.58 + q * 1.3) * 0.05;
+          d.position.y = Math.sin(t * 0.85 + q * 1.1) * 3.4;
+          d.material.opacity = 0.42 + Math.sin(t * 2.1 + q * 1.7) * 0.16;
         }
         for (q = 0; q < C.crystals.length; q++) {
           d = C.crystals[q].userData;
           var ca2 = t * d.sp * 0.55 + d.a;
           var crd = (b.rx || 97) * d.r;
           C.crystals[q].position.set(
-            Math.cos(ca2) * crd * 1.06,
-            Math.sin(ca2) * (b.ry || 120) * d.r * 0.84 + Math.sin(t * 0.95 + d.a) * 7,
-            d.z + Math.sin(ca2 * 1.4) * 13
+            Math.cos(ca2) * crd * 1.08,
+            Math.sin(ca2) * (b.ry || 120) * d.r * 0.86 + Math.sin(t * 0.95 + d.a) * 8,
+            d.z + Math.sin(ca2 * 1.4) * 15
           );
           C.crystals[q].rotation.set(t * (0.34 + d.sp), t * (0.5 + d.sp * 0.6), t * 0.26 + d.a);
-          C.crystals[q].scale.set(0.8, 1.5, 0.8).multiplyScalar(0.88 + 0.14 * Math.sin(t * 1.9 + d.a * 3));
+          C.crystals[q].scale.set(0.8, 1.5, 0.8).multiplyScalar(0.88 + 0.16 * Math.sin(t * 1.9 + d.a * 3));
+        }
+        for (q = 0; q < C.sparks.length; q++) {
+          var SK = C.sparks[q];
+          var spa = SK.pts.geometry.attributes.position;
+          for (var sk = 0; sk < SK.n; sk++) {
+            var p1 = Math.abs(Math.sin(sk * 7.31 + SK.seed)) % 1;
+            var p2 = Math.abs(Math.sin(sk * 3.17 + SK.seed)) % 1;
+            var sang = t * (0.32 + p1 * 0.46) + p2 * Math.PI * 2;
+            var srad = (b.rx || 98) * (1.16 + p1 * 0.78);
+            spa.setXYZ(sk,
+              Math.cos(sang) * srad,
+              Math.sin(t * 0.62 + p2 * 6.28) * (b.ry || 120) * (0.55 + p2 * 0.72),
+              Math.sin(sang) * srad * 0.46 - 16 + p1 * 34);
+          }
+          spa.needsUpdate = true;
         }
         for (q = 0; q < C.bokeh.length; q++) {
           d = C.bokeh[q].userData;
@@ -2104,15 +2224,15 @@
           );
           var bsc = d.s * (0.72 + 0.3 * Math.sin(bl * Math.PI));
           C.bokeh[q].scale.set(bsc, bsc, 1);
-          C.bokeh[q].material.opacity = 0.24 * Math.sin(bl * Math.PI) * (0.55 + 0.45 * Math.sin(t * 1.8 + d.ph * 9));
+          C.bokeh[q].material.opacity = 0.30 * Math.sin(bl * Math.PI) * (0.55 + 0.45 * Math.sin(t * 1.8 + d.ph * 9));
         }
         for (q = 0; q < C.stars.length; q++) {
           d = C.stars[q].userData;
           var tw = Math.pow(Math.max(0, Math.sin(t * 1.5 * d.sp + d.ph)), 2.4);
-          C.stars[q].material.opacity = 0.16 + 0.78 * tw;
-          var ssc = d.s * (0.66 + 0.56 * tw);
+          C.stars[q].material.opacity = 0.16 + 0.8 * tw;
+          var ssc = d.s * (0.66 + 0.6 * tw);
           C.stars[q].scale.set(ssc, ssc, 1);
-          C.stars[q].position.y = d.y + Math.sin(t * 0.8 + d.ph) * 3.2;
+          C.stars[q].position.y = d.y + Math.sin(t * 0.8 + d.ph) * 3.4;
         }
       }
       if (b.points) {
@@ -2289,6 +2409,160 @@
           g.fillRect(x, y, 1, 1);
         }
       }
+    });
+  }
+
+  /* bm-v1.109.0 — 프리즘 리본 텍스처
+   *  한 색으로 칠한 띠는 '회색 천'처럼 보입니다. 길이 방향으로 시안 → 라벤더 →
+   *  샴페인 → 핑크가 흐르고 폭 가운데만 밝게 그려야 '빛줄기'로 읽힙니다. */
+  function prismRibbonTexture(key, shift) {
+    var STOPS = ['#3fc8ff', '#9b86ff', '#ffbe6b', '#ff86c4', '#bff4ff'];
+    return canvasDraw('prismrib_' + key, 64, 256, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      var bands = STOPS.length;
+      for (var x = 0; x < w; x++) {
+        var u = x / (w - 1);
+        var c = 1 - Math.abs(u - 0.5) * 2;
+        c = Math.pow(Math.max(0, c), 1.15);
+        for (var y = 0; y < h; y++) {
+          var v = y / (h - 1);
+          var a = Math.pow(Math.sin(Math.PI * Math.min(1, v * 1.02)), 0.7);
+          a *= 0.45 + 0.55 * Math.sin(Math.PI * v);
+          var pos = (v * 1.0 + (shift || 0) * 0.33) % 1;
+          var idx = Math.floor(((pos + 1) % 1) * bands) % bands;
+          var nxt = (idx + 1) % bands;
+          var fr = (((pos + 1) % 1) * bands) % 1;
+          var ca = hexRgb(STOPS[idx]), cb = hexRgb(STOPS[nxt]);
+          var pa = ca.split(','), pb = cb.split(',');
+          var rgb = Math.round(+pa[0] + (+pb[0] - +pa[0]) * fr) + ',' +
+            Math.round(+pa[1] + (+pb[1] - +pa[1]) * fr) + ',' +
+            Math.round(+pa[2] + (+pb[2] - +pa[2]) * fr);
+          g.fillStyle = rgbaOf(rgb, Math.min(1, a * c));
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    });
+  }
+
+  /* bm-v1.109.0 — 프리즘 후광 텍스처
+   *  각도마다 색이 천천히 도는 무지개 고리. 얇은 철사 고리는 '와이어'처럼 보여서,
+   *  폭 있는 빛 띠로 그려 뒤에서 천천히 돌리면 '홀로그램 후광'으로 읽힙니다. */
+  function prismHaloTexture(key) {
+    /* 4색 팔레트(시안·라벤더·핑크·골드)를 고리 둘레에 이어 붙입니다.
+     *  전체 무지개(초록·노랑 포함)로 돌리면 '색깔 훌라후프'처럼 보여서,
+     *  셀레스티얼 팔레트 네 색만 천천히 흐르게 했습니다. */
+    var PAL = [[95, 216, 255], [180, 140, 255], [255, 158, 196], [255, 209, 102]];
+    return canvasDraw('prismhalo_' + key, 256, 256, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      var cc = w / 2, steps = 160;
+      g.lineCap = 'butt';
+      function colAt(t) {
+        var p = (t % 1 + 1) % 1 * PAL.length;
+        var i0 = Math.floor(p) % PAL.length, i1 = (i0 + 1) % PAL.length, fr = p - Math.floor(p);
+        return Math.round(PAL[i0][0] + (PAL[i1][0] - PAL[i0][0]) * fr) + ',' +
+          Math.round(PAL[i0][1] + (PAL[i1][1] - PAL[i0][1]) * fr) + ',' +
+          Math.round(PAL[i0][2] + (PAL[i1][2] - PAL[i0][2]) * fr);
+      }
+      for (var pass = 0; pass < 2; pass++) {
+        var rad = pass ? w * 0.455 : w * 0.435;
+        var lw = pass ? w * 0.040 : w * 0.100;
+        for (var i = 0; i < steps; i++) {
+          var a0 = (i / steps) * Math.PI * 2, a1 = ((i + 1.4) / steps) * Math.PI * 2;
+          var rgb = colAt(i / steps - 0.25);
+          g.beginPath();
+          g.arc(cc, cc, rad, a0, a1);
+          g.strokeStyle = 'rgba(' + rgb + ',' + (pass ? 0.85 : 0.5) + ')';
+          g.lineWidth = lw;
+          g.stroke();
+        }
+      }
+      var rg = g.createRadialGradient(cc, cc, w * 0.18, cc, cc, w * 0.46);
+      rg.addColorStop(0, 'rgba(255,255,255,0)');
+      rg.addColorStop(0.8, 'rgba(255,255,255,0.05)');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, w, h);
+    });
+  }
+
+  /* bm-v1.109.0 — 빛의 날개 텍스처(한쪽 날개)
+   *  v1의 부챗살(선 7개)은 화면에서 '회색 부채'처럼 보였습니다.
+   *  이제 ① 부드러운 날개 실루엣(앞날개 곡선 + 물결지는 깃 끝)을 통째로 채우고
+   *  ② 그 위에 깃 경계선과 ③ 뿌리의 밝은 광휘를 얹어, 작게 줄여도 '날개'로 읽힙니다. */
+  function wingTexture(key, flip, colA, colB) {
+    var a = hexRgb(colA || '#f2f8ff'), b = hexRgb(colB || '#ffd9a8');
+    return canvasDraw('wing_' + key, 256, 256, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      var rx0 = flip ? w - 8 : 8, ry0 = h * 0.62;
+      var dir = flip ? -1 : 1;
+      /* ① 날개 실루엣 — 뿌리에서 위로 크게 솟았다가 물결지는 깃 끝으로 돌아옵니다 */
+      g.beginPath();
+      g.moveTo(rx0, ry0 - 18);
+      g.bezierCurveTo(rx0 + dir * 54, ry0 - 132, rx0 + dir * 158, ry0 - 176, rx0 + dir * 244, ry0 - 96);
+      g.quadraticCurveTo(rx0 + dir * 196, ry0 - 54, rx0 + dir * 168, ry0 - 26);
+      g.quadraticCurveTo(rx0 + dir * 138, ry0 - 46, rx0 + dir * 116, ry0 - 6);
+      g.quadraticCurveTo(rx0 + dir * 86, ry0 - 28, rx0 + dir * 58, ry0 + 14);
+      g.quadraticCurveTo(rx0 + dir * 30, ry0 - 6, rx0, ry0 + 20);
+      g.closePath();
+      var fill = g.createLinearGradient(rx0, ry0 + 20, rx0 + dir * 230, ry0 - 140);
+      fill.addColorStop(0, 'rgba(' + a + ',0.62)');
+      fill.addColorStop(0.42, 'rgba(' + b + ',0.30)');
+      fill.addColorStop(1, 'rgba(' + b + ',0.02)');
+      g.fillStyle = fill;
+      g.fill();
+      /* ② 깃 경계선 — 실루엣 안쪽으로 흐르는 6가닥 */
+      for (var i = 0; i < 6; i++) {
+        var t = i / 5;
+        var ex = rx0 + dir * (86 + t * 156);
+        var ey = ry0 + 6 - t * 96 + (i % 2) * 8;
+        g.strokeStyle = 'rgba(' + a + ',' + (0.16 + 0.14 * (1 - t)) + ')';
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(rx0 + dir * 6, ry0 - 4);
+        g.quadraticCurveTo(rx0 + dir * (50 + t * 90), ry0 - 70 - t * 24, ex, ey);
+        g.stroke();
+      }
+      /* ③ 앞날개 빛 — 실루엣 위쪽 테두리만 밝게 */
+      g.beginPath();
+      g.moveTo(rx0, ry0 - 18);
+      g.bezierCurveTo(rx0 + dir * 54, ry0 - 132, rx0 + dir * 158, ry0 - 176, rx0 + dir * 244, ry0 - 96);
+      g.strokeStyle = 'rgba(' + a + ',0.75)';
+      g.lineWidth = 3.4;
+      g.lineCap = 'round';
+      g.stroke();
+      /* ④ 뿌리 광휘 */
+      var rg = g.createRadialGradient(rx0, ry0, 0, rx0, ry0, 96);
+      rg.addColorStop(0, 'rgba(' + a + ',0.9)');
+      rg.addColorStop(0.45, 'rgba(' + b + ',0.34)');
+      rg.addColorStop(1, 'rgba(' + b + ',0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(rx0, ry0, 96, 0, Math.PI * 2); g.fill();
+    });
+  }
+
+  /* bm-v1.109.0 — 별똥별(유성) 텍스처 — 밝은 머리 + 길게 사그라지는 꼬리 */
+  function meteorTexture(key, col) {
+    var rgb = hexRgb(col || '#eaf4ff');
+    return canvasDraw('meteor_' + key, 256, 64, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      var lg = g.createLinearGradient(0, 0, w, 0);
+      lg.addColorStop(0, 'rgba(' + rgb + ',0)');
+      lg.addColorStop(0.55, 'rgba(' + rgb + ',0.35)');
+      lg.addColorStop(0.88, 'rgba(' + rgb + ',0.9)');
+      lg.addColorStop(1, 'rgba(255,255,255,1)');
+      g.fillStyle = lg;
+      g.beginPath();
+      g.moveTo(0, h * 0.5);
+      g.lineTo(w * 0.9, h * 0.5 - h * 0.16);
+      g.lineTo(w, h * 0.5);
+      g.lineTo(w * 0.9, h * 0.5 + h * 0.16);
+      g.closePath();
+      g.fill();
+      var rg = g.createRadialGradient(w * 0.94, h * 0.5, 0, w * 0.94, h * 0.5, h * 0.45);
+      rg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      rg.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(w * 0.94, h * 0.5, h * 0.45, 0, Math.PI * 2); g.fill();
     });
   }
 
@@ -3357,55 +3631,227 @@
       g.add(cDust);
       out.bits.celDust = { pts: cDust, n: 120 };
 
-      /* ④ 별 왕관 — 라켓 헤드 위에 얹힌 티아라.
-       *   이 그룹만은 세트 그룹이 아니라 '라켓 모델'에 붙습니다(rebuild 에서 부착).
-       *   그래야 라켓을 돌려도 왕관이 헤드 위에 그대로 있습니다. */
+      /* ④ 👑 왕관 — 진짜 3D 금관(밴드·7봉우리·보석) + 별빛 + 빛의 날개
+       *  v1.108 의 별 5개 스프라이트는 작아서 '왕관'으로 읽히지 않았습니다.
+       *  이제 금관 메쉬가 헤드 위에 얹히고, 그 뒤로 반투명 빛의 날개가 펼쳐집니다.
+       *  이 그룹만은 세트 그룹이 아니라 '라켓 모델'에 붙습니다(rebuild 에서 부착).
+       *  그래야 라켓을 돌려도 왕관이 헤드 위에 그대로 있습니다. */
       var crownG = new T.Group();
       crownG.position.set(0, 0, -30);
-      var crownPts = [];
+
+      var goldMat = new T.MeshPhysicalMaterial({
+        color: new T.Color('#ffc233'), metalness: 0.88, roughness: 0.26,
+        clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 2.6,
+        emissive: new T.Color('#ff9f1a'), emissiveIntensity: 1.45, side: T.DoubleSide
+      });
+      var pearlMat = new T.MeshPhysicalMaterial({
+        color: new T.Color('#e6f4ff'), metalness: 0.10, roughness: 0.02,
+        clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 3.0,
+        emissive: new T.Color('#8fb8ff'), emissiveIntensity: 1.0,
+        transparent: true, opacity: 0.95, flatShading: true
+      });
+      if ('iridescence' in pearlMat) {
+        pearlMat.iridescence = 1; pearlMat.iridescenceIOR = 2.2;
+        if ('iridescenceThicknessRange' in pearlMat) pearlMat.iridescenceThicknessRange = [110, 940];
+      }
+
+      var crownBody = new T.Group();
+      crownBody.position.set(0, 64, 4);      /* 왕관은 헤드 정수리 위에 '얹혀' 있습니다 — 어두운 배경을 등져 실루엣이 또렷하게 */
+      crownG.add(crownBody);
+      var BAND_R = 68;
+
+      /* 밴드 — 살짝 타원인 관 + 위아래 금테 */
+      var bandM = new T.Mesh(new T.CylinderGeometry(BAND_R, BAND_R * 0.90, 25, 44, 1, true), goldMat);
+      bandM.scale.set(1, 1, 0.62);
+      crownBody.add(bandM);
+      var rimTop = new T.Mesh(new T.TorusGeometry(BAND_R, 3.4, 8, 56), goldMat);
+      rimTop.rotation.x = Math.PI / 2;
+      rimTop.scale.set(1, 0.62, 1);
+      rimTop.position.y = 12.5;
+      crownBody.add(rimTop);
+      var rimBot = new T.Mesh(new T.TorusGeometry(BAND_R * 0.92, 2.6, 8, 56), goldMat);
+      rimBot.rotation.x = Math.PI / 2;
+      rimBot.scale.set(1, 0.62, 1);
+      rimBot.position.y = -12.5;
+      crownBody.add(rimBot);
+
+      /* 봉우리 7개 — 정면 가운데가 가장 높고 양옆으로 낮아지는 왕관 실루엣 */
+      for (var sp5 = 0; sp5 < 7; sp5++) {
+        var sa5 = (sp5 / 7) * Math.PI * 2 + Math.PI / 2;
+        var sx5 = Math.cos(sa5) * BAND_R * 0.95;
+        var sz5 = Math.sin(sa5) * BAND_R * 0.95 * 0.62;
+        var tall = (sp5 === 0) ? 44 : (29 + (sp5 % 2) * 10);
+        var cone = new T.Mesh(new T.ConeGeometry(7.6, tall, 4), goldMat);
+        cone.position.set(sx5, 12 + tall / 2, sz5);
+        cone.rotation.y = sa5;
+        crownBody.add(cone);
+        var tip = new T.Mesh(new T.OctahedronGeometry(5.3, 0), pearlMat);
+        tip.position.set(sx5, 12 + tall + 3.2, sz5);
+        tip.scale.set(0.72, 1.55, 0.72);
+        crownBody.add(tip);
+      }
+      /* 보석 8개 — 밴드 둘레 프리즘 구슬 */
+      var JEWEL = ['#8fe3ff', '#ffb9dc', '#ffe9a8', '#c9b6ff'];
+      for (var jw = 0; jw < 8; jw++) {
+        var ja = (jw / 8) * Math.PI * 2 + Math.PI / 2;
+        var jm = new T.MeshPhysicalMaterial({
+          color: new T.Color(JEWEL[jw % 4]), metalness: 0.25, roughness: 0.02,
+          clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2,
+          emissive: new T.Color(JEWEL[jw % 4]), emissiveIntensity: 1.0,
+          transparent: true, opacity: 0.95, flatShading: true
+        });
+        var jg = new T.Mesh(new T.OctahedronGeometry(4.0, 0), jm);
+        jg.position.set(Math.cos(ja) * BAND_R * 0.99, 0, Math.sin(ja) * BAND_R * 0.99 * 0.62);
+        jg.scale.set(0.9, 1.35, 0.9);
+        crownBody.add(jg);
+      }
+
+      /* 왕관 위 별빛 5 + 큼직한 광휘 — 멀리서 봐도 '빛나는 왕관'으로 읽히게 */
       var cStars = [];
       var crownGlow = [];
-      var CROWN_N = 5;
-      for (var cs = 0; cs < CROWN_N; cs++) {
-        var cu = cs / (CROWN_N - 1);
-        var cx3 = -100 + cu * 200;
-        var cy3 = Math.sin(cu * Math.PI) * 62;
-        var ssz = 22 + Math.sin(cu * Math.PI) * 18;
+      for (var cs = 0; cs < 5; cs++) {
+        var cu = cs / 4;
+        var cx3 = -BAND_R * 0.92 + cu * BAND_R * 1.84;
+        var cy3 = 46 + Math.sin(cu * Math.PI) * 24;
+        var ssz = 26 + Math.sin(cu * Math.PI) * 18;
         var sglow = new T.Sprite(new T.SpriteMaterial({
           map: glowTexture('set_cel_cg' + cs + hexRgb(col2), '255,233,201'), color: new T.Color(cs % 2 ? '#ffe9c9' : '#ffffff'),
-          transparent: true, opacity: 0.20, blending: T.AdditiveBlending, depthWrite: false
+          transparent: true, opacity: 0.28, blending: T.AdditiveBlending, depthWrite: false
         }));
-        sglow.scale.set(ssz * 1.9, ssz * 1.9, 1);
-        sglow.position.set(cx3, cy3, -2);
-        crownG.add(sglow);
+        sglow.scale.set(ssz * 2.3, ssz * 2.3, 1);
+        sglow.position.set(cx3, cy3, 4);
+        crownBody.add(sglow);
         crownGlow.push(sglow);
         var spr3 = new T.Sprite(new T.SpriteMaterial({
           map: starTexture(), color: new T.Color(cs === 2 ? '#ffffff' : '#ffe9c9'),
-          transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false
+          transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false
         }));
         spr3.scale.set(ssz, ssz, 1);
-        spr3.position.set(cx3, cy3, 0);
+        spr3.position.set(cx3, cy3, 6);
         spr3.userData = { base: ssz, ph: cs * 1.31 };
-        crownG.add(spr3);
+        crownBody.add(spr3);
         cStars.push(spr3);
-        crownPts.push(new T.Vector3(cx3, cy3 - 9, -4));
       }
+      var crownHalo = new T.Sprite(new T.SpriteMaterial({
+        map: glowTexture('set_cel_crownhalo', '255,236,196'), color: new T.Color('#fff3d6'),
+        transparent: true, opacity: 0.34, blending: T.AdditiveBlending, depthWrite: false
+      }));
+      crownHalo.scale.set(230, 230, 1);
+      crownHalo.position.set(0, 46, -10);
+      crownG.add(crownHalo);
+
+      /* 왕관 뒤의 금빛 후광 — 12갈래 빛살 + 금테가 천천히 돌며 왕관을 신성하게 감쌉니다 */
+      var gloryG = new T.Group();
+      gloryG.position.set(0, 44, -14);
+      crownG.add(gloryG);
+      var gloryRayGeo = new T.PlaneGeometry(18, 210);
+      for (var gy = 0; gy < 12; gy++) {
+        var gWrap = new T.Group();
+        gWrap.rotation.z = (gy / 12) * Math.PI * 2;
+        var gRay = new T.Mesh(gloryRayGeo, new T.MeshBasicMaterial({
+          map: shaftTexture('#ffe3ae'), color: new T.Color('#ffe9c4'), transparent: true,
+          opacity: gy % 2 ? 0.16 : 0.28, blending: T.AdditiveBlending,
+          depthWrite: false, side: T.DoubleSide
+        }));
+        gRay.position.y = 116;
+        gWrap.add(gRay);
+        gloryG.add(gWrap);
+      }
+      var gloryRing = new T.Mesh(new T.TorusGeometry(86, 2.6, 6, 72), new T.MeshBasicMaterial({
+        color: new T.Color('#ffd98a'), transparent: true, opacity: 0.34,
+        blending: T.AdditiveBlending, depthWrite: false
+      }));
+      gloryRing.scale.set(1, 0.62, 1);
+      gloryG.add(gloryRing);
+      out.bits.celGlory = gloryG;
+
       var bandPts = [];
       for (var bp = 0; bp <= 30; bp++) {
         var bu = bp / 30;
-        bandPts.push(new T.Vector3(-105 + bu * 210, Math.sin(bu * Math.PI) * 62 - 7, -5));
+        bandPts.push(new T.Vector3(-BAND_R * 1.06 + bu * BAND_R * 2.12, Math.sin(bu * Math.PI) * 28 + 52, 2));
       }
-      var arch = new T.Mesh(trailRibbon(T, bandPts, 3.4, 1.2), new T.MeshBasicMaterial({
+      var arch = new T.Mesh(trailRibbon(T, bandPts, 4.6, 1.6), new T.MeshBasicMaterial({
         map: ribbonTexture('set_cel_band', '#ffe9c9'), color: new T.Color(col2),
-        transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+        transparent: true, opacity: 0.65, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
       }));
       arch.frustumCulled = false;
       crownG.add(arch);
+
+      /* 빛의 날개 2장 — 헤드 양옆에서 뒤로 펼쳐지는 반투명 깃 */
+      var cWings = [];
+      var wingL = new T.Sprite(new T.SpriteMaterial({
+        map: wingTexture('set_cel_l', true, '#fff6e0', '#ffc46b'), color: new T.Color('#ffffff'),
+        transparent: true, opacity: 0.52, blending: T.AdditiveBlending, depthWrite: false
+      }));
+      wingL.name = 'celWingL';
+      wingL.scale.set(268, 232, 1);
+      wingL.position.set(-152, 196, -76);
+      wingL.material.rotation = -0.20;
+      g.add(wingL);
+      cWings.push({ m: wingL, side: -1, base: 268, x: 152, y: 196 });
+      var wingR = new T.Sprite(new T.SpriteMaterial({
+        map: wingTexture('set_cel_r', false, '#eaf6ff', '#7fd8ff'), color: new T.Color('#ffffff'),
+        transparent: true, opacity: 0.52, blending: T.AdditiveBlending, depthWrite: false
+      }));
+      wingR.name = 'celWingR';
+      wingR.scale.set(268, 232, 1);
+      wingR.position.set(152, 196, -76);
+      wingR.material.rotation = 0.20;
+      g.add(wingR);
+      cWings.push({ m: wingR, side: 1, base: 268, x: 152, y: 196 });
+
       out.attached = crownG;             /* rebuild 가 라켓 모델(헤드)에 붙입니다 */
       out.bits.celCrown = cStars;
       out.bits.celCrownGlow = crownGlow;
       out.bits.celCrownG = crownG;
+      out.bits.celCrownBody = crownBody;
+      out.bits.celGold = goldMat;
+      out.bits.celCrownHalo = crownHalo;
+      out.bits.celWings = cWings;
       out.bits.celArch = arch;
+
+      /* 성좌 궤도 2겹 — 라켓 전체를 감싸며 천천히 도는 고리 + 그 위의 별 9개 */
+      var cOrbits = [];
+      var ORB_COL = ['#ffdca8', '#9fe4ff'];
+      for (var ob = 0; ob < 2; ob++) {
+        var orbRing = new T.Mesh(new T.TorusGeometry(300 - ob * 44, 1.1, 6, 120), new T.MeshBasicMaterial({
+          color: new T.Color(ORB_COL[ob]), transparent: true, opacity: 0.20,
+          blending: T.AdditiveBlending, depthWrite: false
+        }));
+        orbRing.position.set(0, 96, -70 - ob * 44);
+        orbRing.rotation.set(0.18 + ob * 0.30, 0.34 - ob * 0.28, 0.1);
+        g.add(orbRing);
+        var orbStars = [];
+        for (var os = 0; os < 9; os++) {
+          var ost = new T.Sprite(new T.SpriteMaterial({
+            map: starTexture(), color: new T.Color(os % 2 ? '#ffffff' : ORB_COL[ob]),
+            transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false
+          }));
+          ost.userData = { a: (os / 9) * Math.PI * 2, s: 18 + (os % 3) * 7, ph: os * 0.8 };
+          ost.scale.set(ost.userData.s, ost.userData.s, 1);
+          ost.position.set(Math.cos(ost.userData.a) * (300 - ob * 44), Math.sin(ost.userData.a) * (300 - ob * 44), 0);
+          orbRing.add(ost);
+          orbStars.push(ost);
+        }
+        cOrbits.push({ ring: orbRing, stars: orbStars, r: 300 - ob * 44, sp: ob ? -0.055 : 0.085 });
+      }
+      out.bits.celOrbits = cOrbits;
+
+      /* 바닥 프리즘 파문 3겹 — 어두운 바닥에서도 오팔빛이 돌게 */
+      var celPrism = [];
+      var PRISM_C = ['#9fe8ff', '#ffdca8', '#ffc4e2'];
+      for (var cfq = 0; cfq < 3; cfq++) {
+        var prm = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({
+          map: softRingTexture('set_cel_prism' + cfq + hexRgb(PRISM_C[cfq]), PRISM_C[cfq], false),
+          color: new T.Color(PRISM_C[cfq]), transparent: true, opacity: 0,
+          blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+        }));
+        prm.rotation.x = -Math.PI / 2;
+        prm.position.set(0, floorY + 8 + cfq * 0.8, -6);
+        g.add(prm);
+        celPrism.push(prm);
+      }
+      out.bits.celPrism = celPrism;
 
       /* ⑤ 뒤쪽 빛기둥 2 + 별빛 낙하 */
       var cShafts = [];
@@ -3832,23 +4278,73 @@
       }
       cd.needsUpdate = true;
     }
+    /* bm-v1.109.0 — 👑 셀레스티얼 크라운: 발동 순간(cburst)에 왕관·날개·궤도가 한꺼번에 부풀어 오릅니다 */
+    var cburst = burstAt > 0 ? (0.62 + 0.38 * Math.abs(Math.sin(t * 6.4))) : 0;
     if (b.celCrown) {
-      /* 별 왕관 — 티아라처럼 머리 위에서 아주 작게 흔들리고, 별마다 제 박자로 반짝입니다 */
-      if (b.celCrownG) b.celCrownG.rotation.z = Math.sin(t * 0.22) * 0.10;
+      /* 별 왕관 — 살짝 흔들리며 별이 제 박자로 반짝이고, 세트 발동 순간 크게 부풀어 오릅니다 */
+      if (b.celCrownG) {
+        b.celCrownG.rotation.z = Math.sin(t * 0.22) * 0.10 + (cburst ? Math.sin(t * 8.5) * 0.02 * cburst : 0);
+        var cgs = 1 + 0.10 * cburst;
+        b.celCrownG.scale.set(cgs, cgs, cgs);
+      }
+      if (b.celCrownBody) b.celCrownBody.rotation.y = Math.sin(t * 0.42) * 0.12;
+      if (b.celGold) b.celGold.emissiveIntensity = 0.75 + 0.30 * Math.abs(Math.sin(t * 1.6)) + 0.9 * cburst;
+      if (b.celCrownHalo) {
+        var chs = 208 + 58 * cburst + Math.sin(t * 1.3) * 8;
+        b.celCrownHalo.scale.set(chs, chs, 1);
+        b.celCrownHalo.material.opacity = 0.16 + 0.06 * Math.sin(t * 2.1) + 0.18 * cburst;
+      }
       for (i = 0; i < b.celCrown.length; i++) {
         var CS2 = b.celCrown[i], CD2 = CS2.userData;
         var ctw = Math.pow(Math.max(0, Math.sin(t * 1.05 + CD2.ph)), 2.0);
-        CS2.material.opacity = 0.45 + 0.55 * ctw;
-        var css = CD2.base * (0.80 + 0.30 * ctw);
+        CS2.material.opacity = 0.55 + 0.45 * ctw;
+        var css = CD2.base * (0.80 + 0.30 * ctw + 0.22 * cburst);
         CS2.scale.set(css, css, 1);
         if (b.celCrownGlow && b.celCrownGlow[i]) {
-          b.celCrownGlow[i].material.opacity = 0.10 + 0.16 * ctw;
-          var gsc = css * (2.0 + 0.3 * ctw);
+          b.celCrownGlow[i].material.opacity = 0.16 + 0.20 * ctw + 0.3 * cburst;
+          var gsc = css * (2.0 + 0.3 * ctw + 0.5 * cburst);
           b.celCrownGlow[i].scale.set(gsc, gsc, 1);
         }
       }
     }
-    if (b.celArch) b.celArch.material.opacity = 0.30 + Math.sin(t * 1.3) * 0.10;
+    /* 빛의 날개 — 가만히 있을 때도 천천히 펄럭이고, 발동 순간 크게 펼쳐집니다 */
+    if (b.celWings) {
+      for (i = 0; i < b.celWings.length; i++) {
+        var WG2 = b.celWings[i];
+        var wflap = Math.sin(t * 1.45 + i * 1.2);
+        var wsc4 = WG2.base * (1 + 0.04 * wflap + 0.24 * cburst);
+        WG2.m.scale.set(wsc4, wsc4 * 1.01, 1);
+        WG2.m.position.x = WG2.side * (WG2.x + 10 * Math.abs(wflap) + 26 * cburst);
+        WG2.m.material.opacity = 0.50 + 0.14 * Math.abs(wflap) + 0.16 * cburst;
+        WG2.m.material.rotation = WG2.side * (0.20 + 0.07 * wflap + 0.16 * cburst);
+      }
+    }
+    /* 성좌 궤도 2겹 — 라켓을 감싸며 돌고, 발동 순간 빠르게 훑습니다 */
+    if (b.celOrbits) {
+      for (i = 0; i < b.celOrbits.length; i++) {
+        var ORB = b.celOrbits[i];
+        ORB.ring.rotation.z = t * ORB.sp * (1 + 3.0 * cburst);
+        ORB.ring.material.opacity = 0.22 + 0.10 * Math.sin(t * 1.1 + i * 1.7) + 0.34 * cburst;
+        for (k = 0; k < ORB.stars.length; k++) {
+          var OSt = ORB.stars[k], ODa = OSt.userData;
+          var otw = Math.pow(Math.max(0, Math.sin(t * 1.4 + ODa.ph)), 2.2);
+          OSt.material.opacity = 0.30 + 0.62 * otw + 0.2 * cburst;
+          var osc = ODa.s * (0.70 + 0.62 * otw) * (1 + 0.30 * cburst);
+          OSt.scale.set(osc, osc, 1);
+        }
+      }
+    }
+    /* 바닥 프리즘 파문 — 6초에 한 번씩 시안·샴페인·핑크가 밀려 나갑니다 */
+    if (b.celPrism) {
+      for (i = 0; i < b.celPrism.length; i++) {
+        var PRm = b.celPrism[i];
+        var ppp = ((t * 0.17 + i / 3) % 1);
+        var pss = 520 + ppp * 980;
+        PRm.scale.set(pss, pss, 1);
+        PRm.material.opacity = 0.40 * Math.sin(ppp * Math.PI) * (0.75 + 0.25 * Math.sin(t * 2 + i)) + 0.22 * cburst;
+      }
+    }
+    if (b.celArch) b.celArch.material.opacity = 0.38 + Math.sin(t * 1.3) * 0.12 + 0.25 * cburst;
     if (b.celShafts) {
       for (i = 0; i < b.celShafts.length; i++) {
         b.celShafts[i].material.opacity = 0.07 + Math.sin(t * 0.9 + i * 1.7) * 0.035;
@@ -4078,6 +4574,9 @@
 
     var spec = { span: 675, headCY: 500, rx: 98, ry: 120 };
     var looksig = '', parts = null;
+    var fitPad = 1;                  /* bm-v1.109.0 — 셀레스티얼 크라운을 입으면 왕관·날개가 화면 위로 잘리지 않게 여유를 둡니다 */
+    var fitShiftY = 0;               /* 셀레스티얼은 시선을 살짝 위로 올려 왕관이 화면 가운데 오게 */
+    var opalTmpC = null;             /* bm-v1.109.0 — 오팔 프레임 발광 색 계산용(매 프레임 새 객체 금지) */
     var floorY = -360;
     /* bm-v1.95.0 — 라켓 아래 바닥 오라 + 세트 특수 연출 */
     var floorAura = null, setScene = null, setBurstAt = 0, setBurstMs = 1400;
@@ -4701,32 +5200,33 @@
         lRocks.push(rk);
       }
       K.parts.lava = { cracks: lCracks, rocks: lRocks };
-      /* ⑩ bm-v1.108.0 — 셀레스티얼: 프리즘 결정 9 + 다색 오라 파동 3 + 별빛 6
-       *  · 큰 원 하나가 '펑' 터지는 대신, 결정이 사방으로 날아가며 돌고,
-       *    은은한 빛 고리가 색을 바꾸어 겹겹이 퍼집니다. */
-      var cCrys = [], cWaves = [], cStars = [], qi;
+      /* ⑩ bm-v1.109.0 — 👑 셀레스티얼 정타: 화면을 가득 채우는 오색 프리즘 폭발
+       *  · 프리즘 결정 12 + 다색 오라 파동 5 + 별빛 8 + 3D 충격파 링 3
+       *    + 별똥별 20 + 빛의 날개 2 + 큰 섬광 — 한 번에 터져도 서로 다른 박자로 흩어집니다. */
+      var cCrys = [], cWaves = [], cStars = [], cRings = [], cMeteors = [], cWings2 = [], qi;
       var cCryMat = new T.MeshPhysicalMaterial({
-        color: new T.Color('#eef5ff'), metalness: 0.10, roughness: 0.05,
-        clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.4,
-        emissive: new T.Color('#8fa8ff'), emissiveIntensity: 0.42,
+        color: new T.Color('#f2f8ff'), metalness: 0.10, roughness: 0.03,
+        clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.8,
+        emissive: new T.Color('#93b0ff'), emissiveIntensity: 0.75,
         transparent: true, opacity: 0, flatShading: true
       });
       if ('iridescence' in cCryMat) {
-        cCryMat.iridescence = 1; cCryMat.iridescenceIOR = 2.0;
-        if ('iridescenceThicknessRange' in cCryMat) cCryMat.iridescenceThicknessRange = [120, 680];
+        cCryMat.iridescence = 1; cCryMat.iridescenceIOR = 2.2;
+        if ('iridescenceThicknessRange' in cCryMat) cCryMat.iridescenceThicknessRange = [110, 900];
       }
-      var cCryGeo = new T.OctahedronGeometry(13, 0);
-      for (qi = 0; qi < 9; qi++) {
+      var cCryGeo = new T.OctahedronGeometry(15, 0);
+      for (qi = 0; qi < 12; qi++) {
         var cm3 = new T.Mesh(cCryGeo, cCryMat.clone());
         cm3.visible = false;
         cm3.frustumCulled = false;
         scene.add(cm3);
         cCrys.push(cm3);
       }
-      for (qi = 0; qi < 3; qi++) {
-        var wcol = ['#a9c9ff', '#d9c9ff', '#e8eeff'][qi];
+      var CWAVE_COL = ['#5fb8ff', '#a98bff', '#ffffff', '#ffb04a', '#ff7fb8'];
+      for (qi = 0; qi < CWAVE_COL.length; qi++) {
+        var wcol = CWAVE_COL[qi];
         var wm3 = new T.Sprite(new T.SpriteMaterial({
-          map: softRingTexture('kit_cel_' + qi + hexRgb(wcol), wcol, qi === 0),
+          map: softRingTexture('kit_cel9_' + qi + hexRgb(wcol), wcol, qi === 0),
           color: new T.Color(wcol), transparent: true, opacity: 0,
           blending: T.AdditiveBlending, depthWrite: false, depthTest: false
         }));
@@ -4735,9 +5235,9 @@
         scene.add(wm3);
         cWaves.push(wm3);
       }
-      for (qi = 0; qi < 6; qi++) {
+      for (qi = 0; qi < 8; qi++) {
         var sm3 = new T.Sprite(new T.SpriteMaterial({
-          map: starTexture(), color: new T.Color(qi % 2 ? '#ffffff' : '#dcebff'),
+          map: starTexture(), color: new T.Color(qi % 3 === 0 ? '#ffe4b8' : (qi % 3 === 1 ? '#ffffff' : '#cfe4ff')),
           transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false
         }));
         sm3.visible = false;
@@ -4745,7 +5245,56 @@
         scene.add(sm3);
         cStars.push(sm3);
       }
-      K.parts.celestial = { crystals: cCrys, waves: cWaves, stars: cStars };
+      /* 3D 충격파 링 3겹 — 화면을 향해 기울어 겹겹이 퍼지는 금빛·시안·핑크 고리 */
+      var CRING_COL = ['#ffc46b', '#6fd8ff', '#ff8fc4'];
+      for (qi = 0; qi < 3; qi++) {
+        var rm3 = new T.Mesh(new T.TorusGeometry(1, 0.014, 6, 96), new T.MeshBasicMaterial({
+          color: new T.Color(CRING_COL[qi]), transparent: true, opacity: 0,
+          blending: T.AdditiveBlending, depthWrite: false
+        }));
+        rm3.visible = false;
+        rm3.frustumCulled = false;
+        scene.add(rm3);
+        cRings.push(rm3);
+      }
+      /* 별똥별 20 — 타점에서 사방으로 흐르는 유성(머리 + 꼬리) */
+      var CMETEOR = ['236,244,255', '255,226,170', '255,190,224', '178,230,255'];
+      for (qi = 0; qi < 20; qi++) {
+        var mt3 = new T.Sprite(new T.SpriteMaterial({
+          map: meteorTexture('kit9_' + qi + CMETEOR[qi % 4], CMETEOR[qi % 4]),
+          color: new T.Color(['#ffffff', '#ffd9a0', '#ffc0e0', '#bfe6ff'][qi % 4]), transparent: true, opacity: 0,
+          blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+        }));
+        mt3.visible = false;
+        mt3.frustumCulled = false;
+        scene.add(mt3);
+        cMeteors.push(mt3);
+      }
+      /* 빛의 날개 2장 — 정타 순간 타점에서 활짝 펼쳐집니다 */
+      var wingsTone = [['#f6fbff', '#ffdca8'], ['#f6fbff', '#bfe8ff']];
+      var kwl = new T.Sprite(new T.SpriteMaterial({
+        map: wingTexture('kit9_l', true, wingsTone[0][0], wingsTone[0][1]), color: new T.Color('#ffffff'),
+        transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+      }));
+      kwl.visible = false; kwl.frustumCulled = false; kwl.userData = { side: -1 };
+      scene.add(kwl); cWings2.push(kwl);
+      var kwr = new T.Sprite(new T.SpriteMaterial({
+        map: wingTexture('kit9_r', false, wingsTone[1][0], wingsTone[1][1]), color: new T.Color('#ffffff'),
+        transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+      }));
+      kwr.visible = false; kwr.frustumCulled = false; kwr.userData = { side: 1 };
+      scene.add(kwr); cWings2.push(kwr);
+      /* 큰 섬광 — 타점이 한 번 하얗게 탑니다 */
+      var cFlash2 = new T.Sprite(new T.SpriteMaterial({
+        map: glowTexture('kit9_flash', '236,244,255'), color: new T.Color('#f4f9ff'),
+        transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+      }));
+      cFlash2.visible = false; cFlash2.frustumCulled = false;
+      scene.add(cFlash2);
+      K.parts.celestial = {
+        crystals: cCrys, waves: cWaves, stars: cStars,
+        rings: cRings, meteors: cMeteors, wings: cWings2, flash: cFlash2
+      };
       kit = K;
       return kit;
     }
@@ -4810,10 +5359,24 @@
         parts2.celestial.stars[i].material.color = new T.Color(i % 3 === 0 ? kit.col2 : '#ffffff');
         parts2.celestial.stars[i].visible = false;
       }
+      var CWCOL = ['#a9c9ff', '#d9c9ff', '#ffffff', '#ffe4b8', '#ffb9dc'];
       for (i = 0; i < parts2.celestial.waves.length; i++) {
-        parts2.celestial.waves[i].material.color = new T.Color(i === 2 ? kit.col2 : (i === 1 ? '#d9c9ff' : kit.col));
+        parts2.celestial.waves[i].material.color = new T.Color(CWCOL[i % CWCOL.length]);
         parts2.celestial.waves[i].visible = false;
       }
+      /* bm-v1.109.0 — 별똥별은 정타마다 방향·박자를 새로 정합니다(같은 그림이 반복되지 않게) */
+      for (i = 0; i < parts2.celestial.meteors.length; i++) {
+        var mm = parts2.celestial.meteors[i];
+        var ma = (i / parts2.celestial.meteors.length) * Math.PI * 2 + (i % 3) * 0.31;
+        var mup = (i % 4 === 0) ? 0.85 : ((i % 4 === 1) ? 0.30 : ((i % 4 === 2) ? -0.28 : 0.05));
+        mm.userData.dir = new T.Vector3(Math.cos(ma), mup, Math.sin(ma) * 0.6 - 0.1).normalize();
+        mm.userData.delay = (i % 5) * 34;
+        mm.userData.sp = 0.4 + (i % 7) * 0.11;
+        mm.visible = false;
+      }
+      for (i = 0; i < parts2.celestial.rings.length; i++) parts2.celestial.rings[i].visible = false;
+      for (i = 0; i < parts2.celestial.wings.length; i++) parts2.celestial.wings[i].visible = false;
+      if (parts2.celestial.flash) parts2.celestial.flash.visible = false;
       /* 조각이 퍼질 방향은 정타 때 한 번만 정합니다 */
       kit.dirs = [];
       for (i = 0; i < 20; i++) {
@@ -4885,6 +5448,23 @@
           P.celestial.waves[i].visible = true;
         }
         for (i = 0; i < P.celestial.stars.length; i++) P.celestial.stars[i].visible = true;
+        /* bm-v1.109.0 — 충격파 링·별똥별·날개·섬광도 타점에서 시작 */
+        for (i = 0; i < P.celestial.rings.length; i++) {
+          P.celestial.rings[i].position.copy(hitPos);
+          P.celestial.rings[i].visible = true;
+        }
+        for (i = 0; i < P.celestial.meteors.length; i++) {
+          P.celestial.meteors[i].position.copy(hitPos);
+          P.celestial.meteors[i].visible = true;
+        }
+        for (i = 0; i < P.celestial.wings.length; i++) {
+          P.celestial.wings[i].position.copy(hitPos);
+          P.celestial.wings[i].visible = true;
+        }
+        if (P.celestial.flash) {
+          P.celestial.flash.position.copy(hitPos);
+          P.celestial.flash.visible = true;
+        }
       }
     }
 
@@ -5029,10 +5609,10 @@
         for (i = 0; i < P.celestial.waves.length; i++) {
           var wv3 = P.celestial.waves[i];
           var wp3 = clamp01((after - i * 72) / 520);
-          var ws3 = (80 + easeOut3(wp3) * (300 + i * 74));
+          var ws3 = (140 + easeOut3(wp3) * (420 + i * 104));
           wv3.scale.set(ws3, ws3, 1);
           wv3.rotation.z = after * 0.0008 * (i % 2 ? -1 : 1);
-          wv3.material.opacity = Math.max(0, 0.62 * Math.sin(Math.min(1, wp3) * Math.PI) * (1 - wp3 * 0.55));
+          wv3.material.opacity = Math.max(0, 0.58 * Math.sin(Math.min(1, wp3) * Math.PI) * (1 - wp3 * 0.45));
           wv3.visible = after < 700 && wp3 > 0;
         }
         for (i = 0; i < P.celestial.stars.length; i++) {
@@ -5046,6 +5626,52 @@
           var sts3 = 26 + stw * 30 + (i % 3) * 8;
           st3.scale.set(sts3, sts3, 1);
           st3.visible = after < 620;
+        }
+        /* bm-v1.109.0 — 다중 충격파 링 3겹(금빛·시안·핑크) */
+        for (i = 0; i < P.celestial.rings.length; i++) {
+          var RG = P.celestial.rings[i];
+          var rpq = clamp01((after - i * 70) / 620);
+          RG.position.copy(hitPos);
+          RG.rotation.set(Math.PI * (0.16 + i * 0.13), i * 0.55, after * 0.0013 * (i % 2 ? -1 : 1));
+          var rsq = 90 + easeOut3(rpq) * (260 + i * 96);
+          RG.scale.setScalar(rsq);
+          RG.material.opacity = Math.max(0, 0.8 * Math.sin(Math.min(1, rpq) * Math.PI) * (1 - rpq * 0.4));
+          RG.visible = after < 700 && rpq > 0;
+        }
+        /* 별똥별 — 타점에서 사방으로 흐르며 화면을 가로지릅니다 */
+        for (i = 0; i < P.celestial.meteors.length; i++) {
+          var MT = P.celestial.meteors[i], MD = MT.userData;
+          var ml = clamp01((after - MD.delay) / 900);
+          var mdist = 20 + easeOut3(clamp01((after - MD.delay) / 520)) * (240 + MD.sp * 250);
+          MT.position.copy(hitPos).addScaledVector(MD.dir, mdist);
+          MT.position.y -= clamp01((after - MD.delay) / 900) * 90;
+          MT.material.rotation = Math.atan2(MD.dir.y, MD.dir.x);
+          var msz = 150 + MD.sp * 110;
+          MT.scale.set(msz, msz * 0.22, 1);
+          MT.material.opacity = Math.max(0, 1.0 * (1 - ml)) * (ml > 0 ? 1 : 0);
+          MT.visible = ml > 0 && ml < 1;
+        }
+        /* 빛의 날개 — 타점에서 활짝 펼쳐졌다가 사라집니다 */
+        for (i = 0; i < P.celestial.wings.length; i++) {
+          var WK = P.celestial.wings[i], WSD = WK.userData;
+          var wq = clamp01(after / 300);
+          var wsz = 190 + easeOut3(wq) * 760;
+          WK.position.copy(hitPos);
+          WK.position.x += WSD.side * (wsz * 0.16);
+          WK.position.y += 20;
+          WK.scale.set(wsz, wsz * 0.94, 1);
+          WK.material.rotation = WSD.side * (0.22 + 0.24 * wq);
+          WK.material.opacity = Math.max(0, 0.92 * (1 - clamp01(after / 720)) * (0.55 + 0.45 * wq));
+          WK.visible = after < 740;
+        }
+        /* 큰 섬광 — 첫 200ms 동안 타점이 하얗게 탑니다 */
+        if (P.celestial.flash) {
+          var FL = P.celestial.flash;
+          var fq = clamp01(after / 200);
+          var fsz = 160 + easeOut3(fq) * 400;
+          FL.scale.set(fsz, fsz, 1);
+          FL.material.opacity = Math.max(0, 0.62 * (1 - fq));
+          FL.visible = after < 210;
         }
       }
     }
@@ -5065,6 +5691,8 @@
       spec = { span: g.userData.span, headCY: g.userData.headCY, rx: g.userData.gm.rx, ry: g.userData.gm.ry };
       parts = g.userData.parts;
       parts.model = g;
+      /* bm-v1.109.0 — 오팔(irid) 프레임이면 renderFrame 이 발광 색을 천천히 돌려 홀로그램처럼 보이게 합니다 */
+      parts.opal = look.frame.irid && parts.head && parts.head.material ? parts.head.material : null;
       modelG.position.y = -spec.span / 2;   /* 라켓 가운데를 회전축으로 */
       floorY = -spec.span / 2 - 16;
       shadow.position.y = floorY + 6;
@@ -5108,6 +5736,9 @@
         }
       }
       airG.position.y = 0;
+      /* bm-v1.109.0 — 셀레스티얼 크라운은 왕관·날개가 헤드 위로 솟아 그대로 두면 잘립니다. 16% 여유 */
+      fitPad = (look.set && look.set.id === 'celestialCrown') ? 1.46 : 1;
+      fitShiftY = (look.set && look.set.id === 'celestialCrown') ? 40 : 0;
       fitCamera();
       return look;
     }
@@ -5120,11 +5751,11 @@
       camera.aspect = w / h;
       var vfov = camera.fov * Math.PI / 180;
       var tan = Math.tan(vfov / 2);
-      var distH = (spec.span * 0.515) / tan;
+      var distH = (spec.span * 0.515 * fitPad) / tan;
       var distW = (spec.span * 0.34) / (tan * camera.aspect);
-      camera.position.set(0, 0, Math.max(distH, distW) * 1.02);
+      camera.position.set(0, fitShiftY, Math.max(distH, distW) * 1.02);
       camera.userData.baseZ = camera.position.z;
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(0, fitShiftY, 0);
       camera.updateProjectionMatrix();
     }
 
@@ -5266,11 +5897,11 @@
       /* bm-v1.108.0 — 셀레스티얼 크라운은 '얼음빛 별' 임팩트로 통일합니다.
        *   (세트 보조색을 그대로 쓰면 스매시 순간이 크림색으로 뜨겁게 보입니다) */
       if (th0.set === 'celestialCrown') {
-        star.material.color = new T.Color('#eef4ff');
-        impactGlow.material.color = new T.Color('#bcd4ff');
-        rays.material.color = new T.Color('#dcebff');
-        shock.material.color = new T.Color('#cfe0ff');
-        shock2.material.color = new T.Color('#ffffff');
+        star.material.color = new T.Color('#ffffff');
+        impactGlow.material.color = new T.Color('#9fd0ff');
+        rays.material.color = new T.Color('#ffe2b0');
+        shock.material.color = new T.Color('#bfe8ff');
+        shock2.material.color = new T.Color('#ffd9f0');
         flash.material.map = glowTexture('hitflash_cel', '226,238,255');
       }
       impactOn = false;
@@ -5985,6 +6616,17 @@
       var R2 = RC();
       var look = lookOf(ctx);
       if (look.sig !== looksig) rebuild();
+
+      /* bm-v1.109.0 — 오팔 프레임은 발광 색이 진주 → 시안 → 라벤더 → 샴페인으로 천천히 흐릅니다.
+       *  정지 화면에서도 '홀로그램'으로 읽히게 하는 핵심입니다. */
+      if (parts.opal) {
+        var oph = ((now % 100000) / 1000) * 0.055;
+        if (!opalTmpC) opalTmpC = new T.Color();
+        opalTmpC.setHSL(oph % 1, 0.85, 0.52);
+        parts.opal.emissive.copy(opalTmpC);
+        parts.opal.emissiveIntensity = 0.82 + 0.16 * Math.sin(oph * 6.2);
+        if (parts.opal.sheenColor) parts.opal.sheenColor.setHSL((oph + 0.42) % 1, 0.72, 0.80);
+      }
 
       /* 시점 */
       var mo = updateMotion(now);
