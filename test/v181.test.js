@@ -196,7 +196,7 @@
   test('v1.84 효과: 효과 칸에 8종, 없음은 무료 · 나머지는 하트 2~5개', function () {
     eq(RC.SLOTS.indexOf('effect'), 5, '여섯 번째 칸');
     var list = RC.itemsOf('effect');
-    /* bm-v1.106.0 — 물결·용암 임팩트 2종이 더해져 열여섯 종(스매시 11종) */
+    /* bm-v1.107.0 — 물결·용암 임팩트 2종이 더해져 열여섯 종(스매시 11종) */
     eq(list.length, 16, '열여섯 종');
     eq(list.filter(function (it) { return it.smash; }).length, 11, '스매시 연출 11종');
     var byId = {};
@@ -389,15 +389,15 @@
 
   test('v1.81 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.106.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.107.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시');
-    includes(readRoot('app.js'), "version: 'v1.106.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.106.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.107.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.107.0'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261129-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.106.0', 'TWA 이름');
-    eq(twa.appVersionCode, 100, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.106.0', 'README');
+    eq(twa.appVersionName, '1.107.0', 'TWA 이름');
+    eq(twa.appVersionCode, 101, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.107.0', 'README');
     includes(readRoot('test/run.js'), 'test/v181.test.js', '테스트 목록');
   });
 

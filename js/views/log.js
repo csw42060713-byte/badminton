@@ -673,15 +673,37 @@
       '<div class="fold__body">' + inner + '</div></details>';
   }
 
+  /* 스매시·클리어 전완 회내 교정 (bm-v1.107.0)
+   *   약점에 스매시·클리어가 있거나 통증에 팔꿈치·손목이 있으면 관절 보호 체크 안에 함께 펼쳐집니다.
+   *   수치는 쉬운 말(초속 21m/34m · 1초에 2,430도)로만 쓰고, 정확한 출처는 맨 아래 한 줄에 담습니다. */
+  function pronationBlock(p) {
+    if (!p || !p.on) return '';
+    var cue = (p.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (p.drills || []).map(function (d) {
+      return '<li><b>' + U.esc(d.name) + '</b> · ' + U.esc(d.sets) + ' — ' + U.esc(d.how) + '</li>';
+    }).join('');
+    return '<div class="planbox mt8" data-pronation="' + U.esc(p.level) + '">' +
+      '<p class="planbox__t">' + U.esc(p.title) + ' · ' + U.esc(p.tierLabel) + '</p>' +
+      '<p class="planbox__v">' + U.esc(p.reason) + '</p>' +
+      (p.statLine ? '<p class="planbox__v">' + U.esc(p.statLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">실천 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">오늘 할 교정 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (p.levelNote ? '<p class="planbox__v">' + U.esc(p.levelNote) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(p.sourceShort || p.source) + '</p></div>';
+  }
+
   function guardFold(an) {
     var g = an && an.guard;
     if (!g) return '';
     var blocks = [g.shoulder, g.lower, g.chain, g.arm].filter(function (b) { return b && b.on; });
-    if (!blocks.length) return '';
+    var pr = an && an.pronation;
+    var prHtml = pronationBlock(pr);
+    if (!blocks.length && !prHtml) return '';
+    var small = [g.label, (pr && pr.on) ? pr.label : ''].filter(Boolean).join(' · ');
     return '<details class="fold fold--ai" data-fold="guard">' +
-      '<summary class="fold__sum"><span>관절 보호 체크 <small>' + U.esc(g.label) + '</small></span>' +
-      '<i class="fold__val">' + blocks.length + '부위</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
-      '<div class="fold__body">' + blocks.map(guardBlock).join('') + '</div></details>';
+      '<summary class="fold__sum"><span>관절 보호 체크 <small>' + U.esc(small || (pr && pr.title) || '') + '</small></span>' +
+      '<i class="fold__val">' + (blocks.length ? blocks.length + '부위' : '교정') + '</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' + blocks.map(guardBlock).join('') + prHtml + '</div></details>';
   }
 
   /* 피로가 쌓인 날의 점프 스매시 전환 (bm-v1.83.0)

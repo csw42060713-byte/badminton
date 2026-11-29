@@ -74,6 +74,14 @@
  *        랠리 약 7초·휴식 약 15초(랠리:휴식 ≈ 1:2), 실질 경기시간 약 31%.
  * [PHOM20] Phomsoupha M., Laffaye G., <Injuries in badminton: A review>, Science & Sports, 2020 —
  *        부상이 훈련 후반(48%)에 가장 많고, 피로로 힘·고유수용감각이 떨어질 때 늘어남.
+ * [PHOM20P] Phomsoupha M., Jeuvrey J., Laffaye G., <Radio-ulnar pronation vs forearm extension:
+ *        which the best to reach the maximal badminton racket velocity?>, Human Sport Medicine
+ *        20(2):99-107, 2020 (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.  ※ 같은 해 부상 리뷰가
+ *        [PHOM20]이라 이 논문은 [PHOM20P](Pronation)로 구분합니다.
+ *        전완 회내가 팔꿈치 펴기보다 라켓 헤드 속도 +16%, 가속도 +8%, 끝점 최대 각속도 +70%.
+ *        회내 시 각속도 2,430°/s vs 팔꿈치 펴기 912.3±334.3°/s(회내가 +61% 이상).
+ *        최대 헤드 속도는 숙련자 회내 33.9±5.8 m/s, 초심자 팔꿈치 펴기 20.9±4.8 m/s(차이 39%).
+ *        숙련자는 최대 가속에 더 빨리 도달(+31% 펴기 · +54% 회내), 회내 때 쓸어가는 각도 +25%.
  * [GABB16] Gabbett T.J., <The training-injury prevention paradox: should athletes be training smarter
  *        and harder?>, Br J Sports Med 50:273-280, 2016 — 급성(1주):만성(4주 평균) 부하 비율
  *        0.8~1.3을 낮은 위험 구간, 1.5 이상 급증을 위험 구간으로 제시(모니터링 참고값).
@@ -1348,7 +1356,7 @@
         '배드민턴은 라켓을 계속 쥐고 손목으로 마무리해서, 동호인 열 명 중 셋꼴로 팔꿈치·손목 힘줄 통증을 겪어요',
         '그중 제일 흔한 게 바깥쪽 팔꿈치(라켓 엘보)예요 — 팔을 뻗어 손등을 위로 든 채 손목을 누를 때 아프면 이쪽이에요',
         '운동 전후 팔·손목 스트레칭을 하지 않는 선수는 조사에서 전원이 통증을 겪었어요',
-        '손목 새끼손가락 쪽이 아프면 그립을 꽉 쥐는 습관과 손목 스냅을 먼저 의심하세요'
+        '손목 새끼손가락 쪽이 아프면 그립을 꽉 쥐는 습관과 손목만 튕기려는 동작을 먼저 의심하세요'
       ],
       checks: [
         { name: '손등을 위로 두고 손목 눌러 보기', how: '팔을 앞으로 뻗고 손등이 위를 보게 한 뒤 반대 손으로 손목을 아래로 살짝 눌러 3초 — 팔꿈치 바깥이 찌르듯 아프면 라켓 엘보 신호예요.' },
@@ -1359,11 +1367,121 @@
         { name: '손목 천천히 내리기 (15회 × 3세트, 주 3번)', how: '가벼운 물병을 들고 손목을 위로 든 뒤 4~5초에 걸쳐 천천히 내리기 — 아프지 않은 무게로 15회씩 3세트, 4주 이상 꾸고히. 통증이 6/10을 넘으면 무게를 낮추세요.' },
         { name: '팔뚝·손목 스트레칭 (20~30초 × 3번)', how: '손바닥을 벽에 대고 팔을 편 채 몸을 살짝 돌려 20~30초, 이어 손등을 벽에 대고 같은 방법으로 — 코트 오기 전과 마친 뒤 매일.' },
         { name: '그립은 10에 3 힘으로', how: '라켓을 쥜 때 손가락 힘을 10에 3 정도로 두고 치는 순간에만 살짝 조이기 — 힘을 빼면 팔꿈치·손목에 가는 부담이 줄어요.' },
-        { name: '손목 스냅은 마지막에 짧게', how: '스매시는 팔꿈치를 먼저 올리고 손목은 마지막에 짧게 — 손목만 튕기는 습관이 팔꿈치 힘줄을 먼저 지치게 해요.' }
+        { name: '손목 대신 팔뚝 돌리기(회내)', how: '스매시는 팔꿈치를 축으로 팔뚝을 안쪽으로 돌려 라켓 면을 닫는 동작이에요. 손목만 튕기는 습관이 팔꿈치 힘줄을 먼저 지치게 하니, 팔꿈치를 펴서 던지듯 치지 말고 팔뚝 회전으로 마무리하세요.' }
       ],
       source: ARM_SRC,
       sourceShort: ARM_SRC_SHORT,
       stats: ARM_RISK
+    };
+  }
+
+  /* ---------- 전완 회내(Pronation) — 스매시·클리어 속도의 핵심 (bm-v1.107.0) ----------
+   * [PHOM20P] Phomsoupha·Jeuvrey·Laffaye (2020), Human Sport Medicine 20(2):99-107
+   *   (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.
+   *   어깨·팔꿈치를 90도로 고정한 채 '팔뚝 돌리기(회내)'와 '팔꿈치만 펴기'를 비교했습니다.
+   *   · 회내가 라켓 헤드 속도 +16% · 가속도 +8% · 끝점 최대 각속도 +70%
+   *   · 회내 2,430°/s vs 팔꿈치 펴기 912.3±334.3°/s (회내가 +61% 이상 빠름)
+   *   · 최고 헤드 속도 — 숙련자 회내 33.9±5.8 m/s, 초심자 팔꿈치 펴기 20.9±4.8 m/s (두 집단 차이 39%)
+   *   · 숙련자는 최대 가속에 더 빨리 도달(+31% 펴기 · +54% 회내), 회내 때 쓸어가는 각도 +25%
+   * → 화면에서는 '손목을 튕긴다'는 흔한 오해를 '팔꿈치를 축으로 팔뚝을 돌린다(회내)'로 바로잡고,
+   *   급수에 맞는 교정 드릴을 줍니다. 회외→회내 전환 큐는 코칭 적용이라 논문 수치와 분리해 적습니다.
+   *   (원문 표기 [PHOM20]은 2020년 부상 리뷰라 같은 해 회내 논문은 [PHOM20P]로 구분합니다.) */
+  var PRONATION = {
+    headVelocityPct: 16,      /* [PHOM20P] 라켓 헤드 속도 증가 */
+    accelPct: 8,              /* [PHOM20P] 가속도 증가 */
+    angularPct: 70,           /* [PHOM20P] 끝점 최대 각속도 증가 */
+    pronationAngular: 2430,   /* [PHOM20P] 회내 시 각속도 °/s */
+    extensionAngular: 912.3,  /* [PHOM20P] 팔꿈치 펴기 시 각속도 °/s */
+    expertSpeed: 33.9, noviceSpeed: 20.9,  /* 최고 헤드 속도 m/s */
+    speedGapPct: 39,          /* 두 집단 최고 속도 차이 */
+    sweptPct: 25,             /* 회내 때 쓸어가는 각도 */
+    accelEarlierPct: 31       /* 숙련자가 더 빨리 최대 가속(펴기 기준) */
+  };
+  var PRONATION_SRC = 'Phomsoupha, Jeuvrey & Laffaye, Human Sport Medicine 20(2):99-107, 2020 (DOI: 10.14529/hsm200212)';
+  var PRONATION_SRC_SHORT = '참고 논문 · Phomsoupha 2020 Human Sport Medicine (전완 회내 vs 팔꿈치 펴기)';
+
+  /* 급수별 교정 드릴 — low(초심·D조) / mid(C조~A조) / high(선수부·자강) */
+  var PRONATION_DRILLS = {
+    low: [
+      {
+        name: '벽치기 회내 감각', sets: '10회 × 2세트',
+        how: '벽에서 팔 하나 길이만큼 떨어져 라켓을 들고, 공 없이 벽을 향해 천천히 내려치는 동작만 합니다. 손이 어깨 높이에서 내려오는 순간 팔뚝을 안쪽으로 돌려(엄지가 바닥 쪽으로) 라켓 면이 벽을 보게 만들고 손목은 힘을 빼세요. 툭 치지 말고 3초에 한 번씩.'
+      },
+      {
+        name: '셔틀 들고 회내 토스', sets: '10개 × 2세트',
+        how: '셔틀을 반대손에 들고 던진 뒤, 팔꿈치를 거의 펴지 않고 팔뚝만 돌려 앞으로 보냅니다. 셔틀이 3~4m 앞으로 크게 포물선을 그리면 성공 — 힘보다 라켓 면이 닫히는 순간을 봅니다.'
+      }
+    ],
+    mid: [
+      {
+        name: '섀도우 회외 → 회내 전환', sets: '10회 × 3세트',
+        how: '백스윙에서 라켓 면을 살짝 연 채(회외) 어깨 위로 올린 뒤, 임팩트 자리에서 팔뚝을 안쪽으로 돌려 면을 닫습니다. 폰 카메라로 옆에서 찍어, 팔꿈치가 펴지기 전에 팔뚝이 먼저 도는지 확인하세요.'
+      },
+      {
+        name: '하프 스매시(제자리) 회내', sets: '15개 × 3세트',
+        how: '네트 앞 절반 코트에서 파트너가 올려 준 공을 힘 빼고 내려찍습니다. 점프 없이 제자리에서, 타점은 머리 위 — 라켓이 빨라지는 느낌이 팔꿈치가 아니라 팔뚝 안쪽에서 오는지 봅니다.'
+      }
+    ],
+    high: [
+      {
+        name: '연속 스매시 회내 유지', sets: '10개 × 4세트',
+        how: '멀티셔틀 10개를 이어서 받아 스매시합니다. 10개 중 3개만 전력, 나머지는 코스 정확도 — 마지막에 팔꿈치를 펴며 힘으로 치고 있지 않은지 봅니다.'
+      },
+      {
+        name: '점프 스매시 · 회내 타이밍', sets: '8개 × 3세트',
+        how: '점프 최고점에서 손목이 아니라 팔뚝 회전으로 면을 닫습니다. 착지 후 1초 버티기까지 한 동작으로 묶어, 회내를 쓰면서도 착지 자세가 무너지지 않는지 확인하세요.'
+      }
+    ]
+  };
+
+  /* pronationGuide(painList, weakSkills, level)
+   *   켜지는 조건: 약점에 스매시·클리어(머리 위 샷)가 있을 때, 또는 통증에 팔꿈치·손목이 있을 때.
+   *   → { on, level:'pain'|'overhead', title, label, tierLabel, reason, statLine, cue, drills,
+   *       levelNote, source, sourceShort, stats }
+   * 같은 입력이면 같은 결과(순수 함수). */
+  function pronationGuide(painList, weakSkills, level) {
+    var pains = painList || [];
+    var weak = weakSkills || [];
+    var overhead = weak.indexOf('스매시') >= 0 || weak.indexOf('클리어') >= 0;
+    var armPain = pains.filter(function (p) { return p === '팔꿈치' || p === '손목'; });
+    var on = overhead || armPain.length > 0;
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return { on: false, level: '', title: '', label: '전완 회내', tier: '', tierLabel: '',
+        reason: '', statLine: '', cue: [], drills: [], levelNote: '',
+        source: '', sourceShort: '', stats: PRONATION };
+    }
+    var tier = GRADE_TIER[gradeOf(level)];
+    var band = tier != null && tier <= 1 ? 'low' : (tier != null && tier >= 5 ? 'high' : 'mid');
+    var tierLabel = band === 'low' ? '초심·D조' : (band === 'high' ? '선수부·자강' : 'C조~A조');
+    var levelNote = band === 'low'
+      ? '처음엔 공 없이 벽치기·섀도우로 팔뚝이 도는 감각부터 익히세요.'
+      : band === 'high'
+        ? '연속 스매시에서 회내가 끝까지 유지되는지 봅니다 — 세기보다 면이 닫히는 타이밍이 먼저예요.'
+        : '제자리 스매시에서 회내를 익힌 뒤 점프 스매시로 넓히세요.';
+
+    return {
+      on: on,
+      level: armPain.length ? 'pain' : (overhead ? 'overhead' : ''),
+      title: '스매시·클리어 — 손목 대신 팔뚝 돌리기',
+      label: '전완 회내',
+      tier: band,
+      tierLabel: tierLabel,
+      reason: armPain.length
+        ? '팔꿈치·손목이 불편한 날일수록 팔꿈치를 펴서 힘으로 치는 습관부터 내려놓으세요. 팔꿈치를 펴는 쪽은 몸에 익어 있어서 그쪽에 기대기 쉬운데, 속도는 덜 나오고 팔꿈치·손목 힘줄만 먼저 지칩니다. 라켓은 손목으로 튕기는 게 아니라 팔꿈치를 축으로 팔뚝을 안쪽으로 돌릴 때(회내) 가장 빨라져요.'
+        : '스매시·클리어가 약점이라면 힘을 더 쓰기 전에 팔뚝이 도는 방향부터 보세요. 라켓은 손목으로 튕기는 게 아니라 팔꿈치를 축으로 팔뚝을 안쪽으로 돌릴 때(회내) 가장 빨라집니다.',
+      statLine: '팔뚝을 돌리면 1초에 2,430도(팔꿈치만 펴면 912도) — 같은 힘으로 라켓 헤드가 16% 더 빨라져요. ' +
+        '초심자는 팔꿈치만 펴서 초속 21m에서 멈췄고, 숙련 선수는 팔뚝을 돌려 34m까지 냈습니다(39% 차이).',
+      cue: [
+        '백스윙은 라켓 면을 살짝 연 채(회외) 어깨 위로 → 임팩트에서 팔뚝을 안쪽으로 돌려 면 닫기',
+        '손목은 마지막에 힘 빼기 — 손목만 튕기면 속도보다 팔꿈치·손목 힘줄이 먼저 지쳐요',
+        '지치면 팔꿈치 펴기로 돌아가요 — 마지막 세트에서 팔꿈치를 펴고 있지 않은지 한 번만 확인'
+      ],
+      drills: PRONATION_DRILLS[band].map(function (d) { return { name: d.name, sets: d.sets, how: d.how }; }),
+      levelNote: levelNote,
+      source: PRONATION_SRC,
+      sourceShort: PRONATION_SRC_SHORT,
+      stats: PRONATION
     };
   }
 
@@ -3180,6 +3298,9 @@
     /* 통증 부위·종목에 맞춘 예방 워밍업과 종목별 인터벌 기준 (논문 근거) */
     var prevent = preventionWarmup(painList, discipline);
     var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, load: load });
+    /* 전완 회내 교정 — 약점: 스매시·클리어 또는 통증: 팔꿈치·손목일 때 켜집니다 (bm-v1.107.0) */
+    var pronation = pronationGuide(painList, weakSkills, level);
+    guard.pronation = pronation;
     /* 종아리·아킬레스 쿨다운 — 발목·종아리·아킬레스 통증, 60분 이상·고강도, 주간 부하로 켜집니다 (bm-v1.91.0) */
     var cool = coolDown(painList, { minutes: minutes, intensity: intensity, load: load });
     /* 선수 7대 훈련 밸런스 · 주간 부하 리듬 (bm-v1.49.0) */
@@ -3306,6 +3427,7 @@
       care: care,
       prevent: prevent,
       guard: guard,
+      pronation: pronation,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -3354,6 +3476,7 @@
     preventionWarmup: preventionWarmup, disciplineLoadGuide: disciplineLoadGuide,
     coolDown: coolDown, CALF: CALF, CALF_STATS: CALF_STATS,
     jointGuard: jointGuard, guardChain: guardChain, CHAIN: CHAIN,
+    pronationGuide: pronationGuide, PRONATION: PRONATION, PRONATION_DRILLS: PRONATION_DRILLS,
     fatigueJump: fatigueJump, FATIGUE_JUMP: FATIGUE_JUMP, jumpSafeDrills: jumpSafeDrills,
     hydrationGuide: hydrationGuide, HYDRATION: HYDRATION, HYDRATION_STATS: HYDRATION_STATS,
     mentalFatigue: mentalFatigue, MENTAL: MENTAL, MENTAL_STATS: MENTAL_STATS,
