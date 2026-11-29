@@ -1041,6 +1041,25 @@
           return res;
         });
       },
+      /* bm-v1.105.0 — 서버가 세는 내 하트 잔액(heart_balance).
+       *  · 1:1 매칭 수락처럼 상대 기기에서 일어난 차감은 화면 원장에 늦게 닿습니다.
+       *    그때 서버 숫자와 화면 숫자가 몇 개 차이나는지 확인하는 데 씁니다.
+       *  · 실패는 조용히 실패로 돌려줍니다(잔액 확인이 안 돼도 앱은 그대로 동작). */
+      heartBalance: function (key) {
+        var k = String(key || meKey || '');
+        if (!k) return Promise.resolve({ ok: false, reason: 'no_login' });
+        return rest('POST', 'rpc/heart_balance', {
+          body: { p_key: k }, prefer: 'return=representation'
+        }).then(function (data) {
+          var v = Array.isArray(data) ? (data[0] || null) : data;
+          if (v && typeof v === 'object') v = (v.heart_balance != null ? v.heart_balance : v.balance);
+          var n = Number(v);
+          if (!isFinite(n)) return { ok: false, reason: 'bad_response' };
+          return { ok: true, balance: Math.round(n) };
+        }, function (err) {
+          return { ok: false, reason: (err && err.code) || 'error', message: (err && err.message) || '' };
+        });
+      },
       /* 계정 삭제(탈퇴)
        *  · 로그인 세션(authenticated)이면 RPC delete_my_account 로
        *    내 기록을 진짜 DELETE 하고 auth.users 계정까지 지웁니다(service_role 키 없이).

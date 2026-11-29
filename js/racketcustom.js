@@ -100,7 +100,9 @@
         { id: 'x', name: 'X자 셔틀', color: '#f2c14e', heart: 2, rarity: 'rare' },
         { id: 'bolt', name: '번개', color: '#c6f24e', heart: 2, rarity: 'rare' },
         { id: 'crown', name: '왕관', color: '#f2c14e', heart: 3, rarity: 'epic' },
-        { id: 'shuttle', name: '셔틀콕', color: '#eef2f4', heart: 2, rarity: 'rare' }
+        { id: 'shuttle', name: '셔틀콕', color: '#eef2f4', heart: 2, rarity: 'rare' },
+        /* bm-v1.105.0 — 챔피언 스타: 헤드 가운데 금빛 별 하나로 가장 멀리서도 보이는 마크 */
+        { id: 'star', name: '챔피언 스타', color: '#ffd84a', heart: 3, rarity: 'epic', note: '멀리서도 보이는 별 마크' }
       ]
     },
     charm: {
@@ -1828,6 +1830,16 @@
       seg = [[[-38, 16], [-38, -14], [-16, 2], [0, -26], [16, 2], [38, -14], [38, 16], [-38, 16]]];
     } else if (id === 'shuttle') {
       seg = [[[-26, -26], [26, -26], [12, 10], [-12, 10], [-26, -26]], [[0, 30], [0, 14]]];
+    } else if (id === 'star') {
+      /* bm-v1.105.0 — 챔피언 스타(5각 별) — 3D 텍스처와 같은 모양을 선으로 */
+      var star = [];
+      for (var si = 0; si < 10; si++) {
+        var rr = (si % 2 === 0) ? 42 : 18;
+        var aa = -Math.PI / 2 + (si * Math.PI) / 5;
+        star.push([Math.cos(aa) * rr, Math.sin(aa) * rr + 2]);
+      }
+      star.push(star[0]);
+      seg = [star];
     }
     return seg.map(function (pts) {
       return pts.map(function (p) { return { x: p[0] * sx, y: p[1] * sy, z: 1.6 }; });
@@ -4876,6 +4888,8 @@
             ? '<b>거트 · 테두리 · 그립</b>을 눌러 바로 바꿔요'
             : '라켓을 <b>톡</b> 치면 스매시!') + '</p>' +
       '</div>' +
+      /* bm-v1.105.0 — 📸 내 라켓 자랑하기 (3D 를 보자마자 누를 수 있게 바로 아래) */
+      bragHtml() +
       /* bm-v1.98.0 — 거트·그립 선택창을 3D 바로 뒤로 당깁니다.
        *  예전엔 '조합 도감' 카드가 사이에 있어 파츠를 고르려면 1000px 넘게 내려가야 했고,
        *  고르는 동안 라켓이 화면 밖으로 사라졌습니다(승우 님 제보). */
@@ -5296,6 +5310,13 @@
           setTimeout(function () { syncMini(host); }, 60);
         }
         host.addEventListener('click', function (ev) {
+          /* ---- 📸 내 라켓 자랑하기 (bm-v1.105.0) ---- */
+          if (ev.target.closest('[data-rk-brag]')) {
+            ev.preventDefault();
+            if (BM.ui && BM.ui.haptic) BM.ui.haptic(10);
+            openBrag(host, ctx);
+            return;
+          }
           /* ---- ✍️ 그립 이니셜 각인 (bm-v1.98.0) ---- */
           if (ev.target.closest('[data-rk-ink-apply]')) {
             ev.preventDefault();
@@ -5705,6 +5726,398 @@
     return true;
   }
 
+  /* ============================================================
+   * 📸 내 라켓 자랑하기 — 인스타 자랑 카드 (bm-v1.105.0)
+   *
+   *  · 3D 쇼룸의 지금 화면을 스냅샷으로 떠서, 장착 파츠 · 세트/히든 배지 · 그립 각인 +
+   *    셔틀릭스 워터마크를 한 장의 세로 카드(4:5 피드 · 9:16 스토리)로 합칩니다.
+   *  · 값(cardModel)·배치(cardLayout)는 순수 함수 — Node 테스트가 그대로 검사합니다.
+   *  · 카드 안 글자는 전부 캔버스 fillText 로만 그립니다(사용자 글자가 HTML 로 들어가지 않음).
+   *  · 저장·공유는 기존 BM.sharecard.saveOrShare(웹 공유 → 없으면 다운로드)를 그대로 씁니다.
+   * ============================================================ */
+  var CARD_RATIOS = [
+    { id: '4x5', name: '4:5 피드', w: 1080, h: 1350, hint: '인스타 피드' },
+    { id: '9x16', name: '9:16 스토리', w: 1080, h: 1920, hint: '스토리·릴스' }
+  ];
+  var CARD_FONT = '"Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif';
+  var bragRatio = '4x5';
+  var bragShots = {};       /* 비율별 3D 스냅샷(캔버스) — 4:5 · 9:16 */
+  var bragCanvas = null;    /* 미리보기에 쓰는 완성 카드 */
+  var bragCtx = null;       /* '라켓으로 돌아가기' 때 쓸 시트 ctx */
+
+  function cardRatioOf(id) {
+    for (var i = 0; i < CARD_RATIOS.length; i++) if (CARD_RATIOS[i].id === id) return CARD_RATIOS[i];
+    return CARD_RATIOS[0];
+  }
+
+  /* 카드 비율별 배치 — 머리(브랜드) · 라켓 · 발(파츠·배지) 세 칸 */
+  function cardLayout(ratio) {
+    var r = cardRatioOf(ratio);
+    var pad = Math.round(r.w * 0.058);
+    var head = Math.round(r.h * 0.115);
+    var foot = Math.round(r.h * 0.255);
+    return {
+      ratio: r.id, w: r.w, h: r.h, pad: pad, head: head, foot: foot,
+      shot: { x: pad, y: head, w: r.w - pad * 2, h: r.h - head - foot },
+      footY: r.h - foot
+    };
+  }
+
+  /* 카드에 들어갈 값 — 화면(state)에서만 뽑습니다(저장값 그대로, 새 칸 없음) */
+  function cardModel(state) {
+    var me = (state && state.me) || {};
+    var c = normalizeCustom(customOf(me));
+    var cur = activeSetRaw(c);
+    var body = bodyOf(c.body);
+    var parts = [];
+    SLOTS.forEach(function (slot) {
+      var it = itemOf(slot, c[slot]);
+      if (!it || !it.name || it.name === '없음') return;
+      parts.push({ slot: slot, label: FX_TAB[slot] || slot, name: it.name, color: it.color || '' });
+    });
+    return {
+      brand: 'SHUTTLIX', brandKo: '셔틀릭스', title: '내 커스텀 라켓',
+      nick: String(me.nick || '').trim(), level: String(me.level || '').trim(),
+      body: body.name, bodyNote: body.note || '', rarity: topRarity(c).name,
+      parts: parts,
+      set: cur ? {
+        name: cur.set.name, tag: cur.set.tag, emoji: cur.set.emoji || '⚡',
+        color: cur.set.color, color2: cur.set.color2 || cur.set.color
+      } : null,
+      hidden: { found: hiddenFoundCount(c), total: HIDDEN_SETS.length },
+      ink: String(c.initial || ''),
+      date: U.ymd()
+    };
+  }
+
+  function hexA(hex, a) {
+    var h = String(hex || '').trim().replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) h = 'c6f24e';
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function cardPath(g, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + rr, y);
+    g.lineTo(x + w - rr, y); g.quadraticCurveTo(x + w, y, x + w, y + rr);
+    g.lineTo(x + w, y + h - rr); g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    g.lineTo(x + rr, y + h); g.quadraticCurveTo(x, y + h, x, y + h - rr);
+    g.lineTo(x, y + rr); g.quadraticCurveTo(x, y, x + rr, y);
+    g.closePath();
+  }
+
+  function cardClip(g, text, maxW) {
+    var s = String(text == null ? '' : text);
+    if (g.measureText(s).width <= maxW) return s;
+    var cut = s;
+    while (cut.length > 1 && g.measureText(cut + '…').width > maxW) cut = cut.slice(0, -1);
+    return cut + '…';
+  }
+
+  /* 카드 그리기 — g: 2D 컨텍스트, shot: 3D 스냅샷 캔버스(없으면 빈 라켓 자리) */
+  function paintCard(g, model, ratio, shot) {
+    var L = cardLayout(ratio);
+    var w = L.w, h = L.h, S = h / 1350;
+    model = model || { parts: [], hidden: { found: 0, total: 0 } };
+    var accent = (model.set && model.set.color) || '#c6f24e';
+    var accent2 = (model.set && model.set.color2) || accent;
+
+    /* 배경 — 스튜디오 조명 느낌의 어두운 그라데이션 */
+    var bg = g.createLinearGradient(0, 0, w * 0.4, h);
+    bg.addColorStop(0, '#0a1611');
+    bg.addColorStop(0.55, '#0b1a14');
+    bg.addColorStop(1, '#050b09');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    var glow = g.createRadialGradient(w / 2, L.shot.y + L.shot.h * 0.42, w * 0.03,
+      w / 2, L.shot.y + L.shot.h * 0.5, w * 0.78);
+    glow.addColorStop(0, hexA(accent, 0.20));
+    glow.addColorStop(0.55, hexA(accent2, 0.05));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, w, h);
+    /* 위쪽 얇은 액센트 라인 */
+    var top = g.createLinearGradient(0, 0, w, 0);
+    top.addColorStop(0, hexA(accent, 0));
+    top.addColorStop(0.5, hexA(accent, 0.9));
+    top.addColorStop(1, hexA(accent, 0));
+    g.fillStyle = top; g.fillRect(0, 0, w, Math.max(2, Math.round(6 * S)));
+
+    /* 머리 — 브랜드 · 날짜 */
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = accent;
+    g.font = '900 ' + Math.round(40 * S) + 'px ' + CARD_FONT;
+    g.fillText('SHUTTLIX', L.pad, L.head * 0.62);
+    var bw = g.measureText('SHUTTLIX').width;
+    g.fillStyle = 'rgba(247,255,223,0.72)';
+    g.font = '700 ' + Math.round(24 * S) + 'px ' + CARD_FONT;
+    g.fillText('셔틀릭스 · 내 라켓', L.pad + bw + Math.round(18 * S), L.head * 0.62);
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(247,255,223,0.55)';
+    g.font = '700 ' + Math.round(26 * S) + 'px ' + CARD_FONT;
+    g.fillText(String(model.date || '').replace(/-/g, '.'), w - L.pad, L.head * 0.62);
+
+    /* 라켓 — 스냅샷을 잘리지 않게(contain) 가운데 */
+    var box = { x: L.shot.x + L.shot.w * 0.05, y: L.shot.y + L.shot.h * 0.01, w: L.shot.w * 0.9, h: L.shot.h * 0.97 };
+    if (shot && shot.width && shot.height) {
+      var k = Math.min(box.w / shot.width, box.h / shot.height) * 1.12;   /* 라켓이 카드를 더 채우게 */
+      var dw = shot.width * k, dh = shot.height * k;
+      /* 라켓 뒤 은은한 불빛 — 번지는 그림자 대신 한 번만 그리는 방사형 그라데이션 */
+      var halo = g.createRadialGradient(w / 2, box.y + box.h * 0.5, w * 0.02, w / 2, box.y + box.h * 0.5, Math.max(dw, dh) * 0.55);
+      halo.addColorStop(0, hexA(accent, 0.24));
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = halo;
+      g.fillRect(0, L.shot.y, w, L.shot.h);
+      /* 라켓 칸 밖으로 넘치는 부분은 잘라 내고, 가장자리는 배경색으로 부드럽게 */
+      g.save();
+      g.beginPath();
+      g.rect(L.shot.x, L.shot.y, L.shot.w, L.shot.h);
+      g.clip();
+      g.drawImage(shot, w / 2 - dw / 2, box.y + box.h * 0.5 - dh / 2, dw, dh);
+      var bgEdge = 'rgba(10,22,17,0.98)', bgClear = 'rgba(10,22,17,0)';
+      var fw = Math.round(L.shot.w * 0.085), fh = Math.round(L.shot.h * 0.085);
+      var lgL = g.createLinearGradient(L.shot.x, 0, L.shot.x + fw, 0);
+      lgL.addColorStop(0, bgEdge); lgL.addColorStop(1, bgClear);
+      g.fillStyle = lgL; g.fillRect(L.shot.x, L.shot.y, fw, L.shot.h);
+      var lgR = g.createLinearGradient(L.shot.x + L.shot.w - fw, 0, L.shot.x + L.shot.w, 0);
+      lgR.addColorStop(0, bgClear); lgR.addColorStop(1, bgEdge);
+      g.fillStyle = lgR; g.fillRect(L.shot.x + L.shot.w - fw, L.shot.y, fw, L.shot.h);
+      var lgT = g.createLinearGradient(0, L.shot.y, 0, L.shot.y + fh);
+      lgT.addColorStop(0, bgEdge); lgT.addColorStop(1, bgClear);
+      g.fillStyle = lgT; g.fillRect(L.shot.x, L.shot.y, L.shot.w, fh);
+      var lgB = g.createLinearGradient(0, L.shot.y + L.shot.h - fh, 0, L.shot.y + L.shot.h);
+      lgB.addColorStop(0, bgClear); lgB.addColorStop(1, bgEdge);
+      g.fillStyle = lgB; g.fillRect(L.shot.x, L.shot.y + L.shot.h - fh, L.shot.w, fh);
+      g.restore();
+    } else {
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '900 ' + Math.round(L.shot.h * 0.30) + 'px ' + CARD_FONT;
+      g.fillStyle = 'rgba(247,255,223,0.5)';
+      g.fillText('🏸', w / 2, L.shot.y + L.shot.h * 0.48);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }
+    /* 바닥 반사 */
+    var floorY = L.footY - Math.round(46 * S);
+    var fl = g.createRadialGradient(w / 2, floorY, 4, w / 2, floorY, w * 0.34);
+    fl.addColorStop(0, hexA(accent, 0.22));
+    fl.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fl;
+    g.beginPath(); g.ellipse(w / 2, floorY, w * 0.34, Math.round(26 * S), 0, 0, Math.PI * 2); g.fill();
+
+    /* 발 — 바디 · 등급 */
+    var y = L.footY + Math.round(26 * S);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = 'rgba(247,255,223,0.62)';
+    g.font = '800 ' + Math.round(24 * S) + 'px ' + CARD_FONT;
+    g.fillText(cardClip(g, (model.title || '내 라켓') + (model.bodyNote ? ' · ' + model.bodyNote : ''), w - L.pad * 2 - Math.round(150 * S)), L.pad, y);
+    y += Math.round(58 * S);
+    g.fillStyle = '#f7ffdf';
+    g.font = '900 ' + Math.round(56 * S) + 'px ' + CARD_FONT;
+    var bodyName = cardClip(g, model.body || '내 라켓', w - L.pad * 2 - Math.round(190 * S));
+    g.fillText(bodyName, L.pad, y);
+    var bnw = g.measureText(bodyName).width;
+    /* 등급 칩 */
+    g.font = '900 ' + Math.round(24 * S) + 'px ' + CARD_FONT;
+    var rar = String(model.rarity || '일반');
+    var rw = g.measureText(rar).width + Math.round(34 * S);
+    var rh = Math.round(40 * S);
+    cardPath(g, L.pad + bnw + Math.round(14 * S), y - rh + Math.round(10 * S), rw, rh, rh / 2);
+    g.strokeStyle = hexA(accent, 0.55); g.lineWidth = Math.max(1, 2 * S); g.stroke();
+    g.fillStyle = hexA(accent, 0.9);
+    g.fillText(rar, L.pad + bnw + Math.round(31 * S), y - Math.round(2 * S));
+
+    /* 파츠 줄 — 프레임 · 거트 · 그립 · 스텐실 · 참 · 효과 (최대 3개 + 더) */
+    y += Math.round(46 * S);
+    var names = model.parts.map(function (p) { return p.label + ' ' + p.name; });
+    var shown = names.slice(0, 3);
+    if (names.length > 3) shown.push('+' + (names.length - 3));
+    g.font = '800 ' + Math.round(25 * S) + 'px ' + CARD_FONT;
+    var cx = L.pad;
+    shown.forEach(function (t) {
+      var tw = g.measureText(t).width + Math.round(30 * S);
+      if (cx + tw > w - L.pad) return;
+      cardPath(g, cx, y, tw, Math.round(42 * S), Math.round(21 * S));
+      g.fillStyle = 'rgba(247,255,223,0.08)'; g.fill();
+      g.strokeStyle = 'rgba(247,255,223,0.16)'; g.lineWidth = Math.max(1, 1.6 * S); g.stroke();
+      g.fillStyle = 'rgba(247,255,223,0.86)';
+      g.fillText(t, cx + Math.round(15 * S), y + Math.round(28 * S));
+      cx += tw + Math.round(10 * S);
+    });
+
+    /* 세트 배지 · 히든 발견 수 · 각인 */
+    y += Math.round(64 * S);
+    var bits = [];
+    if (model.set) bits.push(model.set.emoji + ' ' + model.set.name + ' 세트 발동');
+    if (model.hidden && model.hidden.found > 0) bits.push('🔒 히든 ' + model.hidden.found + '/' + model.hidden.total);
+    if (model.ink) bits.push('✍️ 각인 ' + model.ink);
+    if (!bits.length) bits.push('🏸 나만의 파츠로 꾸민 내 라켓');
+    g.font = '800 ' + Math.round(24 * S) + 'px ' + CARD_FONT;
+    var bx = L.pad;
+    bits.forEach(function (t) {
+      var tw = g.measureText(t).width + Math.round(34 * S);
+      if (bx + tw > w - L.pad) return;
+      cardPath(g, bx, y, tw, Math.round(44 * S), Math.round(22 * S));
+      g.fillStyle = model.set ? hexA(accent, 0.16) : 'rgba(247,255,223,0.07)'; g.fill();
+      g.strokeStyle = model.set ? hexA(accent, 0.5) : 'rgba(247,255,223,0.18)';
+      g.lineWidth = Math.max(1, 1.6 * S); g.stroke();
+      g.fillStyle = model.set ? '#f7ffdf' : 'rgba(247,255,223,0.8)';
+      g.fillText(t, bx + Math.round(17 * S), y + Math.round(30 * S));
+      bx += tw + Math.round(10 * S);
+    });
+
+    /* 맨 아래 — 셔틀릭스 워터마크 · 닉네임 */
+    var by = h - Math.round(40 * S);
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(247,255,223,0.5)';
+    g.font = '700 ' + Math.round(23 * S) + 'px ' + CARD_FONT;
+    g.fillText('셔틀릭스(Shuttlix) · 배드민턴 훈련 · 1:1 매칭', L.pad, by);
+    g.textAlign = 'right';
+    g.fillStyle = hexA(accent, 0.95);
+    g.font = '900 ' + Math.round(25 * S) + 'px ' + CARD_FONT;
+    var who = [model.nick ? '@' + model.nick : '', model.level].filter(Boolean).join(' · ');
+    if (who) g.fillText(cardClip(g, who, w - L.pad * 2 - Math.round(300 * S)), w - L.pad, by);
+    g.textAlign = 'left';
+    return L;
+  }
+
+  /* 3D 캔버스 스냅샷 — WebGL 이면 카드의 라켓 칸과 같은 비율로 한 번 더 그리고,
+   * 아니면 지금 화면을 그대로 씁니다(칸을 꽉 채워 사각 경계가 보이지 않게). */
+  function shotNow(host, ratio) {
+    var api = BM.racketcustom && BM.racketcustom._last3d;
+    if (api && typeof api.snap === 'function') {
+      var L = cardLayout(ratio || bragRatio);
+      var sw = Math.max(200, Math.round(L.shot.w / 1.6));
+      var sh = Math.max(240, Math.round(L.shot.h / 1.6));
+      var s = api.snap(sw, sh);
+      if (s) return s;
+    }
+    var cv = host && host.querySelector ? host.querySelector('.rk3d__cv') : null;
+    if (cv && cv.width && cv.height) {
+      try {
+        var c2 = document.createElement('canvas');
+        c2.width = cv.width; c2.height = cv.height;
+        var g2 = c2.getContext('2d');
+        if (g2) { g2.drawImage(cv, 0, 0); return c2; }
+      } catch (e) { /* 스냅샷을 못 떠도 카드는 그립니다 */ }
+    }
+    return null;
+  }
+
+  function paintBrag() {
+    if (!hasDom) return null;
+    var model = cardModel(bragCtx && bragCtx.store ? bragCtx.store.state : null);
+    var ratio = cardRatioOf(bragRatio);
+    var cv = document.createElement('canvas');
+    cv.width = ratio.w; cv.height = ratio.h;
+    var g = cv.getContext('2d');
+    if (!g) return null;
+    paintCard(g, model, bragRatio, bragShots[bragRatio] || null);
+    return cv;
+  }
+
+  function bragSheetBody() {
+    var cv = bragCanvas;
+    return '<div class="rkcard" data-rk-card>' +
+      '<div class="rkcard__frame">' +
+        (cv ? '<img class="rkcard__img" data-rk-card-img alt="내 커스텀 라켓 자랑 카드" src="' + cv.toDataURL('image/png') + '">' :
+          '<p class="rkcard__none">카드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>') +
+      '</div>' +
+      '<div class="rkcard__ratios" role="group" aria-label="카드 비율">' +
+        CARD_RATIOS.map(function (r) {
+          return '<button type="button" class="rkcard__r' + (r.id === bragRatio ? ' is-on' : '') + '"' +
+            ' data-rk-card-ratio="' + r.id + '" aria-pressed="' + (r.id === bragRatio ? 'true' : 'false') + '">' +
+            r.name + '<i>' + r.hint + '</i></button>';
+        }).join('') +
+      '</div>' +
+      '<button type="button" class="btn btn--primary btn--big mt8" data-rk-card-share="1">📤 인스타·카톡으로 공유하기</button>' +
+      '<button type="button" class="btn btn--ghost btn--big mt8" data-rk-card-save="1">⬇️ 폰에 이미지로 저장</button>' +
+      '<p class="hint">지금 3D 라켓 그대로 · 파츠·세트 배지·각인이 함께 들어가요.</p>' +
+      '<button type="button" class="linkbtn mt8" data-rk-card-back="1">🏸 라켓 꾸미기로 돌아가기</button>' +
+      '</div>';
+  }
+
+  function openBrag(host, ctx) {
+    if (!hasDom || !BM.ui) return null;
+    bragCtx = ctx;
+    /* 비율을 바꿔도 잘리지 않게, 두 비율의 스냅샷을 미리 떠 둡니다(3D 는 이 시트를 열면 정리됩니다) */
+    bragShots = {};
+    CARD_RATIOS.forEach(function (r) { bragShots[r.id] = shotNow(host, r.id); });
+    bragCanvas = paintBrag();
+    var wrap = BM.ui.openSheet({
+      title: '📸 내 라켓 자랑 카드',
+      body: bragSheetBody(),
+      onMount: function (w) {
+        w.addEventListener('click', function (ev) {
+          var rb = ev.target.closest('[data-rk-card-ratio]');
+          if (rb) {
+            ev.preventDefault();
+            var id = rb.getAttribute('data-rk-card-ratio');
+            if (id === bragRatio) return;
+            bragRatio = cardRatioOf(id).id;
+            var next = paintBrag();
+            if (!next) return;
+            bragCanvas = next;
+            var img = w.querySelector('[data-rk-card-img]');
+            if (img) img.src = next.toDataURL('image/png');
+            var chips = w.querySelectorAll('[data-rk-card-ratio]');
+            for (var i = 0; i < chips.length; i++) {
+              var on = chips[i].getAttribute('data-rk-card-ratio') === bragRatio;
+              chips[i].classList.toggle('is-on', on);
+              chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+            }
+            if (BM.ui.haptic) BM.ui.haptic(6);
+            return;
+          }
+          if (ev.target.closest('[data-rk-card-back]')) {
+            ev.preventDefault();
+            BM.ui.closeSheet();
+            openSheet(ctx);
+            return;
+          }
+          if (ev.target.closest('[data-rk-card-share]')) {
+            ev.preventDefault();
+            if (!bragCanvas || !BM.sharecard || !BM.sharecard.saveOrShare) {
+              if (BM.ui.toast) BM.ui.toast('지금은 공유할 수 없어요 · 잠시 뒤 다시 시도해 주세요', 'error');
+              return;
+            }
+            if (BM.ui.haptic) BM.ui.haptic(12);
+            BM.sharecard.saveOrShare(bragCanvas, {
+              name: 'shuttlix-racket-' + (bragRatio === '9x16' ? 'story' : 'feed') + '.png',
+              title: '내 커스텀 라켓 · 셔틀릭스'
+            }).then(function (r) {
+              if (!r || !r.ok) { if (BM.ui.toast) BM.ui.toast('공유하지 못했어요 · 저장으로 다시 시도해 주세요', 'error'); return; }
+              if (BM.ui.toast && !r.canceled) BM.ui.toast(r.shared ? '공유 시트를 열었어요' : '이미지를 저장했어요 · 인스타에 올려 보세요');
+            });
+            return;
+          }
+          if (ev.target.closest('[data-rk-card-save]')) {
+            ev.preventDefault();
+            if (!bragCanvas || !bragCanvas.toBlob) return;
+            var name = 'shuttlix-racket-' + (bragRatio === '9x16' ? 'story' : 'feed') + '.png';
+            bragCanvas.toBlob(function (blob) {
+              if (!blob) return;
+              var ok = BM.sharecard && BM.sharecard.download ? BM.sharecard.download(blob, name) : false;
+              if (BM.ui.toast) BM.ui.toast(ok ? '이미지를 저장했어요' : '저장하지 못했어요', ok ? '' : 'error');
+              if (ok && BM.ui.haptic) BM.ui.haptic(10);
+            }, 'image/png');
+            return;
+          }
+        });
+      }
+    });
+    return wrap;
+  }
+
+  /* 시트 3D 바로 아래 — 📸 자랑하기 원탭 */
+  function bragHtml() {
+    return '<div class="rkbrag">' +
+      '<button type="button" class="rkbrag__go" data-rk-brag="1" aria-label="지금 3D 라켓을 인스타 자랑 카드로 만들기">' +
+        '<span aria-hidden="true">📸</span> 내 라켓 자랑하기</button>' +
+      '<p class="rkbrag__hint">지금 3D 라켓 그대로 · 파츠·세트 배지·각인까지 한 장으로</p>' +
+      '</div>';
+  }
+
   /* 공유 카드에 넣을 내 라켓·친구 코드 정보 */
   function shareInfo(state) {
     var c = customOf(state && state.me);
@@ -5760,6 +6173,11 @@
       shaft: addShaft, grip: addGrip, charm: addCharm, paint: paintPrims, fxBack: fxBack,
       fxFront: fxFront, draw: draw3d },
     headerHtml: headerHtml, paintHeader: paintHeader,
+    /* bm-v1.105.0 — 📸 내 라켓 자랑 카드 (값·배치·그리기) */
+    CARD_RATIOS: CARD_RATIOS, cardRatioOf: cardRatioOf, cardLayout: cardLayout,
+    cardModel: cardModel, paintCard: paintCard, bragHtml: bragHtml, openBrag: openBrag,
+    _paintBrag: paintBrag, _setBragRatio: function (id) { bragRatio = cardRatioOf(id).id; return bragRatio; },
+    _bragRatio: function () { return bragRatio; },
     sheetBody: sheetBody, stageHtml: stageHtml, openSheet: openSheet, pickSlot: pickSlot, mount3d: mount3d,
     /* bm-v1.98.0 — 파츠 선택 때 시트를 다시 그리지 않고 카드 표시만 갱신 */
     syncChosen: syncChosen,

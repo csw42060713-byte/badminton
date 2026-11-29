@@ -104,6 +104,7 @@ returns int language sql immutable set search_path = public as $$
     when 'stencil:bolt'   then 2
     when 'stencil:crown'  then 3
     when 'stencil:shuttle' then 2
+    when 'stencil:star'    then 3   -- bm-v1.104.0 챔피언 스타
     -- 참
     when 'charm:none'     then 0
     when 'charm:medal'    then 3

@@ -2609,6 +2609,10 @@ body.kb-open .savebar .hint { display: none; }
 
 /* 고정 바(약 92px)가 '최근 기록'·파트너 승률 같은 맨 아래 내용을 가리지 않게 */
 .main > .view[data-view="log"] { padding-bottom: 104px; }
+/* bm-v1.104.0 — 일지 저장 직후 뜨는 아래 공유 바(saveshare)가
+ * AI 분석 본문 맨 아래 '근거' 줄을 삼키지 않게, 바가 떠 있는 동안만 여백을 더 줍니다.
+ * (다른 화면·고정 바 위치는 그대로 — 이 규칙 하나만 붙습니다) */
+body.has-saveshare .main > .view[data-view="log"] { padding-bottom: 186px; }
 
 /* 최근 기록 — 한 줄에 담백하게 */
 .logrow { padding: 12px 0; gap: 10px; }
@@ -7725,6 +7729,37 @@ body {
 .rkwp .btn { width: 100%; min-height: 42px; }
 .rkwp__hint { margin: 6px 2px 0; font-size: 12px; line-height: 1.45; color: var(--muted); text-align: center; word-break: keep-all; }
 
+/* ---------- bm-v1.104.0 — 📸 내 라켓 자랑하기 (3D 바로 아래 · 인스타 카드) ---------- */
+.rkbrag { margin: 2px 0 10px; }
+.rkbrag__go {
+  width: 100%; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px;
+  font: inherit; font-size: 14px; font-weight: 900; color: #08130a; letter-spacing: -0.2px;
+  background: linear-gradient(135deg, #c6f24e, #93e83c);
+  box-shadow: 0 8px 20px rgba(198,242,78,0.22);
+}
+.rkbrag__go span { margin-right: 6px; }
+.rkbrag__go:active { transform: scale(0.98); }
+.rkbrag__hint { margin: 6px 2px 0; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
+
+.rkcard { display: flex; flex-direction: column; gap: 10px; }
+.rkcard__frame {
+  display: flex; justify-content: center; border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--line); background: #08130f;
+}
+.rkcard__img { display: block; width: 100%; height: auto; max-height: 50vh; object-fit: contain; }
+.rkcard__none { margin: 0; padding: 22px 16px; text-align: center; font-size: 13px; color: var(--muted); }
+.rkcard__ratios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rkcard__r {
+  display: grid; gap: 2px; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--line);
+  background: transparent; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 900;
+}
+.rkcard__r i { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.rkcard__r.is-on {
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.rkcard__r:active { transform: scale(0.98); }
+
 /* 저장 직후 화면 아래 공유 바 */
 .saveshare {
   position: fixed; left: 12px; right: 12px;
@@ -8546,6 +8581,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .adleft .ico { width: 14px; height: 14px; color: var(--accent); flex: none; }
+/* bm-v1.104.0 — 서버 확인 잔액이 화면과 다를 때만 붙는 줄 (매칭 수락 직후) */
+.adleft--sync {
+  background: color-mix(in srgb, #ffb347 16%, transparent);
+  color: color-mix(in srgb, var(--text) 82%, #ffb347);
+  font-weight: 800;
+}
+.adleft--sync .ico { color: #ffb347; }
 
 /* 상대 라켓 구경 시트 */
 .peek { display: grid; gap: 12px; }

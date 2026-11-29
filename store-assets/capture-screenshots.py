@@ -204,6 +204,11 @@ def main():
             btn.click()
             page.wait_for_timeout(3200)          # 저장 토스트가 사라질 때까지
             assert page.query_selector('[data-region="analysis"]'), 'AI 분석 카드가 없습니다'
+            # 화면 아래 떠 있는 공유 바는 본문을 가리므로 스토어 사진에서는 접습니다(✕)
+            dismiss = page.query_selector('#saveShare [data-act="dismiss-share"]')
+            if dismiss:
+                dismiss.click()
+                page.wait_for_timeout(400)
             scroll_card('[data-region="analysis"]', pad=62)
             shot('screenshot-3-ai.png')
 
@@ -213,6 +218,41 @@ def main():
             scroll_to(0)
             page.wait_for_timeout(300)
             shot('screenshot-4-my.png')
+
+            # 6) 📸 내 라켓 자랑 카드 — 꾸민 3D 라켓이 인스타 카드로 (bm-v1.105.0)
+            page.evaluate("() => { location.hash = '#/log'; }")
+            page.wait_for_timeout(600)
+            # 스토어 이미지용 가상 라켓(골드 프레임 · 타월 그립 · 별 스텐실 · 불꽃 연출)
+            page.evaluate(
+                """() => {
+                  const store = BM.app.ctx.store;
+                  store.actions.setGear({ custom: {
+                    body: 'aero', frame: 'gold', string: 'lime', grip: 'towel', stencil: 'star',
+                    charm: 'none', effect: 'fire', initial: 'NR', found: [],
+                    unlocked: ['body:aero','frame:gold','grip:towel','stencil:star','effect:fire']
+                  } });
+                  BM.app.repaint();
+                }"""
+            )
+            page.wait_for_timeout(900)
+            page.click('#hdrRacket')
+            page.wait_for_timeout(2200)
+            if page.query_selector('[data-rk-3d]'):
+                # 3D 가 한 번 그려진 뒤에 찍습니다(스튜디오 조명·라켓 메쉬)
+                page.wait_for_function(
+                    "() => { const c = document.querySelector('.rk3d__cv'); return c && c.width > 100; }",
+                    timeout=8000,
+                )
+                page.wait_for_timeout(900)
+                brag = page.query_selector('[data-rk-brag]')
+                if brag:
+                    brag.scroll_into_view_if_needed()
+                    page.wait_for_timeout(400)
+                    brag.click()
+                    page.wait_for_timeout(1800)
+                    if page.query_selector('.rkcard__img'):
+                        page.wait_for_timeout(600)
+                        shot('screenshot-5-racket.png')
 
             ctx.close()
             browser.close()

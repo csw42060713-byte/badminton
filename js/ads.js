@@ -258,6 +258,21 @@
     return '오늘 ' + Math.max(0, numVal(s.adRemaining, 0)) + '/' + limit + '회 남음';
   }
 
+  /* bm-v1.105.0 — 서버가 세는 잔액과 화면 잔액이 다를 때만 한 줄
+   *  · 1:1 매칭 수락은 상대 기기에서 일어나 내 화면 원장에 몇 초 늦게 닿습니다.
+   *    그동안은 서버 잔액이 2하트 적을 수 있어, 그 숫자를 같이 보여 줍니다.
+   *  · 같으면 빈 글자 — 평소에는 이 즐이 보이지 않습니다. */
+  function syncText(store) {
+    var sync = store && store.state && store.state.ui && store.state.ui.heartsSync;
+    if (!sync || sync.server == null) return '';
+    var app = (store.state.data && store.state.data.hearts) ? (Number(store.state.data.hearts.balance) || 0) : 0;
+    var server = Math.round(Number(sync.server));
+    if (!isFinite(server)) return '';
+    var drift = app - server;
+    if (!drift) return '';
+    return '서버 확인 잔액 ❤ ' + server + '개 · 화면과 ' + Math.abs(drift) + '개 차이를 맞추는 중';
+  }
+
   function freeText(s) {
     if (!s) return '';
     if (s.freeHeartsLeft <= 0) return '오늘 무료 하트를 모두 받았어요';
@@ -508,6 +523,7 @@
     var need = Math.max(1, Math.round(numVal(opts.need, R.MATCH_COST)));
     var allowMy = opts.allowMy !== false;
     var stopTicker = null;
+    var syncOnce = false;   /* 서버 잔액 확인은 시트 한 번 열 때 한 번만 (bm-v1.105.0) */
 
     function hearts() { return (store.state.data && store.state.data.hearts) || {}; }
     function live() { return getStatus(hearts()); }
@@ -554,6 +570,11 @@
         /* bm-v1.87.0 — 오늘 남은 광고 시청 횟수를 한 줄로 또렷하게 */
         '<p class="adleft" data-ad-left>' + UI.icon('spark') +
         '<span data-ad-left-t>' + escText(adLeftText(s)) + '</span></p>' +
+        /* bm-v1.105.0 — 서버 확인 잔액이 화면 잔액과 다를 때만 (매칭 수락 직후 등) */
+        (syncText(store)
+          ? '<p class="adleft adleft--sync" data-heart-sync>' + UI.icon('spark') +
+            '<span>' + escText(syncText(store)) + '</span></p>'
+          : '') +
         '<div class="chargemeter"><i style="width:' + pct + '%"></i></div>' +
         '<p class="freeline" data-free-line>' + UI.icon('spark') +
         '<span data-free>' + escText(freeText(s)) + '</span>' +
@@ -710,6 +731,16 @@
       });
       /* 시트가 닫히거나 다른 시트로 바뀌면 타이머를 끕니다 (누수 방지) */
       if (wrap && typeof UI.onSheetClose === 'function') UI.onSheetClose(stop);
+      /* bm-v1.105.0 — 서버가 세는 잔액과 화면 잔액을 한 번 맞춰 보고,
+       *  2하트처럼 차이가 있으면 서버 숫자를 한 줄 더해 다시 그립니다(한 번만). */
+      if (!syncOnce && typeof actions.syncHearts === 'function') {
+        syncOnce = true;
+        Promise.resolve(actions.syncHearts()).then(function (r) {
+          if (!r || !r.ok || !r.drift) return;
+          if (!wrap || (typeof wrap.isConnected === 'boolean' && !wrap.isConnected)) return;
+          reopen();
+        }, function () { /* 확인 실패는 조용히 넘어갑니다 */ });
+      }
       return wrap;
     }
 
@@ -735,6 +766,7 @@
     adText: adText,
     adMeterText: adMeterText,
     adLeftText: adLeftText,
+    syncText: syncText,
     freeText: freeText,
     freeDetail: freeDetail,
     streakText: streakText,

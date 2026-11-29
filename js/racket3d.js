@@ -428,6 +428,18 @@
         g.lineTo(152, 128); g.lineTo(196, 74); g.lineTo(208, 176);
         g.closePath(); g.fill();
         g.fillRect(52, 184, 152, 16);
+      } else if (id === 'star') {
+        /* bm-v1.105.0 — 챔피언 스타(별 마크) — 헤드 가운데에 또렷한 5각 별 */
+        var R1 = 92, R2 = 38, cy = 128;
+        g.beginPath();
+        for (var si = 0; si < 10; si++) {
+          var rr = (si % 2 === 0) ? R1 : R2;
+          var aa = -Math.PI / 2 + (si * Math.PI) / 5;
+          var px = 128 + Math.cos(aa) * rr;
+          var py = cy + Math.sin(aa) * rr;
+          if (si === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.closePath(); g.fill();
       } else if (id === 'shuttle') {
         g.beginPath(); g.arc(128, 78, 22, 0, Math.PI * 2); g.fill();
         g.beginPath();
@@ -4479,6 +4491,47 @@
       paint: function () { renderFrame(nowMs()); return true; },
       redraw: function () { renderFrame(nowMs()); return true; },
       fit: function () { fitCamera(); renderFrame(nowMs()); return true; },
+      /* bm-v1.105.0 — 📸 내 라켓 자랑 카드용 스냅샷
+       *  · 화면에 보이는 캔버스를 그대로 뜨면 세로로 길쭉한 카드에서 흐려지므로,
+       *    캔버스를 잠깐 화면 밖(fixed)으로 옮겨 카드 비율(w:h)로 한 번 더 그립니다.
+       *  · 같은 틱 안에서 원래 크기로 되돌리므로 사용자 화면에는 한 프레임도 새지 않습니다.
+       *  · WebGL 캔버스는 preserveDrawingBuffer 로 떠 있으므로 drawImage 가 그대로 됩니다. */
+      snap: function (w, h) {
+        var W = Math.max(120, Math.round(Number(w) || 540));
+        var H = Math.max(160, Math.round(Number(h) || 675));
+        var keep = {
+          pos: cv.style.position, left: cv.style.left, top: cv.style.top,
+          width: cv.style.width, height: cv.style.height, z: cv.style.zIndex
+        };
+        try {
+          cv.style.position = 'fixed';
+          cv.style.left = '-10000px';
+          cv.style.top = '0px';
+          cv.style.zIndex = '-1';
+          cv.style.width = W + 'px';
+          cv.style.height = H + 'px';
+          fitCamera();
+          renderFrame(nowMs());
+          var out = document.createElement('canvas');
+          out.width = cv.width || W;
+          out.height = cv.height || H;
+          var g2 = out.getContext('2d');
+          if (!g2) return null;
+          g2.drawImage(cv, 0, 0);
+          return out;
+        } catch (e) {
+          return null;
+        } finally {
+          cv.style.position = keep.pos;
+          cv.style.left = keep.left;
+          cv.style.top = keep.top;
+          cv.style.width = keep.width;
+          cv.style.height = keep.height;
+          cv.style.zIndex = keep.z;
+          fitCamera();
+          renderFrame(nowMs());
+        }
+      },
       smash: function (fxId, kind) {
         smashFx = (fxId == null) ? lookOf(ctx).effect.id : String(fxId);
         smashKind = kind === 'slam' ? 'slam' : 'air';

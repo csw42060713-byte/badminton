@@ -542,10 +542,19 @@
  *                펀치 줌(js/racket3d.js updateMotionFx · fireMotionHit · updateMotionSparks).
  *             ③ 회전 잔상 리본(spinMesh·updateSpinTrail) 삭제 — 실 같은 궤적선 없음.
  *             ④ 회전 휘두름 ×3 + 착지음(js/smashsound.js motion · motionLayers).
- *             ⑤ 2D 폴백도 같은 시각에 이중 링·글로우·스파크(drawMotionImpact).
+ *             ⑤ 2D 폴백도 같은 시각에 이중 충격파 링·글로우·스파크(drawMotionImpact).
  *             js·css 가 바뀌어 이 VERSION 을 올립니다(styles.css 는 그대로 — v=20261128-6).
+ *             ---
+ *             bm-v1.105.0 — 📸 내 라켓 자랑 카드 · 하트 잔액 보정 · 아래 공유 바 여백.
+ *             ① 커스텀 라켓 시트 3D 바로 아래 '📸 내 라켓 자랑하기' — 3D 스냅샷 + 파츠·
+ *                세트/히든 배지·각인 + 셔틀릭스 워터마크를 4:5·9:16 카드로(js/racketcustom.js).
+ *             ② 새 파츠 스텐실 '챔피언 스타'(3하트) — 2D/3D 같은 별 모양(js/racket3d.js).
+ *             ③ heart_balance 가 매칭 '수락 응답(수정 행)'도 세도록 보정(heart-rpc-v1.105-all.sql)
+ *                + 앱이 서버 잔액을 확인해 2하트 차이를 안내(js/store.js syncHearts · js/ads.js).
+ *             ④ 일지 저장 직후 아래 공유 바가 본문 마지막 줄을 덮지 않게 여백(body.has-saveshare).
+ *             styles.css 가 바뀌어 캐시 키 v=20261129-1 과 함께 올립니다.
  * ============================================================ */
-var VERSION = 'bm-v1.104.0';
+var VERSION = 'bm-v1.105.0';
 var SHELL = [
   './',
   './index.html',

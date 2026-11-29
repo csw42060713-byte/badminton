@@ -711,6 +711,20 @@
       return row;
     }
 
+    /* bm-v1.105.0 — 서버가 돌려준 잔액을 기억해 둔다.
+     *  · 하트를 쓰고 받는 서버 함수(heart_checkin·heart_ad_reward·heart_spend)는 언제나
+     *    자기 잔액을 함께 돌려줍니다. 그 숫자를 그때그때 적어 두면, 추가 요청 없이도
+     *    '서버가 세는 잔액'과 '화면이 세는 잔액'이 같은지 보여 줄 수 있습니다.
+     *  · 1:1 매칭 수락처럼 상대 기기에서 일어난 차감은 화면 원장에 늦게 닿아 몇 초 동안
+     *    2하트 차이가 날 수 있습니다 — 하트 시트가 이 값으로 그 차이를 안내합니다. */
+    function noteServerBalance(res) {
+      if (!res || !res.ok) return;
+      var b = Number(res.balance);
+      if (!isFinite(b)) return;
+      if (!state.ui) state.ui = {};
+      state.ui.heartsSync = { server: Math.round(b), at: Date.now() };
+    }
+
     /* 서버 호출이 실패했을 때 화면에 보일 이유 */
     function serverFail(err) {
       var code = String((err && err.code) || '').toLowerCase();
@@ -792,6 +806,45 @@
         recompute();
         emit();
       }); },
+
+      /* bm-v1.105.0 — 화면 잔액과 서버 잔액(heart_balance)을 맞춰 봅니다
+       *  · 1:1 매칭은 상대가 '수락'을 눌러야 보낸 사람 하트가 빠지므로, 그 차감은
+       *    상대 기기에서 일어나 내 화면 원장에 몇 초 늦게 닿습니다(매칭 1건 = 2하트).
+       *  · 하트 시트를 열 때 한 번 불러, 서버가 세는 잔액과 화면 잔액이 다르면
+       *    시트에 '서버 확인 잔액'을 같이 보여 줍니다(같으면 조용히 지나갑니다).
+       *  · 20초 안에 확인한 값이 있으면 그대로 씁니다(여닫을 때마다 서버를 부르지 않게).
+       *  · 기기 저장(체험)·시트 브리지 모드에는 서버 잔액 함수가 없어 local 로 돌려줍니다. */
+      syncHearts: function (opts) {
+        opts = opts || {};
+        function appNow() {
+          return (state.data && state.data.hearts) ? (Number(state.data.hearts.balance) || 0) : 0;
+        }
+        var app = appNow();
+        var api2 = apiRef;
+        if (!api2 || typeof api2.heartBalance !== 'function') return { ok: false, reason: 'local', app: app };
+        var now = Date.now();
+        var prev = state.ui && state.ui.heartsSync;
+        if (!opts.force && prev && prev.server != null && (now - (Number(prev.at) || 0)) < 20000) {
+          var pv = Math.round(Number(prev.server));
+          return { ok: true, cached: true, server: pv, app: app, drift: app - pv };
+        }
+        function done(res) {
+          res = res || { ok: false, reason: 'error' };
+          if (!res.ok) return { ok: false, reason: res.reason || 'error', app: app };
+          var server = Math.round(Number(res.balance));
+          if (!isFinite(server)) return { ok: false, reason: 'bad_response', app: app };
+          if (!state.ui) state.ui = {};
+          state.ui.heartsSync = { server: server, at: now };
+          return { ok: true, server: server, app: app, drift: app - server };
+        }
+        try {
+          return Promise.resolve(api2.heartBalance(state.me && state.me.key)).then(done, function () {
+            return { ok: false, reason: 'offline', app: app };
+          });
+        } catch (e) {
+          return { ok: false, reason: 'error', app: app };
+        }
+      },
 
       /* 초보자 4주 루틴: 항목 하나 체크/해제 → 기기에 바로 저장 */
       toggleRoutine: function (id) {
@@ -1143,6 +1196,7 @@
           return server.rpc('heart_spend', { p_kind: 'deco', p_target: id }).then(function (res) {
             res = res || { ok: false, reason: 'error' };
             if (!res.ok) return res;
+            noteServerBalance(res);
             pushServerRow(res.row);
             commit();
             return res;
@@ -1244,6 +1298,7 @@
               }, serverFail);
             }
             if (!res.ok) return res;
+            noteServerBalance(res);
             if (res.row) pushServerRow(res.row);
             commit();
             return unlock(res.balance);
@@ -1698,6 +1753,7 @@
           return server.rpc('heart_spend', { p_kind: 'match', p_target: targetKey }).then(function (res) {
             res = res || { ok: false, reason: 'error' };
             if (!res.ok) return res;
+            noteServerBalance(res);
             return send(res.balance);
           }, serverFail);
         }
@@ -2161,6 +2217,7 @@
           return server.rpc('heart_ad_reward', { p_tx: txId || null, p_unit: opts.adUnit || '' }).then(function (res) {
             res = res || { ok: false, reason: 'error' };
             if (!res.ok) return res;
+            noteServerBalance(res);
             pushServerRow(res.row);
             commit();
             return res;
@@ -2214,6 +2271,7 @@
           return server.rpc('heart_spend', { p_kind: 'gift', p_target: targetKey }).then(function (res) {
             res = res || { ok: false, reason: 'error' };
             if (!res.ok) return res;
+            noteServerBalance(res);
             pushServerRow(res.row);
             commit();
             return res;

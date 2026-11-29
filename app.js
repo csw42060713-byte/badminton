@@ -151,6 +151,8 @@
     var show = !!(rec && state.ui.tab === 'log' && !state.ui.chatOpen && !gated);
     if (!show) {
       bar.hidden = true;
+      /* bm-v1.105.0 — 바가 사라지면 본문 아래 여백도 원래대로 */
+      if (typeof document !== 'undefined' && document.body) document.body.classList.remove('has-saveshare');
       if (bar.dataset.sig !== '') { bar.innerHTML = ''; bar.dataset.sig = ''; }
       return;
     }
@@ -172,6 +174,9 @@
       '<button type="button" class="saveshare__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
       '</div>';
     bar.hidden = false;
+    /* bm-v1.105.0 — 바가 떠 있는 동안은 일지 본문 아래 여백을 더 줍니다
+     *  (AI 분석 '근거' 마지막 줄을 바가 살짝 덮던 현상 — styles.css 의 has-saveshare) */
+    if (typeof document !== 'undefined' && document.body) document.body.classList.add('has-saveshare');
   }
 
   /* ---------- 안드로이드 뒤로 가기 ----------
@@ -1224,7 +1229,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.104.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.105.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
