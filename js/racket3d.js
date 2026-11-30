@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.113.0';
+  var REV = '1.114.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -4678,7 +4678,7 @@
 
     /* 정타 3D 충격파 — 카메라를 향해 퍼지는 토러스 2겹 + 사방으로 뻗는 빛살 */
     var shock = new T.Mesh(
-      new T.TorusGeometry(1, 0.055, 10, 96),
+      new T.TorusGeometry(1, 0.030, 8, 96),
       new T.MeshBasicMaterial({
         color: new T.Color('#ffffff'), transparent: true, opacity: 0,
         blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
@@ -4687,7 +4687,7 @@
     shock.visible = false;
     scene.add(shock);
     var shock2 = new T.Mesh(
-      new T.TorusGeometry(1, 0.032, 8, 96),
+      new T.TorusGeometry(1, 0.018, 8, 96),
       new T.MeshBasicMaterial({
         color: new T.Color('#ffffff'), transparent: true, opacity: 0,
         blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
@@ -4695,7 +4695,7 @@
     );
     shock2.visible = false;
     scene.add(shock2);
-    var RAY_N = 20;
+    var RAY_N = 28;
     var rays = new T.LineSegments(
       new T.BufferGeometry(),
       new T.LineBasicMaterial({
@@ -4711,7 +4711,8 @@
     for (var ri = 0; ri < RAY_N; ri++) rayAng[ri] = Math.random() * Math.PI * 2;
     /* 충격점에서 활짝 터지는 큰 광휘 */
     var impactGlow = new T.Sprite(new T.SpriteMaterial({
-      map: glowTexture('impact_glow', '255,240,200'), transparent: true, opacity: 0,
+      /* bm-v1.114.0 — 흰 덩어리 대신 '색이 있는 고리 파동' (색은 prepareSmash 가 material.color 로) */
+      map: softRingTexture('impact_ring', '255,255,255', true), transparent: true, opacity: 0,
       blending: T.AdditiveBlending, depthWrite: false, depthTest: false
     }));
     impactGlow.visible = false;
@@ -4763,6 +4764,54 @@
     }));
     star.visible = false;
     scene.add(star);
+
+    /* ============================================================
+     * bm-v1.114.0 — 정타 임팩트를 한 단계 더 화려하게 (모든 효과 공통)
+     *  · 겹겹 빛무리(bloom) — 충격점 뒤로 크게 번지는 부드러운 빛. 충격파 링보다
+     *    느리게 퍼져 링과 링 사이를 채웁니다(빈 배경이 비치지 않게).
+     *  · 프리즘 테두리(shock3) — 바깥에 얇게 도는 세 번째 고리. 세트·효과의 깊은 색을 써
+     *    두 고리(밝은 색·코어 색)와 겹쳐 색이 그라데이션처럼 번져 보입니다.
+     *  · 메아리 링(echoRing) — 150ms 뒤 한 번 더 작게 퍼지는 두 번째 박자(화려하되 산만하지 않게).
+     *  · 반대로 도는 별섬광(star2) — star 와 다른 색·방향으로 겹쳐 별이 두 겹으로 빛납니다.
+     *  · 별가루(glitterA/B) — 타점에서 느리게 흩날리며 중력에 떨어지는 작은 빛 두 색.
+     *  전부 가산 합성 스프라이트/점이라 드로우콜이 몇 개 늘 뿐 60fps 계약을 지킵니다.
+     * ============================================================ */
+    var bloom = new T.Sprite(new T.SpriteMaterial({
+      map: haloTexture('impact_bloom', '255,255,255'), transparent: true, opacity: 0,
+      blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+    }));
+    bloom.visible = false;
+    scene.add(bloom);
+    var star2 = new T.Sprite(new T.SpriteMaterial({
+      map: starTexture(), transparent: true, opacity: 0,
+      blending: T.AdditiveBlending, depthWrite: false, depthTest: false
+    }));
+    star2.visible = false;
+    scene.add(star2);
+    var shock3 = new T.Mesh(
+      new T.TorusGeometry(1, 0.012, 6, 96),
+      new T.MeshBasicMaterial({
+        color: new T.Color('#ffffff'), transparent: true, opacity: 0,
+        blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+      })
+    );
+    shock3.visible = false;
+    scene.add(shock3);
+    var echoRing = new T.Mesh(
+      new T.TorusGeometry(1, 0.018, 6, 96),
+      new T.MeshBasicMaterial({
+        color: new T.Color('#ffffff'), transparent: true, opacity: 0,
+        blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+      })
+    );
+    echoRing.visible = false;
+    scene.add(echoRing);
+    var GLIT_A = 54, GLIT_B = 42;
+    var glitterA = pointCloud(T, GLIT_A, 20, '#ffffff', glowTexture('impact_glit_a', '255,255,255'), 0.95);
+    var glitterB = pointCloud(T, GLIT_B, 16, '#ffffff', glowTexture('impact_glit_b', '255,255,255'), 0.92);
+    glitterA.visible = false; glitterB.visible = false;
+    scene.add(glitterA); scene.add(glitterB);
+    var glitVelA = new Float32Array(GLIT_A * 3), glitVelB = new Float32Array(GLIT_B * 3);
 
     /* 강타 — 바닥 충격 링 · 균열 · 먼지 */
     var slamRing = new T.Mesh(
@@ -5944,7 +5993,9 @@
       impactGlow.material.color = new T.Color(th0.set ? cHot : (pal0.core || pal0.hot || '#ffffff'));
       star.material.color = new T.Color(th0.set ? cHot : (pal0.core || pal0.hot || '#ffffff'));
       star.scale.set(150, 150, 1);
-      impactGlow.material.map = glowTexture('impact_glow_' + (smashFx || 'none') + hexRgb(cMid), hexRgb(cMid));
+      /* bm-v1.114.0 — 큰 섬광을 '색이 있는 고리 파동'으로 바꿔 흰 덩어리가 화면을 덮지 않게 합니다.
+       *  (가운데는 flash 가 짧게 태우고, 이 고리가 효과 색으로 넓게 번집니다) */
+      impactGlow.material.color = new T.Color(cMid);
       shuttleTrail.material.color = new T.Color(cMid);
       speedLines.material.color = new T.Color(cHot);
       /* bm-v1.108.0 — 셀레스티얼 크라운은 '얼음빛 별' 임팩트로 통일합니다.
@@ -5957,12 +6008,24 @@
         shock2.material.color = new T.Color('#ffd9f0');
         flash.material.map = glowTexture('hitflash_cel', '226,238,255');
       }
+      /* bm-v1.114.0 — 새 임팩트 층의 색·질감을 이 효과에 맞춥니다 */
+      var cAcc = th0.set ? (pal0.hot || th0.col) : (pal0.ring || pal0.hot || '#ffffff');
+      star2.material.color = new T.Color(th0.set === 'celestialCrown' ? '#cfe4ff' : cAcc);
+      shock3.material.color = new T.Color(th0.set === 'celestialCrown' ? '#ffd9f0' : (pal0.mid || cAcc));
+      echoRing.material.color = new T.Color(pal0.mid || cHot);
+      bloom.material.color = new T.Color(cMid);
+      glitterA.material.color = new T.Color(cHot);
+      glitterB.material.color = new T.Color(cMid);
       impactOn = false;
       burst.visible = false;
       flash.visible = false;
       star.visible = false;
-      shock.visible = false; shock2.visible = false;
-      rays.visible = false; impactGlow.visible = false;
+      star2.visible = false;
+      bloom.visible = false;
+      shock.visible = false; shock2.visible = false; shock3.visible = false;
+      echoRing.visible = false;
+      glitterA.visible = false; glitterB.visible = false;
+      rays.visible = false; rays.rotation.z = 0; impactGlow.visible = false;
       speedLines.visible = false; shuttleTrail.visible = false;
       slamRing.material.opacity = 0;
       slamRing.visible = false;
@@ -6068,6 +6131,42 @@
       burst.material.opacity = 1;
     }
 
+    /* 별가루 뿌리기 — 타점에서 사방으로 느리게 (바닥 강타도 같은 가루를 씁니다) */
+    function spawnGlitterCloud(pts, vel, n) {
+      var p = pts.geometry.attributes.position, i;
+      for (i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI;
+        var sp = 55 + Math.random() * 250;
+        vel[i * 3] = Math.cos(a) * Math.sin(b) * sp;
+        vel[i * 3 + 1] = Math.cos(b) * sp * 0.85 + 70;
+        vel[i * 3 + 2] = Math.sin(a) * Math.sin(b) * sp * 0.55 + 80;
+        p.setXYZ(i,
+          hitPos.x + (Math.random() - 0.5) * 46,
+          hitPos.y + (Math.random() - 0.5) * 46,
+          hitPos.z + (Math.random() - 0.5) * 46);
+      }
+      p.needsUpdate = true;
+      pts.material.opacity = 0.95;
+      pts.visible = true;
+    }
+
+    /* 별가루 한 프레임 — 중력·공기 저항을 먹여 천천히 가라앉습니다 */
+    function stepGlitter(pts, vel, n, after) {
+      if (!pts.visible) return;
+      var p = pts.geometry.attributes.position, i, dt = 0.016;
+      for (i = 0; i < n; i++) {
+        vel[i * 3 + 1] -= 430 * dt;
+        vel[i * 3] *= 0.986; vel[i * 3 + 2] *= 0.986;
+        p.setXYZ(i,
+          p.getX(i) + vel[i * 3] * dt,
+          p.getY(i) + vel[i * 3 + 1] * dt,
+          p.getZ(i) + vel[i * 3 + 2] * dt);
+      }
+      p.needsUpdate = true;
+      pts.material.opacity = 0.95 * Math.max(0, 1 - after / 920);
+      if (after > 920) pts.visible = false;
+    }
+
     /* 정타 한 방 — 3D 충격파 링 두 겹 + 빛살 + 큰 섬광 (모든 스매시 공통) */
     function spawnImpact() {
       spawnBurst();
@@ -6088,16 +6187,19 @@
         shock.visible = false;
         shock2.visible = false;
       }
-      /* 빛살 — 타점에서 사방으로 뻗는 가는 선 */
+      /* 빛살 — 타점에서 사방으로 뻗는 가는 선.
+       * bm-v1.114.0 — 좌표를 타점 기준(로컬)으로 바꿔 두면 빛살 전체를 아주 천천히
+       *  돌려도 타점을 벗어나지 않습니다(정지 화면에서도 살아 있는 결). */
+      rays.position.copy(hitPos);
       for (var i = 0; i < RAY_N; i++) {
         var a = rayAng[i];
         var r0 = 30, r1 = 96 + Math.random() * 74;
-        rayBuf[i * 6] = hitPos.x + Math.cos(a) * r0;
-        rayBuf[i * 6 + 1] = hitPos.y + Math.sin(a) * r0;
-        rayBuf[i * 6 + 2] = hitPos.z + 4;
-        rayBuf[i * 6 + 3] = hitPos.x + Math.cos(a) * r1;
-        rayBuf[i * 6 + 4] = hitPos.y + Math.sin(a) * r1;
-        rayBuf[i * 6 + 5] = hitPos.z + 4;
+        rayBuf[i * 6] = Math.cos(a) * r0;
+        rayBuf[i * 6 + 1] = Math.sin(a) * r0;
+        rayBuf[i * 6 + 2] = 4;
+        rayBuf[i * 6 + 3] = Math.cos(a) * r1;
+        rayBuf[i * 6 + 4] = Math.sin(a) * r1;
+        rayBuf[i * 6 + 5] = 4;
       }
       rays.geometry.dispose();
       rays.geometry = new T.BufferGeometry();
@@ -6105,9 +6207,35 @@
       rays.material.opacity = 0.85;
       rays.visible = true;
       impactGlow.position.copy(hitPos);
-      impactGlow.scale.set(74, 74, 1);
-      impactGlow.material.opacity = 0.8;
+      impactGlow.scale.set(96, 96, 1);
+      impactGlow.material.opacity = 0.78;
       impactGlow.visible = true;
+      /* bm-v1.114.0 — 겹겹 빛무리 · 프리즘 테두리 · 메아리 · 별가루.
+       *  바닥 강타는 38조각 파편화 연출이 이미 화면을 채우므로 새 층은 공중 스매시에만 얹습니다
+       *  (파편 + 새 스프라이트가 겹치면 headless SwiftShader 에서 셰이더 검증 경고가 나기도 합니다). */
+      if (smashKind !== 'slam') {
+      bloom.position.copy(hitPos);
+      bloom.scale.set(140, 140, 1);
+      bloom.material.opacity = 0.98;
+      bloom.visible = true;
+      star2.position.copy(hitPos);
+      star2.scale.set(96, 96, 1);
+      star2.material.rotation = 0.55;
+      star2.material.opacity = 0.85;
+      star2.visible = true;
+      if (smashKind !== 'slam') {
+        shock3.position.copy(hitPos);
+        shock3.scale.setScalar(1);
+        shock3.material.opacity = 0.72;
+        shock3.visible = true;
+        echoRing.visible = false;
+      } else {
+        shock3.visible = false;
+        echoRing.visible = false;
+      }
+      spawnGlitterCloud(glitterA, glitVelA, GLIT_A);
+      spawnGlitterCloud(glitterB, glitVelB, GLIT_B);
+      }
       /* 발사 속도선 — 나가는 쪽으로 길게 뻗는 선 18개 */
       for (var k = 0; k < SPEED_N; k++) {
         var sp = 40 + Math.random() * 90;
@@ -6138,10 +6266,10 @@
     function updateImpact(after) {
       var t = clamp01(after / 460);
       if (shock.visible) {
-        var s1 = 40 + easeOut3(clamp01(after / 300)) * 320;
+        var s1 = 40 + easeOut3(clamp01(after / 300)) * 138;
         shock.scale.setScalar(s1);
         shock.material.opacity = 0.95 * (1 - t);
-        var s2 = 30 + easeOut3(clamp01(after / 380)) * 460;
+        var s2 = 32 + easeOut3(clamp01(after / 380)) * 186;
         shock2.scale.setScalar(s2);
         shock2.material.opacity = 0.85 * (1 - t) * (1 - t);
         if (t >= 1) { shock.visible = false; shock2.visible = false; }
@@ -6151,10 +6279,10 @@
         if (after > 190) rays.visible = false;
       }
       if (impactGlow.visible) {
-        var g = clamp01(after / 240);
-        var gs = 74 + easeOut3(g) * 360;
+        var g = clamp01(after / 330);
+        var gs = 96 + easeOut3(g) * 240;
         impactGlow.scale.set(gs, gs, 1);
-        impactGlow.material.opacity = 0.8 * (1 - g);
+        impactGlow.material.opacity = 0.72 * (1 - g) * (1 - g * 0.35);
         if (g >= 1) impactGlow.visible = false;
       }
       if (speedLines.visible) {
@@ -6163,6 +6291,45 @@
         speedLines.scale.setScalar(1 + sl * 2.6);
         if (sl >= 1) { speedLines.visible = false; speedLines.scale.setScalar(1); }
       }
+      /* bm-v1.114.0 — 겹겹 빛무리·프리즘 테두리·메아리·별가루 */
+      if (bloom.visible) {
+        var bt = clamp01(after / 620);
+        var bs = 140 + easeOut3(bt) * 430;
+        bloom.scale.set(bs, bs, 1);
+        bloom.material.opacity = 0.95 * (1 - bt) * (1 - bt);
+        if (bt >= 1) bloom.visible = false;
+      }
+      if (star2.visible) {
+        var s2t = clamp01(after / 380);
+        var s2s = 96 + easeOut3(s2t) * 260;
+        star2.scale.set(s2s, s2s, 1);
+        star2.material.rotation = 0.55 - after * 0.0016;
+        star2.material.opacity = 0.85 * (1 - s2t);
+        if (s2t >= 1) star2.visible = false;
+      }
+      if (shock3.visible) {
+        var s3t = clamp01(after / 520);
+        shock3.scale.setScalar(58 + easeOut3(s3t) * 250);
+        shock3.material.opacity = 0.7 * (1 - s3t);
+        if (s3t >= 1) shock3.visible = false;
+      }
+      if (!echoRing.visible && after >= 150 && smashKind !== 'slam') {
+        echoRing.position.copy(hitPos);
+        echoRing.scale.setScalar(30);
+        echoRing.material.opacity = 0.55;
+        echoRing.visible = true;
+      }
+      if (echoRing.visible) {
+        var et = clamp01((after - 150) / 420);
+        echoRing.scale.setScalar(26 + easeOut3(et) * 150);
+        echoRing.material.opacity = 0.55 * (1 - et);
+        if (et >= 1) echoRing.visible = false;
+      }
+      stepGlitter(glitterA, glitVelA, GLIT_A, after);
+      stepGlitter(glitterB, glitVelB, GLIT_B, after);
+      /* 빛살을 아주 천천히 돌립니다 — 정지 화면에서도 결이 살아 있습니다 */
+      if (rays.visible) rays.rotation.z = after * 0.0011;
+
       /* 셔틀콕 잔상 — 최근 위치를 점으로 남깁니다 */
       if (shuttleTrail.visible && shHist.length) {
         var sp = shuttleTrail.geometry.attributes.position;
@@ -7095,7 +7262,7 @@
               var fs = 90 + ft * 320;
               flash.scale.set(fs, fs, 1);
               flash.position.copy(hitPos);
-              flash.material.opacity = 0.85 * (1 - ft);
+              flash.material.opacity = 0.45 * (1 - ft);
               if (ft >= 1) flash.visible = false;
             }
             if (star.visible) {

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1113.test.js — bm-v1.113.0
+ * test/v1113.test.js — bm-v1.114.0
  *
  *   ✨ 인스타 공유 카드 세련화 + 앱 사용성(편의성) 점검
  *
@@ -280,16 +280,16 @@
 
   test('v1.113 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.113.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.113.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.113.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.113.0';", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.114.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.114.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.114.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.114.0';", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-4', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.113.0', 'TWA 이름');
-    eq(twa.appVersion, '1.113.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 107, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.113.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.114.0', 'TWA 이름');
+    eq(twa.appVersion, '1.114.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 108, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.114.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1113.test.js', '테스트 목록');
   });
 

@@ -106,7 +106,11 @@
       act = '<span class="pill pill--friend">' + UI.icon('check') + '친구</span>' +
         (fs.acceptId ? '<button type="button" class="btn btn--primary btn--sm" data-code-chat="' + U.esc(fs.acceptId) + '" data-other="' + U.esc(u.key) + '">채팅하기</button>' : '');
     } else if (fs.state === 'sent') {
-      act = '<span class="pp__friendnote">' + UI.icon('clock') + '요청 보냄</span>';
+      /* bm-v1.114.0 — 잘못 보낸 친구 요청도 되돌릴 수 있게(매칭 요청 취소와 같은 결).
+       * 좌우가 좁은 결과 카드라 큰 버튼 대신 한 줄짜리 글자 버튼으로 둡니다. */
+      act = '<span class="pp__friendnote">' + UI.icon('clock') + '요청 보냄</span>' +
+        '<button type="button" class="linkbtn" data-code-cancel="' + U.esc(u.key) + '"' +
+        ' aria-label="' + U.esc(p.nick || '회원') + '님에게 보낸 친구 요청 취소">취소</button>';
     } else if (fs.state === 'received') {
       act = '<button type="button" class="btn btn--ghost btn--sm" data-code-reject="' + U.esc(fs.requestId) + '">거절</button>' +
         '<button type="button" class="btn btn--primary btn--sm" data-code-accept="' + U.esc(fs.requestId) + '">수락</button>';
@@ -204,6 +208,20 @@
             else if (r.reason === 'locked') UI.toast('잠시만요');
             else UI.toast('요청을 보내지 못했어요', 'error');
             renderResult(wrap, ctx.store.state, wrap.__codeFound);
+            return;
+          }
+          var cancel = ev.target.closest('[data-code-cancel]');
+          if (cancel) {
+            ev.preventDefault();
+            var ck = cancel.getAttribute('data-code-cancel');
+            UI.confirm('보낸 친구 요청을 취소할까요?', '요청 취소').then(function (yes) {
+              if (!yes) return;
+              var cr = ctx.actions.cancelFriendRequest(ck);
+              if (cr && cr.ok) { UI.haptic(10); UI.toast('친구 요청을 취소했어요'); }
+              else if (cr && cr.reason === 'already') UI.toast('이미 친구예요');
+              else UI.toast('잠시 후 다시 시도해 주세요', 'error');
+              renderResult(wrap, ctx.store.state, wrap.__codeFound);
+            });
             return;
           }
           var accept = ev.target.closest('[data-code-accept]');

@@ -180,7 +180,7 @@
     if (typeof document !== 'undefined' && document.body) document.body.classList.add('has-saveshare');
   }
 
-  /* bm-v1.113.0 — 아래 공유 바가 '저장하고 AI 분석' 고정 바를 덮지 않게, 저장 바의 실제 높이를
+  /* bm-v1.114.0 — 아래 공유 바가 '저장하고 AI 분석' 고정 바를 덮지 않게, 저장 바의 실제 높이를
    * 재서 바로 위에 띄웁니다. (예전엔 92px 로 고정이라 저장 버튼 위쪽을 가렸습니다) */
   function placeSaveShare(bar) {
     if (typeof document === 'undefined' || !bar) return;
@@ -1256,7 +1256,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.113.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.114.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

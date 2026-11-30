@@ -2301,6 +2301,56 @@
     return { score: U.clamp(Math.round(score), 10, 92), reasons: reasons };
   }
 
+  /* ============================================================
+   * 함께 치기 좋은 때 — 요청 카드의 한 줄 궁합 힌트 (bm-v1.114.0)
+   *  · 12계정 QA에서 '받은 요청'을 열어도 급수·종목밖에 없어 수락할지 망설여지는 점을 보고,
+   *    두 사람의 운동 가능 시간대와 같은 체육관을 한 줄로 견줘 보여 줍니다.
+   *  · 새 칸·새 표 없이 이미 있는 매칭프로필의 availability·club 만 씨서 계산합니다.
+   *  · 문구는 짧게: '둘 다 주말 · 같은 나래울' / '시간대가 달라요 · 나 주말 / 상대 평일 저녁'
+   * ============================================================ */
+  var AVAIL_KEYS = ['평일 아침', '평일 낮', '평일 저녁', '주말'];
+  function availabilitySlots(v) {
+    var s = String(v == null ? '' : v);
+    if (!s) return [];
+    if (/무관|상시|언제든|아무때나/.test(s)) return AVAIL_KEYS.slice();
+    var out = [];
+    if (/주말|토·일|토일/.test(s)) out.push('주말');
+    if (/평일/.test(s)) {
+      if (/아침|오전/.test(s)) out.push('평일 아침');
+      if (/낮|점심|오후/.test(s)) out.push('평일 낮');
+      if (/저녁|밤|퇴근/.test(s)) out.push('평일 저녁');
+      if (!/아침|오전|낮|점심|오후|저녁|밤|퇴근/.test(s)) out.push('평일 저녁');
+    }
+    if (!out.length && /아침/.test(s)) out.push('평일 아침');
+    return out;
+  }
+  /* 두 사람의 시간대·체육관을 견줘 한 줄로 — 화면(요청 카드·편지지)이 그대로 씨습니다 */
+  function matchOverlap(idx, meKey, otherKey, meProfile) {
+    var mineP = meProfile || {};
+    if (!mineP.availability) {
+      var mpv = matchProfileOf(idx, meKey) || {};
+      if (mpv.availability) mineP = { availability: mpv.availability, club: mineP.club || mpv.club };
+    }
+    var theirsP = matchProfileOf(idx, otherKey) || {};
+    var mine = String(mineP.availability || '');
+    var theirs = String(theirsP.availability || '');
+    var ms = availabilitySlots(mine), ts = availabilitySlots(theirs);
+    var shared = ms.filter(function (k) { return ts.indexOf(k) >= 0; });
+    var sameClub = !!(mineP.club && theirsP.club && String(mineP.club) === String(theirsP.club));
+    var sameRegion = !!(mineP.region && theirsP.region && String(mineP.region) === String(theirsP.region));
+    var parts = [];
+    if (shared.length === AVAIL_KEYS.length) parts.push('시간대 무관 · 언제든 좋아요');
+    else if (shared.length) parts.push('둘 다 ' + shared.join('·'));
+    else if (mine && theirs) parts.push('시간대가 달라요 · 나 ' + mine + ' / 상대 ' + theirs);
+    if (sameClub) parts.push('같은 ' + mineP.club);
+    return {
+      mine: mine, theirs: theirs, shared: shared,
+      sameClub: sameClub, sameRegion: sameRegion, club: mineP.club || '',
+      tone: shared.length ? 'good' : (mine && theirs ? 'diff' : ''),
+      text: parts.join(' · ')
+    };
+  }
+
   /* --- 채팅 --- */
   function chatRooms(idx, userKey) {
     var msgs = (idx.byType['매칭채팅'] || []).filter(function (m) {
@@ -3756,6 +3806,8 @@
     condScoreOf: condScoreOf, condRangeText: condRangeText,
     ONB_THEMES: ONB_THEMES, onbThemes: onbThemes, onbThemeRecommended: onbThemeRecommended,
     stats: stats, matchScore: matchScore, levelGap: levelGap,
+    /* bm-v1.114.0 — 요청 카드의 '함께 치기 좋은 때' 한 줄 */
+    availabilitySlots: availabilitySlots, matchOverlap: matchOverlap,
     chatRooms: chatRooms, matchRequests: matchRequests,
     ADMIN_EMAILS: ADMIN_EMAILS, ADMIN_TARGET: ADMIN_TARGET,
     isAdminEmail: isAdminEmail, isAdminMe: isAdminMe, isCoach: isCoach,

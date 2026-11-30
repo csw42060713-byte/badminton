@@ -1727,8 +1727,10 @@
         if (!tryLock('match:' + targetKey, 1500)) return { ok: false, reason: 'locked' };
         var balance = state.data.hearts.balance;
         var cost = D.HEART_RULES.MATCH_COST;
+        /* bm-v1.114.0 — 취소한 요청은 '대기'가 아니므로 같은 상대에게 다시 보낼 수 있습니다 */
         var already = state.data.requests.some(function (r) {
-          return r.userKey === (state.me && state.me.key) && r.target === targetKey && r.status !== '거절';
+          return r.userKey === (state.me && state.me.key) && r.target === targetKey &&
+            r.status !== '거절' && r.status !== '취소';
         });
         if (already) return { ok: false, reason: 'already' };
 
@@ -1794,6 +1796,31 @@
         enqueue({ kind: 'update', id: reqId, clientId: U.clientId(), cells: { '소셜글': JSON.stringify(payload), '승패': status }, reply: req.userKey || '' });
         commit();
         return { ok: true, roomId: reqId, charged: charged, short: short };
+      },
+
+      /* 보낸 1:1 매칭 요청 취소 — bm-v1.114.0
+       *  · 12계정 QA에서 드러난 빈틈: 잘못 보낸 요청을 되돌릴 방법이 없어
+       *    상대가 거절할 때까지 '보낸 요청 · 대기'로 묶여 있었습니다.
+       *  · 신청자 본인 행이라 '승패'를 취소로 바꾸는 UPDATE 한 번이면 됩니다.
+       *    행을 지우지 않아 상대 화면에도 '취소'로 남고, 하트는 애초에 차감 전이라 그대로입니다.
+       *  · 이미 수락·거절된 요청은 건드리지 않습니다(대화방·차감 기록 보호). */
+      cancelMatch: function (reqId) {
+        var me = state.me && state.me.key;
+        if (!me) return { ok: false, reason: 'no_login' };
+        var req = state.idx.byId[String(reqId == null ? '' : reqId)] || null;
+        if (!req || req.type !== '매칭신청') return { ok: false, reason: 'notfound' };
+        if (String(req.userKey || '') !== String(me)) return { ok: false, reason: 'not_mine' };
+        if (req.status && req.status !== '대기') return { ok: false, reason: 'done', status: req.status };
+        if (!tryLock('cancelmatch:' + reqId, 1200)) return { ok: false, reason: 'locked' };
+        var payload = {};
+        Object.keys(req.payload || {}).forEach(function (k) { payload[k] = req.payload[k]; });
+        payload.status = '취소';
+        payload.canceledAt = U.stamp();
+        var json = JSON.stringify(payload);
+        patchRowById(reqId, { '소셜글': json, '승패': '취소' });
+        enqueue({ kind: 'update', id: reqId, clientId: U.clientId(), cells: { '소셜글': json, '승패': '취소' } });
+        commit();
+        return { ok: true, target: String(req.target || '') };
       },
 
       /* ---------- 게스트 참여 신청 (bm-v1.43.0) ----------
@@ -2130,6 +2157,28 @@
         }));
         commit();
         return { ok: true, accepted: !!accept };
+      },
+
+      /* 보낸 친구 요청 취소 — bm-v1.114.0 (매칭 취소와 같은 빈틈)
+       *  · 내가 보낸 '친구요청' 행만 지웁니다. 상대가 이미 수락했다면
+       *    '친구수락' 행이 남아 있어 친구 관계는 그대로입니다(그때는 취소 대신 삭제 안내). */
+      cancelFriendRequest: function (targetKey) {
+        var me = state.me && state.me.key;
+        if (!me) return { ok: false, reason: 'no_login' };
+        var key = String(targetKey == null ? '' : targetKey).trim();
+        if (!key) return { ok: false, reason: 'no_target' };
+        var st = D.friendState(state.idx, me, key);
+        if (st.state === 'friends') return { ok: false, reason: 'already' };
+        if (st.state !== 'sent') return { ok: false, reason: 'not_sent' };
+        var req = (state.idx.byType['친구요청'] || []).filter(function (r) {
+          return String(r.userKey) === String(me) && String(r.target) === key;
+        })[0];
+        if (!req) return { ok: false, reason: 'not_sent' };
+        if (!tryLock('friendCancel:' + key, 1200)) return { ok: false, reason: 'locked' };
+        state.rows = state.rows.filter(function (r) { return String(r[0]) !== String(req.id); });
+        enqueue({ kind: 'remove', id: req.id, clientId: U.clientId() });
+        commit();
+        return { ok: true, target: key };
       },
 
       removeFriend: function (targetKey) {

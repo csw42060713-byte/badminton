@@ -85,8 +85,17 @@
 
   function sentRequests(state) {
     var me = meKey(state);
-    return U.sortBy((state.data.requests || []).filter(function (r) { return r.userKey === me; }),
+    /* bm-v1.114.0 — 내가 취소한 요청은 보낸 목록에서 조용히 걷어냅니다(행은 남겨 기록 보존) */
+    return U.sortBy((state.data.requests || []).filter(function (r) { return r.userKey === me && r.status !== '취소'; }),
       function (r) { return r.createdAt || ''; }, true);
+  }
+
+  /* 함께 치기 좋은 때 — 받은·보낸 요청 카드의 한 줄 (bm-v1.114.0) */
+  function overlapLine(state, otherKey) {
+    var ov = D.matchOverlap(state.data.idx, meKey(state), otherKey, state.me || {});
+    if (!ov.text) return '';
+    return '<p class="rq__fit' + (ov.tone === 'good' ? ' is-good' : '') + '">' +
+      UI.icon('clock') + U.esc(ov.text) + '</p>';
   }
 
   /* ---------- 필터 ---------- */
@@ -199,7 +208,7 @@
     } else if (st.canChat && st.roomId) {
       action = '<button class="btn btn--primary btn--sm" data-open-chat="' + U.esc(st.roomId) + '" data-other="' + key + '">' +
         '채팅하기' + (st.room && st.room.unread ? ' <i class="badge">' + st.room.unread + '</i>' : '') + '</button>';
-    } else if (st.mine && st.mine.status !== '거절') {
+    } else if (st.mine && st.mine.status !== '거절' && st.mine.status !== '취소') {
       action = '<span class="pcard__state">보낸 요청 · ' + U.esc(st.mine.status) + '</span>';
     } else {
       action = '<button class="btn btn--ghost btn--sm" data-open-profile="' + key + '">' +
@@ -491,6 +500,9 @@
     } else if (status === '수락') {
       act = '<button type="button" class="btn btn--ghost btn--sm" data-open-chat="' + U.esc(r.id) + '" data-other="' + U.esc(other) + '">' +
         '채팅하기</button>';
+    } else if (status === '대기') {
+      /* bm-v1.114.0 — 잘못 보낸 요청을 상대가 거절할 때까지 기다리지 않고 되돌립니다 */
+      act = '<button type="button" class="btn btn--ghost btn--sm" data-cancel-match="' + U.esc(r.id) + '">요청 취소</button>';
     } else {
       act = '<span class="rq__status' + (status === '거절' ? ' is-off' : status === '수락' ? ' is-ok' : '') + '">' +
         U.esc(status) + '</span>';
@@ -500,6 +512,7 @@
       '<div class="rq__name">' + U.esc(p.nick) + gradePill(p) +
       (p.discipline ? '<span class="rq__disc">' + U.esc(p.discipline) + '</span>' : '') + '</div>' +
       (note ? '<p class="rq__note">' + U.esc(note) + '</p>' : '') +
+      overlapLine(state, other) +
       '<p class="rq__meta">' + U.esc(U.timeAgo(r.createdAt) || '') +
       (kind === 'in' ? ' · 수락하면 대화가 열려요' : '') + '</p></div>' +
       '<div class="rq__act">' + act + '</div></li>';
@@ -677,7 +690,7 @@
     var cost = D.HEART_RULES.MATCH_COST;
     var balance = hearts.balance || 0;
     var key = U.esc(p.userKey);
-    var sent = st.mine && st.mine.status !== '거절' ? st.mine : null;
+    var sent = st.mine && st.mine.status !== '거절' && st.mine.status !== '취소' ? st.mine : null;
     var short = balance < cost;
     var canRequest = !st.incoming && !st.canChat && !sent;
     /* 편지지 형식을 꺼 둔 사람은 한마디만 적어 바로 보내는 일반 요청 카드로 */
@@ -697,7 +710,11 @@
         (st.roomId ? '<button class="btn btn--primary btn--big mt8" data-open-chat="' + U.esc(st.roomId) + '" data-other="' + key + '">채팅 시작</button>' : '');
     } else if (sent) {
       footer = '<div class="pp__note">' + UI.icon('clock') + '보낸 요청이에요 · 상태 <b>' + U.esc(sent.status) + '</b></div>' +
-        '<button class="btn btn--ghost btn--big mt8" data-close>닫기</button>';
+        (sent.status === '대기'
+          ? '<div class="row gap8 mt8">' +
+            '<button class="btn btn--ghost grow" data-cancel-match="' + U.esc(sent.id) + '">요청 취소</button>' +
+            '<button class="btn btn--primary grow" data-close>닫기</button></div>'
+          : '<button class="btn btn--ghost btn--big mt8" data-close>닫기</button>');
     } else {
       /* 한마디는 여기서 적고, 편지지 형식이 켜져 있으면 '요청 보내기'가
        * 봉투 미리보기(편지지 작성 시트)로 이어집니다. 꺼져 있으면 바로 보내요. */
@@ -1048,6 +1065,13 @@
             UI.closeSheet();
             return;
           }
+          var cancelBtn = ev.target.closest('[data-cancel-match]');
+          if (cancelBtn) {
+            ev.preventDefault();
+            UI.closeSheet();
+            cancelSentRequest(ctx, cancelBtn.getAttribute('data-cancel-match'));
+            return;
+          }
           var accept = ev.target.closest('[data-accept]');
           if (accept) {
             ev.preventDefault();
@@ -1124,6 +1148,7 @@
       '<span class="lettermail__stamp">' + (accepted ? '수락한 편지' : '매칭 요청 편지') + '</span></div></div>' +
       '<div class="lettermail__note">' +
       (note ? U.esc(note) : '<span class="muted">한마디 없이 보낸 요청이에요.</span>') + '</div>' +
+      overlapLine(state, r.userKey) +
       '<p class="lettermail__cap">보낸 분 정보</p>' +
       '<dl class="pp__spec">' +
       '<div><dt>급수</dt><dd>' + U.esc(p.level || '미입력') + '</dd></div>' +
@@ -1214,6 +1239,24 @@
       ctx.actions.openChat(res.roomId, req.userKey || '');
       ctx.actions.markChatRead(res.roomId, req.userKey || '');
     }
+  }
+
+  /* 보낸 요청 취소 — bm-v1.114.0. 한 번 더 물어보고 '취소'로 바꿉니다(하트는 차감 전이라 그대로). */
+  function cancelSentRequest(ctx, reqId) {
+    var req = (ctx.store.state.data.requests || []).filter(function (r) { return String(r.id) === String(reqId); })[0] || {};
+    var who = req.target ? D.displayName(ctx.store.state.data.idx, req.target) : '';
+    UI.confirm('보낸 요청을 취소할까요?' + (who ? ' ' + who + '님에게는 가지 않아요.' : ''), '요청 취소').then(function (ok) {
+      if (!ok) return;
+      var res = ctx.actions.cancelMatch(reqId);
+      if (res && res.ok) {
+        UI.haptic(10);
+        UI.toast('보낸 요청을 취소했어요');
+      } else if (res && res.reason === 'done') {
+        UI.toast('이미 ' + res.status + '된 요청이에요');
+      } else {
+        UI.toast('잠시 후 다시 시도해 주세요', 'error');
+      }
+    });
   }
 
   function declineRequest(ctx, reqId) {
@@ -1431,6 +1474,15 @@
         if (ev.target.closest('[data-act="charge-hearts"]')) {
           ev.preventDefault();
           openHeartSheet(ctx, '');
+          return;
+        }
+
+        /* 보낸 요청 취소 — 카드(프로필 열기)보다 먼저 처리합니다 (bm-v1.114.0) */
+        var cancelMatch = ev.target.closest('[data-cancel-match]');
+        if (cancelMatch) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          cancelSentRequest(ctx, cancelMatch.getAttribute('data-cancel-match'));
           return;
         }
 
