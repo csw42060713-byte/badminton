@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1113.test.js — bm-v1.116.0
+ * test/v1113.test.js — bm-v1.117.0
  *
  *   ✨ 인스타 공유 카드 세련화 + 앱 사용성(편의성) 점검
  *
@@ -240,7 +240,7 @@
   test('v1.113 사용성: 저장 직후 공유 바가 저장 버튼을 덮지 않는다', function () {
     /* 2026-11-30 — 화면 아래(#saveShare)와 AI 분석 카드 안에 같은 배너가 두 번 뜨던 것을
      * 한 곳(분석 카드 안 .sharebar--now)으로 합쳤습니다. 덮을 바 자체가 없어졌고,
-     * '저장하고 AI 분석' 바는 분석을 읽는 동안 스스로 비켜 줍니다(v1.116.0). */
+     * '저장하고 AI 분석' 바는 분석을 읽는 동안 스스로 비켜 줍니다(v1.117.0). */
     var src = readRoot('app.js');
     excludes(src, 'function paintSaveShare', '화면 아래 중복 바는 그리지 않는다');
     var css = readRoot('styles.css');
@@ -285,16 +285,16 @@
 
   test('v1.113 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.116.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.116.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.116.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.116.0';", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.117.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.117.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.117.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.117.0';", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-6', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.116.0', 'TWA 이름');
-    eq(twa.appVersion, '1.116.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 110, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.116.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.117.0', 'TWA 이름');
+    eq(twa.appVersion, '1.117.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 111, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.117.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1113.test.js', '테스트 목록');
   });
 

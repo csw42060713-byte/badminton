@@ -25,11 +25,12 @@
                 android:resource="@xml/shuttlix_wallpaper" />
         </service>
 
-        <!-- 웹앱 '📱 폰 바탕화면으로 설정하기' 를 받는 문 (shuttlix://wallpaper?c=...) -->
+        <!-- 웹앱 '📱 폰 바탕화면으로 설정하기' 를 받는 문 (shuttlix://wallpaper?c=...&choose=1&tap=spin) -->
         <activity
             android:name=".WallpaperSetupActivity"
             android:exported="true"
             android:excludeFromRecents="true"
+            android:launchMode="singleTop"
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -41,6 +42,14 @@
                     android:host="wallpaper" />
             </intent-filter>
         </activity>
+
+        <!-- bm-v1.117.0 — 앱 아이콘을 길게 눌러 바로 여는 바탕화면 설정
+             (잠금/홈 화면 다시 고르기 · 터치 동작 고르기) -->
+        <activity
+            android:name=".WallpaperSettingsActivity"
+            android:exported="true"
+            android:label="바탕화면 설정"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
 
     </application>
 </manifest>

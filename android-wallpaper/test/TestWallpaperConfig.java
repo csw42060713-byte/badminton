@@ -83,7 +83,45 @@ public class TestWallpaperConfig {
         eq(WallpaperConfig.parse("{\"effect\":\"blaze\"}").impactKind(), 1, "블레이즈 → 불꽃");
         eq(WallpaperConfig.parse("{\"effect\":\"thunder\"}").impactKind(), 3, "번개");
         eq(WallpaperConfig.parse("{\"effect\":\"spark\"}").impactKind(), 3, "스파크 → 번개");
-        eq(WallpaperConfig.parse("{\"effect\":\"prism\"}").impactKind(), 0, "프리즘 → 기본 스매시");
+        eq(WallpaperConfig.parse("{\"effect\":\"prism\"}").impactKind(), 5, "프리즘 → 프리즘 임팩트");
+
+        /* 6-1) bm-v1.117.0 — 새 파츠·터치 동작 */
+        eqS(WallpaperConfig.parse(null).tapAction, "smash", "기본 터치 동작 = 스매시");
+        eqS(WallpaperConfig.parse("{\"tapAction\":\"spin\"}").tapAction, "spin", "터치 동작 spin");
+        eqS(WallpaperConfig.parse("{\"tap\":\"both\"}").tapAction, "both", "tap 별칭");
+        eqS(WallpaperConfig.parse("{\"tapAction\":\"dance\"}").tapAction, "smash", "모르는 동작 → 스매시");
+        eq(WallpaperConfig.parse("{\"effect\":\"snow\"}").impactKind(), 2, "스노우 → 눈 임팩트");
+        eq(WallpaperConfig.parse("{\"effect\":\"riptide\"}").impactKind(), 4, "리프타이드 → 물결");
+        eq(WallpaperConfig.parse("{\"effect\":\"celestial\"}").impactKind(), 5, "셀레스티얼 → 프리즘");
+        eq(WallpaperConfig.parse("{\"effect\":\"ember\"}").impactKind(), 1, "용암 → 불꽃");
+        eq(WallpaperConfig.parse("{\"effect\":\"aurora\"}").impactKind(), 5, "오로라");
+        eq(WallpaperConfig.parse("{\"effect\":\"void\"}").impactKind(), 6, "보이드");
+        eq(WallpaperConfig.parse("{\"effect\":\"blossom\"}").impactKind(), 8, "블라썸");
+        eq(WallpaperConfig.parse("{\"effect\":\"wind\"}").impactKind(), 7, "윈드");
+        eq(WallpaperConfig.parse("{\"effect\":\"goldbolt\"}").impactKind(), 3, "골드 번개");
+
+        /* 6-2) 색 없이 이름만 와도 최신 파츠 팔레트가 맞는다(웹→앱 색 누락 대비) */
+        eq(WallpaperConfig.parse("{\"frame\":\"silver\"}").frameColor, 0xFFB7BEC6, "매트 실버 팔레트");
+        eq(WallpaperConfig.parse("{\"frame\":\"celestia\"}").frameColor, 0xFF3C3F8E, "셀레스티얼 팔레트");
+        eq(WallpaperConfig.parse("{\"string\":\"starlight\"}").stringColor, 0xFFDBE6FF, "스타라이트 팔레트");
+        eq(WallpaperConfig.parse("{\"string\":\"aqua\"}").stringColor, 0xFF7FF0E6, "아쿠아 거트 팔레트");
+        eq(WallpaperConfig.parse("{\"grip\":\"royalaurora\"}").gripColor, 0xFF4B45B5, "로열 오로라 팔레트");
+        eq(WallpaperConfig.parse("{\"grip\":\"sunset\"}").gripColor, 0xFFFF8A5C, "선셋 팔레트");
+        eq(WallpaperConfig.parse("{\"effect\":\"riptide\"}").effectColor, 0xFF5FF0E6, "리프타이드 색");
+        eq(WallpaperConfig.parse("{\"stencil\":\"star\"}").stencilColor, 0xFFFFD84A, "챔피언 스타 색");
+
+        /* 6-3) 저장 왕복 — toJson 으로 다시 읽어도 값이 그대로 */
+        WallpaperConfig rt = WallpaperConfig.parse(web);
+        rt.tapAction = "spin";
+        WallpaperConfig back = WallpaperConfig.parse(rt.toJson());
+        eqS(back.frame, "onyx", "왕복 프레임");
+        eq(back.frameColor, 0xFF1B1F26, "왕복 프레임 색");
+        eq(back.gripColor2, 0xFF20252B, "왕복 투톤 둘째 색");
+        eqS(back.tapAction, "spin", "왕복 터치 동작");
+        eqS(WallpaperConfig.withTap(web, "both"), WallpaperConfig.parse(WallpaperConfig.withTap(web, "both")).toJson(), "withTap 왕복");
+        check(WallpaperConfig.withTap(web, "both").indexOf("\"tapAction\":\"both\"") > 0, "withTap 이 동작만 바꾼다");
+        eqS(WallpaperConfig.hex(0xFF1B1F26), "#1b1f26", "hex #rrggbb");
+        eqS(WallpaperConfig.hex(0x80202020), "#80202020", "hex #aarrggbb");
 
         /* 7) 바디 4종 비율(웹앱 BODIES 와 같은 값) */
         WallpaperConfig aero = WallpaperConfig.parse("{\"body\":\"aero\"}");

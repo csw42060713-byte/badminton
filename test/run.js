@@ -44,7 +44,8 @@ const files = [
   'test/qa12.test.js',
   'test/v1114.test.js',
   'test/v1115.test.js',
-  'test/ux1130.test.js'
+  'test/ux1130.test.js',
+  'test/wallpaper117.test.js'
 ];
 
 const sandbox = {

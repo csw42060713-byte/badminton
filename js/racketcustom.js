@@ -5163,13 +5163,35 @@
       '<div class="rkactions">' +
         '<button type="button" class="btn btn--primary grow" data-rk-share="1">공유 카드에 넣기</button>' +
       '</div>' +
-      /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로 */
+      /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로
+       * bm-v1.117.0 — 터치 동작(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아)과 '잠금·홈 다시 고르기'를
+       *  이 카드 안에서 고릅니다. 예전에는 OS 창으로 바로 넘어가 버려서 이미 켜 둔 경우
+       *  잠금/홈 선택을 바꿀 버튼도, 터치 동작을 고를 곳도 없었습니다(승우 님 제보). */
       '<div class="rkwp">' +
+        '<div class="rkwp__top">' +
+          '<span class="rkwp__t">📱 폰 바탕화면</span>' +
+          '<button type="button" class="rkwp__re" data-rk-wallpaper-choose="1">잠금·홈 다시 고르기</button>' +
+        '</div>' +
+        '<div class="rkwp__taps" role="group" aria-label="바탕화면을 터치하면">' + wpChipsHtml() + '</div>' +
         '<button type="button" class="btn btn--ghost grow" data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
         '<p class="rkwp__hint">' + U.esc(BM.wallpaper ? BM.wallpaper.hintText() : '안드로이드 셔틀릭스 앱에서 쓸 수 있어요.') + '</p>' +
+        '<button type="button" class="rkwp__link" data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
       '</div>' +
       '<p class="hint">고른 색은 바로 저장되고, 1:1 매칭 카드·프로필·공유 카드에 그대로 보여요. 운동을 3일 넘게 쉬면 줄이 느슨해지고, 7일을 넘기거나 스트링 교체 시기가 지나면 끊어진 모습으로 바뀝니다.</p>' +
       '</div>';
+  }
+
+  /* bm-v1.117.0 — 바탕화면 터치 동작 칩 (⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) */
+  function wpChipsHtml() {
+    var W = BM.wallpaper;
+    if (!W || !W.TAPS) return '';
+    var on = W.tapOf();
+    return W.TAPS.map(function (t) {
+      var isOn = t.id === on;
+      return '<button type="button" class="rkwp__chip' + (isOn ? ' is-on' : '') + '"' +
+        ' data-rk-tap="' + t.id + '" aria-pressed="' + (isOn ? 'true' : 'false') + '" title="' + U.esc(t.hint) + '">' +
+        '<span aria-hidden="true">' + t.emoji + '</span> ' + U.esc(t.name) + '</button>';
+    }).join('');
   }
 
   /* 방금 연 파츠 — 한 번 누르면 바로 열리고, 시트 안 '되돌리기'로 포인트까지 되돌립니다 */
@@ -5880,10 +5902,52 @@
             if (BM.gear) BM.gear.openSheet(ctx);
             return;
           }
+          if (ev.target.closest('[data-rk-tap]')) {
+            ev.preventDefault();
+            /* 바탕화면 터치 동작만 바꿉니다 — 시트는 다시 그리지 않고 칩 표시만 갈아 끼웁니다 */
+            var tapId = ev.target.closest('[data-rk-tap]').getAttribute('data-rk-tap');
+            if (BM.wallpaper) BM.wallpaper.setTap(tapId);
+            var group = ev.target.closest('.rkwp__taps');
+            if (group) {
+              var chips = group.querySelectorAll('[data-rk-tap]');
+              for (var ci = 0; ci < chips.length; ci++) {
+                var on = chips[ci].getAttribute('data-rk-tap') === tapId;
+                chips[ci].classList.toggle('is-on', on);
+                chips[ci].setAttribute('aria-pressed', on ? 'true' : 'false');
+              }
+            }
+            var hintEl = host.querySelector('.rkwp__hint');
+            if (hintEl && BM.wallpaper) hintEl.textContent = BM.wallpaper.hintText();
+            if (BM.ui) {
+              var tdef = null;
+              (BM.wallpaper ? BM.wallpaper.TAPS : []).forEach(function (t) { if (t.id === tapId) tdef = t; });
+              BM.ui.toast((tdef ? tdef.emoji + ' ' + tdef.name + ' — ' + tdef.hint : '터치 동작을 바꿨어요') + ' (바탕화면에 적용하면 켜져요)');
+            }
+            if (BM.ui && BM.ui.haptic) BM.ui.haptic(8);
+            return;
+          }
+          if (ev.target.closest('[data-rk-wallpaper-settings]')) {
+            ev.preventDefault();
+            var opened = BM.wallpaper ? BM.wallpaper.openSettings() : false;
+            if (!opened && BM.ui) BM.ui.toast('안드로이드 셔틀릭스 앱에서 열 수 있어요', 'error');
+            return;
+          }
+          if (ev.target.closest('[data-rk-wallpaper-choose]')) {
+            ev.preventDefault();
+            /* 이미 바탕화면이 켜져 있어도 '홈 화면 / 홈 화면 및 잠금 화면'을 다시 고르는 창을 엽니다 */
+            var wentChoose = BM.wallpaper ? BM.wallpaper.apply(ctx.store.state, { choose: true }) : false;
+            if (BM.ui) {
+              if (wentChoose) BM.ui.toast('홈 화면 / 잠금 화면을 다시 고르는 창을 열었어요');
+              else BM.ui.toast('안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요', 'error');
+            }
+            if (wentChoose && BM.ui && BM.ui.haptic) BM.ui.haptic(12);
+            return;
+          }
           if (ev.target.closest('[data-rk-wallpaper]')) {
             ev.preventDefault();
-            /* bm-v1.89.0 — 앱이 있으면 배경화면 선택창으로, 없으면 설치 안내만 */
-            var went = BM.wallpaper ? BM.wallpaper.apply(ctx.store.state) : false;
+            /* bm-v1.89.0 — 앱이 있으면 배경화면 선택창으로, 없으면 설치 안내만
+             * bm-v1.117.0 — 고른 터치 동작(tap)도 함께 넘깁니다 */
+            var went = BM.wallpaper ? BM.wallpaper.apply(ctx.store.state, { tap: BM.wallpaper.tapOf() }) : false;
             if (BM.ui) {
               if (went) BM.ui.toast('셔틀릭스 앱에서 바탕화면을 확인해 주세요');
               else BM.ui.toast('안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요', 'error');
