@@ -1183,14 +1183,31 @@
           ev.preventDefault();
           /* 올리기 연타: 첫 번째로 글이 올라가며 입력칸이 비는데, 두 번째 누름이
            * '내용을 입력해 주세요'로 보이면 방금 글이 안 올라간 줄 알게 됩니다.
-           * 올린 직후 0.8초 안의 누름은 조용히 무시합니다(글이 중복 저장되지도 않습니다). */
+           * 올린 직후 0.8초 안의 누름은 조용히 무시합니다(글이 중복 저장되지도 않습니다).
+           * bm-v1.118.0 — 누른 순간 버튼을 '올리는 중…'으로 잠가(disabled) 손가락으로
+           *   두 번 눌러도 같은 글이 두 번 올라가지 않는다는 걸 눈으로도 알게 했습니다. */
+          var postBtn = ev.target.closest('[data-act="post"]');
           if (Date.now() - lastPostAt < 800) return;
+          if (postBtn && postBtn.dataset.busy === '1') return;
           var ta = root.querySelector('[data-composer]');
           var text = ta ? ta.value : '';
           var st = ctx.store.state;
           var res = ctx.actions.createPost(text, st.ui.composerTopic, st.ui.composerMeet, st.ui.composerGym);
           if (res.ok) {
             lastPostAt = Date.now();
+            if (postBtn) {
+              postBtn.dataset.busy = '1';
+              postBtn.disabled = true;
+              postBtn.classList.add('is-busy');
+              var postHtml = postBtn.innerHTML;
+              postBtn.textContent = '올리는 중…';
+              setTimeout(function () {
+                postBtn.dataset.busy = '0';
+                postBtn.disabled = false;
+                postBtn.classList.remove('is-busy');
+                if (postBtn.parentNode) postBtn.innerHTML = postHtml;
+              }, 800);
+            }
             if (ta) ta.value = '';
             /* 모집 입력칸도 같이 비웁니다 (다음 글은 다시 자유) */
             UI.$$('[data-vitefield]', root).forEach(function (inp) { inp.value = ''; });

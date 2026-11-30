@@ -8958,3 +8958,60 @@ button.rkset__chip:active { transform: scale(0.97); }
   color: var(--text-2); font-size: 11.5px; font-weight: 800; letter-spacing: -0.1px;
 }
 .hint.reviewline .ico { flex: none; width: 13px; height: 13px; color: var(--accent); }
+/* ============================================================
+ * bm-v1.118.0 — 15회 반복 사용성 점검: 손가락 터치 영역 44px
+ *
+ *   390×844 실제 터치로 15바퀴 눌러 보며 44px보다 작던 버튼·칩·탭을
+ *   44px로 맞췄습니다.
+ *   · 모양이 그대로여도 되는 작은 아이콘·배지(상태 알약·하트·스위치·
+ *     공유바 닫기·드릴 타이머)는 ::after 로 '누르는 범위'만 44px로
+ *     넓혔습니다 — 옆 버튼과 겹치지 않게 inset 을 조절했습니다.
+ *   · 보이는 크기를 키우는 칩·탭·버튼은 min-height 로 맞춰
+ *     손가락이 옆 칸을 잘못 누르지 않게 했습니다.
+ * ============================================================ */
+@media (pointer: coarse) {
+  .btn--sm, .chip, .chip--sm, .seg__btn, .mtab, .fbtn, .fall,
+  .codechip, .sharebar__rkbtn, .rk3d__tab, .rkmotion, .sb__team,
+  .bgp__tab, .sbfull__rot, .rk3d__full, .rk3d__sound,
+  .vitewhen__date, .vitewhen__time, .viteform__pick { min-height: 44px; }
+  /* 카드 안에서 더 작게 잡아 둔 규칙보다 우선하도록 화면 뿌리를 붙입니다 */
+  #main .btn, #sheet .btn, .bgp__panel .btn, #sbfull .btn { min-height: 44px; }
+  #main .btn--sm, #sheet .btn--sm, .bgp__panel .btn--sm { min-height: 44px; }
+  #main .chip, #sheet .chip, .bgp__panel .chip { min-height: 44px; }
+  #main .seg__btn, #sheet .seg__btn, .bgp__panel .seg__btn, #sbfull .seg__btn { min-height: 44px; }
+  .rk3d__sound, .rk3d__full { min-width: 44px; }
+  .btn--icon, .btn--sm.btn--icon, [data-act="racket-sheet"] { min-width: 44px; }
+  .rkstage__m { min-height: 44px; }
+  .start__legal a, .start__legal button { min-height: 44px; display: inline-flex; align-items: center; }
+  .viteform__pick { display: inline-flex; align-items: center; }
+  .hedracket { min-width: 44px; min-height: 44px; }
+  /* 보이는 모양은 그대로, 누르는 범위만 44px */
+  .switch, .matchpill, .heartchip, .sharebar__x, .dtimer__btn,
+  .rkstage__m, .rkstage__go { position: relative; }
+  .matchpill { min-height: 32px; }
+  .matchpill::after { content: ""; position: absolute; inset: -6px -4px; border-radius: inherit; }
+  .heartchip::after, .switch::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
+  .dtimer__btn::after { content: ""; position: absolute; inset: -7px; border-radius: inherit; }
+  .rkstage__m::after { content: ""; position: absolute; inset: -9px; border-radius: inherit; }
+  .rkstage__go::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
+  .sharebar__x::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+  /* 글 카드의 작은 아이콘(삭제·라켓 구경·더보기)도 44px 범위로 */
+  .post__del, .post__rk, .post__more, .replies__more { position: relative; }
+  .post__del::after, .post__more::after, .replies__more::after { content: ""; position: absolute; inset: -7px; border-radius: inherit; }
+  .post__rk { min-width: 44px; min-height: 44px; }
+  .react { min-height: 44px; }
+  /* 입력칸도 손가락으로 누르기 편하게 (모바일 자동 확대는 기존 16px 규칙 유지) */
+  #main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  #main select, #main textarea,
+  #sheet input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  #sheet select, #sheet textarea { min-height: 44px; }
+  /* 완료 훈련·아픈 부위·약점 기술 — 한 줄 가로 스크롤로 마지막 칩이 잘리던 것을
+   * 390px 화면에서 두 줄로 접어 모든 항목이 보이게 (bm-v1.118.0) */
+  #main .chips--scroll,
+  #main .topicbar, #main .topicpick {
+    flex-wrap: wrap; overflow-x: visible; padding-right: 0;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  /* 강도 슬라이더 — 트랙은 그대로, 만질 수 있는 높이만 44px */
+  input[type="range"] { min-height: 44px; }
+}
