@@ -99,8 +99,8 @@
     var g = BM.ai.jointGuard(['어깨'], [], {});
     var names = g.shoulder.guides.map(function (x) { return x.name; });
     eq(names.length, 3, '3개');
-    eq(names[0], '옆으로 누워 어깨 뒤 풀기 (30초 × 3)', '첫 동작');
-    eq(names[1], '밴드 바깥으로 당겼다가 3초 천천히 풀기 (12회 × 3)', '둘째 동작');
+    eq(names[0], '옆으로 누워 뒤쪽 어깨 풀기 (30초 × 3)', '첫 동작');
+    eq(names[1], '밴드 어깨 브레이크 (3초 천천히 · 12회 × 3)', '둘째 동작(어깨 브레이크 · 급수 모를 때는 C조~A조 세트)');
     eq(names[2], '벽에 등 대고 팔 위아래 밀기 (10회 × 2)', '셋째 동작');
     g.shoulder.guides.forEach(function (x) {
       ok(x.how.length > 12, x.name + ' 설명 있음');
@@ -271,13 +271,13 @@
    * ========================================================= */
   test('v1.28 버전: sw · app · index · README · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.114.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.114.0'", 'app.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.115.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.115.0'", 'app.js');
     includes(readRoot('index.html'), 'styles.css?v=20261130-4', 'index.html 스타일 캐시');
     includes(readRoot('README.md'), 'v1.31.0', 'README 변경 이력');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.114.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.114.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 108, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.115.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.115.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 109, 'TWA 버전 코드');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

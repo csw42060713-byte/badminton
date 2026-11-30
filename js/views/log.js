@@ -549,6 +549,12 @@
     return '<div class="planbox mt8"><p class="planbox__t">' + U.esc(b.title) + '</p>' +
       '<p class="planbox__v">' + U.esc(b.reason) + '</p>' +
       (b.window ? '<p class="planbox__v">' + U.esc(b.window) + '</p>' : '') +
+      /* 어깨 브레이크 — 왜 이 두 동작인지 한 단락 + 내 급수에 맞춘 세트 (bm-v1.115.0) */
+      (b.brakeWhy
+        ? '<p class="planbox__t mt8">' + U.esc(b.brakeTitle || '어깨 브레이크') + '</p>' +
+          '<p class="planbox__v">' + U.esc(b.brakeWhy) + '</p>' +
+          (b.levelLine ? '<p class="planbox__v">' + U.esc(b.levelLine) + '</p>' : '')
+        : '') +
       '<p class="planbox__t mt8">' + U.esc(b.thresholdTitle || '기준') + '</p><ul class="bullets">' + thresholds + '</ul>' +
       '<p class="planbox__t mt8">' + U.esc(b.checkTitle || '자가 체크') + '</p><ul class="bullets">' + checks + '</ul>' +
       '<p class="planbox__t mt8">' + U.esc(b.guideTitle || '오늘 할 것') + '</p><ul class="bullets">' + guides + '</ul>' +

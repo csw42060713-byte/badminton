@@ -805,7 +805,7 @@
     },
     '어깨': {
       name: '팔 바깥 돌리기 · 어깨 날개 고정', area: '어깨', min: 2,
-      how: '밴드로 팔 바깥으로 돌리기 15회 × 2 + 벽에 팔 붙여 밀기 10회 × 2 — 주로 쓰는 어깨 부상이 25.5%예요'
+      how: '밴드로 3초 천천히 버티며 팔 바깥으로 돌리기(어깨 브레이크) 12회 × 2 + 벽에 팔 붙여 밀기 10회 × 2 — 주로 쓰는 어깨 부상이 25.5%예요'
     },
     '팔꿈치': {
       name: '팔뚝·손목 예열', area: '팔꿈치', min: 2,
@@ -1277,7 +1277,52 @@
     'Song et al., PNF and Movement, 2018';
   var ARM_SRC_SHORT = '참고 논문 · Senadheera 2019 · Yoon 2021 J Clin Med · Wen 2011 Sports Health';
 
-  function guardShoulder() {
+  /* ---------- 어깨 브레이크 (bm-v1.115.0) ----------
+   * [GUER23] Guermont, Mittelheisser, Reboursière, Gauthier & Drigny (2023),
+   *   Phys Ther Sport, DOI 10.1016/j.ptsp.2023.04.002 — 엘리트 19명 38주 추적.
+   *   주사용 어깨 부상의 두 예측 인자를 그대로 두 동작으로 옮겼습니다.
+   *   ① 안으로 돌아가는 폭이 줄어든 어깨(뒤쪽이 굳은 어깨) → 옆으로 누워 뒤쪽 어깨 풀기
+   *   ② 스매시 뒤 라켓을 멈춰 세우는 뒤쪽 힘이 약한 어깨 → 3초 천천히 버티는 '어깨 브레이크'
+   * 두 논문 인자(GIRD > 14°, FR240 < 0.69)는 stats·참고 논문 줄에만 두고,
+   * 화면 문구는 '안으로 도는 폭'·'브레이크 잡는 힘' 같은 코트 말로 씁니다.
+   * 급수별 세트·도구(tiers)는 코칭 적용값이라 SHOULDER_RISK(논문 수치)와 분리합니다. */
+  var SHOULDER_BRAKE = {
+    title: '어깨 브레이크',
+    stretchName: '옆으로 누워 뒤쪽 어깨 풀기',
+    stretchSec: 30, stretchSets: 3,
+    slowSec: 3, reps: 12, sets: 3, weekly: 3,
+    grip: '밴드 장력은 마지막 한 번이 겨우 될 만큼 가볍게 — 힘이 아니라 3초를 세며 버티는 시간이 운동이에요.',
+    why: '스매시를 친 뒤 라켓이 앞으로 넘어가지 않게 멈춰 세우는 힘은 등 뒤쪽, 어깨 뒤 근육이에요. ' +
+      '뒤쪽 어깨가 굳으면 팔이 안으로 돌아가는 폭이 줄고, 그 힘이 약하면 머리 위로 치는 날 어깨가 찝히기 쉬워요. ' +
+      '그래서 굳은 뒤쪽을 먼저 풀고(①), 3초에 걸쳐 천천히 버티는 브레이크 힘(②)을 같이 기릅니다.',
+    tiers: {
+      low: {
+        label: '초심·D조', tool: '밴드', sets: '8회 × 2세트', howStart: '밴드를 단단히 고정하고',
+        drillName: '밴드 어깨 브레이크 (3초 천천히 · 8회 × 2)',
+        line: '초심·D조는 밴드 하나로 8회 × 2세트부터 — 자세가 흔들리면 세트를 늘리지 말고 3초 세는 것부터 익히세요.'
+      },
+      mid: {
+        label: 'C조~A조', tool: '밴드', sets: '12회 × 3세트', howStart: '밴드를 단단히 고정하고',
+        drillName: '밴드 어깨 브레이크 (3초 천천히 · 12회 × 3)',
+        line: 'C조~A조는 12회 × 3세트, 주 3번 — 스매시를 많이 친 날은 코트가 끝난 뒤 한 세트만 더 하세요.'
+      },
+      high: {
+        label: '선수부·자강', tool: '가벼운 아령(1~2kg)', sets: '12회 × 3세트', howStart: '가벼운 아령을 들고 서서,',
+        drillName: '가벼운 아령 어깨 브레이크 (3초 천천히 · 12회 × 3)',
+        line: '선수부·자강은 가벼운 아령으로 12회 × 3세트 — 세트 사이 60초 쉬고, 마지막 세트에서도 3초를 세는지 확인하세요.'
+      }
+    }
+  };
+  /* 급수 → 어깨 브레이크 단계 (low 초심·D조 / mid C조~A조 / high 선수부·자강) */
+  function brakeTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 5 ? 'high' : 'mid');
+  }
+
+  function guardShoulder(level) {
+    var brakeTier = brakeTierOf(level);
+    var brake = SHOULDER_BRAKE.tiers[brakeTier];
     return {
       label: '어깨',
       title: '어깨 보호 체크',
@@ -1285,6 +1330,12 @@
       thresholdTitle: '쉬운 기준',
       checkTitle: '자가 체크',
       guideTitle: '오늘 할 것',
+      /* 어깨 브레이크 — 원리 한 단락 + 내 급수에 맞춘 세트 안내 */
+      brakeTitle: SHOULDER_BRAKE.title + ' — 스매시 뒤를 잡아 주는 힘',
+      brakeWhy: SHOULDER_BRAKE.why,
+      brakeTier: brakeTier,
+      brakeTierLabel: brake.label,
+      levelLine: brake.line,
       thresholds: [
         '주로 치는 어깨가 반대쪽보다 안으로 덜 돌아가면 어깨 부상 위험이 커져요',
         '라켓을 휘두른 뒤 브레이크 잡아 주는 뒤쪽 힘이 약해도 위험이 커져요',
@@ -1296,8 +1347,8 @@
         { name: '체력 측정 때 코치에게 확인', how: '어깨 힘을 기계로 재는 측정이 있으면, 안으로 도는 각도와 뒤쪽 힘을 코치에게 같이 봐 달라고 하세요.' }
       ],
       guides: [
-        { name: '옆으로 누워 어깨 뒤 풀기 (30초 × 3)', how: '옆으로 누워 어깨를 90도로 들고, 반대 손으로 손목을 바닥 쪽으로 살짝 눌러 30초 멈추기 — 통증 3/10 이하로 하루 1~2번.' },
-        { name: '밴드 바깥으로 당겼다가 3초 천천히 풀기 (12회 × 3)', how: '밴드를 고정하고 팔꿈치를 몸에 붙인 채 바깥으로 돌렸다가 3초에 걸쳐 천천히 돌아오기 — 12회씩 3세트, 주 3번.' },
+        { name: '옆으로 누워 뒤쪽 어깨 풀기 (30초 × 3)', how: '옆으로 누워 어깨를 90도로 들고, 반대 손으로 손목을 바닥 쪽으로 살짝 눌러 30초 멈추기 — 굳은 뒤쪽을 풀어 팔이 안으로 돌아가는 폭을 되찾는 동작이에요. 통증 3/10 이하로 하루 1~2번.' },
+        { name: brake.drillName, how: brake.howStart + ' 팔꿈치를 몸에 붙인 채 3초에 걸쳐 바깥으로 돌렸다가 3초에 걸쳐 천천히 돌아오기 — ' + brake.sets + ', 주 ' + SHOULDER_BRAKE.weekly + '번. ' + SHOULDER_BRAKE.grip },
         { name: '벽에 등 대고 팔 위아래 밀기 (10회 × 2)', how: '벽에 등을 대고 팔을 벽에 붙여 위아래로 밀어 올리기 — 10회씩 2세트, 머리 위로 치기 전에 어깨 날개부터 고정해요.' }
       ],
       source: SHOULDER_SRC,
@@ -1566,13 +1617,13 @@
     /* ---- 어깨 ---- */
     var shoulderPain = pains.indexOf('어깨') >= 0;
     var overhead = weak.indexOf('스매시') >= 0 || weak.indexOf('클리어') >= 0;
-    var shoulder = guardShoulder();
+    var shoulder = guardShoulder(ctx.level);
     shoulder.on = shoulderPain || overhead;
     shoulder.level = shoulderPain ? 'pain' : (overhead ? 'overhead' : '');
     if (shoulderPain) {
-      shoulder.reason = PAIN_RULE.stop + ' 어깨를 오늘 통증 부위로 남겼어요. 주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 오늘은 스매시·클리어 개수를 절반으로 줄이고 아래 세 가지를 먼저 해 보세요.';
+      shoulder.reason = PAIN_RULE.stop + ' 어깨를 오늘 통증 부위로 남겼어요. 주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 오늘은 스매시·클리어 개수를 절반으로 줄이고 아래 어깨 브레이크(뒤쪽 풀기 → 3초 버티기)부터 해 보세요.';
     } else if (overhead) {
-      shoulder.reason = '주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 머리 위로 치는 날은 코트 전후로 아래 3가지를 넣어 주면 훨씬 편해져요.';
+      shoulder.reason = '주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 머리 위로 치는 날은 코트 전후로 아래 어깨 브레이크 3가지를 넣어 주면 훨씬 편해져요.';
     } else {
       shoulder.reason = '';
     }
@@ -2456,7 +2507,7 @@
       signs: ['팔을 60~120° 들어올릴 때 통증이 심하거나 밤에 아파서 깨면 충돌 의심', '팔을 들어 올리기 힘들어지면 진료'],
       rehab: [
         '머리 위로 치는 스매시·클리어 횟수를 오늘 하루 절반으로 줄이기',
-        '밴드로 팔 바깥으로 돌리기 15회 × 2세트, 주 3회 (6주면 통증과 움직임이 좋아져요)',
+        '밴드나 가벼운 아령으로 3초 천천히 버티며 바깥으로 돌리는 어깨 브레이크 12회 × 3세트, 주 3회 (6주면 통증과 움직임이 좋아져요)',
         '통증 시 냉찜질 15분, 2주 이상 이어지면 정형외과 상담',
         '주로 치는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 팔을 바닥 쪽으로 누를 때 손이 잘 안 내려가면 어깨 위험이 커요 — 옆으로 누워 어깨 뒤 풀기와 밴드로 뒤쪽 힘 기르기를 매일'
       ],
@@ -3297,7 +3348,7 @@
     drills = jumpSwap.drills;
     /* 통증 부위·종목에 맞춘 예방 워밍업과 종목별 인터벌 기준 (논문 근거) */
     var prevent = preventionWarmup(painList, discipline);
-    var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, load: load });
+    var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, load: load, level: level });
     /* 전완 회내 교정 — 약점: 스매시·클리어 또는 통증: 팔꿈치·손목일 때 켜집니다 (bm-v1.107.0) */
     var pronation = pronationGuide(painList, weakSkills, level);
     guard.pronation = pronation;
@@ -3481,6 +3532,7 @@
     hydrationGuide: hydrationGuide, HYDRATION: HYDRATION, HYDRATION_STATS: HYDRATION_STATS,
     mentalFatigue: mentalFatigue, MENTAL: MENTAL, MENTAL_STATS: MENTAL_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
+    SHOULDER_BRAKE: SHOULDER_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
     offcourtRoutine: offcourtRoutine, OFFCOURT: OFFCOURT,
     senseRoutine: senseRoutine, SENSE: SENSE, senseFocus: senseFocus,

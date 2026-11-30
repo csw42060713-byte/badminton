@@ -105,7 +105,7 @@
     var text = joinText(g.shoulder);
     includes(text, '어깨가 찝히기', '핵심 요약(쉬운 말)');
     includes(text, '눈에 띄게 덜 내려가면', '쉬운 자가 체크');
-    includes(text, '옆으로 누워 어깨 뒤 풀기', '오늘 할 것');
+    includes(text, '옆으로 누워 뒤쪽 어깨 풀기', '오늘 할 것');
     includes(text, '81%', '통증 확률 문구(숫자는 이 한 곳만)');
     includes(text, 'Phys Ther Sport', '출처');
     excludes(text, 'GIRD', '어려운 약어 없음');
@@ -267,12 +267,12 @@
    * ========================================================= */
   test('v1.27 버전: sw · app · index · README · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.114.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.114.0'", 'app.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.115.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.115.0'", 'app.js');
     includes(readRoot('index.html'), 'styles.css?v=20261130-4', 'index.html 스타일 캐시');
     includes(readRoot('README.md'), 'v1.31.0', 'README 변경 이력');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.114.0', 'TWA 버전 이름');
-    eq(twa.appVersionCode, 108, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.115.0', 'TWA 버전 이름');
+    eq(twa.appVersionCode, 109, 'TWA 버전 코드');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
