@@ -266,7 +266,7 @@
   test('v1.84 매칭: 전체 선수 보기 버튼은 필터 줄 하나뿐', function () {
     var state = matchState();
     var html = BM.views.matching.render(state);
-    eq((html.match(/전체 선수 보기/g) || []).length, 1, '중복 버튼 없음');
+    eq((html.match(/data-act="show-all"/g) || []).length, 1, '중복 버튼 없음');
     includes(html, 'data-act="show-all"', '필터 줄 전체 버튼');
     /* 조건을 고르면 예전처럼 조건 결과 줄 */
     state.ui.matchStarted = true;
@@ -488,14 +488,14 @@
 
   test('v1.84 버전: sw · app · push · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.115.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.115.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.115.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.116.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.116.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.116.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.115.0', 'TWA 이름');
-    eq(twa.appVersion, '1.115.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 109, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.115.0', 'README');
+    eq(twa.appVersionName, '1.116.0', 'TWA 이름');
+    eq(twa.appVersion, '1.116.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 110, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.116.0', 'README');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

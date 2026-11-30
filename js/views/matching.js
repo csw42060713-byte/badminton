@@ -226,10 +226,11 @@
       (st.friend.state === 'friends' ? '<span class="pill pill--friend">친구</span>' : '') + '</div>' +
       '<p class="pcard__meta">' + racketMini(state, p.userKey) + (meta || '지역 미입력') + '</p></div>' +
       '<div class="pcard__side"><div class="fit"><strong>' + scored.score + '</strong><span>궁합</span></div>' +
-      /* bm-v1.79.0 — 요청 전에도 부담 없이 건네는 '응원 하트 1개'(카드 안에서 바로) */
+      /* bm-v1.79.0 — 요청 전에도 부담 없이 건네는 '응원 하트 1개'(카드 안에서 바로)
+       * 2026-11-30 — 💛가 단순 좋아요인지 하트를 쓰는지 몰랐던 지적: 잃는 하트 수를 버튼에 표시 */
       '<button type="button" class="cheerbtn cheerbtn--sm" data-cheer="' + key + '"' +
       ' aria-label="' + U.esc(p.nick) + '님에게 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개 보내기">' +
-      '<span class="cheerbtn__ico" aria-hidden="true">💛</span>응원</button></div></div>' +
+      '<span class="cheerbtn__ico" aria-hidden="true">💛</span>응원<i class="cheerbtn__cost">-' + D.HEART_RULES.GIFT_COST + '</i></button></div></div>' +
       (p.discipline || p.style || spec ? '<p class="pcard__spec" data-rk-person="' + key + '">' +
         (p.discipline ? '<span class="eventchip is-on">' + U.esc(p.discipline) + '</span>' : '') +
         (p.style ? '<span class="pill pill--style">' + U.esc(p.style) + '</span>' : '') +
@@ -331,7 +332,7 @@
     }
     return recommendBar(state, list.length) + inactiveNote(state) +
       '<div class="pcards pcards--rec">' + list.map(function (p) { return playerCard(p, state); }).join('') + '</div>' +
-      '<p class="resultbar__quiet">내 동네 · 비슷한 급수를 먼저 보여 드려요 · ‘전체’를 누르면 모든 선수를 볼 수 있어요</p>';
+      '<p class="resultbar__quiet">내 동네 · 비슷한 급수를 먼저 보여 드려요 · ‘전체 선수 보기’를 누르면 모든 선수를 볼 수 있어요</p>';
   }
 
   /* bm-v1.59.0 — 14일 미접속으로 숨긴 사람이 있으면 목록 아래에 조용히 알려 줍니다.

@@ -221,7 +221,7 @@
         matchSort: 'score',      /* score(궁합순) · recent(최근순) */
         matchFilterOpen: '',     /* 펼친 필터 줄 (level · region · discipline · gender) */
         chatRoom: null, chatOther: '', chatOpen: false, chatDraft: '',
-        coachTab: '', coachPlayer: null, composer: '', composerTopic: '자유', composerMeet: { when: '', place: '', cap: '', fee: '' },
+        coachTab: '', coachPlayer: null, composer: '', composerTopic: '자유', composerMeet: { when: '', place: '', cap: '', fee: '', level: '' },
         /* v1.79 — '체육관 후기' 작성 칸(체육관 이름 + 바닥·조명·주차·샤워) */
         composerGym: { name: '', floor: '', light: '', parking: '', shower: '' }, replyTo: null,
         routineWeek: 0,          /* 초보자 루틴: 보고 있는 주차 (0이면 아직 덜 끝낸 주차) */
@@ -1454,7 +1454,7 @@
         pushRow(entity);
         state.ui.composer = '';
         state.ui.composerTopic = '자유';
-        state.ui.composerMeet = { when: '', place: '', cap: '', fee: '' };
+        state.ui.composerMeet = { when: '', place: '', cap: '', fee: '', level: '' };
         state.ui.composerGym = { name: '', floor: '', light: '', parking: '', shower: '' };
         commit();
         return { ok: true, topic: tag, meet: plan.meet || null, gym: plan.gym || null, text: text };
@@ -2608,7 +2608,7 @@
       },
       /* 게스트 모집 입력칸 — 글자마다 화면을 다시 그리면 포커스가 끊기므로 저장만 합니다 */
       setComposerMeet: function (field, value) {
-        if (field !== 'when' && field !== 'place' && field !== 'cap' && field !== 'fee') return;
+        if (field !== 'when' && field !== 'place' && field !== 'cap' && field !== 'fee' && field !== 'level') return;
         var cur = state.ui.composerMeet || {};
         var next = D.normalizeMeet(cur);
         next[field] = value;

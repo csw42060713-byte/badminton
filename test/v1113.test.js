@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1113.test.js — bm-v1.115.0
+ * test/v1113.test.js — bm-v1.116.0
  *
  *   ✨ 인스타 공유 카드 세련화 + 앱 사용성(편의성) 점검
  *
@@ -13,7 +13,7 @@
  *   ④ [필름] 35mm 퍼포레이션 · 날짜 스탬프 · 스탯 줄을 가로지르던 선 위치 수정.
  *   ⑤ [스티커] 셔틀콕 + 세로 포인트 선으로 묶은 스토리 스티커, 크기 확대.
  *   ⑥ [스매시] 박스 칩 → 포스터 타이포, 스윙 잔상, 숫자 고스트.
- *   ⑦ [사용성] 저장 직후 공유 바가 저장 버튼을 덮지 않는다 · 상단 터치 영역 확대 ·
+ *   ⑦ [사용성] 저장 직후 공유 입구는 분석 카드 한 곳 · 상단 터치 영역 확대 ·
  *      내 라켓 모션 이름이 잘리지 않는다 · 공유 시트 요약 두 줄.
  *   ⑧ 버전(sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록)
  *
@@ -238,13 +238,17 @@
    * ============================================================ */
 
   test('v1.113 사용성: 저장 직후 공유 바가 저장 버튼을 덮지 않는다', function () {
+    /* 2026-11-30 — 화면 아래(#saveShare)와 AI 분석 카드 안에 같은 배너가 두 번 뜨던 것을
+     * 한 곳(분석 카드 안 .sharebar--now)으로 합쳤습니다. 덮을 바 자체가 없어졌고,
+     * '저장하고 AI 분석' 바는 분석을 읽는 동안 스스로 비켜 줍니다(v1.116.0). */
     var src = readRoot('app.js');
-    includes(src, 'function placeSaveShare', '저장 바 높이를 재서 배치');
-    includes(src, "document.querySelector('.submit-wrap.savebar')", '실제 저장 바를 기준으로');
-    includes(src, "bar.style.bottom = gap + 'px'", '바로 위에 띄운다');
-    /* 예전 고정값(92px) 하나로는 버튼을 덮었습니다 — 이제 위치를 계산해 덮지 않습니다 */
+    excludes(src, 'function paintSaveShare', '화면 아래 중복 바는 그리지 않는다');
     var css = readRoot('styles.css');
-    includes(css, '.saveshare__x', '닫기 버튼');
+    excludes(css, '.saveshare {', '중복 바 고정 위치 규칙도 없앴다');
+    includes(css, '.sharebar--now', '공유 입구는 분석 카드 안 한 곳');
+    includes(css, '.view[data-view="log"].savebar-away .submit-wrap.savebar { display: none; }',
+      '저장 바가 분석 카드를 가리지 않게 비켜준다');
+    includes(css, '.sharebar__x', '공유 스트립 닫기 버튼');
   });
 
   test('v1.113 사용성: 상단 버튼 터치 영역을 키웠다', function () {
@@ -253,7 +257,8 @@
     includes(css, '.hdr__chat.iconbtn { width: 42px; height: 42px; }', '채팅 42px');
     includes(css, '.hdr__right .hedracket {', '라켓 버튼');
     includes(css, 'width: 40px; height: 40px; padding: 0;', '라켓 40px');
-    includes(css, '.saveshare__x {\n  flex: none; width: 40px; height: 40px;', '공유 바 닫기 40px');
+    /* 공유 바(#saveShare)는 2026-11-30 분석 카드 안 스트립으로 합쳐져 40px 닫기 버튼은 없어졌습니다. */
+    includes(css, '.sharebar__x {', '공유 스트립 닫기 버튼');
   });
 
   test('v1.113 사용성: 내 라켓 모션 이름이 잘리지 않는다(2열 배치)', function () {
@@ -280,16 +285,16 @@
 
   test('v1.113 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.115.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.115.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.115.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.115.0';", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.116.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.116.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.116.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.116.0';", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-5', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.115.0', 'TWA 이름');
-    eq(twa.appVersion, '1.115.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 109, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.115.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.116.0', 'TWA 이름');
+    eq(twa.appVersion, '1.116.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 110, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.116.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1113.test.js', '테스트 목록');
   });
 

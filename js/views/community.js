@@ -23,6 +23,15 @@
     return '오늘 경기 어땠어요? 한 줄 남겨보세요';
   }
 
+  /* 말머리 이름표 — 저장 값(후기·체육관 후기)은 그대로 두고 화면 글자만 뚜렷하게 (2026-11-30)
+   *  · '후기'와 '🏟️ 체육관 후기'가 나란히 있어 무엇이 다른지 모르던 지적을 정리합니다.
+   *  · 값은 바꾸지 않으므로 예전 글·다른 기기도 그대로 걸러집니다. */
+  var TOPIC_LABEL = {
+    '후기': '경기·용품 후기',
+    '체육관 후기': '🏟️ 체육관 후기'
+  };
+  function topicLabel(t) { return TOPIC_LABEL[t] || t; }
+
   /* 말머리 칩 한 줄 (말머리 고르기 · 목록 거르기에서 같은 모양을 씁니다)
    * 거르기의 '전체'는 고른 조건이 아니라 '조건 없음'이라 색을 달리해 구분합니다. */
   function topicChips(current, attr, all) {
@@ -30,10 +39,8 @@
     return vals.map(function (t) {
       var on = t === current;
       var whole = all && t === '전체';
-      /* bm-v1.79 — '체육관 후기'만 앞에 🏟️ 를 붙여 한눈에 찾게 합니다(값은 말머리 그대로) */
-      var mark = (D.GYM_REVIEW && t === D.GYM_REVIEW.topic) ? '🏟️ ' : '';
       return '<button type="button" class="chip chip--sm' + (whole ? ' chip--all' : '') + (on ? ' is-on' : '') + '" ' + attr + '="' + U.esc(t) + '"' +
-        ' aria-pressed="' + (on ? 'true' : 'false') + '">' + (whole && on ? UI.icon('check', 'chip__ic') : '') + mark + U.esc(t) + '</button>';
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">' + (whole && on ? UI.icon('check', 'chip__ic') : '') + U.esc(topicLabel(t)) + '</button>';
     }).join('');
   }
 
@@ -260,6 +267,10 @@
       (st.closed ? '<span class="pill pill--closed">' + U.esc(D.MEET.closedLabel) + '</span>' : '') +
       '</p>' +
       '<p class="vite__row">' + UI.icon('clock') + '<span>' + U.esc(m.when || '일시는 문의해서 정해요') + '</span></p>' +
+      /* 2026-11-30 — 모집 급수를 카드에도 또박또박 (없으면 그 줄은 숨김) */
+      (m.level
+        ? '<p class="vite__row vite__row--level"><span class="vite__lv">' + U.esc(D.MEET.levelLabel) + '</span><b>' + U.esc(m.level) + '</b></p>'
+        : '') +
       '<p class="vite__row vite__row--place">' + placeHtml(m.place) + '</p>' +
       (m.fee ? '<p class="vite__row vite__row--fee">' + UI.icon('coin', 'vite__fee-ic') + '<span>' + U.esc(D.meetFeeText(m)) + '</span></p>' : '') +
       (capLine
@@ -507,6 +518,30 @@
     });
   }
 
+  /* 모집 급수 칩 (2026-11-30) — 초심·D조·C조처럼 동호인이 가장 먼저 보는 조건.
+   *  · '무관'은 빈 값이 기본이라 눌러도 아무것도 안 적은 것과 같습니다.
+   *  · 같은 칩을 다시 누르면 지움. */
+  var LEVEL_CHIPS = (D.MEET && D.MEET.levelChips) || ['무관', '초심', 'D조', 'C조', 'B조', 'A조 이상'];
+  function levelChips(cur) {
+    var v = String(cur || '');
+    return LEVEL_CHIPS.map(function (lv) {
+      var val = lv === '무관' ? '' : lv;
+      var on = val === v;
+      return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '" data-vitelevel-val="' + U.esc(val) + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(lv) + '</button>';
+    }).join('');
+  }
+
+  function syncLevelChips(root, val) {
+    var host = root.querySelector('[data-vitelevel]');
+    if (!host) return;
+    UI.$$('.chip', host).forEach(function (b) {
+      var on = String(b.getAttribute('data-vitelevel-val') || '') === String(val == null ? '' : val);
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   /* 날짜·시간 칸 → 글자 한 줄. 칸을 바꿀 때마다 글자 칸과 칩만 맞춥니다 */
   function syncWhen(root, ctx) {
     var box = root.querySelector('[data-vitewhenbox]');
@@ -515,14 +550,26 @@
     var start = box.querySelector('[data-vitewhen="start"]');
     var end = box.querySelector('[data-vitewhen="end"]');
     var text = D.meetWhen.compose(date && date.value, start && start.value, end && end.value);
-    var field = box.querySelector('[data-vitefield="when"]');
-    if (field) field.value = text;
+    /* 2026-11-30 — 빈 '모집 일시' 입력칸이 날짜·시간 칸 밑에 겹쳐 있던 것을 없앴습니다.
+     *  · 이제 같은 값을 한 줄 안내(읽기 전용)로만 보여 줍니다 — 쓸 곳은 위의 날짜·시간 칸 하나. */
+    paintWhenOut(root, text);
     ctx.actions.setComposerMeet('when', text);
     paintWhen(root, { date: (date && date.value) || '', start: (start && start.value) || '', end: (end && end.value) || '' });
     return text;
   }
 
-  /* 손으로 적은 글자 → 날짜·시간 칸과 칩 (글자 칸 자체는 건드리지 않음) */
+  /* 일시 한 줄 안내 — 값이 없으면 안내 문구 */
+  function paintWhenOut(root, text) {
+    var out = root.querySelector('[data-vitewhen-out]');
+    if (!out) return;
+    var t = String(text == null ? '' : text).trim();
+    out.textContent = t ? '📅 ' + t : '날짜·시간을 고르면 여기에 한 줄로 정리돼요';
+    out.classList.toggle('is-empty', !t);
+  }
+
+  /* 손으로 적은 글자 → 날짜·시간 칸과 칩 (옛 글·다른 기기에서 넘어온 글자용)
+   *  2026-11-30 — 화면의 '모집 일시' 입력칸은 없어졌지만, 예전에 적은 글자를
+   *  칸으로 되돌리는 계산은 읽기 도구로 남겨 둡니다. */
   function whenFromText(root, ctx, text) {
     var parsed = D.meetWhen.parse(text);
     var box = root.querySelector('[data-vitewhenbox]');
@@ -532,6 +579,7 @@
       if (inp && parsed[k]) inp.value = parsed[k];
     });
     paintWhen(root, parsed);
+    paintWhenOut(root, text);
     if (ctx && ctx.actions) ctx.actions.setComposerMeet('when', text);
   }
 
@@ -611,8 +659,11 @@
       ' value="' + U.esc(cur.end) + '" aria-label="끝 시간">' +
       '</div></div>' +
       '<div class="chips viteform__chips vitewhen__quick" data-vitetime>' + whenTimeChips(cur) + '</div>' +
-      '<input type="text" maxlength="30" data-vitefield="when" enterkeyhint="next" placeholder="11/21(금) 19:00"' +
-      ' value="' + U.esc(m.when || '') + '" aria-label="모집 일시">' +
+      '<p class="vitewhen__out' + (m.when ? '' : ' is-empty') + '" data-vitewhen-out>' +
+        (m.when ? '📅 ' + U.esc(m.when) : '날짜·시간을 고르면 여기에 한 줄로 정리돼요') + '</p>' +
+      '</div>' +
+      '<div class="viteform__f viteform__f--wide"><span>' + U.esc(D.MEET.levelLabel) + ' <small>동호인이 먼저 보는 조건</small></span>' +
+      '<div class="chips viteform__chips vitelevel" data-vitelevel>' + levelChips(m.level) + '</div>' +
       '</div>' +
       '<label class="viteform__f"><span>몇 명</span>' +
       '<input type="text" inputmode="numeric" maxlength="3" data-vitefield="cap" enterkeyhint="next" placeholder="6" value="' + U.esc(m.cap || '') + '"></label>' +
@@ -691,7 +742,9 @@
 
   function emptyBlock(state) {
     var rec = shareableRecord(state);
-    var guest = '<button type="button" class="btn btn--ghost btn--sm" data-act="write-guest">' +
+    /* 2026-11-30 — 게스트 모집 작성 칸이 이미 열려 있으면 같은 이름의 입구를 또 보여 주지 않습니다 */
+    var guestOn = ((state.ui && state.ui.composerTopic) || '자유') === D.MEET.topic;
+    var guest = guestOn ? '' : '<button type="button" class="btn btn--ghost btn--sm" data-act="write-guest">' +
       UI.icon('bolt') + '게스트 모집 글쓰기</button>';
     var action = '<div class="empty__acts">' +
       (rec
@@ -708,7 +761,7 @@
   }
 
   function filteredEmpty(topic) {
-    return UI.emptyState('community', '‘' + topic + '’ 말머리 글이 아직 없어요', '다른 말머리를 골라 보거나 이 말머리로 첫 글을 남겨 보세요.',
+    return UI.emptyState('community', '‘' + topicLabel(topic) + '’ 말머리 글이 아직 없어요', '다른 말머리를 골라 보거나 이 말머리로 첫 글을 남겨 보세요.',
       '<button type="button" class="btn btn--ghost btn--sm mt8" data-topicall="1">전체 글 보기</button>');
   }
 
@@ -799,6 +852,18 @@
           if (finp) finp.value = next;
           ctx.actions.setComposerMeet('fee', next);
           syncFeeChips(root, next);
+          UI.haptic(6);
+          return;
+        }
+        /* 모집 급수 칩 (2026-11-30) — 한 개만 켜지고, 같은 칩을 다시 누르면 풀립니다 */
+        var lchip = ev.target.closest('[data-vitelevel-val]');
+        if (lchip) {
+          ev.preventDefault();
+          var lval = lchip.getAttribute('data-vitelevel-val') || '';
+          var lcur = D.normalizeMeet((ctx.store.state.ui && ctx.store.state.ui.composerMeet) || {});
+          var lnext = lcur.level === lval ? '' : lval;
+          ctx.actions.setComposerMeet('level', lnext);
+          syncLevelChips(root, lnext);
           UI.haptic(6);
           return;
         }
@@ -1082,7 +1147,7 @@
           var go = function () {
             var card = curRoot.querySelector('.card--composer');
             var ta = curRoot.querySelector('[data-composer]');
-            var when = curRoot.querySelector('[data-vitefield="when"]');
+            var when = curRoot.querySelector('[data-vitewhen="start"]');
             if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
             /* 글은 사람이 쓰고, 모집 칸(언제·어디·몇 명)은 바로 아래에 열려 있습니다 */
             var target = ta || when;
@@ -1133,8 +1198,10 @@
               inp.value = inp.getAttribute('data-vitewhen') === 'date' ? U.ymd() : '';
             });
             paintWhen(root, { date: U.ymd(), start: '', end: '' });
+            paintWhenOut(root, '');
             syncFeeChips(root, '');
             syncCapChips(root, '');
+            syncLevelChips(root, '');
             var vf = root.querySelector('[data-viteform]');
             if (vf) vf.hidden = true;
             /* v1.79 — 체육관 후기 칸도 비우고 접습니다 */
@@ -1164,8 +1231,6 @@
         /* 게스트 모집 입력 — 화면을 다시 그리지 않고 값만 담아 둡니다 */
         var vf = ev.target.closest('[data-vitefield]');
         if (vf) ctx.actions.setComposerMeet(vf.getAttribute('data-vitefield'), vf.value);
-        /* 일시를 손으로 고쳐도 날짜·시간 칸과 칩이 따라갑니다 */
-        if (vf && vf.getAttribute('data-vitefield') === 'when') whenFromText(root, ctx, vf.value);
         /* 게스트비를 손으로 고쳐도 칩의 켜짐이 따라갑니다 */
         if (vf && vf.getAttribute('data-vitefield') === 'fee') syncFeeChips(root, vf.value);
         /* 체육관 후기의 체육관 이름 — 화면을 다시 그리지 않고 값만 담아 둡니다 */

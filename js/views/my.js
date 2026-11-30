@@ -831,7 +831,7 @@
         '<span class="share-entry__ico" aria-hidden="true">📸</span>' +
         '<span class="share-entry__txt">' +
         '<span class="share-entry__t">인스타 공유 카드 만들기</span>' +
-        '<span class="share-entry__s">민턴일기 · 대회 인증 · 사진 얹기</span>' +
+        '<span class="share-entry__s">셔틀릭스 · 대회 인증 · 사진 얹기</span>' +
         '<span class="share-entry__h">매거진 · 필름 · 스티커 디자인</span>' +
         '</span>' + UI.icon('arrow', 'share-entry__car') + '</button>' +
 

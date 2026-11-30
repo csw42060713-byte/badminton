@@ -554,6 +554,12 @@
     if (roomId && seenGroup[String(roomId)]) return deletedRoomHtml();
     var room = findThread(state, roomId);
     var other = (room && room.other) || state.ui.chatOther || '';
+    /* 2026-11-30 — 코치에게 처음 피드백을 요청하면 방 행이 아직 없어 room.kind 가 비어,
+     * 코치 방에도 1:1 매칭 평가 카드('같이 친 경기 어땠어요?')가 떴습니다.
+     * 방 ID가 코치 방 규칙(coach_…)이면 코치 방으로 보고, 헤더에도 ✕ 채팅 닫기를 둡니다. */
+    var coachRoom = !!((room && room.kind === 'coach') ||
+      (roomId && other && state.me && state.me.key && String(roomId) === D.coachRoomId(state.me.key, other)));
+    var roomKind = (room && room.kind) || (coachRoom ? 'coach' : '');
     var p = UI.person(state, other);
     var messages = (room && room.messages) || [];
     var canChat = other ? D.canChatWith(state.data.idx, state.me && state.me.key, other) : false;
@@ -563,15 +569,19 @@
       '<button class="dmhead__who" data-dm-profile="' + U.esc(other) + '">' +
       UI.avatar(p, 34) +
       '<div><strong>' + U.esc(p.nick || '상대') + '</strong>' +
-      '<span>' + U.esc([p.level, room && room.kind === 'friend' ? '친구' : (room && room.kind === 'match' ? '매칭' : (room && room.kind === 'coach' ? '코치' : ''))].filter(Boolean).join(' · ') || '1:1 대화') + '</span>' +
+      '<span>' + U.esc([p.level, roomKind === 'friend' ? '친구' : (roomKind === 'match' ? '매칭' : (roomKind === 'coach' ? '코치' : ''))].filter(Boolean).join(' · ') || '1:1 대화') + '</span>' +
       UI.presence(D.presenceOf(state.data.idx, other), { cls: 'presence--head' }) +
       '</div></button>' +
+      /* 2026-11-30 — 코치 방은 '대화 목록 → 채팅 닫기' 두 단계를 거치지 않고 한 번에 닫습니다 */
+      (coachRoom
+        ? '<button class="iconbtn dmhead__close" data-dm-close aria-label="채팅 닫기" title="채팅 닫기">' + UI.icon('close') + '</button>'
+        : '') +
       /* v1.55 — 1:1 대화방에서도 상대를 신고·차단 (구글 Play UGC 심사 요건) */
       (other
         ? '<button class="iconbtn dmhead__more" data-dm-safety="' + U.esc(other) + '" aria-label="신고·차단" title="신고·차단">' + UI.icon('more') + '</button>'
         : '') +
       '</header>' +
-      mannerHtml(state, other, canChat, room && room.kind) +
+      mannerHtml(state, other, canChat, roomKind) +
       '<div class="dm__scroll dm__scroll--chat" data-dm-scroll>' +
       (messages.length
         ? '<div class="dm__msgs">' + messagesHtml(messages, state, other) + '</div>'

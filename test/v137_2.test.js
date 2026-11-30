@@ -125,7 +125,8 @@
 
   test('v1.37.2 저장 바: 맨 아래 내용(최근 기록)을 가리지 않게 뷰에 아래 여백이 있다', function () {
     var css = readRoot('styles.css');
-    includes(css, '.main > .view[data-view="log"] { padding-bottom: 104px; }', '일지 탭 뷰 아래 여백');
+    includes(css, '.main > .view[data-view="log"] { padding-bottom: 128px; }', '일지 탭 뷰 아래 여백');
+    includes(css, '.view[data-view="log"].savebar-away .submit-wrap.savebar { display: none; }', '분석을 읽는 동안 저장 바가 가리지 않게');
     /* 여백이 바 높이(약 92px)보다 넉넉해야 합니다 */
     ok(104 > 92, '바 높이보다 큰 여백');
   });
@@ -275,15 +276,15 @@
    * ========================================================= */
   test('v1.37.2 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     var sw = readRoot('sw.js');
-    includes(sw, "var VERSION = 'bm-v1.115.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.116.0'", 'sw.js');
     var app = readRoot('app.js');
-    includes(app, "version: 'v1.115.0'", 'app.js');
+    includes(app, "version: 'v1.116.0'", 'app.js');
     var html = readRoot('index.html');
-    includes(html, 'styles.css?v=20261130-4', '스타일 캐시 키');
+    includes(html, 'styles.css?v=20261130-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.115.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.115.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 109, 'appVersionCode는 그대로');
+    eq(twa.appVersionName, '1.116.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.116.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 110, 'appVersionCode는 그대로');
   });
 
   test('v1.37.2 문서: README·아이디어 노트에 이번 사이클이 남는다', function () {

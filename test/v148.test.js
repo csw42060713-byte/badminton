@@ -206,9 +206,10 @@
     includes(html, 'data-vitetime-quick="19:00~21:00" aria-pressed="true"', '맞는 시간 칩은 켜짐');
     includes(html, 'data-vitetime-quick="20:00~22:00" aria-pressed="false"', '다른 칩은 꺼짐');
 
-    /* 예전처럼 손으로 적는 칸도 남아 있습니다(포맷·글자 수 그대로) */
-    includes(html, 'data-vitefield="when"', '일시 글자 칸');
-    includes(html, 'placeholder="11/21(금) 19:00"', '안내 문구');
+    /* 2026-11-30 — 손으로 적던 '모집 일시' 칸은 날짜·시간 칸과 겹쳐 걷어냈고,
+     * 같은 값을 한 줄 안내(읽기 전용)로만 보여 줍니다. */
+    includes(html, 'data-vitewhen-out', '일시 한 줄 안내');
+    excludes(html, 'data-vitefield="when"', '중복된 일시 입력칸 없음');
     includes(html, 'data-vitefield="fee"', '게스트비 칸은 그대로');
 
     /* 자유 말머리면 모집 칸 자체가 접혀 있습니다 */
@@ -431,11 +432,11 @@
 
   test('v1.48 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.115.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.115.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-4', '스타일 캐시');
-    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.115.0"', 'TWA 버전');
-    includes(readRoot('twa-manifest.json'), '"appVersionCode": 109', '앱 버전 코드');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.116.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.116.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-5', '스타일 캐시');
+    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.116.0"', 'TWA 버전');
+    includes(readRoot('twa-manifest.json'), '"appVersionCode": 110', '앱 버전 코드');
   });
 
   test('v1.48 배선: 새 파일 없이 기존 파일만 바뀐다 (서비스워커·테스트 목록)', function () {

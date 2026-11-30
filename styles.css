@@ -2637,11 +2637,11 @@ body.kb-open .savebar .hint { display: none; }
 .savebar .hint { margin-top: 7px; font-size: 11px; text-align: center; }
 
 /* 고정 바(약 92px)가 '최근 기록'·파트너 승률 같은 맨 아래 내용을 가리지 않게 */
-.main > .view[data-view="log"] { padding-bottom: 104px; }
-/* bm-v1.104.0 — 일지 저장 직후 뜨는 아래 공유 바(saveshare)가
- * AI 분석 본문 맨 아래 '근거' 줄을 삼키지 않게, 바가 떠 있는 동안만 여백을 더 줍니다.
- * (다른 화면·고정 바 위치는 그대로 — 이 규칙 하나만 붙습니다) */
-body.has-saveshare .main > .view[data-view="log"] { padding-bottom: 186px; }
+.main > .view[data-view="log"] { padding-bottom: 128px; }
+/* 2026-11-30 — 일지 입력 카드가 화면 위로 완전히 넘어가 AI 분석·도감을 읽는 동안에는
+ * '저장하고 AI 분석' 고정 바를 잠시 감춥니다(뒤쪽 접힘 메뉴 '심화 · 선수 루틴 더 보기' 터치를 가리던 문제).
+ * 입력 카드로 다시 올라오면 그대로 나타납니다. (js/views/log.js watchSaveBar) */
+.view[data-view="log"].savebar-away .submit-wrap.savebar { display: none; }
 
 /* 최근 기록 — 한 줄에 담백하게 */
 .logrow { padding: 12px 0; gap: 10px; }
@@ -6219,9 +6219,25 @@ body {
   min-width: 0;
 }
 .vitewhen__tilde { font-size: 11px; font-weight: 800; color: var(--muted); }
-.vitewhen input[data-vitefield="when"] {
-  color: var(--text-2); font-weight: 700;
+/* 2026-11-30 — 빈 '모집 일시' 입력칸 대신 한 줄 안내 (날짜·시간 칸이 만든 값 그대로) */
+.vitewhen__out {
+  margin: 2px 0 0; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card-2));
+  border: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--line));
+  font-size: 12.2px; font-weight: 800; color: var(--text); letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums; word-break: keep-all;
 }
+.vitewhen__out.is-empty {
+  background: transparent; border-style: dashed; border-color: var(--line-2);
+  color: var(--muted); font-weight: 700; font-size: 11.4px;
+}
+/* 모집 급수 — 카드 한 줄 */
+.vite__row--level { color: var(--text-2); gap: 6px; }
+.vite__row--level .vite__lv {
+  font-size: 10.2px; font-weight: 800; letter-spacing: -0.1px; color: var(--muted);
+  padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line-2);
+}
+.vite__row--level b { font-size: 11.8px; font-weight: 900; color: var(--text); }
 
 /* 대화 목록 — 내가 연 단체방만 보이는 삭제 버튼과 그 자리 확인 */
 .dmroom__del {
@@ -7515,6 +7531,13 @@ body {
 }
 .cheerbtn:active { transform: scale(0.97); }
 .cheerbtn__ico { font-size: 13px; line-height: 1; }
+/* 2026-11-30 — 응원이 하트를 쓰는 일이라는 걸 버튼에서 바로 (예: 💛 응원 -1) */
+.cheerbtn__cost {
+  font-style: normal; margin-left: -2px; padding: 1px 5px;
+  border-radius: 999px; font-size: 10.4px; font-weight: 900;
+  color: color-mix(in srgb, #ff8ea8 66%, var(--text));
+  background: color-mix(in srgb, #ff8ea8 14%, transparent);
+}
 .cheerbtn--sm { min-height: 36px; padding: 0 11px; font-size: 12.5px; }
 .cheerbtn--wide {
   display: flex; width: 100%; justify-content: flex-start; gap: 9px;
@@ -7793,54 +7816,11 @@ body {
 }
 .rkcard__r:active { transform: scale(0.98); }
 
-/* 저장 직후 화면 아래 공유 바 */
-.saveshare {
-  position: fixed; left: 12px; right: 12px;
-  /* 일지 탭의 '저장하고 AI 분석' 고정 바(약 66px) 바로 위에 뜨도록 */
-  bottom: calc(var(--nav-h) + var(--safe-b) + 92px);
-  z-index: 46; pointer-events: none;
-}
-.saveshare__card {
-  pointer-events: auto;
-  display: flex; align-items: center; gap: 9px;
-  padding: 9px 10px 9px 12px; border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
-  background: color-mix(in srgb, var(--card) 94%, transparent);
-  box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-  backdrop-filter: blur(10px);
-  animation: saveshareIn 320ms cubic-bezier(.2,.9,.25,1.05) both;
-}
-@keyframes saveshareIn {
-  from { opacity: 0; transform: translateY(14px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.saveshare__rk { flex: none; width: 22px; height: 32px; transform: rotate(-14deg); }
-.saveshare__rk .rksvg { width: 100%; height: 100%; display: block; }
-.saveshare__txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.saveshare__t {
-  margin: 0; font-size: 12.2px; font-weight: 900; letter-spacing: -0.2px; color: var(--text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.saveshare__s {
-  margin: 0; font-size: 10.8px; font-weight: 700; color: var(--muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.saveshare__go {
-  flex: none; min-height: 40px; padding: 0 16px; border-radius: 12px;
-  border: 0; font: inherit; font-size: 12.5px; font-weight: 900; color: #08130a;
-  background: linear-gradient(135deg, #c6f24e, #a8e63f);
-}
-.saveshare__go:active { transform: scale(0.96); }
-.saveshare__x {
-  flex: none; width: 40px; height: 40px; border-radius: 12px;
-  border: 1px solid var(--line); background: transparent; color: var(--muted);
-  font-size: 12px; font-weight: 900;
-}
-
-/* 일지 분석 카드 안의 저장 직후 스트립 */
+/* 일지 분석 카드 안의 저장 직후 스트립 — 2026-11-30부터 공유 입구는 여기 한 곳뿐입니다
+ * (화면 아래 뚝 떠 있던 #saveShare 바는 걷어냈습니다. 배너 두 번 노출 정리) */
 .sharebar--now {
   border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
-  border-radius: 16px; padding: 12px; margin-top: 16px;
+  border-radius: 16px; padding: 12px; margin: 14px 0 4px;
   background: color-mix(in srgb, var(--accent) 6%, var(--card));
 }
 .sharebar__top { display: flex; align-items: center; gap: 9px; }
@@ -8063,7 +8043,6 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .smashburst { display: none; }
-  .saveshare__card { animation: none; }
 }
 .rkundo {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8750,6 +8729,9 @@ button.post__rk:active { transform: scale(0.94); }
   margin: 5px 0 7px; font-size: 10.6px; font-weight: 800; color: var(--muted);
 }
 .rkset__cnt { color: color-mix(in srgb, var(--sc, #c6f24e) 52%, var(--muted)); }
+/* 2026-11-30 — 세트 완성까지 남은 하트 안내 */
+.rkset__hp { color: color-mix(in srgb, #ff8ea8 40%, var(--muted)); }
+.rkset__hp b { font-weight: 900; color: color-mix(in srgb, #ffb3c4 62%, var(--text)); }
 .rkset__need { display: flex; flex-wrap: wrap; gap: 4px; }
 .rkset__chip {
   display: inline-flex; align-items: center; gap: 3px;

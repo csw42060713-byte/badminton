@@ -141,44 +141,10 @@
     }
   }
 
-  /* ---------- 저장 직후 '방금 쓴 오늘 운동 그대로 공유' 바 (bm-v1.80.0) ----------
-   * 일지를 저장하면 분석 카드 맨 아래까지 내려가지 않아도 화면 아래에 바로 뜨니다.
-   * 누르면 스매시 임팩트 공유 카드로 이어지고, 닫으면 이번 일지에 대해 다시 안 띄웁니다. */
-  function paintSaveShare(state) {
-    var bar = el('saveShare');
-    if (!bar) return;
-    var rec = state && state.ui && state.ui.lastSavedLog;
-    var show = !!(rec && state.ui.tab === 'log' && !state.ui.chatOpen && !gated);
-    if (!show) {
-      bar.hidden = true;
-      /* bm-v1.105.0 — 바가 사라지면 본문 아래 여백도 원래대로 */
-      if (typeof document !== 'undefined' && document.body) document.body.classList.remove('has-saveshare');
-      if (bar.dataset.sig !== '') { bar.innerHTML = ''; bar.dataset.sig = ''; }
-      return;
-    }
-    var sig = String(rec.id || '') + '|' + (rec.minutes || '') + '|' + (rec.cond == null ? '' : rec.cond);
-    if (bar.dataset.sig === sig && !bar.hidden) return;
-    bar.dataset.sig = sig;
-    var rc = BM.racketcustom;
-    var chips = rc ? rc.burstChips(state, rec) : [];
-    var gain = rc ? rc.pointsToday(state) : 0;
-    var bits = chips.filter(function (c) { return c.k !== '라켓 포인트'; }).slice(0, 3)
-      .map(function (c) { return c.v; });
-    if (gain) bits.push('+' + gain + 'P');
-    bar.innerHTML = '<div class="saveshare__card">' +
-      '<span class="saveshare__rk" aria-hidden="true">' + (rc ? rc.svg(rc.customOf(state.me), { level: 'prime' }) : '') + '</span>' +
-      '<div class="saveshare__txt">' +
-      '<p class="saveshare__t">📸 방금 쓴 오늘 운동 그대로 공유하기</p>' +
-      '<p class="saveshare__s">' + U.esc(bits.join(' · ')) + '</p></div>' +
-      '<button type="button" class="saveshare__go" data-act="share-card" data-sc-mode="today" data-sc-design="smash">공유</button>' +
-      '<button type="button" class="saveshare__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
-      '</div>';
-    bar.hidden = false;
-    placeSaveShare(bar);
-    /* bm-v1.105.0 — 바가 떠 있는 동안은 일지 본문 아래 여백을 더 줍니다
-     *  (AI 분석 '근거' 마지막 줄을 바가 살짝 덮던 현상 — styles.css 의 has-saveshare) */
-    if (typeof document !== 'undefined' && document.body) document.body.classList.add('has-saveshare');
-  }
+  /* ---------- 저장 직후 '방금 쓴 오늘 운동 그대로 공유' (bm-v1.80.0 → 2026-11-30 정리) ----------
+   * 예전에는 화면 아래(#saveShare)와 AI 분석 카드 안에 같은 배너가 두 번 떴습니다.
+   * 2026-11-30 사용성 점검 지적대로 한 곳(AI 분석 카드 안, JS views/log.js shareNowHtml)만 남기고
+   * 아래 바는 걷어냈습니다 — 저장 직후에도 AI 분석을 가리지 않습니다. */
 
   /* bm-v1.114.0 — 아래 공유 바가 '저장하고 AI 분석' 고정 바를 덮지 않게, 저장 바의 실제 높이를
    * 재서 바로 위에 띄웁니다. (예전엔 92px 로 고정이라 저장 버튼 위쪽을 가렸습니다) */
@@ -595,7 +561,6 @@
     if (!state.ready || gated) { paintNetBar(state); return; }
     paintChrome(state);
     paintNetBar(state);
-    paintSaveShare(state);
     paintDm(state);
     paintNotify(state);
     onIncoming(state);
@@ -1124,29 +1089,6 @@
       if (BM.racketcustom) BM.racketcustom.openSheet(ctx);
     });
 
-    /* 저장 직후 공유 바 — 분석 카드까지 내려가지 않아도 바로 공유 */
-    var saveBar = el('saveShare');
-    if (saveBar) saveBar.addEventListener('click', function (ev) {
-      if (!store || gated) return;
-      if (ev.target.closest('[data-act="dismiss-share"]')) {
-        ev.preventDefault();
-        store.actions.dismissShare();
-        return;
-      }
-      var go = ev.target.closest('[data-act="share-card"]');
-      if (go) {
-        ev.preventDefault();
-        if (!BM.sharecard) { UI.toast('공유 카드를 준비하고 있어요', 'error'); return; }
-        UI.haptic(8);
-        var rec = (store.state.ui && store.state.ui.lastSavedLog) || null;
-        BM.sharecard.open(ctx, {
-          mode: go.getAttribute('data-sc-mode') || 'today',
-          design: go.getAttribute('data-sc-design') || '',
-          record: rec
-        });
-      }
-    });
-
     /* 상단 오른쪽 채팅(DM) 아이콘 */
     var chatBtn = el('hdrChat');
     if (chatBtn) chatBtn.addEventListener('click', function () {
@@ -1256,7 +1198,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.115.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.116.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

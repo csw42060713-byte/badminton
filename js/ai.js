@@ -2011,6 +2011,31 @@
     return '';
   }
 
+  /* ---------- 컨디션 1~2점('회복이 먼저') 날의 드릴 (2026-11-30) ----------
+   * 접속 점검 지적: 컨디션 1~2점으로 저장하면 위쪽은 '회복 (20분 가볍게)'인데
+   * 바로 아래 추천 드릴에 '육각 풋워크(30초 × 5세트)' 같은 고강도가 그대로 떴습니다.
+   *  · 고강도·점프·인터벌·풋워크 드릴을 빼고, 가벼운 기술 점검·가동성·호흡 세 가지로 바꿉니다.
+   *  · 드릴을 바꿨으면 왜 바꿨는지 화면에 한 줄로 같이 알려 줍니다(painSafeDrills와 같은 방식). */
+  var REST_DRILLS = [
+    { name: '가벼운 랠리 감각 깨우기', method: '코트 반쪽에서 파트너와 천천히 주고받기만 합니다. 힘을 빼고 셔틀콕을 정면에 맞히는 데만 집중해요.', sets: '10분', point: '세게 치지 않기 — 감각만' },
+    { name: '어깨·전완 가벼운 스트레칭', method: '라켓 없이 어깨 돌리기·전완 늘리기를 아프지 않은 범위에서 천천히 합니다.', sets: '30초 × 3', point: '숨을 참지 않고 천천히' },
+    { name: '호흡 정리 · 발목 가동성', method: '의자에 앉아 발목을 돌리고, 코로 들이쉬고 입으로 길게 내삭는 호흡을 합니다.', sets: '8분', point: '오늘은 쉬는 것도 훈련' }
+  ];
+  var REST_LOAD_WORDS = ['풋워크', '육각', '인터벌', '점프', '스매시', '연속', '전력', '셔틀런', '버피', '달리기'];
+
+  function restDayDrills(drills, cond, level) {
+    var out = { drills: (drills || []).slice(), note: '', swapped: [] };
+    var band = (BM.domain && BM.domain.condBandOf) ? BM.domain.condBandOf(cond) : null;
+    if (!band || band.id !== 'rest') return out;
+    out.swapped = (drills || []).filter(function (d) { return drillLoadHit(d, REST_LOAD_WORDS); })
+      .map(function (d) { return d.name; });
+    out.drills = REST_DRILLS.map(function (d) {
+      return { name: d.name, level: level || LEVEL_FALLBACK, method: d.method, sets: d.sets, point: d.point };
+    });
+    out.note = '컨디션 ' + band.min + '~' + band.max + '점(회복 우선)이라 고강도 대신 회복·가벼운 기술 점검 3가지로 바꿨어요.';
+    return out;
+  }
+
   /* 통증 부위 → 부담 없는 드릴 3개 + 화면에 쓸 안내 한 줄 */
   function painSafeDrills(drills, areas, level) {
     var list = U.uniq((areas || []).filter(Boolean));
@@ -3346,6 +3371,10 @@
      * 통증으로 이미 통째로 바뀐 날은 바꿀 것이 없어 그대로 둡니다. */
     var jumpSwap = jump.on ? jumpSafeDrills(drills, level) : { drills: drills, swapped: [], note: '' };
     drills = jumpSwap.drills;
+    /* 컨디션 1~2점('회복이 먼저')이면 고강도 드릴 → 회복·가벼운 기술 점검 (2026-11-30)
+     * 통증·피로로 이미 바뀐 드릴도 회복 톤으로 한 번 더 정리합니다. */
+    var restSwap = restDayDrills(drills, cond, level);
+    drills = restSwap.drills;
     /* 통증 부위·종목에 맞춘 예방 워밍업과 종목별 인터벌 기준 (논문 근거) */
     var prevent = preventionWarmup(painList, discipline);
     var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, load: load, level: level });
@@ -3470,7 +3499,7 @@
       load: load,
       drills: {
         drills: drills,
-        note: [drillSwap.note || '', jumpSwap.note || ''].filter(Boolean).join(' '),
+        note: [drillSwap.note || '', jumpSwap.note || '', restSwap.note || ''].filter(Boolean).join(' '),
         swapped: (drillSwap.swapped || []).concat(jumpSwap.swapped || []).slice(),
         jumpSwapped: (jumpSwap.swapped || []).slice(),
         areas: painList.slice()

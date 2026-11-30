@@ -228,7 +228,8 @@
     includes(html, 'data-topic="게스트 모집"', '분류 칩');
     includes(html, 'class="chip chip--sm is-on" data-topic="게스트 모집"', '게스트 모집이 선택됨');
     includes(html, 'class="viteform" data-viteform', '모집 입력칸이 열림');
-    includes(html, 'data-vitefield="when"', '언제 칸');
+    includes(html, 'data-vitewhen="date"', '언제(날짜) 칸');
+    includes(html, 'data-vitewhen-out', '일시 한 줄 안내');
     includes(html, 'data-vitefield="place"', '체육관 칸');
     excludes(html, 'data-viteform hidden', '숨김 아님');
   });

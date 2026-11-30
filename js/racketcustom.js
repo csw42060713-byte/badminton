@@ -187,7 +187,8 @@
   var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin'];
 
   var SLOTS = ['frame', 'string', 'grip', 'stencil', 'charm', 'effect'];
-  var FX_TAB = { frame: '테두리', string: '거트', grip: '그립', stencil: '스텐실', charm: '참', effect: '효과' };
+  /* 탭 이름 — 2026-11-30: 프레임 탭이 '테두리', 안쪽 제목이 '프레임'으로 엇갈려 한 이름(프레임)으로 통일 */
+  var FX_TAB = { frame: '프레임', string: '거트', grip: '그립', stencil: '스텐실', charm: '참', effect: '효과' };
 
   /* ---------- 라켓 바디(모델) 4종 (bm-v1.81.0 · 실제 규격 비율 bm-v1.86.0) ----------
    * 실존 브랜드·모델 이름은 쓰지 않습니다(상표권) — 특징만 다르게 지은 오리지널 이름.
@@ -608,6 +609,30 @@
       }
     }
     return { set: set, steps: steps, missing: missing, complete: missing.length === 0, changed: changed };
+  }
+
+  /* ---------- 세트 완성까지 남은 총 하트 (2026-11-30) ----------
+   * 지적: 새 7하트 최상위 파츠(셀레스티얼 오팔·프리즘 크라운 스핀)를 모을 때
+   * "세트를 다 맞추려면 하트가 몇 개 더 필요한지"가 안 보여 모으는 재미가 약했습니다.
+   *  · 조건(자리)마다 아직 못 연 파츠 중 **가장 싼 것**을 골라 더합니다 — 그 하나만 열면 그 자리는 채워집니다.
+   *  · 이미 조건을 채우고 있는 자리는 0. 관리자(전체 해금)도 0. */
+  function setHeartsLeft(c, set, admin) {
+    if (!set || !set.need || admin) return 0;
+    var st = normalizeCustom(c);
+    var total = 0;
+    for (var i = 0; i < set.need.length; i++) {
+      var slot = set.need[i][0];
+      var ids = needIds(set.need[i]);
+      if (ids.indexOf(st[slot]) >= 0) continue;
+      var cheapest = -1;
+      for (var j = 0; j < ids.length; j++) {
+        var id = ids[j];
+        var price = (isUnlocked(st, slot, id) || priceOf(slot, id) === 0) ? 0 : priceOf(slot, id);
+        if (cheapest < 0 || price < cheapest) cheapest = price;
+      }
+      if (cheapest > 0) total += cheapest;
+    }
+    return total;
   }
 
   /* 이 조합을 "이미 한 번 맞춘" 것으로 볼 수 있는지 — 공개는 갖고 있는 파츠만으로 맞출 수 있을 때,
@@ -4960,7 +4985,7 @@
     var rowsArr = SETS.map(function (s) {
       var h = setHit(c, s);
       var got = s.hidden ? (foundOf(c).indexOf(s.id) >= 0) : h.complete;
-      return { s: s, h: h, got: got, near: (s.hidden && !got && h.hits >= 2) ? h.hits : 0 };
+      return { s: s, h: h, got: got, near: (s.hidden && !got && h.hits >= 2) ? h.hits : 0, hp: setHeartsLeft(c, s, admin) };
     });
     /* bm-v1.96.0 — 2개 이상 맞은 히든은 도감 맨 위로 올려 '지금 만져야 할 것'이 먼저 보이게 */
     rowsArr.sort(function (a, b) {
@@ -4972,6 +4997,8 @@
     });
     var nearList = rowsArr.filter(function (r) { return r.near; });
     var near = nearList.length ? nearList[0] : null;
+    /* 다음 세트(가장 가까운 공개/히든) 완성까지 남은 하트 총합 */
+    var heartsLeft = next ? setHeartsLeft(c, next.set, admin) : 0;
     function partNames(n) {
       var ids = (n && n.ids) ? n.ids : needIds(n);
       return ids.map(function (id) {
@@ -4986,6 +5013,8 @@
     }
     var rows = rowsArr.map(function (r) {
       var s = r.s, h = r.h, got = r.got;
+      /* 2026-11-30 — 완성까지 남은 하트를 줄마다 같이 (미보유 파츠 합계) */
+      var leftHearts = got ? 0 : r.hp;
       /* bm-v1.97.0 — 이미 한 번 맞춘 조합은 '⚡ 바로 완성하기' 한 번으로 다시 입습니다.
        *  · 지금 이 조합이 발동 중이면 '이미 적용 중' 표시
        *  · 한 번이라도 맞춰 본 조합(공개는 보유 파츠로 맞출 수 있는 것 · 히든은 발견된 것)만 버튼
@@ -5041,7 +5070,7 @@
       return '<li class="rkset__row' + (got ? ' is-found' : '') + '">' +
         '<b class="rkset__n">' + s.emoji + ' ' + U.esc(s.name) + '</b>' +
         '<span class="rkset__t">' + U.esc(s.tag + (s.hidden ? ' · 히든' : '')) + '</span>' +
-        '<i class="rkset__s">' + (activeNow ? '발동 중' : (got ? '맞춤 완료' : h.hits + '/' + h.total)) + '</i>' +
+        '<i class="rkset__s">' + (activeNow ? '발동 중' : (got ? '맞춤 완료' : h.hits + '/' + h.total + (leftHearts ? ' · ❤ ' + leftHearts : ''))) + '</i>' +
         '<em class="rkset__c">' + U.esc(needText(s)) + '</em>' +
         applyHtml + whyHtml + '</li>';
     }).join('');
@@ -5066,6 +5095,10 @@
       '<div class="rkset__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct +
         '" aria-label="세트 조합 진행 ' + pct + '%"><i style="--p:' + pct + '%"></i></div>' +
       '<div class="rkset__meta"><span>' + U.esc(prog) + '</span>' +
+        /* 2026-11-30 — 다음 세트를 맞추는 데 하트가 몇 개 더 필요한지 한 눈에 */
+        (next && !admin && heartsLeft
+          ? '<span class="rkset__hp">세트 완성까지 <b>❤ ' + heartsLeft + '개</b></span>'
+          : '') +
         '<span class="rkset__cnt">🔒 히든 ' + found + '/' + HIDDEN_SETS.length + ' 발견</span></div>' +
       setChipsHtml(hit) +
       nearHtml +
@@ -6429,7 +6462,7 @@
     nextSet: nextSet, foundOf: foundOf, hiddenFoundCount: hiddenFoundCount, newlyFound: newlyFound,
     needText: needText, needIds: needIds, autoHint: autoHint, setBonusHtml: setBonusHtml, mergeFound: mergeFound,
     /* bm-v1.97.0 — '⚡ 바로 완성하기' (이미 맞춘 조합 원톡 장착) */
-    setApplyPlan: setApplyPlan, setMine: setMine, applySet: applySet,
+    setApplyPlan: setApplyPlan, setMine: setMine, applySet: applySet, setHeartsLeft: setHeartsLeft,
     stageState: stageState, stageBadgeHtml: stageBadgeHtml,
     bodyDecalSvg: bodyDecalSvg, fxSvg: fxSvg, headArc: headArc, decalAt: decalAt, stringChords: stringChords,
     _parts: { head: addHead, edge: addFrameEdge, decals: addDecals, strings: addStrings, stencil: addStencil,

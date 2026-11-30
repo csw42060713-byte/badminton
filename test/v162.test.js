@@ -150,7 +150,7 @@
     var my = BM.views.my.render(stateOf([rec()]));
     includes(my, 'class="share-entry"', '배너');
     includes(my, '인스타 공유 카드 만들기', '제목');
-    includes(my, '민턴일기 · 대회 인증 · 사진 얹기', '부제');
+    includes(my, '셔틀릭스 · 대회 인증 · 사진 얹기', '부제');
     includes(my, '📸', '카메라 표시');
     includes(my, 'data-act="share-card"', '공유 카드 배선');
     includes(my, 'data-sc-mode="today"', '바로 시트');
@@ -252,13 +252,13 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.115.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.116.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.115.0'", 'app.js');
-    includes(index, 'styles.css?v=20261130-4', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.115.0', 'TWA 이름');
-    eq(twa.appVersion, '1.115.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 109, 'TWA 코드');
+    includes(app, "version: 'v1.116.0'", 'app.js');
+    includes(index, 'styles.css?v=20261130-5', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.116.0', 'TWA 이름');
+    eq(twa.appVersion, '1.116.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 110, 'TWA 코드');
   });
 
   test('v1.62 배선: 새 입구 스타일 · 테스트 목록 · 서비스워커 캐시', function () {

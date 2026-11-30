@@ -74,7 +74,8 @@
     includes(html, '명 찾음', '결과 수');
     excludes(html, 'matchintro', '예전 빈 안내 카드는 없음');
     /* '전체 선수 보기'는 필터 줄의 '전체' 버튼 하나만 (중복 제거) */
-    eq((html.match(/전체 선수 보기/g) || []).length, 1, '전체 선수 보기 버튼은 1개');
+    eq((html.match(/data-act="show-all"/g) || []).length, 1, '전체 선수 보기 버튼은 1개');
+    includes(html, '‘전체 선수 보기’를 누르면', '안내 문구도 실제 버튼 이름과 맞춘다');
   });
 
   test('v1.14 찾기: 전체를 누르면 조건 없이 모든 선수가 나온다', function () {
@@ -237,8 +238,8 @@
   test('v1.14 버전: sw·app·화면 캐시가 함께 올라간다', function () {
     if (!hasNode()) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.115.0'", 'sw.js');
-    includes(app, "version: 'v1.115.0'", 'app.js');
+    includes(sw, "var VERSION = 'bm-v1.116.0'", 'sw.js');
+    includes(app, "version: 'v1.116.0'", 'app.js');
     includes(index, 'styles.css?v=', '스타일 캐시');
     var readme = readRoot('README.md');
     includes(readme, 'v1.31.0', 'README 변경 이력');

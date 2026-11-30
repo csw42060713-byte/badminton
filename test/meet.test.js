@@ -197,7 +197,8 @@
     var html = BM.views.community.render(stateOf());
     checkHtml(html, '커뮤니티');
     includes(html, 'data-viteform hidden', '자유일 때 모집 입력칸 숨김');
-    includes(html, 'data-vitefield="when"', '입력칸은 그려 두고 숨김');
+    includes(html, 'data-vitewhen-out', '일시는 한 줄 안내로만 (중복 입력칸 없음)');
+    excludes(html, 'data-vitefield="when"', '빈 모집 일시 입력칸은 없앴다');
     includes(html, 'data-vitefield="place"', '장소 입력칸');
     includes(html, 'data-vitefield="cap"', '인원 입력칸');
     excludes(html, 'data-vite-group', '일반 글에는 참여 버튼 없음');
@@ -210,7 +211,7 @@
     var html = BM.views.community.render(st);
     checkHtml(html, '게스트 모집 작성');
     includes(html, 'data-viteform>', '모집 입력칸 열림');
-    includes(html, 'value="11/21(금) 19:00"', '언제 값 유지');
+    includes(html, '📅 11/21(금) 19:00', '언제 값 유지');
     includes(html, 'value="올림픽체육관"', '장소 값 유지');
     includes(html, 'value="6"', '인원 값 유지');
   });
@@ -274,9 +275,9 @@
     var sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
     var app = fs.readFileSync(path.join(rootDir, 'app.js'), 'utf8');
     var index = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-    ok(/var VERSION = 'bm-v1.115.0'/.test(sw), 'sw.js');
-    includes(app, "version: 'v1.115.0'", 'app.js v1.17.0');
-    includes(index, 'styles.css?v=20261130-4', 'styles.css 쿼리 갱신');
+    ok(/var VERSION = 'bm-v1.116.0'/.test(sw), 'sw.js');
+    includes(app, "version: 'v1.116.0'", 'app.js v1.17.0');
+    includes(index, 'styles.css?v=20261130-5', 'styles.css 쿼리 갱신');
     includes(index, 'js/routine.js', '루틴 파일 유지');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

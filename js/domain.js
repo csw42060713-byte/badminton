@@ -625,6 +625,11 @@
     feeLabel: '게스트비',
     feeNone: '없음',
     feeChips: ['없음', '5천원', '1만원'],
+    /* 2026-11-30 — 모집 급수 (동호인 모임에서 가장 먼저 보는 조건)
+     *  · 예전엔 급수를 적을 곳이 없어 초심·C조가 섞여 들어갔습니다.
+     *  · '무관'은 빈 값으로 정리해 카드에 따로 쓰지 않습니다(기본). */
+    levelLabel: '모집 급수',
+    levelChips: ['무관', '초심', 'D조', 'C조', 'B조', 'A조 이상'],
     /* v1.43.0 — 바로 들어가던 '참여 문의'를 '참여 신청 → 수락'으로 바꿉니다 */
     applyLabel: '참여 신청',
     pendingLabel: '신청 대기 중',
@@ -716,12 +721,15 @@
   }
 
   function normalizeMeet(m) {
-    var out = { when: '', place: '', cap: '', fee: '' };
+    var out = { when: '', place: '', cap: '', fee: '', level: '' };
     if (!m || typeof m !== 'object') return out;
     out.when = meetLine(m.when);
     out.place = meetLine(m.place);
     /* 게스트비는 적은 그대로 둡니다 ('없음'도 하나의 값) */
     out.fee = meetLine(m.fee, MEET_FEE_MAX);
+    /* 모집 급수 — 정해 둔 칩 중 하나만, '무관'은 빈 값(=적지 않음) */
+    var lv = meetLine(m.level, 10);
+    out.level = (lv && lv !== '무관' && MEET.levelChips.indexOf(lv) >= 0) ? lv : '';
     /* '몇 명'은 cap으로 적습니다. 다른 이름(max)으로 들어온 글도 같이 읽습니다. */
     var rawCap = (m.cap == null || m.cap === '') ? m.max : m.cap;
     var cap = String(rawCap == null ? '' : rawCap).replace(/[^0-9]/g, '').slice(0, 3);
@@ -730,7 +738,7 @@
   }
 
   function meetFilled(m) {
-    return !!(m && (m.when || m.place || m.cap || m.fee));
+    return !!(m && (m.when || m.place || m.cap || m.fee || m.level));
   }
 
   /* 카드에 쓰는 한 줄 이름 — 값이 있으면 '게스트비 1만원' (없으면 빈 값) */
@@ -749,7 +757,7 @@
   /* 모집 정보 한 줄 — 채팅 미리 채우기·안내에 씁니다 */
   function meetText(m, sep) {
     if (!meetFilled(m)) return '';
-    return [m.when, m.place, m.cap ? m.cap + '명' : '', meetFeeText(m)].filter(Boolean).join(sep || ' · ');
+    return [m.when, m.place, m.cap ? m.cap + '명' : '', m.level ? '급수 ' + m.level : '', meetFeeText(m)].filter(Boolean).join(sep || ' · ');
   }
 
   /* ---------- 모집 일시 고르기 (bm-v1.48.0) ----------
@@ -3581,15 +3589,47 @@
       return base;
     }
 
+    /* 이번 주(월~일) 스탬프를 약점별로 먼저 셉니다 (2026-11-30)
+     *  · 지적: '이번 주 드라이브 3번 연습하기 (1/3)' 진행 중에 오늘 일지의 약점을
+     *    '수비'로 바꿔 저장하면 챌린지가 곰바로 '수비'로 덮여쓰여 한 주 목표가 끊겼습니다.
+     *  · 이제는 **이번 주에 이미 도장이 찍힌 약점(오늘 이전)** 을 먼저 고릅니다.
+     *    → 오늘 약점을 바꿔도 이어가던 챌린지는 그대로, 진짜 새 목표는 다음 주로 넘어갑니다. */
+    var weekDays = {};   /* 약점 → 이번 주에 그 약점을 연 날짜들 */
+    recent.forEach(function (r) {
+      if (r.key < wsKey || r.key > weKey) return;
+      var seen = {};
+      r.weakness.concat(r.done).forEach(function (w) {
+        var name = String(w == null ? '' : w).trim();
+        if (!name || seen[name]) return;
+        seen[name] = 1;
+        var arr = weekDays[name] || (weekDays[name] = []);
+        if (arr.indexOf(r.key) < 0) arr.push(r.key);
+      });
+    });
+    function stampedBeforeToday(name) {
+      var arr = weekDays[name] || [], n = 0;
+      for (var i = 0; i < arr.length; i++) if (arr[i] < todayKey) n++;
+      return n;
+    }
+    function weekStamps(name) { return (weekDays[name] || []).length; }
+    picks.sort(function (a, b) {
+      /* 1) 이번 주에 이미 시작한 챌린지가 있으면 그 약점을 지킨다 */
+      var ba = stampedBeforeToday(a.name), bb = stampedBeforeToday(b.name);
+      if (ba !== bb) return bb - ba;
+      /* 2) 최근 2주 빈도 → 3) 이번 주 도장 수 → 4) 최근 날짜 → 5) 사전 순서 */
+      if (b.n !== a.n) return b.n - a.n;
+      var wa = weekStamps(a.name), wb = weekStamps(b.name);
+      if (wa !== wb) return wb - wa;
+      if (a.last !== b.last) return a.last < b.last ? 1 : -1;
+      var oa = order[a.name] == null ? 99 : order[a.name];
+      var ob = order[b.name] == null ? 99 : order[b.name];
+      return oa - ob || (a.name < b.name ? -1 : 1);
+    });
+
     var pick = picks[0].name;
 
     /* 이번 주(월~일) 스탬프 — 약점기술 또는 완료훈련에 그 약점이 찍힌 '날' */
-    var days = [];
-    recent.forEach(function (r) {
-      if (r.key < wsKey || r.key > weKey) return;
-      if (!hasTag(r.weakness, pick) && !hasTag(r.done, pick)) return;
-      if (days.indexOf(r.key) < 0) days.push(r.key);
-    });
+    var days = (weekDays[pick] || []).slice();
     days.sort();
 
     var count = days.length;

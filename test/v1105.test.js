@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1105.test.js — bm-v1.115.0
+ * test/v1105.test.js — bm-v1.116.0
  *
  *   ① [커스텀 라켓] 📸 내 라켓 자랑하기 — 3D 스냅샷 + 파츠·세트 배지·각인 + 셔틀릭스
  *      워터마크를 한 장의 인스타 카드(4:5 · 9:16)로 합치는 값·배치·그리기
@@ -83,7 +83,7 @@
     eq(m.rarity, RC.topRarity(RC.normalizeCustom(st.me.theme.gear.custom)).name, '등급');
     eq(m.ink, 'SW', '그립 각인');
     var labels = m.parts.map(function (p) { return p.label + ':' + p.name; });
-    includes(labels.join('|'), '테두리:챔피언 골드', '테두리(프레임)');
+    includes(labels.join('|'), '프레임:챔피언 골드', '프레임(탭 이름과 통일)');
     includes(labels.join('|'), '거트:형광 라임', '거트');
     includes(labels.join('|'), '그립:타월 베이지', '그립');
     includes(labels.join('|'), '스텐실:챔피언 스타', '스텐실');
@@ -139,7 +139,7 @@
     includes(text, '셔틀릭스', '한글 브랜드');
     includes(text, '내 라켓', '제목');
     includes(text, '컨트롤 아크', '바디 이름');
-    includes(text, '테두리 스텔스 카본', '파츠 이름');
+    includes(text, '프레임 스텔스 카본', '파츠 이름');
     includes(text, '각인 ACE', '각인');
     includes(text, '셔틀릭스(Shuttlix)', '워터마크');
     ok(mock.log.images >= 1, '3D 스냅샷을 그린다');
@@ -353,13 +353,13 @@
   test('v1.105 여백: 공유 바가 떠 있는 동안만 일지 본문 아래 여백이 늘어난다', function () {
     if (!hasNode) return;
     var css = readRoot('styles.css');
-    includes(css, '.main > .view[data-view="log"] { padding-bottom: 104px; }', '기존 여백 유지');
-    var m = css.match(/body\.has-saveshare \.main > \.view\[data-view="log"\] \{ padding-bottom: (\d+)px; \}/);
-    ok(m, '바가 떠 있을 때 규칙');
-    ok(Number(m[1]) >= 170, '덮이지 않을 만큼(>=170px) → ' + (m && m[1]));
-    var js = readRoot('app.js');
-    includes(js, "classList.add('has-saveshare')", '바가 뜨면 클래스 추가');
-    includes(js, "classList.remove('has-saveshare')", '바가 사라지면 해제');
+    includes(css, '.main > .view[data-view="log"] { padding-bottom: 128px; }', '일지 탭은 고정 바보다 넉넉하게');
+    /* 2026-11-30 — 화면 아래 떠 있던 공유 바(#saveShare)는 걷어내고 공유 초대는 AI 분석 카드 한 곳으로 합쳤습니다. */
+    excludes(css, 'body.has-saveshare', '중복 공유 바 여백 규칙은 없앴다');
+    var app = readRoot('app.js');
+    excludes(app, 'function paintSaveShare(', '중복 공유 바는 더 그리지 않는다');
+    var index = readRoot('index.html');
+    excludes(index, 'id="saveShare"', '중복 바 자리도 없앴다');
   });
 
   /* ============================================================
@@ -382,13 +382,13 @@
 
   test('v1.105 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.115.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.115.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.115.0'", 'push.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.116.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.116.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.116.0'", 'push.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.115.0', 'TWA 이름');
-    eq(twa.appVersionCode, 109, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.115.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.116.0', 'TWA 이름');
+    eq(twa.appVersionCode, 110, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.116.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1105.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

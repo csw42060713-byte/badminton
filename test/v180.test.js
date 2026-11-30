@@ -119,7 +119,7 @@
   test('v1.80 파츠: 프레임·스트링·그립·스텐실·참 5칸에 각 5종, 기본은 무료', function () {
     /* v1.81에서 '효과'(연출) 칸이 더해져 여섯 칸입니다 */
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '여섯 칸');
-    /* bm-v1.115.0 — 매트 실버가 더해져 프레임 15 · 스트링 13 · 그립 18 · 효과 17 · 스텐실 7 · 참 7 */
+    /* bm-v1.116.0 — 매트 실버가 더해져 프레임 15 · 스트링 13 · 그립 18 · 효과 17 · 스텐실 7 · 참 7 */
     var counts = { frame: 15, string: 13, grip: 18, effect: 17, stencil: 7, charm: 7 };
     RC.SLOTS.forEach(function (slot) {
       /* bm-v1.96.0 — '효과' 칸에 하트로 여는 스페셜 스매시 3종(불꽃·얼음·번개)이 더해져 8종입니다 */
@@ -401,19 +401,32 @@
     eq(chips[2].k, '집중', '마지막 칩은 오늘의 집중');
   });
 
-  test('v1.80 저장 직후: 저장하면 화면 아래 공유 바가 뜨고 스매시 연출이 불린다', function () {
+  /* 2026-11-30 사용성 점검 — '방금 쓴 오늘 운동 그대로 공유하기'가 화면 아래 바와
+   * AI 분석 카드 안에 두 번 떠서 산만했습니다. 이제 AI 분석 카드 한 곳에만 있습니다. */
+  test('2026-11-30 저장 직후: 공유 초대는 AI 분석 카드 한 곳에만 보인다', function () {
+    var rec = { id: 'r1', date: U.ymd(), minutes: 60, cond: 8, intensity: 6, weakness: ['풋워크'], done: ['스트록'] };
+    var rows = BM.fixtures.demo();
+    rows.push({ type: '기록', id: 'r1', clientId: 'c1', createdAt: U.ymd() + ' 19:00:00',
+      userKey: BM.seed.ME, nick: '나래', date: U.ymd(), minutes: 60, cond: 8 });
+    var st = stateOf(rows, { ui: { lastSavedLog: rec } });
+    st.analysis = BM.ai.analyze({ draft: st.drafts.log, records: st.data.records, level: 'C조', discipline: '복식', nick: '나래' });
+    var html = BM.views.log.render(st);
+    eq((html.match(/방금 쓴 오늘 운동 그대로 공유하기/g) || []).length, 1, '배너는 한 곳뿐');
+    includes(html, 'sharebar--now', 'AI 분석 카드 안 스트립');
+    includes(html, 'data-act="dismiss-share"', '닫기');
+    includes(html, 'data-sc-design="smash"', '스매시 카드로 연결');
+    var none = BM.views.log.render(stateOf(rows));
+    excludes(none, 'sharebar--now', '저장 직후가 아니면 안 보인다');
     if (!hasNode) return;
     var app = readRoot('app.js');
-    includes(app, 'function paintSaveShare(', '저장 직후 바');
-    includes(app, "el('saveShare')", '바를 켜고 끈다');
-    includes(app, 'BM.racketcustom.burst({', '저장 순간 연출');
-    includes(app, 'data-sc-design="smash"', '스매시 카드로 연결');
-    var index = readRoot('index.html');
-    includes(index, 'id="saveShare"', '바 자리');
+    includes(app, 'BM.racketcustom.burst({', '저장 순간 연출은 그대로');
+    excludes(app, 'function paintSaveShare(', '화면 아래 중복 바는 걷어냈다');
+    excludes(readRoot('index.html'), 'id="saveShare"', '중복 바 자리도 없앴다');
     var css = readRoot('styles.css');
-    ['.saveshare', '.smashburst', '.smash__ring', '.smash__shard', '.smash__chip'].forEach(function (sel) {
+    ['.sharebar--now', '.smashburst', '.smash__ring', '.smash__shard', '.smash__chip'].forEach(function (sel) {
       includes(css, sel, 'CSS ' + sel);
     });
+    excludes(css, '.saveshare {', '걷어낸 바의 CSS도 정리');
     includes(css, 'prefers-reduced-motion', '모션 줄이기 존중');
   });
 
@@ -589,16 +602,16 @@
 
   test('v1.80 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.115.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.116.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시에 라켓 모듈');
-    includes(readRoot('app.js'), "version: 'v1.115.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.115.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-4', '스타일 캐시 키');
+    includes(readRoot('app.js'), "version: 'v1.116.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.116.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.115.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.115.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 109, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.115.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.116.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.116.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 110, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.116.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v180.test.js', '테스트 목록 배선');
     includes(readRoot('test/run.js'), 'js/racketcustom.js', '테스트 로드');
   });

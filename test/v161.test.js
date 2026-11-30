@@ -7,7 +7,7 @@
  *   → "실제 사람들이 올린 게시물보고" · "문구다시 생각해봐"
  *
  *   1) '오운완' 고정 표기를 카드·시트·MY 어디에도 쓰지 않는다
- *      (MY 메뉴 줄은 '민턴일기 · 대회 인증').
+ *      (MY 메뉴 줄은 '셔틀릭스 · 대회 인증' — 2026-11-30 옛 이름 정리).
  *   2) 프리셋 5종(민턴일기 · 오늘도, 배드민턴 · 민턴기록 · 민턴성장기 · COURT TIME)
  *      + '직접 쓰기'(24자) — 고른/쓴 문구가 매거진 · 필름 · 스티커 셋 다에 들어간다.
  *   3) 줄바꿈·제어문자 정리 · 24자 상한 · HTML 이스케이프(캔버스는 fillText).
@@ -384,7 +384,7 @@
     excludes(my, '오운완', 'my.js에 오운완 없음');
     var html = BM.views.my.render(stateOf([rec()]));
     excludes(html, '오운완', 'MY 화면에 오운완 없음');
-    includes(html, '민턴일기 · 대회 인증', 'MY 메뉴 줄은 민턴일기 · 대회 인증');
+    includes(html, '셔틀릭스 · 대회 인증', 'MY 메뉴 줄은 셔틀릭스 · 대회 인증 (2026-11-30 옛 이름 정리)');
 
     var state = stateOf([rec()]);
     sc._setState(uiState({ mode: 'today' }));
@@ -497,13 +497,13 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.115.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.116.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.115.0'", 'app.js');
-    includes(index, 'styles.css?v=20261130-4', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.115.0', 'TWA 이름');
-    eq(twa.appVersion, '1.115.0', 'TWA 버전');
-    eq(twa.appVersionCode, 109, 'TWA 코드');
+    includes(app, "version: 'v1.116.0'", 'app.js');
+    includes(index, 'styles.css?v=20261130-5', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.116.0', 'TWA 이름');
+    eq(twa.appVersion, '1.116.0', 'TWA 버전');
+    eq(twa.appVersionCode, 110, 'TWA 코드');
     includes(index, 'js/sharecard.js', 'index 스크립트');
   });
 

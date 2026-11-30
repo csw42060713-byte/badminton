@@ -12,6 +12,28 @@
     return Math.round((U.clamp(v == null ? 5 : v, 1, 10) - 1) / 9 * 100);
   }
 
+  /* ---------- 저장 바가 AI 분석을 가리지 않게 (2026-11-30) ----------
+   * '저장하고 AI 분석' 바는 화면 아래에 떠 있어서, 저장 뒤 분석 카드까지 내려오면
+   * 접힘 메뉴('심화 · 선수 루틴 더 보기' 등)를 가렸습니다.
+   *  · 일지 입력 카드가 화면 위로 완전히 넘어가면 이 뷰에 savebar-away 를 붙여 잠시 감추고,
+   *    입력 카드가 다시 보이면 그대로 되돌립니다(값은 그대로, 동작도 그대로).
+   *  · 화면을 다시 그려도 살아 있게 매 mount 에서 이전 감시를 해제하고 새로 겁니다. */
+  var savebarWatch = null;
+  function watchSaveBar(root) {
+    if (savebarWatch) { window.removeEventListener('scroll', savebarWatch, true); savebarWatch = null; }
+    if (!root.querySelector('.submit-wrap.savebar')) return;
+    var tick = function () {
+      /* 화면이 부분적으로 다시 그려져도 살아 있도록 매번 지금 DOM 에서 찾습니다 */
+      var b = root.querySelector('.submit-wrap.savebar');
+      var sec = b && b.closest('section');
+      if (!b || !sec) { root.classList.remove('savebar-away'); return; }
+      root.classList.toggle('savebar-away', sec.getBoundingClientRect().bottom < 90);
+    };
+    savebarWatch = tick;
+    window.addEventListener('scroll', tick, true);
+    tick();
+  }
+
   /* ---------- 컨디션 5단계 구간 (bm-v1.56.0) ----------
    * 세로 화면에서 엄지로 바로 닿는 5줄 카드입니다. 한 줄에 구간(점수 범위)·한 줄 기준·
    * 그날의 훈련 방향이 같이 보여서, 숫자를 고민하지 않고 "오늘 몸 상태"로 고를 수 있습니다.
@@ -870,6 +892,11 @@
       '<div class="ai-top__text"><p class="ai-headline">' + U.esc(an.headline) + '</p>' +
       '<p class="ai-sub">다음 목표 · <strong>' + U.esc(an.focus) + '</strong></p></div></div>' +
       metricStrip(an) +
+      /* 2026-11-30 — 저장 직후 공유 초대는 AI 분석 카드 안 이 한 곳에만 둡니다.
+       * (예전에는 화면 아래 띄운 바 + 이 카드 안 배너로 두 번 떴습니다) */
+      (state && state.ui && state.ui.lastSavedLog
+        ? shareNowHtml(state, state.ui.lastSavedLog)
+        : '') +
       (warn ? '<div class="risk risk--' + warn.level + '">' + UI.icon('alert') +
         '<span>' + U.esc(warn.text) + '</span></div>' : '') +
       '<h3 class="sec-title">' + UI.icon('check') + '추천 드릴</h3>' +
@@ -915,11 +942,6 @@
             ? '<div class="care__col mt8"><h4>전술 노트 · ' + U.esc(pb.discipline) + '</h4>' + bulletList(pb.tips) + '</div>' : '') +
           '</div></details>'
         : '') +
-
-      /* 저장 직후에만 보이는 공유 스트립 — bm-v1.80.0: 커스텀 라켓 + 스매시 임팩트 카드로 바로 */
-      (state && state.ui && state.ui.lastSavedLog
-        ? shareNowHtml(state, state.ui.lastSavedLog)
-        : '') +
       '</section>';
   }
 
@@ -940,8 +962,8 @@
       (sum.count ? sum.count + '경기 ' + sum.wins + '승 ' + sum.losses + '패' : '')].filter(Boolean).join(' · ');
   }
 
-  /* 저장 직후 스트립 (bm-v1.80.0) — 방금 쓴 오늘 운동이 그대로 담긴 스매시 임팩트 공유 카드로 바로.
-   * 화면 아래 떠 있는 바(app.js paintSaveShare)와 같은 내용을, 스크롤해서 내려온 사람에게도 보여 줍니다. */
+  /* 저장 직후 스트립 (bm-v1.80.0 → 2026-11-30 한 곳) — 방금 쓴 오늘 운동이 그대로 담긴 스매시 임팩트 공유 카드로 바로.
+   * 화면 아래 띄우던 중복 바를 걷어내고, 저장 직후 공유 입구는 이 카드 한 곳만 남겼습니다. */
   function shareNowHtml(state, rec) {
     var rc = BM.racketcustom;
     var cond = (rec && rec.cond != null && D.condBandOf) ? D.condBandOf(rec.cond) : null;
@@ -2026,6 +2048,9 @@
     },
 
     mount: function (root, ctx) {
+      /* 저장 바가 분석 카드를 읽는 동안 가리지 않게 (2026-11-30) */
+      watchSaveBar(root);
+
       /* 초보자 루틴: 펼침 상태 기억 — 카드가 다시 그려져도 접히지 않습니다 */
       root.addEventListener('toggle', function (ev) {
         var box = ev.target;
