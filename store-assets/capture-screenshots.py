@@ -254,6 +254,38 @@ def main():
                         page.wait_for_timeout(600)
                         shot('screenshot-5-racket.png')
 
+            # 7) 📸 일지 공유 카드에 내 3D 라켓 함께 담기 (bm-v1.112.0)
+            #    — 스토어 사진에도 '운동 기록 + 내 라켓' 한 장이 보이게 합니다.
+            page.evaluate("() => { location.hash = '#/log'; }")
+            page.wait_for_timeout(900)
+            page.evaluate(
+                """() => {
+                  /* 스토어용 가상 라켓 — 무광 실버 프레임 · 골드 거트 · 타월 그립 · 별 스텐실 */
+                  const store = BM.app.ctx.store;
+                  store.actions.setGear({ custom: {
+                    body: 'smash', frame: 'silver', string: 'gold', grip: 'towel', stencil: 'star',
+                    charm: 'medal', effect: 'goldbolt', initial: 'NR', found: [],
+                    unlocked: ['body:smash','frame:silver','string:gold','grip:towel','stencil:star','charm:medal','effect:goldbolt']
+                  } });
+                  localStorage.removeItem('bm_share_prefs_v1');   /* 기본값(라켓 켜짐)으로 */
+                  BM.app.repaint();
+                  BM.sharecard.open(BM.app.ctx, { mode: 'today', design: 'magazine' });
+                }"""
+            )
+            page.wait_for_timeout(2000)
+            if page.query_selector('.sc__canvas'):
+                # 미리보기 카드가 화면 가운데 오게 스크롤
+                page.evaluate(
+                    """() => {
+                      const el = document.querySelector('.sc__preview');
+                      if (!el) return;
+                      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+                      window.scrollTo(0, Math.max(0, top));
+                    }"""
+                )
+                page.wait_for_timeout(700)
+                shot('screenshot-6-share-card.png')
+
             ctx.close()
             browser.close()
     finally:

@@ -258,6 +258,48 @@
     return '오늘 ' + Math.max(0, numVal(s.adRemaining, 0)) + '/' + limit + '회 남음';
   }
 
+  /* ---------- 하트가 모자랄 때 '광고 몇 번이면 열리는지' (bm-v1.112.0) ----------
+   *  · 파츠·모션을 눌렀는데 하트가 모자라면, 예전에는 '♥ N개 부족'만 보여
+   *    '그래서 뭘 하면 되는데?' 가 남았습니다.
+   *  · 광고 한 번에 adReward(보통 1) 하트이므로, 필요한 횟수를 올림으로 계산해
+   *    '하트 N개 부족 · 광고 M번 보면 바로 해금 (오늘 K/5회 남음)' 한 줄로 안내합니다.
+   *  · 남은 횟수가 모자라면 오늘 다 본 것인지, 아직 남았는지를 사실대로 적습니다.
+   *  · 광고가 꺼진 환경(단위 ID 없음)에서는 횟수를 약속하지 않습니다. */
+  function adShortText(s, missing) {
+    var need = Math.max(0, Math.round(numVal(missing, 0)));
+    if (!s || need <= 0) return '';
+    var reward = Math.max(1, Math.round(numVal(s.adReward, 1)));
+    var times = Math.max(1, Math.ceil(need / reward));
+    var limit = Math.max(0, Math.round(numVal(s.adLimit, 0)));
+    var left = Math.max(0, Math.round(numVal(s.adRemaining, 0)));
+    if (limit <= 0) return '하트 ' + need + '개 부족 · 지금은 볼 수 있는 광고가 없어요';
+    var head = '하트 ' + need + '개 부족 · 광고 ' + times + '번 보면 바로 해금';
+    if (left <= 0) return head + ' · 오늘 ' + limit + '/' + limit + '회 다 봤어요(내일 다시)';
+    return head + ' (오늘 ' + left + '/' + limit + '회 남음)';
+  }
+
+  /* 칸 안에 들어가는 아주 짧은 말 — 파츠 카드·모션 칩 (bm-v1.112.0)
+   *  · 바로 위 가격 줄이 이미 '♥ N개 부족'을 말하므로, 이 줄은 '무엇을 하면 열리는지'만 적습니다. */
+  function adShortChip(s, missing) {
+    var need = Math.max(0, Math.round(numVal(missing, 0)));
+    if (!s || need <= 0) return '';
+    var reward = Math.max(1, Math.round(numVal(s.adReward, 1)));
+    var times = Math.max(1, Math.ceil(need / reward));
+    var left = Math.max(0, Math.round(numVal(s.adRemaining, 0)));
+    if (Math.max(0, Math.round(numVal(s.adLimit, 0))) <= 0) return '지금은 광고가 없어요';
+    if (left <= 0) return '내일 광고로 열기';
+    return '광고 ' + times + '번이면 열기';
+  }
+
+  /* 오늘 광고로 더 모을 수 있는 하트 — MY 하트 카드의 작은 안내 줄 (bm-v1.112.0) */
+  function adCanEarnText(s) {
+    if (!s) return '';
+    var left = Math.max(0, Math.round(numVal(s.adRemaining, 0)));
+    if (left <= 0) return '오늘 광고로 모을 수 있는 하트를 모두 모았어요';
+    var reward = Math.max(1, Math.round(numVal(s.adReward, 1)));
+    return '오늘 광고로 하트 +' + (left * reward + Math.max(0, numVal(s.dailyBoostLeft, 0))) + '개까지 모을 수 있어요';
+  }
+
   /* bm-v1.105.0 — 서버가 세는 잔액과 화면 잔액이 다를 때만 한 줄
    *  · 1:1 매칭 수락은 상대 기기에서 일어나 내 화면 원장에 몇 초 늦게 닿습니다.
    *    그동안은 서버 잔액이 2하트 적을 수 있어, 그 숫자를 같이 보여 줍니다.
@@ -547,7 +589,13 @@
       var short = need - s.balance;
       if (short <= 0) return '지금 바로 이어서 할 수 있어요.';
       if (s.freeHeartsLeft <= 0) return '오늘 무료 하트를 모두 받았어요. 내일 다시 채울 수 있어요.';
-      if (s.freeHeartsLeft >= short) return '오늘 무료 하트 ' + s.freeHeartsLeft + '개로 ' + short + '개를 채울 수 있어요.';
+      /* bm-v1.112.0 — '광고 몇 번이면 채워지는지'를 같은 줄에 (남은 횟수와 함께) */
+      if (s.freeHeartsLeft >= short) {
+        var pay = Math.max(1, Math.round(numVal(s.adReward, 1)));
+        var ads = Math.ceil(short / pay);
+        var tail = s.adRemaining >= ads ? ' · 광고 ' + ads + '번이면 바로 돼요' : '';
+        return '오늘 무료 하트 ' + s.freeHeartsLeft + '개로 ' + short + '개를 채울 수 있어요.' + tail;
+      }
       return '오늘 무료로 더 받을 수 있는 하트는 ' + s.freeHeartsLeft + '개예요. ' + short + '개 중 그만큼만 채워져요.';
     }
 
@@ -576,6 +624,12 @@
             '<span>' + escText(syncText(store)) + '</span></p>'
           : '') +
         '<div class="chargemeter"><i style="width:' + pct + '%"></i></div>' +
+        /* bm-v1.112.0 — 하트가 모자란 시트는 '광고 몇 번이면 바로 해금'을 한 줄 더
+         *  (제목이 이미 같은 말을 하면 두 번 쓰지 않습니다) */
+        (short > 0 && typeof s.adReward === 'number' && adShortText(s, short) &&
+          String(opts.title || '').indexOf('부족 · 광고') < 0
+          ? '<p class="warnline" data-ad-short>' + escText(adShortText(s, short)) + '</p>'
+          : '') +
         '<p class="freeline" data-free-line>' + UI.icon('spark') +
         '<span data-free>' + escText(freeText(s)) + '</span>' +
         '<span class="freeline__d" data-free-d>' + escText(freeDetail(s)) + '</span></p>' +
@@ -766,6 +820,9 @@
     adText: adText,
     adMeterText: adMeterText,
     adLeftText: adLeftText,
+    adShortText: adShortText,
+    adShortChip: adShortChip,
+    adCanEarnText: adCanEarnText,
     syncText: syncText,
     freeText: freeText,
     freeDetail: freeDetail,

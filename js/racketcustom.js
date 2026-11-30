@@ -55,6 +55,10 @@
         /* bm-v1.106.0 — 새 세트용 프레임 2종: 깊은 바다빛 틸 · 구리빛 코퍼 */
         { id: 'teal', name: '딥 틸 티탄', color: '#11697a', heart: 4, rarity: 'legend', finish: 'metal', shine: '#b9f4ff', note: '깊은 바다빛 메탈' },
         { id: 'copper', name: '코퍼 브론즈', color: '#a8653a', heart: 3, rarity: 'epic', finish: 'metal', shine: '#ffd9b0', note: '구리빛 메탈' },
+        /* bm-v1.112.0 — 매트 실버: 번쩍임을 눌러 둔 알루미늄 프레임(finish: 'matte')
+         *  · 금속(metal)처럼 거울 반사를 내지 않고, 거친 정도를 높여 은은한 무광 질감으로 그립니다.
+         *  · 실제 라켓의 무광 실버 프레임 감성 — 사진에서도 튀지 않아 매일 쓰기 좋습니다. */
+        { id: 'silver', name: '매트 실버', color: '#b7bec6', heart: 3, rarity: 'epic', finish: 'matte', shine: '#eef3f8', note: '광택을 눌러 둔 실버' },
         /* bm-v1.108.0 — 👑 카테고리 1위 최상위 레전드 프레임
          *  짙은 미드나잇 오팔 금속에 각도마다 무지갯빛이 도는 프리즘 코팅(irid).
          *  3D 는 실제 박막 간섭(iridescence) 재질로 그려, 돌릴 때마다 색이 흐릅니다. */
@@ -808,6 +812,14 @@
     return Math.max(0, Number(h && h.balance) || 0);
   }
 
+  /* 오늘 광고 상태 — 남은 횟수·쿨타임을 지금 시각으로 다시 계산합니다 (bm-v1.112.0)
+   *  · '하트 N개 부족 · 광고 M번 보면 바로 해금 (오늘 K/5회 남음)' 줄이
+   *    파츠 카드·모션 칩·충전 시트에서 같은 숫자를 쓰도록 한 곳에서 꺼내 씁니다. */
+  function statusNow(state) {
+    if (!BM.ads || typeof BM.ads.getStatus !== 'function') return null;
+    return BM.ads.getStatus(state && state.data && state.data.hearts);
+  }
+
   /* 오늘 새로 모은 것 — 포인트가 없어져 화면의 '+P' 표시는 더 쓰지 않습니다 */
   function pointsToday() { return 0; }
 
@@ -1126,6 +1138,8 @@
     var gripIt = itemOf('grip', c.grip) || {};
     var metal = frameIt.finish === 'metal';
     var weave = gripIt.weave || '';
+    /* bm-v1.112.0 — 매트 실버: 미니 라켓에서도 번쩍임 없이 은은한 빛 결만 */
+    var matte = !metal && frameIt.finish === 'matte';
     var uid = ++seq;
     var s = '<svg class="rksvg" viewBox="0 0 64 96" role="img" aria-hidden="true" focusable="false" data-rk="' + uid + '">';
     if (level === 'prime') {
@@ -1140,6 +1154,9 @@
       s += '<path d="' + headArc(196, 262, 18, 23) + '" fill="none" stroke="' +
         (frameIt.shine || '#b8c8d8') + '" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>' +
         '<path d="' + headArc(206, 252, 20.6, 25.6) + '" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.3"/>';
+    } else if (matte) {
+      s += '<path d="' + headArc(200, 258, 18.4, 23.4) + '" fill="none" stroke="' +
+        (frameIt.shine || '#eef3f8') + '" stroke-width="1.3" stroke-linecap="round" opacity="0.42"/>';
     }
     /* 목 · 샤프트 */
     s += '<path d="M25 47L32 55L39 47" fill="none" stroke="' + frame + '" stroke-width="3.2" stroke-linejoin="round"/>' +
@@ -1306,7 +1323,10 @@
     /* 스트링 (헤드 안쪽) */
     g.save();
     g.beginPath();
-    g.translate(32, 27); g.scale(1, 19.6 / 15); g.arc(0, 0, 15, 0, Math.PI * 2); g.restore();
+    /* bm-v1.112.0 — 반짝 안쪽 save/restore 쌍이 바깥 save 까지 닫아 버려
+     *  목·샤프트·그립이 라켓 좌표가 아닌 화면 왼쪽 위(1/96 크기)에 찍히던 문제를 고쳤습니다.
+     *  이제 헤드·줄·목·그립·각인이 한 자루로 이어집니다(공유 카드 라켓 포함). */
+    g.save(); g.translate(32, 27); g.scale(1, 19.6 / 15); g.arc(0, 0, 15, 0, Math.PI * 2); g.restore();
     g.clip();
     g.strokeStyle = str;
     g.lineWidth = 1.1;
@@ -4558,8 +4578,15 @@
       var hearts = priceOf(slot, it.id);
       var ask = !open && hearts > 0 && pendingBuy === key;    /* 한 번 더 누르면 하트로 열립니다 */
       /* bm-v1.87.0 — 하트가 모자란 파츠는 '몇 개 부족한지'를 칸 안에 적고,
-       * 누르면 공용 리워드 광고 충전 시트로 원톡 연결합니다(단순 잠금 안내로 끝내지 않음). */
+       * 누르면 공용 리워드 광고 충전 시트로 원톡 연결합니다(단순 잠금 안내로 끝내지 않음).
+       * bm-v1.112.0 — 거기서 한 걸음 더: '광고 몇 번 보면 바로 해금 · 오늘 N/5회 남음'까지
+       * 같은 칸에서 보이게 해, 무엇을 하면 되는지가 바로 읽히도록 했습니다. */
       var short = !open && hearts > bal;
+      var adState = statusNow(state);
+      var shortChip = short && BM.ads && typeof BM.ads.adShortChip === 'function'
+        ? BM.ads.adShortChip(adState, hearts - bal) : '';
+      var shortLine = short && BM.ads && typeof BM.ads.adShortText === 'function'
+        ? BM.ads.adShortText(adState, hearts - bal) : '';
       var price = !hearts ? '무료' : (open ? '보유'
         : (short ? '♥ ' + (hearts - bal) + '개 부족' : (ask ? '다시 눌러 열기' : '❤ ' + hearts)));
       var rar = rarityOf(it.rarity);
@@ -4570,14 +4597,14 @@
         ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
         ' aria-label="' + U.esc(def.label + ' ' + it.name + ' ' + rar.name +
           (open ? (on ? ' · 입고 있음' : ' · 입기')
-            : (short ? ' · ♥ ' + (hearts - bal) + '개 부족 · 광고 보고 바로 열기'
-              : ' · 하트 ' + hearts + '개로 열기'))) + '">' +
+            : (short ? ' · ' + shortLine
+              : ' · 하트 ' + hearts + '개로 열기'))) + '" title="' + U.esc(short ? shortLine : '') + '">' +
         '<i class="rkpart__sw" style="--c:' + it.color + '"></i>' +
         '<b class="rkpart__n">' + U.esc(it.name) + '</b>' +
         (it.note ? '<em class="rkpart__d">' + U.esc(it.note) + '</em>' : '') +
         '<span class="rkpart__p' + (!open ? ' is-cost' : '') + (hearts ? ' is-heartp' : '') + '">' + U.esc(price) + '</span>' +
         '<u class="rkrar">' + U.esc(rar.name) + '</u>' +
-        (short ? '<span class="rkpart__ad" aria-hidden="true">⚡ 광고로 열기</span>' : '') +
+        (short ? '<span class="rkpart__ad" aria-hidden="true">⚡ ' + U.esc(shortChip || '광고로 열기') + '</span>' : '') +
         '</button>';
     }).join('');
     return '<div class="rkgroup' + (slot === activeSlot ? ' is-active' : '') + '" data-rk-group="' + slot + '"' +
@@ -4640,12 +4667,19 @@
         var on = (c.body || DEFAULT_BODY) === id;
         var open = isUnlocked(c, 'body', id) || admin;
         var hearts = priceOf('body', id);
+        var bal = heartNow(state);
+        var short = !open && hearts > bal;
+        var adState = statusNow(state);
+        var shortLine = short && BM.ads && typeof BM.ads.adShortText === 'function'
+          ? BM.ads.adShortText(adState, hearts - bal) : '';
         var rar = rarityOf(b.rarity);
-        return '<button type="button" class="rkbody__chip is-r-' + rar.id + (on ? ' is-on' : '') + (!open ? ' is-lock' : '') + '"' +
+        return '<button type="button" class="rkbody__chip is-r-' + rar.id + (on ? ' is-on' : '') + (!open ? ' is-lock' : '') +
+          (short ? ' is-short' : '') + '"' +
           ' data-rk-body="' + id + '" data-rk-rarity="' + rar.id + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"' +
-          ' aria-label="' + U.esc(b.name + ' 바디 · ' + b.note + ' · ' + rar.name + (open ? '' : ' · 하트 ' + hearts + '개로 열기')) + '">' +
+          ' title="' + U.esc(short ? shortLine : '') + '"' +
+          ' aria-label="' + U.esc(b.name + ' 바디 · ' + b.note + ' · ' + rar.name + (open ? '' : ' · ' + (shortLine || ('하트 ' + hearts + '개로 열기')))) + '">' +
           '<i class="rkbody__sw" style="--c:' + b.accent + '" aria-hidden="true"></i>' +
-          '<b>' + U.esc(b.name) + '</b><span>' + U.esc(open ? b.note : '❤ ' + hearts) + '</span>' +
+          '<b>' + U.esc(b.name) + '</b><span>' + U.esc(open ? b.note : (short ? '♥ ' + (hearts - bal) + '개 부족' : '❤ ' + hearts)) + '</span>' +
           '<u class="rkrar">' + U.esc(rar.name) + '</u>' +
           (!open ? '<span class="rkpart__lock" aria-hidden="true">🔒</span>' : '') +
           '</button>';
@@ -4719,7 +4753,7 @@
     var st = statusFor(g);
     var out = {
       level: cond.level, emoji: '🏸', badge: '줄 상태 좋아요',
-      sub: cond.line, action: '', actionLabel: ''
+      sub: cond.line, action: '', actionLabel: '', tip: '', urgent: false
     };
     if (cond.level === 'prime') {
       out.emoji = '🔥';
@@ -4732,26 +4766,35 @@
         : (cond.daysSinceLog != null ? cond.daysSinceLog + '일 휴식' : '교체 시기'));
       out.action = 'log';
       out.actionLabel = '오늘 일지 쓰고 라켓 회복하기';
+      /* bm-v1.112.0 — 왜 느슨한지에 그치지 않고 '무엇을 하면 회복되는지'를 한 줄로 */
+      out.tip = '💧 줄 느슨 · 오늘 일지 쓰면 회복';
     } else if (cond.level === 'broken') {
       out.emoji = '✂️';
       out.badge = '줄 끊김 · 교체 필요';
+      out.urgent = true;
       if (st && st.state === 'due') {
         out.action = 'restring';
         out.actionLabel = '오늘 새 줄로 갈았어요';
+        out.tip = '✂️ 거트 끊김 · 오늘 갈면 바로 최상 컨디션';
       } else {
         out.action = 'log';
         out.actionLabel = '오늘 일지 쓰고 라켓 회복하기';
+        out.tip = '✂️ 거트 끊김 · 오늘 일지 쓰면 다시 팽팽해져요';
       }
     }
+    /* bm-v1.112.0 — 안내 줄(tip)이 같은 말을 한 번 더 하면 줄을 겹쳐 쓰지 않습니다
+     *  (배지 · 안내 줄 · 회복 버튼 세 줄이 서로 다른 말이 되게) */
+    if (out.tip) out.sub = '';
     return out;
   }
 
   function stageBadgeHtml(state) {
     var s = stageState(state);
-    return '<div class="rkstate rkstate--' + s.level + '" data-rk-state="' + s.level + '"' +
-      ' role="status" aria-label="' + U.esc(s.emoji + ' ' + s.badge + ' · ' + s.sub) + '">' +
+    return '<div class="rkstate rkstate--' + s.level + (s.urgent ? ' is-urgent' : '') + '" data-rk-state="' + s.level + '"' +
+      ' role="status" aria-label="' + U.esc(s.emoji + ' ' + s.badge + ' · ' + (s.tip || s.sub)) + '">' +
       '<span class="rkstate__top"><b class="rkstate__b">' + U.esc(s.emoji + ' ' + s.badge) + '</b>' +
-        '<span class="rkstate__s">' + U.esc(s.sub) + '</span></span>' +
+        (s.sub ? '<span class="rkstate__s">' + U.esc(s.sub) + '</span>' : '') + '</span>' +
+      (s.tip ? '<p class="rkstate__tip" data-rk-state-tip>' + U.esc(s.tip) + '</p>' : '') +
       (s.action
         ? '<button type="button" class="rkstate__go" data-rk-recover="' + s.action + '">' +
           U.esc(s.actionLabel) + '</button>'
@@ -4815,20 +4858,27 @@
         var open = isUnlocked(c, 'motion', id) || admin;
         var ask = !open && pendingBuy === 'motion:' + id;
         var need = priceOf('motion', id);
-        /* bm-v1.87.0 — 하트가 모자란 모션도 '몇 개 부족한지 + 광고로 바로' */
+        /* bm-v1.87.0 — 하트가 모자란 모션도 '몇 개 부족한지 + 광고로 바로'
+         * bm-v1.112.0 — '광고 몇 번이면 열리는지 · 오늘 N/5회 남음'까지 붙입니다 */
         var short = !open && need > bal;
+        var adState = statusNow(state);
+        var shortChip = short && BM.ads && typeof BM.ads.adShortChip === 'function'
+          ? BM.ads.adShortChip(adState, need - bal) : '';
+        var shortLine = short && BM.ads && typeof BM.ads.adShortText === 'function'
+          ? BM.ads.adShortText(adState, need - bal) : '';
         var price = open ? '' : (short ? '♥ ' + (need - bal) + '개 부족' : (ask ? '다시 눌러 열기' : '❤ ' + need));
         return '<button type="button" class="rkmotion' + (open ? '' : ' is-lock') + (ask ? ' is-ask' : '') +
           (short ? ' is-short' : '') + (playing === id ? ' is-on' : '') + '"' +
           ' data-rk-motion="' + id + '" data-rk-open="' + (open ? '1' : '0') + '"' +
           ' aria-pressed="' + (playing === id ? 'true' : 'false') + '"' +
+          ' title="' + U.esc(short ? shortLine : '') + '"' +
           ' aria-label="' + U.esc(it.name + (open ? ' 모션 재생'
-            : (short ? ' · ♥ ' + (need - bal) + '개 부족 · 광고 보고 바로 열기'
+            : (short ? ' · ' + shortLine
               : ' · 하트 ' + need + '개로 열기'))) + '">' +
           '<span class="rkmotion__e" aria-hidden="true">' + (MOTION_EMOJI[id] || '🌀') + '</span>' +
           '<b>' + U.esc(it.name) + '</b>' +
           (price ? '<i class="rkmotion__p">' + U.esc(price) + '</i>' : '') +
-          (short ? '<i class="rkmotion__ad" aria-hidden="true">⚡ 광고로</i>' : '') +
+          (short ? '<i class="rkmotion__ad" aria-hidden="true">⚡ ' + U.esc(shortChip || '광고로') + '</i>' : '') +
           '</button>';
       }).join('') +
       '</div>';
@@ -5442,9 +5492,12 @@
     var need = Math.max(1, Number(opts.need) || 1);
     var short = Math.max(1, Number(opts.short) || 1);
     if (BM.ads && typeof BM.ads.openHeartSheet === 'function') {
+      var adState = statusNow(ctx && ctx.store ? ctx.store.state : null);
+      var shortLine = BM.ads && typeof BM.ads.adShortText === 'function'
+        ? BM.ads.adShortText(adState, short) : '';
       var wrap = BM.ads.openHeartSheet(ctx, {
         need: need,
-        title: '♥ ' + short + '개 부족 · 광고 보고 바로 열기',
+        title: shortLine || ('♥ ' + short + '개 부족 · 광고 보고 바로 열기'),
         intro: function (s) {
           return '<p class="sheet__text"><b>' + (name || '이 파츠') + '</b>를 열려면 하트 <b>' + need +
             '개</b>가 필요해요. 지금 <b>' + s.balance + '개</b> 있어요.' +

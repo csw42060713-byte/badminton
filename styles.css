@@ -7831,6 +7831,23 @@ body {
 .sharebar--now .sharebar__t { font-size: 13px; }
 .sharebar__hint { margin: 7px 0 0; font-size: 11.4px; font-weight: 600; color: var(--muted); }
 .sharebar__hint b { color: var(--accent); }
+/* bm-v1.112.0 — 저장 직후 스트립의 '내 3D 라켓 함께 담기' 토글 */
+.sharebar__rkbtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 9px; min-height: 34px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--text-2);
+  font: inherit; font-size: 11.6px; font-weight: 800;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.sharebar__rkbtn b { color: var(--muted); font-weight: 900; }
+.sharebar__rkbtn.is-on {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+}
+.sharebar__rkbtn.is-on b { color: var(--accent); }
+.sharebar__rkbtn:active { transform: scale(0.97); }
 
 /* 공유 시트 — 스매시 임팩트 배너 */
 .sc__smashban {
@@ -8569,6 +8586,18 @@ body {
   cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap;
 }
 .rkstate__go:active { transform: scale(0.97); }
+/* bm-v1.112.0 — '왜 느슨·끊긴지' 다음에 '무엇을 하면 회복되는지' 한 줄 */
+.rkstate__tip {
+  flex: 1 1 100%; margin: 1px 0 0; padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--text) 14%, transparent);
+  font-size: 10.8px; font-weight: 800; color: var(--text-2); line-height: 1.4;
+}
+.rkstate--worn .rkstate__tip { color: color-mix(in srgb, var(--warn) 72%, var(--text)); }
+.rkstate--broken .rkstate__tip { color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
+/* 끊긴 줄 — 회복 버튼을 한 번 더 눈에 띄게(깜빡임 없이 테두리만 진하게) */
+.rkstate.is-urgent .rkstate__go {
+  border-width: 1.6px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 12%, transparent);
+}
 .rkstate--worn .rkstate__go {
   border-color: color-mix(in srgb, var(--warn) 55%, transparent);
   background: color-mix(in srgb, var(--warn) 20%, transparent);
@@ -8583,6 +8612,8 @@ body {
 .rkpart__ad {
   font-size: 7.6px; font-weight: 900; line-height: 1.15; color: #ffb0bf;
   letter-spacing: -0.2px; text-align: center;
+  /* bm-v1.112.0 — '광고 3번'까지 들어가 한 줄이 길어져도 칸을 넘지 않게 */
+  display: block; max-width: 100%; overflow-wrap: anywhere;
 }
 .rkmotion.is-short {
   flex-wrap: wrap; row-gap: 1px; padding: 3px 4px; min-height: 36px;
@@ -8596,6 +8627,13 @@ body {
 .rkhearts__ad {
   margin: 0; font-size: 10.8px; font-weight: 900; color: #ff9fb0;
   font-variant-numeric: tabular-nums;
+}
+/* bm-v1.112.0 — 충전 시트의 '하트 N개 부족 · 광고 M번 보면 바로 해금 (오늘 K/5회 남음)' */
+.warnline {
+  margin: 6px 0 2px; padding: 7px 10px; border-radius: 12px;
+  background: color-mix(in srgb, #ff7a8c 14%, transparent);
+  border: 1px dashed color-mix(in srgb, #ff7a8c 42%, transparent);
+  font-size: 11.2px; font-weight: 900; color: #ffb0bf; line-height: 1.42;
 }
 
 /* 오늘 남은 광고 횟수 한 줄 — MY 하트 카드 · 공용 충전 시트 */

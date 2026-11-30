@@ -221,7 +221,7 @@
     includes(html, 'data-rk-part="frame:onyx"', '레전드 프레임 칸');
     includes(html, '♥ 3개 부족', '❤4 − 보유 1 = 3개 부족');
     includes(html, 'is-short', '부족 표시');
-    includes(html, '광고로 열기', '광고로 바로 열기 안내');
+    includes(html, '광고 3번', '광고 3번 보면 열린다는 안내');
     /* 하트가 넉넉하면 부족 표시가 없다 */
     var rich = stateWithLogs(0);
     rich.data.hearts = { balance: 40 };
@@ -442,15 +442,15 @@
 
   test('v1.87 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.111.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.111.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.111.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.112.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.112.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.112.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.111.0', 'TWA 이름');
-    eq(twa.appVersion, '1.111.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 105, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.111.0', 'README');
+    eq(twa.appVersionName, '1.112.0', 'TWA 이름');
+    eq(twa.appVersion, '1.112.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 106, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.112.0', 'README');
     includes(readRoot('test/run.js'), 'test/v187.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

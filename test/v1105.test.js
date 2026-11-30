@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1105.test.js — bm-v1.111.0
+ * test/v1105.test.js — bm-v1.112.0
  *
  *   ① [커스텀 라켓] 📸 내 라켓 자랑하기 — 3D 스냅샷 + 파츠·세트 배지·각인 + 셔틀릭스
  *      워터마크를 한 장의 인스타 카드(4:5 · 9:16)로 합치는 값·배치·그리기
@@ -227,9 +227,9 @@
     });
   });
 
-  test('v1.105 하트: 앱·서버 가격표가 84개 품목으로 같다', function () {
+  test('v1.105 하트: 앱·서버 가격표가 85개 품목으로 같다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.108-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.112-all.sql');
     var m = sql.match(/create or replace function public\.bm_racket_price[\s\S]*?end;/);
     ok(m, '가격표 본문');
     var db = {};
@@ -242,7 +242,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 84, '앱 84개');
+    eq(Object.keys(app).length, 85, '앱 85개');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
   });
 
@@ -382,13 +382,13 @@
 
   test('v1.105 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.111.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.111.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.111.0'", 'push.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.112.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.112.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.112.0'", 'push.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.111.0', 'TWA 이름');
-    eq(twa.appVersionCode, 105, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.111.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.112.0', 'TWA 이름');
+    eq(twa.appVersionCode, 106, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.112.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1105.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

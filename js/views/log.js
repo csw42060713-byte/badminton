@@ -946,6 +946,7 @@
     var focus = rec && ((rec.weakness || [])[0] || (rec.done || [])[0]);
     if (focus) bits.push(focus);
     var gain = rc ? rc.pointsToday(state) : 0;
+    var rkOn = !BM.sharecard || typeof BM.sharecard.racketOn !== 'function' ? true : BM.sharecard.racketOn();
     return '<div class="sharebar sharebar--now" data-region="share">' +
       '<div class="sharebar__top">' +
         '<span class="sharebar__rk" aria-hidden="true">' + (rc ? rc.miniHtml(rc.customOf(state.me), { level: 'prime' }) : '') + '</span>' +
@@ -953,7 +954,14 @@
         '<p class="sharebar__s">' + U.esc(bits.join(' · ')) + (gain ? ' · +' + gain + 'P' : '') + '</p></div>' +
         '<button type="button" class="sharebar__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
       '</div>' +
-      '<p class="sharebar__hint">내 커스텀 라켓이 터지는 <b>스매시 임팩트</b> 카드로 바로 만들어요</p>' +
+      /* bm-v1.112.0 — 카드를 열기 전에 '내 3D 라켓'을 넣을지 바로 고릅니다(설정은 기기에 기억) */
+      '<button type="button" class="sharebar__rkbtn' + (rkOn ? ' is-on' : '') + '" data-act="toggle-racket"' +
+        ' aria-pressed="' + (rkOn ? 'true' : 'false') + '"' +
+        ' title="내 커스텀 라켓·세트 배지·그립 각인을 공유 카드에 함께 담아요">' +
+        '<span aria-hidden="true">🏸</span>내 3D 라켓 함께 담기 <b>' + (rkOn ? '켜짐' : '꺼짐') + '</b></button>' +
+      '<p class="sharebar__hint">' + (rkOn
+        ? '내 커스텀 라켓이 터지는 <b>스매시 임팩트</b> 카드로 바로 만들어요'
+        : '라켓 없이 오늘 기록만 담백하게 담은 카드로 만들어요') + '</p>' +
       '<div class="sharebar__acts">' +
         '<button type="button" class="btn btn--primary grow" data-act="share-card" data-sc-mode="today" data-sc-design="smash">' + UI.icon('camera') + '스매시 임팩트로 공유</button></div>' +
       '<div class="sharebar__acts">' +
@@ -2451,6 +2459,28 @@
         if (ev.target.closest('[data-act="dismiss-share"]')) {
           ev.preventDefault();
           ctx.actions.dismissShare();
+          return;
+        }
+        /* bm-v1.112.0 — 저장 직후 스트립에서 '내 3D 라켓 함께 담기' 켜기/끄기.
+         *  · 설정은 기기(localStorage)에 저장되어 다음 카드에도 그대로 적용됩니다. */
+        if (ev.target.closest('[data-act="toggle-racket"]')) {
+          ev.preventDefault();
+          if (!BM.sharecard || typeof BM.sharecard.setRacketOn !== 'function') return;
+          var wasOn = typeof BM.sharecard.racketOn === 'function' ? BM.sharecard.racketOn() : true;
+          var nextOn = BM.sharecard.setRacketOn(!wasOn);
+          UI.haptic(6);
+          var rkBtn = ev.target.closest('[data-act="toggle-racket"]');
+          if (rkBtn) {
+            rkBtn.classList.toggle('is-on', nextOn);
+            rkBtn.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
+            var lab = rkBtn.querySelector('b');
+            if (lab) lab.textContent = nextOn ? '켜짐' : '꺼짐';
+          }
+          var hintEl = rkBtn && rkBtn.parentNode ? rkBtn.parentNode.querySelector('.sharebar__hint') : null;
+          if (hintEl) hintEl.textContent = nextOn
+            ? '내 커스텀 라켓이 터지는 스매시 임팩트 카드로 바로 만들어요'
+            : '라켓 없이 오늘 기록만 담백하게 담은 카드로 만들어요';
+          UI.toast(nextOn ? '내 3D 라켓을 함께 담을게요' : '라켓 없이 기록만 담을게요');
           return;
         }
         /* 주간 약점 챌린지 3회 달성 → 커뮤니티 글쓰기(말머리 '일지')로 이동 */

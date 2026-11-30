@@ -239,6 +239,9 @@
       '<p class="adleft" data-ad-left>' +
       '<span data-ad-left-t>' + U.esc(BM.ads && typeof BM.ads.adLeftText === 'function'
         ? BM.ads.adLeftText(live) : ('오늘 ' + live.adRemaining + '/' + live.adLimit + '회 남음')) + '</span></p>' +
+      /* bm-v1.112.0 — '오늘 광고로 하트 몇 개까지 모을 수 있는지'를 바로 아래에 */
+      (BM.ads && typeof BM.ads.adCanEarnText === 'function' && BM.ads.adCanEarnText(live)
+        ? '<p class="hint" data-ad-can>' + U.esc(BM.ads.adCanEarnText(live)) + '</p>' : '') +
 
       /* 오늘 남은 무료 적립분을 한 줄로 — 이 숫자가 광고 쿨타임과 함께 1초마다 갱신됩니다 */
       '<p class="freeline" data-free-line' + (live.freeHeartsLeft > 0 ? '' : ' is-done') + '>' + UI.icon('spark') +

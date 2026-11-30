@@ -1389,6 +1389,117 @@
    *   짧은 한 줄(전적·스탯) → 맨 아래 날짜·장소. 도장·자랑 배지·도발 멘트를
    *   한꺼번에 얹지 않고, '꾸밈 배지'를 켰을 때만 마지막에 조용히 더합니다.
    * ============================================================ */
+  /* ============================================================
+   * 내 3D 라켓 함께 담기 (bm-v1.112.0)
+   *
+   *  · 승우 님 1순위: 운동 일지를 인스타에 올릴 때 '내 커스텀 라켓'도
+   *    같은 카드에 함께 보이게 — 공유 카드 시트의 토글로 켜고 끕니다.
+   *  · 값은 BM.racketcustom.cardModel(state) 하나만 읽습니다(새 저장값 없음).
+   *    → 장착 세트(발동 중이면 세트 이름·색) · 히든 발견 수 · 그립 각인 · 장착 파츠.
+   *  · 그림은 2D 라켓 페인터(racketcustom.drawRacket)로 그립니다. 3D 캔버스 스냅샷과 달리
+   *    언제 열어도(3D 를 한 번도 안 열어 봤어도) 같은 그림이 나옵니다.
+   *  · 꺼 두면(false) 예전 카드와 완전히 똑같습니다 — 호출하는 곳에서 그리지 않습니다.
+   * ============================================================ */
+  function tagRgba(hex, a) {
+    var h = String(hex || '').trim().replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) h = 'c6f24e';
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  /* 카드에 넣을 라켓 요약 — 없으면 null(그리지 않음) */
+  function racketTagOf(state) {
+    var RC = BM.racketcustom;
+    if (!RC || typeof RC.cardModel !== 'function') return null;
+    var m = null;
+    try { m = RC.cardModel(state || {}); } catch (e) { m = null; }
+    if (!m) return null;
+    var badges = [];
+    if (m.set) badges.push(m.set.emoji + ' ' + m.set.name + ' 세트');
+    else if (m.body) badges.push(m.body + ' 바디');
+    var hid = m.hidden || {};
+    if (hid.total) badges.push('히든 ' + (hid.found || 0) + '/' + hid.total);
+    var parts = (m.parts || []).map(function (p) { return p && p.name; }).filter(Boolean).slice(0, 3);
+    /* 그립 각인은 셋째 줄(파츠 옆)에 — 배지 줄이 길어져 잘리지 않게 (bm-v1.112.0) */
+    var tail = parts.join(' · ');
+    if (m.ink) tail = (tail ? tail + ' · ' : '') + '✍️ ' + m.ink;
+    return {
+      title: '내 커스텀 라켓',
+      badges: badges.join(' · '),
+      parts: tail,
+      ink: String(m.ink || ''),
+      accent: (m.set && m.set.color) || '#c6f24e',
+      accent2: (m.set && (m.set.color2 || m.set.color)) || '#f2c14e',
+      set: !!m.set
+    };
+  }
+
+  /* 라켓 미니 카드가 놓일 자리 — 글씨 묶음(아래·가운데·위)을 가리지 않는 모서리
+   *  · 글씨가 아래/가운데면 위-왼쪽, 글씨가 위면 아래-왼쪽(날짜 줄 위). */
+  function racketTagBox(F, spec) {
+    var pad = F.pad;
+    var w = Math.min(Math.round(F.W * 0.55), 590);
+    var h = Math.round(w * 0.42);
+    var pos = textPosById(spec && spec.textPos).id;
+    var y = pos === 'top' ? (F.bottom - h - 70) : (F.safeTop + 26);
+    return { x: pad, y: y, w: w, h: h };
+  }
+
+  /* 라켓 미니 카드 — 종이(영수증·인화지)에서는 먹색, 사진·어두운 배경에서는 흑백 유리톤 */
+  function paintRacketTag(g, spec, F, box, opts) {
+    opts = opts || {};
+    var tag = spec && spec.racketTag;
+    if (!tag || spec.showRacket === false) return null;
+    var RC = BM.racketcustom;
+    if (!RC || typeof RC.drawRacket !== 'function') return null;
+    var paper = opts.tone === 'paper';
+    var x = box.x, y = box.y, w = box.w, h = box.h;
+    var r = Math.round(h * 0.16);
+
+    /* 판 — 아주 옅은 유리판(사진 위) 또는 종이 위 옅은 먹 박스 */
+    if (!opts.bare) {
+      g.save();
+      roundRect(g, x, y, w, h, r);
+      g.fillStyle = paper ? 'rgba(29,27,24,0.045)' : 'rgba(6,11,9,0.50)';
+      g.fill();
+      g.strokeStyle = paper ? 'rgba(29,27,24,0.16)' : tagRgba(tag.accent, 0.55);
+      g.lineWidth = Math.max(1, h * 0.012);
+      g.stroke();
+      g.restore();
+    }
+
+    /* 라켓 — 왼쪽에 세로로 한 자루 */
+    var artCx = x + Math.round(h * 0.40);
+    var artCy = y + Math.round(h * 0.50);
+    RC.drawRacket(g, artCx, artCy, Math.round(h * 0.82), spec.racket, {
+      level: spec.racketLevel || 'prime', rot: -0.16, alpha: 1, rim: !paper
+    });
+
+    /* 오른쪽 글씨 — 제목 · 세트/히든/각인 배지 · 장착 파츠 */
+    var tx = x + Math.round(h * 0.80);
+    var tw = w - (tx - x) - Math.round(h * 0.16);
+    var inkSub = paper ? PAPER.ink3 : 'rgba(247,255,223,0.72)';
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = inkSub;
+    g.font = font(Math.max(20, Math.round(h * 0.085)), 700, MONO);
+    tracking(g, 1.6);
+    g.fillText('MY RACKET', tx, y + Math.round(h * 0.27));
+    tracking(g, 0);
+    var bf = fitText(g, tag.badges, tw, Math.max(30, Math.round(h * 0.155)), 800, FONT, 22);
+    g.fillStyle = paper ? (tag.set ? tag.accent : PAPER.ink) : tag.accent;
+    g.font = font(bf.size, 800, FONT);
+    g.fillText(bf.text, tx, y + Math.round(h * 0.575));
+    if (tag.parts) {
+      var pf = fitText(g, tag.parts, tw, Math.max(24, Math.round(h * 0.112)), 500, FONT, 18);
+      g.fillStyle = inkSub;
+      g.font = font(pf.size, 500, FONT);
+      g.fillText(pf.text, tx, y + Math.round(h * 0.845));
+    }
+    return box;
+  }
+
   function paintMagazine(g, spec, p, F) {
     var W = F.W, H = F.H, pad = F.pad, photo = photoOf(spec);
     /* 사진이 없으면 고른 기본 배경(실사 사진)을 깔고, 그것도 없으면 색 메쉬 */
@@ -1625,6 +1736,12 @@
       g.globalAlpha = 1;
       tracking(g, 0);
     }
+
+    /* bm-v1.112.0 — '내 3D 라켓 함께 담기'가 켜져 있으면 카드 한 모서리에 라켓 미니 카드.
+     *  · 글씨 묶음(아래·가운데·위)과 날짜 줄을 가리지 않는 자리(racketTagBox)에만 그립니다. */
+    if (spec.showRacket !== false && spec.racketTag) {
+      paintRacketTag(g, spec, F, racketTagBox(F, spec), {});
+    }
   }
 
   /* ============================================================
@@ -1714,6 +1831,10 @@
     add('한 줄', spec.noteText || '');
     add('함께', spec.partnerName || '');
     add('상대', spec.rivalName || '');
+    /* bm-v1.112.0 — '내 3D 라켓 함께 담기'가 켜져 있으면 장착 세트·히든·각인을 한 줄로 */
+    if (spec.showRacket !== false && spec.racketTag && spec.racketTag.badges) {
+      add('라켓', spec.racketTag.badges);
+    }
     return rows;
   }
 
@@ -1805,6 +1926,11 @@
     centered('SHUTTLIX RECEIPT', y, 26, 700, MONO, PAPER.ink, 6);
     y += 42;
     centered(spec.mode === 'comp' ? '대회 인증 영수증' : '오늘의 민턴 영수증', y, 20, 600, FONT, PAPER.ink2, 1.5);
+    /* bm-v1.112.0 — 종이 오른쪽 위에 작은 라켓 한 자루(제목·날짜 글씨는 가운데라 가리지 않음) */
+    if (spec.showRacket !== false && spec.racketTag && BM.racketcustom && BM.racketcustom.drawRacket) {
+      BM.racketcustom.drawRacket(g, px + paperW - Math.round(paperW * 0.10), paperY + 108, 132, spec.racket,
+        { level: spec.racketLevel || 'prime', rot: -0.14, alpha: 1 });
+    }
     y += 34;
     dashLine(g, ix, ix + iw, y, 'rgba(29,27,24,0.30)', 6, 5, 1.4);
 
@@ -2268,6 +2394,14 @@
 
     /* 캡션 3줄 — '아래'는 여백에, '가운데'·'위'는 사진 위에 */
     filmCaptionText(g, spec, p, F, box, cap);
+
+    /* bm-v1.112.0 — '내 3D 라켓 함께 담기'가 켜져 있으면 캡션 오른쪽 빈 자리에 작은 라켓.
+     *  · '아래' 배치(인화지 여백)에서만 — 글씨 최대 폭(tw − 156) 밖이라 캡션을 가리지 않습니다. */
+    if (spec.showRacket !== false && spec.racketTag && cap.pos === 'bottom' &&
+      BM.racketcustom && BM.racketcustom.drawRacket) {
+      BM.racketcustom.drawRacket(g, F.W - 118, cap.l1 + 32, 120, spec.racket,
+        { level: spec.racketLevel || 'prime', rot: -0.12, alpha: 1 });
+    }
 
     /* 브랜드 — 아주 작게 */
     g.textAlign = 'right';
@@ -3090,6 +3224,7 @@
 
   /* ---------- 화면 상태 ---------- */
   var ui = null;   /* { mode, design, ratio, shade, palette, recordId, photo, gym, partner, rival, contest, event, result, compPartner, date } */
+  var racketPref = null;   /* bm-v1.112.0 — 이번 실행의 '내 3D 라켓 함께 담기' 선택(켜짐/꺼짐) */
 
   function initialState(ctx, opts) {
     opts = opts || {};
@@ -3188,6 +3323,8 @@
       showCode: ui.code !== false,
       racket: BM.racketcustom ? BM.racketcustom.customOf(state.me) : null,
       racketLevel: BM.racketcustom ? BM.racketcustom.conditionOf(state).level : 'ok',
+      /* bm-v1.112.0 — 장착 세트·히든 발견 수·그립 각인을 한 덩어리로 (꺼져 있으면 그리지 않음) */
+      racketTag: racketTagOf(state),
       friendCode: BM.racketcustom ? BM.racketcustom.shareInfo(state).label : '',
       pointsToday: BM.racketcustom ? BM.racketcustom.pointsToday(state) : 0
     };
@@ -3405,10 +3542,11 @@
     var toggles = '<div class="chips chips--wrap sc__toggles" role="group" aria-label="카드 꾸밈">' +
       '<button type="button" class="chip sc__toggle' + (decoOn ? ' is-on' : '') + '" data-sc-decotoggle aria-pressed="' + (decoOn ? 'true' : 'false') + '"' +
       ' title="도장 · 자랑 배지 · WIN 스탬프를 카드에 얹어요">꾸밈 배지 ' + (decoOn ? '켜짐' : '꺼짐') + '</button>';
-    /* bm-v1.80.0 — 내 커스텀 라켓 · 친구 코드(이름#코드)를 카드에 */
+    /* bm-v1.80.0 — 내 커스텀 라켓 · 친구 코드(이름#코드)를 카드에
+     * bm-v1.112.0 — 라켓을 켜면 세트/히든/각인 배지까지 함께 들어갑니다 */
     var rkOn = ui.racket !== false, cdOn = ui.code !== false;
     toggles += '<button type="button" class="chip sc__toggle' + (rkOn ? ' is-on' : '') + '" data-sc-rackettoggle aria-pressed="' + (rkOn ? 'true' : 'false') + '"' +
-      ' title="내 커스텀 라켓을 카드에 넣어요">내 라켓 ' + (rkOn ? '켜짐' : '꺼짐') + '</button>' +
+      ' title="내 3D 커스텀 라켓과 세트·히든·각인 배지를 카드에 넣어요">내 3D 라켓 함께 담기 ' + (rkOn ? '켜짐' : '꺼짐') + '</button>' +
       '<button type="button" class="chip sc__toggle' + (cdOn ? ' is-on' : '') + '" data-sc-codetoggle aria-pressed="' + (cdOn ? 'true' : 'false') + '"' +
       ' title="내 친구 코드(이름#코드)를 카드에 넣어요">친구 코드 ' + (cdOn ? '켜짐' : '꺼짐') + '</button>';
     if (decoOn && ui.mode !== 'comp') {
@@ -3867,13 +4005,13 @@
       wt.setAttribute('aria-pressed', wOn ? 'true' : 'false');
       wt.textContent = 'WIN 스탬프 ' + (wOn ? '켜짐' : '꺼짐');
     }
-    /* bm-v1.80.0 — 내 라켓 · 친구 코드 토글 */
+    /* bm-v1.80.0 — 내 라켓 · 친구 코드 토글 (bm-v1.112.0 — '내 3D 라켓 함께 담기') */
     var rt = node.querySelector('[data-sc-rackettoggle]');
     if (rt) {
       var rOn = ui.racket !== false;
       rt.classList.toggle('is-on', rOn);
       rt.setAttribute('aria-pressed', rOn ? 'true' : 'false');
-      rt.textContent = '내 라켓 ' + (rOn ? '켜짐' : '꺼짐');
+      rt.textContent = '내 3D 라켓 함께 담기 ' + (rOn ? '켜짐' : '꺼짐');
     }
     var ct = node.querySelector('[data-sc-codetoggle]');
     if (ct) {
@@ -4429,6 +4567,21 @@
     paintGlass: paintGlass, paintMood: paintMood, paintStickerMood: paintStickerMood,
     paintReceipt: paintReceipt, receiptRows: receiptRows, barcodeBars: barcodeBars,
     paintMagazine: paintMagazine, dashLine: dashLine,
+    /* bm-v1.112.0 — '내 3D 라켓 함께 담기': 카드 시트와 일지 저장 스트립이 같은 설정을 씁니다 */
+    paintRacketTag: paintRacketTag, racketTagOf: racketTagOf, racketTagBox: racketTagBox,
+    racketOn: function () {
+      /* bm-v1.112.0 — 이번 실행에서 한 번이라도 켜고 꼈으면 그 값을 먼저 신뢰합니다
+       * (localStorage 를 못 쓰는 화면·미리보기에서도 토글이 바로 반영되게) */
+      if (racketPref != null) return racketPref;
+      return readPrefs().racket !== false;
+    },
+    setRacketOn: function (on) {
+      var v = on !== false;
+      racketPref = v;
+      writePrefs({ racket: v });
+      if (ui) ui.racket = v;
+      return v;
+    },
     preloadBgs: preloadBgs, onBgLoad: onBgLoad, bgImageOf: bgImageOf, whenBgsReady: whenBgsReady,
     _setBgImage: function (id, img) { BG_IMAGES[id] = img; },
     _clearBgImages: function () { BG_IMAGES = {}; BG_LOADING = {}; },
