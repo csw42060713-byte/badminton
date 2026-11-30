@@ -286,13 +286,19 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     sheet_open = pg.evaluate("""() => {
       const s = document.querySelector('#sheet');
-      const title = s ? (s.querySelector('.sheet__title') || {}).textContent || '' : '';
+      const text = s ? (s.innerText || '') : '';
       const warn = s ? (s.querySelector('[data-ad-short]') || {}).textContent || '' : '';
-      return { open: !!s && !s.hidden, title: title.trim(), warn: warn.trim() };
+      const hint = s ? (s.querySelector('[data-hint]') || {}).textContent || '' : '';
+      return { open: !!s && !s.hidden, warn: warn.trim(), hint: hint.trim(),
+               hasShort: text.indexOf('개 부족') >= 0, hasAdTimes: text.indexOf('광고 4번') >= 0,
+               hasLeft: text.indexOf('회 남음') >= 0,
+               josa: text.indexOf('셀레스티얼 오팔을') >= 0,
+               text: text.replace(/\\s+/g, ' ').slice(0, 160) };
     }""")
     print('charge sheet', tap, sheet_open, flush=True)
-    check('부족한 파츠를 누르면 광고 충전 시트가 열리고 같은 계산을 보여 준다',
-          sheet_open['open'] and ('개 부족 · 광고' in sheet_open['warn'] and '회 남음' in sheet_open['warn']), sheet_open)
+    check('부족한 파츠를 누르면 광고 충전 시트가 열리고 같은 계산(부족 N개 · 광고 M번 · 오늘 K/5회)을 보여 준다',
+          sheet_open['open'] and sheet_open['hasShort'] and sheet_open['hasAdTimes'] and sheet_open['hasLeft']
+          and sheet_open['josa'], sheet_open)
     grab(os.path.join(OUT, 'v112_08_charge_sheet.png'))
     pg.evaluate("() => { if (BM.ui && BM.ui.closeSheet) BM.ui.closeSheet(); }")
     pg.wait_for_timeout(400)

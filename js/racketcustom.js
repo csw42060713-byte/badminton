@@ -5482,6 +5482,18 @@
     });
   }
 
+  /* 받침에 맞는 목적격 조사 — '셀레스티얼 오팔을 / 로열 오로라를' (bm-v1.112.0)
+   *  · 한글이 아닌 이름(영문·숫자)은 '를'로 두어 어색하지 않게 합니다. */
+  function objJosa(name) {
+    var t = String(name || '').replace(/\s+/g, '');
+    if (!t) return '를';
+    var ch = t.charAt(t.length - 1);
+    var code = ch.charCodeAt(0);
+    if (code < 0xac00 || code > 0xd7a3) return '를';
+    var jong = (code - 0xac00) % 28;     /* 0 = 받침 없음 */
+    return jong ? '을' : '를';
+  }
+
   /* 하트가 모자란 자리에서 공용 리워드 광고 충전 시트로 원톡 (bm-v1.87.0)
    *  · 제목부터 '♥ N개 부족 · 광고 보고 바로 열기'로 무엇을 하면 되는지 분명히 하고,
    *  · 시트 안에서 '오늘 N/5회 남음'과 모자란 개수를 함께 보여 줍니다.
@@ -5499,7 +5511,8 @@
         need: need,
         title: shortLine || ('♥ ' + short + '개 부족 · 광고 보고 바로 열기'),
         intro: function (s) {
-          return '<p class="sheet__text"><b>' + (name || '이 파츠') + '</b>를 열려면 하트 <b>' + need +
+          var nm = name || '이 파츠';
+          return '<p class="sheet__text"><b>' + nm + '</b>' + objJosa(nm) + ' 열려면 하트 <b>' + need +
             '개</b>가 필요해요. 지금 <b>' + s.balance + '개</b> 있어요.' +
             (s.balance < need ? ' <span class="warn">' + (need - s.balance) + '개 부족</span>' : '') + '</p>';
         },
