@@ -97,6 +97,13 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT + '/v116_live_my.png')
     print('my small:', pg.evaluate(SMALL_JS))
     print('overflow:', pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"))
+    # 체육관 지도 — 카드 버튼·별·권역 칩 44px
+    pg.click('[data-tab="matching"]'); pg.wait_for_timeout(600)
+    pg.locator('[data-act="open-gym-map"]').first.click(); pg.wait_for_timeout(2500)
+    small = pg.evaluate(SMALL_JS.replace("'#main button", "'#gympage button, #main button"))
+    print('gym small:', [x for x in small if x['h'] < 44 or x['w'] < 44][:5])
+    print('gym rows:', pg.evaluate("() => { const e=document.querySelector('#gympage .gymregions'); return e ? [getComputedStyle(e).flexWrap, e.scrollWidth, e.clientWidth] : null; }"))
+    pg.screenshot(path=OUT + '/v116_live_gym.png')
     print('console errors:', errors[:5])
     print('csp:', csp[:3])
     b.close()
