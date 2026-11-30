@@ -8977,6 +8977,22 @@ button.rkset__chip:active { transform: scale(0.97); }
   .rkwp__chip, .rkwp__re, .rkwp__link { min-height: 44px; }
   .rkwp .btn { min-height: 44px; }
   .rkwp__re, .rkwp__link { display: inline-flex; align-items: center; }
+  /* 체육관 지도(#gympage) — 목록 카드 버튼·즐겨찾기 별·지역 칩도 44px.
+     지도 위에 겹쳐 뜨는 작은 칩(mchip·mswitch)은 모양은 두고 누르는 범위만 넓힙니다. */
+  #gympage .btn, #gympage .btn--sm, #gympage .seg__btn,
+  #gympage .gymregion, #gympage .gymcard__rec, #gympage .gympage__all,
+  #gympage .gymgps, #gympage .gymgeo__b { min-height: 44px; }
+  #gympage .gymstar { min-width: 44px; min-height: 44px; }
+  /* 권역 칩 줄도 390px에서 마지막 칩이 잘리지 않게 두 줄로 */
+  #gympage .gymregions { flex-wrap: wrap; overflow-x: visible; }
+  #gympage .mchip, #gympage .mswitch { position: relative; }
+  #gympage .mchip::after, #gympage .mswitch::after {
+    content: ""; position: absolute; inset: -9px -4px; border-radius: inherit;
+  }
+  /* 지도 확대·축소(Leaflet 기본 30px)도 손가락으로 누르기 편하게 */
+  #gympage .leaflet-control-zoom a, .leaflet-touch .leaflet-control-zoom a {
+    width: 44px; height: 44px; line-height: 44px; font-size: 20px;
+  }
   /* 카드 안에서 더 작게 잡아 둔 규칙보다 우선하도록 화면 뿌리를 붙입니다 */
   #main .btn, #sheet .btn, .bgp__panel .btn, #sbfull .btn { min-height: 44px; }
   #main .btn--sm, #sheet .btn--sm, .bgp__panel .btn--sm { min-height: 44px; }

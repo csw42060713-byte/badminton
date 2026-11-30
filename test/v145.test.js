@@ -409,7 +409,7 @@
     if (!hasNode) return;
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.118.0'", 'sw.js');
     includes(readRoot('app.js'), "version: 'v1.118.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-8', '스타일 캐시');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-9', '스타일 캐시');
     includes(readRoot('twa-manifest.json'), '"appVersionName": "1.118.0"', 'TWA 버전');
     includes(readRoot('twa-manifest.json'), '"appVersionCode": 112', '앱 버전 코드는 그대로');
   });

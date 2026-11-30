@@ -280,7 +280,7 @@
     var app = readRoot('app.js');
     includes(app, "version: 'v1.118.0'", 'app.js');
     var html = readRoot('index.html');
-    includes(html, 'styles.css?v=20261130-8', '스타일 캐시 키');
+    includes(html, 'styles.css?v=20261130-9', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.118.0', 'TWA 버전 이름');
     eq(twa.appVersion, '1.118.0', 'TWA appVersion');

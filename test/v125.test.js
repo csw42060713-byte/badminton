@@ -273,7 +273,7 @@
     includes(sw, "var VERSION = 'bm-v1.118.0'", 'sw.js');
     includes(sw, "./js/beginner.js", '서비스워커 캐시 목록');
     includes(app, "version: 'v1.118.0'", 'app.js');
-    includes(index, 'styles.css?v=20261130-8', '스타일 캐시 키');
+    includes(index, 'styles.css?v=20261130-9', '스타일 캐시 키');
     includes(index, 'js/beginner.js', '스크립트 로드');
     includes(readme, 'v1.31.0', 'README 변경 이력');
     eq(twa.appVersionName, '1.118.0', 'TWA 버전 이름');
