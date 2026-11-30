@@ -122,7 +122,7 @@
     /* 최신 프로필 행의 꾸미기 JSON — 새 행에 gear 칸이 없으면(예전 버전·다른 화면이 만든 행)
      * 마지막으로 저장된 라켓 기록을 이어받습니다 (bm-v1.84.0, 텐션·라켓 리셋 방지). */
     function themeFor(idx, p) {
-      var theme = (p && p.theme) ? p.theme : { theme: 'th_night' };
+      var theme = (p && p.theme) ? p.theme : { theme: 'th_def' };
       if (theme.gear) return theme;
       var carry = (idx && D.gearCarryFrom) ? D.gearCarryFrom(idx, meKey) : null;
       if (!carry) return theme;
@@ -758,7 +758,7 @@
 
     /* Supabase 모드도 같은 규칙 — 최신 프로필 행에 gear 칸이 없으면 마지막 라켓 기록을 이어받습니다 */
     function themeFor(idx, p) {
-      var theme = (p && p.theme) ? p.theme : { theme: 'th_night' };
+      var theme = (p && p.theme) ? p.theme : { theme: 'th_def' };
       if (theme.gear) return theme;
       var carry = (idx && D.gearCarryFrom) ? D.gearCarryFrom(idx, meKey) : null;
       if (!carry) return theme;

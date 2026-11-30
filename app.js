@@ -873,7 +873,7 @@
     if (!host) return;
     BM.views.start.mountOnboarding(host, {
       /* v1.56 — 지금 적용된 테마(me.theme.theme)를 넘겨 시작 화면의 '앱 분위기'에 미리 골라 둡니다 */
-      theme: (store.state.me && store.state.me.theme && store.state.me.theme.theme) || 'th_night',
+      theme: (store.state.me && store.state.me.theme && store.state.me.theme.theme) || 'th_def',
       onComplete: function (patch) {
         store.actions.saveProfile({
           nick: patch.nick, level: patch.level, discipline: patch.discipline,
@@ -885,7 +885,7 @@
          *  MY › 테마와 같은 저장이라 하단 탭·모든 화면이 즉시 그 테마로 바뀝니다.
          *  bm-v1.57.0 — 테마는 모두 무료라 하트 확인 없이 그대로 적용됩니다. */
         var wantTheme = patch.theme || '';
-        var nowTheme = (store.state.me && store.state.me.theme && store.state.me.theme.theme) || 'th_night';
+        var nowTheme = (store.state.me && store.state.me.theme && store.state.me.theme.theme) || 'th_def';
         if (wantTheme && wantTheme !== nowTheme) store.actions.setTheme(wantTheme);
         /* v1.40 — 고른 유형에 맞춰 일지 첫머리를 준비합니다:
          *  초보는 4주 루틴을 켜고, 선수는 7대 훈련 기록을 기본으로 보여 줍니다. */

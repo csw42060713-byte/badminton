@@ -173,7 +173,7 @@
     me = me || {};
     var cur = D.avatarOf({ theme: me.theme });
     var t = {
-      theme: themeId || (me.theme && me.theme.theme) || 'th_night',
+      theme: themeId || (me.theme && me.theme.theme) || 'th_def',
       avatar: cur.emoji, avatarPhoto: cur.photo,
       avatarFrame: cur.frame, avatarBg: cur.bg, avatarBadge: cur.badge,
       style: D.normalizeStyle(me.style || (me.theme && me.theme.style)),
@@ -1650,7 +1650,7 @@
           avatarBadge: patch.avatarBadge != null ? patch.avatarBadge : cur.badge
         });
         var theme = {
-          theme: (me.theme && me.theme.theme) || 'th_night',
+          theme: (me.theme && me.theme.theme) || 'th_def',
           avatar: deco.emoji,
           avatarPhoto: deco.photo,
           avatarFrame: deco.frame,
