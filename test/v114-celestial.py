@@ -54,6 +54,13 @@ with sync_playwright() as p:
         print('saved', ms, flush=True)
         pg.evaluate("() => { const s=BM.racketcustom._last3d; s.resume(); }")
         pg.wait_for_timeout(800)
+    for ms in [400, 520, 700]:
+        pg.evaluate("(ms) => { const s=BM.racketcustom._last3d; s.slam('celestial'); s.hold(ms, 'slam'); }", ms)
+        pg.wait_for_timeout(120)
+        pg.locator('.rk3d__cv').screenshot(path=os.path.join(OUT, 'v114_fx_slam_%03d.png' % ms))
+        print('saved slam', ms, flush=True)
+        pg.evaluate("() => { const s=BM.racketcustom._last3d; s.resume(); }")
+        pg.wait_for_timeout(900)
     print('errors', [m for m in msgs if m[0] in ('error', 'pageerror') and 'ERR_FAILED' not in m[1]][:4], flush=True)
     b.close()
 httpd.shutdown()
