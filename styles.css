@@ -3398,15 +3398,15 @@ body.no-scroll { overflow: hidden; }
 }
 .hdr h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.45px; }
 .hdr__right { gap: 8px; }
-.hdr .iconbtn { width: 34px; height: 34px; border-radius: 11px; background: var(--card); border-color: var(--line); }
+.hdr .iconbtn { width: 40px; height: 40px; border-radius: 12px; background: var(--card); border-color: var(--line); }
 
 /* 동기화 점은 작게, 하트 칩은 흰 알약으로 (빨간 덩어리 대신) */
 .syncdot { width: 6px; height: 6px; box-shadow: none; }
 /* bm-v1.82.0 — 좁은 헤더(390px)에서도 버튼·라켓과 겹치지 않게 배지를 더 납작하게 */
-.matchpill { height: 24px; padding: 0 8px 0 7px; font-size: 10px; gap: 3px; }
+.matchpill { height: 28px; padding: 0 10px 0 9px; font-size: 10.5px; gap: 3px; }
 .hdr__right { gap: 7px; }
 .heartchip {
-  height: 30px; padding: 0 10px 0 9px;
+  height: 34px; padding: 0 12px 0 10px;
   gap: 4px;
   border-radius: 999px;
   background: var(--card);
@@ -4948,6 +4948,8 @@ body {
 
 /* 상단 채팅·하트 — 손가락으로 누르기 좋게 4px씩 (모양·자리는 그대로) */
 .hdr__chat.iconbtn { width: 38px; height: 38px; }
+/* bm-v1.113.0 — 한 손으로 누르기 편하게 채팅 버튼 터치 영역 42px (위 38px 규칙을 덮어씁니다) */
+.hdr__chat.iconbtn { width: 42px; height: 42px; }
 .heartchip { height: 34px; }
 
 /* 커뮤니티 작성 카드의 말머리 칩 — 아래 '목록 거르기' 칩과 같은 줄로 보이지 않게
@@ -6850,9 +6852,11 @@ body {
 }
 /* 첫 화면 약속 — 미리보기가 사진 버튼을 밀어내지 않게 높이를 묶습니다 */
 .sc__preview .sc__canvas { max-height: max(230px, 37dvh); }
+/* bm-v1.113.0 — 미리보기 아래 요약을 한 줄 말줄임 대신 두 줄까지 (무엇이 들어갔는지 다 보이게) */
 .sc__summary {
-  margin: 7px 2px 0; font-size: 10.5px; line-height: 1.4; color: var(--muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 7px 2px 0; font-size: 10.5px; line-height: 1.45; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* 사진 넣기 — 첫인상에서 제일 눈에 띄는 버튼 */
@@ -7617,7 +7621,7 @@ body {
  *   · 파츠 칸은 5개씩 한 줄 — 손가락으로 누르기 좋은 68px 높이.
  * ============================================================ */
 .hdr__right .hedracket {
-  flex: none; width: 34px; height: 34px; padding: 0;
+  flex: none; width: 40px; height: 40px; padding: 0;   /* bm-v1.113.0 — 한 손 터치 40px */
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 11px; border: 1px solid var(--line);
   background: var(--card); box-shadow: var(--shadow-soft);
@@ -7802,13 +7806,13 @@ body {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .saveshare__go {
-  flex: none; min-height: 36px; padding: 0 14px; border-radius: 12px;
+  flex: none; min-height: 40px; padding: 0 16px; border-radius: 12px;
   border: 0; font: inherit; font-size: 12.5px; font-weight: 900; color: #08130a;
   background: linear-gradient(135deg, #c6f24e, #a8e63f);
 }
 .saveshare__go:active { transform: scale(0.96); }
 .saveshare__x {
-  flex: none; width: 30px; height: 30px; border-radius: 10px;
+  flex: none; width: 40px; height: 40px; border-radius: 12px;
   border: 1px solid var(--line); background: transparent; color: var(--muted);
   font-size: 12px; font-weight: 900;
 }
@@ -8241,7 +8245,8 @@ body {
 }
 
 /* bm-v1.86.0 — 라켓 모션 칩 (🌀 손목 트위스트 · ✨ 쇼케이스 스핀 · ⚡ 공중 360° 플립) */
-.rkmotions { display: flex; gap: 5px; padding: 0 10px 9px; }
+/* bm-v1.113.0 — 모션 이름이 '쇼케…'로 잘리지 않게 2열로 (라벨이 온전히 보입니다) */
+.rkmotions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 10px 9px; }
 .rkmotion {
   flex: 1 1 0; min-width: 0; min-height: 31px; padding: 0 5px;
   display: flex; align-items: center; justify-content: center; gap: 3px;
@@ -8251,7 +8256,7 @@ body {
   cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap;
 }
 .rkmotion:active { transform: scale(0.96); }
-.rkmotion b { font-weight: 900; overflow: hidden; text-overflow: ellipsis; }
+.rkmotion b { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rkmotion__e { font-size: 11px; line-height: 1; }
 .rkmotion__p {
   font-style: normal; font-size: 8.4px; font-weight: 900; color: #ffc0d2;

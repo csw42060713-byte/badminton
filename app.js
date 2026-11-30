@@ -174,9 +174,36 @@
       '<button type="button" class="saveshare__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
       '</div>';
     bar.hidden = false;
+    placeSaveShare(bar);
     /* bm-v1.105.0 — 바가 떠 있는 동안은 일지 본문 아래 여백을 더 줍니다
      *  (AI 분석 '근거' 마지막 줄을 바가 살짝 덮던 현상 — styles.css 의 has-saveshare) */
     if (typeof document !== 'undefined' && document.body) document.body.classList.add('has-saveshare');
+  }
+
+  /* bm-v1.113.0 — 아래 공유 바가 '저장하고 AI 분석' 고정 바를 덮지 않게, 저장 바의 실제 높이를
+   * 재서 바로 위에 띄웁니다. (예전엔 92px 로 고정이라 저장 버튼 위쪽을 가렸습니다) */
+  function placeSaveShare(bar) {
+    if (typeof document === 'undefined' || !bar) return;
+    var sb = document.querySelector('.submit-wrap.savebar');
+    if (!sb) {
+      bar.style.bottom = '';
+      return;
+    }
+    var r = sb.getBoundingClientRect();
+    if (!r.height) { bar.style.bottom = ''; return; }
+    var gap = Math.round(window.innerHeight - r.top + 8);
+    if (gap > 0) bar.style.bottom = gap + 'px';
+    /* 저장 바가 스크롤·키보드로 다시 그려질 때도 한 번 더 맞춥니다 */
+    if (typeof requestAnimationFrame === 'function' && !bar.__placed) {
+      bar.__placed = true;
+      requestAnimationFrame(function () {
+        var rr = sb.getBoundingClientRect();
+        if (rr.height) {
+          var g2 = Math.round(window.innerHeight - rr.top + 8);
+          if (g2 > 0) bar.style.bottom = g2 + 'px';
+        }
+      });
+    }
   }
 
   /* ---------- 안드로이드 뒤로 가기 ----------
@@ -1229,7 +1256,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.112.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.113.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

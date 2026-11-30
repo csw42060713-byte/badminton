@@ -489,13 +489,13 @@
 
   test('v1.36 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.112.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.112.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.113.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.113.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.112.0', 'TWA 이름');
+    eq(twa.appVersionName, '1.113.0', 'TWA 이름');
     eq(twa.app, undefined, '군더더기 없음');
-    eq(twa.appVersionCode, 106, 'TWA 코드');
+    eq(twa.appVersionCode, 107, 'TWA 코드');
   });
 
   test('v1.36 캐시: 새 파일 없이 기존 목록 그대로', function () {

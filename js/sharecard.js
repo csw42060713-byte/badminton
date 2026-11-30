@@ -1420,7 +1420,20 @@
     else if (m.body) badges.push(m.body + ' 바디');
     var hid = m.hidden || {};
     if (hid.total) badges.push('히든 ' + (hid.found || 0) + '/' + hid.total);
-    var parts = (m.parts || []).map(function (p) { return p && p.name; }).filter(Boolean).slice(0, 3);
+    /* 장착 파츠 — 같은 색 이름이 세 번 반복되면('골드 · 골드 · 골드') 읽기 어렵습니다.
+     * 이름별로 묶어 '골드 프레임·거트·그립'처럼 한 번만 적습니다 (bm-v1.113.0) */
+    var groups = [];
+    (m.parts || []).forEach(function (p) {
+      if (!p || !p.name) return;
+      var hit = null;
+      for (var i = 0; i < groups.length; i++) if (groups[i].name === p.name) hit = groups[i];
+      if (!hit) { hit = { name: p.name, slots: [] }; groups.push(hit); }
+      var label = SLOT_KO[p.slot] || '';
+      if (label && hit.slots.indexOf(label) < 0) hit.slots.push(label);
+    });
+    var parts = groups.slice(0, 2).map(function (gp) {
+      return gp.name + (gp.slots.length ? ' ' + gp.slots.join('·') : '');
+    });
     /* 그립 각인은 셋째 줄(파츠 옆)에 — 배지 줄이 길어져 잘리지 않게 (bm-v1.112.0) */
     var tail = parts.join(' · ');
     if (m.ink) tail = (tail ? tail + ' · ' : '') + '✍️ ' + m.ink;
@@ -1435,12 +1448,16 @@
     };
   }
 
+  /* 장착 파츠의 짧은 우리말 이름 — 라켓 미니 카드 한 줄에 쓰려고 (bm-v1.113.0) */
+  var SLOT_KO = { frame: '프레임', string: '거트', grip: '그립', stencil: '스텐실', charm: '참', effect: '이펙트' };
+
   /* 라켓 미니 카드가 놓일 자리 — 글씨 묶음(아래·가운데·위)을 가리지 않는 모서리
-   *  · 글씨가 아래/가운데면 위-왼쪽, 글씨가 위면 아래-왼쪽(날짜 줄 위). */
+   *  · 글씨가 아래/가운데면 위-왼쪽, 글씨가 위면 아래-왼쪽(날짜 줄 위).
+   *  · bm-v1.113.0 — 카드를 키우지 않고 손바닥만 한 크기로 줄여 사진을 가리지 않게. */
   function racketTagBox(F, spec) {
     var pad = F.pad;
-    var w = Math.min(Math.round(F.W * 0.55), 590);
-    var h = Math.round(w * 0.42);
+    var w = Math.min(Math.round(F.W * 0.44), 476);
+    var h = Math.round(w * 0.28);
     var pos = textPosById(spec && spec.textPos).id;
     var y = pos === 'top' ? (F.bottom - h - 70) : (F.safeTop + 26);
     return { x: pad, y: y, w: w, h: h };
@@ -1457,45 +1474,63 @@
     var x = box.x, y = box.y, w = box.w, h = box.h;
     var r = Math.round(h * 0.16);
 
-    /* 판 — 아주 옅은 유리판(사진 위) 또는 종이 위 옅은 먹 박스 */
+    /* 판 — 테두리 박스 대신 사진 위에 스며드는 유리 한 장 (bm-v1.113.0)
+     *  · 위는 살짝 밝고 아래로 사라지는 그라데이션 + 맨 위 1px 하이라이트.
+     *  · 꽉 찬 테두리·네모 상자를 없애 사진과 한 덩어리로 보이게 했습니다. */
     if (!opts.bare) {
       g.save();
       roundRect(g, x, y, w, h, r);
-      g.fillStyle = paper ? 'rgba(29,27,24,0.045)' : 'rgba(6,11,9,0.50)';
+      var plate = g.createLinearGradient(x, y, x + w * 0.92, y);
+      if (paper) {
+        plate.addColorStop(0, 'rgba(29,27,24,0.07)');
+        plate.addColorStop(0.62, 'rgba(29,27,24,0.035)');
+        plate.addColorStop(1, 'rgba(29,27,24,0)');
+      } else {
+        plate.addColorStop(0, 'rgba(8,14,11,0.42)');
+        plate.addColorStop(0.58, 'rgba(8,14,11,0.22)');
+        plate.addColorStop(1, 'rgba(8,14,11,0)');
+      }
+      g.fillStyle = plate;
       g.fill();
-      g.strokeStyle = paper ? 'rgba(29,27,24,0.16)' : tagRgba(tag.accent, 0.55);
-      g.lineWidth = Math.max(1, h * 0.012);
+      /* 맨 위 1px 하이라이트 — 유리 느낌 */
+      g.beginPath();
+      g.moveTo(x + r, y + 0.8);
+      g.lineTo(x + w * 0.66, y + 0.8);
+      g.strokeStyle = paper ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.22)';
+      g.lineWidth = 1.4;
       g.stroke();
       g.restore();
     }
 
     /* 라켓 — 왼쪽에 세로로 한 자루 */
-    var artCx = x + Math.round(h * 0.40);
+    var artCx = x + Math.round(h * 0.36);
     var artCy = y + Math.round(h * 0.50);
-    RC.drawRacket(g, artCx, artCy, Math.round(h * 0.82), spec.racket, {
-      level: spec.racketLevel || 'prime', rot: -0.16, alpha: 1, rim: !paper
+    RC.drawRacket(g, artCx, artCy, Math.round(h * 1.02), spec.racket, {
+      level: spec.racketLevel || 'prime', rot: -0.14, alpha: 1, rim: !paper
     });
 
-    /* 오른쪽 글씨 — 제목 · 세트/히든/각인 배지 · 장착 파츠 */
-    var tx = x + Math.round(h * 0.80);
-    var tw = w - (tx - x) - Math.round(h * 0.16);
-    var inkSub = paper ? PAPER.ink3 : 'rgba(247,255,223,0.72)';
+    /* 오른쪽 글씨 — 제목 · 세트 배지 · 장착 파츠 (세 줄, 자간으로 결을 잡음) */
+    var tx = x + Math.round(h * 0.70);
+    var tw = w - (tx - x) - Math.round(h * 0.14);
+    var inkSub = paper ? PAPER.ink2 : 'rgba(247,255,223,0.78)';
     g.textAlign = 'left';
     g.textBaseline = 'alphabetic';
-    g.fillStyle = inkSub;
-    g.font = font(Math.max(20, Math.round(h * 0.085)), 700, MONO);
-    tracking(g, 1.6);
-    g.fillText('MY RACKET', tx, y + Math.round(h * 0.27));
+    g.fillStyle = paper ? PAPER.ink3 : 'rgba(247,255,223,0.62)';
+    g.font = font(Math.max(17, Math.round(h * 0.093)), 700, MONO);
+    tracking(g, 3.2);
+    g.fillText('MY RACKET', tx, y + Math.round(h * 0.235));
     tracking(g, 0);
-    var bf = fitText(g, tag.badges, tw, Math.max(30, Math.round(h * 0.155)), 800, FONT, 22);
+    var bf = fitText(g, tag.badges, tw, Math.max(28, Math.round(h * 0.185)), 800, FONT, 20);
     g.fillStyle = paper ? (tag.set ? tag.accent : PAPER.ink) : tag.accent;
     g.font = font(bf.size, 800, FONT);
-    g.fillText(bf.text, tx, y + Math.round(h * 0.575));
+    tracking(g, -0.4);
+    g.fillText(bf.text, tx, y + Math.round(h * 0.545));
+    tracking(g, 0);
     if (tag.parts) {
-      var pf = fitText(g, tag.parts, tw, Math.max(24, Math.round(h * 0.112)), 500, FONT, 18);
+      var pf = fitText(g, tag.parts, tw, Math.max(21, Math.round(h * 0.122)), 500, FONT, 16);
       g.fillStyle = inkSub;
       g.font = font(pf.size, 500, FONT);
-      g.fillText(pf.text, tx, y + Math.round(h * 0.845));
+      g.fillText(pf.text, tx, y + Math.round(h * 0.805));
     }
     return box;
   }
@@ -1524,9 +1559,9 @@
 
     var bitext = String((spec.big && spec.big.value) || '');
     var unit = String((spec.big && spec.big.unit) || '');
-    var unitSize = 46;
-    var unitW = unit ? (function () { g.font = font(unitSize, 600, FONT); return g.measureText(unit).width + 18; })() : 0;
-    var fitted = fitText(g, bitext, maxW - unitW, F.story ? 234 : 210, 900, FONT, 58);
+    var unitSize = Math.round(F.story ? 48 : 46);
+    var unitW = unit ? (function () { g.font = font(unitSize, 700, FONT); return g.measureText(unit).width + 26; })() : 0;
+    var fitted = fitText(g, bitext, maxW - unitW, F.story ? 236 : 212, 900, FONT, 58);
     var bigSize = fitted.size;
     if (spec.mode === 'comp' && bigSize > 176) {
       /* 대회 결과는 두 글자라 너무 커지지 않게 한 번 더 줄입니다 */
@@ -1534,36 +1569,37 @@
       bigSize = fitted.size;
     }
 
-    /* 짧은 한 줄 — 파트너·라이벌 전적이 있으면 그 줄, 없으면 스탯 한 줄 */
+    /* 짧은 한 줄 — 파트너·라이벌 전적이 있으면 그 줄, 없으면 스탯 한 줄.
+     * bm-v1.113.0 — 날짜는 맨 아래에만 적습니다(예전엔 이 줄에도 날짜가 겹쳐 두 번 나왔습니다). */
     var shortLine = spec.tagLine || '';
     if (!shortLine && spec.mode === 'comp') {
-      function statValue(label) {
-        var hit = stats.filter(function (x) { return x && x.label === label; })[0];
-        return hit && hit.value ? String(hit.value) : '';
-      }
-      var cbits = [];
-      var cEv = (spec.comp && spec.comp.event) || statValue('종목');
-      var cPa = (spec.comp && spec.comp.partner) || statValue('파트너');
-      if (cEv) cbits.push(cEv);
-      if (cPa) cbits.push('파트너 ' + cPa);
-      /* 직접 쓴 문구는 짧은 한 줄 끝에 — 기본 문구('민턴일기')는 카드에 넣지 않습니다 */
-      if (spec.phrase && spec.phrase !== DEFAULT_PHRASE) cbits.push(spec.phrase);
-      shortLine = cbits.join('  ·  ');
+      var cbits0 = [];
+      var cEv = (spec.comp && spec.comp.event) || '';
+      var cPa = (spec.comp && spec.comp.partner) || '';
+      if (cEv) cbits0.push(cEv);
+      if (cPa) cbits0.push('파트너 ' + cPa);
+      /* 직접 쓴 제목은 짧은 한 줄 끝에 — 기본 문구('민턴일기')는 카드에 넣지 않습니다 */
+      if (spec.phrase && spec.phrase !== DEFAULT_PHRASE) cbits0.push(spec.phrase);
+      shortLine = cbits0.join('  ·  ');
     }
     if (!shortLine) {
-      var bits = stats.filter(function (s) { return s && s.value; }).map(function (s) {
+      shortLine = stats.filter(function (s) { return s && s.value; }).map(function (s) {
         return s.label ? s.label + ' ' + s.value : String(s.value);
-      });
-      shortLine = bits.join('  ·  ') || spec.label || '';
+      }).join('  ·  ');
+    }
+    /* 그 줄이 날짜뿐이면(날짜 중복) 그리지 않습니다 */
+    if (shortLine && spec.date && shortLine.replace(/\s/g, '').indexOf(String(spec.date).replace(/\s/g, '')) >= 0 &&
+      shortLine.replace(/\s/g, '').length <= String(spec.date).replace(/\s/g, '').length + 2) {
+      shortLine = '';
     }
 
     var dateY = F.bottom - 34;                          /* 맨 아래 날짜·장소 */
-    var ruleY = dateY - 48;                             /* 얇은 가로선 */
-    var lineY = ruleY - 42;                             /* 짧은 한 줄 */
-    var bigBase = lineY - 70;                           /* 큰 숫자 baseline */
-    var phraseY = bigBase - Math.round(bigSize * 0.80) - 24;
+    var ruleY = dateY - 44;                             /* 얇은 가로선 */
+    var lineY = ruleY - 34;                             /* 짧은 한 줄 */
+    var bigBase = lineY - Math.round(bigSize * 0.20) - 40;   /* 큰 숫자 baseline */
+    var phraseY = bigBase - Math.round(bigSize * 0.78) - 26;
 
-    var blockTop = phraseY - 40;
+    var blockTop = phraseY - 54;
     var blockBottom = dateY + 10;
     var dy = 0;
     var headBottom = F.safeTop + 96;
@@ -1582,7 +1618,7 @@
     }
 
     /* 스크림 — 사진을 칙칙하게 덮던 검은 막을 크게 줄였습니다(bm-v1.67.0).
-     * 글씨 자리만 은은하게 누르고, 글씨 자체는 그림자로 띄워 사진 색을 살립니다. */
+     * bm-v1.113.0 — 밝은 체육관 사진에서도 흰 글씨가 살아나도록 아래쪽을 조금 더 눌렀습니다. */
     if (img) {
       if (pos === 'middle') {
         var bTop = Math.max(0, blockTop - 170), bBot = Math.min(H, blockBottom + 130);
@@ -1597,45 +1633,45 @@
       } else if (pos === 'top') {
         var tBot = Math.min(H, blockBottom + 130);
         var topScrim = g.createLinearGradient(0, 0, 0, tBot);
-        topScrim.addColorStop(0, rgba(p.scrim, 0.76));
-        topScrim.addColorStop(0.55, rgba(p.scrim, 0.60));
-        topScrim.addColorStop(0.82, rgba(p.scrim, 0.40));
+        topScrim.addColorStop(0, rgba(p.scrim, 0.78));
+        topScrim.addColorStop(0.55, rgba(p.scrim, 0.62));
+        topScrim.addColorStop(0.82, rgba(p.scrim, 0.42));
         topScrim.addColorStop(1, rgba(p.scrim, 0));
         g.fillStyle = topScrim;
         g.fillRect(0, 0, W, tBot);
       } else {
-        var startY = Math.round(H * 0.54);
+        var startY = Math.round(H * 0.50);
         var scrim = g.createLinearGradient(0, startY, 0, H);
         scrim.addColorStop(0, rgba(p.scrim, 0));
-        scrim.addColorStop(0.24, rgba(p.scrim, 0.05));
-        scrim.addColorStop(0.48, rgba(p.scrim, 0.16));
-        scrim.addColorStop(0.70, rgba(p.scrim, 0.30));
-        scrim.addColorStop(0.86, rgba(p.scrim, 0.44));
+        scrim.addColorStop(0.22, rgba(p.scrim, 0.06));
+        scrim.addColorStop(0.46, rgba(p.scrim, 0.18));
+        scrim.addColorStop(0.68, rgba(p.scrim, 0.36));
+        scrim.addColorStop(0.85, rgba(p.scrim, 0.52));
         scrim.addColorStop(1, rgba(p.scrim, 0.58));
         g.fillStyle = scrim;
         g.fillRect(0, startY, W, H - startY);
         /* 맨 위 한 줄(워드마크)도 읽히게 아주 옅은 그라데이션 */
         var topFade = g.createLinearGradient(0, 0, 0, Math.round(H * 0.17));
-        topFade.addColorStop(0, rgba(p.scrim, 0.26));
+        topFade.addColorStop(0, rgba(p.scrim, 0.28));
         topFade.addColorStop(1, rgba(p.scrim, 0));
         g.fillStyle = topFade;
         g.fillRect(0, 0, W, Math.round(H * 0.17));
       }
       /* 글씨 뒤에만 은은한 국소 비네트 — 사진 전체를 덮지 않는 두 번째 안전장치 */
-      paintTextVignette(g, F, blockTop, blockBottom, p, pos === 'bottom' ? 0.34 : 0.30);
+      paintTextVignette(g, F, blockTop, blockBottom, p, pos === 'bottom' ? 0.40 : 0.34);
     }
 
     var ink = img ? '#ffffff' : p.text;
-    var soft = img ? 'rgba(255,255,255,0.86)' : p.muted;
-    var lineColor = img ? 'rgba(255,255,255,0.32)' : p.hair;
-    var shadow = img ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0)';
-    var shadowBlur = img ? 20 : 0;
+    var soft = img ? 'rgba(255,255,255,0.88)' : p.muted;
+    var lineColor = img ? 'rgba(255,255,255,0.30)' : p.hair;
+    var shadow = img ? 'rgba(0,0,0,0.58)' : 'rgba(0,0,0,0)';
+    var shadowBlur = img ? 22 : 0;
 
     /* 맨 위 오른쪽 — 아주 작은 워드마크 하나만 (잡지 마스트헤드 자리) */
     g.textAlign = 'right';
     g.fillStyle = soft;
-    g.globalAlpha = 0.5;
-    tracking(g, 4);
+    g.globalAlpha = 0.55;
+    tracking(g, 4.6);
     g.font = font(18, 700, MONO);
     g.shadowColor = shadow;
     g.shadowBlur = img ? 12 : 0;
@@ -1645,30 +1681,27 @@
     tracking(g, 0);
     g.textAlign = 'left';
 
-    /* 큰 숫자 위 짧은 한 줄 — 대회 카드는 대회명이 이 자리에 */
-    if (spec.mode === 'comp' && spec.kicker) {
-      tracking(g, 0.5);
-      var kt = fitText(g, spec.kicker, maxW, 30, 700, FONT, 17);
-      g.fillStyle = soft;
-      g.globalAlpha = 0.95;
-      g.font = font(kt.size, 700, FONT);
-      g.shadowColor = shadow;
-      g.shadowBlur = Math.round(shadowBlur * 0.8);
-      g.fillText(kt.text, pad, phraseY);
-      g.shadowBlur = 0;
-      g.globalAlpha = 1;
-      tracking(g, 0);
-    } else if (spec.phrase) {
-      tracking(g, 0.2);
-      var pt = fitText(g, spec.phrase, maxW, 31, 700, FONT, 17);
-      g.fillStyle = isTauntPhrase(spec.phrase) ? p.accent : soft;
-      g.globalAlpha = 0.94;
+    /* 제목 줄 — 대회 카드는 대회명, 오늘 카드는 고른 문구 (자간으로 결을 잡은 라벨) */
+    var headText = (spec.mode === 'comp' && spec.kicker) ? spec.kicker : (spec.phrase || '');
+    if (headText) {
+      /* 라벨 위 짧은 포인트 선 — 잡지의 러닝헤드 자리 */
+      g.save();
+      g.strokeStyle = p.accent;
+      g.lineWidth = 3;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(pad + 2, phraseY - 30);
+      g.lineTo(pad + 46, phraseY - 30);
+      g.stroke();
+      g.restore();
+      tracking(g, 2.2);
+      var pt = fitText(g, headText, maxW, 27, 700, FONT, 17);
+      g.fillStyle = isTauntPhrase(headText) ? p.accent : soft;
       g.font = font(pt.size, 700, FONT);
-      g.shadowColor = shadow;
-      g.shadowBlur = shadowBlur;
+      g.shadowColor = img ? 'rgba(0,0,0,0.66)' : shadow;
+      g.shadowBlur = img ? shadowBlur + 6 : 0;
       g.fillText(pt.text, pad, phraseY);
       g.shadowBlur = 0;
-      g.globalAlpha = 1;
       tracking(g, 0);
     }
 
@@ -1685,20 +1718,20 @@
       bigFill = metal;
     }
     g.fillStyle = bigFill;
-    tracking(g, -3);
+    tracking(g, -Math.round(bigSize * 0.035));
     g.font = font(bigSize, 900, FONT);
-    g.shadowColor = p.medal ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.36)';
-    g.shadowBlur = img ? 30 : 0;
+    g.shadowColor = p.medal ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.40)';
+    g.shadowBlur = img ? 34 : 0;
     g.fillText(fitted.text, pad, bigBase);
     var valueW = g.measureText(fitted.text).width;
     g.shadowBlur = 0;
     tracking(g, 0);
     if (unit) {
-      g.font = font(unitSize, 600, FONT);
+      g.font = font(unitSize, 700, FONT);
       g.fillStyle = p.accent;
       g.shadowColor = 'rgba(0,0,0,0.34)';
       g.shadowBlur = img ? 16 : 0;
-      g.fillText(unit, pad + valueW + 18, bigBase - Math.round(bigSize * 0.06));
+      g.fillText(unit, pad + valueW + 22, bigBase - Math.round(bigSize * 0.04));
       g.shadowBlur = 0;
     }
 
@@ -1708,10 +1741,10 @@
     /* 짧은 한 줄 — 전적이 있으면 포인트 색, 스탯이면 차분하게 */
     if (shortLine) {
       var isTag = !!spec.tagLine;
-      tracking(g, isTag ? 0.2 : 0.3);
-      var m = fitText(g, shortLine, maxW, isTag ? 28 : 27, isTag ? 700 : 600, FONT, 18);
+      tracking(g, isTag ? 0.4 : 0.6);
+      var m = fitText(g, shortLine, maxW, isTag ? 28 : 26, isTag ? 700 : 600, FONT, 18);
       g.fillStyle = isTag ? p.accent : soft;
-      g.globalAlpha = isTag ? 0.95 : 0.82;
+      g.globalAlpha = isTag ? 0.98 : 0.84;
       g.font = font(m.size, isTag ? 700 : 600, FONT);
       g.shadowColor = shadow;
       g.shadowBlur = Math.round(shadowBlur * 0.8);
@@ -1725,9 +1758,9 @@
     if (spec.top || (spec.showCode !== false && spec.friendCode)) {
       tracking(g, 1.4);
       var topLine = [spec.top, (spec.showCode !== false && spec.friendCode) ? spec.friendCode : ''].filter(Boolean).join('  ·  ');
-      var t = fitText(g, topLine, maxW, 23, 500, MONO, 16);
+      var t = fitText(g, topLine, maxW, 22, 500, MONO, 16);
       g.fillStyle = soft;
-      g.globalAlpha = 0.78;
+      g.globalAlpha = 0.80;
       g.font = font(t.size, 500, MONO);
       g.shadowColor = shadow;
       g.shadowBlur = Math.round(shadowBlur * 0.7);
@@ -1838,6 +1871,15 @@
     return rows;
   }
 
+  /* 항목 이름과 값 사이를 잇는 점선(리더) — 진짜 영수증처럼 줄을 맞춥니다 */
+  function leaderDots(g, x1, x2, y, color) {
+    if (x2 - x1 < 24) return;
+    g.save();
+    g.fillStyle = color;
+    for (var x = x1; x < x2 - 4; x += 11) g.fillRect(x, y - 4, 3, 3);
+    g.restore();
+  }
+
   function paintReceipt(g, spec, p, F) {
     var W = F.W, H = F.H, photo = photoOf(spec);
     var art = photo ? null : bgOf(spec);
@@ -1865,18 +1907,28 @@
     var medal = (spec.mode === 'comp') ? medalOf((spec.comp && spec.comp.result) || (spec.big && spec.big.value) || '') : null;
     var accentInk = medal ? medal.deep : PAPER.ink;
 
-    /* 2) 종이 — 내용에 맞춰 크기를 잡고 화면 가운데에 */
-    var rowH = F.story ? 70 : 62;
-    var headH = 186;
-    var totalH = 306;
-    var footH = 184;
+    /* 2) 종이 — 내용 길이에 맞춰 늘어나고, 화면이 모자라면 통째로 줄여 절대 넘치지 않게.
+     *    (bm-v1.113.0 — 예전엔 줄이 많으면 종이 아래로 글씨가 삐져나왔습니다) */
     var paperW = Math.min(W - 120, 900);
     var areaTop = F.story ? F.safeTop + 76 : 92;
     var areaBottom = F.story ? F.bottom - 76 : H - 92;
+    var rowH = 62;
+    var headH = 150;
+    var totalH = 210;
+    var footH = 176;
     var need = headH + rows.length * rowH + totalH + footH;
-    var paperH = Math.min(areaBottom - areaTop, need);
-    var paperY = Math.round(areaTop + Math.max(0, (areaBottom - areaTop - paperH) / 2));
-    var px = Math.round((W - paperW) / 2);
+    var avail = areaBottom - areaTop;
+    var k = Math.min(1, avail / need);
+    var pw = paperW, ph = need;
+    var paperY = Math.round(areaTop + (avail - ph * k) / 2);
+    var px = Math.round((W - pw * k) / 2);
+
+    g.save();
+    if (k < 1) {
+      g.translate(px, paperY);
+      if (typeof g.scale === 'function') g.scale(k, k);
+      g.translate(-px, -paperY);
+    }
 
     /* 종이 — 위는 반듯, 아래는 톱니로 찢은 모양 */
     var tooth = 10;
@@ -1887,30 +1939,30 @@
     g.shadowOffsetY = 18;
     g.beginPath();
     g.moveTo(px, paperY);
-    g.lineTo(px + paperW, paperY);
-    g.lineTo(px + paperW, paperY + paperH - tooth);
-    var teeth = 22, step = paperW / teeth;
+    g.lineTo(px + pw, paperY);
+    g.lineTo(px + pw, paperY + ph - tooth);
+    var teeth = 22, step = pw / teeth;
     for (var i = 0; i < teeth; i++) {
-      var xr = px + paperW - step * i;
-      g.lineTo(xr - step / 2, paperY + paperH);
-      g.lineTo(xr - step, paperY + paperH - tooth);
+      var xr = px + pw - step * i;
+      g.lineTo(xr - step / 2, paperY + ph);
+      g.lineTo(xr - step, paperY + ph - tooth);
     }
     g.closePath();
-    g.fillStyle = 'rgba(250,246,237,0.96)';
+    g.fillStyle = 'rgba(250,246,237,0.97)';
     g.fill();
     g.restore();
 
     /* 종이 결 — 아주 옅은 대각 그라데이션 (톱니 위로는 칠하지 않음) */
-    var tone = g.createLinearGradient(px, paperY, px + paperW, paperY + paperH);
+    var tone = g.createLinearGradient(px, paperY, px + pw, paperY + ph);
     tone.addColorStop(0, 'rgba(255,255,255,0.55)');
     tone.addColorStop(0.55, 'rgba(255,255,255,0)');
     tone.addColorStop(1, 'rgba(196,180,150,0.18)');
     g.fillStyle = tone;
-    g.fillRect(px, paperY, paperW, paperH - tooth);
+    g.fillRect(px, paperY, pw, ph - tooth);
 
     /* 3) 안쪽 글씨 */
-    var ix = Math.round(px + 64), iw = paperW - 128, cx = W / 2;
-    var y = paperY + 96;
+    var ix = Math.round(px + 64), iw = pw - 128, cx = px + pw / 2;
+    var y = paperY + 86;
 
     function centered(text, yy, size, weight, family, color, track) {
       g.textAlign = 'center';
@@ -1924,28 +1976,31 @@
 
     /* 머리 */
     centered('SHUTTLIX RECEIPT', y, 26, 700, MONO, PAPER.ink, 6);
-    y += 42;
-    centered(spec.mode === 'comp' ? '대회 인증 영수증' : '오늘의 민턴 영수증', y, 20, 600, FONT, PAPER.ink2, 1.5);
-    /* bm-v1.112.0 — 종이 오른쪽 위에 작은 라켓 한 자루(제목·날짜 글씨는 가운데라 가리지 않음) */
+    y += 40;
+    centered(spec.mode === 'comp' ? '대회 인증 영수증' : '오늘의 민턴 영수증', y, 19, 600, FONT, PAPER.ink3, 1.5);
+    /* 종이 오른쪽 위에 작은 라켓 한 자루(제목·날짜 글씨는 가운데라 가리지 않음) */
     if (spec.showRacket !== false && spec.racketTag && BM.racketcustom && BM.racketcustom.drawRacket) {
-      BM.racketcustom.drawRacket(g, px + paperW - Math.round(paperW * 0.10), paperY + 108, 132, spec.racket,
+      BM.racketcustom.drawRacket(g, px + pw - Math.round(pw * 0.10), paperY + 104, 128, spec.racket,
         { level: spec.racketLevel || 'prime', rot: -0.14, alpha: 1 });
     }
-    y += 34;
+    y += 30;
     dashLine(g, ix, ix + iw, y, 'rgba(29,27,24,0.30)', 6, 5, 1.4);
 
-    /* 항목 — 왼쪽 이름, 오른쪽 값 */
-    y += 46;
+    /* 항목 — 왼쪽 이름 · 점선 리더 · 오른쪽 값 (진짜 영수증처럼 줄 맞춤) */
+    y += 44;
     rows.forEach(function (r) {
       g.textAlign = 'left';
       tracking(g, 0.4);
-      g.font = font(23, 600, FONT);
+      g.font = font(22, 600, FONT);
       g.fillStyle = PAPER.ink3;
       g.fillText(r.key, ix, y);
+      var keyW = g.measureText(r.key).width;
       tracking(g, 0);
-      var v = fitText(g, r.value, iw - 160, 26, 700, MONO, 15);
+      var v = fitText(g, r.value, iw - 168, 25, 700, MONO, 15);
       g.textAlign = 'right';
       g.font = font(v.size, 700, MONO);
+      var valW = g.measureText(v.text).width;
+      leaderDots(g, ix + keyW + 18, ix + iw - valW - 16, y - 7, 'rgba(29,27,24,0.22)');
       g.fillStyle = PAPER.ink;
       g.fillText(v.text, ix + iw, y);
       g.textAlign = 'left';
@@ -1953,46 +2008,50 @@
     });
 
     /* 점선 + 큰 숫자 (TOTAL) */
-    dashLine(g, ix, ix + iw, y - 16, 'rgba(29,27,24,0.30)', 6, 5, 1.4);
-    y += 44;
-    centered('TOTAL', y, 17, 700, MONO, PAPER.ink3, 5);
-    y += 128;
+    dashLine(g, ix, ix + iw, y - 14, 'rgba(29,27,24,0.30)', 6, 5, 1.4);
+    y += 40;
+    centered('TOTAL', y, 16, 700, MONO, PAPER.ink3, 5);
+    y += 104;
     var bitext = String((spec.big && spec.big.value) || '') + String((spec.big && spec.big.unit) || '');
-    /* 숫자 대신 훈련 이름이 들어온 카드는 조금 작게 — 종이 위에서 눈에 편하게 (bm-v1.72.0) */
-    var bigMax = spec.mode === 'comp' ? 94 : (spec.big && spec.big.textOnly ? 78 : 108);
+    /* 숫자 대신 훈련 이름이 들어온 카드는 조금 작게 — 종이 위에서 눈에 편하게 */
+    var bigMax = spec.mode === 'comp' ? 92 : (spec.big && spec.big.textOnly ? 74 : 104);
     var bigFit = fitText(g, bitext || '—', iw, bigMax, 900, FONT, 38);
     centered(bigFit.text, y, bigFit.size, 900, FONT, PAPER.ink, -2);
 
-    /* 전적 한 줄 — 메달 색이면 그 색으로 */
-    /* 대회 영수증은 큰 숫자가 곧 성적이라 아래 줄에 같은 말을 또 쓰지 않습니다 */
+    /* 전적 한 줄 — 메달 색이면 그 색으로.
+     * 위 표에 이미 같은 값(경기 2승 1패)이 있으면 같은 말을 두 번 쓰지 않습니다. */
     var totalLine = spec.mode === 'comp'
       ? ((spec.comp && spec.comp.partner) ? '파트너 ' + spec.comp.partner : '')
       : (spec.recordText || (spec.bigLine || ''));
+    var dupVal = rows.some(function (r) { return r.value === totalLine; });
+    if (totalLine && dupVal) totalLine = '';
     if (totalLine) {
-      y += 44;
-      centered(totalLine, y, 27, 700, MONO, accentInk, 1.2);
+      y += 42;
+      centered(totalLine, y, 26, 700, MONO, accentInk, 1.2);
     }
 
     /* 4) 바코드 · 한 줄 코멘트 · 감사 인사 */
-    y += 26;
+    y += 24;
     dashLine(g, ix, ix + iw, y, 'rgba(29,27,24,0.30)', 6, 5, 1.4);
-    y += 46;
+    y += 44;
     var seed = [spec.date, spec.top, spec.minutes, bitext, spec.phrase].join('|');
     var bars = barcodeBars(seed, 42);
     var totalW = 0;
     bars.forEach(function (b) { totalW += b.w + b.gap; });
     var bcW = Math.min(iw, totalW);
-    var bx = Math.round((W - bcW) / 2);
+    var bx = px + (pw - bcW) / 2;
     g.fillStyle = PAPER.ink;
     bars.forEach(function (b) {
-      if (bx + b.w > W - (W - bcW) / 2) return;
-      g.fillRect(bx, y - 44, b.w, 48);
+      if (bx + b.w > px + pw - (pw - bcW) / 2) return;
+      g.fillRect(bx, y - 42, b.w, 46);
       bx += b.w + b.gap;
     });
-    y += 46;
-    if (spec.phrase) centered(spec.phrase, y, 25, 700, FONT, PAPER.ink, 0.4);
-    y += 34;
-    centered('* THANK YOU FOR TODAY *', y, 17, 600, MONO, PAPER.ink3, 2);
+    y += 44;
+    if (spec.phrase) centered(spec.phrase, y, 24, 700, FONT, PAPER.ink, 0.4);
+    y += 32;
+    centered('* THANK YOU FOR TODAY *', y, 16, 600, MONO, PAPER.ink3, 2);
+
+    g.restore();
   }
 
   /* ============================================================
@@ -2258,6 +2317,25 @@
     return { x: x, y: y, w: w, h: bottom - y };
   }
 
+  /* 필름 가장자리 구멍(퍼포레이션) — 35mm 필름 한 컷처럼 보이게 (bm-v1.113.0)
+   *  · 위·아래 종이 여백에만 작게. 사진·글씨 자리는 건드리지 않습니다. */
+  function filmHoles(g, F) {
+    var w = 24, h = 15, gap = 17, margin = 44;
+    var rows = [
+      { y: F.story ? F.safeTop + 10 : 20 },
+      { y: (F.story ? F.bottom : F.H) - 34 }
+    ];
+    g.save();
+    g.fillStyle = 'rgba(29,27,24,0.13)';
+    rows.forEach(function (r) {
+      for (var x = margin; x + w <= F.W - margin; x += w + gap) {
+        roundRect(g, x, r.y, w, h, 3);
+        g.fill();
+      }
+    });
+    g.restore();
+  }
+
   function paintFilmPaper(g, F) {
     var paper = g.createLinearGradient(0, 0, F.W, F.H);
     paper.addColorStop(0, PAPER.bg0);
@@ -2272,6 +2350,8 @@
     edge.addColorStop(1, 'rgba(120,104,76,0.10)');
     g.fillStyle = edge;
     g.fillRect(0, 0, F.W, F.H);
+    /* 필름 한 컷 감성 — 위·아래 퍼포레이션 */
+    filmHoles(g, F);
   }
 
   /* 사진 없이 만든 필름 카드 — 빈 상자가 아니라 '코트를 그린 필름 한 장'처럼 */
@@ -2392,6 +2472,26 @@
     g.stroke();
     g.restore();
 
+    /* 사진 위 필름 날짜 스탬프 — 필름 카메라로 찍은 것처럼 (bm-v1.113.0)
+     *  · 사진 오른쪽 아래에 아주 작게 '11 30 '26' 형태로만 (시각은 일지에 없어 지어내지 않음) */
+    if (photo && cap.pos === 'bottom') {
+      var stamp = filmDateStamp(spec.date || spec.top);
+      if (stamp) {
+        g.save();
+        g.textAlign = 'right';
+        g.font = font(Math.max(20, Math.round(box.w * 0.021)), 700, MONO);
+        tracking(g, 2);
+        g.fillStyle = 'rgba(255,176,96,0.92)';
+        g.shadowColor = 'rgba(60,24,0,0.55)';
+        g.shadowBlur = 10;
+        g.fillText(stamp, box.x + box.w - Math.round(box.w * 0.035), box.y + box.h - Math.round(box.h * 0.035));
+        g.shadowBlur = 0;
+        tracking(g, 0);
+        g.textAlign = 'left';
+        g.restore();
+      }
+    }
+
     /* 캡션 3줄 — '아래'는 여백에, '가운데'·'위'는 사진 위에 */
     filmCaptionText(g, spec, p, F, box, cap);
 
@@ -2413,39 +2513,44 @@
     g.textAlign = 'left';
   }
 
-  /* 필름 캡션 3줄 — '아래'는 인화지 아래 여백, '가운데'·'위'는 사진 위에 얹습니다.
-   * 인화지(폴−로이드) 느낌을 해치지 않게 여백 줄과 글씨 크기는 그대로 씁니다. */
+  /* 필름 날짜 스탬프 글자 — '11/30 (월)' → '11 30 '26' */
+  function filmDateStamp(text) {
+    var m = /(\d{1,2})\s*\/\s*(\d{1,2})/.exec(String(text || ''));
+    if (!m) return '';
+    var mm = ('0' + m[1]).slice(-2), dd = ('0' + m[2]).slice(-2);
+    var y = String(new Date().getFullYear()).slice(2);
+    return mm + ' ' + dd + " '" + y;
+  }
+
+  /* 필름 캡션 3줄 — '아래'는 인화지 아래 여백, '가운데'·'위'는 사진 위에 얹습니다. */
   function filmCaption(box, pos) {
     var tx = box.x + 4, tw = box.w - 8;
     if (pos === 'middle') {
       var mid = box.y + box.h * 0.5 + 18;
       return {
         onPhoto: true, pos: pos, tx: tx, tw: tw,
-        phraseY: mid - 118, l1: mid - 64, l2: mid + 8, l3: mid + 54,
-        bandTop: box.y + box.h * 0.5 - 200, bandBot: Math.min(box.y + box.h, box.y + box.h * 0.5 + 160)
+        phraseY: mid - 136, l1: mid - 96, rule: mid - 80, l2: mid - 22, l3: mid + 24,
+        bandTop: box.y + box.h * 0.5 - 210, bandBot: Math.min(box.y + box.h, box.y + box.h * 0.5 + 120)
       };
     }
     if (pos === 'top') {
-      var l1 = box.y + 118;
       return {
         onPhoto: true, pos: pos, tx: tx, tw: tw,
-        phraseY: box.y + 74, l1: l1, l2: l1 + 62, l3: l1 + 106,
+        phraseY: box.y + 70, l1: box.y + 112, rule: box.y + 128, l2: box.y + 186, l3: box.y + 232,
         bandTop: box.y, bandBot: Math.min(box.y + box.h, box.y + 330)
       };
     }
-    /* 아래 — 인화지 아래 여백에 제목 → 날짜 → 스탯 → 한 줄 (v1.71 여백 다듬기) */
-    var b1 = box.y + box.h + 54;
-    return { onPhoto: false, pos: 'bottom', tx: tx, tw: tw, phraseY: b1, l1: b1 + 40, l2: b1 + 92, l3: b1 + 138 };
+    /* 아래 — 인화지 아래 여백에 제목 → 날짜 → 스탯 → 한 줄 */
+    var b1 = box.y + box.h + 52;
+    return { onPhoto: false, pos: 'bottom', tx: tx, tw: tw, phraseY: b1, l1: b1 + 40, rule: b1 + 56, l2: b1 + 114, l3: b1 + 160 };
   }
 
-  /* 사진 위 캡션 스크림 — 아래는 인화지 빛을 살리려고 종이톤 대신 어두운 톤을 얇게
-   * 깔고, 가운데는 자리 위아래로 부드럽게 스며들게 깔았습니다. */
+  /* 사진 위 캡션 스크림 — 가운데는 자리 위아래로 부드럽게, 위는 위에서 아래로 */
   function filmScrim(g, cap, p, pos) {
     var top = Math.max(0, cap.bandTop), bot = Math.max(top + 1, cap.bandBot);
     var grad = g.createLinearGradient(0, top, 0, bot);
     var dark = rgba([18, 15, 10], 0);
     if (pos === 'middle') {
-      /* 가운데 — 가운데가 가장 진하고 양끝은 사라집니다 */
       grad.addColorStop(0, dark);
       grad.addColorStop(0.22, rgba([18, 15, 10], 0.46));
       grad.addColorStop(0.5, rgba([18, 15, 10], 0.56));
@@ -2470,30 +2575,32 @@
 
     /* 제목 — 고른 문구 */
     if (spec.phrase) {
-      var pt = fitText(g, spec.phrase, tw - 60, 29, 700, FONT, 16);
+      var pt = fitText(g, spec.phrase, tw - 60, 28, 700, FONT, 16);
       g.textAlign = 'left';
       g.fillStyle = inkMain;
       g.font = font(pt.size, 700, FONT);
+      tracking(g, 1.2);
       g.fillText(pt.text, tx, cap.phraseY);
+      tracking(g, 0);
     }
 
     /* 1줄 — 모노스페이스 날짜 · 체육관 */
     g.textAlign = 'left';
     if (spec.top) {
       tracking(g, 0.8);
-      var t = fitText(g, spec.top, tw - 150, 24, 500, MONO, 17);
+      var t = fitText(g, spec.top, tw - 150, 23, 500, MONO, 17);
       g.fillStyle = inkSub;
       g.font = font(t.size, 500, MONO);
       g.fillText(t.text, tx, cap.l1);
       tracking(g, 0);
     }
-    paintRule(g, tx, cap.l1 + 24, tw - 160, ruleColor, p.accent);
+    paintRule(g, tx, cap.rule, tw - 160, ruleColor, p.accent);
 
     /* 2줄 — 핵심 스탯 한 줄 (굵게). 숫자 숨기기(오늘 카드)에서는 이 줄을 비웁니다 */
     var line2 = (spec.mode === 'today' && spec.showNums === false) ? '' : (spec.bigLine || '');
     if (line2) {
       tracking(g, -0.8);
-      var b = fitText(g, line2, tw - 156, 44, 800, FONT, 26);
+      var b = fitText(g, line2, tw - 156, 42, 800, FONT, 26);
       g.fillStyle = inkMain;
       g.font = font(b.size, 800, FONT);
       g.fillText(b.text, tx, cap.l2);
@@ -2504,7 +2611,7 @@
     var third = spec.tagLine || spec.metaLine;
     if (third) {
       tracking(g, 0.2);
-      var m = fitText(g, third, tw - 156, 27, 500, FONT, 17);
+      var m = fitText(g, third, tw - 156, 26, 500, FONT, 17);
       g.fillStyle = inkSub;
       g.font = font(m.size, 500, FONT);
       g.fillText(m.text, tx, cap.l3);
@@ -2544,6 +2651,10 @@
     return STICKER_INKS[0];
   }
 
+  /* 스티커 — 배경 투명 · 스토리에 얹는 한 덩어리 (bm-v1.113.0 리디자인)
+   *  · 왼쪽 얇은 포인트 선 + 문구 → 큰 숫자 → 한 줄. 사진 위 어디에 얹어도 읽히게
+   *    흰 글씨에 얇은 테두리·그림자를 함께 씁니다.
+   *  · 투명 PNG 라 배경 사각형은 절대 칠하지 않습니다(테스트도 이걸 지킵니다). */
   function paintSticker(g, spec, p, F) {
     if (spec.showNums === false) { paintStickerMood(g, spec, p, F); return; }
     var ink = inkById(spec.ink);
@@ -2552,85 +2663,86 @@
     var inkOn = ink.id !== 'white';
     var pad = F.pad;
     var maxW = F.W - pad * 2;
-    var labelY = F.bottom - 46;
-    var bigBase = labelY - 74;
+    var tx = pad + 30;                       /* 포인트 선 오른쪽에서 글씨 시작 */
+    var textW = maxW - 30;
 
     var bitext = String((spec.big && spec.big.value) || '');
     var unit = String((spec.big && spec.big.unit) || '');
-    var unitSize = 46;
-    var unitW = unit ? (function () { g.font = font(unitSize, 500, FONT); return g.measureText(unit).width + 16; })() : 0;
-    var fitted = fitText(g, bitext, maxW - unitW, F.story ? 190 : 176, 900, FONT, 54);
+    var unitSize = Math.round(F.story ? 52 : 48);
+    var unitW = unit ? (function () { g.font = font(unitSize, 700, FONT); return g.measureText(unit).width + 16; })() : 0;
+    var fitted = fitText(g, bitext, textW - unitW, F.story ? 208 : 192, 900, FONT, 54);
     var bigSize = fitted.size;
 
-    /* 글씨 위치 3단 (bm-v1.66.0) — 스티커는 투명이라 사진 위 어디든 놓을 수 있습니다.
-     * 스티커 묶음(셔틀콕 아이콘 + 제목 + 큰 숫자 + 한 줄)을 통째로 옮깁니다. */
+    var labelY = F.bottom - 46;
+    var bigBase = labelY - Math.round(bigSize * 0.30) - 34;
+    var phraseSize = 32;
+    var phraseBase = bigBase - Math.round(bigSize * 0.80) - 14;
+
+    /* 글씨 위치 3단 — 투명이라 사진 위 어디든 놓을 수 있습니다 */
     var pos = textPosById(spec.textPos).id;
-    var stampY = bigBase - Math.round(bigSize * 0.74) - 62;
-    var blockTop = stampY - 30;
+    var blockTop = phraseBase - phraseSize - 56;   /* 위쪽 셔틀콕 자리까지 포함 */
     var blockBottom = labelY + 12;
     var dy = 0;
-    if (pos === 'middle') {
-      dy = Math.round((F.safeTop + F.bottom) / 2 - (blockTop + blockBottom) / 2);
-    } else if (pos === 'top') {
-      dy = Math.round((F.safeTop + 150) - blockTop);
-    }
+    if (pos === 'middle') dy = Math.round((F.safeTop + F.bottom) / 2 - (blockTop + blockBottom) / 2);
+    else if (pos === 'top') dy = Math.round((F.safeTop + 150) - blockTop);
     if (blockTop + dy < F.safeTop + 40) dy = (F.safeTop + 40) - blockTop;
     if (blockBottom + dy > F.bottom - 8) dy = (F.bottom - 8) - blockBottom;
-    labelY += dy; bigBase += dy; stampY += dy;
+    labelY += dy; bigBase += dy; phraseBase += dy; blockTop += dy; blockBottom += dy;
 
-    /* 큰 숫자 — 어떤 사진 위에 얹어도 또렷하게: 얇은 어두운 테두리 + 은은한 그림자 */
     g.textAlign = 'left';
     g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(0,0,0,0.26)';
-    g.lineWidth = Math.max(3, bigSize * 0.022);
-    outlineText(g, fitted.text, pad, bigBase);
-    g.fillStyle = inkFill;
-    g.font = font(bigSize, 900, FONT);
-    g.shadowColor = 'rgba(0,0,0,0.5)';
-    g.shadowBlur = 26;
-    g.fillText(fitted.text, pad, bigBase);
-    var valueW = g.measureText(fitted.text).width;
-    g.shadowBlur = 0;
-    if (unit) {
-      g.font = font(unitSize, 500, FONT);
-      g.strokeStyle = 'rgba(0,0,0,0.22)';
-      g.lineWidth = 3;
-      outlineText(g, unit, pad + valueW + 14, bigBase - Math.round(bigSize * 0.05));
-      g.fillStyle = inkOn ? inkFill : p.accent;
-      g.shadowColor = 'rgba(0,0,0,0.42)';
-      g.shadowBlur = 18;
-      g.fillText(unit, pad + valueW + 14, bigBase - Math.round(bigSize * 0.05));
-      g.shadowBlur = 0;
-    }
 
-    /* 얇은 한 줄 */
-    if (spec.label) {
-      var l = fitText(g, spec.label, maxW - 70, 29, 500, FONT, 18);
-      g.font = font(l.size, 500, FONT);
-      g.strokeStyle = 'rgba(0,0,0,0.22)';
-      g.lineWidth = 3;
-      outlineText(g, l.text, pad, labelY);
-      g.fillStyle = inkOn ? inkFill : 'rgba(255,255,255,0.92)';
+    /* 작은 셔틀콕 + 왼쪽 포인트 선 — 스티커 한 덩어리를 묶어 줍니다 */
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.42)';
+    g.shadowBlur = 14;
+    paintShuttle(g, pad + 17, blockTop + 20, 30, p.accent);
+    g.restore();
+    g.save();
+    g.strokeStyle = p.accent;
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(pad + 2, blockTop + 50);
+    g.lineTo(pad + 2, labelY);
+    g.stroke();
+    g.restore();
+
+    function stickerLine(text, x, y, size, weight, fill, alpha, track) {
+      g.font = font(size, weight, FONT);
+      tracking(g, track || 0);
+      g.strokeStyle = 'rgba(0,0,0,0.28)';
+      g.lineWidth = Math.max(3, size * 0.05);
+      outlineText(g, text, x, y);
+      g.fillStyle = fill;
+      g.globalAlpha = alpha == null ? 1 : alpha;
       g.shadowColor = 'rgba(0,0,0,0.5)';
-      g.shadowBlur = 20;
-      g.fillText(l.text, pad, labelY);
+      g.shadowBlur = 22;
+      g.fillText(text, x, y);
       g.shadowBlur = 0;
+      g.globalAlpha = 1;
+      tracking(g, 0);
     }
 
-    /* 작은 셔틀콕 라인 아이콘 + 제목 — 숫자 위 왼쪽 */
-    paintShuttle(g, pad + 22, stampY, 42, p.accent);
+    /* 문구 — 작은 라벨 */
     if (spec.phrase) {
-      var pt = fitText(g, spec.phrase, maxW - 80, 29, 700, FONT, 15);
-      g.textAlign = 'left';
-      g.font = font(pt.size, 700, FONT);
-      g.strokeStyle = 'rgba(0,0,0,0.24)';
-      g.lineWidth = 3;
-      outlineText(g, pt.text, pad + 62, stampY + 10);
-      g.fillStyle = inkFill;
-      g.shadowColor = 'rgba(0,0,0,0.5)';
-      g.shadowBlur = 20;
-      g.fillText(pt.text, pad + 62, stampY + 10);
-      g.shadowBlur = 0;
+      var pt = fitText(g, spec.phrase, textW - 40, phraseSize, 700, FONT, 15);
+      stickerLine(pt.text, tx, phraseBase, pt.size, 700, inkFill, 0.96, 1.4);
+    }
+
+    /* 큰 숫자 — 어떤 사진 위에 얹어도 또렷하게 */
+    stickerLine(fitted.text, tx, bigBase, bigSize, 900, inkFill, 1, -Math.round(bigSize * 0.03));
+    var valueW = (function () { g.font = font(bigSize, 900, FONT); return g.measureText(fitted.text).width; })();
+    if (unit) {
+      stickerLine(unit, tx + valueW + 16, bigBase - Math.round(bigSize * 0.04), unitSize, 700,
+        inkOn ? inkFill : p.accent, 1, 0);
+    }
+
+    /* 맨 아래 한 줄 — 전적이 있으면 그 줄, 없으면 날짜 (같은 날짜를 두 번 쓰지 않음) */
+    var third = spec.tagLine || spec.label || '';
+    if (third) {
+      var l = fitText(g, third, textW - 30, 24, 500, FONT, 16);
+      stickerLine(l.text, tx, labelY, l.size, 500, inkOn ? inkFill : 'rgba(255,255,255,0.92)', 0.94, 0.6);
     }
   }
 
@@ -2639,11 +2751,12 @@
     var ink = inkById(spec.ink);
     var inkOn = ink.id !== 'white';
     var pad = F.pad, maxW = F.W - pad * 2;
+    var tx = pad + 30, textW = maxW - 30;
     var pos = textPosById(spec.textPos).id;
-    var pf = fitText(g, spec.phrase || '', maxW - 66, 48, 800, FONT, 22);
+    var pf = fitText(g, spec.phrase || '', textW - 36, 46, 800, FONT, 22);
     var stamp = spec.top || '';
     var tag = spec.tagLine || '';
-    var blockH = pf.size + 28 + (stamp ? 34 : 0) + (tag ? 32 : 0);
+    var blockH = pf.size + 26 + (stamp ? 32 : 0) + (tag ? 30 : 0);
     var top = F.bottom - blockH - 34;
     if (pos === 'middle') top = (F.safeTop + F.bottom) / 2 - blockH / 2;
     else if (pos === 'top') top = F.safeTop + 120;
@@ -2666,16 +2779,26 @@
 
     g.textAlign = 'left';
     g.lineJoin = 'round';
-    paintShuttle(g, pad + 20, top + pf.size * 0.5, 40, p.accent);
-    stickerText(pf.text, pad + 58, top + pf.size * 0.82, pf.size, 800, ink.fill, 1);
-    var y = top + pf.size + 18;
+    /* 포인트 세로 선 */
+    g.save();
+    g.strokeStyle = p.accent;
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(pad + 2, top + 4);
+    g.lineTo(pad + 2, top + blockH - 4);
+    g.stroke();
+    g.restore();
+
+    stickerText(pf.text, tx, top + pf.size * 0.86, pf.size, 800, ink.fill, 1);
+    var y = top + pf.size + 14;
     if (stamp) {
       tracking(g, 1);
-      stickerText(stamp, pad + 58, y + 10, 21, 600, inkOn ? ink.fill : 'rgba(255,255,255,0.9)', 0.92);
+      stickerText(stamp, tx, y + 10, 21, 600, inkOn ? ink.fill : 'rgba(255,255,255,0.9)', 0.92);
       tracking(g, 0);
     }
     if (tag) {
-      stickerText(tag, pad + 58, y + (stamp ? 44 : 10), 21, 700, inkOn ? ink.fill : p.accent, 0.96);
+      stickerText(tag, tx, y + (stamp ? 42 : 10), 21, 700, inkOn ? ink.fill : p.accent, 0.96);
     }
   }
 
@@ -2948,29 +3071,32 @@
     g.stroke();
   }
 
-  function smashChip(g, x, y, k, v, rot, accent) {
+  /* 오늘 수치 하나 — 네모 박스 대신 라벨 + 큰 숫자 + 짧은 포인트 선 (포스터 타이포) */
+  function smashChip(g, x, y, k, v, rot, accent, align) {
     g.save();
     if (typeof g.translate === 'function') g.translate(x, y);
     if (rot && typeof g.rotate === 'function') g.rotate(rot);
-    g.font = font(19, 800, MONO);
-    tracking(g, 2);
-    var kw = g.measureText(k).width;
-    var fitted = fitText(g, v, 214, 42, 900, FONT, 20);
-    var vw = g.measureText(fitted.text).width;
-    tracking(g, 0);
-    var w = Math.max(kw, vw) + 54, h = 104;
-    g.fillStyle = 'rgba(6,11,9,0.66)';
-    roundRect(g, -w / 2, -h / 2, w, h, 20); g.fill();
-    g.strokeStyle = accent; g.lineWidth = 2.2;
-    roundRect(g, -w / 2, -h / 2, w, h, 20); g.stroke();
-    g.textAlign = 'center';
+    g.textAlign = align === 'right' ? 'right' : 'left';
+    var fitted = fitText(g, String(v), 236, 44, 900, FONT, 20);
     g.fillStyle = accent;
-    g.font = font(19, 800, MONO); tracking(g, 2);
-    g.fillText(k, 0, -16);
+    g.font = font(17, 800, MONO);
+    tracking(g, 3);
+    g.fillText(String(k), 0, -30);
     tracking(g, 0);
     g.fillStyle = '#f7ffdf';
     g.font = font(fitted.size, 900, FONT);
-    g.fillText(fitted.text, 0, 30);
+    g.shadowColor = 'rgba(0,0,0,0.45)';
+    g.shadowBlur = 12;
+    g.fillText(fitted.text, 0, 24);
+    g.shadowBlur = 0;
+    /* 라벨 위 짧은 포인트 선 */
+    g.strokeStyle = accent;
+    g.lineWidth = 2.6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0, -52);
+    g.lineTo(30, -52);
+    g.stroke();
     g.textAlign = 'left';
     g.restore();
   }
@@ -2978,8 +3104,10 @@
   function paintSmash(g, spec, p, F) {
     var W = F.W, H = F.H, pad = F.pad;
     var lime = '#c6f24e', gold = '#f2c14e', ink = '#f7ffdf';
+    var accent = (p && p.accent) ? p.accent : lime;
     var cx = Math.round(W / 2);
-    var cy = Math.round(F.safeTop + (F.H - F.safeTop * 2) * 0.43);
+    var areaTop = F.safeTop, areaH = F.H - F.safeTop * 2;
+    var cy = Math.round(areaTop + areaH * 0.47);
 
     /* 바탕 — 코트 위 스포트라이트 */
     var bg = g.createLinearGradient(0, 0, W * 0.35, H);
@@ -2988,15 +3116,15 @@
     bg.addColorStop(1, '#04070a');
     g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
-    var glow = g.createRadialGradient(cx, cy, 12, cx, cy, W * 0.78);
-    glow.addColorStop(0, 'rgba(198,242,78,0.22)');
-    glow.addColorStop(0.42, 'rgba(198,242,78,0.055)');
+    var glow = g.createRadialGradient(cx, cy, 12, cx, cy, W * 0.80);
+    glow.addColorStop(0, 'rgba(198,242,78,0.20)');
+    glow.addColorStop(0.42, 'rgba(198,242,78,0.05)');
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = glow;
     g.fillRect(0, 0, W, H);
 
     /* 코트 사선 */
-    g.strokeStyle = 'rgba(198,242,78,0.09)';
+    g.strokeStyle = 'rgba(198,242,78,0.08)';
     g.lineWidth = 2;
     for (var c = 0; c < 5; c++) {
       g.beginPath();
@@ -3013,9 +3141,9 @@
 
     /* 충격파 링 3겹 */
     var rings = [
-      { r: 128, w: 12, c: lime, al: 0.92 },
-      { r: 214, w: 7, c: gold, al: 0.68 },
-      { r: 312, w: 3.4, c: 'rgba(247,255,223,0.75)', al: 0.5 }
+      { r: 132, w: 12, c: lime, al: 0.92 },
+      { r: 222, w: 7, c: gold, al: 0.66 },
+      { r: 322, w: 3.4, c: 'rgba(247,255,223,0.72)', al: 0.46 }
     ];
     rings.forEach(function (ring) {
       g.beginPath();
@@ -3030,29 +3158,46 @@
     /* 날카로운 파편 16개 */
     for (var s = 0; s < 16; s++) {
       var sa = s * Math.PI * 2 / 16 + 0.19;
-      shardQuad(g, cx, cy, sa, 118 + (s % 4) * 14, 120 + (s % 5) * 30, 7 + (s % 3) * 3,
-        s % 3 === 0 ? gold : (s % 3 === 1 ? lime : '#f7ffdf'), 0.5 + (s % 3) * 0.16);
+      shardQuad(g, cx, cy, sa, 120 + (s % 4) * 14, 118 + (s % 5) * 30, 7 + (s % 3) * 3,
+        s % 3 === 0 ? gold : (s % 3 === 1 ? lime : '#f7ffdf'), 0.48 + (s % 3) * 0.16);
     }
 
     /* 번개·크랙 라인 */
     for (var k = 0; k < 6; k++) {
-      crackLine(g, cx, cy, k * Math.PI * 2 / 6 + 0.34, 200 + (k % 3) * 60, 26, k % 2 ? lime : '#f7ffdf', 2.4);
+      crackLine(g, cx, cy, k * Math.PI * 2 / 6 + 0.34, 196 + (k % 3) * 56, 26, k % 2 ? lime : '#f7ffdf', 2.4);
+    }
+
+    /* 큰 숫자 고스트 — 포스터처럼 배경에 아주 옅게 (빈 아래쪽을 채우는 타이포) */
+    var ghost = String((spec.big && spec.big.value) || '');
+    if (ghost && ghost.length <= 4) {
+      g.save();
+      g.textAlign = 'center';
+      g.font = font(Math.round(W * 0.46), 900, FONT);
+      tracking(g, -Math.round(W * 0.014));
+      g.fillStyle = 'rgba(198,242,78,0.075)';
+      g.fillText(ghost, cx, cy + Math.round(W * 0.30));
+      tracking(g, 0);
+      g.textAlign = 'left';
+      g.restore();
     }
 
     /* 임팩트 플래시 — 라켓 뒤에 깔아 라켓이 플래시를 뚫고 나오는 느낌으로 */
-    var flash = g.createRadialGradient(cx, cy, 2, cx, cy, 180);
-    flash.addColorStop(0, 'rgba(255,255,255,0.52)');
-    flash.addColorStop(0.30, 'rgba(247,255,223,0.22)');
+    var flash = g.createRadialGradient(cx, cy, 2, cx, cy, 190);
+    flash.addColorStop(0, 'rgba(255,255,255,0.50)');
+    flash.addColorStop(0.30, 'rgba(247,255,223,0.20)');
     flash.addColorStop(1, 'rgba(247,255,223,0)');
     g.fillStyle = flash;
     g.beginPath();
-    g.arc(cx, cy, 180, 0, Math.PI * 2);
+    g.arc(cx, cy, 190, 0, Math.PI * 2);
     g.fill();
 
     /* 라켓 — 고른 색 그대로, 스매시 순간의 기울기 (어두운 프레임도 보이게 테두리에 빛) */
     if (spec.showRacket !== false && BM.racketcustom) {
-      var size = Math.min(W * 0.60, 660);
-      BM.racketcustom.drawRacket(g, cx, cy + 150, size, spec.racket, { level: 'prime', rot: -0.5, alpha: 0.99, rim: true });
+      var size = Math.min(W * 0.58, 640);
+      /* 스윙 잔상 — 같은 라켓을 조금씩 다른 각도로 아주 옅게 겹쳐 속도감을 냅니다 */
+      BM.racketcustom.drawRacket(g, cx - 26, cy + 152, size, spec.racket, { level: 'prime', rot: -0.70, alpha: 0.16, rim: false });
+      BM.racketcustom.drawRacket(g, cx + 18, cy + 148, size, spec.racket, { level: 'prime', rot: -0.26, alpha: 0.12, rim: false });
+      BM.racketcustom.drawRacket(g, cx, cy + 150, size, spec.racket, { level: 'prime', rot: -0.48, alpha: 0.99, rim: true });
     }
 
     /* 임팩트 슬래시 — 라켓이 맞은 자리를 가로지르는 짧은 빛 3줄 */
@@ -3060,7 +3205,7 @@
     if (typeof g.translate === 'function') g.translate(cx, cy);
     for (var sl = 0; sl < 3; sl++) {
       var ang = -0.62 + sl * 0.16;
-      var len2 = 210 - sl * 26;
+      var len2 = 214 - sl * 26;
       g.beginPath();
       g.moveTo(Math.cos(ang) * -len2, Math.sin(ang) * -len2);
       g.lineTo(Math.cos(ang) * len2, Math.sin(ang) * len2);
@@ -3074,15 +3219,15 @@
     g.textAlign = 'left';
     g.fillStyle = 'rgba(247,255,223,0.72)';
     tracking(g, 7);
-    g.font = font(26, 800, FONT);
+    g.font = font(24, 800, FONT);
     var brand = 'SHUTTLIX';
-    g.fillText(brand, pad, F.safeTop + 62);
+    g.fillText(brand, pad, F.safeTop + 58);
     tracking(g, 0);
     g.textAlign = 'right';
     g.fillStyle = 'rgba(247,255,223,0.56)';
-    g.font = font(22, 500, MONO);
+    g.font = font(21, 500, MONO);
     tracking(g, 1.4);
-    g.fillText(spec.date || spec.top || '', W - pad, F.safeTop + 62);
+    g.fillText(spec.date || spec.top || '', W - pad, F.safeTop + 58);
     tracking(g, 0);
     g.textAlign = 'left';
 
@@ -3090,51 +3235,59 @@
     var title = phraseText(spec.phrase) || '오늘의 스매시';
     g.textAlign = 'center';
     g.fillStyle = lime;
-    tracking(g, 4.5);
-    g.font = font(22, 900, MONO);
-    g.fillText('SMASH DAY', cx, F.safeTop + 140);
-    tracking(g, -0.6);
-    var tf = fitText(g, title, W - pad * 2, 56, 900, FONT, 28);
+    tracking(g, 6);
+    g.font = font(20, 900, MONO);
+    g.fillText('SMASH DAY', cx, F.safeTop + 128);
+    tracking(g, -1.2);
+    var tf = fitText(g, title, W - pad * 2, 54, 900, FONT, 28);
     g.fillStyle = ink;
     g.font = font(tf.size, 900, FONT);
-    g.fillText(tf.text, cx, F.safeTop + 208);
+    g.fillText(tf.text, cx, F.safeTop + 190);
     tracking(g, 0);
     g.textAlign = 'left';
 
-    /* 오늘의 수치 — 사방으로 퍼진 칩 */
+    /* 오늘의 수치 — 사방으로 퍼진 타이포 (박스 없이) */
     var items = spec.smashItems || [];
     var spot = [
-      { x: cx - 300, y: cy - 236, r: -0.10 },
-      { x: cx + 296, y: cy - 262, r: 0.09 },
-      { x: cx - 306, y: cy + 216, r: 0.08 },
-      { x: cx + 300, y: cy + 246, r: -0.09 }
+      { x: pad + 10, y: cy - 214, r: -0.06, al: 'left' },
+      { x: W - pad - 10, y: cy - 244, r: 0.05, al: 'right' },
+      { x: pad + 10, y: cy + 236, r: 0.05, al: 'left' },
+      { x: W - pad - 10, y: cy + 266, r: -0.05, al: 'right' }
     ];
     items.slice(0, 4).forEach(function (it, i) {
       var sp = spot[i];
-      smashChip(g, sp.x, sp.y, it.k, it.v, sp.r, i % 2 ? gold : lime);
+      smashChip(g, sp.x, sp.y, it.k, it.v, sp.r, i % 2 ? gold : accent, sp.al);
     });
 
-    /* 맨 아래 — 친구 코드 · 브랜드 */
+    /* 맨 아래 — 얇은 선 + 친구 코드 · 브랜드 */
     var baseY = F.H - F.safeBottom - 74;
+    g.save();
+    g.strokeStyle = 'rgba(247,255,223,0.16)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(pad, baseY - 66);
+    g.lineTo(W - pad, baseY - 66);
+    g.stroke();
+    g.restore();
     var code = spec.showCode !== false ? (spec.friendCode || '') : '';
     g.fillStyle = 'rgba(6,11,9,0.72)';
     var label = code || 'MINTON DAILY';
-    g.font = font(34, 900, FONT);
+    g.font = font(32, 900, FONT);
     var lw2 = g.measureText(label).width;
     if (code) {
-      roundRect(g, pad, baseY - 44, lw2 + 64, 76, 38);
+      roundRect(g, pad, baseY - 40, lw2 + 60, 72, 36);
       g.fill();
       g.strokeStyle = 'rgba(198,242,78,0.55)';
       g.lineWidth = 2;
-      roundRect(g, pad, baseY - 44, lw2 + 64, 76, 38);
+      roundRect(g, pad, baseY - 40, lw2 + 60, 72, 36);
       g.stroke();
     }
     g.fillStyle = code ? ink : 'rgba(247,255,223,0.7)';
-    g.fillText(label, pad + (code ? 32 : 0), baseY + 8);
+    g.fillText(label, pad + (code ? 30 : 0), baseY + 8);
     g.textAlign = 'right';
     g.fillStyle = 'rgba(247,255,223,0.5)';
     tracking(g, 5);
-    g.font = font(20, 800, MONO);
+    g.font = font(19, 800, MONO);
     g.fillText(brand, W - pad, baseY + 6);
     tracking(g, 0);
     g.textAlign = 'left';
@@ -4567,6 +4720,8 @@
     paintGlass: paintGlass, paintMood: paintMood, paintStickerMood: paintStickerMood,
     paintReceipt: paintReceipt, receiptRows: receiptRows, barcodeBars: barcodeBars,
     paintMagazine: paintMagazine, dashLine: dashLine,
+    /* bm-v1.113.0 — 필름 캡션 자리(구분선이 스탯 줄을 가로지르지 않는지 테스트) */
+    filmCaption: filmCaption, paintFilm: paintFilm, paintSticker: paintSticker, paintSmash: paintSmash,
     /* bm-v1.112.0 — '내 3D 라켓 함께 담기': 카드 시트와 일지 저장 스트립이 같은 설정을 씁니다 */
     paintRacketTag: paintRacketTag, racketTagOf: racketTagOf, racketTagBox: racketTagBox,
     racketOn: function () {

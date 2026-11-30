@@ -152,7 +152,7 @@
   });
 
   test('v1.84 등급: 해금 가격이 등급을 따라 하트 1~7개다(일반 1 · 레어 2 · 에픽 3 · 레전드 4~7)', function () {
-    /* bm-v1.112.0 — 카테고리별 1위 '최상위 파츠'는 레전드 안에서도 가장 비싼 4~7하트입니다 */
+    /* bm-v1.113.0 — 카테고리별 1위 '최상위 파츠'는 레전드 안에서도 가장 비싼 4~7하트입니다 */
     var band = { common: [1, 1], rare: [2, 2], epic: [3, 3], legend: [4, 7] };
     var checked = 0;
     RC.SLOTS.forEach(function (slot) {
@@ -201,7 +201,7 @@
   test('v1.84 효과: 효과 칸에 8종, 없음은 무료 · 나머지는 하트 2~5개', function () {
     eq(RC.SLOTS.indexOf('effect'), 5, '여섯 번째 칸');
     var list = RC.itemsOf('effect');
-    /* bm-v1.112.0 — 셀레스티얼 프리즘 임팩트가 더해져 열일곱 종(스매시 12종) */
+    /* bm-v1.113.0 — 셀레스티얼 프리즘 임팩트가 더해져 열일곱 종(스매시 12종) */
     eq(list.length, 17, '열일곱 종');
     eq(list.filter(function (it) { return it.smash; }).length, 12, '스매시 연출 12종');
     var byId = {};
@@ -394,15 +394,15 @@
 
   test('v1.81 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.112.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.113.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시');
-    includes(readRoot('app.js'), "version: 'v1.112.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.112.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-2', '스타일 캐시 키');
+    includes(readRoot('app.js'), "version: 'v1.113.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.113.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.112.0', 'TWA 이름');
-    eq(twa.appVersionCode, 106, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.112.0', 'README');
+    eq(twa.appVersionName, '1.113.0', 'TWA 이름');
+    eq(twa.appVersionCode, 107, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.113.0', 'README');
     includes(readRoot('test/run.js'), 'test/v181.test.js', '테스트 목록');
   });
 
