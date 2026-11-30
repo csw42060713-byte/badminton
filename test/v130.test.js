@@ -483,7 +483,7 @@
     if (!hasNode) return;
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.118.0'", 'sw.js');
     includes(readRoot('app.js'), "version: 'v1.118.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-7', 'index.html 스타일 캐시');
+    includes(readRoot('index.html'), 'styles.css?v=20261130-8', 'index.html 스타일 캐시');
     includes(readRoot('index.html'), 'js/scoreboard.js', 'scoreboard 스크립트');
     includes(readRoot('index.html'), 'js/timer.js', 'timer 스크립트');
     includes(readRoot('sw.js'), "'./js/scoreboard.js'", '서비스워커 캐시: scoreboard');

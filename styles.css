@@ -8973,7 +8973,10 @@ button.rkset__chip:active { transform: scale(0.97); }
   .btn--sm, .chip, .chip--sm, .seg__btn, .mtab, .fbtn, .fall,
   .codechip, .sharebar__rkbtn, .rk3d__tab, .rkmotion, .sb__team,
   .bgp__tab, .sbfull__rot, .rk3d__full, .rk3d__sound,
-  .vitewhen__date, .vitewhen__time, .viteform__pick { min-height: 44px; }
+  .vitewhen__date, .vitewhen__time, .viteform__pick,
+  .rkwp__chip, .rkwp__re, .rkwp__link { min-height: 44px; }
+  .rkwp .btn { min-height: 44px; }
+  .rkwp__re, .rkwp__link { display: inline-flex; align-items: center; }
   /* 카드 안에서 더 작게 잡아 둔 규칙보다 우선하도록 화면 뿌리를 붙입니다 */
   #main .btn, #sheet .btn, .bgp__panel .btn, #sbfull .btn { min-height: 44px; }
   #main .btn--sm, #sheet .btn--sm, .bgp__panel .btn--sm { min-height: 44px; }

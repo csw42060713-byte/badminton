@@ -235,7 +235,7 @@
     includes(sw, 'bm-v1.118.0', 'sw 변경 이력');
     includes(app, "version: 'v1.118.0'", 'app 버전');
     includes(readRoot('js/push.js'), "version: 'v1.118.0'", 'push 버전');
-    includes(idx, 'styles.css?v=20261130-7', '스타일 캐시 키');
+    includes(idx, 'styles.css?v=20261130-8', '스타일 캐시 키');
     eq(twa.appVersionName, '1.118.0', 'TWA 이름');
     eq(twa.appVersion, '1.118.0', 'TWA appVersion');
     eq(twa.appVersionCode, 112, 'TWA 코드');

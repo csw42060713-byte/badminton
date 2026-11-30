@@ -255,7 +255,7 @@
     includes(sw, "var VERSION = 'bm-v1.118.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
     includes(app, "version: 'v1.118.0'", 'app.js');
-    includes(index, 'styles.css?v=20261130-7', 'styles.css 캐시 키');
+    includes(index, 'styles.css?v=20261130-8', 'styles.css 캐시 키');
     eq(twa.appVersionName, '1.118.0', 'TWA 이름');
     eq(twa.appVersion, '1.118.0', 'TWA appVersion');
     eq(twa.appVersionCode, 112, 'TWA 코드');

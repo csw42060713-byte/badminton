@@ -256,7 +256,7 @@
     eq(twa.appVersionCode, 112, 'TWA 코드');
     eq(twa.appVersion, '1.118.0', 'TWA 버전');
     var index = readRoot('index.html');
-    includes(index, 'styles.css?v=20261130-7', 'styles.css 캐시 주소');
+    includes(index, 'styles.css?v=20261130-8', 'styles.css 캐시 주소');
     includes(readRoot('test/run.js'), 'test/v153.test.js', '테스트 목록');
     includes(readRoot('sw.js'), "'./js/pose.js'", '서비스워커 캐시 목록 그대로');
     includes(readRoot('sw.js'), "'./js/ai.js'", '서비스워커 캐시 목록 그대로');
