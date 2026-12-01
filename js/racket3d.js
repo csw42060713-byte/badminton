@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.118.0';
+  var REV = '1.119.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -157,7 +157,24 @@
   function gripBumpOf(weave) {
     if (weave === 'towel') return towelTexture();
     if (weave === 'perf') return perfTexture();
+    if (weave === 'diag') return diagTexture();
     return ribTexture();
+  }
+
+  /* bm-v1.119.0 — 네온 투톤(대각선) 래핑의 비스듬한 결
+   *  · 가로 주름(rib) 대신 45°로 기울어진 흰·검 줄을 새겨, 한 칸마다 색이 바뀌는
+   *    두 색 나선과 만나 '비스듬하게 감긴 오버그립'으로 보입니다. */
+  function diagTexture() {
+    return canvasDraw('diag', 64, 64, function (g, w, h) {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      g.lineWidth = 2;
+      for (var d = -h; d < w + h; d += 6) {
+        g.strokeStyle = 'rgba(0,0,0,0.30)';
+        g.beginPath(); g.moveTo(d, 0); g.lineTo(d + h, h); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.20)';
+        g.beginPath(); g.moveTo(d + 2, 0); g.lineTo(d + h + 2, h); g.stroke();
+      }
+    }, { srgb: false, repeat: [1, 6] });
   }
 
   /* 스튜디오 환경맵 — 금속·카본이 비출 소프트박스 (등거리 원통) */
@@ -637,15 +654,17 @@
 
   /* 거트(스트링) 재질 — 줄 상태가 'worn'(3일 넘게 쉬어 느슨함)이면
    * 광택이 살짝 가라앉아, 쇼룸에서도 '줄이 느슨해졌구나' 가 눈으로 보입니다 (bm-v1.112.0).
-   *  · 색은 그대로 두고 발광·환경 반사·거친 정도만 조금 낮춥니다(사진에서 은은하게 무해). */
+   *  · 색은 그대로 두고 발광·환경 반사·거친 정도만 낮춥니다(사진에서 은은하게 무해).
+   *  · bm-v1.119.0 — 3D 쇼룸에서 '느슨함'이 더 분명히 보이게 광택을 한 단계 더 죽였습니다
+   *    (거친 정도 0.68 · 발광 0.14 · 반사 0.26 — 새 줄과 나란히 보면 바로 알아보입니다). */
   function stringMaterial(T, hex, level) {
     var loose = level === 'worn';
     return new T.MeshStandardMaterial({
       color: new T.Color(hex || '#c6f24e'),
-      metalness: 0.05, roughness: loose ? 0.62 : 0.50,
+      metalness: loose ? 0.02 : 0.05, roughness: loose ? 0.68 : 0.50,
       emissive: new T.Color(hex || '#c6f24e'),
-      emissiveIntensity: loose ? 0.22 : 0.40,
-      envMapIntensity: loose ? 0.34 : 0.55,
+      emissiveIntensity: loose ? 0.14 : 0.40,
+      envMapIntensity: loose ? 0.26 : 0.55,
       side: T.DoubleSide
     });
   }
@@ -787,7 +806,9 @@
     var turns = Math.max(3, Math.round(len / pitch));
     var steps = Math.max(36, turns * 20);
     var colors = opts.colors && opts.colors.length ? opts.colors : ['#1d2124'];
-    var perBand = 3;                         /* 한 색이 이어지는 바퀴 수 */
+    /* perBand — 한 색이 이어지는 바퀴 수. bm-v1.119.0 네온 투톤(대각선)은 1로 두어
+     *  바퀴마다 색이 바뀌며 비스듬한 사선 줄무늬가 됩니다. */
+    var perBand = opts.perBand == null ? 3 : Math.max(1, opts.perBand);
     var group = new T.Group();
     var rail = [
       { dy: -half, r: radius },
@@ -1170,7 +1191,7 @@
     var bedGroup = new T.Group();
     bedGroup.userData.slot = 'string';
     group.add(bedGroup);
-    var sagZ = look.level === 'worn' ? 1.3 : 0;
+    var sagZ = look.level === 'worn' ? 1.9 : 0;
     var mainMat = stringMaterial(T, look.string.color, look.level);
     var crossMat = stringMaterial(T, look.string.color, look.level);
     var mainPts = [], crossPts = [], si;
@@ -1186,6 +1207,7 @@
       if (cv2) crossPts.push(linePts(cv2[0], sy, cv2[1], sy, sagZ * 0.85, 7));
     }
     /* 줄이 끊긴 상태 — 세로 3가닥·가로 1가닥이 끊어져 끝이 벌어지고 밖으로 말립니다 */
+    var frays = [];
     if (look.level === 'broken') {
       var cutPlan = brokenStringPlan(mainPts.length, crossPts.length);
       var splay = function (line, fromStart, gap, swing, horiz) {
@@ -1209,6 +1231,9 @@
         var cm = new T.Mesh(stringRibbon(T, curl, 0.33, 0), mainMat);
         cm.position.z = z;
         bedGroup.add(cm);
+        /* bm-v1.119.0 — 끊긴 가닥 끝을 모아 둔다: renderFrame 이 살랑살랑 흔들어
+         *  '줄이 끊어졌다'는 것이 정지 화면에서도 바로 보이게 합니다. */
+        frays.push({ mesh: cm, z: z });
       };
       cutPlan.mains.forEach(function (c) {
         var line = mainPts[c.i];
@@ -1247,6 +1272,7 @@
     });
     parts.strings = bedGroup;
     parts.mainMat = mainMat;
+    if (frays.length) parts.frays = frays;
 
     /* --- ⑤ 스텐실 — 거트에 찍힌 마크 --- */
     if (look.stencil.id && look.stencil.id !== 'none') {
@@ -1334,19 +1360,20 @@
 
     /* --- ⑨ 오버그립 나선 — 겹쳐 감긴 주름 + 마감 테이프 --- */
     var gripColors = [look.grip.color];
-    if (look.grip.weave === 'twotone' && look.grip.color2) gripColors.push(look.grip.color2);
+    if ((look.grip.weave === 'twotone' || look.grip.weave === 'diag') && look.grip.color2) gripColors.push(look.grip.color2);
     var spiral = gripSpiral(T, {
       radius: gm.gripR * 0.97,
       y0: 5.5, len: gripLen - 12,
       pitch: 11.4, thick: 0.6,
       colors: gripColors,
+      perBand: look.grip.weave === 'diag' ? 1 : 3,
       bump: gripBumpOf(look.grip.weave),
       material: new T.MeshStandardMaterial({
         vertexColors: true, metalness: 0.05,
         roughness: look.grip.weave === 'towel' ? 0.96 : (look.grip.weave === 'perf' ? 0.74 : 0.62),
         bumpMap: gripBumpOf(look.grip.weave),
         bumpScale: look.grip.weave === 'towel' ? 0.85 : (look.grip.weave === 'perf' ? 0.6 : 0.4),
-        envMapIntensity: look.grip.weave === 'perf' ? 1.4 : 0.32, side: T.DoubleSide
+        envMapIntensity: look.grip.weave === 'perf' ? 1.4 : (look.grip.weave === 'diag' ? 0.52 : 0.32), side: T.DoubleSide
       })
     });
     group.add(spiral);
@@ -1354,7 +1381,7 @@
 
     var tape = new T.Mesh(
       new T.CylinderGeometry(gm.gripR * 0.99, gm.gripR * 0.99, 3.4, 10, 1, true),
-      accentMaterial(T, look.grip.weave === 'twotone' ? look.grip.color2 || '#20252b' : look.grip.color, { metal: 0.2, rough: 0.55, glow: 0.02 })
+      accentMaterial(T, look.grip.weave === 'twotone' || look.grip.weave === 'diag' ? look.grip.color2 || '#20252b' : look.grip.color, { metal: 0.2, rough: 0.55, glow: 0.02 })
     );
     tape.material.side = T.DoubleSide;
     tape.position.y = gripLen - 5.2;
@@ -1368,16 +1395,21 @@
       parts.ink = inkMesh;
     }
 
-    /* --- ⑩ 참 — 목에 매달린 작은 장식 --- */
+    /* --- ⑩ 참 — 목에 매달린 작은 장식 (골드 셔틀 참만 손잡이 끝에) --- */
     var charmGroup = new T.Group();
-    charmGroup.position.set(0, neckY - 6, 0);
+    var isShuttle = look.charm.id === 'goldshuttle';
+    /* bm-v1.119.0 — 골드 셔틀 참은 손잡이 위 콘(그립 꼭대기) 옆에 짧은 줄로 매달려 흔들립니다.
+     *  · 엔드캡 아래는 카메라 화면 밖으로 잘려 보이고, 목에 두면 점만큼 작아 무슨 장식인지 읽히지 않았습니다.
+     *  · 그립(반지름 13.6) 밖으로 비켜 세우지 않으면 손잡이 속에 묻혀 보이지 않습니다. */
+    charmGroup.position.set(0, isShuttle ? gripLen + 6 : neckY - 6, 0);
     if (look.charm.id && look.charm.id !== 'none') {
+      var cordLen = isShuttle ? 16 : 14;
       var cord = new T.Mesh(
-        new T.CylinderGeometry(0.35, 0.35, 14, 6),
+        new T.CylinderGeometry(0.35, 0.35, cordLen, 6),
         new T.MeshStandardMaterial({ color: new T.Color('#2b3238'), metalness: 0.2, roughness: 0.8 })
       );
-      cord.position.set(0, -7, 5);
-      cord.rotation.x = 0.18;
+      cord.position.set(0, -cordLen / 2, isShuttle ? 10 : 5);
+      cord.rotation.x = isShuttle ? 0.66 : 0.18;
       charmGroup.add(cord);
       var cmat = new T.MeshPhysicalMaterial({
         color: new T.Color(look.charm.color), metalness: 0.9, roughness: 0.22,
@@ -1428,6 +1460,61 @@
         tail.position.set(-1.4, 6.6, -0.6);
         tail.rotation.z = 0.42;
         ch.add(tail);
+      } else if (look.charm.id === 'goldshuttle') {
+        /* bm-v1.119.0 — 골드 셔틀 참: 손잡이 끝에서 흔들리는 금빛 미니 셔틀콕.
+         *  · 항목 하나에 '흔들리는 축'(swing)을 두고, 그 안에 깃·코르크를 답니다.
+         *    축을 돌리면 셔틀콕이 줄에 매달린 것처럼 좌우로 흔들립니다(renderFrame).
+         *  · 깃은 위로 벌어지고 코르크는 아래 — 실제 셔틀콕을 거꾸로 매단 모양입니다. */
+        ch = new T.Group();
+        var swing = new T.Group();
+        /* 혼들리는 중심을 줄이 달린 곳(깃 끝)에 둔다 — 아래 코르크가 꼬리처럼 혼들입니다 */
+        swing.position.set(0, 0.4, 0);
+        swing.rotation.z = 0.26;          /* 살짝 비껴 매달려 깃이 보이게 */
+        var skirtMat = new T.MeshPhysicalMaterial({
+          color: new T.Color('#f7d97a'), metalness: 0.72, roughness: 0.24,
+          clearcoat: 0.9, clearcoatRoughness: 0.12, emissive: new T.Color('#f2c14e'),
+          emissiveIntensity: 0.34, envMapIntensity: 1.9, side: T.DoubleSide,
+          transparent: true, opacity: 0.97
+        });
+        /* 깃(위, 넓게) → 코르크(아래, 둥글게) — 줄에 매달린 실제 셔틀콕 모양
+         *  · 속이 빈 원뿔 하나면 작게 볼 때 '금색 종'처럼 보여, 깃 8장을 따로 세워
+         *    사이가 벌어진 실제 깃 모양으로 만들었습니다. */
+        var skirt = new T.Mesh(new T.ConeGeometry(2.9, 8.0, 14, 1, true), skirtMat);
+        skirt.rotation.x = Math.PI;        /* 넓은 쪽(깃 끝)이 위로 */
+        swing.add(skirt);
+        var corkMat = new T.MeshPhysicalMaterial({
+          color: new T.Color(look.charm.color), metalness: 0.95, roughness: 0.2,
+          clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.9,
+          emissive: new T.Color('#f2c14e'), emissiveIntensity: 0.18
+        });
+        var cork = new T.Mesh(new T.SphereGeometry(2.3, 18, 14), corkMat);
+        cork.scale.set(1, 0.84, 1);
+        cork.position.y = -4.6;
+        swing.add(cork);
+        /* 깃 끝을 감싸는 금테 — 위에서 봐도 셔틀콕으로 읽힙니다 */
+        var rimG = new T.Mesh(new T.TorusGeometry(3.35, 0.3, 8, 24), corkMat);
+        rimG.rotation.x = Math.PI / 2;
+        rimG.position.y = 3.2;
+        swing.add(rimG);
+        /* 깃 8장 — 위로 갈수록 벌어지고, 사이가 살짝 비어 셔틀콕 실루엣이 남습니다 */
+        var bladeMat = new T.MeshPhysicalMaterial({
+          color: new T.Color('#ffe6a6'), metalness: 0.55, roughness: 0.32,
+          clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 1.6,
+          emissive: new T.Color('#f2c14e'), emissiveIntensity: 0.22,
+          transparent: true, opacity: 0.9, side: T.DoubleSide
+        });
+        for (var fi = 0; fi < 8; fi++) {
+          var ang = (fi / 8) * Math.PI * 2;
+          var blade = new T.Mesh(new T.BoxGeometry(1.15, 7.4, 0.18), bladeMat);
+          /* 아래(코르크 쪽)는 좁게 · 위(깃 끝)는 넓게 — 살짝 기울여 벌립니다 */
+          blade.position.set(Math.cos(ang) * 1.55, -0.4, Math.sin(ang) * 1.55);
+          blade.rotation.y = -ang;
+          blade.rotation.z = Math.cos(ang) * 0.30;
+          blade.rotation.x = -Math.sin(ang) * 0.30;
+          swing.add(blade);
+        }
+        ch.add(swing);
+        parts.charmSwing = swing;
       } else {
         ch = new T.Group();
         var body = new T.Mesh(new T.CylinderGeometry(2.2, 3.2, 3.6, 5), cmat);
@@ -1435,8 +1522,9 @@
         topS.position.y = 2.4;
         ch.add(body); ch.add(topS);
       }
-      ch.position.set(0, -16.5, 6.5);
-      ch.scale.setScalar(1.5);
+      ch.position.set(0, isShuttle ? -15 : -16.5, isShuttle ? 16 : 6.5);
+      /* 셔틀콕은 조금 크게 — 손잡이 끝에서도 모양이 알아보이게 */
+      ch.scale.setScalar(isShuttle ? 9.5 : 1.5);
       ch.userData.slot = 'charm';
       charmGroup.add(ch);
       parts.charm = ch;
@@ -7069,6 +7157,24 @@
         parts.opal.emissive.copy(opalTmpC);
         parts.opal.emissiveIntensity = 0.82 + 0.16 * Math.sin(oph * 6.2);
         if (parts.opal.sheenColor) parts.opal.sheenColor.setHSL((oph + 0.42) % 1, 0.72, 0.80);
+      }
+
+      /* bm-v1.119.0 — 끊긴 줄 가닥은 살랑살랑 흔들리고, 골드 셔틀 참은 줄에 매달린 채 좌우로 흔들립니다.
+       *  · 정지 화면에서도 '줄이 끊어졌다·셔틀콕이 매달렸다'가 바로 읽히게 하는 연출입니다.
+       *  · 값은 시간만 보고 계산해(프레임 간 누적 없음) 스매시·모션 중에도 어깨너머로 어긋나지 않습니다. */
+      if (parts.charmSwing) {
+        var swT = now / 1000;
+        parts.charmSwing.rotation.z = 0.26 + Math.sin(swT * 1.7) * 0.22;
+        parts.charmSwing.rotation.x = Math.sin(swT * 1.25 + 0.9) * 0.12;
+      }
+      if (parts.frays && parts.frays.length) {
+        var frT = now / 1000;
+        for (var fq = 0; fq < parts.frays.length; fq++) {
+          var fr = parts.frays[fq];
+          var ph = fq * 1.7;
+          fr.mesh.position.y = Math.sin(frT * 2.6 + ph) * 0.9;
+          fr.mesh.position.z = fr.z + Math.sin(frT * 3.1 + ph) * 0.9;
+        }
       }
 
       /* 시점 */

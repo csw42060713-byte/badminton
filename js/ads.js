@@ -563,9 +563,15 @@
     var actions = (ctx && ctx.actions) || store.actions || {};
     var R = rules();
     var need = Math.max(1, Math.round(numVal(opts.need, R.MATCH_COST)));
+    var READY_TEXT = '하트가 모였어요 · 아래 버튼을 누르면 바로 이어져요.';
     var allowMy = opts.allowMy !== false;
     var stopTicker = null;
     var syncOnce = false;   /* 서버 잔액 확인은 시트 한 번 열 때 한 번만 (bm-v1.105.0) */
+    /* bm-v1.119.0 — 광고를 보고 하트가 모자란 만큼이 채워지면, 다시 열린 시트에서
+     *  '이어서 하기' 버튼을 맨 눈에 띄게 + 화면에 보이게 끌어올립니다.
+     *  filledNow 는 그 시트 한 번에만 참 — 1초 타이머가 안내 줄을 덮어써도
+     *  같은 말('하트가 모였어요')이 유지됩니다. */
+    var filledNow = false;
 
     function hearts() { return (store.state.data && store.state.data.hearts) || {}; }
     function live() { return getStatus(hearts()); }
@@ -641,9 +647,9 @@
           ? '<button type="button" class="btn btn--primary btn--big mt8" data-charge="ad-fill" data-ad-fill>' +
             '광고 보고 +' + (numVal(s.adReward, 1) + numVal(s.dailyBoostLeft, 0)) + ' 받기</button>'
           : '') +
-        '<p class="hint" data-hint>' + escText(hintText(s)) + '</p>' +
+        '<p class="hint" data-hint>' + escText(filledNow ? READY_TEXT : hintText(s)) + '</p>' +
         (enough
-          ? '<button type="button" class="btn btn--primary btn--big mt8" data-charge="continue">' +
+          ? '<button type="button" class="btn btn--primary btn--big mt8' + (filledNow ? ' is-ready' : '') + '" data-charge="continue">' +
             escText(opts.continueLabel || (typeof opts.onContinue === 'function' ? '이어서 하기' : '닫기')) + '</button>' +
             (allowMy ? '<button type="button" class="linkbtn mt8" data-charge="my">MY 하트 카드 보기</button>' : '')
           : '<button type="button" class="btn btn--ghost btn--big mt8" data-charge="my"' + (allowMy ? '' : ' disabled') + '>MY에서 잔액 보기</button>');
@@ -665,6 +671,15 @@
         if (sub) sub.textContent = adMeterText(s);
         var alt = wrap.querySelector('[data-ad-left-t]');
         if (alt) alt.textContent = adLeftText(s);
+        /* bm-v1.119.0 — '하트 K개 부족 · 광고 M번'과 맨 아래 안내 말도 초·횟수가 바뀔 때 함께 다시 쓴다
+         *  (쿨타임이 줄어도 '광고 2번'처럼 지난 숫자가 남아 있지 않게) */
+        var shortRow = wrap.querySelector('[data-ad-short]');
+        if (shortRow) {
+          var shortTxt = adShortText(s, Math.max(0, need - s.balance));
+          if (shortTxt) shortRow.textContent = shortTxt;
+        }
+        var hintRow = wrap.querySelector('[data-hint]');
+        if (hintRow) hintRow.textContent = filledNow ? READY_TEXT : hintText(s);
         var row = wrap.querySelector('[data-ad-row]');
         if (row) row.disabled = !s.canWatchAd;
         var free = wrap.querySelector('[data-free]');
@@ -683,10 +698,10 @@
       stopTicker = function () { if (typeof ci === 'function') ci.call(root, id); };
     }
 
-    function reopen() {
+    function reopen(filled) {
       stop();
       UI.closeSheet();
-      open();
+      open(filled);
     }
 
     function onClick(ev) {
@@ -747,7 +762,10 @@
             UI.toast('하트 +' + res.gained + (res.dailyBoost ? ' (오늘의 부스트 +' + res.dailyBoost + ' 포함)' : '') +
               ' · 오늘 ' + res.remaining + '회 남음');
             UI.haptic(16);
-            reopen();
+            /* bm-v1.119.0 — 광고 한 번으로 필요 하트가 다 모였으면, 다시 열린 시트에서
+             *  '원래 하려던 일' 버튼을 띄워 화면에 보이게 끌어올립니다(자동 결제 없음 —
+             *  마지막 한 번은 사람이 누름). */
+            reopen(live().balance >= need);
           } else if (res && (res.reason === 'limit')) {
             UI.toast('오늘 몫을 모두 받았어요. 내일 다시 만나요!');
             reopen();
@@ -772,8 +790,9 @@
       }
     }
 
-    function open() {
+    function open(filled) {
       stop();
+      filledNow = !!filled;
       var s = live();
       var wrap = UI.openSheet({
         title: opts.title || '하트 충전',
@@ -781,6 +800,15 @@
         onMount: function (w) {
           w.addEventListener('click', onClick);
           if (s.nextAdInSec > 0) startTicker(w);
+          /* 방금 광고로 하트가 모였으면, 이어서 할 버튼을 화면에 보이게 끌어올립니다 */
+          if (filledNow) {
+            var go = w.querySelector('[data-charge="continue"]');
+            if (go && typeof go.scrollIntoView === 'function') {
+              try { go.scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ }
+            }
+            /* 토스트는 띄우지 않습니다 — 버튼을 덮어 오히려 누르기 어려워집니다.
+             *  대신 버튼을 강조(is-ready)하고, 바로 위 안내 줄이 같은 말을 합니다. */
+          }
         }
       });
       /* 시트가 닫히거나 다른 시트로 바뀌면 타이머를 끕니다 (누수 방지) */

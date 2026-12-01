@@ -57,6 +57,18 @@ SEED_ROWS = """
       const i = col[name];
       if (i != null && copy[i] === 'demo_me') copy[i] = me;
     });
+    /* bm-v1.119.0 — 스토어 사진은 흰색 기본 테마(th_def)로 찍습니다.
+     *  픽스처 데모 계정은 나이트 테마라, 테마 값만 흰색으로 바꿔 둡니다. */
+    const ti = col['대상'];
+    if (ti != null && copy[0] != null) {
+      if (String(copy[ti]) === 'th_night') copy[ti] = 'th_def';
+      if (copy[col['사용자ID']] === me) {
+        try {
+          const deco = JSON.parse(copy[col['꾸미기']] || '{}');
+          if (deco && deco.theme) { deco.theme = 'th_def'; copy[col['꾸미기']] = JSON.stringify(deco); }
+        } catch (e) { /* 그대로 */ }
+      }
+    }
     return copy;
   });
   localStorage.setItem(rowsKey, JSON.stringify(rows));
@@ -107,10 +119,13 @@ def main():
             page.add_script_tag(url=f'{BASE}/test/fixtures.js')
             info = page.evaluate(SEED_ROWS)
             print('심은 행:', info['count'], '| meKey:', info['me'])
+            # bm-v1.119.0 — 픽스처 데모 계정은 나이트 테마라, 스토어 사진은 흰색 기본 테마로 다시 찍습니다
             page.reload()
             page.wait_for_function("() => window.BM && document.querySelector('.view')", timeout=15000)
             # 스크롤바만 숨깁니다(overflow-x:hidden을 걸면 body가 스크롤 주인이 되어 window.scrollTo가 먹지 않습니다)
             page.add_style_tag(content='::-webkit-scrollbar{width:0;height:0}*{scrollbar-width:none}')
+            theme = page.evaluate("() => document.documentElement.getAttribute('data-theme')")
+            print('테마:', theme)
             page.wait_for_timeout(900)
 
             def scroll_to(y):
@@ -156,7 +171,7 @@ def main():
                     .filter((el) => el.textContent.trim() === '플레이어 찾기')[0];
                   if (!head) return;
                   const sec = head.closest('section') || head.parentElement;
-                  window.scrollTo(0, Math.max(0, sec.getBoundingClientRect().top + window.scrollY - 30));
+                  window.scrollTo(0, Math.max(0, sec.getBoundingClientRect().top + window.scrollY - 152));
                 }"""
             )
             page.wait_for_timeout(700)
@@ -222,14 +237,14 @@ def main():
             # 6) 📸 내 라켓 자랑 카드 — 꾸민 3D 라켓이 인스타 카드로 (bm-v1.105.0)
             page.evaluate("() => { location.hash = '#/log'; }")
             page.wait_for_timeout(600)
-            # 스토어 이미지용 가상 라켓(골드 프레임 · 타월 그립 · 별 스텐실 · 불꽃 연출)
+            # 스토어 이미지용 가상 라켓(골드 프레임 · 네온 투톤 그립 · 별 스텐실 · 골드 셔틀 참 · 불꽃 연출)
             page.evaluate(
                 """() => {
                   const store = BM.app.ctx.store;
                   store.actions.setGear({ custom: {
-                    body: 'aero', frame: 'gold', string: 'lime', grip: 'towel', stencil: 'star',
-                    charm: 'none', effect: 'fire', initial: 'NR', found: [],
-                    unlocked: ['body:aero','frame:gold','grip:towel','stencil:star','effect:fire']
+                    body: 'aero', frame: 'gold', string: 'lime', grip: 'neon2tone', stencil: 'star',
+                    charm: 'goldshuttle', effect: 'fire', initial: 'NR', found: [],
+                    unlocked: ['body:aero','frame:gold','grip:neon2tone','stencil:star','charm:goldshuttle','effect:fire']
                   } });
                   BM.app.repaint();
                 }"""
@@ -260,12 +275,12 @@ def main():
             page.wait_for_timeout(900)
             page.evaluate(
                 """() => {
-                  /* 스토어용 가상 라켓 — 무광 실버 프레임 · 골드 거트 · 타월 그립 · 별 스텐실 */
+                  /* bm-v1.119.0 스토어용 가상 라켓 — 무광 실버 프레임 · 골드 거트 · 네온 투톤 그립 · 별 스텐실 · 골드 셔틀 참 */
                   const store = BM.app.ctx.store;
                   store.actions.setGear({ custom: {
-                    body: 'smash', frame: 'silver', string: 'gold', grip: 'towel', stencil: 'star',
-                    charm: 'medal', effect: 'goldbolt', initial: 'NR', found: [],
-                    unlocked: ['body:smash','frame:silver','string:gold','grip:towel','stencil:star','charm:medal','effect:goldbolt']
+                    body: 'smash', frame: 'silver', string: 'gold', grip: 'neon2tone', stencil: 'star',
+                    charm: 'goldshuttle', effect: 'goldbolt', initial: 'NR', found: [],
+                    unlocked: ['body:smash','frame:silver','string:gold','grip:neon2tone','stencil:star','charm:goldshuttle','effect:goldbolt']
                   } });
                   localStorage.removeItem('bm_share_prefs_v1');   /* 기본값(라켓 켜짐)으로 */
                   BM.app.repaint();

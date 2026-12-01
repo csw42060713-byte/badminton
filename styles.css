@@ -9034,3 +9034,65 @@ button.rkset__chip:active { transform: scale(0.97); }
   /* 강도 슬라이더 — 트랙은 그대로, 만질 수 있는 높이만 44px */
   input[type="range"] { min-height: 44px; }
 }
+
+/* ============================================================
+ * bm-v1.119.0 — 3D 시트 맨 위 '라켓 회복' 바로가기 시인성
+ *
+ *   줄이 느슨하거나(worn) 끊긴(broken) 자리에서 뜨는
+ *   '오늘 일지 쓰고 라켓 회복하기' / '오늘 새 줄로 갈았어요' 는
+ *   그 화면에서 가장 급한 버튼인데 30px 높이 · 10.6px 글씨로 작아
+ *   손가락으로 누르기 어렵고 흰 기본 테마에서 묻혀 보였습니다.
+ *
+ *   · 누르는 높이 44px · 글씨 12px 이상 · 상태 색으로 꽉 채운 버튼
+ *   · 배지 글씨도 한 단계 키워 3D 라켓을 보기 전에 상태가 먼저 읽히게
+ * ============================================================ */
+.rkstate { gap: 9px; padding: 10px 12px; }
+.rkstate__b { font-size: 13px; }
+.rkstate__tip { font-size: 11.2px; }
+.rkstate__go {
+  min-height: 36px; padding: 0 14px; font-size: 11.8px;
+  border-width: 1.4px; font-weight: 900;
+}
+.rkstate--worn .rkstate__go {
+  background: color-mix(in srgb, var(--warn) 86%, #ffffff);
+  border-color: color-mix(in srgb, var(--warn) 92%, #ffffff);
+  color: #ffffff;
+}
+.rkstate--broken .rkstate__go,
+.rkstate.is-urgent .rkstate__go {
+  background: color-mix(in srgb, var(--bad) 90%, #ffffff);
+  border-color: color-mix(in srgb, var(--bad) 96%, #ffffff);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 14%, transparent);
+}
+@media (pointer: coarse) {
+  /* 손가락으로 누르는 높이 44px — 상태 버튼은 옆 칸이 없어 폭을 넓혀도 안전합니다 */
+  .rkstate__go { min-height: 44px; font-size: 12.4px; padding: 0 16px; }
+}
+
+/* bm-v1.119.0 — 광고 한 번으로 하트가 모였을 때, '이어서 하기' 버튼이 맨 먼저 눈에 들어오게 */
+.btn.is-ready {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn.is-ready { animation: readyNudge 1.5s ease-in-out 2; }
+  @keyframes readyNudge {
+    0%, 100% { transform: none; }
+    50% { transform: scale(1.025); }
+  }
+}
+
+/* bm-v1.119.0 — MY 줄 기록 버튼도 손가락 44px · 흰 기본 테마에서 '기록' 글자가 묻히지 않게 */
+.gear__restung { min-height: 40px; font-size: 11.2px; }
+[data-theme="th_def"] .rkage__fix.is-ghost {
+  color: var(--text-2); border-color: var(--line-2); background: transparent;
+}
+[data-theme="th_def"] .rkage--due .rkage__fix {
+  color: var(--bad); border-color: color-mix(in srgb, var(--bad) 60%, transparent);
+  background: color-mix(in srgb, var(--bad) 12%, #ffffff);
+}
+@media (pointer: coarse) {
+  .gear__restung { min-height: 44px; }
+  .rkage__fix { min-height: 44px; font-size: 11.4px; }
+}

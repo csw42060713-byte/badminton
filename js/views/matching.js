@@ -793,7 +793,15 @@
         UI.toast((opts.letter ? '편지지를 보냈어요. ' : '요청을 보냈어요. ') +
           '상대가 수락하면 하트 ' + (res.cost || D.HEART_RULES.MATCH_COST) + '개가 차감되고 대화가 열려요.');
       } else if (res.reason === 'hearts') {
-        openHeartSheet(ctx, p.userKey, { need: D.HEART_RULES.MATCH_COST, continueLabel: '프로필로 돌아가기' });
+        /* bm-v1.119.0 — 광고·출석으로 하트를 채우면 '원래 하려던 매칭 신청'을 그 자리에서 이어 보냅니다
+         *  (예전엔 프로필로 되돌아가 같은 요청을 다시 눌러야 했습니다).
+         *  · 하트 차감은 수락 때 그대로 — 보내는 것 자체는 돈이 들지 않습니다. */
+        openHeartSheet(ctx, p.userKey, {
+          need: D.HEART_RULES.MATCH_COST,
+          continueLabel: '요청 다시 보내기',
+          why: '1:1 매칭 요청에는 <b>하트 ' + D.HEART_RULES.MATCH_COST + '개</b>가 필요해요. 상대가 수락할 때 차감돼요.',
+          onContinue: function () { releaseRequest(ctx, p, note, opts); }
+        });
       } else if (res.reason === 'already') UI.toast('이미 요청한 상대예요.');
       else if (res.reason === 'locked') UI.toast('잠시만요, 처리 중이에요');
       else if (res.reason === 'offline' || res.reason === 'login') UI.toast(res.message || '인터넷에 연결되면 보낼 수 있어요', 'error');

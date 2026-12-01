@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1108.test.js — bm-v1.118.0
+ * test/v1108.test.js — bm-v1.119.0
  *
  *   👑 최고가 파츠 7종 · 셀레스티얼 크라운 히든 세트 · 💥 바닥 강타 파편화→재조립
  *
@@ -8,7 +8,7 @@
  *   ③ [관리자·스포일러] v1.106 규칙(관리자 전체 완성 · 0~1개 비노출 · 2개 이상 근접 공개)이 그대로
  *   ④ [연출] 효과·임팩트·소리·모션·3D 연출이 모두 이어지고, 2D 폴백도 깨지지 않는다
  *   ⑤ [바닥 강타] 파편 38개 → 흩어짐 → 재조립, 끝나면 라켓은 정상 상태(코드 계약 + 3D API)
- *   ⑥ [서버] heart-rpc-v1.112-all.sql 이 앱 가격표 85품목과 1:1
+ *   ⑥ [서버] heart-rpc-v1.119-all.sql 이 앱 가격표 87품목과 1:1
  *   ⑦ 버전(sw·app·push·TWA·README)
  *
  *   실행: node test/run.js
@@ -99,10 +99,10 @@
     }
   });
 
-  test('v1.108 최상위 파츠: 파츠 81종 · 모션 4종 · 기본 파츠는 그대로 무료', function () {
+  test('v1.108 최상위 파츠: 파츠 83종 · 모션 4종 · 기본 파츠는 그대로 무료', function () {
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 81, '파츠 81종');
+    eq(total, 83, '파츠 83종');
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸 그대로');
     eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종');
     ok(RC.MOTIONS.indexOf('prismspin') >= 0, '프리즘 크라운 스핀');
@@ -329,9 +329,9 @@
    * ⑥ 서버 가격표
    * ============================================================ */
 
-  test('v1.108 SQL: heart-rpc-v1.112-all.sql 이 앱 가격표 85품목과 1:1', function () {
+  test('v1.108 SQL: heart-rpc-v1.119-all.sql 이 앱 가격표 87품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.112-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.119-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -348,7 +348,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 85, '앱 85품목');
+    eq(Object.keys(app).length, 87, '앱 87품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 이번에 추가된 7종이 정확한 값으로 */
@@ -365,16 +365,16 @@
 
   test('v1.108 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.118.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.118.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.118.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-9', '스타일 캐시 키(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.119.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.119.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.119.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261201-1', '스타일 캐시 키(CSS 변경 없음)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.118.0', 'TWA 이름');
-    eq(twa.appVersion, '1.118.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 112, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.118.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.119.0', 'TWA 이름');
+    eq(twa.appVersion, '1.119.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 113, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.119.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1108.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.118.0', 'sw 캐시 설명');
+    includes(readRoot('sw.js'), 'bm-v1.119.0', 'sw 캐시 설명');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

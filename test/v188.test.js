@@ -128,7 +128,7 @@
 
   test('v1.88 모델: 줄 상태(prime/worn/broken)가 3D 거트에 그대로 반영된다', function () {
     var js = readRoot('js/racket3d.js');
-    includes(js, "look.level === 'worn' ? 1.3 : 0", '늘어진 줄은 가운데가 처진다');
+    includes(js, "look.level === 'worn' ? 1.9 : 0", '늘어진 줄은 가운데가 더 처진다');
     includes(js, "look.level === 'broken'", '끊긴 줄 처리');
     includes(js, 'brokenStringPlan(mainPts.length, crossPts.length)', '끊긴 줄 배치');
     includes(js, 'line[idx].y += (fromStart ? -1 : 1) * gap * k', '끊긴 끝이 벌어진다');
@@ -254,7 +254,7 @@
     var js = readRoot('js/racket3d.js');
     includes(js, "cv.addEventListener('pointerdown'", '드래그 시작');
     includes(js, "cv.addEventListener('pointermove'", '드래그 회전');
-    /* bm-v1.118.0 — 탭 판정을 누적 8px → 시작점 12px 기준으로 바꿨습니다 */
+    /* bm-v1.119.0 — 탭 판정을 누적 8px → 시작점 12px 기준으로 바꿨습니다 */
     includes(js, 'd.path > TAP_SLOP', '짧은 탭 판정(시작점 12px 안)');
     includes(js, 'if (mode !== \'paint\') { api.smash(); return; }', '스매시 모드에서 톡 = 스매시');
     includes(js, 'RC().pickSlot(host, ctx, slot)', '꾸미기 모드에서 부위 탭');
@@ -305,15 +305,15 @@
 
   test('v1.88 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.118.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.118.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.118.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-9', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.119.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.119.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.119.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261201-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.118.0', 'TWA 이름');
-    eq(twa.appVersion, '1.118.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 112, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.118.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.119.0', 'TWA 이름');
+    eq(twa.appVersion, '1.119.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 113, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.119.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v188.test.js', '테스트 목록');
     includes(readRoot('test/run.js'), 'js/racket3d.js', '테스트가 3D 모듈을 함께 읽는다');
   });

@@ -226,9 +226,9 @@
    * 3. 파츠 라인업 — 그립 8색 · 임팩트 6종
    * ============================================================ */
 
-  test('v1.95 파츠: 그립에 세트 색 8종이 더해지고 최상위 1종까지 18종이다', function () {
+  test('v1.95 파츠: 그립에 세트 색 8종이 더해지고 최상위 1종까지 19종이다', function () {
     var grips = RC.itemsOf('grip');
-    eq(grips.length, 18, '그립 18종');
+    eq(grips.length, 19, '그립 19종');
     ['gold', 'crimson', 'ice', 'emerald', 'violet', 'rose', 'white', 'sunset'].forEach(function (id) {
       var it = RC.itemOf('grip', id);
       ok(!!it, '그립 ' + id);
@@ -351,9 +351,9 @@
    * 5. SQL — 새 그립·임팩트도 하트로 살 수 있다
    * ============================================================ */
 
-  test('v1.95 SQL: 최신 가격표(heart-rpc-v1.112-all.sql)에 85개 품목이 모두 있다', function () {
+  test('v1.95 SQL: 최신 가격표(heart-rpc-v1.119-all.sql)에 87개 품목이 모두 있다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.112-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.119-all.sql');
     includes(sql, 'bm_racket_price', '가격표');
     includes(sql, 'grant execute on function public.heart_balance', '잔액 함수 권한');
     includes(readRoot('supabase/heart-rpc-v1.95-all.sql'), 'grant execute on function public.heart_spend', '구매 함수 권한(v1.95)');
@@ -374,8 +374,8 @@
     Object.keys(RC.BODIES).forEach(function (id) {
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
-    /* bm-v1.118.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 = 85개 */
-    eq(Object.keys(app).length, 85, '앱 85개 품목');
+    /* bm-v1.119.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 + v1.119 2종 = 87개 */
+    eq(Object.keys(app).length, 87, '앱 87개 품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격 일치'); });
     ['grip:gold', 'grip:violet', 'effect:aurora', 'effect:snow', 'frame:gold'].forEach(function (k) {
       ok(db[k] != null, 'SQL 에 ' + k);
@@ -414,16 +414,16 @@
 
   test('v1.95 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.118.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.118.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.118.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261130-9', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.119.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.119.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.119.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261201-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.118.0', 'TWA 이름');
-    eq(twa.appVersion, '1.118.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 112, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.118.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.119.0', 'TWA 이름');
+    eq(twa.appVersion, '1.119.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 113, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.119.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v195.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.118.0', 'sw 이력');
+    includes(readRoot('sw.js'), 'bm-v1.119.0', 'sw 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

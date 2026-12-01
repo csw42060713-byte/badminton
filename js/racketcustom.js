@@ -111,7 +111,11 @@
         { id: 'aqua', name: '아쿠아', color: '#63e0d6', heart: 2, rarity: 'rare', weave: 'perf', note: '물빛 천공 오버그립' },
         { id: 'copper', name: '코퍼', color: '#b97247', heart: 2, rarity: 'rare', note: '구리빛 오버그립' },
         /* bm-v1.108.0 — 👑 카테고리 1위 그립: 오로라빛 천공 오버그립 */
-        { id: 'royalaurora', name: '로열 오로라', color: '#4b45b5', heart: 4, rarity: 'legend', weave: 'perf', note: '오로라빛 천공 오버그립' }
+        { id: 'royalaurora', name: '로열 오로라', color: '#4b45b5', heart: 4, rarity: 'legend', weave: 'perf', note: '오로라빛 천공 오버그립' },
+        /* bm-v1.119.0 — 네온 투톤: 네온 라임과 차콜이 대각선으로 엇갈려 감기는 랩핑(weave: 'diag')
+         *  · 기존 투톤 네온(weave: 'twotone')은 위아래로 색이 나뉘고,
+         *    이쪽은 한 바퀴마다 색이 바뀌어 비스듬한 사선 줄무늬로 보입니다. */
+        { id: 'neon2tone', name: '네온 투톤', color: '#c6f24e', color2: '#20252b', heart: 2, rarity: 'rare', weave: 'diag', note: '대각선으로 엇갈린 네온 랩핑' }
       ]
     },
     stencil: {
@@ -139,7 +143,10 @@
         /* bm-v1.106.0 — 심연 세트용 참: 은은히 빛나는 진주 */
         { id: 'pearl', name: '심해 진주', color: '#dff6ff', heart: 3, rarity: 'epic', note: '물빛으로 빛나는 진주' },
         /* bm-v1.108.0 — 👑 카테고리 1위 참: 프리즘 결정이 매달린 혜성 */
-        { id: 'comet', name: '프리즘 코멧', color: '#bfe3ff', heart: 6, rarity: 'legend', note: '프리즘 결정이 달린 혜성 참' }
+        { id: 'comet', name: '프리즘 코멧', color: '#bfe3ff', heart: 6, rarity: 'legend', note: '프리즘 결정이 달린 혜성 참' },
+        /* bm-v1.119.0 — 골드 셔틀 참: 손잡이 끝에서 바람에 흔들리는 금빛 미니 셔틀콕
+         *  · 3D 쇼룸에서는 줄에 매달린 채 천천히 좌우로 흔들립니다(parts.charmSwing). */
+        { id: 'goldshuttle', name: '골드 셔틀 참', color: '#f2c14e', heart: 3, rarity: 'epic', note: '손잡이 끝에서 흔들리는 금빛 셔틀콕' }
       ]
     },
     /* 색이 아니라 '연출' — 3D 라켓 캔버스에서 움직입니다 */
@@ -1045,6 +1052,12 @@
       /* bm-v1.108.0 — 프리즘 코메트: 길게 늘인 결정 + 짧은 꼬리 */
       s += '<path d="M40 60.4L41.7 65.2L46.4 66.9L41.7 68.6L40 73.4L38.3 68.6L33.6 66.9L38.3 65.2Z" fill="' + col + '" stroke="none"/>' +
         '<path d="M36.4 60.6L33.6 57.6" opacity="0.65"/>';
+    } else if (id === 'goldshuttle') {
+      /* bm-v1.119.0 — 골드 셔틀 참: 코르크는 아래, 깃은 위로 — 미니 라켓에서도 셔틀콕으로 읽히게 */
+      s += '<path d="M36.1 61.4L40 65.8L43.9 61.4" fill="' + col + '" fill-opacity="0.28" stroke="' + col + '" stroke-width="1.1"/>' +
+        '<path d="M37.2 61.8L40 64.8M42.8 61.8L40 64.8" opacity="0.75" stroke-width="0.8"/>' +
+        '<circle cx="40" cy="67.6" r="2.5" fill="' + col + '" stroke="none"/>' +
+        '<circle cx="39.2" cy="66.8" r="0.75" fill="#fff6d8" stroke="none" opacity="0.9"/>';
     }
     return s + '</g>';
   }
@@ -1193,6 +1206,18 @@
       /* 위쪽 네온 · 아래는 블랙 — 경계에 얇은 선 */
       s += '<path d="' + rrectPath(28.6, 62, 6.8, 13, 3.2) + '" fill="' + grip + '" stroke="none"/>' +
         '<path d="M28.6 75L35.4 75" stroke="#ffffff" stroke-width="0.8" opacity="0.45"/>';
+    } else if (weave === 'diag') {
+      /* bm-v1.119.0 — 네온 투톤(대각선): 한 바퀴마다 색이 바뀌는 사선 랩핑.
+       *  그립 사각형 안에서만 보이도록 clipPath 로 잘라 내고, 모서리는 둥근 테로 다시 덮습니다. */
+      var diagId = 'rkdiag' + uid;
+      s += '<clipPath id="' + diagId + '"><path d="' + rrectPath(28.6, 62, 6.8, 26, 3.2) + '"/></clipPath>' +
+        '<g clip-path="url(#' + diagId + ')">';
+      for (var dq = -10; dq < 30; dq += 7) {
+        s += '<path d="M' + (28.6 + dq).toFixed(1) + ' ' + (62 + 26.6) + 'L' + (28.6 + dq + 26.6).toFixed(1) + ' ' +
+          (62 - 0.6) + '" stroke="' + (gripIt.color2 || '#20252b') + '" stroke-width="3.4"/>';
+      }
+      s += '</g>' +
+        '<path d="' + rrectPath(28.6, 62, 6.8, 26, 3.2) + '" fill="none" stroke="#ffffff" stroke-width="0.55" opacity="0.25"/>';
     }
     s += '<path d="M28.6 69L35.4 66.4M28.6 75L35.4 72.4M28.6 81L35.4 78.4" stroke="#ffffff" stroke-width="0.9" opacity="' +
       (weave === 'towel' ? '0.28' : '0.16') + '"/>';
@@ -1387,6 +1412,22 @@
     g.fillStyle = grip;
     roundRectPath(g, 28.6, 62, 6.8, 26, 3.2);
     g.fill();
+    /* bm-v1.119.0 — 네온 투톤(대각선)은 공유 카드 그림에서도 사선 줄무늬로 */
+    var gripIt2 = itemOf('grip', c.grip) || {};
+    if (gripIt2.weave === 'diag' && g.clip) {
+      g.save();
+      roundRectPath(g, 28.6, 62, 6.8, 26, 3.2);
+      g.clip();
+      g.strokeStyle = gripIt2.color2 || '#20252b';
+      g.lineWidth = 3.4;
+      for (var dqc = -10; dqc < 30; dqc += 7) {
+        g.beginPath();
+        g.moveTo(28.6 + dqc, 88.6);
+        g.lineTo(28.6 + dqc + 26.6, 61.4);
+        g.stroke();
+      }
+      g.restore();
+    }
 
     /* bm-v1.98.0 — 그립 이니셜 각인 (공유 카드·공유 그림도 같은 글자) */
     if (c.initial) {
@@ -1426,7 +1467,15 @@
       var cc = colorOf('charm', ch);
       g.strokeStyle = cc; g.fillStyle = cc; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(35, 52); g.lineTo(40, 62); g.stroke();
-      g.beginPath(); g.arc(40, 66, 4.1, 0, Math.PI * 2); g.fill();
+      if (ch === 'goldshuttle') {
+        /* bm-v1.119.0 — 금빛 미니 셔틀콕: 깃 위 · 코르크 아래 */
+        g.beginPath();
+        g.moveTo(36.1, 61.4); g.lineTo(40, 65.8); g.lineTo(43.9, 61.4);
+        g.closePath(); g.stroke();
+        g.beginPath(); g.arc(40, 67.6, 2.5, 0, Math.PI * 2); g.fill();
+      } else {
+        g.beginPath(); g.arc(40, 66, 4.1, 0, Math.PI * 2); g.fill();
+      }
     }
     g.restore();
   }
