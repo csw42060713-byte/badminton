@@ -9549,3 +9549,25 @@ html, body {
 .ring--low { background: radial-gradient(closest-side, var(--card) 76%, transparent 77%), conic-gradient(var(--bad) calc(var(--p) * 1%), color-mix(in srgb, var(--text) 7%, transparent) 0); }
 .ring__num { font-size: 26px; font-weight: 800; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
 .ring__unit { bottom: 13px; font-size: 9.5px; }
+
+/* ---------- ⑪ 테마별 규칙보다 세게 (밤 테마의 반투명 독·헤더 덮어쓰기) ---------- */
+/* [data-theme="th_night"] .tabbar { 88% } 같은 규칙이 위에 있어, 클래스 하나짜리
+ *  .tabbar 규칙으로는 밤 테마에서만 다시 반투명이 됩니다. 속성 선택자를 붙여 이깁니다. */
+[data-theme] .tabbar { background: color-mix(in srgb, var(--card) 97%, var(--bg)); }
+[data-theme] .hdr { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+
+/* ---------- ⑫ 44px 터치 — 모양은 그대로, 누르는 범위만 ---------- */
+@media (pointer: coarse) {
+  /* 궁합순/최근순 같은 작은 정렬 칸 */
+  .sortseg__b { position: relative; }
+  .sortseg__b::after { content: ""; position: absolute; inset: -8px -3px; border-radius: 9px; }
+  /* 매칭 카드의 커스텀 라켓 구경 아이콘 */
+  button.pcard__rk { position: relative; }
+  button.pcard__rk::after { content: ""; position: absolute; inset: -12px -13px; border-radius: 10px; }
+  /* 카드 안 체육관 이름 링크(→지도) */
+  .gymlink { position: relative; }
+  .gymlink::after { content: ""; position: absolute; inset: -14px -6px; border-radius: 8px; }
+  /* 글자 폭이 짧아 44px에 못 미치던 칩 */
+  .chip { min-width: 44px; }
+  .topicbar .chip, .topicpick .chip { min-width: 44px; }
+}

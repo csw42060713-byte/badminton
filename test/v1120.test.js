@@ -142,13 +142,16 @@
   test('v1.120 고정 바: 하단 5개 독도 불투명 + 바깥 띠 + 낮은 그림자', function () {
     if (!hasNode) return;
     var css = readRoot('styles.css');
-    var at = css.lastIndexOf('.tabbar {');
+    var at = css.lastIndexOf('\n.tabbar {');
     ok(at > 0, '.tabbar 규칙');
     var seg = css.slice(at, css.indexOf('}', at));
     includes(seg, 'background: color-mix(in srgb, var(--card) 97%, var(--bg))', '거의 불투명한 바탕');
     includes(seg, 'backdrop-filter: none', '블러 해제');
     includes(seg, 'box-shadow: 0 0 0 6px var(--bg)', '바깥 바탕색 띠');
     excludes(css, '.tabbar::before', '예전 반투명 띠 규칙은 지웠다');
+    /* 밤 테마의 반투명 규칙([data-theme="th_night"] .tabbar)을 이기는 규칙 */
+    includes(css, '[data-theme] .tabbar { background: color-mix(in srgb, var(--card) 97%, var(--bg)); }',
+      '테마와 무관하게 불투명');
   });
 
   test('v1.120 고정 바: 저장하고 AI 분석 바도 같은 결(불투명 · 낮은 그림자)', function () {
