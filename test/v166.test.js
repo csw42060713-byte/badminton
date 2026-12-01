@@ -552,13 +552,13 @@
 
   test('v1.66 버전: sw · app · 스타일 캐시 · TWA가 함께 bm-v1.74.0', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.122.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.122.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261201-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.123.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.123.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261201-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.122.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.122.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 116, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.123.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.123.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 117, 'TWA 버전 코드');
   });
 
   test('v1.66 배선: 테스트 목록에 v166이 들어 있다', function () {

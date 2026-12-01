@@ -3167,19 +3167,10 @@
       crackLine(g, cx, cy, k * Math.PI * 2 / 6 + 0.34, 196 + (k % 3) * 56, 26, k % 2 ? lime : '#f7ffdf', 2.4);
     }
 
-    /* 큰 숫자 고스트 — 포스터처럼 배경에 아주 옅게 (빈 아래쪽을 채우는 타이포) */
-    var ghost = String((spec.big && spec.big.value) || '');
-    if (ghost && ghost.length <= 4) {
-      g.save();
-      g.textAlign = 'center';
-      g.font = font(Math.round(W * 0.46), 900, FONT);
-      tracking(g, -Math.round(W * 0.014));
-      g.fillStyle = 'rgba(198,242,78,0.075)';
-      g.fillText(ghost, cx, cy + Math.round(W * 0.30));
-      tracking(g, 0);
-      g.textAlign = 'left';
-      g.restore();
-    }
+    /* bm-v1.123.0 — 카드 아래쪽에 아주 옅게 겹쳐 그리던 맥락 없는 큰 숫자를 걷어냈습니다.
+     *  운동 시간(65)처럼 맥락 없는 숫자 하나만 크게 떠 보여 '잔여 숫자'로 읽혔기 때문입니다.
+     *  수치는 이미 사방의 타이포 칩(운동 시간 · 컨디션 · 강도 · 오늘 집중)으로 읽히고,
+     *  아래쪽은 빛줄기 · 친구 코드 · 브랜드 줄이 채웁니다. */
 
     /* 임팩트 플래시 — 라켓 뒤에 깔아 라켓이 플래시를 뚫고 나오는 느낌으로 */
     var flash = g.createRadialGradient(cx, cy, 2, cx, cy, 190);
@@ -3438,6 +3429,46 @@
     var list = (state.data && state.data.records) || [];
     if (!id) return list[0] || null;
     return list.filter(function (r) { return String(r.id) === String(id); })[0] || list[0] || null;
+  }
+
+  /* 일지 선택 목록 한 줄 (bm-v1.123.0)
+   *  · 하루에 두 번 기록하면 드롭다운이 '12/1', '12/1'처럼 날짜만 보여 어느 일지인지
+   *    누르기 전엔 알 수 없었습니다. 그래서 날짜 뒤에 그 일지의 핵심만 짧게 붙입니다.
+   *  · 순서 — 운동 시간 → 컨디션 → (통증 | 승패 | 한 훈련) → 두 가지, 24자 안쪽.
+   *    값이 없으면 그 칸은 건너뛰고 다음 값으로 채웁니다(예전 일지도 날짜만 남지 않게). */
+  function logPickHead(r) {
+    if (!r) return '';
+    var day = U.shortDay(r.date) || '';
+    var bits = [];
+    if (r.minutes) bits.push(r.minutes + '분');
+    if (r.cond != null && r.cond !== '') bits.push('컨디션 ' + r.cond);
+    var pain = r.pain || [], done = r.done || [];
+    if (pain.length) bits.push(pain[0] + ' 통증');
+    else if (r.result) bits.push(r.result);
+    else if (done.length) bits.push(done.slice(0, 2).join('·'));
+    var out = day;
+    for (var i = 0; i < bits.length; i++) {
+      var next = out ? (out + ' · ' + bits[i]) : bits[i];
+      if (next.length > 24) break;
+      out = next;
+    }
+    return out || day;
+  }
+
+  /* 목록 전체의 한 줄들 — 그래도 똑같은 줄이 둘이면 기록한 시각(HH:MM)을 덧붙입니다 */
+  function logPickTexts(records) {
+    var list = records || [];
+    var heads = list.map(logPickHead);
+    var seen = {};
+    heads.forEach(function (h) { seen[h] = (seen[h] || 0) + 1; });
+    return list.map(function (r, i) {
+      var head = heads[i];
+      if (seen[head] > 1) {
+        var hhmm = String(r.createdAt || '').split(' ')[1] || '';
+        if (hhmm) head = head + ' · ' + hhmm.slice(0, 5);
+      }
+      return head;
+    });
   }
 
   /* card spec — 그리기에 필요한 값만 (사진은 Image) */
@@ -3936,10 +3967,11 @@
 
     var picker = '';
     if (records.length > 1) {
+      var pickTexts = logPickTexts(records);
       picker = '<label class="flabel"><span>어느 일지로 만들까요</span><select data-sc-field="recordId">' +
-        records.map(function (r) {
+        records.map(function (r, i) {
           return '<option value="' + U.esc(r.id) + '"' + (String(r.id) === String(ui.recordId) ? ' selected' : '') + '>' +
-            U.esc(U.shortDay(r.date) + (r.minutes ? ' · ' + r.minutes + '분' : '') + ((r.done || []).length ? ' · ' + r.done.slice(0, 2).join('·') : '')) +
+            U.esc(pickTexts[i]) +
             '</option>';
         }).join('') + '</select></label>';
     }
@@ -4008,8 +4040,10 @@
       }).join('') + '</div>' +
       '<p class="hint sc__ratiohint">' + hintOf(ui.design, ui.ratio) + '</p></div>';
 
-    /* 글씨 위치 3단 (bm-v1.66.0) — 사진 속 인물·메달을 글씨가 가리지 않게 */
-    var textPosPicks = '<div class="field"><div class="field__label"><span>글씨 위치</span>' +
+    /* 글씨 위치 3단 (bm-v1.66.0) — 사진 속 인물·메달을 글씨가 가리지 않게
+     * bm-v1.123.0 — 스매시 임팩트는 사진을 쓰지 않고 글씨 자리가 카드 안에서 정해져 있어
+     *  이 선택이 아무것도 바꾸지 않습니다. 그런 모드에서는 칸 자체를 숨김니다. */
+    var textPosPicks = '<div class="field sc__textposbox"' + (smash ? ' hidden' : '') + '><div class="field__label"><span>글씨 위치</span>' +
       '<small>인물·메달을 가리지 않게</small></div>' +
       '<div class="seg seg--three sc__textpos" role="group" aria-label="글씨 위치">' + TEXT_POS.map(function (t) {
         var on = textPosById(ui.textPos).id === t.id;
@@ -4082,6 +4116,9 @@
     if (photoBox) photoBox.hidden = sticker || smash;
     var shadeBox = node.querySelector('.sc__shadebox');
     if (shadeBox) shadeBox.hidden = !ui.photo || sticker || smash;
+    /* 글씨 위치 — 스매시 카드는 사진도 없고 자리가 정해져 있어 숨깁니다 (bm-v1.123.0) */
+    var tpb = node.querySelector('.sc__textposbox');
+    if (tpb) tpb.hidden = smash;
     var preview = node.querySelector('.sc__preview');
     if (preview) {
       preview.classList.toggle('is-sticker', sticker);
@@ -4741,6 +4778,8 @@
     _setBgImage: function (id, img) { BG_IMAGES[id] = img; },
     _clearBgImages: function () { BG_IMAGES = {}; BG_LOADING = {}; },
     presetDesignId: presetDesignId, LEGACY_DESIGNS: LEGACY_DESIGNS,
+    /* bm-v1.123.0 — 일지 선택 목록 한 줄(날짜 + 짧은 요약) */
+    logPickHead: logPickHead, logPickTexts: logPickTexts,
     paintMedalImpact: paintMedalImpact, paintHighlightBadge: paintHighlightBadge, paintWinStamp: paintWinStamp,
     paintPhotoTone: paintPhotoTone, drawPhotoBox: drawPhotoBox,
     FRAMES: FRAMES, frameOptionById: frameOptionById, ownsFrame: ownsFrame,

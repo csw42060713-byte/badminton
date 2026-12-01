@@ -138,24 +138,26 @@
   }
 
   /* 하트 부스트 줄 (bm-v1.64.0)
-   *  · 잠김: '한 번 열면 출석·광고 적립이 계속 +1' + '하트 3개로 열기' — 누르면 하트 시트로.
+   *  · 잠김: '하트 N개로 한 번 열면 매일 출석·광고 적립이 +1' + '하트 3개로 열기' — 누르면 하트 시트로.
    *  · 켜짐: '적용 중(+1)' · 끄기 버튼. 상태는 프로필 꾸미기 JSON의 boost 값입니다.
    *  · bm-v1.84.0 — 바로 위 '오늘의 하트 부스트'(무료·광고 1회)와 헷갈리지 않게
-   *    이 줄은 '꾸미기'라고 밝히고, 하트 3개로 무엇이 열리는지 한 줄로 적습니다. */
+   *    이 줄은 '꾸미기'라고 밝히고, 하트 3개로 무엇이 열리는지 한 줄로 적습니다.
+   *  · bm-v1.123.0 — 두 이름이 나란히 서도 무료/유료가 바로 갈리도록 하트로 여는 쪽은
+   *    '영구'를 앞에 붙입니다(한 번 열면 계속 · 하루 1회 무료 줄과 다른 점). */
   function boostLine(hearts) {
     var b = (hearts && hearts.boost) || {};
     var price = Math.max(1, Number(b.price) || 3);
     var owned = !!b.owned, on = !!b.equipped;
     var sub = on ? '적용 중(+' + Math.max(1, Number(b.bonus) || 1) + ') · 출석·광고 적립이 계속 붙어요'
-      : owned ? '켜면 출석·광고 적립이 계속 +1'
-        : '한 번 열면 출석·광고 적립이 계속 +1';
+      : owned ? '켜면 매일 출석·광고 적립이 +1'
+        : '하트 ' + price + '개로 한 번 열면 매일 출석·광고 적립이 +1';
     var btn = owned
       ? '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '" data-act="boost" data-boost="' + (on ? '0' : '1') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '끄기' : '켜기') + '</button>'
       : '<button type="button" class="chip chip--sm" data-act="boost" data-boost="1">하트 ' + price + '개로 열기</button>';
     return '<div class="boostline' + (on ? ' is-on' : '') + '" data-region="boost">' +
       UI.icon('spark') +
       '<span class="boostline__txt">' +
-      '<span class="boostline__t">하트 부스트 · 꾸미기</span>' +
+      '<span class="boostline__t">영구 하트 부스트 · 꾸미기</span>' +
       '<span class="boostline__s">' + U.esc(sub) + '</span></span>' + btn + '</div>';
   }
 
@@ -193,7 +195,7 @@
           openHeartSheet(ctx, {
             need: price,
             intro: function (s) {
-              return '<p class="sheet__text">하트 부스트 — <b>하트 ' + price +
+              return '<p class="sheet__text">영구 하트 부스트 — <b>하트 ' + price +
                 '개</b>로 한 번 열면 계속 써요. 지금 <b>' + s.balance + '개</b> 있어요.' +
                 (s.balance < price ? ' <span class="warn">' + (price - s.balance) + '개 부족</span>' : '') + '</p>';
             },
@@ -1630,7 +1632,7 @@
       /* 하트 부스트 — 출석·광고 적립을 늘리는 꾸미기 (bm-v1.64.0).
        * 꾸미기 상점과 같은 자리에서 열고 켜고 끕니다(시트는 그 자리에서 다시 그립니다).
        * bm-v1.84.0 — MY 하트 카드의 '오늘의 하트 부스트'(무료·광고 1회)와 다름을 이름에 밝힙니다. */
-      '<p class="deco__sub" data-sub="boost">하트 부스트 · 꾸미기 <small>하트로 열면 출석·광고 +1</small></p>' +
+      '<p class="deco__sub" data-sub="boost">영구 하트 부스트 · 꾸미기 <small>하트로 열면 매일 +1</small></p>' +
       boostLine(state.data && state.data.hearts) +
 
       '<h4 class="avstudio__label" data-sec="level">실력(급수)</h4>' +

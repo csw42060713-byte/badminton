@@ -128,10 +128,12 @@
 
     var hearts = D.heartStatus(D.index([]), ME, U.parseYmd(NOW).getTime());
     var html = BM.views.my.heartCard(hearts);
-    includes(html, '하트 부스트 · 꾸미기', '3개로 여는 쪽은 꾸미기');
-    includes(html, '한 번 열면 출석·광고 적립이 계속 +1', '무엇이 열리는지 한 줄로');
+    /* bm-v1.123.0 — 하트로 여는 쪽은 '영구'를 앞에 붙여 무료 줄과 이름이 갈립니다 */
+    includes(html, '영구 하트 부스트 · 꾸미기', '3개로 여는 쪽은 영구 부스트');
+    includes(html, '하트 3개로 한 번 열면 매일 출석·광고 적립이 +1', '무엇이 계속 오르는지 한 줄로');
     includes(html, '하트 3개로 열기', '가격은 버튼에');
     excludes(html, '하트 3개로 한 번 열면 계속', '예전 두루뭉술한 문구는 없음');
+    excludes(html, '<span class="boostline__t">하트 부스트 · 꾸미기', '무료 줄과 같은 이름을 쓰지 않음');
   });
 
   /* =========================================================
@@ -488,14 +490,14 @@
 
   test('v1.84 버전: sw · app · push · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.122.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.122.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.122.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261201-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.123.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.123.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.123.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261201-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.122.0', 'TWA 이름');
-    eq(twa.appVersion, '1.122.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 116, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.122.0', 'README');
+    eq(twa.appVersionName, '1.123.0', 'TWA 이름');
+    eq(twa.appVersion, '1.123.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 117, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.123.0', 'README');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
