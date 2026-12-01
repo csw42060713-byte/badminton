@@ -1704,7 +1704,17 @@
     visiblePlayers: visiblePlayers,
     pendingIncoming: pendingIncoming,
     acceptedIncoming: acceptedIncoming,
-    sentRequests: sentRequests
+    sentRequests: sentRequests,
+    /* bm-v1.121.0 — 앱 진입 편지 날아오기(views/letterfly.js)가 같은 사람 정보
+     *  (사진·급수·성별·체육관)와 같은 수락/거절 함수를 그대로 쓰도록 열어 둡니다.
+     *  (하트 차감·방 생성·실DB 저장 규칙이 목록과 100% 같아집니다) */
+    personOf: personOf,
+    gradePill: gradePill,
+    genderPill: genderPill,
+    metaHtml: metaHtml,
+    overlapLine: overlapLine,
+    acceptRequest: acceptRequest,
+    declineRequest: declineRequest
   };
 
   function filterBarOnly(state) {

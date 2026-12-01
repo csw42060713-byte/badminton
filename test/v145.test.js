@@ -407,10 +407,10 @@
 
   test('v1.45 버전: sw · app · index · TWA가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.120.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.120.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261201-2', '스타일 캐시');
-    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.120.0"', 'TWA 버전');
-    includes(readRoot('twa-manifest.json'), '"appVersionCode": 114', '앱 버전 코드는 그대로');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.121.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.121.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261201-3', '스타일 캐시');
+    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.121.0"', 'TWA 버전');
+    includes(readRoot('twa-manifest.json'), '"appVersionCode": 115', '앱 버전 코드는 그대로');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

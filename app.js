@@ -732,7 +732,7 @@
    * 3) 시작화면으로 돌아갑니다.
    * 서버 삭제가 실패하면 이 기기 데이터도 지우지 않습니다(반쪽 탈퇴 방지).
    */
-  var ACCOUNT_LOCAL_KEYS = ['bm_queue_v1', 'bm_queue_dead_v1', 'bm_cache_v1', 'bm_mode_v1', 'bm_dedupe_v1', 'bm_seen_v1'];
+  var ACCOUNT_LOCAL_KEYS = ['bm_queue_v1', 'bm_queue_dead_v1', 'bm_cache_v1', 'bm_mode_v1', 'bm_dedupe_v1', 'bm_seen_v1', 'bm_letter_seen_v1'];
 
   function wipeAccountLocal(sess) {
     if (!sess) return;
@@ -952,6 +952,13 @@
       resumePush();
       if (store.state.syncError) UI.toast(store.state.syncError, 'error');
       if (!U.readJSON('bm_seen_v1', false)) welcome();
+      /* bm-v1.121.0 — 앱에 들어오면 새 1:1 매칭 요청을 편지지로 한 번 띄웁니다.
+       *  데이터가 다 실리고 첫 화면이 그려진 뒤(1.1초)에, 다른 시트·온보딩이 떠 있으면
+       *  그게 끝난 뒤에(views/letterfly.js 가 잠시 미룹니다) 가장 최근 1건만 보여 줍니다. */
+      setTimeout(function () {
+        if (!store || !BM.letterFly) return;
+        BM.letterFly.maybeShow(ctx);
+      }, 1100);
     });
   }
 
@@ -960,6 +967,7 @@
   function signOut(skipRemote) {
     var sess = BM.auth.session();
     if (store) store.actions.stopListening();
+    if (BM.letterFly && BM.letterFly.reset) BM.letterFly.reset();
     if (sess && sess.kind !== 'guest') {
       var saved = BM.api.savedSession();
       if (saved && saved.url && saved.token) {
@@ -1198,7 +1206,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.120.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.121.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

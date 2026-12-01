@@ -683,7 +683,12 @@
  *             상·하단 고정 바 불투명(뒤 글씨 비침 0), 20px 라운드·넓은 여백,
  *             매칭 카드 3단(프로필+궁합 / 소개+태그 / 액션), 일지 공유 초대·MY 입구 한 줄 정리.
  *             js·css 가 바뀌어 이 VERSION 을 올립니다(styles.css 캐시 키 v=20261201-2). */
-var VERSION = 'bm-v1.120.0';
+/* bm-v1.121.0 — 💌 1:1 매칭 편지지 날아오기: 앱에 들어오면 새 매칭 요청 봉투가 위에서
+ *             포물선으로 날아와 착지하고 뚜껑이 열리며 크림 톤 편지지가 펼쳐집니다
+ *             (이 기기에서 처음 보는 요청 1건만 · 본 요청은 기기에 기록 · 수락/거절은
+ *             매칭 목록과 같은 규칙 · motion 줄이기 존중). views/letterfly.js 새 파일,
+ *             js·css 가 바뀌어 이 VERSION 을 올립니다(styles.css 캐시 키 v=20261201-3). */
+var VERSION = 'bm-v1.121.0';
 var SHELL = [
   './',
   './index.html',
@@ -724,6 +729,7 @@ var SHELL = [
   './js/views/gyms.js',
   './js/views/log.js',
   './js/views/matching.js',
+  './js/views/letterfly.js',
   './js/views/community.js',
   './js/views/coach.js',
   './js/views/my.js',
