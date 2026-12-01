@@ -89,7 +89,16 @@ SEED_ROWS = """
       if (i != null && copy[i] === 'demo_me') copy[i] = me;
     });
     const ti = col['대상'];
-    if (ti != null && copy[0] != null && String(copy[ti]) === 'th_night') copy[ti] = 'th_def';
+    if (ti != null && copy[0] != null) {
+      if (String(copy[ti]) === 'th_night') copy[ti] = 'th_def';
+      /* 픽스처 데모 계정은 나이트 테마라, 흰색 기본 테마(th_def)로 맞춰 찍습니다 */
+      if (copy[col['사용자ID']] === me) {
+        try {
+          const deco = JSON.parse(copy[col['꾸미기']] || '{}');
+          if (deco && deco.theme) { deco.theme = 'th_def'; copy[col['꾸미기']] = JSON.stringify(deco); }
+        } catch (e) {}
+      }
+    }
     return copy;
   });
   localStorage.setItem(rowsKey, JSON.stringify(rows));
