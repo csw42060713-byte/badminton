@@ -975,6 +975,9 @@
     if (focus) bits.push(focus);
     var gain = rc ? rc.pointsToday(state) : 0;
     var rkOn = !BM.sharecard || typeof BM.sharecard.racketOn !== 'function' ? true : BM.sharecard.racketOn();
+    /* bm-v1.120.0 — 카드 안에 또 상자를 넣고 버튼 3개를 쌓던 자리를,
+     *  담백한 한 덩어리로 바꿨습니다(위 구분선 하나 + 큰 버튼 하나 + 조용한 보조 줄).
+     *  버튼·문구·data-act는 그대로이고 배치만 가볍게 했습니다. */
     return '<div class="sharebar sharebar--now" data-region="share">' +
       '<div class="sharebar__top">' +
         '<span class="sharebar__rk" aria-hidden="true">' + (rc ? rc.miniHtml(rc.customOf(state.me), { level: 'prime' }) : '') + '</span>' +
@@ -982,6 +985,9 @@
         '<p class="sharebar__s">' + U.esc(bits.join(' · ')) + (gain ? ' · +' + gain + 'P' : '') + '</p></div>' +
         '<button type="button" class="sharebar__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
       '</div>' +
+      '<div class="sharebar__acts">' +
+        '<button type="button" class="btn btn--primary grow" data-act="share-card" data-sc-mode="today" data-sc-design="smash">' + UI.icon('camera') + '스매시 임팩트로 공유</button></div>' +
+      '<button type="button" class="sharebar__alt" data-act="share-log">' + UI.icon('community') + '커뮤니티에 오늘 운동 공유</button>' +
       /* bm-v1.112.0 — 카드를 열기 전에 '내 3D 라켓'을 넣을지 바로 고릅니다(설정은 기기에 기억) */
       '<button type="button" class="sharebar__rkbtn' + (rkOn ? ' is-on' : '') + '" data-act="toggle-racket"' +
         ' aria-pressed="' + (rkOn ? 'true' : 'false') + '"' +
@@ -989,11 +995,7 @@
         '<span aria-hidden="true">🏸</span>내 3D 라켓 함께 담기 <b>' + (rkOn ? '켜짐' : '꺼짐') + '</b></button>' +
       '<p class="sharebar__hint">' + (rkOn
         ? '내 커스텀 라켓이 터지는 <b>스매시 임팩트</b> 카드로 바로 만들어요'
-        : '라켓 없이 오늘 기록만 담백하게 담은 카드로 만들어요') + '</p>' +
-      '<div class="sharebar__acts">' +
-        '<button type="button" class="btn btn--primary grow" data-act="share-card" data-sc-mode="today" data-sc-design="smash">' + UI.icon('camera') + '스매시 임팩트로 공유</button></div>' +
-      '<div class="sharebar__acts">' +
-        '<button type="button" class="btn btn--ghost grow" data-act="share-log">' + UI.icon('community') + '커뮤니티에 오늘 운동 공유</button></div></div>';
+        : '라켓 없이 오늘 기록만 담백하게 담은 카드로 만들어요') + '</p></div>';
   }
 
   /* ---------- 인스타 공유 입구 (bm-v1.62.0) ----------

@@ -219,25 +219,33 @@
         (hb.short ? ' <b class="down">· ' + (hb.cost - hb.balance) + '개 부족</b>' : '') + '</span>';
     }
 
+    /* bm-v1.120.0 — 카드 한 장이 한눈에 읽히도록 3단으로 정리했습니다.
+     *  상단: 프로필(사진·닉네임·급수·성별) + 오른쪽 궁합 점수
+     *  중단: 한 줄 소개와 태그(종목·스타일·가능 시간·궁합 이유)
+     *  하단: 응원·하트 안내·매칭 버튼 (구분선으로 살짝 나눔) */
     return '<article class="pcard" data-player="' + key + '" data-open-profile="' + key + '">' +
       '<div class="pcard__top">' + UI.avatar(p, 50) +
       '<div class="pcard__id"><div class="pcard__name">' + U.esc(p.nick) +
       gradePill(p) + genderPill(p) +
       (st.friend.state === 'friends' ? '<span class="pill pill--friend">친구</span>' : '') + '</div>' +
       '<p class="pcard__meta">' + racketMini(state, p.userKey) + (meta || '지역 미입력') + '</p></div>' +
-      '<div class="pcard__side"><div class="fit"><strong>' + scored.score + '</strong><span>궁합</span></div>' +
-      /* bm-v1.79.0 — 요청 전에도 부담 없이 건네는 '응원 하트 1개'(카드 안에서 바로)
-       * 2026-11-30 — 💛가 단순 좋아요인지 하트를 쓰는지 몰랐던 지적: 잃는 하트 수를 버튼에 표시 */
-      '<button type="button" class="cheerbtn cheerbtn--sm" data-cheer="' + key + '"' +
-      ' aria-label="' + U.esc(p.nick) + '님에게 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개 보내기">' +
-      '<span class="cheerbtn__ico" aria-hidden="true">💛</span>응원<i class="cheerbtn__cost">-' + D.HEART_RULES.GIFT_COST + '</i></button></div></div>' +
+      '<div class="pcard__side"><div class="fit"><strong>' + scored.score + '</strong><span>궁합</span></div></div></div>' +
+      '<div class="pcard__mid">' +
       (p.discipline || p.style || spec ? '<p class="pcard__spec" data-rk-person="' + key + '">' +
         (p.discipline ? '<span class="eventchip is-on">' + U.esc(p.discipline) + '</span>' : '') +
         (p.style ? '<span class="pill pill--style">' + U.esc(p.style) + '</span>' : '') +
         (spec ? '<span class="pcard__spec-t">' + U.esc(spec) + '</span>' : '') + '</p>' : '') +
       (p.bio ? '<p class="pcard__bio">' + U.esc(p.bio) + '</p>' : '') +
       (scored.reasons.length ? '<p class="pcard__why">' + U.esc(scored.reasons.slice(0, 2).join(' · ')) + '</p>' : '') +
-      '<div class="pcard__act">' + costNote + action + '</div></article>';
+      '</div>' +
+      '<div class="pcard__act">' + costNote +
+      /* bm-v1.79.0 — 요청 전에도 부담 없이 건네는 '응원 하트 1개'(카드 안에서 바로)
+       * 2026-11-30 — 💛가 단순 좋아요인지 하트를 쓰는지 몰랐던 지적: 잃는 하트 수를 버튼에 표시
+       * bm-v1.120.0 — 상단에서 액션 줄 왼쪽으로 옮겨 시선이 위→아래로 흐르게 */
+      '<button type="button" class="cheerbtn cheerbtn--sm" data-cheer="' + key + '"' +
+      ' aria-label="' + U.esc(p.nick) + '님에게 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개 보내기">' +
+      '<span class="cheerbtn__ico" aria-hidden="true">💛</span>응원<i class="cheerbtn__cost">-' + D.HEART_RULES.GIFT_COST + '</i></button>' +
+      action + '</div></article>';
   }
 
   /* ---------- 결과 계산 ---------- */

@@ -809,12 +809,15 @@
         '<p class="profile__meta">' + (whereHtml || '종목·지역·체육관을 골라 보세요') + '</p>' +
         (me.bio ? '<p class="profile__bio">' + U.esc(me.bio) + '</p>' : '') + '</div></div>' +
         /* 꾸미기 입구는 이 버튼 하나입니다. 닉네임·사진·프레임·배지·급수·성별·
-         * 스타일·체육관·지역·소개를 한 시트에서 고칩니다(테마만 따로 아래에). */
-        '<button type="button" class="btn btn--primary btn--big profile__deco" data-act="decorate-sheet">' +
+         * 스타일·체육관·지역·소개를 한 시트에서 고칩니다(테마만 따로 아래에).
+         * bm-v1.120.0 — 두 줄짜리 진초록 큰 버튼이 화면을 누르던 것을,
+         *  한 줄 가벼운 버튼 + 아래 한 줄 안내로 바꿨습니다. */
+        '<button type="button" class="btn btn--big profile__deco" data-act="decorate-sheet">' +
         '<span class="profile__deco-t">' + UI.icon('spark') + '프로필 꾸미기</span>' +
-        '<span class="profile__deco-s">닉네임 · 사진 · 프레임 · 배지 · 급수 · 스타일 · 체육관</span></button>' +
+        '<span class="profile__deco-s">수정</span></button>' +
+        '<p class="profile__decohint">닉네임 · 사진 · 프레임 · 배지 · 급수 · 스타일 · 체육관</p>' +
         (missing.length
-          ? '<p class="profile__decohint">' + U.esc(missing.slice(0, 2).join(' · ')) +
+          ? '<p class="profile__decohint profile__decohint--miss">' + U.esc(missing.slice(0, 2).join(' · ')) +
             (missing.length > 2 ? ' 등' : '') + '을 채우면 매칭이 더 잘 맞춰져요.</p>' : '') +
         (pendingApp ? '<p class="notice">멘토 신청이 <b>심사중</b>이에요. 승인되면 코치 기능을 쓸 수 있어요.</p>' : '') +
         '<div class="stats">' +

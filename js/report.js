@@ -447,10 +447,13 @@
       '<p class="rpt__foot">일지에 남긴 기록만 세었어요. 같은 기간이면 언제 열어도 같은 숫자가 나와요.</p>';
   }
 
-  /* 일지 & AI · MY에 놓는 입구 한 줄 */
+  /* 일지 & AI · MY에 놓는 입구 한 줄
+   *  bm-v1.120.0 — MY의 다른 입구(인스타 공유 카드)와 같은 높이·같은 결로:
+   *   왼쪽 아이콘 타일 + 제목/설명 + 오른쪽 화살표 */
   function entryHtml() {
     return '<button type="button" class="rptbtn" data-act="open-report" aria-haspopup="dialog">' +
-      '<span class="rptbtn__t">📊 주간·월간 상세 리포트 보기' +
+      '<span class="rptbtn__ico" aria-hidden="true">📊</span>' +
+      '<span class="rptbtn__t"><b>주간·월간 상세 리포트 보기</b>' +
       '<small>이번 주 vs 지난 주 · 승률 · 약점 · 통증 · 다음 방향</small></span>' +
       UI.icon('arrow', 'rptbtn__car') + '</button>';
   }

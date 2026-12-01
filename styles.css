@@ -9096,3 +9096,456 @@ button.rkset__chip:active { transform: scale(0.97); }
   .gear__restung { min-height: 44px; }
   .rkage__fix { min-height: 44px; font-size: 11.4px; }
 }
+
+/* ============================================================
+ * bm-v1.120.0 — 전체 화면을 눈이 편하게 (여백 · 부드러운 톤 · 한눈에 드는 위계)
+ *
+ *   승우 님 요청: "전체적인 이미지 좀더 사람들이 편하게 바꿔볼수있어?"
+ *   실제 화면을 390×844로 열어 보고 고친 네 가지입니다.
+ *
+ *   ① 글꼴·숫자 — 숫자만 명조로 튀던 문제(68점 · 11 · 90 · 63%).
+ *      기기·브라우저마다 다른 글꼴 대체(fallback)를 막도록 한국어 산세리프를
+ *      이름으로 못 박고, 숫자는 고정폭(tabular-nums)으로 통일했습니다.
+ *   ② 표면 — 차가운 1px 테두리 대신 20px 라운드 · 아주 옅은 선 ·
+ *      낮게 깔린 그림자 · 넉넉한 안쪽 여백. 카드 사이 간격도 14→16px.
+ *   ③ 고정 바 — 위 하위 탭(찾기/받은 요청/…)과 아래 5개 독이 반투명이라
+ *      뒤 카드 글씨가 비쳐 겹쳐 보였습니다. 불투명 배경 + 은은한 경계선으로
+ *      바꾸고, 두 바 뒤에는 같은 바탕색 띠를 깔아 모서리 사이로도 새지 않게
+ *      했습니다. 본문 아래 여백도 넉넉히 두어 마지막 카드가 잘리지 않습니다.
+ *   ④ 구성 — 매칭 카드는 상단(프로필+궁합)/중단(소개+태그)/하단(액션) 3단,
+ *      일지 공유 초대는 카드 안 또 하나의 상자 대신 담백한 한 덩어리,
+ *      MY의 두 줄 진초록 버튼은 한 줄 가벼운 버튼으로 정리했습니다.
+ *
+ *   ※ 기능·문구·id·data-act는 그대로입니다. 모양과 여백만 다듬었습니다.
+ * ============================================================ */
+
+/* ---------- ① 글꼴 · 숫자 ---------- */
+html, body {
+  /* 기기에 한국어 산세리프가 있으면 그것으로, 없으면 산세리프 계열로 —
+   *  같은 화면이 명조(serif)로 대체되어 숫자만 튀는 일을 막습니다. */
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+    "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, Roboto,
+    "Helvetica Neue", Arial, "Malgun Gothic", sans-serif;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.1px;
+}
+/* 화면의 주인공 숫자(궁합·기록·승률·점수)는 고정폭 + 살짝 조인 자간 */
+.fit strong, .stat strong, .heartstats strong, .rpt__stat b, .rpt__kpi b,
+.hero__n, .ai-top__score, .logrow__score .score, .sb__set b {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+/* 숫자를 담은 작은 칸(80px 이하)도 흔들리지 않게 */
+.pill, .chip, .codechip__v, .mtab, .fit span { font-variant-numeric: tabular-nums; }
+
+/* ---------- ② 표면 · 여백 ---------- */
+.main {
+  padding: calc(var(--hdr-h) + var(--safe-t) + 16px) 16px calc(var(--nav-h) + var(--safe-b) + 48px);
+}
+.view { gap: 16px; }
+
+.card {
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--line-2) 52%, transparent);
+  padding: 20px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 4%, transparent),
+    0 12px 28px -18px color-mix(in srgb, var(--text) 26%, transparent);
+}
+.card__head { margin-bottom: 14px; }
+.card__title { font-size: 16px; letter-spacing: -0.4px; }
+.sec-title { margin: 20px 0 10px; }
+.card--hero, .card--match, .card--composer, .card--profile, .card--coach,
+.card--player, .card--banner { padding: 20px; }
+.card--flush { padding: 0; }
+.card--ai { border-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+.card--player { padding: 16px 18px; }
+
+/* 하위 요소 안쪽 상자도 한 단계 부드럽게 */
+.field--cond, .field--intensity, .field { margin-top: 18px; }
+.notice { border-radius: 14px; padding: 12px 14px; }
+.hint { line-height: 1.6; }
+
+/* ---------- ③ 고정 바 — 뒤가 비치지 않게 ---------- */
+.hdr {
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line-2) 46%, transparent);
+}
+/* 매칭 하위 탭: 헤더에 딱 붙여 스크롤 내용이 위·아래로 새지 않게 */
+/* 화면 폭을 꽉 채우는 불투명 띠 — 스크롤한 카드가 모서리로 비집고 나오지 않고,
+ *  내용은 띠 아래에서 곧게 잘립니다(네이티브 앱의 하위 탭 줄과 같은 결). */
+.mtabs {
+  top: calc(var(--hdr-h) + var(--safe-t));
+  margin: 0 -16px;
+  padding: 6px 16px 10px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line-2) 44%, transparent);
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 10px 16px -14px color-mix(in srgb, var(--text) 46%, transparent);
+}
+.mtab { border-radius: 12px; }
+
+/* 하단 5개 독: 불투명한 판 + 은은한 경계선 */
+.tabbar {
+  background: color-mix(in srgb, var(--card) 97%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--line-2) 55%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* 바깥 6px는 바탕색 — 뒤 카드가 모서리로 새지 않고, 바깥에는 낮은 그림자만 */
+  box-shadow: 0 0 0 6px var(--bg),
+    0 12px 28px -16px color-mix(in srgb, var(--text) 40%, transparent);
+}
+.tab { border-radius: 14px; }
+.tab.is-on { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+/* 저장·AI 분석 바도 같은 결로 */
+.submit-wrap.savebar {
+  background: color-mix(in srgb, var(--card) 97%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--line-2) 55%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 20px;
+}
+/* 본문 마지막 카드가 고정 바에 반쯤 걸리지 않게 */
+.main > .view[data-view="log"] { padding-bottom: 150px; }
+.main > .view { padding-bottom: 8px; }
+
+/* ---------- ④ 버튼 · 칩 ---------- */
+.btn {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--line-2) 56%, transparent);
+  background: color-mix(in srgb, var(--card-2) 88%, var(--card));
+  font-weight: 700;
+}
+.btn--primary {
+  font-weight: 800;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #ffffff 12%), var(--accent));
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 62%, transparent);
+}
+.btn--big { min-height: 50px; border-radius: 16px; font-size: 14.5px; }
+.btn--ghost { background: transparent; border-color: color-mix(in srgb, var(--line-2) 70%, transparent); }
+.btn--sm { font-weight: 700; }
+
+.chip {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--text) 4.5%, transparent);
+  color: var(--text-2);
+  padding: 0 15px;
+  font-weight: 700;
+}
+.chip.is-on {
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.chip--sm { padding: 0 12px; }
+.seg { border-radius: 14px; background: color-mix(in srgb, var(--text) 5%, transparent); border-color: transparent; }
+.seg__btn { border-radius: 11px; }
+.seg__btn.is-on { box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent), 0 4px 10px -6px color-mix(in srgb, var(--text) 24%, transparent); }
+
+/* 필터 줄 · 작은 칸은 한 단계 낮은 톤으로 (초록 남발 줄이기) */
+.fbtn, .fbar .fbtn { background: color-mix(in srgb, var(--text) 4.5%, transparent); border-color: transparent; }
+.pill { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+/* ---------- ⑤ 매칭 카드 — 3단 정리 ---------- */
+.pcard { padding: 18px 2px; }
+.pcard__top { gap: 12px; align-items: center; }
+.pcard__name { font-size: 15.5px; font-weight: 800; letter-spacing: -0.35px; }
+.pcard__meta { margin-top: 4px; }
+.pcard__mid { margin-top: 2px; }
+.pcard__spec { margin-top: 10px; gap: 6px; }
+.pcard__bio { margin-top: 7px; font-size: 12.5px; line-height: 1.5; -webkit-line-clamp: 2; }
+.pcard__why { margin-top: 6px; color: var(--muted); font-weight: 600; }
+.pcard__act {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  gap: 8px;
+  justify-content: space-between;
+}
+.pcard__act .btn { min-height: 44px; font-size: 13px; font-weight: 700; }
+.pcard__cost { flex: 1 1 100%; order: -1; margin-right: 0; font-weight: 600; }
+.pcard__state { padding: 0; font-size: 12.5px; font-weight: 700; }
+.fit { min-width: 44px; }
+.fit strong { font-size: 18px; font-weight: 700; color: var(--accent); }
+.fit span { font-size: 9.5px; letter-spacing: 0.2px; color: var(--muted); }
+/* 응원 버튼은 액션 줄 왼쪽에 조용히 */
+.pcard__side { align-self: flex-start; }
+.cheerbtn--sm { min-height: 36px; }
+@media (pointer: coarse) { .cheerbtn--sm { min-height: 44px; } }
+
+/* ---------- ⑥ 일지 & AI — 겹겹 상자 정리 ---------- */
+/* 저장 직후 공유 초대: 카드 안 또 다른 상자 대신 위쪽 한 줄 + 담백한 버튼 */
+.sharebar--now {
+  margin-top: 16px;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sharebar--now .sharebar__top { gap: 10px; }
+.sharebar--now .sharebar__t { font-size: 13.5px; font-weight: 800; letter-spacing: -0.3px; }
+.sharebar--now .sharebar__s { font-size: 11.5px; }
+.sharebar--now .sharebar__rkbtn {
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--line-2) 60%, transparent);
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  font-weight: 700;
+}
+.sharebar--now .sharebar__rkbtn.is-on {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.sharebar--now .sharebar__hint { margin-top: 8px; font-size: 11px; line-height: 1.5; }
+.sharebar--now .sharebar__acts { margin-top: 12px; }
+.sharebar--now .btn { min-height: 46px; }
+/* 보조 동작(커뮤니티 공유)·라켓 토글은 큰 버튼 아래 조용한 줄로 */
+.sharebar__alt {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 44px; margin-top: 6px;
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 12.5px; font-weight: 700; letter-spacing: -0.2px;
+}
+.sharebar__alt .ico { width: 15px; height: 15px; color: var(--muted); }
+.sharebar__alt:active { background: color-mix(in srgb, var(--text) 4%, transparent); }
+
+/* 컨디션 5줄 — 테두리 상자 대신 옅은 줄 (한 카드 안에서 숨 쉬게) */
+.condbands { gap: 4px; }
+.condband {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  min-height: 52px;
+  padding: 8px 12px;
+}
+.condband.is-on {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.condband__range { background: transparent; color: var(--muted); width: 40px; }
+.condband.is-on .condband__range { background: transparent; }
+.condband__txt b { font-weight: 700; }
+.condband__txt small { font-weight: 500; }
+
+/* AI 카드 위쪽 — 큰 점수와 한 줄 총평 사이 여백 */
+.ai-top { gap: 16px; }
+.ai-headline { letter-spacing: -0.4px; }
+.ai-metrics { gap: 6px; margin-top: 14px; }
+.ai-metric { border-color: transparent; background: color-mix(in srgb, var(--text) 4.5%, transparent); font-weight: 600; }
+
+/* ---------- ⑦ MY — 큰 버튼·제각각 입구 통일 ---------- */
+/* 2줄 진초록 큰 버튼 → 한 줄 가벼운 버튼 + 아래 한 줄 안내 */
+.profile__deco {
+  margin-top: 16px;
+  min-height: 46px;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--accent);
+  box-shadow: none;
+  font-weight: 800;
+}
+.profile__deco .profile__deco-t { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; letter-spacing: -0.3px; }
+.profile__deco .profile__deco-s {
+  font-size: 11.5px; font-weight: 700; opacity: 1;
+  color: color-mix(in srgb, var(--accent) 72%, var(--muted)); letter-spacing: -0.1px;
+}
+.profile__deco .profile__deco-s::after { content: " ›"; }
+.profile__deco .ico { width: 16px; height: 16px; }
+.profile__decohint { margin-top: 8px; font-size: 11px; line-height: 1.55; color: var(--muted); }
+.profile__decohint--miss { margin-top: 4px; color: var(--text-2); }
+
+/* 인스타 공유 / 상세 리포트 — 같은 높이·같은 결의 입구 한 줄 */
+.share-entry, .rptbtn {
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--line-2) 52%, transparent);
+  background: var(--card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 4%, transparent),
+    0 10px 24px -18px color-mix(in srgb, var(--text) 24%, transparent);
+  gap: 12px;
+}
+.share-entry__ico, .rptbtn__ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-size: 18px;
+  line-height: 1;
+}
+.share-entry__txt, .rptbtn__t { gap: 1px; }
+.share-entry__t, .rptbtn__t b { font-size: 14px; font-weight: 800; letter-spacing: -0.3px; }
+.share-entry__s, .rptbtn__t small { font-size: 11px; font-weight: 500; color: var(--muted); }
+.share-entry__h { display: none; }
+.share-entry__car, .rptbtn__car { width: 15px; height: 15px; color: color-mix(in srgb, var(--muted) 80%, transparent); }
+
+/* 프로필 카드 안 친구 코드 — 무거운 상자 대신 옅은 칩 */
+.card--profile .codechip {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  border-color: transparent;
+  padding: 0 12px;
+  gap: 7px;
+}
+.card--profile .codechip__k { font-weight: 700; font-size: 10.5px; }
+.card--profile .codechip__v { font-size: 13.5px; letter-spacing: 0.4px; }
+.card--profile .codechip__cp {
+  border-left: 0; color: var(--accent); font-weight: 800;
+  padding: 3px 7px; border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.profile__pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.profile__meta { margin-top: 6px; }
+.profile__bio { margin-top: 8px; line-height: 1.55; }
+.card--profile .stats {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+}
+.stat strong { font-size: 19px; font-weight: 700; letter-spacing: -0.6px; }
+.stat span { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+
+/* MY 접힌 묶음 — 테두리 카드 대신 한 덩어리 목록 */
+.group {
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--line-2) 46%, transparent);
+  background: var(--card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 3%, transparent);
+}
+.group__sum { min-height: 60px; padding: 0 18px; }
+.group__t { font-weight: 700; }
+.group__body { padding: 0 18px 18px; border-top-color: color-mix(in srgb, var(--line) 80%, transparent); }
+
+/* ---------- ⑧ 커뮤니티 · 코치 — 입력·목록 여백 ---------- */
+.card--composer { padding: 16px 18px; }
+.post { padding: 18px; }
+.post__text { line-height: 1.65; }
+.topicbar, .topicpick { gap: 6px; }
+.react { border-radius: 12px; }
+
+/* 화면 공통 — 빈 상태·안내 문구 */
+.empty { gap: 10px; }
+.sectionnote { line-height: 1.6; }
+
+/* ---------- ⑨ 안쪽 상자·민트 타일 정리 (카드 속 카드 줄이기) ---------- */
+/* 일지 & AI 첫 카드 — 인스타 공유·코트 도구 3칸이 민트 상자로 겹쳐 있던 것을
+ *  테두리 없는 낮은 타일로. 초록은 '지금 눌러야 하는 버튼' 하나에만 남깁니다. */
+.hero__share {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  box-shadow: none;
+}
+.hero__share-ico { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 12px; }
+.hero__share-t { font-weight: 800; }
+.hero__share-car { color: var(--muted); }
+.courttool {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.courttool .ico { color: var(--accent); }
+.courttool__t { font-weight: 700; }
+
+/* 코치 — 카드 안 코치 상자도 테두리 대신 옅은 바탕 */
+.coachcard {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--text) 3.2%, transparent);
+  border-radius: 16px;
+  padding: 14px;
+}
+.coachcard__id strong { font-weight: 800; }
+.coachmentor { border-color: transparent; background: color-mix(in srgb, var(--text) 3.5%, transparent); }
+
+/* 커뮤니티 — 작성 창의 말머리는 담백하게, 거르기 줄만 또렷하게 */
+.topicpick .chip { background: transparent; border: 1px solid transparent; color: var(--muted); }
+.topicpick .chip.is-on {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.topicbar { margin: 14px 0 6px; }
+.post { border-radius: 20px; }
+.replies, .replies__more { border-radius: 14px; }
+
+/* 큰 초록 버튼의 번짐을 조금만 눕혀서 */
+.btn--primary { box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--accent) 55%, transparent); }
+.profile__deco.btn--big { box-shadow: none; }
+/* 저장 바·CTA가 떠 있을 때 위쪽 그림자만 은은하게 */
+.submit-wrap.savebar { box-shadow: 0 8px 24px -16px color-mix(in srgb, var(--text) 40%, transparent); }
+
+/* 코트 도구 2칸 → 한 줄씩 (390px에서 설명이 세 줄로 쪼개지던 자리) */
+.courttools { grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+.courttools .courttool { min-height: 54px; padding: 10px 13px; }
+.courttools .courttool__t { flex-direction: column; }
+.courttools .courttool__t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero__share + .courttools { margin-top: 6px; }
+
+/* 작성 창 말머리 — 담백하지만 '누를 수 있는 칩'으로는 보이게 */
+.topicpick .chip { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.topicbar .chip { background: color-mix(in srgb, var(--text) 5.5%, transparent); font-weight: 700; }
+
+/* ---------- ⑩ MY 하트 카드 — 안내 줄이 민트 막대로 겹겹 쌓이던 자리 ---------- */
+/*  무료 하트·출석·보너스·부스트·후기 안내는 '지금 눌러야 하는 것'이 아니라
+ *  읽는 줄입니다. 바탕을 걷어내고 아이콘 + 담백한 글씨로 이어 붙입니다. */
+.freeline, .streakline, .streakbonus, .hint.dailyline, .hint.reviewline {
+  margin-top: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.5;
+  align-items: flex-start;
+}
+.freeline .ico, .streakline .ico, .streakbonus .ico,
+.hint.reviewline .ico { margin-top: 1px; }
+.freeline__d { color: var(--muted); font-weight: 600; }
+.hint.dailyline::before { margin-top: 0; }
+.hint.dailyline { padding-left: 0; }
+.adleft {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-weight: 800;
+}
+.heartstats { margin-top: 4px; }
+.heartacts { margin-top: 14px; }
+.heartact { border-radius: 15px; }
+.boostline { border-color: transparent; background: color-mix(in srgb, var(--text) 3.5%, transparent); border-radius: 12px; }
+.ledger { margin-top: 14px; }
+.ledger li { padding: 10px 0; }
+/* 하트 버튼 설명 두 줄까지 (남은 횟수 + 보너스 안내가 길 때) */
+.heartact { min-height: 62px; }
+.heartact__s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+
+/* AI 점수 고리 — '보통' 구간이 어두운 겨자색이라 화면에서 혼자 튀었습니다.
+ *  흰 코트에서는 한 단계 밝은 호박색으로, 트랙은 더 옅게. */
+[data-theme="th_def"] .ring--mid,
+[data-theme="th_sakura"] .ring--mid {
+  background:
+    radial-gradient(closest-side, var(--card) 76%, transparent 77%),
+    conic-gradient(#e3a92b calc(var(--p) * 1%), color-mix(in srgb, var(--text) 8%, transparent) 0);
+}
+.ring {
+  background:
+    radial-gradient(closest-side, var(--card) 76%, transparent 77%),
+    conic-gradient(var(--accent) calc(var(--p) * 1%), color-mix(in srgb, var(--text) 7%, transparent) 0);
+}
+.ring--low { background: radial-gradient(closest-side, var(--card) 76%, transparent 77%), conic-gradient(var(--bad) calc(var(--p) * 1%), color-mix(in srgb, var(--text) 7%, transparent) 0); }
+.ring__num { font-size: 26px; font-weight: 800; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
+.ring__unit { bottom: 13px; font-size: 9.5px; }

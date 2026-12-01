@@ -165,13 +165,14 @@ def main():
             page.wait_for_timeout(3000)          # '전체 선수를 보여드릴게요' 토스트가 사라질 때까지
             assert page.query_selector('.pcard'), '매칭 결과 카드가 없습니다'
             # 결과 목록(search·필터·'8명 찾음' + 카드 2장)이 한 화면에 오도록 맞춥니다
+            #  bm-v1.120.0 — 상단 하위 탭 띠(약 46px)가 생겨 그만큼 더 내려 잡습니다(글자 반토막 방지)
             page.evaluate(
                 """() => {
                   const head = Array.from(document.querySelectorAll('h2, h3'))
                     .filter((el) => el.textContent.trim() === '플레이어 찾기')[0];
                   if (!head) return;
                   const sec = head.closest('section') || head.parentElement;
-                  window.scrollTo(0, Math.max(0, sec.getBoundingClientRect().top + window.scrollY - 152));
+                  window.scrollTo(0, Math.max(0, sec.getBoundingClientRect().top + window.scrollY - 210));
                 }"""
             )
             page.wait_for_timeout(700)
