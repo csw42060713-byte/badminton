@@ -50,7 +50,7 @@
   }
 
   /* 앱(Java)과 약속한 키 — 한쪽만 바꾸면 여기서 먼저 걸립니다 */
-  /* bm-v1.121.0 — tapAction 추가(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) */
+  /* bm-v1.122.0 — tapAction 추가(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) */
   var KEYS = ['v', 'body', 'name', 'frame', 'frameColor', 'string', 'stringColor', 'grip', 'gripColor',
     'gripColor2', 'stencil', 'stencilColor', 'effect', 'effectColor', 'tapAction'];
 
@@ -148,7 +148,8 @@
     var st = stateWith(RC.blankCustom());
     var url = W.intentUrl(W.configOf(st));
     ok(url.indexOf('intent://wallpaper?c=') === 0, 'intent 주소');
-    includes(url, '#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;end', '스킴·패키지');
+    includes(url, '#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;', '스킴·패키지');
+    ok(url.slice(-4) === ';end', 'end 로 끝난다');
     var raw = url.slice('intent://wallpaper?c='.length, url.indexOf('&tap='));
     var back = JSON.parse(decodeURIComponent(raw));
     eq(back.frameColor, '#23272b', '디코딩한 프레임 색');
@@ -156,7 +157,7 @@
     includes(url, '&tap=smash', '터치 동작도 함께');
   });
 
-  /* bm-v1.121.0 — 커스텀 스킴이 먼저(TWA 에서 intent:// 가 막히는 경우), choose=1 로 잠금/홈 다시 고르기 */
+  /* bm-v1.122.0 — 커스텀 스킴 shuttlix:// 주소(이제 두 번째 길)와 choose=1 로 잠금/홈 다시 고르기 */
   test('v1.117 딥링크: 커스텀 스킴 shuttlix:// 를 먼저 쓰고 choose=1·tap 을 붙인다', function () {
     var st = stateWith(RC.blankCustom());
     var cfg = W.configOf(st, 'spin');
@@ -201,18 +202,18 @@
     ok(fileExists('js/wallpaper.js'), '파일');
     includes(readRoot('index.html'), 'js/wallpaper.js', 'index.html');
     includes(readRoot('sw.js'), "'./js/wallpaper.js'", 'sw SHELL');
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.121.0'", '캐시 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.122.0'", '캐시 버전');
   });
 
   test('v1.90 버전: 앱·서비스워커·TWA 가 같은 버전(1.94.0 / 코드 88)', function () {
     if (!hasNode) return;
-    includes(readRoot('app.js'), "version: 'v1.121.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.121.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.122.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.122.0'", 'push.js');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.121.0', 'TWA 이름');
-    eq(twa.appVersion, '1.121.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 115, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.121.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.122.0', 'TWA 이름');
+    eq(twa.appVersion, '1.122.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 116, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.122.0', 'README 변경 이력');
   });
 
   test('v1.89 금지: 키스토어·비밀번호 같은 비밀 값이 웹 저장소에 없다', function () {

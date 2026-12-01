@@ -1,15 +1,21 @@
 /* ============================================================
- * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.117.0)
+ * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.122.0)
  *
  *  · 커스텀 라켓 시트에서 고른 색(테두리·거트·그립·효과·바디)과 터치 동작을 그대로
  *    안드로이드 앱의 라이브 배경화면(ShuttlixWallpaperService)에 넘깁니다.
  *  · 넘기는 길은 세 가지입니다.
  *      ① 네이티브 브리지(앱이 WebView로 띄울 때) — window.BadmintonBridge.setWallpaperConfig()
  *         · openLiveWallpaper()
- *      ② 안드로이드(앱 설치) — shuttlix://wallpaper?c=… 딥링크
- *         · TWA(셔틀릭스 앱)에서는 intent:// 가 막히는 경우가 있어 커스텀 스킴을 먼저 씁니다.
- *         · 1.2초 안에 앱이 안 열리면(화면이 그대로면) intent:// 로 한 번 더 시도합니다.
+ *      ② 안드로이드(앱 설치) — intent://wallpaper?c=… (패키지 지정) 딥링크를 **누른 그 순간**에
+ *         · 크롬·삼성 인터넷은 setTimeout(비동기) 안에서 부른 외부 스킴 이동을 100% 막습니다.
+ *           그래서 사용자 클릭과 같은 동기 흐름에서 <a href> 를 눌러 엽니다.
+ *         · 앱이 없을 때는 S.browser_fallback_url 로 우리 앱 페이지(?wp=needapp)에 안전하게
+ *           돌아옵니다(깨진 ERR_UNKNOWN_URL_SCHEME 페이지 없음).
+ *         · 그래도 화면이 그대로면 1.2초 뒤 커스텀 스킴 shuttlix://wallpaper?c=… 를 한 번 더.
  *      ③ 그 밖(PC·아이폰·앱 미설치) — '안드로이드 앱 설치 후 사용할 수 있어요' 안내만 합니다.
+ *
+ *  bm-v1.122.0 — 승우 님 실기기 제보("내 라켓으로 되지도 않고 홈으로 바뀌지도 않아") 반영
+ *    · 순서를 뒤집었습니다: 커스텀 스킴 먼저 → intent:// 나중(비동기, 차단) ⇒ intent:// 먼저(동기).
  *
  *  앱(Java) 쪽 WallpaperConfig.java 와 같은 키를 씁니다 — 한쪽만 바꾸지 마세요.
  *    v(=2) · body · frame · frameColor · string · stringColor · grip · gripColor ·
@@ -28,6 +34,10 @@
   /* 셔틀릭스 안드로이드 앱 — 딥링크를 받는 패키지·스킴 */
   var PKG = 'io.github.csw42060713_byte.badminton';
   var SCHEME = 'shuttlix';
+  /* 앱이 없어 되돌아올 때 쓸 기본 주소(지금 화면 주소를 못 읽는 환경에서만) */
+  var APP_URL = 'https://csw42060713-byte.github.io/badminton/';
+  /* 앱이 없어 돌아왔을 때 표시 — 주소에 이 표시가 있으면 한 번 안내합니다 */
+  var NEED_APP = 'wp=needapp';
 
   /* 터치 동작 — 기기에 남겨 두고 다음에도 그대로 씁니다 */
   var TAP_KEY = 'bm_wallpaper_tap';
@@ -103,19 +113,39 @@
 
   function jsonOf(cfg) { return JSON.stringify(cfg); }
 
-  /* 앱이 바로 받는 커스텀 스킴 주소 — TWA·크롬 모두에서 가장 잘 열립니다 */
+  /* 앱이 바로 받는 커스텀 스킴 주소 — intent:// 가 막힌 브라우저에서 한 번 더 시도하는 두 번째 길 */
   function deepUrl(cfg, choose) {
     return SCHEME + '://wallpaper?c=' + encodeURIComponent(jsonOf(cfg)) +
       '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
       (choose ? '&choose=1' : '');
   }
 
-  /* 크롬 일반 탭에서 확실히 열리는 intent 주소 — 커스텀 스킴이 막힐 때의 두 번째 길 */
+  /* 앱이 없을 때 되돌아올 우리 앱 페이지 — 지금 보고 있는 그 화면(주소 표시줄·해시는 뺍니다) */
+  function pageUrl() {
+    try {
+      var h = String(root.location && root.location.href || '');
+      var cut = h.indexOf('#');
+      if (cut >= 0) h = h.slice(0, cut);
+      return h || APP_URL;
+    } catch (e) { return APP_URL; }
+  }
+
+  /* 미설치 크롬에서 intent:// 가 깨진 페이지로 가지 않고 돌아올 주소 (표시 하나를 붙입니다) */
+  function fallbackUrl() {
+    var u = pageUrl();
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + NEED_APP;
+  }
+
+  function intentHead() {
+    return '#Intent;scheme=' + SCHEME + ';package=' + PKG +
+      ';S.browser_fallback_url=' + encodeURIComponent(fallbackUrl()) + ';end';
+  }
+
+  /* 안드로이드 크롬·삼성 인터넷·TWA 에서 확실히 열리는 intent 주소 — 지금은 이게 첫 번째 길 */
   function intentUrl(cfg, choose) {
     return 'intent://wallpaper?c=' + encodeURIComponent(jsonOf(cfg)) +
       '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
-      (choose ? '&choose=1' : '') +
-      '#Intent;scheme=' + SCHEME + ';package=' + PKG + ';end';
+      (choose ? '&choose=1' : '') + intentHead();
   }
 
   /* 앱 안 설정 화면(잠금/홈 다시 고르기 · 터치 동작)을 바로 엽니다 */
@@ -123,19 +153,64 @@
     return SCHEME + '://wallpaper?open=settings';
   }
 
+  function settingsIntentUrl() {
+    return 'intent://wallpaper?open=settings' + intentHead();
+  }
+
+  /* 앱이 없을 때 보여 줄 한 줄 — 주소에 표시가 있으면 한 번만 안내하고 주소를 지웁니다 */
+  function noticeFallback() {
+    try {
+      var l = root.location, d = root.document;
+      if (!l || !d) return false;
+      var search = String(l.search || '');
+      if (search.indexOf(NEED_APP) < 0) return false;
+      if (BM.ui && typeof BM.ui.toast === 'function') {
+        BM.ui.toast('셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요', 'error');
+      }
+      if (root.history && typeof root.history.replaceState === 'function') {
+        root.history.replaceState(null, '', String(l.href).replace('?' + NEED_APP, '').replace('&' + NEED_APP, ''));
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
   function go(url) {
     try { root.location.href = url; return true; } catch (e) { return false; }
   }
 
-  /* 앱이 안 열렸으면(화면이 그대로면) 두 번째 길로 한 번 더 */
-  function goWithFallback(url, fallback) {
-    go(url);
-    if (!fallback || !root.setTimeout) return;
+  /* 사용자가 누른 그 순간(동기)에 intent:// 를 엽니다.
+   * setTimeout 안에서 부르면 크롬·삼성 인터넷이 사용자 제스처가 없다고 보고 100% 막습니다.
+   * <a href> 를 만들어 눌러야 TWA·커스텀 탭에서도 '링크를 눌렀다'로 인정됩니다. */
+  function launch(url) {
+    var d = null;
+    try { d = root.document; } catch (e) { d = null; }
+    if (d && typeof d.createElement === 'function' && d.body) {
+      try {
+        var a = d.createElement('a');
+        a.setAttribute('href', url);
+        a.setAttribute('rel', 'noopener');
+        a.style.display = 'none';
+        d.body.appendChild(a);
+        a.click();
+        if (root.setTimeout) {
+          root.setTimeout(function () {
+            try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) { /* 무시 */ }
+          }, 2000);
+        }
+        return true;
+      } catch (e) { /* 앵커를 못 만들면 location 으로 */ }
+    }
+    return go(url);
+  }
+
+  /* 앱이 안 열렸으면(화면이 그대로면) 두 번째 길(커스텀 스킴)로 한 번 더 */
+  function thenFallback(url) {
+    if (!url || !root.setTimeout) return;
     root.setTimeout(function () {
       try {
         if (root.document && root.document.visibilityState === 'hidden') return;   /* 앱이 떠서 넘어갔습니다 */
       } catch (e) { /* 무시 */ }
-      go(fallback);
+      go(url);
     }, 1200);
   }
 
@@ -156,8 +231,10 @@
       } catch (e) { /* 브리지가 거절하면 딥링크로 한 번 더 */ }
     }
     if (isAndroid() && root.location) {
-      if (choose) goWithFallback(deepUrl(cfg, true), intentUrl(cfg, true));
-      else goWithFallback(deepUrl(cfg, false), intentUrl(cfg, false));
+      /* ① 누른 그 순간(동기)에 intent:// — 패키지를 지정해 WallpaperSetupActivity 를 바로 엽니다 */
+      launch(intentUrl(cfg, choose));
+      /* ② 브라우저가 intent:// 를 막아 화면이 그대로면 커스텀 스킴으로 한 번 더 */
+      thenFallback(deepUrl(cfg, choose));
       return true;
     }
     return false;
@@ -172,11 +249,27 @@
   }
 
   BM.wallpaper = {
-    PKG: PKG, SCHEME: SCHEME, TAPS: TAPS,
+    PKG: PKG, SCHEME: SCHEME, TAPS: TAPS, APP_URL: APP_URL,
     bridge: bridge, isAndroid: isAndroid,
     configOf: configOf, jsonOf: jsonOf,
     deepUrl: deepUrl, intentUrl: intentUrl, settingsUrl: settingsUrl,
-    apply: apply, openSettings: function () { return go(settingsUrl()); },
-    tapOf: tapOf, setTap: setTap, tapName: tapName, hintText: hintText
+    settingsIntentUrl: settingsIntentUrl, fallbackUrl: fallbackUrl, launch: launch,
+    apply: apply,
+    /* 앱 안 설정 화면 — 안드로이드에서는 intent:// 로 바로, PC·아이폰은 안내만 */
+    openSettings: function () {
+      if (isAndroid() && root.location) {
+        launch(settingsIntentUrl());
+        thenFallback(settingsUrl());
+        return true;
+      }
+      return false;
+    },
+    tapOf: tapOf, setTap: setTap, tapName: tapName, hintText: hintText,
+    noticeFallback: noticeFallback
   };
+
+  /* 앱이 없어 ?wp=needapp 로 돌아온 경우 — 화면이 준비된 뒤 한 번 안내합니다 */
+  if (root.setTimeout) {
+    try { root.setTimeout(noticeFallback, 900); } catch (e) { /* 무시 */ }
+  }
 })(typeof window !== 'undefined' ? window : this);

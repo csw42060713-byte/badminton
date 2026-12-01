@@ -688,7 +688,11 @@
  *             (이 기기에서 처음 보는 요청 1건만 · 본 요청은 기기에 기록 · 수락/거절은
  *             매칭 목록과 같은 규칙 · motion 줄이기 존중). views/letterfly.js 새 파일,
  *             js·css 가 바뀌어 이 VERSION 을 올립니다(styles.css 캐시 키 v=20261201-3). */
-var VERSION = 'bm-v1.121.0';
+/* bm-v1.122.0 — 🔗 웹앱 → 바탕화면 APK 연결 수정: 안드로이드에서 intent://(패키지 지정)를
+ *             누른 그 순간(동기 · <a href> 클릭)에 먼저 열고, 앱이 없으면 S.browser_fallback_url 로
+ *             우리 앱 페이지(?wp=needapp)에 돌아옵니다. 그래도 화면이 그대로면 1.2초 뒤 커스텀
+ *             스킴 shuttlix:// 로 한 번 더. js 만 바뀌어 이 VERSION 을 올립니다(styles.css 그대로 — v=20261201-4). */
+var VERSION = 'bm-v1.122.0';
 var SHELL = [
   './',
   './index.html',

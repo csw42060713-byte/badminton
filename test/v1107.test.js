@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1107.test.js — bm-v1.121.0 (2026-11-29 16시 AI 고도화)
+ * test/v1107.test.js — bm-v1.122.0 (2026-11-29 16시 AI 고도화)
  *
  *   전완 회내(Pronation) 기반 스매시·클리어 메커니즘 & 초심자 팔꿈치 의존 교정
  *   근거: Phomsoupha M., Jeuvrey J., Laffaye G. (2020),
@@ -230,15 +230,15 @@
    * ========================================================= */
   test('v1.108 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.121.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.121.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.121.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.122.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.122.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.122.0'", 'push 버전');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.121.0', 'TWA 이름');
-    eq(twa.appVersion, '1.121.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 115, 'TWA 업로드 코드 +1');
-    includes(readRoot('README.md'), 'bm-v1.121.0', 'README 변경 이력');
-    includes(readRoot('sw.js'), 'bm-v1.121.0', 'sw 변경 이력');
+    eq(twa.appVersionName, '1.122.0', 'TWA 이름');
+    eq(twa.appVersion, '1.122.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 116, 'TWA 업로드 코드 +1');
+    includes(readRoot('README.md'), 'bm-v1.122.0', 'README 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.122.0', 'sw 변경 이력');
     includes(readRoot('test/run.js'), 'v1107.test.js', '테스트 목록');
     includes(readRoot('js/ai.js'), '[PHOM20P]', '출처 주석');
     includes(readRoot('js/ai.js'), '10.14529/hsm200212', 'DOI 주석');

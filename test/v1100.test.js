@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1100.test.js — bm-v1.121.0
+ * test/v1100.test.js — bm-v1.122.0
  *
  *   2026-11-28 12시 동호인 사용성 점검에서 나온 명백한 버그 3건 수정
  *   (디자인·기획 변경 없이 최소 범위 오류 수정만)
@@ -219,15 +219,15 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js');
-    includes(sw, "var VERSION = 'bm-v1.121.0'", 'sw.js');
-    includes(app, "version: 'v1.121.0'", 'app.js');
-    includes(push, "version: 'v1.121.0'", 'push.js');
-    includes(index, 'styles.css?v=20261201-3', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.122.0'", 'sw.js');
+    includes(app, "version: 'v1.122.0'", 'app.js');
+    includes(push, "version: 'v1.122.0'", 'push.js');
+    includes(index, 'styles.css?v=20261201-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.121.0', 'TWA 이름');
-    eq(twa.appVersion, '1.121.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 115, 'TWA 버전 코드 +1');
-    includes(readRoot('README.md'), 'bm-v1.121.0', 'README');
+    eq(twa.appVersionName, '1.122.0', 'TWA 이름');
+    eq(twa.appVersion, '1.122.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 116, 'TWA 버전 코드 +1');
+    includes(readRoot('README.md'), 'bm-v1.122.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1100.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

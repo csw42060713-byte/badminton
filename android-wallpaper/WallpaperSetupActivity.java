@@ -3,7 +3,8 @@
  *
  *  웹앱은 세 가지 길로 부릅니다.
  *    ① 네이티브 브리지(WebView) — 자바스크립트가 setWallpaperConfig 를 부르면 여기로 인텐트
- *    ② 딥링크 — shuttlix://wallpaper?c=<설정 JSON>  (크롬·TWA 에서 그대로 열립니다)
+ *    ② 딥링크 — intent://wallpaper?c=<설정 JSON>#Intent;scheme=shuttlix;package=… (첫 번째 길)
+ *       커스텀 스킴 shuttlix://wallpaper?c=<설정 JSON> 은 두 번째 길입니다 (bm-v1.122.0)
  *    ③ 배경화면 선택창을 그냥 열기 — 설정값 없이 불려도 동작
  *
  *  bm-v1.117.0 — 승우 님 실기기 제보 반영
