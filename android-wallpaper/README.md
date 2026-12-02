@@ -41,7 +41,7 @@
 | `WallpaperSettingsActivity.java` | bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
 | `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자) + **`android:settingsActivity`**(폰 설정 미리보기의 '설정' 버튼이 이 액티비티를 엽니다). |
 | `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**897건** — 파츠 목록↔팔레트 전수 + 참·weave·finish·여백). |
-| `test/RenderWallpaperArt.java` + `test/shim/android/graphics/` | 안드로이드 없이 **그림을 직접 그려** 파츠 73종이 빈 화면이 아닌지 확인(AWT 대역). |
+| `test/RenderWallpaperArt.java` + `test/shim/android/graphics/` | 안드로이드 없이 **그림을 직접 그려** 파츠 76종이 빈 화면이 아니고 서로 다른지 확인(AWT 대역). |
 
 ## TWA 프로젝트에 넣는 순서
 
