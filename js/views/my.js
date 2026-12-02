@@ -228,6 +228,10 @@
     var recent = (hearts.history || []).slice(0, 3);
     var free = (BM.ads && typeof BM.ads.freeText === 'function') ? BM.ads.freeText(live) : '';
     var freeD = (BM.ads && typeof BM.ads.freeDetail === 'function') ? BM.ads.freeDetail(live) : '';
+    /* bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ①): 하트 카드 첫 화면은
+     *  출석 · 광고 · 부스트 한 줄만 남기고, 나머지 적립 안내(무료 하트 풀 · 오늘의 부스트 ·
+     *  연속 출석 보너스 · 후기 좋아요)는 '적립 안내 더 보기' 접기 안으로 모읍니다.
+     *  값·1초 갱신(data-free · data-ad-can)·문구는 그대로라 기능은 하나도 줄지 않습니다. */
     return '<section class="card card--heart" data-region="heart">' +
       '<header class="card__head"><h2>' + UI.icon('heart') + '하트</h2>' +
       '<span class="heartchip">' + hearts.balance + '</span></header>' +
@@ -241,14 +245,6 @@
       '<p class="adleft" data-ad-left>' +
       '<span data-ad-left-t>' + U.esc(BM.ads && typeof BM.ads.adLeftText === 'function'
         ? BM.ads.adLeftText(live) : ('오늘 ' + live.adRemaining + '/' + live.adLimit + '회 남음')) + '</span></p>' +
-      /* bm-v1.112.0 — '오늘 광고로 하트 몇 개까지 모을 수 있는지'를 바로 아래에 */
-      (BM.ads && typeof BM.ads.adCanEarnText === 'function' && BM.ads.adCanEarnText(live)
-        ? '<p class="hint" data-ad-can>' + U.esc(BM.ads.adCanEarnText(live)) + '</p>' : '') +
-
-      /* 오늘 남은 무료 적립분을 한 줄로 — 이 숫자가 광고 쿨타임과 함께 1초마다 갱신됩니다 */
-      '<p class="freeline" data-free-line' + (live.freeHeartsLeft > 0 ? '' : ' is-done') + '>' + UI.icon('spark') +
-      '<span data-free>' + U.esc(free) + '</span>' +
-      '<span class="freeline__d" data-free-d>' + U.esc(freeD) + '</span></p>' +
 
       '<div class="heartacts">' +
       '<button class="btn btn--ghost grow heartact" data-act="checkin"' + checkDisabled + '>' +
@@ -259,6 +255,21 @@
       '<span class="heartact__s" data-ad-sub>' + U.esc(adLabel(hearts)) + '</span></button>' +
       '</div>' +
       '<div class="adbar" aria-hidden="true"><i style="width:' + adPct + '%"></i></div>' +
+      /* 부스트 1종만 기본 노출 — 무료·유료 이름이 갈리도록 '영구 하트 부스트 · 꾸미기' */
+      boostLine(hearts) +
+
+      /* 접기 — 세부 적립 안내. 펼치면 예전과 같은 값이 그대로 나옵니다. */
+      '<details class="heartmore" data-heart-more>' +
+      '<summary class="heartmore__sum">' + UI.icon('check') +
+      '<span>출석 보너스 · 무료 하트 안내</span><i class="heartmore__chev" aria-hidden="true"></i></summary>' +
+      '<div class="heartmore__body">' +
+      /* 오늘 남은 무료 적립분 — 광고 쿨타임과 함께 1초마다 갱신됩니다 */
+      '<p class="freeline" data-free-line' + (live.freeHeartsLeft > 0 ? '' : ' is-done') + '>' + UI.icon('spark') +
+      '<span data-free>' + U.esc(free) + '</span>' +
+      '<span class="freeline__d" data-free-d>' + U.esc(freeD) + '</span></p>' +
+      /* bm-v1.112.0 — '오늘 광고로 하트 몇 개까지 모을 수 있는지' */
+      (BM.ads && typeof BM.ads.adCanEarnText === 'function' && BM.ads.adCanEarnText(live)
+        ? '<p class="hint" data-ad-can>' + U.esc(BM.ads.adCanEarnText(live)) + '</p>' : '') +
       '<p class="streakline">' + UI.icon('check') + '<span>' + U.esc(streakLine(hearts)) + '</span></p>' +
       (streakBonusLine(hearts)
         ? '<p class="streakbonus">' + UI.icon('spark') + '<span>' + U.esc(streakBonusLine(hearts)) + '</span></p>'
@@ -269,7 +280,7 @@
       /* bm-v1.99.0 — 후기 좋아요 보상 안내 (오늘 N/3) */
       '<p class="hint reviewline" data-review-line>' + UI.icon('heart') + '<span>' +
       U.esc(reviewLikeLine(hearts)) + '</span></p>' +
-      boostLine(hearts) +
+      '</div></details>' +
 
       (recent.length ? '<ul class="ledger">' + recent.map(ledgerRow).join('') + '</ul>'
         : '<p class="hint">아직 하트 내역이 없어요. 출석 체크로 시작해 보세요.</p>') +

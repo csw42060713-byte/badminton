@@ -425,7 +425,7 @@
     includes(on, '끌면 구도를', '끄는 방법 안내');
   });
 
-  test('v1.66 시트: 글씨 위치 3단이 디자인·비율 바로 아래에 있다', function () {
+  test('v1.66 시트: 글씨 위치 3단은 세부 옵션 접기 안에 그대로 있다', function () {
     if (!hasNode) return;
     var sc = SC();
     sc._setState(uiState({ textPos: 'middle' }));
@@ -436,13 +436,14 @@
     includes(html, '>위</button>', '위');
     includes(html, 'data-sc-textpos="middle" aria-pressed="true"', '고른 칸만 켜짐');
 
+    /* bm-v1.124.0 — 바깥은 디자인·비율까지만, 글씨 위치는 세부 옵션 접기 안 */
     var design = html.indexOf('data-sc-design="magazine"');
     var ratio = html.indexOf('data-sc-ratio="feed"');
     var textpos = html.indexOf('data-sc-textpos="bottom"');
     var shade = html.indexOf('sc__shadebox');
     var more = html.indexOf('<details class="sc__more">');
-    ok(design < ratio && ratio < textpos && textpos < shade, '디자인 → 비율 → 글씨 위치 → 사진 밝기');
-    ok(textpos < more, '접기보다 위');
+    ok(design < ratio && ratio < more, '디자인 → 비율 → 접기');
+    ok(textpos > more && textpos < shade, '글씨 위치 → 사진 밝기 (접기 안)');
   });
 
   test('v1.66 시트: 스티커는 사진을 얹지 않아 위치·확대 칸이 없다', function () {
@@ -552,13 +553,13 @@
 
   test('v1.66 버전: sw · app · 스타일 캐시 · TWA가 함께 bm-v1.74.0', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.123.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.123.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261201-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.124.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.124.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.123.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.123.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 117, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.124.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.124.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 118, 'TWA 버전 코드');
   });
 
   test('v1.66 배선: 테스트 목록에 v166이 들어 있다', function () {

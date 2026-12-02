@@ -81,6 +81,20 @@
     catch (e) { return false; }
   }
 
+  /* bm-v1.124.0 — 앱(APK·TWA) 안에서 열렸는지.
+   *  · WebView 브리지가 있거나, TWA 가 남기는 referrer(android-app://패키지)가 있으면 앱 안입니다.
+   *  · 그 밖은 모두 '웹' — 웹에서는 바탕화면 설정 단추를 하나만 보여 줍니다(축소 정리 ③). */
+  function appEnv() {
+    if (bridge()) return true;
+    try {
+      var d = root.document;
+      var ref = String((d && d.referrer) || '');
+      if (ref.indexOf('android-app://') === 0) return true;
+      if (/android-app:\/\//.test(ref)) return true;
+    } catch (e) { /* referrer를 못 읽으면 웹으로 봅니다 */ }
+    return false;
+  }
+
   /* 지금 입고 있는 라켓 한 벌 — 앱(Java)이 읽는 그대로의 모양 */
   function configOf(state, tap) {
     var RC = BM.racketcustom;
@@ -242,7 +256,7 @@
 
   /* 화면에 띄울 한 줄 안내 — 환경마다 다릅니다 */
   function hintText() {
-    if (bridge() || isAndroid()) {
+    if (appEnv() || isAndroid()) {
       return '지금 고른 색 그대로 폰 바탕화면에 떠요 · 톡 치면 ' + tapName(tapOf()) + '!';
     }
     return '안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요.';
@@ -250,7 +264,7 @@
 
   BM.wallpaper = {
     PKG: PKG, SCHEME: SCHEME, TAPS: TAPS, APP_URL: APP_URL,
-    bridge: bridge, isAndroid: isAndroid,
+    bridge: bridge, isAndroid: isAndroid, appEnv: appEnv,
     configOf: configOf, jsonOf: jsonOf,
     deepUrl: deepUrl, intentUrl: intentUrl, settingsUrl: settingsUrl,
     settingsIntentUrl: settingsIntentUrl, fallbackUrl: fallbackUrl, launch: launch,

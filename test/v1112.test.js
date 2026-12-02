@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1112.test.js — bm-v1.123.0
+ * test/v1112.test.js — bm-v1.124.0
  *
  *   📸 일지 공유 카드에 내 3D 라켓 함께 담기 · 💧✂️ 라켓 상태 연출 · 🪙 매트 실버
  *   · 💛 하트 N개 부족 → 광고 M번이면 바로 해금
@@ -418,15 +418,15 @@
 
   test('v1.112 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.123.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.123.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.123.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261201-5', '스타일 캐시 키(CSS 변경)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.124.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.124.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.124.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-1', '스타일 캐시 키(CSS 변경)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.123.0', 'TWA 이름');
-    eq(twa.appVersion, '1.123.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 117, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.123.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.124.0', 'TWA 이름');
+    eq(twa.appVersion, '1.124.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 118, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.124.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1112.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

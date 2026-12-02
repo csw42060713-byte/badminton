@@ -5166,6 +5166,10 @@
     var spec = BM.gear ? BM.gear.specText(g) : '';
     var racketLine = [g.racket || '내 라켓', spec].filter(Boolean).join(' · ');
     var bodyName = bodyOf(c.body).name;
+    /* bm-v1.124.0 — 바탕화면 단추를 웹에서 하나로 줄이기 위해 환경을 한 번만 읽습니다 */
+    var W = BM.wallpaper;
+    var wpInApp = !!(W && W.appEnv && W.appEnv());
+    var wpAndroid = !!(W && W.isAndroid && W.isAndroid());
     return '<div class="rksheet">' +
       stageBadgeHtml(state) +
       /* 3D 라켓 — 끌어서 360°, 톡 치면 스매시 */
@@ -5209,22 +5213,27 @@
           '<span class="rkundo__t">' + U.esc(lastUnlock.name) + ' 파츠를 ' + (lastUnlock.heart || lastUnlock.cost) + '하트로 열었어요</span>' +
           '<button type="button" class="btn btn--ghost btn--sm" data-rk-undo="1">되돌리기</button></div>'
         : '') +
-      '<div class="rkactions">' +
+      /* bm-v1.124.0 — 공유 입구는 위의 '📸 내 라켓 자랑하기' 한 곳으로 합쳤습니다.
+       *  같은 일을 하던 이 단추는 화면에서만 숨기고(id·동작 보존) 되살리기 쉽게 둡니다. */
+      '<div class="rkactions" hidden>' +
         '<button type="button" class="btn btn--primary grow" data-rk-share="1">공유 카드에 넣기</button>' +
       '</div>' +
       /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로
        * bm-v1.117.0 — 터치 동작(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아)과 '잠금·홈 다시 고르기'를
        *  이 카드 안에서 고릅니다. 예전에는 OS 창으로 바로 넘어가 버려서 이미 켜 둔 경우
-       *  잠금/홈 선택을 바꿀 버튼도, 터치 동작을 고를 곳도 없었습니다(승우 님 제보). */
+       *  잠금/홈 선택을 바꿀 버튼도, 터치 동작을 고를 곳도 없었습니다(승우 님 제보).
+       * bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ③): 버튼을 세 개씩 늘어놓지 않습니다.
+       *  · 앱(APK·TWA) 안: 전부 그대로(터치 동작·다시 고르기·설정 열기까지).
+       *  · 웹(브라우저): '폰 바탕화면으로 설정하기' 단추 1개 + 안내 1줄, PC·아이폰은 안내 1줄만. */
       '<div class="rkwp">' +
         '<div class="rkwp__top">' +
           '<span class="rkwp__t">📱 폰 바탕화면</span>' +
-          '<button type="button" class="rkwp__re" data-rk-wallpaper-choose="1">잠금·홈 다시 고르기</button>' +
+          '<button type="button" class="rkwp__re"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-choose="1">잠금·홈 다시 고르기</button>' +
         '</div>' +
-        '<div class="rkwp__taps" role="group" aria-label="바탕화면을 터치하면">' + wpChipsHtml() + '</div>' +
-        '<button type="button" class="btn btn--ghost grow" data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
+        '<div class="rkwp__taps" role="group" aria-label="바탕화면을 터치하면"' + (wpInApp ? '' : ' hidden') + '>' + wpChipsHtml() + '</div>' +
+        '<button type="button" class="btn btn--ghost grow"' + (wpInApp || wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
         '<p class="rkwp__hint">' + U.esc(BM.wallpaper ? BM.wallpaper.hintText() : '안드로이드 셔틀릭스 앱에서 쓸 수 있어요.') + '</p>' +
-        '<button type="button" class="rkwp__link" data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
+        '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
       '</div>' +
       '<p class="hint">고른 색은 바로 저장되고, 1:1 매칭 카드·프로필·공유 카드에 그대로 보여요. 운동을 3일 넘게 쉬면 줄이 느슨해지고, 7일을 넘기거나 스트링 교체 시기가 지나면 끊어진 모습으로 바뀝니다.</p>' +
       '</div>';

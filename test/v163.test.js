@@ -185,8 +185,7 @@
     ok(photo > preview, '사진 버튼은 미리보기 아래');
     ok(design > photo, '디자인은 사진 버튼 아래');
     ok(ratio > design, '비율은 디자인 아래');
-    ok(shade > ratio, '사진 밝기는 비율 아래');
-    ok(more > shade, '접기는 그 아래');
+    ok(more > ratio, '세부 옵션 접기는 비율 아래');
     ok(save > more, '저장은 맨 마지막');
   });
 
@@ -229,7 +228,7 @@
 
     ok(more > 0 && moreEnd > more, '접기 블록');
     excludes(today, '<details class="sc__more" open', '기본은 닫힘');
-    includes(today, '문구 · 색 · 내용 바꾸기', '접기 제목');
+    includes(today, '세부 옵션 · 문구 · 색 바꾸기', '접기 제목');
 
     /* 문구 · 색 · 오늘 세부 입력은 접기 안 */
     ['sc__phrase', 'data-sc-pal="night"', 'data-sc-field="gym"', 'data-sc-field="partner"',
@@ -252,17 +251,22 @@
     ok(cPhrase > cMore, '대회 문구는 접기 안');
   });
 
-  test('v1.63 시트: 바깥에는 디자인·비율·사진 밝기만 남는다', function () {
+  test('v1.63 시트: 바깥에는 디자인·비율만, 세부(사진 밝기·글씨 위치·필름)는 접기 안', function () {
     if (!hasNode) return;
     var sc = SC();
     sc._setState(uiState({ photo: null }));
     var html = sc._sheetBody(ctxOf(stateOf([rec()])));
     var more = html.indexOf('<details class="sc__more">');
-    eq((html.match(/data-sc-design="/g) || []).length, 4, '디자인 4 (v1.67 글래스)');
+    /* bm-v1.124.0 — 디자인 칸은 핵심 3종(매거진·영수증·스티커)만 바로, 필름은 접기 안 */
+    eq((html.match(/data-sc-design="/g) || []).length, 4, '디자인 4종은 남아 있다(필름 포함)');
+    eq((html.match(/sc__design sc__design--/g) || []).length, 4, '칸 모양도 그대로');
+    var core = html.indexOf('sc__designs--core');
+    var film = html.indexOf('sc__design--film');
+    ok(core >= 0 && film > more, '핵심 3종은 바로 · 필름은 접기 안');
     eq((html.match(/data-sc-ratio="/g) || []).length, 2, '비율 2');
     eq((html.match(/data-sc-shade="/g) || []).length, 3, '밝기 3칸은 있지만');
     var shadeIdx = html.indexOf('sc__shadebox');
-    ok(shadeIdx < more, '밝기 칸은 접기 밖');
+    ok(shadeIdx > more, '밝기 칸은 접기 안');
     includes(html, 'class="field sc__shadebox" hidden', '사진이 없으면 밝기 칸은 숨김');
 
     sc._setState(uiState({ photo: { width: 10, height: 10 } }));
@@ -454,12 +458,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.123.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.124.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.123.0'", 'app.js');
-    ok(/styles\.css\?v=20261201-\d+/.test(index), 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.123.0', 'TWA 이름');
-    eq(twa.appVersion, '1.123.0', 'TWA 버전');
-    eq(twa.appVersionCode, 117, 'TWA 코드');
+    includes(app, "version: 'v1.124.0'", 'app.js');
+    ok(/styles\.css\?v=20261202-\d+/.test(index), 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.124.0', 'TWA 이름');
+    eq(twa.appVersion, '1.124.0', 'TWA 버전');
+    eq(twa.appVersionCode, 118, 'TWA 코드');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

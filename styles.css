@@ -9835,3 +9835,32 @@ html, body {
   .lfly__fit strong { font-size: 19px; }
   .lfly__paper .btn { min-height: 46px; }
 }
+
+/* ============================================================
+ * bm-v1.124.0 — 출시 전 축소 정리
+ *  · MY 하트 카드: 세부 적립 안내를 '출석 보너스 · 무료 하트 안내' 접기로 모읍니다
+ *  · 숨김(hidden)은 어떤 레이아웃 규칙보다 먼저 이깁니다(접힌 부가 액션용)
+ * ============================================================ */
+[hidden] { display: none !important; }
+.heartmore { margin-top: 12px; border-top: 1px solid var(--line); }
+.heartmore__sum {
+  display: flex; align-items: center; gap: 7px;
+  min-height: 44px; padding: 4px 2px 0;
+  list-style: none; cursor: pointer;
+  font-size: 12px; font-weight: 800; letter-spacing: -0.2px; color: var(--text-2);
+}
+.heartmore__sum::-webkit-details-marker { display: none; }
+.heartmore__sum .ico { width: 14px; height: 14px; color: var(--accent); flex: none; }
+.heartmore__chev {
+  margin-left: auto; width: 8px; height: 8px;
+  border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 160ms ease;
+}
+.heartmore[open] .heartmore__chev { transform: rotate(-135deg) translate(-1px, -1px); }
+.heartmore__body { display: grid; gap: 6px; padding: 8px 2px 2px; }
+.heartmore__sum:active { opacity: 0.7; }
+/* 인스타 공유 카드 — 핵심 3종만 한 줄, 필름은 세부 옵션 접기 안 (bm-v1.124.0) */
+.sc__designs--core { grid-template-columns: repeat(3, 1fr); }
+.sc__filmbox { margin-top: 14px; }
+.sc__designs--one { grid-template-columns: repeat(2, 1fr); }

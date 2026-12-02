@@ -241,8 +241,10 @@
       '<div class="pcard__act">' + costNote +
       /* bm-v1.79.0 — 요청 전에도 부담 없이 건네는 '응원 하트 1개'(카드 안에서 바로)
        * 2026-11-30 — 💛가 단순 좋아요인지 하트를 쓰는지 몰랐던 지적: 잃는 하트 수를 버튼에 표시
-       * bm-v1.120.0 — 상단에서 액션 줄 왼쪽으로 옮겨 시선이 위→아래로 흐르게 */
-      '<button type="button" class="cheerbtn cheerbtn--sm" data-cheer="' + key + '"' +
+       * bm-v1.120.0 — 상단에서 액션 줄 왼쪽으로 옮겨 시선이 위→아래로 흐르게
+       * bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ④): 요청·대화만 또렷하게 남기고
+       *  응원 하트는 화면에서 숨깁니다. 보내기 함수(giftHeart)와 기록은 그대로예요. */
+      '<button type="button" class="cheerbtn cheerbtn--sm" hidden data-cheer="' + key + '"' +
       ' aria-label="' + U.esc(p.nick) + '님에게 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개 보내기">' +
       '<span class="cheerbtn__ico" aria-hidden="true">💛</span>응원<i class="cheerbtn__cost">-' + D.HEART_RULES.GIFT_COST + '</i></button>' +
       action + '</div></article>';
@@ -434,7 +436,7 @@
       '<div class="invitebar__l">' +
       '<span class="invitebar__k">친구 코드 초대</span>' +
       '<b class="invitebar__v">' + U.esc((state.me && state.me.nick) || '나') + '<i>#' + U.esc(code) + '</i></b>' +
-      '<span class="invitebar__s">코드로 친구가 되면 1:1 대화 · 응원 하트 1개</span>' +
+      '<span class="invitebar__s">코드로 친구가 되면 1:1 대화를 바로 할 수 있어요</span>' +
       '</div>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-code-copy="' + U.esc(F.myCodeText(state)) + '">복사</button>' +
       '</section>';
@@ -746,7 +748,7 @@
     /* bm-v1.79.0 — 어느 상태(요청 전·보냄·수락·친구)에서든 부담 없이 건네는 '💛 응원 하트 1개'.
      * 1:1 매칭(수락 시 2하트)보다 가벼운 인사라 확인 창 없이 한 번에 보내고,
      * 하트가 모자라면 토스트 대신 공용 충전 시트(출석·광고)가 바로 열립니다. */
-    footer += '<button type="button" class="cheerbtn cheerbtn--wide mt8" data-cheer-sheet="' + key + '"' +
+    footer += '<button type="button" class="cheerbtn cheerbtn--wide mt8" hidden data-cheer-sheet="' + key + '"' +
       ' aria-label="' + U.esc(p.nick) + '님에게 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개 보내기">' +
       '<span class="cheerbtn__ico" aria-hidden="true">💛</span>' +
       '<span class="cheerbtn__t">응원 하트 ' + D.HEART_RULES.GIFT_COST + '개 보내기</span>' +
@@ -978,12 +980,12 @@
       acts = '<button type="button" class="btn btn--primary btn--big" data-peek-mine="1">내 라켓 꾸미기</button>';
     } else if (st.canChat) {
       acts = '<div class="row gap8">' +
-        '<button type="button" class="btn btn--ghost grow" data-peek-cheer="' + key + '">💛 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개</button>' +
+        '<button type="button" class="btn btn--ghost grow" hidden data-peek-cheer="' + key + '">💛 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개</button>' +
         '<button type="button" class="btn btn--primary grow" data-peek-chat="' + key + '"' +
         (st.roomId ? ' data-peek-room="' + U.esc(st.roomId) + '"' : '') + '>1:1 대화하기</button></div>';
     } else {
       acts = '<div class="row gap8">' +
-        '<button type="button" class="btn btn--ghost grow" data-peek-cheer="' + key + '">💛 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개</button>' +
+        '<button type="button" class="btn btn--ghost grow" hidden data-peek-cheer="' + key + '">💛 응원 하트 ' + D.HEART_RULES.GIFT_COST + '개</button>' +
         '<button type="button" class="btn btn--primary grow" data-peek-match="' + key + '">1:1 매칭 신청</button></div>' +
         '<p class="hint mt8">매칭은 상대가 수락할 때 하트 ' + D.HEART_RULES.MATCH_COST + '개가 차감돼요.</p>';
     }

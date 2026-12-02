@@ -109,6 +109,11 @@
       name: '스매시 임팩트', note: '내 라켓이 터지며 오늘 운동이 퍼지는 카드' }
   ];
   var SMASH_DESIGN = 'smash';
+  /* bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ②)
+   *  디자인 칸은 핵심 3종(사진형 매거진 · 영수증 · 스티커)만 바로 보이고,
+   *  필름은 '세부 옵션' 접기 안으로 내립니다. DESIGNS 배열 자체는 그대로라
+   *  예전에 고른 값·저장/그리기 함수는 하나도 깨지지 않습니다. */
+  var CORE_DESIGNS = ['magazine', 'receipt', 'sticker'];
 
   /* ---------- 사진 필터 5종 (bm-v1.67.0) ----------
    * 사진을 넣으면 '자동 감성'이 기본으로 붙어 색·밝기가 살아납니다.
@@ -4022,14 +4027,27 @@
       '<div class="sc__bgs" role="group" aria-label="기본 배경 4종">' + BGS.map(bgChip).join('') + '</div>' +
       '<p class="hint sc__photohint">사진은 폰 안에서만 합쳐져요 · 서버로 보내지 않아요</p></div>';
 
-    /* 디자인 4종 */
+    /* 디자인 — 핵심 3종만 바로 (필름은 아래 '세부 옵션' 접기 안) */
     var designPicks = '<div class="field"' + (smash ? ' hidden' : '') + '><div class="field__label"><span>디자인</span></div>' +
-      '<div class="sc__designs">' + DESIGNS.map(function (d) {
+      '<div class="sc__designs sc__designs--core">' + DESIGNS.filter(function (d) {
+        return CORE_DESIGNS.indexOf(d.id) >= 0;
+      }).map(function (d) {
         var on = ui.design === d.id;
         return '<button type="button" class="sc__design sc__design--' + d.id + (on ? ' is-on' : '') + '" data-sc-design="' + d.id + '" ' +
           'aria-pressed="' + (on ? 'true' : 'false') + '">' +
           '<i aria-hidden="true"></i><b>' + U.esc(d.name) + '</b><span>' + U.esc(d.note) + '</span></button>';
       }).join('') + '</div></div>';
+
+    /* 필름 — 접기 안으로 내린 네 번째 디자인(타일 모양은 그대로). */
+    var filmId = 'film';
+    var filmOn = ui.design === filmId;
+    var filmPick = '<div class="field sc__filmbox"><div class="field__label"><span>다른 디자인</span>' +
+      '<small>폴라로이드 감성</small></div>' +
+      '<div class="sc__designs sc__designs--one">' +
+      '<button type="button" class="sc__design sc__design--' + filmId + (filmOn ? ' is-on' : '') + '" data-sc-design="' + filmId + '" ' +
+      'aria-pressed="' + (filmOn ? 'true' : 'false') + '">' +
+      '<i aria-hidden="true"></i><b>필름</b><span>따뜻한 인화지 · 여백</span></button>' +
+      '</div></div>';
 
     /* 비율 2종 + 그 비율에 맞는 한 줄 안내 */
     var ratioPicks = '<div class="field"><div class="field__label"><span>비율</span></div>' +
@@ -4070,12 +4088,16 @@
           '<i aria-hidden="true"></i><b>' + U.esc(p.name) + '</b></button>';
       }).join('') + '</div></div>';
 
-    /* 접기 — 문구 · 색 · 내용 바꾸기 (기본은 닫힘, 평소 화면은 아주 깔끔하게) */
+    /* 접기 — 세부 옵션(글씨 위치·사진 밝기·다른 디자인) · 문구 · 색 · 내용
+     *  (기본은 닫힘, 평소 화면은 아주 깔끔하게) */
     var more = '<details class="sc__more">' +
       '<summary class="sc__moresum">' + BM.ui.icon('tune') +
-        '<span>문구 · 색 · 내용 바꾸기</span>' +
+        '<span>세부 옵션 · 문구 · 색 바꾸기</span>' +
         '<i class="sc__chev" aria-hidden="true"></i></summary>' +
       '<div class="sc__morebody">' +
+        textPosPicks +
+        shadePicks +
+        filmPick +
         phraseBlock(ui.mode) +
         extraPhraseBlock(ctx) +
         (ui.mode === 'today' ? todayFields : '') +
@@ -4092,7 +4114,7 @@
 
     return modeTabs + guide + emptyNote + preview + smashPick + photoBox +
       (ui.mode === 'comp' ? compFields : '') +
-      designPicks + inkPicks() + lookPicks() + ratioPicks + textPosPicks + shadePicks + more + saveBar;
+      designPicks + inkPicks() + lookPicks() + ratioPicks + more + saveBar;
   }
 
   function paintPreview(wrap, ctx) {

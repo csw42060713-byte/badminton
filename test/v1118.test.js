@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1118.test.js — bm-v1.123.0
+ * test/v1118.test.js — bm-v1.124.0
  *
  *   승우 님 요청(2026-11-30): "앱 전체 15회 반복 사용성 점검 및 개선"
  *   — 실제 모바일 390×844 터치로 일지·매칭·커뮤니티·코치·MY·3D 라켓을
@@ -125,16 +125,16 @@
    * ========================================================= */
   test('v1.118 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.123.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.123.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.123.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.123.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261201-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.124.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.124.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.124.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.124.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.123.0', 'TWA 이름');
-    eq(twa.appVersion, '1.123.0', 'TWA 버전');
-    eq(twa.appVersionCode, 117, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.123.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.124.0', 'TWA 이름');
+    eq(twa.appVersion, '1.124.0', 'TWA 버전');
+    eq(twa.appVersionCode, 118, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.124.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1118.test.js', '테스트 목록');
   });
 
