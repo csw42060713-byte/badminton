@@ -142,37 +142,25 @@
       '</div></li>';
   }
 
-  /* 받은 1:1 매칭 요청 — 편지지 카드(매칭 화면과 같은 모양)로 알려 줍니다.
-   * 편지지 형식을 꺼 둔 사람에게는 군더더기 없는 일반 요청 카드로 보입니다(v1.20). */
-  function matchLetters(state) {
+  /* 받은 1:1 매칭 요청 — 1:1 매칭 → 받은 요청과 같은 요청입니다.
+   *  · bm-v1.126.0 — 12-02 06:00 점검: 매칭 화면 '받은 요청'에 있는 편지지가 이 서랍에도
+   *    똑같이 떠서 같은 요청이 두 군데 겹쳐 보였습니다. 서랍은 '진행 중인 대화 · 친구'에 집중하고
+   *    받은 매칭 요청은 한 줄 바로가기만 두어, 수락·거절은 매칭 화면 한 곳에서 하게 합니다.
+   *    (편지지 카드 자체는 매칭 화면의 '받은 요청'과 앱에 들어올 때 날아오는 편지지가 그대로 맡습니다.) */
+  function matchShortcut(state) {
     var me = (state.me && state.me.key) || '';
-    var list = U.sortBy((state.data.requests || []).filter(function (r) {
+    var list = (state.data.requests || []).filter(function (r) {
       return r.target === me && r.status === '대기';
-    }), function (r) { return r.createdAt || ''; }, true);
+    });
     if (!list.length) return '';
-    var letter = !(state.prefs && state.prefs.letter === false);
-    var V = (BM.views.matching && BM.views.matching.letterHtml) ? BM.views.matching : null;
-    var html = list.map(function (r) {
-      if (!letter) return simpleRequest(r, state);
-      return V ? V.letterHtml(state, r, { compact: true }) : simpleRequest(r, state);
-    }).join('');
-    return '<section class="dmsec">' +
-      '<h3 class="dmsec__t">받은 매칭 요청 <span class="badge">' + list.length + '</span></h3>' +
-      (letter ? '<div class="dmletters">' + html + '</div>' : '<ul class="dmreqs">' + html + '</ul>') + '</section>';
-  }
-
-  /* 편지지 형식이 꺼져 있을 때의 일반 요청 카드 */
-  function simpleRequest(r, state) {
-    var p = UI.person(state, r.userKey);
-    var note = (r.payload && r.payload.note) || '';
-    return '<li class="dmreq dmreq--simple" data-from="' + U.esc(r.userKey) + '" data-open-profile="' + U.esc(r.userKey) + '">' +
-      UI.avatar(p, 44) +
-      '<div class="dmreq__mid"><strong>' + U.esc(p.nick || '회원') + '</strong>' +
-      '<p>' + U.esc(U.truncate(note || '1:1 매칭 요청', 34)) + ' · ' + U.esc(U.timeAgo(r.createdAt) || '방금') + '</p></div>' +
-      '<div class="dmreq__act">' +
-      '<button class="btn btn--ghost btn--sm" data-decline="' + U.esc(r.id) + '">거절</button>' +
-      '<button class="btn btn--primary btn--sm" data-accept="' + U.esc(r.id) + '">수락</button>' +
-      '</div></li>';
+    return '<section class="dmsec dmsec--link">' +
+      '<button type="button" class="dmlink" data-goto-match-in>' +
+      '<span class="dmlink__txt">' +
+      '<span class="dmlink__t">받은 매칭 요청 <span class="badge">' + list.length + '</span></span>' +
+      '<span class="dmlink__s">1:1 매칭 → 받은 요청에서 보기 (' + list.length + '건)</span>' +
+      '</span>' +
+      UI.icon('arrow', 'dmlink__arrow') +
+      '</button></section>';
   }
 
   function listHtml(state) {
@@ -192,7 +180,7 @@
       '<div class="dm__scroll" data-dm-scroll>' +
       (BM.views.friends ? BM.views.friends.codeBar(state) : '') +
       guestLetters(state) +
-      matchLetters(state) +
+      matchShortcut(state) +
       (reqs.length ? '<section class="dmsec">' +
         '<h3 class="dmsec__t">받은 친구 요청 <span class="badge">' + reqs.length + '</span></h3>' +
         '<ul class="dmreqs">' + reqs.map(function (r) { return requestCard(r, state); }).join('') + '</ul>' +
@@ -669,6 +657,15 @@
         if (BM.views.friends) BM.views.friends.open(ctx);
         return;
       }
+      /* 받은 매칭 요청 한 줄 바로가기 → 1:1 매칭 · 받은 요청 (bm-v1.126.0) */
+      if (ev.target.closest('[data-goto-match-in]')) {
+        ev.preventDefault();
+        ctx.actions.closeChats();
+        ctx.actions.setTab('matching');
+        ctx.actions.setMatchTab('in');
+        UI.haptic(8);
+        return;
+      }
       var codeCopy = ev.target.closest('[data-code-copy]');
       if (codeCopy) {
         ev.preventDefault();
@@ -975,7 +972,7 @@
     listHtml: listHtml, roomHtml: roomHtml, messageHtml: messageHtml, messagesHtml: messagesHtml,
     mannerHtml: mannerHtml,
     openApptSheet: openApptSheet, apptCardHtml: apptCardHtml, apptDefaults: apptDefaults,
-    simpleRequest: simpleRequest,
+    matchShortcut: matchShortcut,
     findThread: findThread, hhmm: hhmm
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

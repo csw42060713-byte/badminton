@@ -1,5 +1,5 @@
 /* ============================================================
- * test/wallpaper117.test.js — bm-v1.127.0
+ * test/wallpaper117.test.js — bm-v1.128.0
  *   📱 폰 바탕화면 실기기 수정 (승우 님 제보 3건 + 새 요청)
  *
  *   1) 시트    — 터치 동작 칩 3개(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) · 잠금·홈 다시 고르기
@@ -178,7 +178,7 @@
     includes(cfg, 'TAP_SMASH', '터치 동작 상수');
     includes(cfg, 'toJson()', '저장 왕복');
     includes(cfg, 'withTap(', '동작만 바꾸기');
-    /* bm-v1.127.0 — 효과 그림은 WallpaperArt 한 곳으로 모였습니다(서비스·미리보기 공용) */
+    /* bm-v1.128.0 — 효과 그림은 WallpaperArt 한 곳으로 모였습니다(서비스·미리보기 공용) */
     var art = readRoot('android-wallpaper/WallpaperArt.java');
     ['snow', 'riptide', 'aurora', 'celestial'].forEach(function (fx) { includes(art, '"' + fx + '"', fx + ' 연출'); });
     includes(art, 'starPath(', '챔피언 스타 스텐실');
@@ -191,14 +191,14 @@
 
   test('v1.117 버전: sw · app · push · TWA · 스타일 캐시가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.127.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.127.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.127.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-3', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.128.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.128.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.128.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-4', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.127.0', 'TWA 이름');
-    eq(twa.appVersionCode, 121, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.127.0', 'README');
+    eq(twa.appVersionName, '1.128.0', 'TWA 이름');
+    eq(twa.appVersionCode, 122, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.128.0', 'README');
   });
 
   test('v1.117 금지: 실존 선수 이름이 바탕화면 카드에 없다', function () {

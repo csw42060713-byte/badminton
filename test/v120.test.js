@@ -332,8 +332,10 @@
     var letters = BM.views.matching.render(on);
     includes(letters, 'class="letter', '편지지 카드');
     includes(letters, '받은 요청', '받은 요청 탭');
+    /* bm-v1.126.0 — 채팅 패널은 같은 편지지를 또 그리지 않고 한 줄 바로가기만 둡니다 */
     var chatOn = BM.views.chat.listHtml(on);
-    includes(chatOn, 'class="letter', '채팅 목록도 편지지');
+    includes(chatOn, 'data-goto-match-in', '채팅 목록은 매칭 화면 바로가기');
+    excludes(chatOn, 'class="letter', '채팅 목록은 편지지 카드를 겹쳐 그리지 않음');
 
     var off = stateOf(null, { letter: false });
     var simple = BM.views.matching.render(off);
@@ -342,7 +344,7 @@
     includes(simple, 'data-accept', '수락 버튼');
     includes(simple, 'data-decline', '거절 버튼');
     var chatOff = BM.views.chat.listHtml(off);
-    includes(chatOff, 'dmreq--simple', '채팅 목록도 일반 카드');
+    includes(chatOff, 'data-goto-match-in', '채팅 목록도 같은 한 줄 바로가기');
     excludes(chatOff, 'data-open-letter', '편지지 열기 없음');
     /* 설정을 바꾸면 받은 요청 영역도 다시 그려지도록 키에 설정을 넣는다 */
     includes(readRoot('js/views/matching.js'), "state.prefs.letter === false ? 'simple' : 'letter'", '요청 목록 다시 그리기 키');
@@ -388,7 +390,7 @@
     if (!hasNode()) return;
     var index = readRoot('index.html');
     includes(index, 'id="notifbar"', '알림 배너 자리');
-    includes(index, 'styles.css?v=20261202-3', '스타일 캐시');
+    includes(index, 'styles.css?v=20261202-4', '스타일 캐시');
     var app = readRoot('app.js');
     includes(app, 'setInterval', '폴링');
     includes(app, 'Notification', '브라우저 알림');
@@ -408,13 +410,13 @@
 
   test('v1.20 버전: sw · app · 스타일 캐시 · README · TWA가 함께 올라간다', function () {
     if (!hasNode()) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.127.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.127.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.128.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.128.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-4', '스타일 캐시 키');
     includes(readRoot('README.md'), 'v1.31.0', 'README 변경 이력');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.127.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.127.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 121, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.128.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.128.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 122, 'TWA 버전 코드');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

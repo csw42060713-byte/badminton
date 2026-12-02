@@ -213,13 +213,17 @@
     });
   });
 
-  test('v1.14 편지지: 채팅 패널의 받은 요청도 같은 편지지 카드를 쓴다', function () {
+  test('v1.14 편지지: 채팅 패널은 받은 요청을 매칭 화면 한 곳으로 모은다 (bm-v1.126.0)', function () {
     if (!hasNode()) return;
     var ch = readRoot('js/views/chat.js');
-    includes(ch, 'matchLetters', '채팅 패널 편지지');
-    includes(ch, 'BM.views.matching.letterHtml', '같은 카드 재사용');
-    includes(ch, '[data-open-letter]', '카드 누르면 상세 편지지');
-    includes(ch, 'openLetterSheet', '상세 편지지 연결');
+    /* 12-02 06:00 점검 이후: 서랍은 중복 카드 대신 한 줄 바로가기만 두고,
+     * 편지지 카드·상세 시트는 매칭 화면이 그대로 맡습니다. */
+    includes(ch, 'matchShortcut', '채팅 패널 한 줄 바로가기');
+    includes(ch, 'data-goto-match-in', '매칭 받은 요청으로 이동');
+    excludes(ch, 'BM.views.matching.letterHtml', '서랍은 편지지 카드를 다시 그리지 않음');
+    var m = readRoot('js/views/matching.js');
+    includes(m, 'openLetterSheet', '상세 편지지는 매칭 화면에 그대로');
+    includes(m, 'letterHtml', '편지지 카드도 매칭 화면에 그대로');
   });
 
   test('v1.14 편지지: 수락 버튼 뒤에는 바로 1:1 대화방이 열린다', function () {
@@ -238,8 +242,8 @@
   test('v1.14 버전: sw·app·화면 캐시가 함께 올라간다', function () {
     if (!hasNode()) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.127.0'", 'sw.js');
-    includes(app, "version: 'v1.127.0'", 'app.js');
+    includes(sw, "var VERSION = 'bm-v1.128.0'", 'sw.js');
+    includes(app, "version: 'v1.128.0'", 'app.js');
     includes(index, 'styles.css?v=', '스타일 캐시');
     var readme = readRoot('README.md');
     includes(readme, 'v1.31.0', 'README 변경 이력');

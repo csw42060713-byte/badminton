@@ -234,15 +234,18 @@
     includes(body, 'data-accept=', '수락 버튼');
   });
 
-  test('편지지: 상단 채팅 패널 알림에도 받은 매칭 요청이 보인다', function () {
+  test('편지지: 상단 채팅 패널은 받은 매칭 요청을 한 줄 바로가기로만 알린다 (bm-v1.126.0)', function () {
     var state = stateOf();
     var html = BM.views.chat.listHtml(state);
     checkHtml(html, '채팅 목록');
+    /* 12-02 06:00 점검: 매칭 화면 '받은 요청'과 같은 편지지가 서랍에도 똑같이 떠서
+     * 같은 요청이 두 군데 겹쳐 보였습니다. 이제 서랍은 한 줄 바로가기만 둡니다. */
     includes(html, '받은 매칭 요청', '알림 제목');
-    includes(html, 'letter--compact', '편지지(작은 카드)');
-    includes(html, '평일 저녁 어때요?', '한마디');
-    includes(html, 'data-accept=', '바로 수락');
-    includes(html, 'data-decline=', '바로 거절');
+    includes(html, '받은 요청에서 보기', '매칭 화면으로 가는 바로가기');
+    includes(html, 'data-goto-match-in', '바로가기 동작');
+    excludes(html, 'letter--compact', '같은 편지지 카드를 또 그리지 않음');
+    excludes(html, 'data-accept=', '서랍에서 바로 수락하지 않음');
+    excludes(html, 'data-decline=', '서랍에서 바로 거절하지 않음');
 
     var none = BM.fixtures.demo().filter(function (r) { return String(r[D.COL['유형']]) !== '매칭신청'; });
     var empty = BM.views.chat.listHtml(stateOf(none));
@@ -425,7 +428,7 @@
     var sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
     var css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
     includes(app, 'pendingMatch', '상단 채팅 배지에 매칭 요청 포함');
-    ok(/var VERSION = 'bm-v1.127.0'/.test(sw), 'sw.js');
+    ok(/var VERSION = 'bm-v1.128.0'/.test(sw), 'sw.js');
     includes(css, '.letter {', '편지지 스타일');
     includes(css, '.dmgroupav', '단체방 아이콘 스타일');
   });

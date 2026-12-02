@@ -499,6 +499,39 @@
       '</article>';
   }
 
+  /* 보낸 요청의 상태 배지 (bm-v1.126.0)
+   *  · 12-02 06:00 점검: 이미 수락돼 대화 탭에서 채팅 중인 요청도 '보낸 요청'에
+   *    아무 표시 없이 남아, 답을 기다리는 요청과 구분되지 않았습니다.
+   *  · 수락/대기/거절을 배지로 또렷하게 나눠, 답을 기다리는 요청과 이미 열린 대화를
+   *    한눈에 구분합니다. (배지는 그 상태에 맞는 버튼 바로 위에 붙습니다) */
+  function sentPill(status) {
+    if (status === '수락') return '<span class="pill pill--ok">수락됨</span>';
+    if (status === '거절') return '<span class="pill pill--ghost">거절됨</span>';
+    return '<span class="pill pill--wait">대기 중</span>';
+  }
+
+  function sentHint(status) {
+    if (status === '수락') return ' · 대화가 열려 있어요';
+    if (status === '거절') return ' · 상대가 거절했어요';
+    return ' · 상대의 답을 기다려요';
+  }
+
+  /* 보낸 요청 머리글 — 탭 배지는 '대기'만 세므로, 목록 머리글은 상태별로 나눠 적습니다 */
+  function reqCountLabel(list, kind) {
+    if (kind !== 'out') return list.length + '건';
+    var wait = 0, ok = 0, no = 0;
+    list.forEach(function (r) {
+      if (r.status === '수락') ok++;
+      else if (r.status === '거절') no++;
+      else wait++;
+    });
+    var parts = [];
+    if (wait) parts.push('대기 ' + wait);
+    if (ok) parts.push('수락 ' + ok);
+    if (no) parts.push('거절 ' + no);
+    return parts.join(' · ') || '0건';
+  }
+
   function reqRow(state, r, kind) {
     var other = kind === 'in' ? r.userKey : r.target;
     var p = personOf(state, other);
@@ -525,8 +558,10 @@
       (note ? '<p class="rq__note">' + U.esc(note) + '</p>' : '') +
       overlapLine(state, other) +
       '<p class="rq__meta">' + U.esc(U.timeAgo(r.createdAt) || '') +
-      (kind === 'in' ? ' · 수락하면 대화가 열려요' : '') + '</p></div>' +
-      '<div class="rq__act">' + act + '</div></li>';
+      (kind === 'in' ? ' · 수락하면 대화가 열려요' : sentHint(status)) + '</p></div>' +
+      /* 보낸 요청은 상태 배지를 버튼 바로 위에 — 배지와 그 배지에 맞는 버튼이 나란히 보입니다 */
+      '<div class="rq__act' + (kind === 'out' ? ' rq__act--col' : '') + '">' +
+      (kind === 'out' ? sentPill(status) : '') + act + '</div></li>';
   }
 
   /* 받은 요청 — 편지지 형식(기본)이면 편지지 카드, 꺼 두었으면 일반 요청 카드 */
@@ -593,7 +628,7 @@
     var list = kind === 'in' ? pendingIncoming(state) : sentRequests(state);
     return '<section class="card" data-region="reqbody" data-sig="' + reqSig(state, kind) + '">' +
       '<header class="card__head"><h2>' + (kind === 'in' ? '받은 요청' : '보낸 요청') + '</h2>' +
-      '<span class="muted sm">' + list.length + '건</span></header>' +
+      '<span class="muted sm">' + reqCountLabel(list, kind) + '</span></header>' +
       reqList(state, kind) + '</section>';
   }
 
@@ -1681,7 +1716,7 @@
           } else {
             var list = tab === 'in' ? pendingIncoming(state) : sentRequests(state);
             body.innerHTML = '<header class="card__head"><h2>' + (tab === 'in' ? '받은 요청' : '보낸 요청') + '</h2>' +
-              '<span class="muted sm">' + list.length + '건</span></header>' + reqList(state, tab);
+              '<span class="muted sm">' + reqCountLabel(list, tab) + '</span></header>' + reqList(state, tab);
           }
           body.setAttribute('data-sig', sig);
         }

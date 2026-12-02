@@ -1447,6 +1447,9 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .lettermail .rq__fit { margin: 10px 2px 0; }
 .rq__act { display: flex; gap: 6px; flex: none; }
 .rq__act .btn { min-height: 34px; }
+/* bm-v1.126.0 — 보낸 요청: 상태 배지를 버튼 바로 위에 (배지와 그에 맞는 버튼이 함께) */
+.rq__act--col { flex-direction: column; align-items: flex-end; gap: 5px; }
+.rq__act--col .pill { margin-left: 0; }
 .rq__status { font-size: 11.5px; font-weight: 800; color: var(--text-2); }
 .rq__status.is-ok { color: var(--accent-2); }
 .rq__status.is-off { color: var(--muted); }
@@ -2241,6 +2244,23 @@ body.is-onboarding .main { padding: calc(var(--safe-t) + 10px) 18px calc(var(--s
 .dmreq__mid strong { font-size: 13.5px; }
 .dmreq__mid p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .dmreq__act { display: flex; gap: 6px; flex: none; }
+
+/* bm-v1.126.0 — 채팅 서랍의 받은 매칭 요청 한 줄 바로가기
+ *  매칭 화면 '받은 요청'과 같은 요청을 카드로 또 보여 주지 않고, 한 줄로 안내만 합니다. */
+.dmsec--link { margin-bottom: 14px; }
+.dmlink {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 12px 13px; border-radius: 16px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 4.5%, transparent);
+  text-align: left; cursor: pointer;
+}
+.dmlink:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.dmlink__txt { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.dmlink__t { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; }
+.dmlink__t .badge { margin: 0; }
+.dmlink__s { font-size: 11.5px; font-weight: 650; color: var(--accent-2); }
+.dmlink__arrow { flex: none; width: 15px; height: 15px; color: var(--muted); }
 
 .dmroom {
   display: flex; align-items: center; gap: 11px;

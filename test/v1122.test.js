@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1122.test.js — bm-v1.127.0
+ * test/v1122.test.js — bm-v1.128.0
  *   🔗 웹앱 → 바탕화면 APK 연결(intent://) 수정
  *
  *   승우 님 실기기 제보("내 라켓으로 되지도 않고 홈으로 바뀌지도 않아")의 원인은 두 가지였습니다.
@@ -193,7 +193,7 @@
   test('v1.122 두 번째 길: 1.2초 뒤 화면이 그대로면 커스텀 스킴으로 한 번 더', function () {
     withAndroid(function (env) {
       W.apply(stateWith(RC.blankCustom()), { choose: true });
-      eq(env.timers.length, 3, '정리 타이머 + 커스텀 스킴 재시도 + 앱 링크 재시도(bm-v1.127.0)');
+      eq(env.timers.length, 3, '정리 타이머 + 커스텀 스킴 재시도 + 앱 링크 재시도(bm-v1.128.0)');
       var retry = null;
       env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
       ok(retry && typeof retry.fn === 'function', '1200ms 재시도가 걸려 있다');
@@ -299,17 +299,17 @@
 
   test('v1.122 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.127.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.127.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.127.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.127.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-3', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.128.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.128.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.128.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.128.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-4', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.127.0', 'TWA 이름');
-    eq(twa.appVersion, '1.127.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 121, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.127.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.128.0', 'TWA 이름');
+    eq(twa.appVersion, '1.128.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 122, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.128.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1122.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.127.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.128.0', 'sw 변경 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

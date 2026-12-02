@@ -266,7 +266,7 @@
     eq(s.winRate, 67, '승률');
     eq(s.streak, 3, '연속 기록');
     eq(s.minutesTotal, 180, '총 시간');
-    /* bm-v1.127.0 — 달이 바뀌는 날(1일·2일)에는 -1·-2일 기록이 지난달로 넘어가
+    /* bm-v1.128.0 — 달이 바뀌는 날(1일·2일)에는 -1·-2일 기록이 지난달로 넘어가
      * '이번 달 180분'이 깨졌습니다. 오늘 날짜 함수로 이번 달에 든 기록만 더해 비교합니다. */
     var ym = U.ymd().slice(0, 7);
     var inMonth = rows.map(D.fromRow).filter(function (r) { return String(r.date || '').slice(0, 7) === ym; });
