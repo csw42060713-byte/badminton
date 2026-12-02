@@ -24,6 +24,18 @@
  *     ACTION_CHANGE_LIVE_WALLPAPER → ACTION_LIVE_WALLPAPER_CHOOSER → ACTION_SET_WALLPAPER
  *     → 앱 안 설정 화면. (삼성 One UI 포함, 어느 길로도 막다른 길이 없게)
  *   · 이미 셔틀릭스 배경화면이 떠 있는데 색만 바꾼 경우에도 토스트로 분명히 알립니다.
+ *
+ *  bm-v1.126.0 — 승우 님 제보 "바탕화면 바뀌었다고만 뜨는데 바뀌지도 않아" 반영
+ *   · 원인: 이미 셔틀릭스 라이브 배경화면이 떠 있는 기기(isAlreadyWallpaper() == true)에서
+ *     '📱 폰 바탕화면으로 설정하기'(choose 없이)를 누르면, 토스트 한 줄만 띄우고 finish() 로
+ *     창을 닫아 버렸습니다. 잠금 화면에만 걸어 둔 기기라면 홈 화면은 그대로여서
+ *     "바뀌었다는데 바뀌지 않는다"가 됩니다 — 할 수 있는 일이 있는데도 막다른 길이었습니다.
+ *   · 이제 그 경우에도 닫지 않고 WallpaperSettingsActivity 를 바로 엽니다. 방금 저장된
+ *     최신 라켓 미리보기와 '홈 화면 · 잠금 화면 적용하기' 버튼이 눈앞에 뜨고,
+ *     '웹앱에서 고른 라켓이 저장됐어요' 토스트로 무엇이 일어났는지 함께 알립니다.
+ *   · choose=1(잠금·홈 다시 고르기)이면 예전처럼 OS 선택창을 먼저 열고, 그것도 막히면
+ *     토스트로 끝내지 않고 설정 화면으로 물러납니다.
+ *   → 이 액티비티의 모든 길은 '무언가를 연다'로 끝납니다. 토스트만 남기고 닫히는 길은 없습니다.
  */
 package io.github.csw42060713_byte.badminton;
 
@@ -134,24 +146,26 @@ public class WallpaperSetupActivity extends Activity {
             return;
         }
 
-        /* ② 이미 떠 있는데 '잠금·홈 다시 고르기'(choose=1) 를 눌렀으면 → 같은 창을 다시 */
+        /* ② 이미 떠 있는데 '잠금·홈 다시 고르기'(choose=1) 를 눌렀으면 → 같은 창을 다시
+         *  bm-v1.126.0 — 그 창도 막히면 토스트만 남기고 닫지 않고 설정 화면으로 물러납니다. */
         if (choose) {
             if (openLiveWallpaperChooser()) return;
-            Toast.makeText(this, "폰 설정 > 배경화면에서 '셔틀릭스'를 골라 홈/잠금을 바꿀 수 있어요",
+            Toast.makeText(this, "여기서 '홈 화면 · 잠금 화면 적용하기'를 눌러 홈/잠금을 다시 골라 주세요",
                     Toast.LENGTH_LONG).show();
+            if (launch(new Intent(this, WallpaperSettingsActivity.class), REQ_SETTINGS)) return;
             finish();
             return;
         }
 
-        /* ③ 이미 떠 있고 색·동작만 바뀐 경우 → 저장은 끝났고 배경화면이 1초 안에 다시 그립니다 */
+        /* ③ 이미 떠 있고 색·동작만 바뀐 경우 (bm-v1.126.0 — 막다른 길 제거)
+         *  예전에는 토스트만 띄우고 finish() 했습니다. 잠금 화면에만 걸어 둔 기기에서는
+         *  홈 화면이 그대로라 "바뀌었다는데 바뀌지 않는다"가 됐습니다.
+         *  이제 방금 저장된 라켓 미리보기 + '홈 화면 · 잠금 화면 적용하기' 버튼이 있는
+         *  앱 안 설정 화면을 바로 열어, 홈/잠금을 고를 길을 눈앞에 둡니다. */
         if (hasConfig || tap != null) {
-            Toast.makeText(this, "바탕화면 라켓을 바꿨어요 · 홈·잠금은 '잠금·홈 다시 고르기'로",
-                    Toast.LENGTH_SHORT).show();
-            finish();
-            return;
+            Toast.makeText(this, "웹앱에서 고른 라켓이 저장됐어요 · '홈 화면 · 잠금 화면 적용하기'를 눌러 주세요",
+                    Toast.LENGTH_LONG).show();
         }
-
-        /* ④ 설정도 없고 이미 떠 있으면 할 일이 없습니다 → 앱 안 설정 화면을 열어 줍니다 */
         if (launch(new Intent(this, WallpaperSettingsActivity.class), REQ_SETTINGS)) return;
         finish();
     }
@@ -177,6 +191,8 @@ public class WallpaperSetupActivity extends Activity {
     }
 
     /* 액티비티를 띄우고(결과를 기다린 뒤) 이 투명 화면은 닫습니다. 띄웠으면 true.
+     *  · 설정 화면은 singleTop 이라, 이미 떠 있으면 새로 쌓지 않고 그 화면을 맨 위로 올린 뒤
+     *    onNewIntent → refreshFromStore 로 방금 저장된 색을 다시 읽습니다(bm-v1.126.0).
      *  bm-v1.125.0 — startActivityForResult 가 막히는 기기(일부 삼성·샤오미)를 위해
      *  FLAG_ACTIVITY_NEW_TASK 로 한 번 더 시도합니다. */
     private boolean launch(Intent intent, int requestCode) {

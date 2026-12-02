@@ -21,6 +21,14 @@
 > 미리보기 계산의 무한대·NaN·null 가드, 엣지투엣지 인셋 여백.
 > **④ 앱 안(TWA)에서 웹앱은 `intent://` 대신 `shuttlix://` 를 먼저 부릅니다**(자기 패키지 intent 는
 > 커스텀 탭이 막습니다). 보내는 JSON 은 `v`·`name`·빈 색을 뺀 압축본입니다.
+>
+> bm-v1.126.0 — 승우 님 제보("바탕화면 바뀌었다고만 뜨는데 바뀌지도 않아") 반영. **토스트만 띄우고
+> 닫히던 막다른 길을 없앴습니다.** 이미 셔틀릭스 라이브 배경화면이 떠 있는 기기(`isAlreadyWallpaper()`
+> 참)에서 `choose` 없이 불리면 예전에는 토스트 한 줄 + `finish()` 로 끝나, 잠금 화면에만 걸어 둔
+> 기기는 홈 화면을 바꿀 길이 없었습니다. 이제 그 경우에도 **`WallpaperSettingsActivity` 를 바로 열어**
+> 방금 저장된 라켓 미리보기와 `홈 화면 · 잠금 화면 적용하기` 버튼을 보여 주고, `choose=1` 에서 OS
+> 선택창이 막혀도 토스트로 끝내지 않고 설정 화면으로 물러납니다. APK 는 `versionCode 117` ·
+> `versionName 1.126.0` (`shuttlix-wallpaper-v5.apk`).
 
 ## 파일
 
@@ -29,7 +37,7 @@
 | `ShuttlixWallpaperService.java` | 라이브 배경화면. 어두운 스튜디오 위에 커스텀 라켓이 떠 있고, 터치하면 고른 동작(스매시 스윙 / 라켓 돌리기)이 60fps(16ms 루프)로 나갑니다. 터치는 `onTouchEvent` 와 `onCommand("android.wallpaper.tap")` 두 길로 받습니다. |
 | `WallpaperConfig.java` | 웹앱이 넘긴 JSON 한 줄을 읽어 색·바디 비율·터치 동작(`tapAction`)을 정합니다(안드로이드 API 없음 → javac 로 단독 검증 가능). |
 | `WallpaperStore.java` | `SharedPreferences`(`shuttlix_wallpaper`) 한 칸에 설정을 **commit() 동기 저장**합니다. |
-| `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. |
+| `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. bm-v1.126.0 — 이미 켜져 있는 기기에서도 토스트만 띄우고 닫지 않고 설정 화면을 엽니다(잠금만 설정한 기기에서 홈 화면을 고를 길). |
 | `WallpaperSettingsActivity.java` | bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
 | `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자) + **`android:settingsActivity`**(폰 설정 미리보기의 '설정' 버튼이 이 액티비티를 엽니다). |
 | `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**815건** — 파츠 목록↔팔레트 전수 검사 포함). |
