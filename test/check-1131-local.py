@@ -230,6 +230,24 @@ with sync_playwright() as p:
     print('after-back', x2, flush=True)
     check('뒤로 가기는 예전처럼 서랍만 닫는다', x2['chatOpen'] is False, x2)
 
+    # ---------- ④ back이 조금 늦게 와도 탭이 되돌아가지 않는다 ----------
+    pg.evaluate("""() => {
+      const orig = history.back.bind(history);
+      window.__origBack = orig;
+      history.back = function () { setTimeout(function () { orig(); }, 350); };
+    }""")
+    pg.tap('[data-tab="coach"]')
+    pg.wait_for_timeout(700)
+    pg.tap('#hdrChat')
+    pg.wait_for_timeout(500)
+    pg.locator('[data-goto-match-in]').first.click()
+    pg.wait_for_timeout(1500)
+    slow = state()
+    print('slow-back', slow, flush=True)
+    check('서랍 back이 늦게 와도 매칭 · 받은 요청에 머문다', slow['tab'] == 'matching' and slow['matchTab'] == 'in'
+          and slow['view'] == 'matching' and slow['hash'] == '#/matching' and slow['chatOpen'] is False, slow)
+    pg.evaluate("() => { if (window.__origBack) history.back = window.__origBack; }")
+
     check('가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0, '')
     check('콘솔 오류 없음 (전체)', len(errors) == 0, errors[:3])
     check('페이지 오류 없음 (전체)', len(page_errors) == 0, page_errors[:3])

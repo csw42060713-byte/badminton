@@ -209,9 +209,17 @@
     if (store.state.ui.chatOpen) store.actions.closeChats();
     else if (store.state.ui.chatRoom) store.actions.closeChat();
     if (!willPop) { applyDrawerNav(); return; }
-    /* back이 어떤 이유로 오지 않으면(다른 화면이 기록을 먼저 지운 경우) 한 번 더 적용합니다 */
+    /* back이 어떤 이유로 오지 않으면(다른 화면이 기록을 먼저 지운 경우) 마저 적용합니다.
+     * 겹침 기록이 아직 남아 있으면 back이 오는 중이므로 popstate에 맡깁니다 — 그 전에 옮기면
+     * back이 옛 hash(#/log)로 돌아가 방금 옮긴 탭을 도로 켜기 때문입니다. */
     if (typeof setTimeout === 'function') {
-      setTimeout(function () { if (navAfterDrawer) applyDrawerNav(); }, 260);
+      setTimeout(function () {
+        if (!navAfterDrawer) return;
+        var held = false;
+        try { held = !!(UI.overlay && UI.overlay.isState && UI.overlay.isState(history.state)); } catch (e) { held = false; }
+        if (held) return;
+        applyDrawerNav();
+      }, 600);
     }
   }
 
