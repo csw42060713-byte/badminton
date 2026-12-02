@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- AndroidManifest.xml 에 그대로 붙여 넣는 조각입니다.
+     · <queries> 는 <manifest> 바로 아래(다른 <application> 앞)
      · <uses-feature> 는 <manifest> 바로 아래(다른 <application> 앞)
      · <service>/<activity> 는 <application> 안 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- bm-v1.125.0 — 치명적 버그 수정: Android 11(API 30)+ 에서는 '다른 앱'이 있는지
+         조회(queries)하려면 여기에 미리 밝혀 두어야 합니다. targetSdk 36 인데 이 블록이 없어서
+         change.resolveActivity(...) / chooser.resolveActivity(...) 가 항상 null 을 돌려주었고,
+         그래서 OS 배경화면 선택창이 아예 열리지 않았습니다("눌러도 바탕화면이 안 바뀌어" 제보). -->
+    <queries>
+        <intent>
+            <action android:name="android.service.wallpaper.CHANGE_LIVE_WALLPAPER" />
+        </intent>
+        <intent>
+            <action android:name="android.service.wallpaper.LIVE_WALLPAPER_CHOOSER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_WALLPAPER" />
+        </intent>
+        <!-- 아이콘 길게 → '바탕화면 설정' 단축어가 가리키는 우리 액티비티 확인용 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="shuttlix" />
+        </intent>
+    </queries>
 
     <!-- 라이브 배경화면 — 없는 기기에서도 앱은 그대로 설치됩니다 -->
     <uses-feature
@@ -25,13 +47,15 @@
                 android:resource="@xml/shuttlix_wallpaper" />
         </service>
 
-        <!-- 웹앱 '📱 폰 바탕화면으로 설정하기' 를 받는 문 (shuttlix://wallpaper?c=...&choose=1&tap=spin) -->
+        <!-- 웹앱 '📱 폰 바탕화면으로 설정하기' 를 받는 문 (shuttlix://wallpaper?c=...&choose=1&tap=spin)
+             bm-v1.121.0 — android:noHistory="true" 를 넣지 마세요.
+             켜 두면 OS 배경화면 선택창을 띄우자마자 화면이 사라지며 삼성 One UI 에서 창이 씹힙니다.
+             액티비티는 startActivityForResult 로 창을 띄우고, 돌아온 뒤 스스로 닫힙니다. -->
         <activity
             android:name=".WallpaperSetupActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
-            android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -44,12 +68,31 @@
         </activity>
 
         <!-- bm-v1.117.0 — 앱 아이콘을 길게 눌러 바로 여는 바탕화면 설정
-             (잠금/홈 화면 다시 고르기 · 터치 동작 고르기) -->
+             bm-v1.121.0 — 이 화면에서 내 라켓 색(바디·프레임·거트·그립·스텐실·효과)을
+             직접 고르고 저장할 수 있습니다. 브라우저가 딥링크를 막아도 이 길은 남습니다.
+             bm-v1.125.0 — "설정창이 안 들어가져" 제보 반영:
+               · shuttlix://settings 딥링크 필터 추가
+               · launchMode=singleTop (이미 떠 있으면 onNewIntent 로 값만 새로 읽음)
+               · MAIN/DEFAULT 필터 — 런처 단축어·일부 제조사 런처가 확실히 찾도록 -->
         <activity
             android:name=".WallpaperSettingsActivity"
             android:exported="true"
             android:label="바탕화면 설정"
-            android:theme="@android:style/Theme.Material.NoActionBar" />
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="shuttlix"
+                    android:host="settings" />
+            </intent-filter>
+        </activity>
 
     </application>
 </manifest>

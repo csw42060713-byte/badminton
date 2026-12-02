@@ -8,6 +8,19 @@
 > `S.browser_fallback_url` 포함)를 `<a href>` 클릭으로 먼저 엽니다. `setTimeout` 안에서 부르면
 > 크롬·삼성 인터넷이 사용자 제스처가 없다고 보고 막기 때문입니다. 커스텀 스킴은 화면이 그대로일 때만
 > 1.2초 뒤 한 번 더 시도합니다.
+>
+> bm-v1.125.0 — 승우 님 실기기 제보("눌러도 바탕화면이 안 바뀌어" · "설정창이 안 들어가져") 반영.
+> **① `<queries>` 필수** — targetSdk 36 에서 이 블록이 없으면 `resolveActivity` 가 항상 null 이라
+> OS 배경화면 선택창을 시도조차 하지 못합니다. 이제 `WallpaperSetupActivity`·
+> `WallpaperSettingsActivity` 는 resolveActivity 로 거르지 않고 **직접 열어 보고**
+> `CHANGE_LIVE_WALLPAPER → LIVE_WALLPAPER_CHOOSER → SET_WALLPAPER → 앱 안 설정 화면` 순으로 물러납니다.
+> **② 설정창 열기** — `res/xml/shuttlix_wallpaper.xml` 의 `android:settingsActivity`(폰 설정 미리보기의
+> '설정' 버튼), `shortcuts.xml` 의 `shortcut_wallpaper` 는 `action=MAIN` + 명시적 컴포넌트(삼성 One UI),
+> `shuttlix://settings` 필터, `launchMode=singleTop` + `onNewIntent` 새로 고침.
+> **③ 창이 뜨자마자 닫히지 않게** — 깨진 저장값은 기본값으로, 화면 생성 예외는 '되살림 화면'으로,
+> 미리보기 계산의 무한대·NaN·null 가드, 엣지투엣지 인셋 여백.
+> **④ 앱 안(TWA)에서 웹앱은 `intent://` 대신 `shuttlix://` 를 먼저 부릅니다**(자기 패키지 intent 는
+> 커스텀 탭이 막습니다). 보내는 JSON 은 `v`·`name`·빈 색을 뺀 압축본입니다.
 
 ## 파일
 
@@ -17,9 +30,9 @@
 | `WallpaperConfig.java` | 웹앱이 넘긴 JSON 한 줄을 읽어 색·바디 비율·터치 동작(`tapAction`)을 정합니다(안드로이드 API 없음 → javac 로 단독 검증 가능). |
 | `WallpaperStore.java` | `SharedPreferences`(`shuttlix_wallpaper`) 한 칸에 설정을 **commit() 동기 저장**합니다. |
 | `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. |
-| `WallpaperSettingsActivity.java` | bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`). 지금 색 3동그라미 · 터치 동작 칩 · `홈 화면 · 잠금 화면 다시 고르기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. |
-| `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자). |
-| `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(66건). |
+| `WallpaperSettingsActivity.java` | bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
+| `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자) + **`android:settingsActivity`**(폰 설정 미리보기의 '설정' 버튼이 이 액티비티를 엽니다). |
+| `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**815건** — 파츠 목록↔팔레트 전수 검사 포함). |
 
 ## TWA 프로젝트에 넣는 순서
 
@@ -28,7 +41,11 @@
 3. `res/values/strings.xml` 에 `wallpaper_description` · `wallpaper_author` 추가
    (+ 아이콘 길게 누르기 단축어를 쓰려면 `shortcut_wallpaper_short` · `shortcut_wallpaper_long`)
 4. `AndroidManifest.xml` 에 `android-wallpaper/AndroidManifest.snippet.xml` 내용 추가
-   (`<uses-feature android:software.live_wallpaper required=false>` · 서비스 · 액티비티 2개)
+   (`<queries>` 3종 · `<uses-feature android:software.live_wallpaper required=false>` · 서비스 · 액티비티 2개)
+   — **`<queries>` 를 빼면 Android 11+ 에서 배경화면 선택창이 아예 열리지 않습니다.**
+4-1. 아이콘 길게 누르기 단축어는 `res/xml/shortcuts.xml` 에서
+   `shortcut_wallpaper` 의 `<intent android:action="android.intent.action.MAIN"` +
+   `targetClass=…WallpaperSettingsActivity` 로 두고 **`<categories>` 를 달지 마세요**(삼성 One UI).
 5. `./gradlew bundleRelease` → `jarsigner`(업로드 키) → `bundletool validate`
    테스트 APK는 `apksigner` 로 같은 키에 서명
 
@@ -51,7 +68,7 @@ grip · gripColor · gripColor2 · stencil · stencilColor · effect · effectCo
 
 ```
 javac -encoding UTF-8 -d out WallpaperConfig.java test/TestWallpaperConfig.java
-java -cp out TestWallpaperConfig     # 66/66 통과
+java -cp out TestWallpaperConfig     # 815/815 통과
 ```
 
 APK 를 만든 뒤에는 안에 실제로 들어갔는지 확인합니다.

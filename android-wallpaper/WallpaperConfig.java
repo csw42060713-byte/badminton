@@ -4,10 +4,10 @@
  *  웹앱(js/wallpaper.js)이 넘긴 JSON 한 줄을 그대로 읽습니다. 안드로이드 API 를 쓰지
  *  않는 순수 자바라 같은 파일을 javac 로 단독 검증할 수 있습니다.
  *
- *  받는 키(웹앱과 약속 · bm-v1.117.0 에서 tapAction 추가):
+ *  받는 키(웹앱과 약속 · bm-v1.121.0 에서 charm 추가):
  *    v(=2) · body · name · frame · frameColor · string · stringColor ·
  *    grip · gripColor · gripColor2 · stencil · stencilColor · effect · effectColor ·
- *    tapAction(smash|spin|both)
+ *    charm · charmColor · tapAction(smash|spin|both)
  *
  *  색은 #rrggbb 또는 #aarrggbb. 색이 없으면 파츠 이름(id)으로 기본 팔레트에서 찾습니다.
  *  (웹앱이 새 파츠를 넣어도 배경화면이 검게 깨지지 않게 하는 안전장치)
@@ -40,6 +40,11 @@ public final class WallpaperConfig {
 
     public String stencil = "none";
     public int stencilColor = 0;
+
+    /* bm-v1.121.0 — 라켓 참(손잡이 끝 장식). 배경화면에는 아직 그리지 않지만,
+     * 앱 설정창이 참 색까지 기억하고 웹앱 JSON 도 그대로 받아 둡니다(왕복 보존). */
+    public String charm = "none";
+    public int charmColor = 0;
 
     public String effect = "none";
     public int effectColor = 0xFF7FD8FF;
@@ -83,10 +88,13 @@ public final class WallpaperConfig {
 
         c.grip = pick(m.get("grip"), null, c.grip);
         c.gripColor = color(m.get("gripColor"), gripPalette(c.grip));
-        c.gripColor2 = color(m.get("gripColor2"), "twotone".equals(c.grip) ? 0xFF20252B : 0);
+        c.gripColor2 = color(m.get("gripColor2"), isTwoToneGrip(c.grip) ? 0xFF20252B : 0);
 
         c.stencil = pick(m.get("stencil"), null, c.stencil);
         c.stencilColor = color(m.get("stencilColor"), stencilPalette(c.stencil));
+
+        c.charm = pick(m.get("charm"), null, c.charm);
+        c.charmColor = color(m.get("charmColor"), charmPalette(c.charm));
 
         c.effect = pick(m.get("effect"), null, c.effect);
         c.effectColor = color(m.get("effectColor"), effectPalette(c.effect));
@@ -124,6 +132,10 @@ public final class WallpaperConfig {
         if (gripColor2 != 0) b.append(",\"gripColor2\":").append(q(hex(gripColor2)));
         b.append(",\"stencil\":").append(q(stencil));
         if (stencilColor != 0) b.append(",\"stencilColor\":").append(q(hex(stencilColor)));
+        if (charm != null && charm.length() > 0 && !"none".equals(charm)) {
+            b.append(",\"charm\":").append(q(charm));
+            if (charmColor != 0) b.append(",\"charmColor\":").append(q(hex(charmColor)));
+        }
         b.append(",\"effect\":").append(q(effect));
         if (effectColor != 0) b.append(",\"effectColor\":").append(q(hex(effectColor)));
         b.append(",\"tapAction\":").append(q(tapAction));
@@ -164,7 +176,20 @@ public final class WallpaperConfig {
             body = "power77";
             rx = 98f; ry = 120.5f; hoop = 10.4f; shaftR = 3.6f; gripR = 13.6f; shaftLen = 236; gripLen = 198;
         }
-        if (name == null || name.length() == 0) name = "파워 77";
+        /* 이름은 웹앱이 보낸 라켓 이름을 그대로 씁니다. 비어 있거나 바디 기본 이름이면
+         * 지금 바디 이름으로 맞춥니다(바디만 바꿨을 때 옛 이름이 남지 않게). */
+        String bodyName = nameOf("body", body);
+        if (name == null || name.length() == 0 || isBodyName(name)) name = bodyName;
+    }
+
+    private static boolean isBodyName(String s) {
+        if (s == null) return true;
+        for (int i = 0; i < BODY_PRESETS.length; i++) if (BODY_PRESETS[i][1].equals(s)) return true;
+        return false;
+    }
+
+    static boolean isTwoToneGrip(String id) {
+        return "twotone".equals(id) || "neon2tone".equals(id);
     }
 
     public float totalLength() { return 2f * ry + shaftLen + gripLen; }
@@ -261,6 +286,7 @@ public final class WallpaperConfig {
     static final Map<String, Integer> STRINGS = new HashMap<String, Integer>();
     static final Map<String, Integer> GRIPS = new HashMap<String, Integer>();
     static final Map<String, Integer> STENCILS = new HashMap<String, Integer>();
+    static final Map<String, Integer> CHARMS = new HashMap<String, Integer>();
     static final Map<String, Integer> EFFECTS = new HashMap<String, Integer>();
 
     static {
@@ -315,8 +341,11 @@ public final class WallpaperConfig {
         GRIPS.put("aqua", 0xFF63E0D6);
         GRIPS.put("copper", 0xFFB97247);
         GRIPS.put("royalaurora", 0xFF4B45B5);
+        /* bm-v1.119.0 — 네온 투톤(대각선 랩핑): 네온 라임 + 차콜 */
+        GRIPS.put("neon2tone", 0xFFC6F24E);
 
         /* 스텐실 7종 (none 은 색 없음) */
+        STENCILS.put("none", 0);
         STENCILS.put("x", 0xFFF2C14E);
         STENCILS.put("bolt", 0xFFC6F24E);
         STENCILS.put("crown", 0xFFF2C14E);
@@ -324,7 +353,18 @@ public final class WallpaperConfig {
         STENCILS.put("star", 0xFFFFD84A);
         STENCILS.put("starcrown", 0xFFEFE6FF);
 
-        /* 효과 17종 */
+        /* 참 8종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참까지 */
+        CHARMS.put("none", 0);
+        CHARMS.put("medal", 0xFFF2C14E);
+        CHARMS.put("attend30", 0xFFC6F24E);
+        CHARMS.put("streak", 0xFFFF9A8B);
+        CHARMS.put("ace", 0xFF8FD0FF);
+        CHARMS.put("pearl", 0xFFDFF6FF);
+        CHARMS.put("comet", 0xFFBFE3FF);
+        CHARMS.put("goldshuttle", 0xFFF2C14E);
+
+        /* 효과 17종 (none 은 색 없음) */
+        EFFECTS.put("none", 0xFF7FD8FF);
         EFFECTS.put("speed", 0xFF7FD8FF);
         EFFECTS.put("spark", 0xFF9FD8FF);
         EFFECTS.put("blaze", 0xFFFF8A2F);
@@ -366,6 +406,105 @@ public final class WallpaperConfig {
     static int effectPalette(String id) {
         Integer v = id == null ? null : EFFECTS.get(id);
         return v == null ? 0xFF7FD8FF : v.intValue();
+    }
+
+    static int charmPalette(String id) {
+        Integer v = id == null ? null : CHARMS.get(id);
+        return v == null ? 0xFFF2C14E : v.intValue();
+    }
+
+    /* ---------- 앱 안 설정창이 쓰는 목록 (id · 한글 이름) ----------
+     *  순서는 웹앱 PARTS(js/racketcustom.js)와 같게 두었습니다 — 화면에서 보이는 순서가
+     *  같아야 사용자가 웹앱에서 고른 파츠를 앱 설정창에서도 같은 자리에서 찾습니다.
+     *  TestWallpaperConfig 가 팔레트(색)와 이 목록이 어긋나지 않는지 전수 검사합니다. */
+    public static final String[][] BODY_PRESETS = {
+            {"power77", "파워 77"}, {"aero", "스피드 에어로"},
+            {"control", "컨트롤 아크"}, {"smash", "스매시 맥스"}
+    };
+    public static final String[][] FRAME_PRESETS = {
+            {"matte", "매트 블랙"}, {"carbon", "스텔스 카본"}, {"white", "아크 화이트"},
+            {"navy", "로열 네이비"}, {"red", "파이어 레드"}, {"onyx", "오닉스 티타늄"},
+            {"gold", "챔피언 골드"}, {"ice", "글레이셔 블루"}, {"emerald", "에메랄드 티탄"},
+            {"violet", "미드나잇 바이올렛"}, {"rose", "로즈 쿼츠"}, {"teal", "딥 틸 티탄"},
+            {"copper", "코퍼 브론즈"}, {"silver", "매트 실버"}, {"celestia", "셀레스티얼 오팔"}
+    };
+    public static final String[][] STRING_PRESETS = {
+            {"lime", "형광 라임"}, {"white", "화이트"}, {"gold", "골드"},
+            {"cobalt", "코발트 블루"}, {"pink", "핑크"}, {"crimson", "크림슨"},
+            {"black", "미드나잇 블랙"}, {"ice", "아이스 블루"}, {"violet", "바이올렛"},
+            {"emerald", "에메랄드"}, {"aqua", "아쿠아"}, {"copper", "코퍼"},
+            {"starlight", "스타라이트"}
+    };
+    public static final String[][] GRIP_PRESETS = {
+            {"black", "블랙"}, {"neon", "네온 라임"}, {"mint", "파스텔 민트"},
+            {"coral", "코랄 핑크"}, {"purple", "퍼플"}, {"towel", "타월 베이지"},
+            {"twotone", "투톤 네온"}, {"gold", "골드"}, {"crimson", "크림슨"},
+            {"ice", "아이스 블루"}, {"emerald", "에메랄드"}, {"violet", "바이올렛"},
+            {"rose", "로즈 핑크"}, {"white", "아크 화이트"}, {"sunset", "선셋 오렌지"},
+            {"aqua", "아쿠아"}, {"copper", "코퍼"}, {"royalaurora", "로열 오로라"},
+            {"neon2tone", "네온 투톤"}
+    };
+    public static final String[][] STENCIL_PRESETS = {
+            {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},
+            {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"starcrown", "스타 크라운"}
+    };
+    public static final String[][] EFFECT_PRESETS = {
+            {"none", "없음"}, {"speed", "스피드 링"}, {"spark", "스파크 전기"},
+            {"blaze", "블레이즈 오라"}, {"prism", "챔피언 프리즘"}, {"fire", "불꽃 스매시"},
+            {"ice", "얼음 스매시"}, {"thunder", "번개 셔틀"}, {"goldbolt", "골드 번개"},
+            {"void", "보이드 스파크"}, {"wind", "에메랄드 윈드"}, {"blossom", "체리 블라썸"},
+            {"snow", "스노우 스톰"}, {"aurora", "오로라"}, {"riptide", "아쿠아 리플"},
+            {"ember", "용암 균열"}, {"celestial", "셀레스티얼 프리즘"}
+    };
+
+    public static String[][] presetsOf(String slot) {
+        if ("body".equals(slot)) return BODY_PRESETS;
+        if ("frame".equals(slot)) return FRAME_PRESETS;
+        if ("string".equals(slot)) return STRING_PRESETS;
+        if ("grip".equals(slot)) return GRIP_PRESETS;
+        if ("stencil".equals(slot)) return STENCIL_PRESETS;
+        if ("effect".equals(slot)) return EFFECT_PRESETS;
+        return new String[0][];
+    }
+
+    public static String nameOf(String slot, String id) {
+        String[][] list = presetsOf(slot);
+        for (int i = 0; i < list.length; i++) if (list[i][0].equals(id)) return list[i][1];
+        return id == null ? "" : id;
+    }
+
+    /* 파츠 id → 그 파츠의 대표 색(웹앱 PARTS 의 color). 모르는 id 는 슬롯 기본색. */
+    public static int paletteOf(String slot, String id) {
+        if ("frame".equals(slot)) return framePalette(id);
+        if ("string".equals(slot)) return stringPalette(id);
+        if ("grip".equals(slot)) return gripPalette(id);
+        if ("stencil".equals(slot)) return stencilPalette(id);
+        if ("effect".equals(slot)) return effectPalette(id);
+        if ("charm".equals(slot)) return charmPalette(id);
+        return 0;
+    }
+
+    /* 두 번째 색(투톤 계열 그립만) */
+    public static int secondColorOf(String slot, String id) {
+        if ("grip".equals(slot) && isTwoToneGrip(id)) return 0xFF20252B;
+        return 0;
+    }
+
+    /* 이 슬롯의 팔레트가 이 id 를 실제로 알고 있나 (모르면 슬롯 기본색으로 떨어집니다) */
+    public static boolean hasPart(String slot, String id) {
+        java.util.Set<String> keys = partIds(slot);
+        return id != null && keys.contains(id);
+    }
+
+    /* 팔레트에 매핑된 id 전부 — 테스트가 '빠진 파츠'를 잡아냅니다 */
+    public static java.util.Set<String> partIds(String slot) {
+        if ("frame".equals(slot)) return FRAMES.keySet();
+        if ("string".equals(slot)) return STRINGS.keySet();
+        if ("grip".equals(slot)) return GRIPS.keySet();
+        if ("stencil".equals(slot)) return STENCILS.keySet();
+        if ("effect".equals(slot)) return EFFECTS.keySet();
+        if ("charm".equals(slot)) return CHARMS.keySet();
+        return new java.util.HashSet<String>();
     }
 
     /* 아주 단순한 '평평한' JSON 리더 — 문자열/숫자 값만 있는 우리 설정 한 줄이면 충분합니다 */

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/wallpaper117.test.js — bm-v1.124.0
+ * test/wallpaper117.test.js — bm-v1.125.0
  *   📱 폰 바탕화면 실기기 수정 (승우 님 제보 3건 + 새 요청)
  *
  *   1) 시트    — 터치 동작 칩 3개(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) · 잠금·홈 다시 고르기
@@ -190,14 +190,14 @@
 
   test('v1.117 버전: sw · app · push · TWA · 스타일 캐시가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.124.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.124.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.124.0'", 'push.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.125.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.125.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.125.0'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261202-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.124.0', 'TWA 이름');
-    eq(twa.appVersionCode, 118, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.124.0', 'README');
+    eq(twa.appVersionName, '1.125.0', 'TWA 이름');
+    eq(twa.appVersionCode, 119, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.125.0', 'README');
   });
 
   test('v1.117 금지: 실존 선수 이름이 바탕화면 카드에 없다', function () {

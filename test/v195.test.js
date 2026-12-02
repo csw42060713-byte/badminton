@@ -374,7 +374,7 @@
     Object.keys(RC.BODIES).forEach(function (id) {
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
-    /* bm-v1.124.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 + v1.119 2종 = 87개 */
+    /* bm-v1.125.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 + v1.119 2종 = 87개 */
     eq(Object.keys(app).length, 87, '앱 87개 품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격 일치'); });
     ['grip:gold', 'grip:violet', 'effect:aurora', 'effect:snow', 'frame:gold'].forEach(function (k) {
@@ -414,16 +414,16 @@
 
   test('v1.95 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.124.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.124.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.124.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.125.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.125.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.125.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261202-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.124.0', 'TWA 이름');
-    eq(twa.appVersion, '1.124.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 118, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.124.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.125.0', 'TWA 이름');
+    eq(twa.appVersion, '1.125.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 119, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.125.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v195.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.124.0', 'sw 이력');
+    includes(readRoot('sw.js'), 'bm-v1.125.0', 'sw 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,5 +1,5 @@
 /* ============================================================
- * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.122.0)
+ * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.125.0)
  *
  *  · 커스텀 라켓 시트에서 고른 색(테두리·거트·그립·효과·바디)과 터치 동작을 그대로
  *    안드로이드 앱의 라이브 배경화면(ShuttlixWallpaperService)에 넘깁니다.
@@ -16,6 +16,14 @@
  *
  *  bm-v1.122.0 — 승우 님 실기기 제보("내 라켓으로 되지도 않고 홈으로 바뀌지도 않아") 반영
  *    · 순서를 뒤집었습니다: 커스텀 스킴 먼저 → intent:// 나중(비동기, 차단) ⇒ intent:// 먼저(동기).
+ *
+ *  bm-v1.125.0 — 승우 님 실기기 제보("눌러도 바탕화면이 안 바뀌어" · "설정창이 안 들어가져") 반영
+ *    · 앱(TWA) 안에서는 자기 패키지로 가는 intent:// 를 커스텀 탭이 '외부 앱 이동'으로 보고
+ *      조용히 막습니다. 그래서 앱 안에서는 shuttlix:// 커스텀 스킴을 먼저 누르고,
+ *      0.9초 뒤 화면이 그대로일 때만 intent:// 로 한 번 더 시도합니다(순서 뒤집힘).
+ *    · 일반 모바일 브라우저는 그대로 intent:// 먼저 → shuttlix:// 폴백.
+ *    · 주소가 길어 인텐트가 버려지지 않게 설정 JSON 을 압축합니다(packed — v·name·빈 색 제외).
+ *    · 앱이 설치돼 있는데도 안 열리면 '아이콘 길게 → 바탕화면 설정'을 안내합니다.
  *
  *  앱(Java) 쪽 WallpaperConfig.java 와 같은 키를 씁니다 — 한쪽만 바꾸지 마세요.
  *    v(=2) · body · frame · frameColor · string · stringColor · grip · gripColor ·
@@ -127,9 +135,31 @@
 
   function jsonOf(cfg) { return JSON.stringify(cfg); }
 
+  /* 앱으로 가는 주소 압축 (bm-v1.125.0)
+   *  · 크롬·삼성 인터넷은 intent 주소가 길면(대략 2,000자) 조용히 버립니다.
+   *  · v(설정 버전)는 앱이 읽지 않습니다.
+   *  · name 은 앱이 body 로 그대로 만들 수 있어 보내지 않습니다(바디 이름 = 라켓 이름).
+   *  · 빈 색('')은 보내지 않습니다 — 앱이 팔레트 기본색으로 채웁니다.
+   *  · 한 값은 24자까지만(앱도 24자까지만 받습니다).
+   *  받는 쪽(WallpaperConfig.parse)은 키가 없으면 기본값을 쓰므로 왕복이 깨지지 않습니다. */
+  function packed(cfg) {
+    var out = {};
+    for (var k in cfg) {
+      if (!Object.prototype.hasOwnProperty.call(cfg, k)) continue;
+      if (k === 'v' || k === 'name') continue;
+      var v = cfg[k];
+      if (v === '' || v === null || v === undefined) continue;
+      var s = String(v);
+      out[k] = s.length > 24 ? s.slice(0, 24) : s;
+    }
+    return out;
+  }
+
+  function packedJson(cfg) { return JSON.stringify(packed(cfg)); }
+
   /* 앱이 바로 받는 커스텀 스킴 주소 — intent:// 가 막힌 브라우저에서 한 번 더 시도하는 두 번째 길 */
   function deepUrl(cfg, choose) {
-    return SCHEME + '://wallpaper?c=' + encodeURIComponent(jsonOf(cfg)) +
+    return SCHEME + '://wallpaper?c=' + encodeURIComponent(packedJson(cfg)) +
       '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
       (choose ? '&choose=1' : '');
   }
@@ -157,7 +187,7 @@
 
   /* 안드로이드 크롬·삼성 인터넷·TWA 에서 확실히 열리는 intent 주소 — 지금은 이게 첫 번째 길 */
   function intentUrl(cfg, choose) {
-    return 'intent://wallpaper?c=' + encodeURIComponent(jsonOf(cfg)) +
+    return 'intent://wallpaper?c=' + encodeURIComponent(packedJson(cfg)) +
       '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
       (choose ? '&choose=1' : '') + intentHead();
   }
@@ -179,7 +209,7 @@
       var search = String(l.search || '');
       if (search.indexOf(NEED_APP) < 0) return false;
       if (BM.ui && typeof BM.ui.toast === 'function') {
-        BM.ui.toast('셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요', 'error');
+        BM.ui.toast('셔틀릭스 앱이 이미 설치돼 있다면, 홈 화면의 셔틀릭스 아이콘을 길게 눌러 「바탕화면 설정」을 열어 주세요', 'error');
       }
       if (root.history && typeof root.history.replaceState === 'function') {
         root.history.replaceState(null, '', String(l.href).replace('?' + NEED_APP, '').replace('&' + NEED_APP, ''));
@@ -217,15 +247,15 @@
     return go(url);
   }
 
-  /* 앱이 안 열렸으면(화면이 그대로면) 두 번째 길(커스텀 스킴)로 한 번 더 */
-  function thenFallback(url) {
+  /* 앱이 안 열렸으면(화면이 그대로면) 두 번째 길로 한 번 더 (기본 1.2초) */
+  function thenFallback(url, ms) {
     if (!url || !root.setTimeout) return;
     root.setTimeout(function () {
       try {
         if (root.document && root.document.visibilityState === 'hidden') return;   /* 앱이 떠서 넘어갔습니다 */
       } catch (e) { /* 무시 */ }
       go(url);
-    }, 1200);
+    }, ms || 1200);
   }
 
   /* opts.choose = 잠금/홈 화면 다시 고르기 · opts.tap = 이번 터치 동작 */
@@ -245,10 +275,18 @@
       } catch (e) { /* 브리지가 거절하면 딥링크로 한 번 더 */ }
     }
     if (isAndroid() && root.location) {
-      /* ① 누른 그 순간(동기)에 intent:// — 패키지를 지정해 WallpaperSetupActivity 를 바로 엽니다 */
+      if (appEnv()) {
+        /* ① 앱(TWA) 안 — 자기 패키지로 가는 intent:// 는 커스텀 탭이 '외부 앱 이동'으로 보고
+         *    아예 막습니다('눌러도 안 바뀌어' 제보의 웹 쪽 원인). 그래서 우리 스킴을 먼저 누르고,
+         *    0.9초 뒤 화면이 그대로면 intent:// 로 한 번 더 시도합니다. */
+        launch(deepUrl(cfg, choose));
+        thenFallback(intentUrl(cfg, choose), 900);
+        return true;
+      }
+      /* ① 일반 모바일 브라우저 — 누른 그 순간(동기)에 intent:// (패키지를 지정해 바로 엽니다) */
       launch(intentUrl(cfg, choose));
       /* ② 브라우저가 intent:// 를 막아 화면이 그대로면 커스텀 스킴으로 한 번 더 */
-      thenFallback(deepUrl(cfg, choose));
+      thenFallback(deepUrl(cfg, choose), 1200);
       return true;
     }
     return false;
@@ -265,15 +303,21 @@
   BM.wallpaper = {
     PKG: PKG, SCHEME: SCHEME, TAPS: TAPS, APP_URL: APP_URL,
     bridge: bridge, isAndroid: isAndroid, appEnv: appEnv,
-    configOf: configOf, jsonOf: jsonOf,
+    configOf: configOf, jsonOf: jsonOf, packed: packed, packedJson: packedJson,
     deepUrl: deepUrl, intentUrl: intentUrl, settingsUrl: settingsUrl,
     settingsIntentUrl: settingsIntentUrl, fallbackUrl: fallbackUrl, launch: launch,
     apply: apply,
-    /* 앱 안 설정 화면 — 안드로이드에서는 intent:// 로 바로, PC·아이폰은 안내만 */
+    /* 앱 안 설정 화면 — 안드로이드에서는 바로, PC·아이폰은 안내만 */
     openSettings: function () {
       if (isAndroid() && root.location) {
-        launch(settingsIntentUrl());
-        thenFallback(settingsUrl());
+        if (appEnv()) {
+          /* 앱 안 — 커스텀 스킴 먼저(자기 패키지 intent:// 는 커스텀 탭이 막습니다) */
+          launch(settingsUrl());
+          thenFallback(settingsIntentUrl(), 900);
+        } else {
+          launch(settingsIntentUrl());
+          thenFallback(settingsUrl(), 1200);
+        }
         return true;
       }
       return false;

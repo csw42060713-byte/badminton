@@ -139,6 +139,48 @@ public class TestWallpaperConfig {
         eqS(extra.frame, "navy", "중첩 무시 · 프레임");
         eq(extra.frameColor, 0xFF22409F, "로열 네이비");
 
+        /* 9) bm-v1.121.0 — 최신 파츠가 팔레트에 모두 매핑되어 있나
+         *    (웹앱에 파츠를 새로 넣고 앱 팔레트를 안 넣으면 배경화면이 엉뚱한 색이 됩니다) */
+        eq(WallpaperConfig.parse("{\"grip\":\"neon2tone\"}").gripColor, 0xFFC6F24E, "네온 투톤 그립 색");
+        eq(WallpaperConfig.parse("{\"grip\":\"neon2tone\"}").gripColor2, 0xFF20252B, "네온 투톤 둘째 색");
+        eq(WallpaperConfig.parse("{\"grip\":\"neon2tone\",\"gripColor2\":\"#123456\"}").gripColor2, 0xFF123456, "네온 투톤 둘째 색 지정");
+        eq(WallpaperConfig.parse("{\"charm\":\"goldshuttle\"}").charmColor, 0xFFF2C14E, "골드 셔틀 참 색");
+        eq(WallpaperConfig.parse("{\"charm\":\"comet\"}").charmColor, 0xFFBFE3FF, "프리즘 코멧 참 색");
+        eq(WallpaperConfig.parse(null).stencilColor, 0, "스텐실 없음 → 색 없음");
+        eq(WallpaperConfig.parse("{\"stencil\":\"none\"}").stencilColor, 0, "스텐실 none 색 없음");
+        eqS(WallpaperConfig.parse("{\"charm\":\"goldshuttle\",\"charmColor\":\"\"}").charm, "goldshuttle", "참 이름 보존");
+        check(WallpaperConfig.parse("{\"charm\":\"goldshuttle\"}").toJson().indexOf("\"charm\":\"goldshuttle\"") > 0, "참 toJson 에 담김");
+        check(WallpaperConfig.parse("{\"charm\":\"goldshuttle\"}").toJson().indexOf("\"charmColor\":\"#f2c14e\"") > 0, "참 색 toJson 에 담김");
+        check(WallpaperConfig.parse("{\"charm\":\"none\"}").toJson().indexOf("charm") < 0, "참 none 은 저장 안 함");
+
+        /* 9-1) 앱 설정창 목록(id·이름) 과 팔레트가 정확히 같은 집합인가 — 전수 검사 */
+        String[] paletteSlots = {"frame", "string", "grip", "stencil", "effect"};
+        for (int s = 0; s < paletteSlots.length; s++) {
+            String slot = paletteSlots[s];
+            String[][] presets = WallpaperConfig.presetsOf(slot);
+            java.util.Set<String> ids = WallpaperConfig.partIds(slot);
+            check(presets.length == ids.size(), slot + " 파츠 수 일치 (목록 " + presets.length + " / 팔레트 " + ids.size() + ")");
+            for (int i = 0; i < presets.length; i++) {
+                check(WallpaperConfig.hasPart(slot, presets[i][0]), slot + " 팔레트에 있음: " + presets[i][0]);
+                check(presets[i][1] != null && presets[i][1].length() > 0, slot + " 이름 있음: " + presets[i][0]);
+                for (int j = i + 1; j < presets.length; j++) {
+                    check(!presets[i][0].equals(presets[j][0]), slot + " 목록 중복 없음: " + presets[i][0]);
+                }
+            }
+            java.util.Iterator<String> it = ids.iterator();
+            while (it.hasNext()) {
+                String id = it.next();
+                check(!WallpaperConfig.nameOf(slot, id).equals(id), slot + " 팔레트 키에 이름 있음: " + id);
+            }
+            eqS(WallpaperConfig.nameOf(slot, "없는파츠"), "없는파츠", slot + " 모르는 이름은 id 그대로");
+        }
+
+        /* 9-2) 바디 목록 · 바디만 바꿨을 때 이름이 바디 이름으로 */
+        check(WallpaperConfig.BODY_PRESETS.length == 4, "바디 4종");
+        eqS(WallpaperConfig.parse("{\"body\":\"aero\"}").name, "스피드 에어로", "바디만 바뀌면 바디 이름");
+        eqS(WallpaperConfig.parse("{\"body\":\"aero\",\"name\":\"내 라켓\"}").name, "내 라켓", "웹앱이 보낸 이름은 그대로");
+        eqS(WallpaperConfig.parse("{\"body\":\"aero\",\"name\":\"파워 77\"}").name, "스피드 에어로", "옛 바디 이름은 새 바디로");
+
         System.out.println((fail == 0 ? "  ✓ " : "  ✗ ") + pass + "/" + (pass + fail) + " 통과");
         if (fail > 0) System.exit(1);
     }

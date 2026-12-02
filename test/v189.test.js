@@ -50,7 +50,7 @@
   }
 
   /* 앱(Java)과 약속한 키 — 한쪽만 바꾸면 여기서 먼저 걸립니다 */
-  /* bm-v1.124.0 — tapAction 추가(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) */
+  /* bm-v1.125.0 — tapAction 추가(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) */
   var KEYS = ['v', 'body', 'name', 'frame', 'frameColor', 'string', 'stringColor', 'grip', 'gripColor',
     'gripColor2', 'stencil', 'stencilColor', 'effect', 'effectColor', 'tapAction'];
 
@@ -157,7 +157,7 @@
     includes(url, '&tap=smash', '터치 동작도 함께');
   });
 
-  /* bm-v1.124.0 — 커스텀 스킴 shuttlix:// 주소(이제 두 번째 길)와 choose=1 로 잠금/홈 다시 고르기 */
+  /* bm-v1.125.0 — 커스텀 스킴 shuttlix:// 주소(이제 두 번째 길)와 choose=1 로 잠금/홈 다시 고르기 */
   test('v1.117 딥링크: 커스텀 스킴 shuttlix:// 를 먼저 쓰고 choose=1·tap 을 붙인다', function () {
     var st = stateWith(RC.blankCustom());
     var cfg = W.configOf(st, 'spin');
@@ -202,18 +202,18 @@
     ok(fileExists('js/wallpaper.js'), '파일');
     includes(readRoot('index.html'), 'js/wallpaper.js', 'index.html');
     includes(readRoot('sw.js'), "'./js/wallpaper.js'", 'sw SHELL');
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.124.0'", '캐시 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.125.0'", '캐시 버전');
   });
 
   test('v1.90 버전: 앱·서비스워커·TWA 가 같은 버전(1.94.0 / 코드 88)', function () {
     if (!hasNode) return;
-    includes(readRoot('app.js'), "version: 'v1.124.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.124.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.125.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.125.0'", 'push.js');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.124.0', 'TWA 이름');
-    eq(twa.appVersion, '1.124.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 118, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.124.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.125.0', 'TWA 이름');
+    eq(twa.appVersion, '1.125.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 119, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.125.0', 'README 변경 이력');
   });
 
   test('v1.89 금지: 키스토어·비밀번호 같은 비밀 값이 웹 저장소에 없다', function () {
