@@ -157,8 +157,8 @@ def main():
                 pg.wait_for_function("() => window.BM && document.querySelector('.view')", timeout=20000)
                 pg.wait_for_timeout(2000)
                 pg.evaluate("""() => {
-                  const later = document.querySelector('.lfly__later');
-                  if (later) later.click();
+                  document.querySelectorAll('#letterfly [data-lfly-close], #letterfly .lfly__later, .lfly__later')
+                    .forEach((b) => { try { b.click(); } catch (e) {} });
                   const el = document.getElementById('letterfly');
                   if (el && el.parentNode) el.parentNode.removeChild(el);
                   const g = document.getElementById('toast'); if (g) g.classList.remove('is-on');
@@ -186,8 +186,27 @@ def main():
             check('앱이 뜨고 요청 5건(수락·대기·거절·취소·받은)이 준비됨',
                   seed.get('count') == 17, json.dumps(seed, ensure_ascii=False))
 
+            # ---------- 0. 배포본 버전 ----------
+            ver = pg.evaluate("""async () => {
+              const link = document.querySelector('link[rel="stylesheet"]');
+              let sw = '';
+              try { sw = await (await fetch('sw.js', { cache: 'no-store' })).text(); } catch (e) { sw = ''; }
+              return { app: (BM.app || {}).version, css: link ? link.getAttribute('href') : '',
+                       sw: sw.indexOf("var VERSION = 'bm-v1.128.0'") >= 0 };
+            }""")
+            check('앱·스타일·서비스워커가 bm-v1.128.0', ver['app'] == 'v1.128.0'
+                  and '20261202-4' in ver['css'] and ver['sw'] is True, json.dumps(ver, ensure_ascii=False))
+
             # ---------- 1. 1:1 매칭 → 보낸 요청 ----------
-            pg.click('[data-tab="matching"]')
+            # 들어올 때 날아오는 편지지가 늦게 떠서 탭을 가리는 경우가 있어 한 번 더 걷어냅니다
+            pg.wait_for_timeout(900)
+            pg.evaluate("""() => {
+              document.querySelectorAll('#letterfly [data-lfly-close], #letterfly .lfly__later, .lfly__later')
+                .forEach((b) => { try { b.click(); } catch (e) {} });
+              const el = document.getElementById('letterfly');
+              if (el && el.parentNode) el.parentNode.removeChild(el);
+            }""")
+            pg.evaluate("() => { const b = document.querySelector('[data-tab=\"matching\"]'); if (b) b.click(); }")
             pg.wait_for_timeout(1200)
             pg.evaluate("() => { const b = document.querySelector('[data-match-tab=\"out\"]'); if (b) b.click(); }")
             pg.wait_for_timeout(1200)
@@ -333,6 +352,11 @@ def main():
               })()
             })""")
             check('페이지 가로 넘침 없음', over['page'] <= 1, json.dumps(over, ensure_ascii=False))
+
+            final = os.environ.get('BM_FINAL_SHOT', '').strip()
+            if final:
+                pg.screenshot(path=final)
+                shots.append(final)
 
             ctx.close()
             br.close()
