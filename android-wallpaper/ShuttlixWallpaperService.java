@@ -129,6 +129,12 @@ public class ShuttlixWallpaperService extends WallpaperService {
 
         private WallpaperConfig cfg = WallpaperConfig.defaults();
         private boolean paintsReady = false;
+        /* bm-v1.127.0 — 설정 미리보기와 같은 화가(왕관·날개·오라·참·투톤 그립까지 같은 코드) */
+        private WallpaperArt art = new WallpaperArt(null);
+        /* 이번 프레임의 헤드 정타 화면 좌표 — 스매시 셔틀콕이 여기서 튀어나갑니다 */
+        private float headX = 0f, headY = 0f;
+        /* 이번 프레임의 위·아래 여백(mm) — 스윙 궤적을 그릴 때 씁니다 */
+        private float padTopMm = 0f, padBotMm = 0f;
 
         private long startedAt = 0L;
         private long lastFrameAt = 0L;
@@ -197,6 +203,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private final float[] sRot = new float[MAX_S];
         private final float[] sAge = new float[MAX_S];
         private final int[] sCol = new int[MAX_S];
+        private final float[] sSize = new float[MAX_S];
         private int sSlot = 0;
 
         /* ---- 떠다니는 먼지 ---- */
@@ -235,7 +242,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
             initMotes();
             for (int i = 0; i < MAX_P; i++) pLife[i] = 0f;
             for (int i = 0; i < MAX_R; i++) rAge[i] = 1f;
-            for (int i = 0; i < MAX_S; i++) sAge[i] = 1f;
+            for (int i = 0; i < MAX_S; i++) { sAge[i] = 1f; sSize[i] = 1f; }
         }
 
         @Override
@@ -267,6 +274,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
             WallpaperConfig next = WallpaperStore.config(ShuttlixWallpaperService.this);
             loadedUpdatedAt = WallpaperStore.updatedAt(ShuttlixWallpaperService.this);
             cfg = next;
+            art.setConfig(next);
             paintsReady = false;
         }
 
@@ -298,6 +306,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
         public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
             if (WallpaperStore.KEY_CONFIG.equals(key)) {
                 cfg = WallpaperConfig.parse(prefs.getString(key, null));
+                art.setConfig(cfg);
                 loadedUpdatedAt = prefs.getLong(WallpaperStore.KEY_UPDATED, 0L);
                 paintsReady = false;
             }
@@ -369,10 +378,13 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 actDur = 0.78f;
                 impactPending = false;
                 int col = cfg.effectColor == 0 ? 0xFFE8F5C8 : cfg.effectColor;
-                float big = Math.min(w, h) * 0.34f;
-                spawnRing(x, y, withAlpha(col, 200), big);
-                spawnRing(x, y, withAlpha(lighten(col, 0.4f), 180), big * 0.62f);
-                spawnRing(x, y, withAlpha(0xFFFFFFFF, 150), big * 0.3f);
+                float big = Math.min(w, h) * 0.40f;
+                spawnRing(x, y, withAlpha(col, 215), big);
+                spawnRing(x, y, withAlpha(lighten(col, 0.4f), 190), big * 0.66f);
+                spawnRing(x, y, withAlpha(0xFFFFFFFF, 160), big * 0.32f);
+                /* bm-v1.127.0 — 돌리기에서도 셔틀콕이 함께 날아 눈에 띄게 */
+                spawnShuttle(x, y, rnd.nextFloat() < 0.5f ? -1f : 1f, false);
+                for (int i = 0; i < MAX_S; i++) if (sSize[i] == 0f) sSize[i] = 1f;
             }
         }
 
@@ -458,6 +470,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
             if (paintsReady) return;
 
             WallpaperConfig k = cfg;
+            art.setConfig(k);
 
             framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             framePaint.setStyle(Paint.Style.STROKE);
@@ -607,7 +620,11 @@ public class ShuttlixWallpaperService extends WallpaperService {
             }
             if (impactPending && now >= impactAt) {
                 impactPending = false;
-                spawnImpact(impactX, impactY);
+                /* 헤드 정타 지점에서 터뜨립니다 — 손가락 위치는 작은 물결로만 */
+                float hx = headX, hy = headY;
+                if (hx <= 0f || hy <= 0f) { hx = impactX; hy = impactY; }
+                spawnImpact(hx, hy, impactX, impactY);
+                for (int i = 0; i < MAX_S; i++) if (sSize[i] == 0f) sSize[i] = 1f;
             }
 
             if (bg == null || bg.getWidth() != w || bg.getHeight() != h) buildBackground();
@@ -645,9 +662,15 @@ public class ShuttlixWallpaperService extends WallpaperService {
 
             drawMotes(c, dt);
 
-            /* 라켓 배치 — 화면 높이의 62%, 넓이도 넘지 않게 */
-            float scale = h * 0.62f / cfg.totalLength();
-            float wide = w * 0.86f / (2f * (cfg.rx + cfg.hoop));
+            /* 라켓 배치 — 화면 높이의 62%, 넓이도 넘지 않게
+             *  bm-v1.127.0 — 왕관(위)·참(아래)까지 잘리지 않게 여백을 넣어 배율을 잡습니다. */
+            float padTop = WallpaperArt.topPad(cfg);
+            float padBot = WallpaperArt.bottomPad(cfg);
+            padTopMm = padTop;
+            padBotMm = padBot;
+            float span = cfg.totalLength() + padTop + padBot;
+            float scale = h * 0.62f / span;
+            float wide = w * 0.86f / (2f * art.halfWidth());
             if (scale > wide) scale = wide;
 
             float cx = w * 0.5f + (xOffset - 0.5f) * w * 0.07f;
@@ -657,19 +680,47 @@ public class ShuttlixWallpaperService extends WallpaperService {
 
             drawContactShadow(c, cx, cy, scale, bob);
 
+            /* 정타 지점(헤드 가운데)의 화면 좌표 — 스윙으로 라켓이 기울어도
+             *  셔틀콕은 '맞는 순간의 헤드'에서 나가야 해서 스윙 각도로 함께 돌려 둡니다. */
+            float gy0 = cfg.ry + (cfg.shaftLen + cfg.gripLen) / 2f;
+            float swingNow = (actKind == ACT_SMASH && actAge > 0f)
+                    ? smashAngle(Math.min(1f, actAge / actDur)) * actSign : 0f;
+            double rad = Math.toRadians(swingNow);
+            float headLocalY = -(cfg.shaftLen + cfg.gripLen) / 2f + (padTop - padBot) / 2f;
+            float hx = 0f + (float) (Math.cos(rad) * 0f - Math.sin(rad) * (headLocalY - gy0));
+            float hy = gy0 + (float) (Math.sin(rad) * 0f + Math.cos(rad) * (headLocalY - gy0));
+            headX = cx + hx * scale;
+            headY = cy + bob + hy * scale;
+
             float act = actKind == ACT_NONE ? 0f : Math.min(1f, actAge / actDur);
 
             c.save();
             c.translate(cx, cy + bob);
             c.rotate(tilt);
             c.scale(scale, scale);
-            c.translate(0f, -(cfg.shaftLen + cfg.gripLen) / 2f);   /* 라켓 가운데가 원점 */
+            c.translate(0f, -(cfg.shaftLen + cfg.gripLen) / 2f + (padTop - padBot) / 2f);   /* 라켓 가운데가 원점 */
 
             if (actKind == ACT_SPIN && act > 0f) {
                 drawSpin(c, act * actSign);
             } else if (actKind == ACT_SMASH && act > 0f) {
-                /* 그립 끝을 축으로 크게 휘두르는 스매시 스윙 */
+                /* 그립 끝을 축으로 크게 휘두르는 스매시 스윙 (bm-v1.127.0 — 잔상·궤적 강화) */
                 float gy = cfg.ry + (cfg.shaftLen + cfg.gripLen) / 2f;
+                /* ① 하얀 스윙 궤적 — 헤드가 지나온 호 */
+                drawSwingArc(c, gy, act);
+                /* ② 라켓 잔상 두 장 — 스윙 방향 뒤쪽으로 옅게 */
+                for (int gi = 2; gi >= 1; gi--) {
+                    float past = Math.max(0f, act - gi * 0.05f);
+                    c.save();
+                    c.translate(0f, gy);
+                    c.rotate(smashAngle(past) * actSign);
+                    c.translate(0f, -gy);
+                    c.saveLayerAlpha(-art.halfWidth() * 1.2f, -cfg.ry * 2.4f,
+                            art.halfWidth() * 1.2f, cfg.ry + cfg.shaftLen + cfg.gripLen + 40f,
+                            gi == 2 ? 34 : 66);
+                    drawRacket(c);
+                    c.restore();
+                    c.restore();
+                }
                 c.translate(0f, gy);
                 c.rotate(smashAngle(act) * actSign);
                 c.translate(0f, -gy);
@@ -686,6 +737,26 @@ public class ShuttlixWallpaperService extends WallpaperService {
             updateRings(c, dt);
             updateParticles(c, dt);
             updateShuttles(c, dt);
+        }
+
+        /* ---------- 스윙 궤적 — 헤드가 지나온 하얀 호 ---------- */
+        private void drawSwingArc(Canvas c, float gy, float act) {
+            float headLocalY = -(cfg.shaftLen + cfg.gripLen) / 2f + (padTopMm - padBotMm) / 2f;
+            float radius = Math.abs(gy - headLocalY);
+            if (!(radius > 1f)) return;
+            float now = smashAngle(act) * actSign;
+            float before = smashAngle(Math.max(0f, act - 0.16f)) * actSign;
+            float a0 = Math.min(now, before), a1 = Math.max(now, before);
+            if (a1 - a0 < 2f) return;
+            rect.set(-radius, gy - radius, radius, gy + radius);
+            /* 캔버스 각도는 +x 축 기준 — 헤드는 위(-90°)에 있습니다 */
+            ringPaint.setStyle(Paint.Style.STROKE);
+            ringPaint.setStrokeWidth(Math.max(1.5f, cfg.hoop * 0.9f) * (1f - act * 0.4f));
+            ringPaint.setColor(withAlpha(0xFFFFFFFF, (int) (120 * (1f - act))));
+            c.drawArc(rect, -90f + a0, a1 - a0, false, ringPaint);
+            ringPaint.setStrokeWidth(1.4f);
+            ringPaint.setColor(withAlpha(0xFFEAF6FF, (int) (180 * (1f - act))));
+            c.drawArc(rect, -90f + a0, a1 - a0, false, ringPaint);
         }
 
         /* ---------- 라켓 돌리기 — 360° 회전 + 빛나는 잔상 ---------- */
@@ -722,349 +793,72 @@ public class ShuttlixWallpaperService extends WallpaperService {
             c.drawBitmap(glow, null, rect, shadowPaint);
         }
 
-        /* ---------- 라켓(단위: mm) ---------- */
+        /* ---------- 라켓 · 효과 (bm-v1.127.0) ----------
+         *  이제 그림은 WallpaperArt 한 곳에서만 그립니다 — 앱 설정 미리보기와 **같은 코드**라
+         *  바탕화면과 미리보기가 어긋나지 않습니다. 여기서는 시간(t)만 넘깁니다. */
         private void drawRacket(Canvas c) {
-            WallpaperConfig k = cfg;
-            RectF head = new RectF(-k.rx, -k.ry, k.rx, k.ry);
-
-            /* 헤드 테두리 */
-            c.drawOval(head, framePaint);
-
-            /* 거트 17×19 — 헤드 안쪽만 보이게 자름 */
-            float irx = k.rx - k.hoop * 0.78f;
-            float iry = k.ry - k.hoop * 0.78f;
-            c.save();
-            c.clipPath(headPath);
-            int nv = 15, nh = 17;
-            for (int i = 1; i < nv; i++) {
-                float x = -irx + (2f * irx) * i / nv;
-                c.drawLine(x, -iry, x, iry, stringPaint);
-            }
-            for (int j = 1; j < nh; j++) {
-                float y = -iry + (2f * iry) * j / nh;
-                c.drawLine(-irx, y, irx, y, stringPaint);
-            }
-            c.restore();
-
-            /* 스텐실 */
-            drawStencil(c);
-
-            /* T 조인트 */
-            rect.set(-13f, k.ry - 7f, 13f, k.ry + 11f);
-            c.drawRoundRect(rect, 5f, 5f, jointPaint);
-
-            /* 샤프트 */
-            float y0 = k.ry + 2f;
-            float y1 = k.ry + k.shaftLen;
-            float sw = k.shaftR * 2.1f;
-            shaftPath.reset();
-            shaftPath.moveTo(-sw * 0.55f, y0);
-            shaftPath.lineTo(sw * 0.55f, y0);
-            shaftPath.lineTo(sw * 0.42f, y1);
-            shaftPath.lineTo(-sw * 0.42f, y1);
-            shaftPath.close();
-            c.drawPath(shaftPath, shaftPaint);
-
-            /* 콘(프론트 캡) */
-            float gw = k.gripR * 2f;
-            float coneEnd = y1 + 20f;
-            conePath.reset();
-            conePath.moveTo(-sw * 0.42f, y1);
-            conePath.lineTo(sw * 0.42f, y1);
-            conePath.lineTo(gw * 0.46f, coneEnd);
-            conePath.lineTo(-gw * 0.46f, coneEnd);
-            conePath.close();
-            c.drawPath(conePath, conePaint);
-
-            /* 그립 + 감은 나선 */
-            float gripTop = coneEnd - 2f;
-            float gripBot = gripTop + k.gripLen;
-            rect.set(-gw / 2f, gripTop, gw / 2f, gripBot);
-            c.drawRoundRect(rect, 7f, 7f, gripPaint);
-
-            c.save();
-            c.clipRect(rect);
-            int wraps = 15;
-            for (int i = 0; i < wraps; i++) {
-                float y = gripTop + k.gripLen * i / (float) wraps;
-                c.drawLine(-gw / 2f, y + 3f, gw / 2f, y - 7f, wrapPaint);
-            }
-            c.restore();
-
-            /* 엔드 캡 */
-            rect.set(-gw / 2f, gripBot - 4f, gw / 2f, gripBot + 3.5f);
-            c.drawRoundRect(rect, 4f, 4f, capPaint);
-
-            /* 테두리 마감(안쪽 그늘 → 바깥 하이라이트) */
-            c.drawOval(head, innerRimPaint);
-            c.drawOval(head, rimPaint);
+            art.drawRacket(c, t);
         }
 
-        private void drawStencil(Canvas c) {
-            WallpaperConfig k = cfg;
-            if ("none".equals(k.stencil)) return;
-            float rx = k.rx * 0.42f, ry = k.ry * 0.42f;
-            Path p = scratch;
-            p.reset();
-            if ("crown".equals(k.stencil)) {
-                p.moveTo(-rx, ry * 0.55f);
-                p.lineTo(-rx, -ry * 0.15f);
-                p.lineTo(-rx * 0.5f, ry * 0.25f);
-                p.lineTo(0f, -ry * 0.5f);
-                p.lineTo(rx * 0.5f, ry * 0.25f);
-                p.lineTo(rx, -ry * 0.15f);
-                p.lineTo(rx, ry * 0.55f);
-                p.close();
-            } else if ("bolt".equals(k.stencil)) {
-                p.moveTo(rx * 0.28f, -ry);
-                p.lineTo(-rx * 0.35f, ry * 0.12f);
-                p.lineTo(rx * 0.05f, ry * 0.12f);
-                p.lineTo(-rx * 0.2f, ry);
-                p.lineTo(rx * 0.45f, -ry * 0.18f);
-                p.lineTo(rx * 0.02f, -ry * 0.18f);
-                p.close();
-            } else if ("shuttle".equals(k.stencil)) {
-                p.addCircle(0f, -ry * 0.55f, rx * 0.2f, Path.Direction.CW);
-                p.moveTo(-rx * 0.5f, ry * 0.75f);
-                p.lineTo(-rx * 0.16f, -ry * 0.3f);
-                p.lineTo(rx * 0.16f, -ry * 0.3f);
-                p.lineTo(rx * 0.5f, ry * 0.75f);
-                p.close();
-            } else if ("star".equals(k.stencil)) {
-                /* bm-v1.117.0 — 챔피언 스타(별 하나) */
-                starPath(p, 0f, 0f, rx * 0.95f, rx * 0.42f, 5);
-            } else if ("starcrown".equals(k.stencil)) {
-                /* bm-v1.117.0 — 스타 크라운(왕관 + 별 셋) */
-                p.moveTo(-rx, ry * 0.5f);
-                p.lineTo(-rx, -ry * 0.1f);
-                p.lineTo(-rx * 0.5f, ry * 0.28f);
-                p.lineTo(0f, -ry * 0.45f);
-                p.lineTo(rx * 0.5f, ry * 0.28f);
-                p.lineTo(rx, -ry * 0.1f);
-                p.lineTo(rx, ry * 0.5f);
-                p.close();
-                c.drawPath(p, stencilPaint);
-                p.reset();
-                starPath(p, 0f, -ry * 1.02f, rx * 0.22f, rx * 0.1f, 5);
-                c.drawPath(p, stencilPaint);
-                p.reset();
-                starPath(p, -rx * 0.62f, -ry * 0.52f, rx * 0.17f, rx * 0.08f, 5);
-                c.drawPath(p, stencilPaint);
-                p.reset();
-                starPath(p, rx * 0.62f, -ry * 0.52f, rx * 0.17f, rx * 0.08f, 5);
-                c.drawPath(p, stencilPaint);
-                return;
-            } else {                                   /* X */
-                p.moveTo(-rx, -ry * 0.7f);
-                p.lineTo(rx, ry * 0.7f);
-                p.moveTo(rx, -ry * 0.7f);
-                p.lineTo(-rx, ry * 0.7f);
-                linePaint.setColor(withAlpha(k.stencilColor, 70));
-                linePaint.setStrokeWidth(9f);
-                c.drawPath(p, linePaint);
-                linePaint.setStrokeWidth(1.2f);
-                return;
-            }
-            c.drawPath(p, stencilPaint);
-        }
-
-
-        /* ---------- 효과(라켓 뒤) ---------- */
         private void drawEffectsBehind(Canvas c) {
-            WallpaperConfig k = cfg;
-            if ("none".equals(k.effect)) {
-                glowPaint.setAlpha(26);
-            } else {
-                glowPaint.setAlpha((int) (74 + 22 * Math.sin(t * 2.1f)));
-            }
-            float gr = k.ry * 1.5f;
-            rect.set(-gr, -gr * 1.08f, gr, gr * 1.08f);
-            if (glow != null) c.drawBitmap(glow, null, rect, glowPaint);
+            art.drawBehind(c, t);
         }
 
-        /* ---------- 효과(라켓 앞) ---------- */
         private void drawEffectsFront(Canvas c) {
-            WallpaperConfig k = cfg;
-            String fx = k.effect;
-            if ("none".equals(fx)) return;
-
-            if ("speed".equals(fx)) {
-                c.save();
-                c.rotate(t * 62f);
-                for (int i = 0; i < 3; i++) {
-                    float pad = 5f + i * 7f;
-                    rect.set(-k.rx - pad, -k.ry - pad, k.rx + pad, k.ry + pad);
-                    accentPaint.setAlpha(120 - i * 34);
-                    c.drawArc(rect, i * 120f, 74f, false, accentPaint);
-                }
-                c.restore();
-            } else if ("prism".equals(fx)) {
-                SweepGradient sg = new SweepGradient(0f, 0f, new int[]{
-                        0xFFFF8080, 0xFFFFE07A, 0xFF7AFFA8, 0xFF7AD8FF,
-                        0xFFB47AFF, 0xFFFF80C8, 0xFFFF8080}, null);
-                matrix.setRotate(t * 36f);
-                sg.setLocalMatrix(matrix);
-                prismPaint.setShader(sg);
-                prismPaint.setAlpha(130);
-                rect.set(-k.rx - 3f, -k.ry - 3f, k.rx + 3f, k.ry + 3f);
-                c.drawOval(rect, prismPaint);
-            } else if ("spark".equals(fx) || "thunder".equals(fx) || "goldbolt".equals(fx)
-                    || "void".equals(fx) || "wind".equals(fx)) {
-                int bolts = "thunder".equals(fx) ? 6 : 5;
-                for (int i = 0; i < bolts; i++) {
-                    double a = Math.toRadians(i * (360.0 / bolts) + Math.sin(t * 1.4f + i) * 9.0);
-                    float bx = (float) Math.cos(a) * (k.rx + k.hoop * 0.4f);
-                    float by = (float) Math.sin(a) * (k.ry + k.hoop * 0.4f);
-                    float len = (float) (10.0 + 9.0 * Math.abs(Math.sin(t * 5.3f + i * 1.7f)));
-                    ScratchBolt(c, bx, by, (float) Math.cos(a), (float) Math.sin(a), len,
-                            withAlpha(k.effectColor, 150));
-                }
-            } else if ("ice".equals(fx)) {
-                for (int i = 0; i < 6; i++) {
-                    double a = Math.toRadians(i * 60.0 + t * 8.0);
-                    float bx = (float) Math.cos(a) * (k.rx + 6f);
-                    float by = (float) Math.sin(a) * (k.ry + 6f);
-                    c.save();
-                    c.translate(bx, by);
-                    c.rotate(i * 60f + t * 10f);
-                    scratch.reset();
-                    scratch.moveTo(0f, -7f);
-                    scratch.lineTo(3.2f, 0f);
-                    scratch.lineTo(0f, 7f);
-                    scratch.lineTo(-3.2f, 0f);
-                    scratch.close();
-                    linePaint.setStyle(Paint.Style.FILL);
-                    linePaint.setColor(withAlpha(0xFFEAFBFF, 120));
-                    c.drawPath(scratch, linePaint);
-                    linePaint.setStyle(Paint.Style.STROKE);
-                    linePaint.setColor(withAlpha(k.effectColor, 200));
-                    linePaint.setStrokeWidth(0.8f);
-                    c.drawPath(scratch, linePaint);
-                    c.restore();
-                }
-            } else if ("fire".equals(fx) || "blaze".equals(fx) || "ember".equals(fx)) {
-                int tongues = 7;
-                for (int i = 0; i < tongues; i++) {
-                    float fx2 = -k.rx * 0.78f + (1.56f * k.rx) * i / (tongues - 1f);
-                    float base = (float) (Math.sqrt(Math.max(0f,
-                            1f - (fx2 / k.rx) * (fx2 / k.rx))) * k.ry);
-                    float flick = (float) (7.0 + 9.0 * Math.abs(Math.sin(t * 6.2f + i * 1.3f)));
-                    scratch.reset();
-                    scratch.moveTo(fx2 - 7f, -base + 6f);
-                    scratch.quadTo(fx2, -base - flick, fx2 + 7f, -base + 6f);
-                    scratch.close();
-                    linePaint.setStyle(Paint.Style.FILL);
-                    linePaint.setColor(withAlpha(0xFFFF7A2F, 110));
-                    c.drawPath(scratch, linePaint);
-                    linePaint.setColor(withAlpha(0xFFFFD27A, 90));
-                    scratch.reset();
-                    scratch.moveTo(fx2 - 3.4f, -base + 5f);
-                    scratch.quadTo(fx2, -base - flick * 0.62f, fx2 + 3.4f, -base + 5f);
-                    scratch.close();
-                    c.drawPath(scratch, linePaint);
-                }
-            } else if ("snow".equals(fx)) {
-                /* 눈보라 — 헤드 위에서 눈송이가 천천히 내려옵니다 */
-                for (int i = 0; i < 10; i++) {
-                    float ph = (float) (((t * 0.22f) + i * 0.13f) % 1.0);
-                    float fx2 = -k.rx * 0.95f + (1.9f * k.rx) * ((i * 0.37f + (float) Math.sin(t * 0.7f + i) * 0.1f) % 1f);
-                    float fy = -k.ry * 1.15f + ph * (2.6f * k.ry);
-                    float rr = (1.5f + (i % 3) * 1.1f) * (0.85f + 0.15f * (float) Math.sin(t * 2.2f + i));
-                    paint.setStyle(Paint.Style.FILL);
-                    paint.setColor(withAlpha(0xFFFFFFFF, (int) (170 * (1f - Math.abs(ph - 0.45f) * 1.4f))));
-                    c.drawCircle(fx2, fy, rr, paint);
-                }
-            } else if ("riptide".equals(fx)) {
-                /* 아쿠아 리플 — 헤드에서 물결 링이 퍼져 나갑니다 */
-                for (int i = 0; i < 3; i++) {
-                    float ph = (float) (((t * 0.55f) + i * 0.33f) % 1.0);
-                    float grow = 1f + ph * 0.5f;
-                    linePaint.setStyle(Paint.Style.STROKE);
-                    linePaint.setStrokeWidth(1.6f);
-                    linePaint.setColor(withAlpha(k.effectColor, (int) (150 * (1f - ph))));
-                    rect.set(-k.rx * grow, -k.ry * grow, k.rx * grow, k.ry * grow);
-                    c.drawOval(rect, linePaint);
-                }
-            } else if ("aurora".equals(fx)) {
-                /* 오로라 — 헤드를 감싸는 부드러운 빛의 띠 */
-                for (int i = 0; i < 3; i++) {
-                    float pad = 6f + i * 9f + (float) Math.sin(t * 1.6f + i * 1.7f) * 4f;
-                    linePaint.setStyle(Paint.Style.STROKE);
-                    linePaint.setStrokeWidth(3.4f - i * 0.7f);
-                    linePaint.setColor(withAlpha(i == 1 ? lighten(k.effectColor, 0.45f) : mix(k.effectColor, 0xFFB08CFF, 0.5f), 74 - i * 15));
-                    rect.set(-k.rx - pad, -k.ry - pad, k.rx + pad, k.ry + pad);
-                    c.drawOval(rect, linePaint);
-                }
-            } else if ("celestial".equals(fx)) {
-                /* 셀레스티얼 — 별빛이 헤드 주위를 돌며 반짝입니다 */
-                for (int i = 0; i < 7; i++) {
-                    double a = Math.toRadians(i * (360.0 / 7) + t * 22.0);
-                    float bx = (float) Math.cos(a) * (k.rx + 4f);
-                    float by = (float) Math.sin(a) * (k.ry + 4f);
-                    float tw = 1f + (float) Math.abs(Math.sin(t * 3.1f + i * 1.4f)) * 2.2f;
-                    paint.setStyle(Paint.Style.FILL);
-                    paint.setColor(withAlpha(0xFFFFFFFF, 200));
-                    c.drawCircle(bx, by, tw, paint);
-                    paint.setColor(withAlpha(k.effectColor, 90));
-                    c.drawCircle(bx, by, tw * 2.6f, paint);
-                }
-            }
-        }
-
-        private void ScratchBolt(Canvas c, float x, float y, float dx, float dy, float len, int color) {
-            float nx = -dy, ny = dx;
-            scratch.reset();
-            scratch.moveTo(x, y);
-            scratch.lineTo(x + dx * len * 0.42f + nx * 3.6f, y + dy * len * 0.42f + ny * 3.6f);
-            scratch.lineTo(x + dx * len * 0.62f - nx * 2.4f, y + dy * len * 0.62f - ny * 2.4f);
-            scratch.lineTo(x + dx * len, y + dy * len);
-            linePaint.setStrokeWidth(1.2f);
-            linePaint.setColor(color);
-            c.drawPath(scratch, linePaint);
+            art.drawFront(c, t);
         }
 
         /* ============================================================
-         * 터치 임팩트
+         * 터치 임팩트 (bm-v1.127.0)
+         *  · 스매시는 **헤드 정타 지점**에서 터집니다 — 손가락 위치가 아니라 라켓이 공을 맞는 자리.
+         *  · 셔틀콕은 깃·코르크·빛 꼬리를 달고 화면을 가로질러 크게 날아갑니다.
          * ============================================================ */
-        private void spawnImpact(float x, float y) {
-            /* 효과 색 그대로 — 최신 파츠(스노우·리프타이드·셀레스티얼 등)도 같은 색으로 터집니다 */
+        private void spawnImpact(float hx, float hy, float tapX, float tapY) {
             int[] cols = cfg.impactColors();
 
-            int n = 34;
+            /* ① 헤드에서 사방으로 튀는 불티 — 개수·속도·크기를 키워 확실히 보이게 */
+            int n = 46;
             for (int i = 0; i < n; i++) {
                 int slot = -1;
                 for (int j = 0; j < MAX_P; j++) {
                     if (pLife[j] <= 0f) { slot = j; break; }
                 }
                 if (slot < 0) break;
-                double a = (Math.PI * 2.0) * i / n + (rnd.nextDouble() - 0.5) * 0.24;
-                float speed = (300f + rnd.nextFloat() * 620f) * density * 0.6f;
-                pX[slot] = x;
-                pY[slot] = y;
+                double a = (Math.PI * 2.0) * i / n + (rnd.nextDouble() - 0.5) * 0.28;
+                float speed = (420f + rnd.nextFloat() * 760f) * density;
+                pX[slot] = hx;
+                pY[slot] = hy;
                 pVX[slot] = (float) Math.cos(a) * speed;
-                pVY[slot] = (float) Math.sin(a) * speed - 110f * density;
-                pGrav[slot] = 1250f * density;
-                pMax[slot] = 0.5f + rnd.nextFloat() * 0.5f;
+                pVY[slot] = (float) Math.sin(a) * speed - 140f * density;
+                pGrav[slot] = 1350f * density;
+                pMax[slot] = 0.55f + rnd.nextFloat() * 0.5f;
                 pLife[slot] = pMax[slot];
-                pSize[slot] = (2.0f + rnd.nextFloat() * 4.2f) * density;
+                pSize[slot] = (2.2f + rnd.nextFloat() * 4.6f) * density;
                 pCol[slot] = cols[i % cols.length];
             }
 
-            /* 충격 링 2장 — 큰 링 + 안쪽 링 */
-            spawnRing(x, y, cols[1], Math.min(w, h) * 0.30f);
-            spawnRing(x, y, cols[0], Math.min(w, h) * 0.17f);
+            /* ② 충격 링 — 헤드에 큰 링 두 장, 손가락 자리에 작은 물결 하나 */
+            spawnRing(hx, hy, cols[1], Math.min(w, h) * 0.34f);
+            spawnRing(hx, hy, cols[0], Math.min(w, h) * 0.20f);
+            spawnRing(tapX, tapY, cols[2], Math.min(w, h) * 0.12f);
 
-            /* 셔틀콕 하나가 튀어 나갑니다 */
+            /* ③ 셔틀콕 — 헤드 정타에서 크게 */
+            float dir = rnd.nextFloat() < 0.5f ? -1f : 1f;
+            spawnShuttle(hx, hy, dir, true);
+        }
+
+        /* 셔틀콕 하나 — 방향(dir)은 좌우, 크기는 스매시가 가장 큽니다 */
+        private void spawnShuttle(float x, float y, float dir, boolean strong) {
             int slot = sSlot % MAX_S;
             sSlot++;
             sX[slot] = x;
             sY[slot] = y;
-            float dir = rnd.nextFloat() < 0.5f ? -1f : 1f;
-            sVX[slot] = dir * (220f + rnd.nextFloat() * 240f) * density * 0.6f;
-            sVY[slot] = -(360f + rnd.nextFloat() * 260f) * density * 0.6f;
+            sVX[slot] = dir * (strong ? 620f : 380f) * density * (0.85f + rnd.nextFloat() * 0.35f);
+            sVY[slot] = -(strong ? 860f : 520f) * density * (0.85f + rnd.nextFloat() * 0.3f);
             sRot[slot] = 0f;
             sAge[slot] = 0f;
-            sCol[slot] = cols[0];
+            sCol[slot] = cfg.impactColors()[0];
+            sSize[slot] = strong ? 1f : 0.82f;
         }
 
         private void spawnRing(float x, float y, int color, float maxR) {
@@ -1083,16 +877,16 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private void updateRings(Canvas c, float dt) {
             for (int i = 0; i < MAX_R; i++) {
                 if (rAge[i] >= 1f) continue;
-                rAge[i] += dt / 0.42f;
+                rAge[i] += dt / 0.5f;
                 float p = rAge[i];
                 if (p >= 1f) continue;
                 float ease = 1f - (1f - p) * (1f - p);
                 float radius = rMaxR[i] * ease;
-                ringPaint.setStrokeWidth(Math.max(0.6f, 7f * (1f - p)) * density);
-                ringPaint.setColor(withAlpha(rCol[i], (int) (170 * (1f - p))));
+                ringPaint.setStrokeWidth(Math.max(0.6f, 8f * (1f - p)) * density);
+                ringPaint.setColor(withAlpha(rCol[i], (int) (185 * (1f - p))));
                 c.drawCircle(rX[i], rY[i], radius, ringPaint);
-                ringPaint.setStrokeWidth(Math.max(0.4f, 3f * (1f - p)) * density);
-                ringPaint.setColor(withAlpha(0xFFFFFFFF, (int) (120 * (1f - p))));
+                ringPaint.setStrokeWidth(Math.max(0.4f, 3.4f * (1f - p)) * density);
+                ringPaint.setColor(withAlpha(0xFFFFFFFF, (int) (140 * (1f - p))));
                 c.drawCircle(rX[i], rY[i], radius * 0.86f, ringPaint);
             }
         }
@@ -1112,41 +906,79 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 float ratio = pLife[i] / pMax[i];
                 float radius = pSize[i] * (0.35f + 0.65f * ratio);
                 /* 바깥 번짐 + 알맹이 — 불티처럼 보이게 */
-                paint.setColor(withAlpha(pCol[i], (int) (60 * ratio)));
-                c.drawCircle(pX[i], pY[i], radius * 2.4f, paint);
-                paint.setColor(withAlpha(pCol[i], (int) (235 * ratio)));
+                paint.setColor(withAlpha(pCol[i], (int) (70 * ratio)));
+                c.drawCircle(pX[i], pY[i], radius * 2.6f, paint);
+                paint.setColor(withAlpha(pCol[i], (int) (240 * ratio)));
                 c.drawCircle(pX[i], pY[i], radius, paint);
             }
         }
 
+        /* ---------- 셔틀콕 — 깃 · 코르크 · 빛나는 꼬리 ---------- */
         private void updateShuttles(Canvas c, float dt) {
             for (int i = 0; i < MAX_S; i++) {
                 if (sAge[i] >= 1f) continue;
-                sAge[i] += dt / 0.85f;
+                sAge[i] += dt / 1.15f;
                 if (sAge[i] >= 1f) continue;
-                sVY[i] += 900f * density * dt;
-                sVX[i] *= (1f - 1.1f * dt);
+                sVY[i] += 780f * density * dt;
+                sVX[i] *= (1f - 0.85f * dt);
                 sX[i] += sVX[i] * dt;
                 sY[i] += sVY[i] * dt;
-                sRot[i] += 320f * dt;
 
                 float fade = 1f - sAge[i];
-                float sc = (0.9f + sAge[i] * 0.9f) * density;
+                float sz = 15f * density * (sSize[i] <= 0f ? 1f : sSize[i]);
+                float ang = (float) Math.toDegrees(Math.atan2(sVY[i], sVX[i])) + 90f;
+
+                /* ① 빛나는 꼬리 — 지나온 자리에 남는 잔광 */
+                for (int k = 1; k <= 5; k++) {
+                    float gx = sX[i] - sVX[i] * 0.018f * k;
+                    float gy = sY[i] - sVY[i] * 0.018f * k;
+                    float ga = (1f - k / 5.5f) * fade;
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(withAlpha(0xFFFFFFFF, (int) (105 * ga)));
+                    c.drawCircle(gx, gy, sz * 0.34f * (1f - k * 0.12f), paint);
+                    paint.setColor(withAlpha(sCol[i], (int) (80 * ga)));
+                    c.drawCircle(gx, gy, sz * 0.6f * (1f - k * 0.12f), paint);
+                }
+
                 c.save();
                 c.translate(sX[i], sY[i]);
-                c.rotate(sRot[i]);
-                /* 깃(원뿔) */
-                scratch.reset();
-                scratch.moveTo(0f, 0f);
-                scratch.lineTo(-3.6f * sc, -11f * sc);
-                scratch.lineTo(3.6f * sc, -11f * sc);
-                scratch.close();
+                c.rotate(ang);
+
+                /* ② 깃 — 흰 깃 네 장이 부채처럼 */
+                for (int f = -1; f <= 1; f++) {
+                    float spread = f * 5.2f;
+                    scratch.reset();
+                    scratch.moveTo(0f, 2f);
+                    scratch.lineTo(spread - 4.6f, sz * 0.95f);
+                    scratch.lineTo(spread + 4.6f, sz * 0.95f);
+                    scratch.close();
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(withAlpha(0xFFF7FBFA, (int) (215 * fade)));
+                    c.drawPath(scratch, paint);
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(0.8f);
+                    paint.setColor(withAlpha(0xFFD8E6E4, (int) (170 * fade)));
+                    c.drawPath(scratch, paint);
+                }
+                /* 깃 끝 밴드 */
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(withAlpha(0xFFF3F7EF, (int) (200 * fade)));
+                paint.setColor(withAlpha(0xFFE8F1EF, (int) (190 * fade)));
+                scratch.reset();
+                scratch.moveTo(-7f, sz * 0.92f);
+                scratch.lineTo(7f, sz * 0.92f);
+                scratch.lineTo(6.4f, sz * 1.06f);
+                scratch.lineTo(-6.4f, sz * 1.06f);
+                scratch.close();
                 c.drawPath(scratch, paint);
-                /* 코르크 */
-                paint.setColor(withAlpha(sCol[i], (int) (240 * fade)));
-                c.drawCircle(0f, 0f, 2.6f * sc, paint);
+
+                /* ③ 코르크 — 하얀 공 + 효과 색 테 */
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(withAlpha(0xFFFFFFFF, (int) (250 * fade)));
+                c.drawCircle(0f, 0f, sz * 0.30f, paint);
+                paint.setColor(withAlpha(sCol[i], (int) (185 * fade)));
+                c.drawCircle(0f, 0f, sz * 0.30f, paint);
+                paint.setColor(withAlpha(0xFFFFFFFF, (int) (235 * fade)));
+                c.drawCircle(-sz * 0.08f, -sz * 0.09f, sz * 0.15f, paint);
                 c.restore();
             }
         }

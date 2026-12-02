@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1120.test.js — bm-v1.126.0
+ * test/v1120.test.js — bm-v1.127.0
  *
  *   승우 님 요청: "전체적인 이미지 좀더 사람들이 편하게 바꿔볼수있어?"
  *   화면을 390×844로 열어 보고 고친 전면 리디자인을 고정합니다.
@@ -306,19 +306,19 @@
 
   test('v1.120 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.126.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.126.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.126.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.126.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.127.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.127.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.127.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.127.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.126.0', 'TWA 이름');
-    eq(twa.appVersion, '1.126.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 120, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.126.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.127.0', 'TWA 이름');
+    eq(twa.appVersion, '1.127.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 121, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.127.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1120.test.js', '테스트 목록');
     /* sw.js 변경 이력에도 이번 판이 남아 있다 */
-    includes(readRoot('sw.js'), 'bm-v1.126.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.127.0', 'sw 변경 이력');
     includes(readRoot('sw.js'), 'v=20261201-5', 'sw 이력의 스타일 캐시 키');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

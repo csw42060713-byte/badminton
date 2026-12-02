@@ -65,6 +65,19 @@
                     android:scheme="shuttlix"
                     android:host="wallpaper" />
             </intent-filter>
+            <!-- bm-v1.127.0 — 마지막 길: 앱 링크(https).
+                 크롬·삼성 인터넷이 intent:// 와 shuttlix:// 를 모두 막는 기기를 위해,
+                 웹이 https://csw42060713-byte.github.io/badminton/wp.html?c=… 로 한 번 더 안내합니다.
+                 앱이 확인(assetlinks)돼 있으면 이 주소가 앱으로 바로 열려 설정이 저장됩니다. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="csw42060713-byte.github.io"
+                    android:pathPrefix="/badminton/wp.html" />
+            </intent-filter>
         </activity>
 
         <!-- bm-v1.117.0 — 앱 아이콘을 길게 눌러 바로 여는 바탕화면 설정

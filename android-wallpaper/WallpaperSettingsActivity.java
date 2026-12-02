@@ -136,7 +136,7 @@ public class WallpaperSettingsActivity extends Activity {
         preview = new RacketPreview(this);
         preview.setConfig(cfg);
         card.addView(preview, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(196)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(232)));
 
         racketName = text(cfg.name, 15.5f, TEXT, true);
         racketName.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -165,6 +165,7 @@ public class WallpaperSettingsActivity extends Activity {
         addSlotRow(box, "string", "거트(스트링)");
         addSlotRow(box, "grip", "그립");
         addSlotRow(box, "stencil", "스텐실");
+        addSlotRow(box, "charm", "라켓 참");
         addSlotRow(box, "effect", "터치 효과");
         refreshChips();
 
@@ -376,6 +377,7 @@ public class WallpaperSettingsActivity extends Activity {
         if ("string".equals(slot)) return cfg.string;
         if ("grip".equals(slot)) return cfg.grip;
         if ("stencil".equals(slot)) return cfg.stencil;
+        if ("charm".equals(slot)) return cfg.charm;
         if ("effect".equals(slot)) return cfg.effect;
         return "";
     }
@@ -399,6 +401,9 @@ public class WallpaperSettingsActivity extends Activity {
         } else if ("stencil".equals(slot)) {
             cfg.stencil = id;
             cfg.stencilColor = "none".equals(id) ? 0 : WallpaperConfig.paletteOf("stencil", id);
+        } else if ("charm".equals(slot)) {
+            cfg.charm = id;
+            cfg.charmColor = "none".equals(id) ? 0 : WallpaperConfig.paletteOf("charm", id);
         } else if ("effect".equals(slot)) {
             cfg.effect = id;
             if (!"none".equals(id)) cfg.effectColor = WallpaperConfig.paletteOf("effect", id);
@@ -649,14 +654,17 @@ public class WallpaperSettingsActivity extends Activity {
     }
 
     /* ============================================================
-     * 지금 라켓 미리보기 — 배경화면과 같은 비율(mm)로 직접 그립니다
+     * 지금 라켓 미리보기 — 바탕화면과 **같은 화가**(WallpaperArt)로 그립니다 (bm-v1.127.0)
+     *  · 예전에는 이 미리보기가 따로 그려서 바탕화면과 모습이 달랐습니다(왕관·날개·오라·참 없음).
+     *  · 이제 프레임 광택 · 스텐실 · 참 · 투톤/천공 그립 · 효과(왕관·날개·마법진)까지
+     *    바탕화면과 100% 같은 코드로 그립니다. 천천히 움직여서 살아 있는 느낌도 같습니다.
      * ============================================================ */
     private static class RacketPreview extends View {
 
         private WallpaperConfig k = WallpaperConfig.defaults();
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path head = new Path();
-        private final RectF tmp = new RectF();
+        private WallpaperArt art = new WallpaperArt(k);
+        private final Paint bgp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private long born = 0L;
 
         RacketPreview(android.content.Context ctx) {
             super(ctx);
@@ -665,6 +673,7 @@ public class WallpaperSettingsActivity extends Activity {
         void setConfig(WallpaperConfig c) {
             /* 규격이 0 이하인 깨진 설정이 와도 나눗셈이 무한대가 되지 않게 기본 라켓으로 */
             k = (c == null || !(c.rx > 0f) || !(c.ry > 0f)) ? WallpaperConfig.defaults() : c;
+            art.setConfig(k);
             invalidate();
         }
 
@@ -672,107 +681,36 @@ public class WallpaperSettingsActivity extends Activity {
         protected void onDraw(Canvas c) {
             int W = getWidth(), H = getHeight();
             if (W <= 0 || H <= 0) return;
+            if (born == 0L) born = android.os.SystemClock.uptimeMillis();
+            float t = (android.os.SystemClock.uptimeMillis() - born) / 1000f;
 
-            float total = k.totalLength();
-            if (!(total > 0f)) total = 1f;
-            float s = Math.min((H - 26f) / total, (W * 0.52f) / Math.max(1f, k.rx * 2f));
-            /* 계산이 무한대·NaN 이면 그리지 않고 넘깁니다(창이 죽는 것보다 낫습니다) */
+            /* 카드 배경 — 바탕화면과 같은 어두운 스튜디오 */
+            bgp.reset();
+            bgp.setAntiAlias(true);
+            bgp.setShader(new RadialGradient(W * 0.5f, H * 0.42f, Math.max(W, H) * 0.72f,
+                    new int[]{0xFF17232A, 0xFF0C1318, 0xFF070B0E},
+                    new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
+            c.drawRect(0f, 0f, W, H, bgp);
+            bgp.setShader(null);
+
+            float top = WallpaperArt.topPad(k), bot = WallpaperArt.bottomPad(k);
+            float span = k.totalLength() + top + bot;
+            if (!(span > 0f)) return;
+            float halfW = art.halfWidth();
+            float s = Math.min((H - 24f) / span, (W * 0.94f) / Math.max(1f, halfW * 2f));
             if (!(s > 0f) || Float.isInfinite(s) || Float.isNaN(s)) return;
+
             float cx = W * 0.5f;
-            float top = (H - total * s) * 0.5f;
-            float rx = k.rx * s, ry = k.ry * s;
-            float hoop = Math.max(2.2f, k.hoop * s);
-            float shaftR = Math.max(1.6f, k.shaftR * s);
-            float gripR = Math.max(3f, k.gripR * s);
+            float headCy = (H - span * s) * 0.5f + (top + k.ry) * s;
 
-            /* 뒤 glow — 배경화면의 스튜디오 조명 느낌 */
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new RadialGradient(cx, top + ry, ry * 2.1f,
-                    new int[]{withAlpha(k.effectColor, 42), 0x00000000},
-                    new float[]{0f, 1f}, Shader.TileMode.CLAMP));
-            c.drawCircle(cx, top + ry, ry * 2.1f, p);
-            p.setShader(null);
-
-            head.reset();
-            head.addOval(new RectF(cx - rx, top, cx + rx, top + ry * 2f), Path.Direction.CW);
-
-            /* 거트 — 헤드 안쪽에만 */
             c.save();
-            c.clipPath(head);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(0.9f);
-            p.setColor(withAlpha(k.stringColor, 190));
-            int nx = 13, ny = 16;
-            for (int i = 1; i < nx; i++) {
-                float x = cx - rx + (rx * 2f) * i / nx;
-                c.drawLine(x, top - 4f, x, top + ry * 2f + 4f, p);
-            }
-            for (int i = 1; i < ny; i++) {
-                float y = top + (ry * 2f) * i / ny;
-                c.drawLine(cx - rx - 4f, y, cx + rx + 4f, y, p);
-            }
+            c.translate(cx, headCy);
+            c.scale(s, s);
+            art.drawScene(c, t);
             c.restore();
 
-            /* 샤프트 · 콘 */
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(cx - shaftR * 2f, 0f, cx + shaftR * 2f, 0f,
-                    new int[]{darken(k.frameColor, 0.35f), lighten(k.frameColor, 0.45f),
-                            darken(k.frameColor, 0.42f)},
-                    new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-            float throat = top + ry * 2f - hoop * 0.4f;
-            float shaftEnd = throat + k.shaftLen * s;
-            Path shaft = new Path();
-            shaft.moveTo(cx - shaftR, throat);
-            shaft.lineTo(cx + shaftR, throat);
-            shaft.lineTo(cx + shaftR * 1.15f, shaftEnd - gripR * 0.7f);
-            shaft.lineTo(cx - shaftR * 1.15f, shaftEnd - gripR * 0.7f);
-            shaft.close();
-            c.drawPath(shaft, p);
-            p.setShader(null);
-
-            /* 그립 */
-            float gripTop = shaftEnd - gripR * 0.55f;
-            float gripLen = k.gripLen * s;
-            p.setShader(new LinearGradient(cx - gripR, 0f, cx + gripR, 0f,
-                    new int[]{lighten(k.gripColor, 0.28f), k.gripColor, darken(k.gripColor, 0.42f)},
-                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-            tmp.set(cx - gripR, gripTop, cx + gripR, gripTop + gripLen);
-            c.drawRoundRect(tmp, gripR * 0.55f, gripR * 0.55f, p);
-            p.setShader(null);
-
-            /* 그립 감김 — 투톤이면 둘째 색으로 사선 줄 */
-            boolean two = k.gripColor2 != 0;
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(1.1f);
-            p.setColor(withAlpha(two ? k.gripColor2 : darken(k.gripColor, 0.45f), two ? 210 : 120));
-            int bands = 16;
-            for (int i = 1; i < bands; i++) {
-                float y = gripTop + gripLen * i / bands;
-                c.drawLine(cx - gripR, y, cx + gripR, y, p);
-            }
-
-            /* 그립 끝 캡 */
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(darken(k.gripColor, 0.55f));
-            tmp.set(cx - gripR, gripTop + gripLen - gripR * 0.7f, cx + gripR, gripTop + gripLen);
-            c.drawRoundRect(tmp, gripR * 0.5f, gripR * 0.5f, p);
-
-            /* 프레임 — 헤드를 따라 도는 금속 그라데이션 */
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(hoop);
-            p.setShader(new LinearGradient(cx - rx, top, cx + rx * 0.85f, top + ry * 2f,
-                    new int[]{lighten(k.frameColor, 0.55f), k.frameColor, darken(k.frameColor, 0.45f)},
-                    new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP));
-            c.drawPath(head, p);
-            p.setShader(null);
-
-            /* 안쪽 얇은 선 — 실제 라켓의 그로멧 라인 */
-            p.setStrokeWidth(1f);
-            p.setColor(withAlpha(darken(k.frameColor, 0.6f), 160));
-            head.reset();
-            head.addOval(new RectF(cx - rx + hoop * 0.62f, top + hoop * 0.62f,
-                    cx + rx - hoop * 0.62f, top + ry * 2f - hoop * 0.62f), Path.Direction.CW);
-            c.drawPath(head, p);
+            /* 살아 있는 미리보기 — 15fps 면 충분합니다(배터리·발열 배려) */
+            if (isShown()) postInvalidateDelayed(66);
         }
     }
 

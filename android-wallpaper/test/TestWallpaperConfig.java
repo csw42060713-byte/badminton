@@ -6,6 +6,7 @@
  *
  * 웹앱(js/wallpaper.js)이 넘기는 JSON 을 그대로 넣어 배경화면이 쓰는 값을 확인합니다.
  */
+import io.github.csw42060713_byte.badminton.WallpaperArt;
 import io.github.csw42060713_byte.badminton.WallpaperConfig;
 
 public class TestWallpaperConfig {
@@ -153,8 +154,9 @@ public class TestWallpaperConfig {
         check(WallpaperConfig.parse("{\"charm\":\"goldshuttle\"}").toJson().indexOf("\"charmColor\":\"#f2c14e\"") > 0, "참 색 toJson 에 담김");
         check(WallpaperConfig.parse("{\"charm\":\"none\"}").toJson().indexOf("charm") < 0, "참 none 은 저장 안 함");
 
-        /* 9-1) 앱 설정창 목록(id·이름) 과 팔레트가 정확히 같은 집합인가 — 전수 검사 */
-        String[] paletteSlots = {"frame", "string", "grip", "stencil", "effect"};
+        /* 9-1) 앱 설정창 목록(id·이름) 과 팔레트가 정확히 같은 집합인가 — 전수 검사
+         *  bm-v1.127.0 — 참(charm)도 설정창에서 고를 수 있게 되어 검사에 포함합니다. */
+        String[] paletteSlots = {"frame", "string", "grip", "stencil", "charm", "effect"};
         for (int s = 0; s < paletteSlots.length; s++) {
             String slot = paletteSlots[s];
             String[][] presets = WallpaperConfig.presetsOf(slot);
@@ -174,6 +176,49 @@ public class TestWallpaperConfig {
             }
             eqS(WallpaperConfig.nameOf(slot, "없는파츠"), "없는파츠", slot + " 모르는 이름은 id 그대로");
         }
+
+        /* 9-3) bm-v1.127.0 — 웹앱이 실제로 보내는 최신 조합(사용자 라켓)이 그대로 도착하나
+         *      웹은 v1.126.0까지 charm 키를 아예 보내지 않았습니다(참이 바탕화면에 안 뜬 원인). */
+        String me = "{\"v\":2,\"body\":\"power77\",\"frame\":\"celestia\",\"frameColor\":\"#3c3f8e\","
+                + "\"string\":\"starlight\",\"stringColor\":\"#dbe6ff\","
+                + "\"grip\":\"royalaurora\",\"gripColor\":\"#4b45b5\","
+                + "\"stencil\":\"starcrown\",\"stencilColor\":\"#efe6ff\","
+                + "\"charm\":\"comet\",\"charmColor\":\"#bfe3ff\","
+                + "\"effect\":\"celestial\",\"effectColor\":\"#a9c9ff\",\"tapAction\":\"smash\"}";
+        WallpaperConfig mine = WallpaperConfig.parse(me);
+        eqS(mine.frame, "celestia", "사용자 프레임");
+        eqS(mine.string, "starlight", "사용자 거트");
+        eqS(mine.grip, "royalaurora", "사용자 그립");
+        eqS(mine.stencil, "starcrown", "사용자 스텐실");
+        eqS(mine.charm, "comet", "사용자 참(웹이 보낸 값)");
+        eq(mine.charmColor, 0xFFBFE3FF, "사용자 참 색");
+        eqS(mine.effect, "celestial", "사용자 효과");
+        eqS(WallpaperConfig.parse(mine.toJson()).charm, "comet", "참 저장 왕복");
+        eqS(WallpaperConfig.withTap(mine.toJson(), "spin") == null ? null : WallpaperConfig.parse(WallpaperConfig.withTap(mine.toJson(), "spin")).charm,
+                "comet", "터치 동작만 바꿔도 참이 남는다");
+        check(WallpaperArt.topPad(mine) > mine.rx * 0.4f, "왕관이면 위 여백이 생긴다");
+        check(WallpaperArt.bottomPad(mine) > 40f, "참이면 아래 여백이 생긴다");
+        check(WallpaperArt.topPad(WallpaperConfig.parse(null)) < 20f, "기본은 위 여백 작음");
+        check(WallpaperArt.bottomPad(WallpaperConfig.parse(null)) < 20f, "기본은 아래 여백 작음");
+
+        /* 9-4) 그립 감김 결 · 프레임 마감 — 웹앱 weave/finish 와 같은 값 */
+        eqS(WallpaperConfig.weaveOf("twotone"), "twotone", "투톤 그립");
+        eqS(WallpaperConfig.weaveOf("neon2tone"), "diag", "네온 투톤(대각선)");
+        eqS(WallpaperConfig.weaveOf("towel"), "towel", "타월 그립");
+        eqS(WallpaperConfig.weaveOf("white"), "towel", "아크 화이트 타월");
+        eqS(WallpaperConfig.weaveOf("royalaurora"), "perf", "로열 오로라 천공");
+        eqS(WallpaperConfig.weaveOf("gold"), "perf", "골드 천공");
+        eqS(WallpaperConfig.weaveOf("black"), "", "기본 그립은 기본 랩핑");
+        eqS(WallpaperConfig.weaveOf(null), "", "그립 없음");
+        eqS(WallpaperConfig.frameFinish("celestia"), "irid", "셀레스티얼 오팔");
+        eqS(WallpaperConfig.frameFinish("gold"), "metal", "챔피언 골드 금속");
+        eqS(WallpaperConfig.frameFinish("silver"), "matte", "매트 실버 무광");
+        eqS(WallpaperConfig.frameFinish("matte"), "matte", "매트 블랙");
+
+        /* 9-5) 참 목록 8종 — 설정창에서 이름으로 보인다 */
+        check(WallpaperConfig.CHARM_PRESETS.length == 8, "참 8종");
+        eqS(WallpaperConfig.nameOf("charm", "goldshuttle"), "골드 셔틀 참", "참 이름");
+        eqS(WallpaperConfig.nameOf("charm", "comet"), "프리즘 코멧", "코멧 이름");
 
         /* 9-2) 바디 목록 · 바디만 바꿨을 때 이름이 바디 이름으로 */
         check(WallpaperConfig.BODY_PRESETS.length == 4, "바디 4종");

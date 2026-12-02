@@ -1,5 +1,5 @@
 /* ============================================================
- * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.126.0)
+ * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.127.0)
  *
  *  · 커스텀 라켓 시트에서 고른 색(테두리·거트·그립·효과·바디)과 터치 동작을 그대로
  *    안드로이드 앱의 라이브 배경화면(ShuttlixWallpaperService)에 넘깁니다.
@@ -34,7 +34,8 @@
  *
  *  앱(Java) 쪽 WallpaperConfig.java 와 같은 키를 씁니다 — 한쪽만 바꾸지 마세요.
  *    v(=2) · body · frame · frameColor · string · stringColor · grip · gripColor ·
- *    gripColor2 · stencil · stencilColor · effect · effectColor · name · tapAction
+ *    gripColor2 · stencil · stencilColor · charm · charmColor · effect · effectColor ·
+ *    name · tapAction
  *
  *  bm-v1.117.0 — 승우 님 실기기 제보 반영
  *    · tapAction(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아)을 골라 함께 넘깁니다.
@@ -51,6 +52,7 @@
   var SCHEME = 'shuttlix';
   /* 앱이 없어 되돌아올 때 쓸 기본 주소(지금 화면 주소를 못 읽는 환경에서만) */
   var APP_URL = 'https://csw42060713-byte.github.io/badminton/';
+  var APP_ORIGIN = 'https://csw42060713-byte.github.io/badminton';
   /* 앱이 없어 돌아왔을 때 표시 — 주소에 이 표시가 있으면 한 번 안내합니다 */
   var NEED_APP = 'wp=needapp';
 
@@ -135,6 +137,10 @@
       string: String(c.string || 'lime'), stringColor: color('string', c.string),
       grip: String(c.grip || 'black'), gripColor: color('grip', c.grip), gripColor2: second('grip', c.grip),
       stencil: String(c.stencil || 'none'), stencilColor: color('stencil', c.stencil),
+      /* bm-v1.127.0 — 참(손잡이 끝 장식)이 빠져 있어 바탕화면에 참이 안 떴습니다.
+       *  앱(WallpaperConfig)은 v1.121.0부터 charm·charmColor 를 받고 있었는데
+       *  웹이 보내지 않았습니다 — 여기서 채웁니다. */
+      charm: String(c.charm || 'none'), charmColor: color('charm', c.charm),
       effect: String(c.effect || 'none'), effectColor: color('effect', c.effect),
       tapAction: (tap === 'spin' || tap === 'both' || tap === 'smash') ? tap : tapOf()
     };
@@ -197,6 +203,16 @@
     return 'intent://wallpaper?c=' + encodeURIComponent(packedJson(cfg)) +
       '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
       (choose ? '&choose=1' : '') + intentHead();
+  }
+
+  /* bm-v1.127.0 — 마지막 길: 앱 링크(https).
+   *  · 크롬·삼성 인터넷이 intent:// 와 shuttlix:// 를 모두 막는 기기가 있습니다.
+   *  · 매니페스트에 /badminton/wp.html 을 WallpaperSetupActivity 가 받도록 등록해 두어,
+   *    앱이 설치·확인돼 있으면 이 주소로 이동하는 순간 앱이 바로 받습니다(안내 화면 없이).
+   *  · 앱이 없으면 wp.html 이 열려 '아이콘 길게 → 바탕화면 설정' 안내를 보여 줍니다(막다른 길 없음). */
+  function appLinkUrl(cfg) {
+    return APP_ORIGIN + '/wp.html?c=' + encodeURIComponent(packedJson(cfg)) +
+      '&tap=' + encodeURIComponent(cfg.tapAction || 'smash');
   }
 
   /* 앱 안 설정 화면(잠금/홈 다시 고르기 · 터치 동작)을 바로 엽니다 */
@@ -294,6 +310,8 @@
       launch(intentUrl(cfg, choose));
       /* ② 브라우저가 intent:// 를 막아 화면이 그대로면 커스텀 스킴으로 한 번 더 */
       thenFallback(deepUrl(cfg, choose), 1200);
+      /* ③ 그래도 그대로면 앱 링크(https)로 마지막 시도 — 확인된 앱이면 조용히 열립니다 */
+      thenFallback(appLinkUrl(cfg), 2600);
       return true;
     }
     return false;
@@ -311,7 +329,7 @@
     PKG: PKG, SCHEME: SCHEME, TAPS: TAPS, APP_URL: APP_URL,
     bridge: bridge, isAndroid: isAndroid, appEnv: appEnv,
     configOf: configOf, jsonOf: jsonOf, packed: packed, packedJson: packedJson,
-    deepUrl: deepUrl, intentUrl: intentUrl, settingsUrl: settingsUrl,
+    deepUrl: deepUrl, intentUrl: intentUrl, appLinkUrl: appLinkUrl, settingsUrl: settingsUrl,
     settingsIntentUrl: settingsIntentUrl, fallbackUrl: fallbackUrl, launch: launch,
     apply: apply,
     /* 앱 안 설정 화면 — 안드로이드에서는 바로, PC·아이폰은 안내만 */

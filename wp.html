@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08120C">
+<title>셔틀릭스 · 폰 바탕화면 설정</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(120% 90% at 50% 0%, #16302a 0%, #0a1418 55%, #05080a 100%);
+    color: #EAF2F6; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    padding: 24px; -webkit-tap-highlight-color: transparent;
+  }
+  .card {
+    width: 100%; max-width: 420px; background: rgba(20, 27, 32, .92);
+    border: 1px solid #243038; border-radius: 20px; padding: 22px 20px 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.3px; }
+  p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: #93A3AD; }
+  .racket { font-size: 40px; text-align: center; margin: 2px 0 12px; }
+  a.btn, button.btn {
+    display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
+    padding: 15px 16px; border-radius: 14px; border: 0; font-size: 15.5px; font-weight: 700;
+    background: #C6F24E; color: #08130A; font-family: inherit;
+  }
+  .sub { margin-top: 10px; }
+  .sub a, .sub button {
+    display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
+    padding: 13px 16px; border-radius: 14px; font-size: 14px; font-weight: 600;
+    background: #141B20; color: #EAF2F6; border: 1px solid #243038; font-family: inherit;
+  }
+  .note { margin-top: 14px; font-size: 12px; line-height: 1.5; color: #6F808A; }
+  .ok { color: #C6F24E; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="racket" aria-hidden="true">🏸</div>
+  <h1 id="title">폰 바탕화면으로 보내는 중…</h1>
+  <p id="desc">셔틀릭스 앱이 열리면 지금 고른 라켓 그대로 바탕화면이 바뀝니다.</p>
+  <a class="btn" id="go" href="#">셔틀릭스 앱에서 열기</a>
+  <div class="sub">
+    <a id="app" href="#">셔틀릭스 앱 열기</a>
+  </div>
+  <p class="note" id="note">
+    앱이 열리지 않으면 홈 화면의 <b>셔틀릭스 아이콘을 길게</b> 눌러 <b>바탕화면 설정</b>을 열어 주세요.
+    그 화면에서도 색·참·효과를 그대로 고를 수 있어요.
+  </p>
+</div>
+<script>
+/* ============================================================
+ * wp.html — 폰 바탕화면 설정 릴레이 (bm-v1.127.0)
+ *
+ *  왜 있나: 크롬·삼성 인터넷이 intent:// 나 shuttlix:// 를 막는 기기가 있습니다.
+ *  그래서 마지막 길로 **앱 링크(https)** 를 씁니다 — 매니페스트에
+ *  /badminton/wp.html 경로를 WallpaperSetupActivity 가 받도록 등록해 두어,
+ *  앱이 설치·확인돼 있으면 이 주소가 열리는 순간 앱이 바로 받습니다(이 화면은 안 보입니다).
+ *  앱이 없거나 확인이 안 된 기기에서만 이 안내 화면이 보입니다.
+ *
+ *  주소의 c(설정 JSON)·tap 을 그대로 앱 스킴으로 넘겨 한 번 더 시도합니다.
+ * ============================================================ */
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var c = q.get('c') || '';
+  var tap = q.get('tap') || '';
+  var scheme = 'shuttlix://wallpaper?tap=' + encodeURIComponent(tap || 'smash') +
+    (c ? '&c=' + encodeURIComponent(c) : '');
+  var go = document.getElementById('go');
+  var app = document.getElementById('app');
+  var title = document.getElementById('title');
+  var desc = document.getElementById('desc');
+
+  go.href = scheme;
+  go.addEventListener('click', function (e) {
+    e.preventDefault();
+    location.href = scheme;
+  });
+  app.href = scheme;
+
+  /* 앱 링크로 이미 앱이 받았다면 이 화면은 보이지 않습니다.
+   *  여기까지 왔다면 한 번 더 시도하고, 안 되면 손으로 설정하는 길을 안내합니다. */
+  setTimeout(function () {
+    try { location.href = scheme; } catch (e) {}
+    setTimeout(function () {
+      if (document.visibilityState === 'hidden') return;
+      title.textContent = '앱에서 열리지 않았어요';
+      title.className = '';
+      desc.innerHTML = '셔틀릭스 앱을 설치한 뒤 다시 눌러 주세요. 이미 설치돼 있다면 ' +
+        '<b>홈 화면의 셔틀릭스 아이콘을 길게 → 바탕화면 설정</b>으로 들어가면 같은 라켓을 그대로 쓸 수 있어요.';
+    }, 1600);
+  }, 400);
+})();
+</script>
+</body>
+</html>

@@ -40,7 +40,8 @@
 | `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. bm-v1.126.0 — 이미 켜져 있는 기기에서도 토스트만 띄우고 닫지 않고 설정 화면을 엽니다(잠금만 설정한 기기에서 홈 화면을 고를 길). |
 | `WallpaperSettingsActivity.java` | bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
 | `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자) + **`android:settingsActivity`**(폰 설정 미리보기의 '설정' 버튼이 이 액티비티를 엽니다). |
-| `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**815건** — 파츠 목록↔팔레트 전수 검사 포함). |
+| `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**897건** — 파츠 목록↔팔레트 전수 + 참·weave·finish·여백). |
+| `test/RenderWallpaperArt.java` + `test/shim/android/graphics/` | 안드로이드 없이 **그림을 직접 그려** 파츠 73종이 빈 화면이 아닌지 확인(AWT 대역). |
 
 ## TWA 프로젝트에 넣는 순서
 
@@ -64,7 +65,8 @@
 
 ```
 v(=2) · body · name · frame · frameColor · string · stringColor ·
-grip · gripColor · gripColor2 · stencil · stencilColor · effect · effectColor · tapAction
+grip · gripColor · gripColor2 · stencil · stencilColor · charm · charmColor ·
+effect · effectColor · tapAction
 ```
 
 `tapAction` 은 `smash` · `spin` · `both` 셋뿐입니다(모르는 값은 `smash`).
@@ -75,8 +77,12 @@ grip · gripColor · gripColor2 · stencil · stencilColor · effect · effectCo
 ## 검증
 
 ```
-javac -encoding UTF-8 -d out WallpaperConfig.java test/TestWallpaperConfig.java
-java -cp out TestWallpaperConfig     # 815/815 통과
+javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java test/shim/android/graphics/*.java test/TestWallpaperConfig.java
+java -cp out TestWallpaperConfig     # 897/897 통과
+
+# 그림 확인(안드로이드 불필요) — 파츠 73종을 그려 downloads/wp-art/ 에 저장
+javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java test/shim/android/graphics/*.java test/RenderWallpaperArt.java
+java -Djava.awt.headless=true -cp out RenderWallpaperArt downloads/wp-art
 ```
 
 APK 를 만든 뒤에는 안에 실제로 들어갔는지 확인합니다.

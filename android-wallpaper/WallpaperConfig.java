@@ -41,8 +41,8 @@ public final class WallpaperConfig {
     public String stencil = "none";
     public int stencilColor = 0;
 
-    /* bm-v1.121.0 — 라켓 참(손잡이 끝 장식). 배경화면에는 아직 그리지 않지만,
-     * 앱 설정창이 참 색까지 기억하고 웹앱 JSON 도 그대로 받아 둡니다(왕복 보존). */
+    /* bm-v1.121.0 — 라켓 참(손잡이 끝 장식)
+     * bm-v1.127.0 — 이제 바탕화면·설정 미리보기가 참을 **실제로 그립니다**(WallpaperArt). */
     public String charm = "none";
     public int charmColor = 0;
 
@@ -192,6 +192,21 @@ public final class WallpaperConfig {
         return "twotone".equals(id) || "neon2tone".equals(id);
     }
 
+    /* ---------- 그립 감김 결 · 프레임 마감 (bm-v1.127.0) ----------
+     *  js/racketcustom.js 의 weave · finish 값을 그대로 옮겼습니다 —
+     *  바탕화면과 설정 미리보기가 웹앱과 같은 질감(타월·투톤·천공·대각선, 금속·오팔)을 냅니다. */
+    public static String weaveOf(String grip) {
+        String w = grip == null ? null : GRIP_WEAVE.get(grip);
+        return w == null ? "" : w;
+    }
+
+    public static String frameFinish(String frame) {
+        if (frame == null) return "matte";
+        if ("celestia".equals(frame)) return "irid";
+        String f = FRAME_FINISH.get(frame);
+        return f == null ? "matte" : f;
+    }
+
     public float totalLength() { return 2f * ry + shaftLen + gripLen; }
 
     /* 터치 임팩트 종류 — 라켓 효과가 그대로 바탕화면 터치 색이 됩니다
@@ -288,6 +303,15 @@ public final class WallpaperConfig {
     static final Map<String, Integer> STENCILS = new HashMap<String, Integer>();
     static final Map<String, Integer> CHARMS = new HashMap<String, Integer>();
     static final Map<String, Integer> EFFECTS = new HashMap<String, Integer>();
+    static final Map<String, String> GRIP_WEAVE = new HashMap<String, String>();
+    static final Map<String, String> FRAME_FINISH = new HashMap<String, String>();
+
+    /* 금속/무광 프레임 — 웹앱 finish 와 같은 값. 오팔(celestia)은 프리즘(irid)으로 따로 다룹니다. */
+    static final String[][] FRAME_METAL = {
+            {"onyx", "metal"}, {"gold", "metal"}, {"ice", "metal"}, {"emerald", "metal"},
+            {"violet", "metal"}, {"rose", "metal"}, {"teal", "metal"}, {"copper", "metal"},
+            {"silver", "matte"}, {"celestia", "irid"}
+    };
 
     static {
         /* 프레임 15종 */
@@ -362,6 +386,20 @@ public final class WallpaperConfig {
         CHARMS.put("pearl", 0xFFDFF6FF);
         CHARMS.put("comet", 0xFFBFE3FF);
         CHARMS.put("goldshuttle", 0xFFF2C14E);
+
+            /* 그립 감김 결 — 웹앱 PARTS.grip 의 weave 값 */
+        GRIP_WEAVE.put("towel", "towel");
+        GRIP_WEAVE.put("white", "towel");
+        GRIP_WEAVE.put("twotone", "twotone");
+        GRIP_WEAVE.put("neon2tone", "diag");
+        GRIP_WEAVE.put("gold", "perf");
+        GRIP_WEAVE.put("ice", "perf");
+        GRIP_WEAVE.put("violet", "perf");
+        GRIP_WEAVE.put("aqua", "perf");
+        GRIP_WEAVE.put("royalaurora", "perf");
+
+        /* 프레임 마감 — 웹앱 PARTS.frame 의 finish 값 */
+        for (String[] f : FRAME_METAL) FRAME_FINISH.put(f[0], f[1]);
 
         /* 효과 17종 (none 은 색 없음) */
         EFFECTS.put("none", 0xFF7FD8FF);
@@ -444,6 +482,11 @@ public final class WallpaperConfig {
             {"aqua", "아쿠아"}, {"copper", "코퍼"}, {"royalaurora", "로열 오로라"},
             {"neon2tone", "네온 투톤"}
     };
+    public static final String[][] CHARM_PRESETS = {
+            {"none", "없음"}, {"medal", "체전 메달"}, {"attend30", "30일 출석"},
+            {"streak", "연속 7일"}, {"ace", "에이스"}, {"pearl", "심해 진주"},
+            {"comet", "프리즘 코멧"}, {"goldshuttle", "골드 셔틀 참"}
+    };
     public static final String[][] STENCIL_PRESETS = {
             {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},
             {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"starcrown", "스타 크라운"}
@@ -463,6 +506,7 @@ public final class WallpaperConfig {
         if ("string".equals(slot)) return STRING_PRESETS;
         if ("grip".equals(slot)) return GRIP_PRESETS;
         if ("stencil".equals(slot)) return STENCIL_PRESETS;
+        if ("charm".equals(slot)) return CHARM_PRESETS;
         if ("effect".equals(slot)) return EFFECT_PRESETS;
         return new String[0][];
     }
