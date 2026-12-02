@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1130.test.js — 2026-11-30 화면 동선·사용감 점검 (미리보기 8건 · bm-v1.129.0)
+ * test/ux1130.test.js — 2026-11-30 화면 동선·사용감 점검 (미리보기 8건 · bm-v1.130.0)
  *
  *   1) 일지 저장 후 공유 바·배너 정리 — 배너는 AI 분석 카드 한 곳, 저장 바는 분석을 가리지 않음
  *   2) 코치 채팅방 — ✕ 한 번에 닫기 · 1:1 매칭 평가 카드 안 뜸
@@ -314,13 +314,15 @@
 
   /* ---------- 8) 커뮤니티 말머리 · 빈 화면 중복 ---------- */
 
-  test('11-30 커뮤니티: 말머리는 경기·용품 후기 / 🏟️ 체육관 후기로 구분', function () {
+  test('11-30 커뮤니티: 말머리는 경기 후기 / 용품 / 🏟️ 체육관 후기로 구분', function () {
     var html = BM.views.community.render(communityState());
-    includes(html, '경기·용품 후기', '후기 이름표');
+    /* 2026-12-02 — '경기·용품 후기'가 옆의 '용품'과 겹쳐 헷갈리던 것을 '경기 후기'로 나눴습니다 */
+    includes(html, '경기 후기', '경기 후기 이름표');
+    includes(html, 'data-topic="용품"', '용품은 따로');
     includes(html, '🏟️ 체육관 후기', '체육관 후기는 그대로');
     includes(html, 'data-topic="후기"', '저장 값은 후기 그대로(예전 글 호환)');
     if (!hasNode) return;
-    includes(readRoot('js/views/community.js'), "'후기': '경기·용품 후기'", '이름표 한 곳에서 관리');
+    includes(readRoot('js/views/community.js'), "'후기': '경기 후기'", '이름표 한 곳에서 관리');
   });
 
   test('11-30 커뮤니티: 게스트 모집 칸이 열려 있으면 빈 화면 입구를 또 그리지 않는다', function () {
@@ -342,16 +344,16 @@
 
   test('v1.116 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.129.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.129.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.129.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.129.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.130.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.130.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.130.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.130.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-6', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.129.0', 'TWA 이름');
-    eq(twa.appVersion, '1.129.0', 'TWA 버전');
-    eq(twa.appVersionCode, 123, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.129.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.130.0', 'TWA 이름');
+    eq(twa.appVersion, '1.130.0', 'TWA 버전');
+    eq(twa.appVersionCode, 124, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.130.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1130.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

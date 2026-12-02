@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1127.test.js — bm-v1.129.0 (바탕화면 APK v6)
+ * test/v1127.test.js — bm-v1.130.0 (바탕화면 APK v6)
  *   "지금 내가 쓰는 거 그대로 바탕화면에" · "스매시도 안되고 셔틀이 생기지도 않아" · "오라도 다 안 생기는거 같아"
  *
  *   실기기 영상에서 확인된 것:
@@ -211,17 +211,17 @@
   /* ---- 4. 버전 ---- */
   test('v1.127 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.129.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.129.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.129.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.129.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.130.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.130.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.130.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.130.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-6', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.129.0', 'TWA 이름');
-    eq(twa.appVersionCode, 123, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.129.0', 'README 이력');
+    eq(twa.appVersionName, '1.130.0', 'TWA 이름');
+    eq(twa.appVersionCode, 124, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.130.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1127.test.js', '테스트 목록');
-    includes(readRoot('js/wallpaper.js'), 'bm-v1.129.0', 'wallpaper.js 버전 표기');
+    includes(readRoot('js/wallpaper.js'), 'bm-v1.130.0', 'wallpaper.js 버전 표기');
   });
 
   /* ---- 5. 실존 선수 이름 금지 ---- */

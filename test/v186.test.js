@@ -197,7 +197,7 @@
     eq(RC.priceOf('motion', 'twist'), 1, '트위스트 ❤1');
     eq(RC.priceOf('motion', 'showcase'), 2, '쇼케이스 ❤2');
     eq(RC.priceOf('motion', 'flip'), 3, '플립 ❤3');
-    /* bm-v1.129.0 — 카테고리 1위 최상위 모션 7하트 */
+    /* bm-v1.130.0 — 카테고리 1위 최상위 모션 7하트 */
     eq(RC.priceOf('motion', 'prismspin'), 7, '프리즘 크라운 스핀 ❤7');
     eq(RC.isPartSlot('motion'), true, '파츠 슬롯으로 인정');
     eq(RC.isPartSlot('body'), true, '바디도');
@@ -252,7 +252,7 @@
     var fMid = RC.motionPose('flip', RC.MOTION_MS.flip * 0.45);
     ok(fMid.dy < -20, '공중으로 뜬다 ' + fMid.dy.toFixed(1));
     ok(fMid.roll > 1.2, '회전 중 ' + fMid.roll.toFixed(2));
-    /* bm-v1.129.0 — flip 은 '한 바퀴'가 아니라 3바퀴(1080°) 콤보입니다 */
+    /* bm-v1.130.0 — flip 은 '한 바퀴'가 아니라 3바퀴(1080°) 콤보입니다 */
     var fEnd = RC.motionPose('flip', RC.MOTION_MS.flip);
     ok(Math.abs(fEnd.dy) < 2, '착지');
     ok(Math.abs(fEnd.roll - Math.PI * 6) < 0.01, '3바퀴(6π)를 마쳐 제자리 ' + fEnd.roll.toFixed(3));
@@ -322,15 +322,15 @@
 
   test('v1.86 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.129.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.129.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.129.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.130.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.130.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.130.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-6', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.129.0', 'TWA 이름');
-    eq(twa.appVersion, '1.129.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 123, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.129.0', 'README');
+    eq(twa.appVersionName, '1.130.0', 'TWA 이름');
+    eq(twa.appVersion, '1.130.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 124, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.130.0', 'README');
     includes(readRoot('test/run.js'), 'test/v186.test.js', '테스트 목록');
   });
 

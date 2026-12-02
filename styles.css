@@ -4504,6 +4504,16 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 .sb__tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sb__score { font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .sb__sets { display: grid; gap: 6px; }
+/* 2026-12-02 — 세트 목록은 필요한 만큼만 자리를 차지합니다(칸 비우기 = 높이 0) */
+.sb__setslot { flex: none; }
+.sb__setslot:empty { display: none; }
+/* 득점할 때 점수 숫자만 살짝 튀어 오르게 — 화면을 통째로 다시 그리지 않습니다 */
+@keyframes sbBump {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.sb__card .sb__num.is-bump { animation: sbBump 260ms ease-out; }
 .sb__set {
   display: flex; align-items: center; gap: 8px;
   padding: 7px 11px; border-radius: 11px;
@@ -6579,6 +6589,24 @@ body {
   font-size: 13px; font-weight: 700;
 }
 .sb__pick input[type="text"]:focus { border-color: var(--accent); outline: none; }
+/* 2026-12-02 — 복식 상대 팀 두 명(상대 1 · 상대 2)을 각각 적는 칸 */
+.sb__pick-slot { display: grid; gap: 5px; }
+.sb__pick-slot-l { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.1px; }
+.sb__pick-slot-l small { font-weight: 700; color: var(--muted); }
+
+/* 가로(높이 390px)는 칸 하나하나가 보드 자리를 먹습니다 — 두 칸을 한 줄에 나란히, 이름표는 placeholder가 대신 */
+.sbfull.is-land .sb__pick.sb__pick--duo {
+  grid-template-columns: 1fr 1fr; grid-template-areas: 'row row' 's1 s2';
+  gap: 5px 8px; padding: 5px 8px 6px;
+}
+.sbfull.is-land .sb__pick.sb__pick--duo .sb__pick-row { grid-area: row; }
+.sbfull.is-land .sb__pick.sb__pick--duo .sb__pick-slot--1 { grid-area: s1; }
+.sbfull.is-land .sb__pick.sb__pick--duo .sb__pick-slot--2 { grid-area: s2; }
+.sbfull.is-land .sb__pick.sb__pick--duo .sb__pick-slot { display: block; }
+.sbfull.is-land .sb__pick.sb__pick--duo .sb__pick-slot-l { display: none; }
+.sbfull.is-land .sb__pick.sb__pick--duo .sb__pick-chips { display: none; }
+.sbfull.is-land .sb__pick.sb__pick--duo .sb__pick-empty { display: none; }
+.sbfull.is-land .sb__pick.sb__pick--duo input[type="text"] { width: 100%; min-height: 30px; font-size: 12px; }
 .sb__pick-rec {
   display: flex; align-items: center; gap: 5px; margin: 0;
   font-size: 11px; font-weight: 700; color: var(--accent);
@@ -7638,6 +7666,46 @@ body {
 .gymform__name span { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.1px; }
 .gymform__name input { min-height: 40px; padding: 8px 11px; border-radius: 10px; background: var(--card-2); }
 .gymform__name input::placeholder { color: var(--muted); }
+
+/* 2026-12-02 — 구장 선택 다듬기: 이어진 체육관 한 줄 · 빠른 선택 칩 · 120곳 추천 */
+.gymform__hint { margin: 5px 0 0; font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: -0.1px; }
+.gymform__quick {
+  margin-top: 7px; gap: 6px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+}
+.gymform__quick::-webkit-scrollbar { display: none; }
+.gymform__qb { flex: 0 0 auto; gap: 5px; max-width: 68%; min-height: 32px; padding: 0 11px; }
+.gymform__qb small { flex: none; font-size: 9.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.1px; }
+.gymform__qb span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gymform__qb.is-on small { color: var(--accent); }
+.gymform__sug { display: grid; gap: 4px; margin-top: 6px; }
+.gymform__sug[hidden] { display: none; }
+.gymform__sug-row {
+  display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px;
+  padding: 6px 10px; border-radius: 10px;
+  border: 1px solid var(--line-2); background: var(--card);
+  font-size: 12px; text-align: left; color: var(--text);
+  touch-action: manipulation;
+}
+.gymform__sug-row .ico { flex: none; width: 13px; height: 13px; color: var(--accent); }
+.gymform__sug-row b {
+  flex: 0 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-weight: 800; letter-spacing: -0.2px;
+}
+.gymform__sug-row span {
+  flex: 0 0 auto; margin-left: auto;
+  font-size: 10.5px; font-weight: 700; color: var(--muted);
+}
+.gymform__sug-row:active { transform: scale(0.99); }
+.gymform__sug-row--keep {
+  border-style: dashed; border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.gymform__sug-row--keep b { color: var(--accent); }
+
+/* 말머리 아래 한 줄 — '경기 후기'와 '용품'이 어떻게 다른지 */
+.topicpick__hint { margin: 4px 0 0; font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: -0.1px; }
 .gympick { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .gympick__k { flex: none; width: 32px; font-size: 11px; font-weight: 800; color: var(--muted); }
 .gympick__chips { flex: 1; min-width: 0; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }

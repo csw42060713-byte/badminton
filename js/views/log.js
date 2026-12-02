@@ -1470,52 +1470,110 @@
   }
 
   function sbTeam(st, side) {
-    /* 이름표(파트너·라이벌)를 고르면 카드 위 이름에 함께 붙습니다 — 코트에서 누구와
-     * 치는지 한눈에 (bm-v1.54.0). 단식은 파트너가 없어 '나' 그대로. */
-    var name = side === 'a' ? (st.type === '단식' ? '' : st.partner) : st.rival;
-    var base = side === 'a' ? (st.type === '단식' ? '나' : '내 팀') : (st.type === '단식' ? '상대' : '상대 팀');
-    return name ? base + ' · ' + name : base;
+    /* 이름표(파트너·상대)를 고르면 카드 위 이름에 함께 붙습니다 — 코트에서 누구와
+     * 치는지 한눈에 (bm-v1.54.0). 단식은 파트너가 없어 '나' 그대로.
+     * 2026-12-02 — 복식 상대는 두 명까지 '지호·민수'로 함께 보입니다. */
+    if (side === 'a') {
+      var pn = st.type === '단식' ? '' : st.partner;
+      if (pn) return '내 팀 · ' + pn;
+      return st.type === '단식' ? '나' : '내 팀';
+    }
+    var rt = (BM.scoreboard && BM.scoreboard.rivalText) ? BM.scoreboard.rivalText(st) : String(st.rival || '');
+    var base = st.type === '단식' ? '상대' : '상대 팀';
+    return rt ? base + ' · ' + rt : base;
   }
 
-  /* ---------- 파트너 · 라이벌 이름 고르기 (bm-v1.54.0) ----------
+  /* ---------- 파트너 · 상대 팀 이름 고르기 (bm-v1.54.0 · 2026-12-02) ----------
    *  · 점수판 위 가느다란 두 버튼으로 열리고, 칩 한 번이면 끝(2탭).
    *  · 칩이 없으면 바로 이름을 적을 수 있는 칸이 열려 있습니다.
+   *  · 2026-12-02: 복식은 상대 팀 두 명(상대 1 · 상대 2)을 각각 지정 — 단식은 한 칸만.
    *  · 현재 이름의 전적 한 줄('4전 3승 1패')을 고르는 자리에서 보여 줍니다. */
+  function sbTeamName(st, field) {
+    if (field === 'rival') return (BM.scoreboard && BM.scoreboard.rivalText) ? BM.scoreboard.rivalText(st) : String(st.rival || '');
+    return String(st.partner || '');
+  }
+
+  function sbTeamLabel(st, field) {
+    if (field !== 'rival') return '파트너';
+    return st.type === '단식' ? '상대' : '상대 팀';
+  }
+
   function sbTeamBtn(st, field, picker) {
     var rival = field === 'rival';
-    var name = rival ? st.rival : st.partner;
+    var name = sbTeamName(st, field);
+    var lab = sbTeamLabel(st, field);
     var open = picker === field;
     return '<button type="button" class="sb__team' + (rival ? ' sb__team--rvl' : '') + (open ? ' is-open' : '') + '" ' +
       'data-sb-pick="' + field + '" aria-expanded="' + (open ? 'true' : 'false') + '" ' +
-      'aria-label="' + U.esc((rival ? '상대(라이벌)' : '파트너') + ' 이름 ' + (name ? name + ' 바꾸기' : '고르기')) + '">' +
-      '<span class="sb__team-l">' + (rival ? '라이벌' : '파트너') + '</span>' +
+      'aria-label="' + U.esc(lab + ' 이름 ' + (name ? name + ' 바꾸기' : '고르기')) + '">' +
+      '<span class="sb__team-l">' + U.esc(lab) + '</span>' +
       '<b class="sb__team-v' + (name ? '' : ' is-empty') + '">' + U.esc(name || '고르기') + '</b>' +
       '</button>';
   }
 
+  function sbNameChips(field, list, cur) {
+    if (!list || !list.length) return '';
+    var rvl = field === 'rival' || field === 'rival2';
+    return '<div class="sb__pick-chips">' + list.map(function (n) {
+      var on = n === cur;
+      return '<button type="button" class="ptnchip' + (rvl ? ' ptnchip--rvl' : '') + (on ? ' is-on' : '') + '" ' +
+        'data-sb-name="' + field + '" data-sb-name-val="' + U.esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        U.esc(n) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function sbNameInput(field, cur, label, ph) {
+    return '<input type="text" data-sb-name-input="' + field + '" maxlength="' +
+      ((BM.scoreboard && BM.scoreboard.NAME_MAX) || 20) + '" value="' + U.esc(cur) + '" ' +
+      'placeholder="' + U.esc(ph || '이름 (비워도 돼요)') + '" aria-label="' + U.esc(label) + '" enterkeyhint="done">';
+  }
+
+  function sbPickClose(label) {
+    return '<button type="button" class="sb__pick-x" data-sb-pick-close aria-label="' + U.esc(label) + ' 닫기">' + UI.icon('close') + '</button>';
+  }
+
+  function sbRecLine(rec) {
+    return rec ? '<p class="sb__pick-rec">' + UI.icon('chart') + '<span>' + U.esc(rec) + '</span></p>' : '';
+  }
+
   function sbPickerPanel(st, field, cands) {
-    var rival = field === 'rival';
-    var name = rival ? st.rival : st.partner;
-    var list = (cands && cands[field]) || [];
     var rec = (cands && cands.rec && cands.rec[field]) || '';
-    var chips = list.length
-      ? list.map(function (n) {
-        var on = n === name;
-        return '<button type="button" class="ptnchip' + (rival ? ' ptnchip--rvl' : '') + (on ? ' is-on' : '') + '" ' +
-          'data-sb-name="' + field + '" data-sb-name-val="' + U.esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-          U.esc(n) + '</button>';
-      }).join('')
-      : '<span class="sb__pick-empty">' + (rival
-        ? '아직 맞붙은 상대가 없어요 — 이름을 적어 두면 다음부터 칩으로 나와요'
-        : '아직 함께 친 파트너가 없어요 — 아래에 이름을 적어 주세요') + '</span>';
-    return '<div class="sb__pick" data-sb-picker="' + field + '">' +
-      '<div class="sb__pick-row"><span class="sb__pick-l">' + (rival ? '상대(라이벌) 이름' : '파트너 이름') + '</span>' +
-        '<button type="button" class="sb__pick-x" data-sb-pick-close aria-label="이름 고르기 닫기">' + UI.icon('close') + '</button></div>' +
-      '<div class="sb__pick-chips">' + chips + '</div>' +
-      '<input type="text" data-sb-name-input="' + field + '" maxlength="' +
-        ((BM.scoreboard && BM.scoreboard.NAME_MAX) || 20) + '" value="' + U.esc(name) + '" ' +
-        'placeholder="이름 (비워도 돼요)" aria-label="' + (rival ? '상대(라이벌) 이름' : '파트너 이름') + ' 적기" enterkeyhint="done">' +
-      (rec ? '<p class="sb__pick-rec">' + UI.icon('chart') + '<span>' + U.esc(rec) + '</span></p>' : '') +
+    if (field === 'partner') {
+      var pl = (cands && cands.partner) || [];
+      return '<div class="sb__pick" data-sb-picker="partner">' +
+        '<div class="sb__pick-row"><span class="sb__pick-l">파트너 이름</span>' + sbPickClose('파트너 이름 고르기') + '</div>' +
+        (pl.length ? sbNameChips('partner', pl, st.partner)
+          : (st.partner ? '' : '<span class="sb__pick-empty" data-sb-empty="partner">아직 함께 친 파트너가 없어요 — 아래에 이름을 적어 주세요</span>')) +
+        sbNameInput('partner', st.partner, '파트너 이름 적기') +
+        sbRecLine(rec) +
+        '</div>';
+    }
+
+    var rl = (cands && cands.rival) || [];
+    /* 단식 — 상대 한 명 */
+    if (st.type === '단식') {
+      return '<div class="sb__pick" data-sb-picker="rival">' +
+        '<div class="sb__pick-row"><span class="sb__pick-l">상대 이름</span>' + sbPickClose('상대 이름 고르기') + '</div>' +
+        (rl.length ? sbNameChips('rival', rl, st.rival)
+          : (st.rival ? '' : '<span class="sb__pick-empty" data-sb-empty="rival">아직 맞붙은 상대가 없어요 — 이름을 적어 두면 다음부터 칩으로 나와요</span>')) +
+        sbNameInput('rival', st.rival, '상대 이름 적기') +
+        sbRecLine(rec) +
+        '</div>';
+    }
+
+    /* 복식 — 상대 팀 두 명을 각각 (같은 이름이 두 칸에 들어가지 않게 칩에서 뺍니다) */
+    var l1 = rl.filter(function (n) { return n !== st.rival2; });
+    var l2 = rl.filter(function (n) { return n !== st.rival; });
+    return '<div class="sb__pick sb__pick--duo" data-sb-picker="rival">' +
+      '<div class="sb__pick-row"><span class="sb__pick-l">상대 팀 이름 <b>복식은 두 명까지</b></span>' + sbPickClose('상대 팀 이름 고르기') + '</div>' +
+      '<div class="sb__pick-slot sb__pick-slot--1"><span class="sb__pick-slot-l">상대 1</span>' +
+        (l1.length ? sbNameChips('rival', l1, st.rival)
+          : (st.rival ? '' : '<span class="sb__pick-empty" data-sb-empty="rival">아직 맞붙은 상대가 없어요 — 아래에 이름을 적어 주세요</span>')) +
+        sbNameInput('rival', st.rival, '상대 1 이름 적기', '상대 1 이름 (비워도 돼요)') + '</div>' +
+      '<div class="sb__pick-slot sb__pick-slot--2"><span class="sb__pick-slot-l">상대 2 <small>모르면 비워 두세요</small></span>' +
+        sbNameChips('rival2', l2, st.rival2) +
+        sbNameInput('rival2', st.rival2, '상대 2 이름 적기', '상대 2 이름 (비워도 돼요)') + '</div>' +
+      sbRecLine(rec) +
       '</div>';
   }
 
@@ -1605,17 +1663,39 @@
       ' data-sb-point="' + side + '" aria-label="' + U.esc(who + (mine ? ' · 내 팀' : ' · 상대 팀') + ' 1점 올리기') + '">' +
       tag +
       '<span class="sb__who">' + U.esc(who) + '</span>' +
-      '<b class="sb__num">' + (mine ? st.a : st.b) + '</b>' +
+      '<b class="sb__num" data-sb-num="' + side + '">' + (mine ? st.a : st.b) + '</b>' +
       '<span class="sb__plus">' + UI.icon('plus') + '1점</span>' +
       '</button>';
   }
 
   /* 가로 보기 카드 위 이름 — 팀 이름표는 배지가 맡고, 여기엔 상대 이름만 */
   function sbShort(st, side) {
-    var name = side === 'a' ? (st.type === '단식' ? '' : st.partner) : st.rival;
-    if (name) return name;
-    if (side === 'a') return st.type === '단식' ? '나' : '내 팀';
-    return st.type === '단식' ? '상대' : '상대 팀';
+    if (side === 'a') {
+      var n = st.type === '단식' ? '' : st.partner;
+      return n || (st.type === '단식' ? '나' : '내 팀');
+    }
+    var rt = (BM.scoreboard && BM.scoreboard.rivalText) ? BM.scoreboard.rivalText(st) : String(st.rival || '');
+    return rt || (st.type === '단식' ? '상대' : '상대 팀');
+  }
+
+  /* 세트 목록 한 덩이 — 전체 다시 그리기와 점수만 갱신하기가 같은 html을 씁니다 */
+  function sbSetsHtml(st) {
+    var list = BM.scoreboard.games(st);
+    if (!list.length) return '';
+    return '<ul class="sb__sets">' + list.map(function (g, i) {
+      var win = g.a > g.b ? '승' : g.a < g.b ? '패' : '무';
+      return '<li class="sb__set"><span class="sb__setn">' + (i + 1) + '세트</span> <b>' + g.a + ':' + g.b + '</b>' +
+        ' <i class="sb__res sb__res--' + (win === '승' ? 'w' : win === '패' ? 'l' : 'd') + '">' + win + '</i></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* 아래 버튼 줄 — 세트가 끝나면 '다음 세트', 끝난 세트가 있으면 '일지에 넣기' */
+  function sbFootHtml(st) {
+    var list = BM.scoreboard.games(st);
+    return (st.over ? '<button type="button" class="btn btn--ghost" data-sb-next>다음 세트</button>' : '') +
+      (list.length
+        ? '<button type="button" class="btn btn--primary grow" data-sb-save>' + UI.icon('check') + '오늘 일지에 넣기</button>'
+        : '<p class="sb__hint">한 세트를 마치면 오늘 일지에 바로 넣을 수 있어요</p>');
   }
 
   function scoreboardHtml(src, options) {
@@ -1624,17 +1704,10 @@
     var opts = options || {};
     var st = SB.copy(src);
     st.over = SB.winner(st);            /* 끝났는지는 점수에서 바로 나옵니다 */
-    var list = SB.games(st);
-    var sum = SB.summary(st);
     var stt = SB.stateText(st);
     var swap = typeof opts.swap === 'boolean' ? opts.swap : sbSwap;
     var setNo = SB.setNo(st);
     var ss = SB.setScore(st);
-    var sets = list.map(function (g, i) {
-      var win = g.a > g.b ? '승' : g.a < g.b ? '패' : '무';
-      return '<li class="sb__set"><span class="sb__setn">' + (i + 1) + '세트</span> <b>' + g.a + ':' + g.b + '</b>' +
-        ' <i class="sb__res sb__res--' + (win === '승' ? 'w' : win === '패' ? 'l' : 'd') + '">' + win + '</i></li>';
-    }).join('');
     var land = typeof opts.land === 'boolean' ? opts.land : sbIsLand();
     var picker = typeof opts.picker === 'string' ? opts.picker : sbPicker;
     var cands = opts.cands || {};
@@ -1646,17 +1719,17 @@
       '<header class="sbfull__hdr">' +
         '<button type="button" class="iconbtn sbfull__x" data-sb-close aria-label="점수판 닫기">' + UI.icon('close') + '</button>' +
         '<div class="sbfull__t"><b>코트 점수판</b>' +
-          '<span>' + setNo + '세트 · ' + U.esc(st.type) + ' ' + st.mode + '점제</span></div>' +
+          '<span data-sb-sub>' + setNo + '세트 · ' + U.esc(st.type) + ' ' + st.mode + '점제</span></div>' +
         '<button type="button" class="sbfull__rot" data-sb-rotate aria-pressed="' + (land ? 'true' : 'false') + '"' +
           ' aria-label="' + U.esc(rotLabel) + '" title="' + U.esc(rotLabel) + '">' +
           UI.icon('rotate') + '<span>' + U.esc(rotLabel) + '</span></button>' +
-        '<span class="sbfull__set" aria-label="세트 스코어 ' + U.esc(ss.text) + '">' + U.esc(ss.text) + '</span>' +
+        '<span class="sbfull__set" data-sb-set aria-label="세트 스코어 ' + U.esc(ss.text) + '">' + U.esc(ss.text) + '</span>' +
       '</header>' +
       '<div class="sb__modes">' + sbSeg('mode', [21, 25], st.mode, '점제') + sbSeg('type', ['복식', '단식'], st.type, '') + '</div>' +
       sbTeams(st, picker, cands) +
-      '<p class="sb__state sb__state--' + U.esc(stt.kind) + '">' + U.esc(stt.text) + '</p>' +
+      '<p class="sb__state sb__state--' + U.esc(stt.kind) + '" data-sb-state>' + U.esc(stt.text) + '</p>' +
       '<div class="sb__board">' + cards + '</div>' +
-      (sets ? '<ul class="sb__sets">' + sets + '</ul>' : '') +
+      '<div class="sb__setslot" data-sb-setslot>' + sbSetsHtml(st) + '</div>' +
       '<div class="sb__tools">' +
         '<button type="button" class="sb__tool" data-sb-undo aria-label="1점 되돌리기">' +
           '<b>−1</b><span>되돌리기</span></button>' +
@@ -1666,17 +1739,13 @@
         '<button type="button" class="sb__tool" data-sb-reset aria-label="지금 세트 점수 초기화">' +
           '<b>↺</b><span>세트 초기화</span></button>' +
       '</div>' +
-      '<div class="sb__foot">' +
-        (st.over ? '<button type="button" class="btn btn--ghost" data-sb-next>다음 세트</button>' : '') +
-        (list.length
-          ? '<button type="button" class="btn btn--primary grow" data-sb-save>' + UI.icon('check') + '오늘 일지에 넣기</button>'
-          : '<p class="sb__hint">한 세트를 마치면 오늘 일지에 바로 넣을 수 있어요' +
-            (sum.count ? ' · ' + sum.count + '세트 끝났어요' : '') + '</p>') +
-      '</div></div>';
+      '<div class="sb__foot" data-sb-foot>' + sbFootHtml(st) + '</div></div>';
   }
 
   /* 점수판 전체화면 — 화면 전체를 덮고, 뒤로 가기·× 로 닫힙니다.
-   * 누를 때마다 [data-sb]만 다시 그려 이벤트는 한 번만 겁니다. */
+   *  · 모양이 바뀌는 일(점수제·종목·이름 고르기·코트 교대·가로 보기)만 [data-sb]를 다시 그리고,
+   *  · 득점(+1)·되돌리기(−1)는 점수 숫자·세트 스코어·안내 한 줄·세트 목록만 그 자리에서 고칩니다.
+   *    (2026-12-02 — 버튼 전체를 갈아끼우며 깜박이고 포커스·흐름이 끊기던 현상 완화) */
   function scoreboardOpen(ctx) {
     var SB = BM.scoreboard;
     if (!SB) return null;
@@ -1703,6 +1772,65 @@
       if (!node) return;
       var host = node.querySelector('[data-sb]');
       if (host) host.outerHTML = scoreboardHtml(sbState, { swap: sbSwap, picker: sbPicker, cands: cands() });
+    }
+
+    /* 점수만 그 자리에서 갱신 — 전체 다시 그리기 없이 필요한 부분만 바꿉니다.
+     * flashSide: 방금 오른(또는 내린) 쪽 숫자에 살짝 튀는 표시를 줍니다. */
+    function paintScores(flashSide) {
+      if (!node) return;
+      var host = node.querySelector('[data-sb]');
+      if (!host) return;
+      var st = sbState;
+      var land = host.getAttribute('data-sb-view') === 'land';
+      ['a', 'b'].forEach(function (side) {
+        var num = host.querySelector('[data-sb-num="' + side + '"]');
+        if (num) {
+          var v = String(st[side]);
+          if (num.textContent !== v) num.textContent = v;
+        }
+        var card = host.querySelector('[data-sb-point="' + side + '"]');
+        if (card) {
+          var mine = side === 'a';
+          var who = land ? sbShort(st, side) : sbTeam(st, side);
+          var lab = who + (mine ? ' · 내 팀' : ' · 상대 팀') + ' 1점 올리기';
+          if (card.getAttribute('aria-label') !== lab) card.setAttribute('aria-label', lab);
+          var whoEl = card.querySelector('.sb__who');
+          if (whoEl && whoEl.textContent !== who) whoEl.textContent = who;
+        }
+      });
+      var stt = SB.stateText(st);
+      var stateEl = host.querySelector('[data-sb-state]');
+      if (stateEl) {
+        if (stateEl.textContent !== stt.text) stateEl.textContent = stt.text;
+        var cls = 'sb__state sb__state--' + stt.kind;
+        if (stateEl.className !== cls) stateEl.className = cls;
+      }
+      var ss = SB.setScore(st);
+      var setEl = host.querySelector('[data-sb-set]');
+      if (setEl) {
+        if (setEl.textContent !== ss.text) setEl.textContent = ss.text;
+        setEl.setAttribute('aria-label', '세트 스코어 ' + ss.text);
+      }
+      var subEl = host.querySelector('[data-sb-sub]');
+      if (subEl) subEl.textContent = SB.setNo(st) + '세트 · ' + st.type + ' ' + st.mode + '점제';
+      var slot = host.querySelector('[data-sb-setslot]');
+      if (slot) {
+        var sh = sbSetsHtml(st);
+        if (slot.innerHTML !== sh) slot.innerHTML = sh;
+      }
+      var foot = host.querySelector('[data-sb-foot]');
+      if (foot) {
+        var fh = sbFootHtml(st);
+        if (foot.innerHTML !== fh) foot.innerHTML = fh;
+      }
+      if (flashSide) {
+        var fl = host.querySelector('[data-sb-num="' + flashSide + '"]');
+        if (fl) {
+          fl.classList.remove('is-bump');
+          if (fl.offsetWidth) { /* 레이아웃 한 번 읽어 애니메이션을 다시 시작 */ }
+          fl.classList.add('is-bump');
+        }
+      }
     }
     function save() {
       sync();
@@ -1789,11 +1917,17 @@
       var field = el && el.getAttribute && el.getAttribute('data-sb-name-input');
       if (!field) return;
       sbState = SB.setName(sbState, field, el.value);
-      var btnV = node.querySelector('[data-sb-pick="' + field + '"] .sb__team-v');
+      /* 복식 상대는 두 칸이 한 버튼(상대 팀)에 함께 보입니다 */
+      var btnField = field === 'rival2' ? 'rival' : field;
+      var btnV = node.querySelector('[data-sb-pick="' + btnField + '"] .sb__team-v');
       if (btnV) {
-        btnV.textContent = el.value || '고르기';
-        btnV.classList.toggle('is-empty', !el.value);
+        var shown = (field === 'rival' || field === 'rival2') ? SB.rivalText(sbState) : el.value;
+        btnV.textContent = shown || '고르기';
+        btnV.classList.toggle('is-empty', !shown);
       }
+      /* 이름을 적기 시작하면 '아직 맞붙은 상대가 없어요' 안내는 접습니다 */
+      var emptyEl = node.querySelector('[data-sb-empty="' + field + '"]');
+      if (emptyEl) emptyEl.hidden = !!String(el.value || '').trim();
     });
 
     node.addEventListener('click', function (ev) {
@@ -1819,11 +1953,14 @@
       }
       if ((el = ev.target.closest('[data-sb-name]'))) {
         ev.preventDefault();
-        var nameField = el.getAttribute('data-sb-name') === 'rival' ? 'rival' : 'partner';
+        var nameField = el.getAttribute('data-sb-name');
+        if (nameField !== 'partner' && nameField !== 'rival' && nameField !== 'rival2') nameField = 'partner';
         var picked = el.getAttribute('data-sb-name-val') || '';
         /* 같은 칩을 다시 누르면 이름을 지웁니다(일지 파트너 칩과 같은 규칙) */
         sbState = SB.setName(sbState, nameField, sbState[nameField] === picked ? '' : picked);
-        sbPicker = '';
+        /* 복식에서 상대 1만 골랐으면 상대 2를 고를 수 있게 칸을 열어 둡니다 */
+        var duo = nameField === 'rival' && sbState.type !== '단식' && !sbState.rival2;
+        if (!duo) sbPicker = '';
         UI.haptic(8);
         repaint();
         return;
@@ -1831,10 +1968,11 @@
       if ((el = ev.target.closest('[data-sb-point]'))) {
         ev.preventDefault();
         sync();
-        sbState = SB.point(sbState, el.getAttribute('data-sb-point'));
+        var side = el.getAttribute('data-sb-point') === 'b' ? 'b' : 'a';
+        sbState = SB.point(sbState, side);
         sync();
         UI.haptic(sbState.over ? 26 : 8);   /* 세트가 끝나면 조금 긴 진동 — 화면에 '세트 종료'가 이미 보임 */
-        repaint();
+        paintScores(side);                  /* 점수 숫자·세트 스코어만 부드럽게 갱신 */
         return;
       }
       if ((el = ev.target.closest('[data-sb-mode-val]'))) {
@@ -1864,9 +2002,11 @@
       if (ev.target.closest('[data-sb-undo]')) {
         ev.preventDefault();
         sync();
+        var before = { a: sbState.a, b: sbState.b };
         sbState = SB.undo(sbState);
+        var moved = sbState.a !== before.a ? 'a' : sbState.b !== before.b ? 'b' : '';
         UI.haptic(6);
-        repaint();
+        paintScores(moved);
         return;
       }
       if (ev.target.closest('[data-sb-swap]')) {
@@ -1892,7 +2032,7 @@
         sync();
         sbState = SB.resetSet(sbState);
         UI.haptic(10);
-        repaint();
+        paintScores('');
         return;
       }
       if (ev.target.closest('[data-sb-next]')) {
@@ -1900,7 +2040,7 @@
         sync();
         sbState = SB.nextSet(sbState);
         UI.haptic(10);
-        repaint();
+        paintScores('');
         return;
       }
       if (ev.target.closest('[data-sb-save]')) {

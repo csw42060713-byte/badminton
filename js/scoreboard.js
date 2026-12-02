@@ -32,8 +32,9 @@
   }
 
   /* 새 점수판 — 0:0에서 시작, 아직 끝난 세트 없음
-   *  · partner(내 팀 파트너)·rival(상대 팀·라이벌)은 이름표일 뿐이라 점수 계산에 영향이 없습니다.
-   *    비워 두어도 예전처럼 점수판만 쓸 수 있습니다. (bm-v1.54.0) */
+   *  · partner(내 팀 파트너)·rival(상대 팀)·rival2(복식 상대 두 번째 사람)는 이름표일 뿐이라
+   *    점수 계산에 영향이 없습니다. 비워 두어도 예전처럼 점수판만 쓸 수 있습니다. (bm-v1.54.0)
+   *  · 2026-12-02 — 복식은 상대가 두 명이라 rival2를 따로 둡니다(단식에서는 쓰지 않음). */
   function create(opts) {
     opts = opts || {};
     return {
@@ -41,6 +42,7 @@
       type: normalType(opts.type),
       partner: cleanName(opts.partner),
       rival: cleanName(opts.rival),
+      rival2: cleanName(opts.rival2),
       a: 0,
       b: 0,
       over: '',        /* '' | 'a' | 'b' — 지금 세트가 끝났는지 */
@@ -56,6 +58,7 @@
       type: normalType(st.type),
       partner: cleanName(st.partner),
       rival: cleanName(st.rival),
+      rival2: cleanName(st.rival2),
       a: Number(st.a) || 0,
       b: Number(st.b) || 0,
       over: st.over === 'a' || st.over === 'b' ? st.over : '',
@@ -64,13 +67,25 @@
     };
   }
 
-  /* 이름표 바꾸기 — 'partner' | 'rival' (점수·세트는 그대로). 순수 함수. */
+  /* 이름표 바꾸기 — 'partner' | 'rival' | 'rival2' (점수·세트는 그대로). 순수 함수. */
   function setName(st, field, name) {
     var next = copy(st);
     if (field === 'rival') next.rival = cleanName(name);
+    else if (field === 'rival2') next.rival2 = cleanName(name);
     else if (field === 'partner') next.partner = cleanName(name);
     return next;
   }
+
+  /* 상대 팀 이름 — 단식은 한 명, 복식은 둘을 '·'로 잇습니다 (비어 있는 이름은 건너뜀) */
+  function rivalNames(st) {
+    if (!st) return [];
+    var out = [];
+    if (cleanName(st.rival)) out.push(cleanName(st.rival));
+    if (normalType(st.type) !== '단식' && cleanName(st.rival2)) out.push(cleanName(st.rival2));
+    return out;
+  }
+
+  function rivalText(st) { return rivalNames(st).join('·'); }
 
   function target(st) { return normalMode(st && st.mode); }
 
@@ -198,12 +213,14 @@
     };
   }
 
-  /* 메모 한 줄 — 파트너·상대 이름을 적었으면 함께 붙입니다 (bm-v1.54.0) */
+  /* 메모 한 줄 — 파트너·상대 이름을 적었으면 함께 붙입니다 (bm-v1.54.0)
+   *  · 2026-12-02 — 복식처럼 상대가 둘이면 '상대 지호·민수'로 함께 적습니다. */
   function memoText(st, sum) {
     sum = sum || summary(st);
     var who = '';
     if (st.type !== '단식' && cleanName(st.partner)) who += ' · 함께 ' + cleanName(st.partner);
-    if (cleanName(st.rival)) who += ' · 상대 ' + cleanName(st.rival);
+    var rv = rivalText(st);
+    if (rv) who += ' · 상대 ' + rv + (rivalNames(st).length > 1 ? ' 팀' : '');
     return '코트 점수판 · ' + normalType(st.type) + ' ' + target(st) + '점제 ' + sum.text +
       ' (' + sum.wins + '승 ' + sum.losses + '패' + (sum.draws ? ' ' + sum.draws + '무' : '') + ')' + who;
   }
@@ -225,7 +242,9 @@
       result: sum.result,
       done: done,
       partner: cleanName(st.partner) || cleanName(draft.partner),
-      rival: cleanName(st.rival) || cleanName(draft.rival),
+      /* 복식 상대 두 명은 '팀' 칸 라이벌 한 칸에 다 들어가지 않으므로,
+       * 맞대결 전적은 상대 1(없으면 상대 2)로 남기고 두 이름 모두 메모에 적습니다. */
+      rival: cleanName(st.rival) || cleanName(st.rival2) || cleanName(draft.rival),
       note: (draft.note && String(draft.note).trim()) ? draft.note : memoText(st, sum)
     };
   }
@@ -242,7 +261,7 @@
 
   BM.scoreboard = {
     MODES: MODES, TYPES: TYPES, CAP: CAP, NAME_MAX: NAME_MAX,
-    create: create, copy: copy, cleanName: cleanName, setName: setName,
+    create: create, copy: copy, cleanName: cleanName, setName: setName, rivalNames: rivalNames, rivalText: rivalText,
     target: target, normalMode: normalMode, normalType: normalType,
     winner: winner, deuce: deuce, matchPoint: matchPoint,
     point: point, undo: undo, nextSet: nextSet, resetSet: resetSet,

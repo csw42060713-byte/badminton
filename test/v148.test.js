@@ -389,8 +389,8 @@
     st = SB.point(st, 'b');
     st = SB.point(st, 'a');
     var html = BM.views.log.scoreboardHtml(st, { land: true });
-    includes(html, '<b class="sb__num">2</b>', '내 점수 2');
-    includes(html, '<b class="sb__num">1</b>', '상대 점수 1');
+    includes(html, '<b class="sb__num" data-sb-num="a">2</b>', '내 점수 2');
+    includes(html, '<b class="sb__num" data-sb-num="b">1</b>', '상대 점수 1');
     includes(html, 'data-sb-undo', '되돌리기');
     includes(html, 'data-sb-swap', '코트 교대');
     includes(html, 'data-sb-reset', '세트 초기화');
@@ -432,11 +432,11 @@
 
   test('v1.48 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.129.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.129.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-5', '스타일 캐시');
-    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.129.0"', 'TWA 버전');
-    includes(readRoot('twa-manifest.json'), '"appVersionCode": 123', '앱 버전 코드');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.130.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.130.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-6', '스타일 캐시');
+    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.130.0"', 'TWA 버전');
+    includes(readRoot('twa-manifest.json'), '"appVersionCode": 124', '앱 버전 코드');
   });
 
   test('v1.48 배선: 새 파일 없이 기존 파일만 바뀐다 (서비스워커·테스트 목록)', function () {

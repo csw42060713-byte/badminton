@@ -348,13 +348,14 @@
    * 5. 화면 — 점수판(세로·가로) · 일지 입력칸 · 전적 카드
    * ========================================================= */
 
-  test('v1.54 화면: 점수판에 파트너·라이벌 이름표 버튼이 있고 +1 카드는 그대로', function () {
+  test('v1.54 화면: 점수판에 파트너·상대 팀 이름표 버튼이 있고 +1 카드는 그대로', function () {
     var st = SB().create();
     var html = LOG().scoreboardHtml(st);
     includes(html, 'data-sb-pick="partner"', '파트너 버튼');
-    includes(html, 'data-sb-pick="rival"', '라이벌 버튼');
+    includes(html, 'data-sb-pick="rival"', '상대 팀 버튼');
     includes(html, '>파트너<', '파트너 이름표');
-    includes(html, '>라이벌<', '라이벌 이름표');
+    /* 2026-12-02 — 복식은 '상대 팀'(두 명), 단식은 '상대'(한 명) */
+    includes(html, '<span class="sb__team-l">상대 팀</span>', '복식 상대 팀 이름표');
     includes(html, 'data-sb-point="a"', '내 팀 +1');
     includes(html, 'data-sb-point="b"', '상대 +1');
     includes(html, 'data-sb-undo', '되돌리기');
@@ -510,13 +511,13 @@
   test('v1.54 버전: sw·app·TWA·styles.css가 bm-v1.74.0으로 맞는다', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js');
-    includes(sw, "var VERSION = 'bm-v1.129.0'", '서비스워커 버전');
+    includes(sw, "var VERSION = 'bm-v1.130.0'", '서비스워커 버전');
     includes(sw, 'bm-v1.74.0', '변경 이력');
-    includes(readRoot('app.js'), "version: 'v1.129.0'", '앱 버전');
+    includes(readRoot('app.js'), "version: 'v1.130.0'", '앱 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.129.0', 'TWA 이름');
-    eq(twa.appVersion, '1.129.0', 'TWA 버전');
-    eq(twa.appVersionCode, 123, '업로드 번호 +1');
+    eq(twa.appVersionName, '1.130.0', 'TWA 이름');
+    eq(twa.appVersion, '1.130.0', 'TWA 버전');
+    eq(twa.appVersionCode, 124, '업로드 번호 +1');
     var html = readRoot('index.html');
     ok(/styles\.css\?v=20261202-\d+/.test(html), '스타일 캐시 키');
     includes(html, 'js/views/log.js', '일지 화면 스크립트');

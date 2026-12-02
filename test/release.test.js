@@ -98,7 +98,9 @@
     button: 1, form: 1, input: 1, textarea: 1, select: 1, option: 1, label: 1, a: 1,
     img: 1, svg: 1, path: 1, circle: 1, g: 1, br: 1, time: 1, b: 1, i: 1, strong: 1, em: 1,
     small: 1, details: 1, summary: 1, pre: 1, code: 1,
-    table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1
+    table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1,
+    /* 2026-12-02 — 체육관 이름 자동완성(datalist) */
+    datalist: 1
   };
 
   function assertClean(html, label) {

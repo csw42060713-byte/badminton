@@ -20,17 +20,32 @@
     var t = D.normalizeTopic(topic);
     if (t === D.MEET.topic) return D.MEET.topic + ' 한마디 (비워 두어도 올라가요)';
     if (t === (D.GYM_REVIEW && D.GYM_REVIEW.topic)) return '바닥·조명·주차는 어땠어요? 한 줄 남겨보세요';
+    if (t === '용품') return '써 본 라켓·스트링·그립은 어땠어요?';
+    if (t === '후기') return '오늘 경기 어땠어요? 한 줄 남겨보세요';
     return '오늘 경기 어땠어요? 한 줄 남겨보세요';
   }
 
-  /* 말머리 이름표 — 저장 값(후기·체육관 후기)은 그대로 두고 화면 글자만 뚜렷하게 (2026-11-30)
-   *  · '후기'와 '🏟️ 체육관 후기'가 나란히 있어 무엇이 다른지 모르던 지적을 정리합니다.
-   *  · 값은 바꾸지 않으므로 예전 글·다른 기기도 그대로 걸러집니다. */
+  /* 말머리 이름표 — 저장 값(후기·용품·체육관 후기)은 그대로 두고 화면 글자만 뚜렷하게
+   *  · 2026-11-30: '후기'를 '경기·용품 후기'로 바꿨더니 옆의 '용품'과 겹쳐 더 헷갈렸습니다.
+   *  · 2026-12-02: '경기 후기' / '용품' / '🏟️ 체육관 후기'로 나눠, 글을 쓸 때 무엇을
+   *    고를지 한눈에 보이게 했습니다. 값은 바꾸지 않으므로 예전 글·다른 기기도 그대로 걸러집니다. */
   var TOPIC_LABEL = {
-    '후기': '경기·용품 후기',
+    '후기': '경기 후기',
+    '용품': '용품',
     '체육관 후기': '🏟️ 체육관 후기'
   };
   function topicLabel(t) { return TOPIC_LABEL[t] || t; }
+
+  /* 말머리 아래 한 줄 — '경기 후기'와 '용품'이 어떻게 다른지 그 자리에서 알려 줍니다 */
+  function topicHint(topic) {
+    var t = D.normalizeTopic(topic);
+    if (t === '후기') return '오늘 친 경기 이야기';
+    if (t === '용품') return '써 본 라켓·스트링·그립 이야기 (광고 말고 후기만)';
+    if (t === D.GYM_REVIEW.topic) return '바닥·조명·주차 같은 구장 정보';
+    if (t === D.MEET.topic) return '같이 칠 사람 모집';
+    if (t === '일지') return '오늘 훈련 일지 공유';
+    return '묻고 싶은 것·나누고 싶은 것 아무거나';
+  }
 
   /* 말머리 칩 한 줄 (말머리 고르기 · 목록 거르기에서 같은 모양을 씁니다)
    * 거르기의 '전체'는 고른 조건이 아니라 '조건 없음'이라 색을 달리해 구분합니다. */
@@ -123,7 +138,7 @@
       UI.avatar(avatarFor(state, p.userKey), 40) +
       '<span class="post__who"><strong>' + U.esc(p.nick) + '</strong>' +
       '<time>' + U.timeAgo(p.createdAt) + '</time></span></button>' +
-      '<span class="pill pill--ghost post__topic">' + U.esc(p.topic || '자유') + '</span>' +
+      '<span class="pill pill--ghost post__topic">' + U.esc(topicLabel(p.topic || '자유')) + '</span>' +
       /* bm-v1.87.0 — 글쓴이의 미니 라켓. 탭하면 라켓 구경 시트(응원 · 1:1 매칭) */
       (BM.racketcustom && p.userKey
         ? '<button type="button" class="post__rk" data-rk-person="' + U.esc(p.userKey) + '"' +
@@ -677,6 +692,133 @@
       '</div></div>';
   }
 
+  /* ---------- 체육관 이름 빠른 선택 (2026-12-02) ----------
+   * "체육관 이름을 매번 직접 쳐야 하고, 오타를 내면 구장별 모음과 끊긴다"는 18시 점검 지적.
+   *  · 내 주 체육관(프로필 '주 체육관') → 즐겨찾기 → 최근 후기한 곳 순서로 빠른 선택 칩을 두고,
+   *  · 120곳 목록을 글자에 맞춰 추천하며(직접 입력도 그대로 가능),
+   *  · 입력한 이름이 등록 체육관과 이어지는지 한 줄로 알려 줍니다. */
+  function myClubName(state) {
+    var key = (state && state.me && state.me.key) || '';
+    var mp = ((state && state.data && state.data.matchProfiles) || [])
+      .filter(function (m) { return m.userKey === key; })[0] || {};
+    return String(mp.club || (state && state.me && state.me.club) || '').trim();
+  }
+
+  function favGymNames(state) {
+    if (!BM.gyms || !BM.gyms.favorites) return [];
+    var scope = String((state && state.me && state.me.key) || 'guest').toLowerCase();
+    return (BM.gyms.favorites(scope) || []).map(function (id) {
+      var v = BM.gyms.get(id);
+      return v ? v.name : '';
+    }).filter(Boolean);
+  }
+
+  /* 최근에 이 사람이 후기로 남긴 체육관 — 같은 곳을 또 가는 일이 많아 먼저 보여 줍니다 */
+  function recentGymReviewNames(state, n) {
+    var seen = {}, out = [];
+    ((state && state.data && state.data.posts) || []).forEach(function (p) {
+      var g = D.gymReviewOf(p);
+      if (!g || !g.name || seen[g.name]) return;
+      seen[g.name] = true;
+      out.push(g.name);
+    });
+    return out.slice(0, n || 3);
+  }
+
+  function gymQuickPicks(state) {
+    var out = [], seen = {};
+    function add(name, kind) {
+      var n = String(name || '').trim();
+      if (!n || seen[n] || out.length >= 6) return;
+      seen[n] = true;
+      out.push({ name: n, kind: kind });
+    }
+    add(myClubName(state), 'home');
+    favGymNames(state).forEach(function (n) { add(n, 'fav'); });
+    recentGymReviewNames(state, 3).forEach(function (n) { add(n, 'recent'); });
+    return out;
+  }
+
+  var GYM_PICK_LABEL = { home: '내 체육관', fav: '즐겨찾기', recent: '최근' };
+
+  function gymQuickChips(state, name) {
+    var list = gymQuickPicks(state);
+    if (!list.length) return '';
+    return '<div class="chips gymform__quick" data-gymquick>' + list.map(function (q) {
+      var on = q.name === name;
+      return '<button type="button" class="chip chip--sm gymform__qb' + (on ? ' is-on' : '') + '"' +
+        ' data-gymquick-pick="' + U.esc(q.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<small>' + U.esc(GYM_PICK_LABEL[q.kind] || '') + '</small><span>' + U.esc(q.name) + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  /* 글자에 맞는 등록 체육관 — 이름이 앞에서 시작하는 곳 → 이름·동네에 포함된 곳 순 */
+  function gymSuggestList(query) {
+    if (!BM.gyms || !BM.gyms.all) return [];
+    var q = String(query || '').replace(/\s+/g, '').toLowerCase();
+    if (!q) return [];
+    var starts = [], has = [];
+    BM.gyms.all().forEach(function (v) {
+      var n = String(v.name || '').replace(/\s+/g, '').toLowerCase();
+      var a = String(v.area || '').replace(/\s+/g, '').toLowerCase();
+      if (n.indexOf(q) === 0) starts.push(v);
+      else if (n.indexOf(q) > 0 || a.indexOf(q) >= 0) has.push(v);
+    });
+    return starts.concat(has).slice(0, 6);
+  }
+
+  /* 추천 줄 — 목록에 없는 이름도 '그대로 쓰기'로 계속 쓸 수 있습니다 */
+  function gymSuggestHtml(query) {
+    var q = String(query || '').trim();
+    if (!q) return '';
+    var list = gymSuggestList(q);
+    var exact = list.some(function (v) { return v.name === q; });
+    var rows = list.map(function (v) {
+      return '<button type="button" class="gymform__sug-row" data-gymsug-pick="' + U.esc(v.name) + '">' +
+        UI.icon('pin') + '<b>' + U.esc(v.name) + '</b><span>' + U.esc(v.area || v.region || '') + '</span></button>';
+    }).join('');
+    if (!exact) {
+      rows += '<button type="button" class="gymform__sug-row gymform__sug-row--keep" data-gymsug-keep="1">' +
+        '<b>‘' + U.esc(q) + '’ 그대로 쓰기</b><span>목록에 없어도 올라가요</span></button>';
+    }
+    return rows;
+  }
+
+  /* 입력칸 아래 한 줄 — 등록 체육관과 이어지는지(글에서 이름을 누르면 지도로) 알려 줍니다 */
+  function gymNameHint(name) {
+    var n = String(name || '').trim();
+    if (!n) return '내 체육관·즐겨찾기에서 고르거나, 목록에 없으면 그냥 적어도 돼요';
+    var v = (BM.gyms && BM.gyms.matchVenue) ? BM.gyms.matchVenue(n) : null;
+    if (v && v.name === n) return '✓ 등록된 체육관 · 눌러서 지도로';
+    if (v) return '✓ 지도로 이어지는 체육관';
+    return '목록에 없는 체육관도 그대로 올라가요';
+  }
+
+  function gymDatalist() {
+    if (!BM.gyms || !BM.gyms.all) return '';
+    return '<datalist id="bm-gym-names" data-gymlist>' + BM.gyms.all().map(function (v) {
+      return '<option value="' + U.esc(v.name) + '">' + U.esc(v.area || v.region || '') + '</option>';
+    }).join('') + '</datalist>';
+  }
+
+  /* 이름을 골랐거나 쳤을 때 — 화면을 다시 그리지 않고 칩 켜짐·추천·한 줄만 맞춥니다 */
+  function syncGymName(root, name) {
+    if (!root) return;
+    var host = root.querySelector('[data-gymsug]');
+    if (host) {
+      var html = gymSuggestHtml(name);
+      if (host.innerHTML !== html) host.innerHTML = html;
+      host.hidden = !html;
+    }
+    var hint = root.querySelector('[data-gymhint]');
+    if (hint) hint.textContent = gymNameHint(name);
+    UI.$$('[data-gymquick-pick]', root).forEach(function (b) {
+      var on = b.getAttribute('data-gymquick-pick') === String(name || '');
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   /* ---------- '체육관 후기' 작성 칸 (bm-v1.79.0) ----------
    * 말머리를 '체육관 후기'로 골랐을 때만 열립니다(게스트 모집 칸과 같은 방식).
    * 체육관 이름은 한 줄, 바닥·조명·주차·샤워는 세 칩 중 하나 — 다시 누르면 비웁니다.
@@ -689,7 +831,13 @@
       ' <small>바닥·조명·주차·샤워를 한 번씩만 눌러도 올라가요</small></p>' +
       '<label class="gymform__name"><span>체육관 이름</span>' +
       '<input type="text" maxlength="' + D.GYM_REVIEW.nameMax + '" data-gymfield="name" enterkeyhint="next"' +
+      ' list="bm-gym-names" autocomplete="off" inputmode="text"' +
       ' placeholder="동네 체육관 이름" value="' + U.esc(g.name || '') + '"></label>' +
+      /* 입력칸 바로 아래에 추천 줄 — 치는 동안 눈이 칸에서 떨어지지 않게 */
+      '<div class="gymform__sug" data-gymsug hidden></div>' +
+      '<p class="gymform__hint" data-gymhint>' + U.esc(gymNameHint(g.name)) + '</p>' +
+      gymQuickChips(state, g.name) +
+      gymDatalist() +
       D.GYM_REVIEW.fields.map(function (f) {
         return '<div class="gympick" data-gymrow="' + f.key + '">' +
           '<span class="gympick__k">' + U.esc(f.label) + '</span>' +
@@ -803,6 +951,7 @@
         '<textarea rows="1" data-composer placeholder="' + U.esc(composerHint(picked)) + '" maxlength="300">' + U.esc(state.ui.composer || '') + '</textarea></div>' +
         '<div class="topicpick-line"><span class="topicpick__lab">분류</span>' +
         '<div class="chips topicpick" data-topics data-tag="' + U.esc(picked) + '">' + topicChips(picked, 'data-topic', false) + '</div></div>' +
+        '<p class="topicpick__hint" data-topichint>' + U.esc(topicHint(picked)) + '</p>' +
         meetFields(picked, state) +
         gymFields(picked, state) +
         '<div class="row between mt8"><span class="muted sm">욕설·비방은 자제해 주세요</span>' +
@@ -908,7 +1057,44 @@
           /* 본문 없이 모집 칸만 채워도 올라간다고 입력칸 안내도 같이 바꿉니다 */
           var hintTa = root.querySelector('[data-composer]');
           if (hintTa) hintTa.placeholder = composerHint(tag);
+          /* 말머리 아래 한 줄도 함께 (경기 후기 / 용품 구분) */
+          var hintLine = root.querySelector('[data-topichint]');
+          if (hintLine) hintLine.textContent = topicHint(tag);
+          /* 말머리를 바꾸면 체육관 이름 추천 줄은 접습니다 */
+          var sugHost = root.querySelector('[data-gymsug]');
+          if (sugHost) sugHost.hidden = true;
           UI.haptic(6);
+          return;
+        }
+        /* 체육관 이름 빠른 선택 칩 · 목록 추천 · 그대로 쓰기 (2026-12-02) */
+        var gq = ev.target.closest('[data-gymquick-pick]');
+        if (gq) {
+          ev.preventDefault();
+          var gqName = gq.getAttribute('data-gymquick-pick') || '';
+          ctx.actions.setComposerGym('name', gqName);
+          var gqInp = root.querySelector('[data-gymfield="name"]');
+          if (gqInp) gqInp.value = gqName;
+          syncGymName(root, gqName);
+          UI.haptic(6);
+          return;
+        }
+        var gsRow = ev.target.closest('[data-gymsug-pick]');
+        if (gsRow) {
+          ev.preventDefault();
+          var gsName = gsRow.getAttribute('data-gymsug-pick') || '';
+          ctx.actions.setComposerGym('name', gsName);
+          var gsInp = root.querySelector('[data-gymfield="name"]');
+          if (gsInp) gsInp.value = gsName;
+          syncGymName(root, gsName);
+          var gsHost = root.querySelector('[data-gymsug]');
+          if (gsHost) gsHost.hidden = true;
+          UI.haptic(6);
+          return;
+        }
+        if (ev.target.closest('[data-gymsug-keep]')) {
+          ev.preventDefault();
+          var keepHost = root.querySelector('[data-gymsug]');
+          if (keepHost) keepHost.hidden = true;
           return;
         }
         /* 말머리 거르기 (목록) — 전체 포함 */
@@ -1223,6 +1409,7 @@
             if (vf) vf.hidden = true;
             /* v1.79 — 체육관 후기 칸도 비우고 접습니다 */
             UI.$$('[data-gymfield]', root).forEach(function (inp) { inp.value = ''; });
+            syncGymName(root, '');
             UI.$$('[data-gympick]', root).forEach(function (b) {
               b.classList.remove('is-on');
               b.setAttribute('aria-pressed', 'false');
@@ -1252,7 +1439,11 @@
         if (vf && vf.getAttribute('data-vitefield') === 'fee') syncFeeChips(root, vf.value);
         /* 체육관 후기의 체육관 이름 — 화면을 다시 그리지 않고 값만 담아 둡니다 */
         var gfInp = ev.target.closest('[data-gymfield]');
-        if (gfInp) ctx.actions.setComposerGym(gfInp.getAttribute('data-gymfield'), gfInp.value);
+        if (gfInp) {
+          ctx.actions.setComposerGym(gfInp.getAttribute('data-gymfield'), gfInp.value);
+          /* 치는 동안 목록 추천·이어진 체육관 한 줄·칩 켜짐을 그 자리에서 맞춥니다 */
+          if (gfInp.getAttribute('data-gymfield') === 'name') syncGymName(root, gfInp.value);
+        }
         /* 몇 명을 손으로 고쳐도 2·4·6명 칩의 켜짐이 따라갑니다 (bm-v1.84.0) */
         if (vf && vf.getAttribute('data-vitefield') === 'cap') syncCapChips(root, vf.value);
         var ri = ev.target.closest('[data-reply-input]');
@@ -1310,6 +1501,8 @@
       if (gymHost) gymHost.hidden = pickTag !== D.GYM_REVIEW.topic;
       var hint = root.querySelector('[data-composer]');
       if (hint) hint.placeholder = composerHint(pickTag);
+      var hintLine2 = root.querySelector('[data-topichint]');
+      if (hintLine2) hintLine2.textContent = topicHint(pickTag);
       region.innerHTML = postsHtml(state);
       if (keep) {
         var again = region.querySelector('[data-reply-input="' + keep.pid + '"]');
@@ -1342,7 +1535,13 @@
     /* v1.79 — 체육관 후기(작성 칸·글 카드) */
     _gymFields: gymFields,
     _gymReviewCard: gymReviewCard,
-    _postBodyText: postBodyText
+    _postBodyText: postBodyText,
+    /* 2026-12-02 — 구장 빠른 선택·자동완성 (점검용) */
+    _gymQuickPicks: gymQuickPicks,
+    _gymSuggestHtml: gymSuggestHtml,
+    _gymNameHint: gymNameHint,
+    _topicHint: topicHint,
+    _topicLabel: topicLabel
   };
 
   BM.views.community = view;

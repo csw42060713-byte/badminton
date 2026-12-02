@@ -236,12 +236,12 @@
 
   BM.test.test('v1.39 버전: sw · app · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.129.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.129.0'", 'app.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.130.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.130.0'", 'app.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.129.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.129.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 123, 'TWA 버전 코드(웹만 바뀌면 그대로)');
+    eq(twa.appVersionName, '1.130.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.130.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 124, 'TWA 버전 코드(웹만 바뀌면 그대로)');
   });
 
   BM.test.test('v1.39 문서: README에 이번 근거와 화면 문구 방침이 남는다', function () {
