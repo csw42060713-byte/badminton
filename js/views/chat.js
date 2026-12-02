@@ -657,12 +657,17 @@
         if (BM.views.friends) BM.views.friends.open(ctx);
         return;
       }
-      /* 받은 매칭 요청 한 줄 바로가기 → 1:1 매칭 · 받은 요청 (bm-v1.126.0) */
+      /* 받은 매칭 요청 한 줄 바로가기 → 1:1 매칭 · 받은 요청 (bm-v1.126.0)
+       * bm-v1.131.0 — 서랍을 닫는 back의 옛 hash가 탭을 도로 켜서 서랍만 닫히던 문제를
+       * app.js 가 맡습니다(ctx.goDrawerTab). 한 번에 닫고·옮기지 않고, back이 끝난 뒤 옮깁니다. */
       if (ev.target.closest('[data-goto-match-in]')) {
         ev.preventDefault();
-        ctx.actions.closeChats();
-        ctx.actions.setTab('matching');
-        ctx.actions.setMatchTab('in');
+        if (typeof ctx.goDrawerTab === 'function') ctx.goDrawerTab('matching', 'in');
+        else {
+          ctx.actions.closeChats();
+          ctx.actions.setTab('matching');
+          ctx.actions.setMatchTab('in');
+        }
         UI.haptic(8);
         return;
       }

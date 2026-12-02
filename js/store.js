@@ -283,6 +283,37 @@
       };
     }
 
+    /* ---------- 빈 일지 판정 (bm-v1.131.0) ----------
+     * 저장 버튼 아래 '비워 둔 항목은 저장하지 않아요' 안내와 달리, 아무것도 고르지 않은
+     * 빈 초안을 저장하면 '12/2 오늘 훈련' 빈 줄이 쌓이고 최근 기록 건수·2주 배지가 올라갔습니다.
+     * 실제로 입력된 값이 하나라도 있는지만 봅니다 — 날짜(오늘로 채워진 값)와 게임 모드(21점제
+     * 기본값)는 입력이 아니므로 세지 않고, 게임 점수는 저장되는 두 칸이 다 찬 경기만 셉니다.
+     * 수정 저장(saveLogEdit)에는 쓰지 않습니다: 이미 저장된 일지는 그대로 고칠 수 있어야 합니다. */
+    var LOG_INPUT_KEYS = ['cond', 'intensity', 'minutes', 'done', 'result', 'pain', 'weakness',
+      'note', 'partner', 'rival', 'video', 'videoNote', 'pro'];
+
+    function hasInput(v) {
+      if (v == null) return false;
+      if (typeof v === 'string') return v.trim() !== '';
+      if (typeof v === 'number') return isFinite(v);
+      if (typeof v === 'boolean') return v;
+      if (Array.isArray(v)) return v.some(hasInput);
+      if (typeof v === 'object') {
+        return Object.keys(v).some(function (k) { return hasInput(v[k]); });
+      }
+      return false;
+    }
+
+    function isBlankLogDraft(d) {
+      if (!d) return true;
+      for (var i = 0; i < LOG_INPUT_KEYS.length; i++) {
+        if (hasInput(d[LOG_INPUT_KEYS[i]])) return false;
+      }
+      var games = D.cleanGames(d.games || []);
+      if (!games.length && d.score) games = D.cleanGames([d.score]);
+      return !games.length;
+    }
+
     /* ---------- 선수용 7대 훈련 표시 선택 (기기 저장 · 계정별) ----------
      * null = 유형을 따라감(선수면 보임) · true = 항상 보임 · false = 숨김
      * 일지 저장 칸(완료훈련 · 훈련계획)과는 무관한 화면 설정입니다. */
@@ -1065,6 +1096,13 @@
         if (!tryLock('log', 1200)) return { ok: false, reason: 'locked' };
         /* 수정 중이면 새 줄을 만들지 않고 그 일지를 갱신합니다 */
         if (state.ui.editLogId) return saveLogEdit();
+        /* 빈 초안은 저장하지 않습니다 (bm-v1.131.0) — 안내 문구대로,
+         * 입력이 하나도 없으면 화면이 토스트로 무엇을 고를지 알려 줍니다.
+         * 저장을 막았으면 잠금은 풀어, 값을 하나 고르고 바로 다시 눌러도 저장되게 합니다. */
+        if (isBlankLogDraft(state.drafts.log)) {
+          state.locks['log'] = 0;
+          return { ok: false, reason: 'blank' };
+        }
         var built = buildLog(state.drafts.log);
         if (!built) return { ok: false, reason: 'bad' };
         var entity = meEntity({

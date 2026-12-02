@@ -323,7 +323,7 @@
     eq(RC.priceOf('frame', 'carbon'), 2, '레어 2하트');
     eq(RC.priceOf('frame', 'navy'), 3, '에픽 3하트');
     eq(RC.priceOf('charm', 'ace'), 5, '레전드 5하트');
-    /* bm-v1.130.0 — 카테고리 1위 최상위 파츠는 레전드 안에서도 가장 비싼 4~7하트 */
+    /* bm-v1.131.0 — 카테고리 1위 최상위 파츠는 레전드 안에서도 가장 비싼 4~7하트 */
     eq(RC.priceOf('frame', 'celestia'), 7, '최상위 프레임 7하트');
     eq(RC.priceOf('body', 'power77'), 0, '파워 77 무료');
     eq(RC.priceOf('body', 'aero'), 2, '에어로 2하트');
@@ -543,15 +543,15 @@
 
   test('v1.84 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.130.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.130.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.130.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-6', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.131.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.131.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.131.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-7', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.130.0', 'TWA 이름');
-    eq(twa.appVersion, '1.130.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 124, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.130.0', 'README');
+    eq(twa.appVersionName, '1.131.0', 'TWA 이름');
+    eq(twa.appVersion, '1.131.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 125, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.131.0', 'README');
     includes(readRoot('test/run.js'), 'test/v185.test.js', '테스트 목록');
   });
 

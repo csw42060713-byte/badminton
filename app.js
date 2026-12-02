@@ -191,6 +191,42 @@
     UI.overlay.close();
   }
 
+  /* ---------- 서랍에서 다른 탭으로 옮겨 가기 (bm-v1.131.0) ----------
+   * 채팅 서랍의 '1:1 매칭 → 받은 요청에서 보기'를 누르면 서랍만 닫히고 그 탭에 머물렀습니다.
+   * 서랍을 닫는 순간 겹침 기록을 되돌리는 back이 한 박자 뒤에 오고, 그 back의 옛 hash(#/log)가
+   * 방금 옮긴 탭을 도로 켜 버렸기 때문입니다. 그래서 옮길 탭을 여기 적어 두고,
+   *   · 되돌림 back이 오면 popstate에서 마저 적용하고 hash도 지금 탭으로 맞춥니다.
+   *   · back이 없으면(시트 같은 다른 겹침 화면 위에서 서랍을 여닫은 경우) 그 자리에서 적용합니다. */
+  var navAfterDrawer = null;
+
+  function drawerTab(tab, matchTab) {
+    if (!store) return;
+    var willPop = false;
+    try {
+      willPop = !!(UI.overlay && UI.overlay.isState && UI.overlay.depth() === 1 && UI.overlay.isState(history.state));
+    } catch (e) { willPop = false; }
+    navAfterDrawer = { tab: tab, matchTab: matchTab || '' };
+    if (store.state.ui.chatOpen) store.actions.closeChats();
+    else if (store.state.ui.chatRoom) store.actions.closeChat();
+    if (!willPop) { applyDrawerNav(); return; }
+    /* back이 어떤 이유로 오지 않으면(다른 화면이 기록을 먼저 지운 경우) 한 번 더 적용합니다 */
+    if (typeof setTimeout === 'function') {
+      setTimeout(function () { if (navAfterDrawer) applyDrawerNav(); }, 260);
+    }
+  }
+
+  function applyDrawerNav() {
+    var nav = navAfterDrawer;
+    navAfterDrawer = null;
+    if (!nav || !store) return;
+    if (nav.matchTab) store.actions.setMatchTab(nav.matchTab);
+    store.actions.setTab(nav.tab);
+    /* 되돌림 back이 남긴 옛 hash를 지금 탭으로 맞춥니다 */
+    if (location.hash !== '#/' + nav.tab) {
+      try { history.replaceState(null, '', '#/' + nav.tab); } catch (e) { /* 무시 */ }
+    }
+  }
+
   /* ---------- 1:1 채팅(DM) 패널 ---------- */
   function paintDm(state) {
     var host = el('dm');
@@ -649,6 +685,7 @@
       btn.classList.remove('is-busy');
       if (label) label.textContent = '저장하고 AI 분석';
       if (res.reason === 'locked') UI.toast('잠시만요, 이미 저장 중이에요');
+      else if (res.reason === 'blank') UI.toast('오늘 운동 시간이나 컨디션을 하나만 골라 주세요');
     }
   }
 
@@ -907,6 +944,7 @@
       store: store,
       actions: store.actions,
       saveLog: saveLogWithFeedback,
+      goDrawerTab: drawerTab,
       connectSheets: connectSheets,
       switchBackend: switchBackend,
       deleteAccount: deleteAccount,
@@ -1126,6 +1164,8 @@
      * 채팅이 열려 있으면 채팅만 닫습니다 */
     window.addEventListener('popstate', function () {
       if (UI.backClosedSheet && UI.backClosedSheet()) return;
+      /* 서랍 바로가기 — 서랍을 닫은 back이 끝난 뒤에 옮길 탭을 적용합니다 */
+      if (navAfterDrawer) { applyDrawerNav(); return; }
       if (store && store.state.ui.chatOpen) {
         /* dmHist 는 paintDm 의 dmPopHistory 가 정리합니다(겹침 기록 깊이도 함께) */
         store.actions.closeChats();
@@ -1210,7 +1250,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.130.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.131.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
