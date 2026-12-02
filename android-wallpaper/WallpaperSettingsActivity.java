@@ -704,10 +704,15 @@ public class WallpaperSettingsActivity extends Activity {
             float headCy = (H - span * s) * 0.5f + (top + k.ry) * s;
 
             c.save();
-            c.translate(cx, headCy);
-            c.scale(s, s);
-            art.drawScene(c, t);
-            c.restore();
+            try {
+                c.translate(cx, headCy);
+                c.scale(s, s);
+                art.drawScene(c, t);
+            } catch (RuntimeException ignored) {
+                /* 미리보기 한 프레임이 실패해도 설정 화면은 그대로 써야 합니다 */
+            } finally {
+                c.restore();
+            }
 
             /* 살아 있는 미리보기 — 15fps 면 충분합니다(배터리·발열 배려) */
             if (isShown()) postInvalidateDelayed(66);
