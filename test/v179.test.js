@@ -178,7 +178,7 @@
    * 2. 일지 — ⚡ 지난 운동 그대로 채우기
    * ============================================================ */
 
-  test('v1.79 채우기: 직전 일지의 시간·컨디션·강도·약점만 골라 채운다', function () {
+  test('v1.79 채우기: 직전 일지의 완료 훈련·시간·컨디션·강도·약점을 골라 채운다', function () {
     var rec = {
       id: 'r1', date: '2026-11-25', minutes: 75, cond: 6, intensity: 7,
       weakness: ['풋워크', '스매시'], done: ['스트록'], pain: ['무릎'],
@@ -189,7 +189,8 @@
     eq(patch.cond, 6, '컨디션');
     eq(patch.intensity, 7, '강도');
     eq(patch.weakness.join(','), '풋워크,스매시', '약점 칩');
-    eq(patch.done, undefined, '완료 훈련은 건드리지 않는다');
+    /* bm-v1.132.0 — 버튼 이름('지난 운동 그대로')과 동작을 맞춰 완료 훈련도 함께 채웁니다 */
+    eq((patch.done || []).join(','), '스트록', '완료 훈련도 함께');
     eq(patch.pain, undefined, '아픈 부위는 그대로');
     eq(patch.games, undefined, '게임 점수는 그대로');
     eq(patch.note, undefined, '메모는 그대로');
@@ -200,8 +201,13 @@
   test('v1.79 채우기: 비어 있는 값은 채우지 않고, 채울 게 없으면 버튼도 없다', function () {
     var patch = BM.views.log.fillPatchOf({ id: 'x', date: '2026-11-20' });
     eq(Object.keys(patch).length, 0, '빈 일지에서는 채울 값 없음');
-    var state = stateOf([], { data: { records: [{ id: 'x', date: '2026-11-20', done: ['스트록'] }] } });
+    var state = stateOf([], { data: { records: [{ id: 'x', date: '2026-11-20', note: '메모만' }] } });
     eq(BM.views.log.quickFillBar(state), '', '채울 값이 없으면 버튼 숨김');
+    /* bm-v1.132.0 — 완료 훈련만 있는 지난 일지도 이제 '그대로 채우기'로 이어집니다 */
+    var doneOnly = stateOf([], { data: { records: [{ id: 'd', date: '2026-11-21', done: ['스트록', '풋워크'] }] } });
+    includes(BM.views.log.quickFillBar(doneOnly), '지난 운동 그대로 채우기', '훈련만 있어도 버튼이 보인다');
+    eq(BM.views.log.fillPatchOf({ id: 'd', date: '2026-11-21', done: ['스트록', '스트록', ' 풋워크 '] }).done.join(','),
+      '스트록,풋워크', '빈 값·중복은 버리고 이름은 그대로');
     var none = stateOf([], { data: { records: [] } });
     eq(BM.views.log.quickFillBar(none), '', '직전 일지가 없으면 버튼 숨김');
   });
@@ -414,15 +420,15 @@
 
   test('v1.79 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.131.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.131.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.131.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-7', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.132.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.132.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.132.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-8', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.131.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.131.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 125, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.131.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.132.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.132.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 126, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.132.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v179.test.js', '테스트 목록 배선');
     includes(readRoot('styles.css'), '.cheerbtn', '응원 버튼 스타일');
     includes(readRoot('styles.css'), '.quickfill', '채우기 버튼 스타일');

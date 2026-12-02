@@ -91,6 +91,18 @@
     return gymLink(name) || U.esc(String(name));
   }
 
+  /* 커뮤니티 '🏟️ 체육관 후기'의 체육관 이름 — 목록(120곳)에 없어도 후기로 모아 볼 수 있게 (bm-v1.132.0)
+   *  · 목록에 있는 곳: 지금처럼 지도 핀(주소·코트 수)으로
+   *  · 목록에 없는 곳: 누르면 지도 검색이 이 이름으로 열리고, 그 이름의 후기들이 한 카드에 모입니다 */
+  function reviewLink(name) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n) return '';
+    if (gymLink(n)) return gymLink(n);
+    return '<button type="button" class="gymlink" data-gym-review-open="' + U.esc(n) + '"' +
+      ' aria-label="' + U.esc(n + ' 후기를 지도에서 모아 보기') + '">' +
+      UI.icon('pin') + '<span>' + U.esc(n) + '</span><i>후기</i></button>';
+  }
+
   /* 받침에 따라 '을/를', '으로/로'를 골라 '을(를)' 같은 어색한 표기를 없앱니다 */
   function hasBatchim(word) {
     var s = String(word || '');
@@ -539,13 +551,31 @@
   }
 
   /* 검색 후보 — 한 글자만 쳐도 '체육관 이름 · 동네'로 바로 보여 줍니다 */
+  /* 검색어에 맞는 '후기로만 남은 곳' (bm-v1.132.0)
+   *  · 후기에 직접 적은 이름이 120곳 목록에 없으면, 지도는 찾지 못한다는 말만 했습니다.
+   *  · 검색어에 맞는 후기 이름을 후보에 함께 보여 주고, 누르면 그 후기들을 모아 보여 줍니다. */
+  function reviewSuggestRows(m, q) {
+    var list = G().findReviewGyms((m && m.posts) || [], q, 3);
+    if (!list.length) return '';
+    return '<p class="gymsug__lab">후기로 남은 곳 · 지도 목록(120곳)에 없어요</p>' +
+      list.map(function (e) {
+        return '<button type="button" class="gymsug__row gymsug__row--review" role="option" aria-selected="false"' +
+          ' data-gym-review-pick="' + U.esc(e.name) + '">' +
+          '<i class="gymsug__pin" aria-hidden="true">' + UI.icon('pin') + '</i>' +
+          '<b>' + U.esc(e.name) + '</b>' +
+          '<span>후기에서 적힌 곳 · ' + e.count + '건</span>' +
+          '<em>후기</em></button>';
+      }).join('');
+  }
+
   function suggestHtml(m) {
     if (!m || !m.suggestOpen) return '';
     var q = String(m.query || '').trim();
     if (!q) return '';
     var from = meStart(m);
     var list = G().filter(G().all(), { query: q }).slice(0, 6);
-    if (!list.length) {
+    var rvRows = reviewSuggestRows(m, q);
+    if (!list.length && !rvRows) {
       return '<div class="gymsug" data-gymsug role="listbox" aria-label="검색 후보">' +
         '<p class="gymsug__none">"' + U.esc(q) + '" 로 찾은 체육관이 없어요 · 동네 이름으로도 찾아보세요</p>' +
         '<button type="button" class="gymsug__more" data-gym-search-clear>검색 지우기</button></div>';
@@ -560,8 +590,60 @@
         '<em>' + (d != null ? U.esc(metersLabel(d)) : '') + '</em>' +
         '</button>';
     }).join('');
-    return '<div class="gymsug" data-gymsug role="listbox" aria-label="검색 후보">' + rows +
-      '<p class="gymsug__hint">체육관을 누르면 지도가 그 곳으로 이동해요</p></div>';
+    return '<div class="gymsug" data-gymsug role="listbox" aria-label="검색 후보">' + rows + rvRows +
+      '<p class="gymsug__hint">' + (list.length ? '체육관을 누르면 지도가 그 곳으로 이동해요'
+        : '후기를 누르면 그 곳 후기를 모아 보여 드려요') + '</p></div>';
+  }
+
+  /* ---------- 후기로만 남은 체육관 — 안내 카드 (bm-v1.132.0) ----------
+   * 후기 이름을 골랐을 때, 지도에 핀을 찍지 못한다는 사실과 그 곳 후기(최대 3건)를
+   * 한 카드로 보여 줍니다. 후기 본문 앞의 구조화 두 줄은 덜어 내고 사람이 쓴 말만 짧게. */
+  function reviewExcerpt(p) {
+    var raw = String((p && p.text) || '');
+    var lines = raw.split('\n');
+    if (lines.length && lines[0].indexOf('🏟️ ') === 0) lines.shift();
+    var sum = D.gymReviewText(p && p.gym);
+    if (sum && lines.length && lines[0].trim() === sum) lines.shift();
+    var out = lines.join(' ').replace(/\s+/g, ' ').trim();
+    return out.length > 90 ? out.slice(0, 90) + '…' : out;
+  }
+
+  function reviewToneChip(label, v) {
+    var tone = v === '좋아요' ? ' is-good' : (v === '아쉬워요' ? ' is-bad' : '');
+    return '<span class="gymreviewpanel__chip' + tone + '">' + U.esc(label) + ' ' + U.esc(v) + '</span>';
+  }
+
+  function reviewPanelHtml(m) {
+    var name = String((m && m.reviewName) || '').trim();
+    if (!name) return '';
+    var hit = null;
+    G().reviewGyms((m && m.posts) || []).forEach(function (e) {
+      if (!hit && (e.name === name || e.key === G().normName(name))) hit = e;
+    });
+    if (!hit) return '';
+    var fields = (D.GYM_REVIEW && D.GYM_REVIEW.fields) || [];
+    var items = hit.posts.slice(0, 3).map(function (p) {
+      var chips = fields.filter(function (f) { return p.gym && p.gym[f.key]; }).map(function (f) {
+        return reviewToneChip(f.label, p.gym[f.key]);
+      }).join('');
+      var body = reviewExcerpt(p);
+      return '<li class="gymreviewpanel__item">' +
+        '<p class="gymreviewpanel__who"><b>' + U.esc(p.nick || '동호인') + '</b>' +
+        '<span>' + U.esc(String(p.at || '').slice(0, 10)) + '</span></p>' +
+        (chips ? '<div class="gymreviewpanel__rows">' + chips + '</div>' : '') +
+        (body ? '<p class="gymreviewpanel__text">' + U.esc(body) + '</p>' : '') +
+        '</li>';
+    }).join('');
+    return '<section class="gymreviewpanel" data-gym-review-panel="' + U.esc(hit.key) + '">' +
+      '<p class="gymreviewpanel__t"><b>🏟️ ' + U.esc(hit.name) + '</b>' +
+      '<span>지도 목록에 없는 곳 · 후기 ' + hit.count + '건</span></p>' +
+      '<p class="gymreviewpanel__note">후기에서 적힌 이름이에요. 아직 지도 좌표·주소가 없어 핀을 찍지는 못했어요. ' +
+      '같은 곳을 다녀온 동호인의 후기로 대신 알려 드려요.</p>' +
+      '<ul class="gymreviewpanel__list">' + items + '</ul>' +
+      (hit.count > 3 ? '<p class="gymreviewpanel__note">최근 3건만 보여 드려요 · 모두 ' + hit.count + '건</p>' : '') +
+      '<div class="gymreviewpanel__acts">' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-gym-review-close="1">목록으로 돌아가기</button></div>' +
+      '</section>';
   }
 
   /* 지도 위 경로선 (오프라인 핀 지도용) — 두 점이 모두 보일 때만 */
@@ -823,6 +905,7 @@
       '<div data-gymfavs>' + favSectionHtml(m) + '</div>' + segHost(m) +
       '<div class="gymfilters">' + searchHtml(m) +
       '<div data-gymsuggest>' + suggestHtml(m) + '</div>' +
+      '<div data-gymreviewhost>' + reviewPanelHtml(m) + '</div>' +
       '<div data-gymreghost>' + regionChipsHtml(m) + '</div></div>' +
       '<div data-gymgeohost>' + geoHtml(m) + '</div>' +
       '<div class="gymmapwrap">' +
@@ -892,6 +975,7 @@
       recruitOpen: !!(m && m.recruitOpen),
       draft: (m && m.draft) || null,
       person: (m && m.person) || '',
+      reviewName: (m && m.reviewName) || '',
       suggestOpen: !!(m && m.suggestOpen)
     };
     return headHtml(mm) + '<div class="gympage__body" data-gymbody>' + bodyHtml(mm) + '</div>' +
@@ -1419,6 +1503,7 @@
     put('[data-gymreghost]', regionChipsHtml(model));
     put('[data-gymgeohost]', geoHtml(model));
     put('[data-gymsuggest]', suggestHtml(model));
+    put('[data-gymreviewhost]', reviewPanelHtml(model));
     put('[data-gymrouthost]', routeCardHtml(model));
     put('[data-gymfroute]', routeOverlayHtml(model));
     put('[data-gympins]', pinsHtml(model));
@@ -1556,8 +1641,10 @@
     var st = (ctx && ctx.store && ctx.store.state) || null;
     var focusId = optsRef.focus ? String(optsRef.focus) : '';
     var focusVenue = focusId ? G().get(focusId) : null;
+    /* v1.132 — 후기 이름으로 열면 검색창에도 그 이름이 보이게 */
+    var reviewInit = String(optsRef.review || '').trim();
     model = {
-      scope: scoped(me.key), onlyFav: false, query: '', region: 'all', club: me.club || '',
+      scope: scoped(me.key), onlyFav: false, query: reviewInit, region: 'all', club: me.club || '',
       geo: null, geoState: 'idle', focus: focusId,
       home: N().home(scoped(me.key)),
       posts: (st && st.data && st.data.posts) || [],
@@ -1566,7 +1653,7 @@
       now: optsRef.now || null,
       onlyLit: false, recruitOpen: !!optsRef.recruitOpen,
       draft: { place: focusVenue ? focusVenue.name : '', when: '', cap: '', fee: '' },
-      pickHome: false, person: '', suggestOpen: false
+      pickHome: false, person: '', reviewName: reviewInit, suggestOpen: false
     };
 
     page = document.createElement('div');
@@ -1602,6 +1689,45 @@
     var v = G().get(id);
     if (!v) return null;
     return open(ctx, { focus: v.id });
+  }
+
+  /* 후기로만 남은 체육관 — 지도 검색을 그 이름으로 열고 후기 카드를 보여 줍니다 (bm-v1.132.0) */
+  function openReview(ctx, name) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n) return null;
+    return open(ctx, { review: n });
+  }
+
+  /* 검색 후보에서 '후기로 남은 곳'을 고를 때 — 검색어를 그 이름으로 두고 카드를 엽니다 */
+  function pickReview(name) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n || !page) return;
+    model.reviewName = n;
+    model.query = n;
+    model.suggestOpen = false;
+    model.focus = '';
+    var box = page.querySelector('[data-gym-search]');
+    if (box) box.value = n;
+    var host = page.querySelector('.gymsearch');
+    if (host && host.classList) host.classList.add('has-q');
+    UI.haptic(6);
+    refresh();
+    var panel = page.querySelector('.gymreviewpanel');
+    if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearReview() {
+    model.reviewName = '';
+    model.query = '';
+    model.suggestOpen = false;
+    if (page) {
+      var box = page.querySelector('[data-gym-search]');
+      if (box) box.value = '';
+      var host = page.querySelector('.gymsearch');
+      if (host && host.classList) host.classList.remove('has-q');
+    }
+    UI.haptic(6);
+    refresh();
   }
 
   /* ---------- 동작 ---------- */
@@ -1697,6 +1823,17 @@
       if (ev.target.closest('[data-gym-close]')) { ev.preventDefault(); close(); return; }
 
       /* 검색 후보 — 누르면 그 체육관으로 지도 이동 + 길찾기 카드 (bm-v1.82.0) */
+      var rpick = ev.target.closest('[data-gym-review-pick]');
+      if (rpick) {
+        ev.preventDefault();
+        pickReview(rpick.getAttribute('data-gym-review-pick'));
+        return;
+      }
+      if (ev.target.closest('[data-gym-review-close]')) {
+        ev.preventDefault();
+        clearReview();
+        return;
+      }
       var sug = ev.target.closest('[data-gymsug]');
       if (sug) {
         ev.preventDefault();
@@ -1836,6 +1973,7 @@
       if (ev.target.closest('[data-gym-search-clear]')) {
         ev.preventDefault();
         model.query = '';
+        model.reviewName = '';
         model.suggestOpen = false;
         var host = page && page.querySelector('.gymsearch');
         var box = page && page.querySelector('[data-gym-search]');
@@ -1897,6 +2035,8 @@
         if (!page) return;
         /* 입력 칸은 그대로 두고 목록·핀·안내만 바꿉니다(커서가 날아가지 않게) */
         model.query = val;
+        /* v1.132 — 다른 이름을 치기 시작하면 '후기로 남은 곳' 카드는 접습니다 */
+        if (model.reviewName && String(val).trim() !== model.reviewName) model.reviewName = '';
         model.suggestOpen = !!String(val).trim();
         refresh();
       }, 120);
@@ -1914,6 +2054,7 @@
     render: render,
     open: open,
     openVenue: openVenue,
+    openReview: openReview,
     close: close,
     isOpen: function () { return !!page; },
     visible: visible,
@@ -1922,6 +2063,7 @@
     routeInfo: routeInfo, bearingDeg: bearingDeg, dir8: dir8, metersLabel: metersLabel,
     minLabel: minLabel, navLinks: navLinks, meStart: meStart, selectVenue: selectVenue,
     link: gymLink,
-    linkOrText: linkOrText
+    linkOrText: linkOrText,
+    reviewLink: reviewLink
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

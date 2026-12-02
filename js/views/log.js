@@ -1007,12 +1007,14 @@
     return recs.length ? recs[0] : null;
   }
 
-  /* ---------- 지난 운동 그대로 채우기 (bm-v1.79.0) ----------
+  /* ---------- 지난 운동 그대로 채우기 (bm-v1.79.0 / bm-v1.132.0) ----------
    * 같은 루틴을 매일 적는 동호인이 칩을 처음부터 다시 누르지 않게,
-   * 직전 일지의 운동 시간 · 컨디션 · 강도 · 약점 칩만 한 번에 채웁니다.
+   * 직전 일지의 완료 훈련 · 운동 시간 · 컨디션 · 강도 · 약점 칩을 한 번에 채웁니다.
    *  · 날짜 · 게임 점수 · 파트너 · 메모는 그대로 둡니다(오늘 것은 사람이 적음).
    *  · 직전 일지가 없거나 채울 값이 없으면 버튼을 그리지 않습니다.
-   *  · 지난 일지를 고치는 중이면 그 일지가 아니라 그 앞 일지에서 가져옵니다. */
+   *  · 지난 일지를 고치는 중이면 그 일지가 아니라 그 앞 일지에서 가져옵니다.
+   *  · bm-v1.132.0 — 버튼 이름이 '지난 운동 그대로'인데 완료 훈련만 비어 있었습니다.
+   *    직전 일지에 완료 훈련이 있으면 그 칩들도 함께 채웁니다(미리보기 한 줄에도 보입니다). */
   function lastFillSource(state) {
     var recs = (state && state.data && state.data.records) || [];
     var editId = state && state.ui && state.ui.editLogId;
@@ -1022,9 +1024,23 @@
     return null;
   }
 
+  /* 완료 훈련 칩 이름 — 빈 값·중복은 버리고, 손으로 적은 이름도 그대로 살립니다 */
+  function fillDoneOf(rec) {
+    var out = [], seen = {};
+    ((rec && rec.done) || []).forEach(function (v) {
+      var name = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      out.push(name);
+    });
+    return out;
+  }
+
   function fillPatchOf(rec) {
     var patch = {};
     if (!rec) return patch;
+    var done = fillDoneOf(rec).slice(0, 12);
+    if (done.length) patch.done = done;
     if (rec.minutes != null && rec.minutes !== '') patch.minutes = Math.max(0, Math.round(Number(rec.minutes) || 0));
     if (rec.cond != null && rec.cond !== '') patch.cond = Number(rec.cond);
     if (rec.intensity != null && rec.intensity !== '') patch.intensity = Number(rec.intensity);
@@ -1040,6 +1056,9 @@
     if (rec.minutes) bits.push(rec.minutes + '분');
     if (rec.cond != null && rec.cond !== '') bits.push('컨디션 ' + D.condRangeText(rec.cond));
     if (rec.intensity != null && rec.intensity !== '') bits.push('강도 ' + rec.intensity);
+    /* bm-v1.132.0 — 훈련도 함께 채우므로 미리보기에도 훈련 이름을 넣습니다 */
+    var done = fillDoneOf(rec);
+    if (done.length) bits.push(done.slice(0, 2).join('·') + (done.length > 2 ? ' +' + (done.length - 2) : ''));
     var weak = (rec.weakness || []).filter(Boolean);
     if (weak.length) bits.push(weak.slice(0, 2).join('·'));
     return bits.join(' · ');
@@ -2921,6 +2940,7 @@
   /* v1.79 — '지난 운동 그대로 채우기' (직전 일지의 시간·컨디션·강도·약점) */
   view.lastFillSource = lastFillSource;
   view.fillPatchOf = fillPatchOf;
+  view.fillDoneOf = fillDoneOf;
   view.fillSummary = fillSummary;
   view.quickFillBar = quickFillBar;
   view.quickFillSlot = quickFillSlot;

@@ -18,6 +18,9 @@
   var DEAD_KEY = 'bm_queue_dead_v1';
   var MAX_DEAD = 20;
   var CACHE_KEY = 'bm_cache_v1';
+  /* bm-v1.132.0 — 일지 임시저장. 쓰던 초안만 작게 따로 적어 새로고침·재실행에 되살립니다.
+   * (bm_cache_v1 은 rows·me 를 담는 큰 캐시라 글자를 칠 때마다 다시 쓰지 않습니다.) */
+  var DRAFT_KEY = 'bm_draft_v1';
   var MODE_KEY = 'bm_mode_v1';
   var AD_DAILY_LIMIT = D.HEART_RULES ? D.HEART_RULES.AD_PER_DAY : 5;
 
@@ -314,6 +317,48 @@
       return !games.length;
     }
 
+    /* ---------- 일지 임시저장 (bm-v1.132.0) ----------
+     * 일지를 쓰다 새로고침하면 컨디션·시간·메모·완료 훈련이 사라졌습니다(캐시는 rows·me만).
+     * 초안만 bm_draft_v1 에 작게 적어 두고, 앱을 다시 열 때 같은 계정의 초안을 되살립니다.
+     *  · 실제로 저장하거나 '초기화'하면 바로 지웁니다(다음에 빈 폼으로 시작).
+     *  · 기록을 고치는 중이었으면 그 상태(editLogId)까지 되살립니다 — 그 기록이 아직 있을 때만.
+     *  · 다른 계정이 남긴 초안은 쓰지 않습니다. */
+    function draftCachePayload() {
+      var me = state.me || {};
+      return { me: me.key || '', draft: state.drafts.log, editId: state.ui.editLogId || '', at: U.stamp() };
+    }
+
+    function clearDraftCache() {
+      U.storage.removeItem(DRAFT_KEY);
+    }
+
+    function saveDraftCache() {
+      var me = state.me || {};
+      if (!me.key) return false;
+      if (isBlankLogDraft(state.drafts.log) && !state.ui.editLogId) { clearDraftCache(); return false; }
+      U.writeJSON(DRAFT_KEY, draftCachePayload());
+      return true;
+    }
+
+    function restoreDraftCache() {
+      var c = U.readJSON(DRAFT_KEY, null);
+      if (!c || !c.draft || typeof c.draft !== 'object') return false;
+      var me = state.me || {};
+      if (!me.key || String(c.me || '') !== String(me.key)) return false;
+      if (isBlankLogDraft(c.draft) && !c.editId) { clearDraftCache(); return false; }
+      var d = defaultDraft();
+      Object.keys(c.draft).forEach(function (k) {
+        if (c.draft[k] !== undefined) d[k] = c.draft[k];
+      });
+      state.drafts.log = d;
+      var editId = c.editId ? String(c.editId) : '';
+      state.ui.editLogId = editId && (state.rows || []).some(function (r) {
+        var rr = Array.isArray(r) ? D.fromRow(r) : r;
+        return String(rr.id) === editId && (!rr.type || rr.type === '기록');
+      }) ? editId : null;
+      return true;
+    }
+
     /* ---------- 선수용 7대 훈련 표시 선택 (기기 저장 · 계정별) ----------
      * null = 유형을 따라감(선수면 보임) · true = 항상 보임 · false = 숨김
      * 일지 저장 칸(완료훈련 · 훈련계획)과는 무관한 화면 설정입니다. */
@@ -427,6 +472,7 @@
       state.drafts.log = defaultDraft();
       state.ui.lastSavedLog = null;     /* 수정 저장에서는 공유 카드를 띄우지 않습니다 */
       state.analysis = built.an;
+      clearDraftCache();                /* v1.132 — 저장했으니 초안은 비웁니다 */
       commit();
       return { ok: true, updated: true, id: id, cells: cells, analysis: built.an };
     }
@@ -803,6 +849,8 @@
           loadRoutine();
           state.lastSync = res.syncedAt || U.stamp();
           purgeSamples();
+          /* bm-v1.132.0 — 쓰다 만 일지 초안이 있으면 이어서 씁니다 */
+          restoreDraftCache();
           U.writeJSON(CACHE_KEY, { rows: state.rows, me: state.me, at: state.lastSync });
           U.writeJSON(MODE_KEY, state.mode);
           recompute();
@@ -821,6 +869,7 @@
             state.ready = true;
             loadRoutine();
             state.syncError = (err && err.message) || '오프라인 상태예요.';
+            restoreDraftCache();
             recompute();
             state.notifySince = U.stamp();
             state.activityAt = D.lastActiveAt(state.idx, state.me && state.me.key) || '';
@@ -1070,6 +1119,7 @@
         Object.keys(patch).forEach(function (k) { state.drafts.log[k] = patch[k]; });
         state.analysis = null;
         state.ui.lastSavedLog = null;     /* 다시 고치면 공유 카드는 감춥니다 */
+        saveDraftCache();                 /* v1.132 — 새로고침해도 쓰던 초안이 남게 */
         emit();
       },
 
@@ -1077,6 +1127,9 @@
         state.drafts.log = defaultDraft();
         state.analysis = null;
         state.ui.lastSavedLog = null;
+        /* 수정 중에 비우는 경우에는 수정 모드를 유지해야 그 줄을 고칠 수 있습니다.
+         * 그래서 초안 캐시도 '지우기'가 아니라 지금 상태로 다시 적습니다(수정 중이면 editId 유지). */
+        saveDraftCache();
         emit();
       },
 
@@ -1126,7 +1179,7 @@
         state.ui.tab = 'log';
         state.ui.lastSavedLog = entity;   /* 저장 직후 '커뮤니티에 공유' 카드용 */
         commit();
-        if (opts.keepDraft !== true) state.drafts.log = defaultDraft();
+        if (opts.keepDraft !== true) { state.drafts.log = defaultDraft(); clearDraftCache(); }
         return { ok: true, entity: entity, analysis: built.an };
       },
 
@@ -1147,6 +1200,7 @@
         state.ui.tab = 'log';
         state.ui.lastSavedLog = null;
         state.analysis = null;
+        saveDraftCache();                 /* v1.132 — 고치다 새로고침해도 수정 중이던 일지로 */
         emit();
         return { ok: true, id: rec.id, draft: state.drafts.log };
       },
@@ -1156,6 +1210,7 @@
         state.ui.editLogId = null;
         state.drafts.log = defaultDraft();
         state.analysis = null;
+        clearDraftCache();
         emit();
         return { ok: true };
       },
@@ -1175,6 +1230,7 @@
         if (state.ui.editLogId && String(state.ui.editLogId) === key) {
           state.ui.editLogId = null;
           state.drafts.log = defaultDraft();
+          clearDraftCache();
         }
         if (state.ui.lastSavedLog && String(state.ui.lastSavedLog.id) === key) state.ui.lastSavedLog = null;
         /* 서버(시트)에도 알립니다. 브리지가 없거나 예전 버전이어도 화면은 이미 지워졌고,

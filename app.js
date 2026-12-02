@@ -1194,12 +1194,16 @@
     if (typeof document === 'undefined') return;
     document.addEventListener('click', function (ev) {
       var node = ev.target && ev.target.closest ? ev.target.closest('[data-gym-open]') : null;
-      if (!node) return;
+      /* bm-v1.132.0 — 후기에 직접 적은 체육관 이름(120곳 목록에 없는 곳)도
+       * 지도 검색을 그 이름으로 열고 그 곳 후기를 모아 보여 줍니다. */
+      var rv = !node && ev.target && ev.target.closest ? ev.target.closest('[data-gym-review-open]') : null;
+      if (!node && !rv) return;
       ev.preventDefault();
       ev.stopPropagation();
       if (!BM.app.ctx || !BM.views || !BM.views.gyms) return;
       UI.haptic(6);
-      BM.views.gyms.openVenue(BM.app.ctx, node.getAttribute('data-gym-open'));
+      if (node) BM.views.gyms.openVenue(BM.app.ctx, node.getAttribute('data-gym-open'));
+      else BM.views.gyms.openReview(BM.app.ctx, rv.getAttribute('data-gym-review-open'));
     }, true);
   }
 
@@ -1258,7 +1262,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.131.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.132.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

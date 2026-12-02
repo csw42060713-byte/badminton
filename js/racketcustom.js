@@ -5200,6 +5200,7 @@
        *  고르는 동안 라켓이 화면 밖으로 사라졌습니다(승우 님 제보). */
       '<div class="rkpick" data-rk-pick>' +
         tabHtml() +
+        swapBarHtml() +
         SLOTS.map(function (slot) { return partHtml(state, slot); }).join('') +
       '</div>' +
       /* 세트 조합 배지 + 도감 — 고르는 창 아래로. 맞추면 이 카드가 배지·연출로 알려 줍니다 */
@@ -5263,6 +5264,97 @@
 
   /* 방금 연 파츠 — 한 번 누르면 바로 열리고, 시트 안 '되돌리기'로 포인트까지 되돌립니다 */
   var lastUnlock = null;
+
+  /* 방금 바꾼 조합 되돌리기 (bm-v1.132.0)
+   *  · 파츠는 누르는 순간 저장되어, 잘못 바꿔도 원래 조합으로 돌아갈 길이 없었습니다.
+   *  · 바꾸기 직전 조합을 5초 동안 들고 있다가 '방금 전으로 되돌리기' 한 번에 복구합니다.
+   *    (하트로 새로 연 파츠는 그대로 열린 채, 입던 조합만 되돌립니다 — 구매 취소와는 다릅니다.) */
+  var SWAP_MS = 5000;
+  var lastSwap = null;
+  var swapTimer = 0;
+  var lastSwapHost = null;   /* 지금 열린 시트 — 잠금이 풀린 뒤 줄·칩을 그 자리에서 고칩니다 */
+
+  function swapBarHtml() {
+    if (!lastSwap) return '';
+    return '<div class="rkundo rkundo--swap" data-rk-swapbar>' +
+      '<span class="rkundo__t">방금 ‘' + U.esc(lastSwap.name || '파츠') + '’ ' + U.esc(lastSwap.kind || '파츠') + '로 바꿨어요</span>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-rk-swap-undo="1">방금 전으로 되돌리기</button></div>';
+  }
+
+  /* '방금 전으로 되돌리기' — 바꾸기 직전 조합을 그대로 다시 저장합니다 (화면·테스트 공용) */
+  function undoSwap(ctx) {
+    if (!lastSwap) return { ok: false, reason: 'none' };
+    var token = lastSwap;
+    var prev = token.custom, name = token.name;
+    var ok = saveCustom(ctx, prev, {
+      toast: name ? '‘' + name + '’ 바꾸기 전 조합으로 되돌렸어요' : '방금 전 조합으로 되돌렸어요'
+    });
+    if (ok) { clearSwap(); return { ok: true, name: name }; }
+    /* 방금 파츠를 바꾼 저장은 1.2초 동안 잠깁니다(연타 방지). 그 사이에 되돌리기를 누르면
+     * 저장이 잠겨 실패하는데, 기억까지 지우면 되돌릴 길이 사라집니다. 기억을 남겨 두고
+     * 잠금(1.2초)이 풀린 뒤 한 번 더 저장합니다 — 이때 다른 파츠를 골랐으면 그 조합을 우선합니다. */
+    if (typeof setTimeout === 'function') {
+      setTimeout(function () {
+        if (lastSwap !== token) return;
+        if (!saveCustom(ctx, prev, {
+          toast: name ? '‘' + name + '’ 바꾸기 전 조합으로 되돌렸어요' : '방금 전 조합으로 되돌렸어요'
+        })) return;
+        clearSwap();
+        var host = lastSwapHost;
+        if (host && host.isConnected !== false) {
+          if (typeof syncChosen === 'function') syncChosen(host, ctx);
+          paintSwapBar(host);
+        }
+      }, 1300);
+      return { ok: false, reason: 'retry', name: name };
+    }
+    clearSwap();
+    return { ok: false, reason: 'locked', name: name };
+  }
+
+  function clearSwap() {
+    lastSwap = null;
+    if (swapTimer && typeof clearTimeout === 'function') clearTimeout(swapTimer);
+    swapTimer = 0;
+  }
+
+  /* 5초가 지나면 조용히 사라집니다 — 시트를 다시 그리지 않고 이 줄만 지웁니다 */
+  function armSwapTimer() {
+    if (swapTimer && typeof clearTimeout === 'function') clearTimeout(swapTimer);
+    swapTimer = 0;
+    if (typeof setTimeout !== 'function') return;
+    swapTimer = setTimeout(function () {
+      swapTimer = 0;
+      lastSwap = null;
+      if (!hasDom || typeof document === 'undefined' || !document.querySelector) return;
+      var bar = document.querySelector('[data-rk-swapbar]');
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    }, SWAP_MS);
+  }
+
+  /* 바꾸기 직전 조합을 기억합니다 (파츠·바디 모두) */
+  function noteSwap(prevCustom, name, kind) {
+    lastSwap = { custom: normalizeCustom(prevCustom), name: name || '', kind: kind || '파츠' };
+    armSwapTimer();
+    return lastSwap;
+  }
+
+  /* 시트를 통째로 다시 그리지 않는 파츠 선택에서 — 고르는 창 위에 이 줄만 끼워 넣습니다 */
+  function paintSwapBar(host) {
+    if (!hasDom || !host || !host.querySelector) return;
+    var pick = host.querySelector('[data-rk-pick]');
+    if (!pick) return;
+    var bar = pick.querySelector('[data-rk-swapbar]');
+    var html = swapBarHtml();
+    if (!html) {
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      return;
+    }
+    if (bar) { bar.outerHTML = html; return; }
+    var tabs = pick.querySelector('.rk3d__tabs');
+    if (tabs && tabs.insertAdjacentHTML) tabs.insertAdjacentHTML('afterend', html);
+    else pick.insertAdjacentHTML('afterbegin', html);
+  }
 
   /* bm-v1.98.0 — 파츠를 고르는 동안 3D 미리보기를 화면 위에 붙박이로 남깁니다.
    *  · 탭 줄이 화면 위쪽에 닿을 만큼 내려오면 카드가 작은 미리보기로 붙습니다.
@@ -5686,6 +5778,7 @@
       title: '🏸 내 커스텀 라켓',
       body: sheetBody(state),
       onMount: function (host) {
+        lastSwapHost = host;
         if (BM.views && BM.views.friends && BM.views.friends.bindCopy) BM.views.friends.bindCopy(host);
         mount3d(host, ctx);
         /* bm-v1.98.0 — 스크롤에 따라 3D 미리보기를 붙박이로 (파츠 고르는 동안 라켓이 늘 보이게) */
@@ -5871,18 +5964,23 @@
               return;
             }
             /* 관리자 해금: 하트 없이 열어 두고 입습니다 */
+            var bprev = normalizeCustom(bcur);   /* v1.132 — 바로 되돌릴 수 있게 */
             var bnext = normalizeCustom(bcur);
             if (bnext.unlocked.indexOf('body:' + bid) < 0) bnext.unlocked.push('body:' + bid);
             if (isAdminUser(bst) && !isUnlocked(bcur, 'body', bid)) {
               bnext.body = bid;
               if (saveCustom(ctx, bnext, { body: BODIES[bid].name })) {
+                noteSwap(bprev, BODIES[bid].name, '바디');
                 BM.ui.toast(BODIES[bid].name + ' 바디 · 관리자 전체 해금');
                 refreshSheet(host, ctx);
               }
               return;
             }
             bnext.body = bid;
-            if (saveCustom(ctx, bnext, { body: BODIES[bid].name })) refreshSheet(host, ctx);
+            if (saveCustom(ctx, bnext, { body: BODIES[bid].name })) {
+              noteSwap(bprev, BODIES[bid].name, '바디');
+              refreshSheet(host, ctx);
+            }
             return;
           }
           var part = ev.target.closest('[data-rk-part]');
@@ -5925,8 +6023,21 @@
             /* 관리자는 '열린 것으로' 취급하므로, 고를 때 열림 목록에도 적어야
              * normalizeCustom 이 기본 파츠로 되돌리지 않습니다. */
             if (isAdminUser(st) && next2.unlocked.indexOf(slot + ':' + id) < 0) next2.unlocked.push(slot + ':' + id);
+            var prev2 = normalizeCustom(cur);   /* v1.132 — 바로 되돌릴 수 있게 바꾸기 전 조합을 기억 */
             next2[slot] = id;
-            if (saveCustom(ctx, next2)) syncChosen(host, ctx);
+            if (saveCustom(ctx, next2)) {
+              noteSwap(prev2, partIt.name || '파츠', '파츠');
+              syncChosen(host, ctx);
+              paintSwapBar(host);
+            }
+            return;
+          }
+          if (ev.target.closest('[data-rk-swap-undo]')) {
+            ev.preventDefault();
+            if (!lastSwap) return;
+            var undone = undoSwap(ctx);
+            if (undone.ok) refreshSheet(host, ctx);
+            else if (undone.reason === 'retry' && BM.ui) BM.ui.toast('바꾼 직후라 잠깐 뒤에 되돌릴게요');
             return;
           }
           if (ev.target.closest('[data-rk-undo]')) {
@@ -6541,7 +6652,8 @@
     return '<div class="rkbrag">' +
       '<button type="button" class="rkbrag__go" data-rk-brag="1" aria-label="지금 3D 라켓을 인스타 자랑 카드로 만들기">' +
         '<span aria-hidden="true">📸</span> 내 라켓 자랑하기</button>' +
-      '<p class="rkbrag__hint">지금 3D 라켓 그대로 · 파츠·세트 배지·각인까지 한 장으로</p>' +
+      '<button type="button" class="rkbrag__share" data-rk-share="1" aria-label="지금 라켓을 인스타 공유 카드로 만들기">공유 카드로 만들기</button>' +
+      '<p class="rkbrag__hint">자랑 카드는 지금 3D 그대로 · 공유 카드는 기록·파츠·친구 코드까지 한 장으로</p>' +
       '</div>';
   }
 
@@ -6603,6 +6715,9 @@
     /* bm-v1.105.0 — 📸 내 라켓 자랑 카드 (값·배치·그리기) */
     CARD_RATIOS: CARD_RATIOS, cardRatioOf: cardRatioOf, cardLayout: cardLayout,
     cardModel: cardModel, paintCard: paintCard, bragHtml: bragHtml, openBrag: openBrag,
+    /* bm-v1.132.0 — 방금 바꾼 조합 되돌리기 (테스트·화면 공용) */
+    SWAP_MS: SWAP_MS, swapBarHtml: swapBarHtml, undoSwap: undoSwap,
+    _noteSwap: noteSwap, _clearSwap: clearSwap, _lastSwap: function () { return lastSwap; },
     _paintBrag: paintBrag, _setBragRatio: function (id) { bragRatio = cardRatioOf(id).id; return bragRatio; },
     _bragRatio: function () { return bragRatio; },
     sheetBody: sheetBody, stageHtml: stageHtml, openSheet: openSheet, pickSlot: pickSlot, mount3d: mount3d,

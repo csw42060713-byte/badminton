@@ -209,7 +209,9 @@
         '<i>' + U.esc(f.label) + '</i><b>' + U.esc(g[f.key]) + '</b></span>';
     }).join('');
     var name = g.name
-      ? ((BM.views && BM.views.gyms) ? BM.views.gyms.linkOrText(g.name) : U.esc(g.name))
+      ? ((BM.views && BM.views.gyms)
+        ? (BM.views.gyms.reviewLink ? BM.views.gyms.reviewLink(g.name) : BM.views.gyms.linkOrText(g.name))
+        : U.esc(g.name))
       : '';
     return '<div class="gymreview" data-gymreview="' + U.esc(p.id) + '">' +
       '<p class="gymreview__t">' + (name || (UI.icon('pin') + '<span>체육관 후기</span>')) + '</p>' +

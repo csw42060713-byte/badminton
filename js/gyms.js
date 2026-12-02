@@ -863,6 +863,52 @@
     return n;
   }
 
+  /* ---------- 후기로만 남은 체육관 (bm-v1.132.0) ----------
+   * 커뮤니티 '🏟️ 체육관 후기'의 체육관 이름은 자유 입력입니다. 그런데 지도 검색은 120곳
+   * 목록에서만 찾아서, 후기에만 있는 곳(예: '올림픽공원 배드민턴장')을 치면
+   * "찾은 체육관이 없어요"만 떴습니다. 후기 이름도 검색 결과로 이어 줍니다.
+   *  · 같은 곳(띄어쓰기만 다른 이름)은 이름 키로 하나로 묶고, 후기 글은 최신 순으로 돌려줍니다.
+   *  · 목록에 있는 체육관 이름은 matchVenue 가 이미 지도 좌표로 이어 주므로 제외합니다. */
+  function reviewGyms(posts) {
+    var D = BM.domain;
+    var byKey = {}, out = [];
+    (posts || []).forEach(function (p) {
+      if (!p) return;
+      var g = p.gym || (D && D.gymReviewOf ? D.gymReviewOf(p) : null);
+      if (!g) return;
+      var name = String(g.name == null ? '' : g.name).replace(/\s+/g, ' ').trim();
+      if (name.length < 2) return;
+      if (matchVenue(name)) return;               /* 120곳 목록에 있는 곳 — 지도 핀으로 이어짐 */
+      var key = normName(name);
+      if (!key) return;
+      var e = byKey[key];
+      if (!e) { e = byKey[key] = { key: key, name: name, count: 0, latest: '', posts: [] }; out.push(e); }
+      e.count += 1;
+      var at = String(p.createdAt || p.date || '');
+      if (at > e.latest) e.latest = at;
+      e.posts.push({
+        id: p.id || '', nick: p.nick || '동호인', at: at,
+        text: String(p.text == null ? '' : p.text),
+        gym: { name: g.name || '', floor: g.floor || '', light: g.light || '', parking: g.parking || '', shower: g.shower || '' }
+      });
+    });
+    out.forEach(function (e) {
+      e.posts.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+    });
+    return out.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.latest < b.latest ? 1 : a.latest > b.latest ? -1 : 0;
+    });
+  }
+
+  /* 검색어에 맞는 '후기로만 남은 곳' — 이름에 검색어가 들어간 곳 (두 글자부터) */
+  function findReviewGyms(posts, query, limit) {
+    var q = normName(query);
+    if (q.length < 2) return [];
+    return reviewGyms(posts).filter(function (e) { return e.key.indexOf(q) >= 0; })
+      .slice(0, limit || 3);
+  }
+
   function matchVenue(name) {
     var q = normName(name);
     if (q.length < 2) return null;                 /* '체', '' 같은 값은 고르지 않음 */
@@ -1013,6 +1059,8 @@
     filter: filter, withFavoritesFirst: withFavoritesFirst, project: project,
     pointOf: pointOf, distanceKm: distanceKm, distLabel: distLabel,
     withDistance: withDistance, nearby: nearby, matchVenue: matchVenue,
+    /* bm-v1.132.0 — 후기(직접 적은 이름)로만 남은 체육관 */
+    normName: normName, reviewGyms: reviewGyms, findReviewGyms: findReviewGyms,
     count: function () { return VENUES.length; }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

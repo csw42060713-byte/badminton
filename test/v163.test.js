@@ -257,7 +257,7 @@
     sc._setState(uiState({ photo: null }));
     var html = sc._sheetBody(ctxOf(stateOf([rec()])));
     var more = html.indexOf('<details class="sc__more">');
-    /* bm-v1.131.0 — 디자인 칸은 핵심 3종(매거진·영수증·스티커)만 바로, 필름은 접기 안 */
+    /* bm-v1.132.0 — 디자인 칸은 핵심 3종(매거진·영수증·스티커)만 바로, 필름은 접기 안 */
     eq((html.match(/data-sc-design="/g) || []).length, 4, '디자인 4종은 남아 있다(필름 포함)');
     eq((html.match(/sc__design sc__design--/g) || []).length, 4, '칸 모양도 그대로');
     var core = html.indexOf('sc__designs--core');
@@ -458,12 +458,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.131.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.132.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.131.0'", 'app.js');
+    includes(app, "version: 'v1.132.0'", 'app.js');
     ok(/styles\.css\?v=20261202-\d+/.test(index), 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.131.0', 'TWA 이름');
-    eq(twa.appVersion, '1.131.0', 'TWA 버전');
-    eq(twa.appVersionCode, 125, 'TWA 코드');
+    eq(twa.appVersionName, '1.132.0', 'TWA 이름');
+    eq(twa.appVersion, '1.132.0', 'TWA 버전');
+    eq(twa.appVersionCode, 126, 'TWA 코드');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

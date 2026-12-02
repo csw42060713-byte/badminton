@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1126.test.js — bm-v1.131.0 (바탕화면 APK v5)
+ * test/v1126.test.js — bm-v1.132.0 (바탕화면 APK v5)
  *   📱 "바탕화면 바뀌었다고만 뜨는데 바뀌지도 않아" — 토스트만 띄우고 닫히던 막다른 길 제거
  *
  *   승우 님 제보: 웹앱의 '📱 폰 바탕화면으로 설정하기' → 크롬 배너 [계속] →
@@ -125,16 +125,16 @@
 
   test('v1.126 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.131.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.131.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.131.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.131.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-7', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.132.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.132.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.132.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.132.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-8', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.131.0', 'TWA 이름');
-    eq(twa.appVersion, '1.131.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 125, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.131.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.132.0', 'TWA 이름');
+    eq(twa.appVersion, '1.132.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 126, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.132.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1126.test.js', '테스트 목록');
   });
 

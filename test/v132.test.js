@@ -90,7 +90,8 @@
   }
 
   function clearStorage() {
-    ['bm_rows_v1', 'bm_queue_v1', 'bm_dedupe_v1', 'bm_cache_v1', 'bm_seen_v1', 'bm_me_v1', 'bm_mode_v1']
+    ['bm_rows_v1', 'bm_queue_v1', 'bm_dedupe_v1', 'bm_cache_v1', 'bm_seen_v1', 'bm_me_v1', 'bm_mode_v1',
+      'bm_draft_v1']
       .forEach(function (k) { U.storage.removeItem(k); });
   }
   function freshStore(rows) {
@@ -468,14 +469,14 @@
 
   test('v1.32 버전: sw · app · index · README · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.131.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.131.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-7', 'index.html 스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.132.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.132.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-8', 'index.html 스타일 캐시');
     includes(readRoot('README.md'), 'v1.37.2', 'README 변경 이력');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.131.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.131.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 125, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.132.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.132.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 126, 'TWA 버전 코드');
   });
 
   test('v1.32 문서: 아이디어 노트에 이번 사이클과 다음 후보가 남는다', function () {

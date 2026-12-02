@@ -140,6 +140,13 @@
         '코드는 영문·숫자 4자리예요. 예: <b>A7K2</b></div>';
     }
     var mine = meKey(state);
+    /* bm-v1.132.0 — 내 코드를 넣으면 '찾지 못했어요'가 떴습니다(내 키가 코드 목록에 없으면 목록 자체가 빔).
+     * 내 코드인지 먼저 알아보고, 친구에게 알려 주라는 안내 + 복사 버튼을 보여 줍니다. */
+    if (found.code && found.code === myCode(state)) {
+      return '<div class="codemsg codemsg--mine">' + UI.icon('alert') +
+        '<span>내 코드예요. 친구에게 <b>#' + U.esc(found.code) + '</b> 코드를 알려 주세요</span>' +
+        '<button type="button" class="btn btn--ghost btn--sm codemsg__cp" data-code-copy="' + U.esc(myCodeText(state)) + '">복사</button></div>';
+    }
     var list = found.matches || [];
     var others = list.filter(function (u) { return u.key !== mine; });
     if (!others.length) {

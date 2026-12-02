@@ -9970,3 +9970,72 @@ html, body {
 .sc__designs--core { grid-template-columns: repeat(3, 1fr); }
 .sc__filmbox { margin-top: 14px; }
 .sc__designs--one { grid-template-columns: repeat(2, 1fr); }
+
+/* ============================================================
+ * bm-v1.132.0 — 100회 테스트 후속 6건 (미리보기)
+ *  ① 라켓 파츠를 바꾼 직후 '방금 전으로 되돌리기' 줄
+ *  ④ 라켓 자랑하기 카드 아래 '공유 카드로 만들기' 입구
+ *  ⑤ 내 친구 코드를 넣었을 때의 안내 줄
+ *  ⑥ 후기로만 남은 체육관 — 지도 검색 후보·안내 카드
+ * ============================================================ */
+
+/* ① 방금 바꾼 조합 되돌리기 — 고르는 창 바로 위, 좁은 화면에서도 두 줄로 접힘 */
+.rkundo--swap {
+  flex-wrap: wrap; margin: 2px 0 8px;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+.rkundo--swap .rkundo__t { flex: 1 1 150px; min-width: 0; }
+.rkundo--swap .btn { flex: none; }
+
+/* ④ 자랑하기 아래 보조 입구 — 주 버튼(초록)과 구분되는 조용한 테두리 버튼 */
+.rkbrag__share {
+  width: 100%; min-height: 42px; margin-top: 6px; padding: 0 14px;
+  border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card-2); color: var(--text-2);
+  font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px;
+}
+.rkbrag__share:active { transform: scale(0.98); background: var(--accent-soft); }
+
+/* ⑤ 내 코드를 넣었을 때 — '찾지 못했어요' 대신 안내 + 복사 */
+.codemsg--mine {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  align-items: center;
+}
+.codemsg--mine span { flex: 1 1 auto; min-width: 0; }
+.codemsg__cp { flex: none; }
+
+/* ⑥ 지도 검색 후보의 '후기로 남은 곳' 줄 + 안내 카드 */
+.gymsug__row--review .gymsug__pin { color: var(--warn); }
+.gymsug__row--review em { color: var(--warn); }
+.gymsug__lab {
+  grid-column: 1 / -1; padding: 6px 8px 2px;
+  font-size: 10.5px; font-weight: 900; letter-spacing: 0.1px; color: var(--muted);
+}
+.gymreviewpanel {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: 8px; padding: 12px 13px;
+  border-radius: 15px; border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line));
+  background: color-mix(in srgb, var(--warn) 7%, var(--card));
+}
+.gymreviewpanel__t { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.gymreviewpanel__t b { font-size: 14px; font-weight: 900; letter-spacing: -0.3px; color: var(--text); }
+.gymreviewpanel__t span { font-size: 11px; font-weight: 800; color: var(--warn); }
+.gymreviewpanel__note { font-size: 11.5px; line-height: 1.5; color: var(--text-2); word-break: keep-all; }
+.gymreviewpanel__list { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.gymreviewpanel__item {
+  padding: 9px 10px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--card);
+}
+.gymreviewpanel__who { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.gymreviewpanel__who b { font-size: 11.5px; font-weight: 900; color: var(--text-2); }
+.gymreviewpanel__rows { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; }
+.gymreviewpanel__chip {
+  padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card-2); font-size: 10.5px; font-weight: 800; color: var(--text-2);
+}
+.gymreviewpanel__chip.is-good { color: var(--ok, #2f9e44); border-color: color-mix(in srgb, var(--ok, #2f9e44) 40%, var(--line)); }
+.gymreviewpanel__chip.is-bad { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.gymreviewpanel__text { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-2); word-break: keep-all; }
+.gymreviewpanel__acts { display: flex; gap: 6px; }
