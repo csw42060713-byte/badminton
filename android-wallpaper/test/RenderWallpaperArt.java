@@ -53,16 +53,25 @@ public class RenderWallpaperArt {
         int checked = 0;
         for (String slot : slots) {
             String[][] list = WallpaperConfig.presetsOf(slot);
+            /* 같은 슬롯 안에서 두 파츠가 '똑같이' 그려지면 안 됩니다(하나가 빠졌다는 뜻) */
+            Map<Long, String> seen = new LinkedHashMap<Long, String>();
             for (String[] item : list) {
                 if ("none".equals(item[0])) continue;
-                /* 기본값과 같은 파츠는 기본 그림과 같은 게 당연합니다 */
-                if (item[0].equals(defaultOf(base, slot))) continue;
                 WallpaperConfig c = copy(base);
                 set(c, slot, item[0]);
-                checked++;
-                if (hash(c, 1.6f) == hNone) {
+                long h = hash(c, 1.6f);
+                if (h == hNone && !item[0].equals(defaultOf(base, slot))) {
                     empty++;
                     log.append("  ✗ ").append(slot).append(":").append(item[0]).append(" — 아무것도 안 그려짐\n");
+                    continue;
+                }
+                checked++;
+                if (seen.containsKey(h)) {
+                    empty++;
+                    log.append("  ✗ ").append(slot).append(":").append(item[0])
+                       .append(" — ").append(seen.get(h)).append(" 와 똑같이 그려짐\n");
+                } else {
+                    seen.put(h, item[0]);
                 }
             }
         }

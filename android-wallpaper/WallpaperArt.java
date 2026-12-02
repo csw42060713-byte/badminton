@@ -188,33 +188,30 @@ public final class WallpaperArt {
         }
     }
 
-    /* 오로라 — 라켓 뒤로 흐르는 초록·보라 커튼 */
+    /* 오로라 — 라켓 뒤로 흐르는 초록·보라 빛의 띠 */
     private void auroraBehind(Canvas c, float t) {
-        for (int i = 0; i < 3; i++) {
-            float ph = t * 0.5f + i * 1.7f;
-            float x0 = -k.rx * 1.5f, x1 = k.rx * 1.5f;
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.STROKE);
+        for (int i = 0; i < 4; i++) {
+            float ph = t * 0.7f + i * 1.3f;
+            float amp = k.rx * (0.42f - i * 0.06f);
+            float baseY = -k.ry * 0.75f + i * k.ry * 0.34f;
             path.reset();
-            path.moveTo(x0, -k.ry * 1.5f + (float) Math.sin(ph) * 8f);
-            for (int s = 1; s <= 6; s++) {
-                float xx = x0 + (x1 - x0) * s / 6f;
-                float yy = -k.ry * 1.2f + (float) Math.sin(ph + s * 0.9f + i) * 12f;
-                path.lineTo(xx, yy);
+            path.moveTo(-k.rx * 1.45f, baseY);
+            for (int seg = 1; seg <= 6; seg++) {
+                float x0 = -k.rx * 1.45f + (k.rx * 2.9f) * (seg - 1) / 6f;
+                float x1 = -k.rx * 1.45f + (k.rx * 2.9f) * seg / 6f;
+                path.quadTo(x0, baseY + (float) Math.sin(ph + seg * 0.9f) * amp,
+                        x1, baseY + (float) Math.sin(ph + seg * 0.9f + 0.7f) * (float) Math.cos(seg * 0.8f) * amp);
             }
-            for (int s = 6; s >= 0; s--) {
-                float xx = x0 + (x1 - x0) * s / 6f;
-                float yy = k.ry * 0.55f + (float) Math.sin(ph * 0.8f + s * 0.7f + i) * 14f;
-                path.lineTo(xx, yy);
-            }
-            path.close();
-            int col = i == 1 ? 0xFFB08CFF : 0xFF45E0B0;
-            p.reset();
-            p.setAntiAlias(true);
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0f, -k.ry * 1.5f, 0f, k.ry * 0.6f,
-                    new int[]{withAlpha(col, 0), withAlpha(col, 96), withAlpha(col, 10)},
-                    new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+            int col = i % 2 == 0 ? 0xFF45E0B0 : 0xFFB08CFF;
+            p.setStrokeWidth((7f - i) * 1.6f);
+            p.setColor(withAlpha(col, 62 - i * 8));
             c.drawPath(path, p);
-            p.setShader(null);
+            p.setStrokeWidth(1.8f);
+            p.setColor(withAlpha(lighten(col, 0.5f), 46 - i * 6));
+            c.drawPath(path, p);
         }
     }
 
@@ -791,35 +788,70 @@ public final class WallpaperArt {
             r.set(-k.rx - 5f, -k.ry - 5f, k.rx + 5f, k.ry + 5f);
             c.drawOval(r, p);
         } else if ("fire".equals(fx) || "blaze".equals(fx) || "ember".equals(fx)) {
-            int tongues = 7;
-            for (int i = 0; i < tongues; i++) {
-                float tx = -k.rx * 0.78f + (1.56f * k.rx) * i / (tongues - 1f);
-                float base = (float) (Math.sqrt(Math.max(0f,
-                        1f - (tx / k.rx) * (tx / k.rx))) * k.ry);
-                float flick = (float) (9.0 + 12.0 * Math.abs(Math.sin(t * 6.2f + i * 1.3f)));
-                path.reset();
-                path.moveTo(tx - 8f, -base + 6f);
-                path.quadTo(tx, -base - flick, tx + 8f, -base + 6f);
-                path.close();
+            int flame = mix(col, 0xFFFF7A2F, 0.45f);
+            int flameHi = mix(col, 0xFFFFE39A, 0.55f);
+            if ("ember".equals(fx)) {
+                /* 용암 균열 — 라켓 아래 바닥이 갈라지고 불티가 솟습니다 */
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(2.4f);
+                for (int i = 0; i < 5; i++) {
+                    float bx = -k.rx * 0.9f + k.rx * 1.8f * i / 4f;
+                    path.reset();
+                    path.moveTo(bx, k.ry + k.shaftLen + k.gripLen + 10f);
+                    path.lineTo(bx + 6f, k.ry + k.shaftLen + k.gripLen + 2f);
+                    path.lineTo(bx - 4f, k.ry + k.shaftLen + k.gripLen - 6f);
+                    p.setColor(withAlpha(flame, 170));
+                    c.drawPath(path, p);
+                }
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(withAlpha(i % 2 == 0 ? 0xFFFF7A2F : 0xFFFFA24A, 130));
-                c.drawPath(path, p);
-                path.reset();
-                path.moveTo(tx - 3.8f, -base + 5f);
-                path.quadTo(tx, -base - flick * 0.66f, tx + 3.8f, -base + 5f);
-                path.close();
-                p.setColor(withAlpha(0xFFFFE39A, 170));
-                c.drawPath(path, p);
-            }
-            /* 타는 불티가 위로 */
-            p.setStyle(Paint.Style.FILL);
-            for (int i = 0; i < 12; i++) {
-                float ph = (t * 0.55f + i * 0.083f) % 1f;
-                float ex = (float) Math.sin(i * 2.7f + t * 1.4f) * k.rx * 0.85f;
-                float ey = -k.ry * 0.2f - ph * k.ry * 1.6f;
-                float sz = 1.6f + (i % 3) * 0.9f;
-                p.setColor(withAlpha(0xFFFFB35A, (int) (210 * (1f - ph))));
-                c.drawCircle(ex, ey, sz, p);
+                for (int i = 0; i < 16; i++) {
+                    float ph = (t * 0.7f + i * 0.0625f) % 1f;
+                    float ex = -k.rx * 0.8f + k.rx * 1.6f * ((i * 0.37f) % 1f);
+                    float ey = k.ry + k.shaftLen + k.gripLen - ph * (k.ry * 1.4f);
+                    p.setColor(withAlpha(i % 2 == 0 ? flameHi : flame, (int) (230 * (1f - ph))));
+                    c.drawCircle(ex, ey, 2.2f + (i % 3), p);
+                }
+            } else {
+                int tongues = "blaze".equals(fx) ? 9 : 7;
+                for (int i = 0; i < tongues; i++) {
+                    float tx = -k.rx * 0.78f + (1.56f * k.rx) * i / (tongues - 1f);
+                    float base = (float) (Math.sqrt(Math.max(0f,
+                            1f - (tx / k.rx) * (tx / k.rx))) * k.ry);
+                    float flick = (float) (9.0 + 12.0 * Math.abs(Math.sin(t * 6.2f + i * 1.3f)));
+                    path.reset();
+                    path.moveTo(tx - 8f, -base + 6f);
+                    path.quadTo(tx, -base - flick, tx + 8f, -base + 6f);
+                    path.close();
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(withAlpha(flame, 140));
+                    c.drawPath(path, p);
+                    path.reset();
+                    path.moveTo(tx - 3.8f, -base + 5f);
+                    path.quadTo(tx, -base - flick * 0.66f, tx + 3.8f, -base + 5f);
+                    path.close();
+                    p.setColor(withAlpha(flameHi, 180));
+                    c.drawPath(path, p);
+                }
+                if ("blaze".equals(fx)) {
+                    /* 블레이즈 오라 — 헤드를 감싸는 불꽃 고리 */
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(3.2f);
+                    p.setColor(withAlpha(flame, 130));
+                    r.set(-k.rx - 6f, -k.ry - 6f, k.rx + 6f, k.ry + 6f);
+                    c.drawOval(r, p);
+                    p.setStrokeWidth(1.4f);
+                    p.setColor(withAlpha(flameHi, 160));
+                    r.set(-k.rx - 10f, -k.ry - 10f, k.rx + 10f, k.ry + 10f);
+                    c.drawOval(r, p);
+                }
+                p.setStyle(Paint.Style.FILL);
+                for (int i = 0; i < 12; i++) {
+                    float ph = (t * 0.55f + i * 0.083f) % 1f;
+                    float ex = (float) Math.sin(i * 2.7f + t * 1.4f) * k.rx * 0.85f;
+                    float ey = -k.ry * 0.2f - ph * k.ry * 1.6f;
+                    p.setColor(withAlpha(i % 3 == 0 ? flameHi : flame, (int) (225 * (1f - ph))));
+                    c.drawCircle(ex, ey, 1.7f + (i % 3) * 0.9f, p);
+                }
             }
         } else if ("snow".equals(fx)) {
             for (int i = 0; i < 14; i++) {
