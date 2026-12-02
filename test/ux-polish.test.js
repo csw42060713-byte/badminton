@@ -172,13 +172,16 @@
     includes(html, '내 집 반경 5km', '내 집 기준 안내');
   });
 
-  test('지도: 예시 기준점만 있을 때는 기존 순서(등록 순)를 그대로 둔다', function () {
+  /* 2026-12-02 12시 점검 — 예시 기준점(망원동)도 '기준 위치'로 써서 목록을 가까운 순으로.
+   * (예전에는 예시라서 등록 순 그대로였고, 가까운 구장이 맨 아래에 묻혔습니다) */
+  test('지도: 예시 기준점(망원동)만 있어도 목록은 집에서 가까운 순', function () {
     resetHomes();
     N().resetHome('demo_me');                 /* 망원동 예시 */
     var html = BM.views.gyms.render({ scope: 'demo_me', now: SAT });
     var first = (html.match(/data-gym-card="([^"]+)"/) || [])[1];
-    eq(first, G().all()[0].id, '등록 순 첫 체육관');
-    eq((html.match(/class="gymcard__dist"/g) || []).length, 0, '거리 칩 없음');
+    eq(first, G().nearby(G().all(), N().home('demo_me'))[0].id, '집에서 가장 가까운 체육관이 첫 카드');
+    eq((html.match(/class="gymcard__dist"/g) || []).length, G().count(), '카드마다 거리 칩');
+    includes(html, '예시 내 집(망원동)에서 가까운 순', '예시 기준임을 밝한 정렬 안내');
     includes(html, '반경 5km', '내 집 반경 안내는 그대로');
   });
 

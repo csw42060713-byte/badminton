@@ -61,21 +61,25 @@
      *   같은 알약이 저장 중(.is-busy)·동기화 오류(.is-error)도 계속 알려 줍니다. */
     var pill = el('matchPill');
     if (pill) {
-      var pOn = false, pRange = '';
+      var pOn = false, pRange = '', pWork = false;
       if (BM.nearby) {
         var pScope = (state.me && state.me.key) || 'guest';
         var pSt = BM.nearby.myStatus(pScope);
         var pStatus = BM.nearby.statusOf(BM.nearby.meAsPerson(pSt), new Date());
         pOn = !!pStatus.lit;
+        pWork = !!pStatus.working;
         pRange = pStatus.range && pStatus.range !== pStatus.label ? pStatus.range : (pStatus.label || '');
       }
-      pill.className = 'matchpill' + (pOn ? ' is-on' : ' is-off') +
+      /* 2026-12-02 점검 — 체육관 지도에서 '운동 중'을 켜면 헤더 배지도 '운동 중'으로.
+       * 예전에는 늘 '매칭 ON'이라 지도의 상태를 바꿔도 헤더가 따라오지 않았습니다. */
+      var pLabel = pWork ? '운동 중' : (pOn ? '매칭 ON' : '휴식 중');
+      pill.className = 'matchpill' + (pOn ? ' is-on' : ' is-off') + (pWork ? ' is-work' : '') +
         (state.syncState === 'syncing' ? ' is-busy' : state.syncState === 'error' ? ' is-error' : '');
-      pill.innerHTML = '<i class="matchpill__dot" aria-hidden="true"></i><b>' + (pOn ? '매칭 ON' : '휴식 중') + '</b>';
-      var pWhy = pOn ? '지금 매칭 가능' : '지금은 휴식 중';
+      pill.innerHTML = '<i class="matchpill__dot" aria-hidden="true"></i><b>' + pLabel + '</b>';
+      var pWhy = pWork ? '지금 운동 중' : (pOn ? '지금 매칭 가능' : '지금은 휴식 중');
       var pSync = state.syncState === 'syncing' ? ' · 저장 중' : state.syncState === 'error' ? ' · 동기화 재시도 대기' : '';
       pill.title = pWhy + (pRange ? ' · ' + pRange : '') + pSync + ' · 눌러서 내 상태 바꾸기';
-      pill.setAttribute('aria-label', '내 상태 ' + (pOn ? '매칭 ON' : '휴식 중') +
+      pill.setAttribute('aria-label', '내 상태 ' + pLabel +
         (pRange ? ', ' + pRange : '') + ' · 눌러서 체육관 지도에서 내 상태 바꾸기');
     }
     var nav = el('tabbar');
@@ -1206,7 +1210,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.128.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.129.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

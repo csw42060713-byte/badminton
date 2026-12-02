@@ -128,6 +128,27 @@
     return prefix + span;
   }
 
+  /* 두 요일 목록이 같은가 (순서 무관) */
+  function sameDays(a, b) {
+    var A = (a || []).slice().sort(function (x, y) { return x - y; }).join(',');
+    var B = (b || []).slice().sort(function (x, y) { return x - y; }).join(',');
+    return A === B;
+  }
+
+  /* 내 상태에 맞는 운동 가능 시간대 프리셋 '하나' —
+   *  예전에는 rangeId 와 '같은 시각' 조건을 함께 봐서 매일/평일 19–22시가
+   *  동시에 눌린 것처럼 보였습니다. 이제는 요일까지 같은 프리셋 하나만 고릅니다. */
+  function rangeOf(st) {
+    if (!st) return null;
+    var byId = null, hit = null;
+    RANGES.forEach(function (r) {
+      var same = sameDays(r.days, st.days) && r.from === st.from && r.to === st.to;
+      if (r.id === st.rangeId && same) byId = r;
+      if (!hit && same) hit = r;
+    });
+    return byId || hit;
+  }
+
   /* 지금이 운동 가능 시간인가 */
   function availableAt(person, now) {
     if (!person) return false;
@@ -152,12 +173,14 @@
     var ended = !!(person && person.ended) && !working && !available;
     var key = working ? 'work' : (available ? 'avail' : (ended ? 'ended' : 'off'));
     var label = working ? '운동 중' : (available ? '운동 가능 시간' : (ended ? '운동 끝' : '운동 시간 아님'));
+    /* 운동 중이면 시간대만, 운동 중이 아니면 '지금 운동 가능'을 앞에 붙입니다.
+     * ('운동 중 · 지금 운동 가능 · 매일 19–22시'처럼 같은 말이 겹치지 않게) */
+    var range = rangeLabel(person && person.avail);
+    if (!working && person && person.freeNow) range = '지금 운동 가능' + (range ? ' · ' + range : '');
     return {
       working: working, available: available, ended: ended,
       lit: working || available, key: key, label: label,
-      range: person && person.freeNow
-        ? ('지금 운동 가능' + (rangeLabel(person.avail) ? ' · ' + rangeLabel(person.avail) : ''))
-        : rangeLabel(person && person.avail)
+      range: range
     };
   }
 
@@ -195,6 +218,9 @@
       to: (patch && patch.to) || cur.to,
       rangeId: patch && patch.rangeId != null ? patch.rangeId : cur.rangeId
     };
+    /* 요일·시각이 바뀌면 rangeId 도 그 프리셋으로 맞춥니다(어긋난 id 가 남지 않게) */
+    var r = rangeOf(next);
+    next.rangeId = r ? r.id : '';
     U.writeJSON(availKey(scope), next);
     return next;
   }
@@ -340,7 +366,7 @@
     homeKey: homeKey, availKey: availKey,
     home: home, saveHome: saveHome, resetHome: resetHome,
     myStatus: myStatus, saveMyStatus: saveMyStatus, meAsPerson: meAsPerson,
-    statusOf: statusOf, availableAt: availableAt, rangeLabel: rangeLabel, toMin: toMin,
+    statusOf: statusOf, availableAt: availableAt, rangeLabel: rangeLabel, rangeOf: rangeOf, sameDays: sameDays, toMin: toMin,
     all: all, near: near, outside: outside, summary: summary
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

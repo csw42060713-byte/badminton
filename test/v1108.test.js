@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1108.test.js — bm-v1.128.0
+ * test/v1108.test.js — bm-v1.129.0
  *
  *   👑 최고가 파츠 7종 · 셀레스티얼 크라운 히든 세트 · 💥 바닥 강타 파편화→재조립
  *
@@ -365,16 +365,16 @@
 
   test('v1.108 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.128.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.128.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.128.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-4', '스타일 캐시 키(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.129.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.129.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.129.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261202-5', '스타일 캐시 키(CSS 변경 없음)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.128.0', 'TWA 이름');
-    eq(twa.appVersion, '1.128.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 122, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.128.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.129.0', 'TWA 이름');
+    eq(twa.appVersion, '1.129.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 123, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.129.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1108.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.128.0', 'sw 캐시 설명');
+    includes(readRoot('sw.js'), 'bm-v1.129.0', 'sw 캐시 설명');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

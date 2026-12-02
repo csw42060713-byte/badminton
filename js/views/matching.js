@@ -198,6 +198,9 @@
     var scored = D.matchScore(mp, p, mp);
     var key = U.esc(p.userKey);
     var meta = metaHtml(p);
+    /* 14일 넘게 조용하지만 친구·대화 중이라 남아 있는 카드는 '오래전'으로 밝힙니다
+     * (안내 문구의 '최근 14일' 기준과 카드가 엇갈리지 않게) */
+    var quiet = D.isInactiveProfile(p);
     var spec = [p.availability, p.experience].filter(Boolean).join(' · ');
 
     var action;
@@ -227,7 +230,8 @@
       '<div class="pcard__top">' + UI.avatar(p, 50) +
       '<div class="pcard__id"><div class="pcard__name">' + U.esc(p.nick) +
       gradePill(p) + genderPill(p) +
-      (st.friend.state === 'friends' ? '<span class="pill pill--friend">친구</span>' : '') + '</div>' +
+      (st.friend.state === 'friends' ? '<span class="pill pill--friend">친구</span>' : '') +
+      (quiet ? '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없어요">오래전</span>' : '') + '</div>' +
       '<p class="pcard__meta">' + racketMini(state, p.userKey) + (meta || '지역 미입력') + '</p></div>' +
       '<div class="pcard__side"><div class="fit"><strong>' + scored.score + '</strong><span>궁합</span></div></div></div>' +
       '<div class="pcard__mid">' +
@@ -350,7 +354,9 @@
   function inactiveNote(state) {
     var hidden = D.inactiveHiddenCount(matchedPlayers(state), state.data.idx, meKey(state));
     var days = D.INACTIVE_HIDE_DAYS;
+    /* 친구·대화 중인 분은 대화가 끼지 않게 계속 보여 주므로, 안내도 그 예외까지 적습니다 */
     return '<p class="resultbar__quiet">최근 ' + days + '일 안에 활동한 분들만 보여 드려요' +
+      ' · 친구·대화 중인 분은 오래전이어도 함께 보여요' +
       (hidden ? ' · 쉬고 있는 ' + hidden + '명은 잠시 감춰 뒀어요' : '') + '</p>';
   }
 
@@ -719,8 +725,8 @@
     return '<div class="pp__racket" data-racket="' + U.esc(p.userKey) + '">' +
       '<span class="pp__racketart">' + BM.racketcustom.svg(c, { level: 'prime' }) + '</span>' +
       '<div class="pp__rackettx">' +
-      '<b>커스텀 라켓</b>' +
-      '<span>' + U.esc(BM.racketcustom.hasCustom(c) ? BM.racketcustom.specText(c) : '아직 기본 라켓이에요') + '</span>' +
+      '<b>' + (BM.racketcustom.hasCustom(c) ? '커스텀 라켓' : '라켓') + '</b>' +
+      '<span>' + U.esc(BM.racketcustom.specLabel(c)) + '</span>' +
       '</div>' +
       (!mine && codeText
         ? '<button type="button" class="btn btn--ghost btn--sm pp__invite" data-code-copy="' + U.esc(codeText) + '">친구 코드 초대</button>'
@@ -799,7 +805,7 @@
       /* bm-v1.80.0 — 상대의 커스텀 라켓 → 바로 매칭 요청·친구 코드 초대 */
       racketSheetRow(state, p) +
       '<p class="pp__match">궁합 <b>' + scored.score + '</b>' +
-      (scored.reasons.length ? '<span class="pp__why">' + U.esc(scored.reasons.slice(0, 3).join(' · ')) + '</span>' : '') + '</p>' +
+      (scored.reasons.length ? '<span class="pp__why"> · ' + U.esc(scored.reasons.slice(0, 3).join(' · ')) + '</span>' : '') + '</p>' +
       /* 하트 소모 안내는 요청 버튼까지 스크롤하지 않아도 보이게 맨 위에 둡니다 */
       (canRequest
         ? '<p class="pp__cost pp__cost--top">' + UI.icon('heart') + '매칭 요청 · <b>수락 시 하트 ' + cost + '개 차감</b> · 보유 <b class="' + (short ? 'down' : 'up') + '">' + balance + '개</b>' +
@@ -1004,7 +1010,7 @@
       ['바디', info.body.name + ' · ' + info.body.note],
       ['등급', shop.name],
       ['효과', info.effectName || '없음'],
-      ['꾸민 파츠', info.spec || '아직 기본 라켓이에요'],
+      ['꾸민 파츠', info.specLabel || '아직 기본 라켓이에요'],
       ['줄 상태', info.gearText]
     ].map(function (r) {
       return '<div><dt>' + U.esc(r[0]) + '</dt><dd>' + U.esc(r[1]) + '</dd></div>';

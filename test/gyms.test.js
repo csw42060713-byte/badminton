@@ -255,11 +255,12 @@
     includes(html, '약 0.1 km', '같은 자리(0km)는 0.1km로');
     includes(html, '가장 가까운 곳 <b>', '지도 안내에 가장 가까운 거리');
 
-    /* 위치를 거부했을 때 — 목록은 그대로, 안내만 */
+    /* 위치를 거부했을 때 — 위치 거리 대신 '내 집(예시 망원동)' 기준으로 보여 준다 */
+    BM.nearby.resetHome('demo_me');
     var off = BM.views.gyms.render({ scope: 'demo_me', geoState: 'off' });
     includes(off, '위치를 허용하면 가까운 순으로 보여 드려요', '거부 안내');
     eq((off.match(/data-gym-card="/g) || []).length, G().count(), '기본 목록은 전국 전부');
-    eq((off.match(/class="gymcard__dist"/g) || []).length, 0, '거리 칩은 없음');
+    eq((off.match(/class="gymcard__dist"/g) || []).length, G().count(), '내 집 기준 거리 칩');
     includes(off, '전국 배드민턴 <b>', '전국 목록 안내도 그대로');
   });
 

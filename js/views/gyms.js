@@ -166,11 +166,11 @@
 
   function homeOf(m) { return (m && m.home) || N().home(m && m.scope); }
 
-  /* 목록 정렬에 쓰는 '내 집' — 예시 기준점(demo)은 정렬에 쓰지 않습니다.
-   * 직접 정한 집이 있어야 '집 앞 체육관부터'가 의미가 있습니다. */
+  /* 목록 정렬에 쓰는 '내 집' — 예시 기준점(망원동)도 기준 위치로 씁니다.
+   * 2026-12-02 점검: '내 집 · 망원동'(예시)을 잡아 둔 상태에서 목록이 등록 순(광장동부터)으로
+   * 남아 가까운 구장이 맨 아래에 묻혔습니다. 이제 기준점이 있으면 늘 가까운 순으로 정렬합니다. */
   function sortHome(m) {
-    var h = homeOf(m);
-    return (h && !h.demo) ? h : null;
+    return homeOf(m) || null;
   }
 
   function lamp(live) { return '<i class="lamp' + (live ? ' lamp--live' : '') + '" aria-hidden="true"></i>'; }
@@ -188,8 +188,10 @@
   }
 
   function rangesHtml(st) {
+    /* 한 번에 하나만 눌린 상태로 그립니다 — 요일까지 같은 프리셋 하나만 is-on */
+    var cur = N().rangeOf(st);
     return N().RANGES.map(function (r) {
-      var on = st.rangeId === r.id || (r.from === st.from && r.to === st.to);
+      var on = !!cur && cur.id === r.id;
       return '<button type="button" class="mchip' + (on ? ' is-on' : '') + '" data-mystat-range="' +
         U.esc(r.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(r.label) + '</button>';
     }).join('');
@@ -746,6 +748,17 @@
       '</article>';
   }
 
+  /* 목록 위 한 줄 — 어떤 순서로 보여 주는지 (등록 순으로 보이던 문제를 눈으로 확인) */
+  function listSortHtml(m, list) {
+    var h = m.geo ? null : sortHome(m);
+    var label = m.geo
+      ? '내 위치에서 가까운 순'
+      : (h ? (h.demo ? '예시 내 집(' + (h.label || '망원동') + ')에서 가까운 순' : '내 집에서 가까운 순') : '등록 순');
+    var first = h && list.length && list[0].dist != null ? ' · 가장 가까운 곳 ' + G().distLabel(list[0].dist) : '';
+    return '<p class="gymlist__sort" data-gymlist-sort>' + UI.icon('pin') +
+      '<span>' + U.esc(label + first) + ' · ' + list.length + '곳</span></p>';
+  }
+
   function listHtml(m) {
     var list = visible(m);
     if (!list.length) {
@@ -753,7 +766,8 @@
         m.onlyFav ? '카드나 핀의 별을 눌러 자주 가는 체육관을 등록해 보세요.' : '다른 조건으로 다시 찾아보세요.',
         m.onlyFav ? '<button type="button" class="btn btn--ghost btn--sm mt8" data-gym-filter="all">전체 체육관 보기</button>' : '');
     }
-    return '<div class="gymcards">' + list.map(function (v) { return cardHtml(v, m); }).join('') + '</div>';
+    return listSortHtml(m, list) +
+      '<div class="gymcards">' + list.map(function (v) { return cardHtml(v, m); }).join('') + '</div>';
   }
 
   /* flex 안에서는 <b> 마다 gap 이 붙어 '12곳 이'처럼 벌어지므로 글은 한 덩어리로 감쌉니다 */
@@ -784,9 +798,11 @@
       /* 내 집 5km로 보고 있으면 지도에는 그 근처만 보입니다 — 전국은 '전체 보기'로 */
       if (mine) head = '전국 배드민턴 <b>' + list.length + '곳</b> · 서울 ' + seoul + '곳은 <b>전체 보기</b>에서';
     }
-    /* 내 집을 정해 두면 체육관 목록도 집 앞부터 — 정렬 이유를 한 줄로 알려 줍니다 */
-    return noteText(sortHome(m) ? '내 집 반경 5km · 가까운 순 · ' + mine + ' · ' + head :
-      (mine ? '내 집 반경 5km · ' + mine + ' · ' + head : head));
+    /* 내 집을 정해 두면 체육관 목록도 집 앞부터 — 정렬 이유를 한 줄로 알려 줍니다
+     * (예시 기준점이면 '예시'라고 밝혀 실제 내 집으로 오해하지 않게) */
+    var h = sortHome(m);
+    var base = h ? (h.demo ? '예시 내 집(' + (h.label || '망원동') + ')' : '내 집') + ' 반경 5km · 가까운 순' : '';
+    return noteText(base ? base + ' · ' + mine + ' · ' + head : (mine ? '내 집 반경 5km · ' + mine + ' · ' + head : head));
   }
 
   /* 지도 범례 — 파란 불이 무엇을 뜻하는지 한 줄로 */

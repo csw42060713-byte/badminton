@@ -347,6 +347,12 @@ a { color: var(--accent-2); text-decoration: none; }
 .matchpill b { font-weight: 900; }
 .matchpill__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .matchpill.is-off { border-color: var(--line); background: var(--card); color: var(--muted); }
+/* 운동 중이면 헤더 배지도 파란 불(운동 중)로 — 체육관 지도의 내 상태와 같은 색 */
+.matchpill.is-work {
+  border-color: var(--live-line);
+  background: var(--live-soft);
+  color: var(--live);
+}
 .matchpill.is-off .matchpill__dot { background: color-mix(in srgb, var(--muted) 65%, transparent); }
 .matchpill:active { transform: scale(0.96); }
 .matchpill.is-busy { animation: matchPulse 1.1s ease-in-out infinite; }
@@ -2339,6 +2345,8 @@ body.is-onboarding .main { padding: calc(var(--safe-t) + 10px) 18px calc(var(--s
   color: var(--good);
 }
 .pill--friend .ico { width: 11px; height: 11px; }
+/* 14일 넘게 조용하지만 친구·대화 중이라 목록에 남은 카드 */
+.pill--quiet { background: var(--card); border: 1px solid var(--line); color: var(--muted); font-weight: 700; }
 .pp__social {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   margin-top: 16px; padding-top: 14px;
@@ -5748,6 +5756,14 @@ body {
 }
 
 /* ---------- 18.4 체육관 카드 ---------- */
+/* 목록 정렬 안내 — '내 집에서 가까운 순 · 가장 가까운 곳 …' */
+.gymlist__sort {
+  display: flex; align-items: center; gap: 5px;
+  margin: 14px 0 8px;
+  font-size: 11px; font-weight: 700; color: var(--muted);
+}
+.gymlist__sort .ico { flex: none; width: 12px; height: 12px; opacity: 0.8; }
+
 .gymcards { display: flex; flex-direction: column; gap: 10px; }
 .gymcard {
   padding: 13px 14px;
@@ -7726,8 +7742,10 @@ body {
 .pp__rackettx { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .pp__rackettx b { font-size: 12px; font-weight: 900; color: var(--text); }
 .pp__rackettx span {
-  font-size: 11.6px; font-weight: 700; color: var(--muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 11.4px; font-weight: 700; color: var(--muted); line-height: 1.35;
+  /* 2026-12-02 — 사양이 길어도 한 줄에서 잘려 보이지 않게 세 줄까지 */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  overflow: hidden; white-space: normal;
 }
 .pp__invite { flex: none; }
 

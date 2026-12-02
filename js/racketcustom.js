@@ -818,6 +818,14 @@
     }).filter(function (v) { return v && v !== '없음'; }).join(' · ');
   }
 
+  /* 화면에 쓰는 라켓 한 줄 — 2026-12-02 점검
+   *  기본 라켓의 기본 파츠 이름(매트 블랙 · 형광 라임 · 블랙)이 '커스텀 라켓'처럼 보여
+   *  목록 카드와 프로필 모달이 서로 다른 말을 하던 문제를 한 곳에서 맞춥니다.
+   *  → 아직 아무것도 꾸미지 않았으면 어디서나 '아직 기본 라켓이에요'. */
+  function specLabel(c) {
+    return hasCustom(c) ? specText(c) : '아직 기본 라켓이에요';
+  }
+
   /* ---------- 등급 — 입고 있는 것 중 가장 높은 등급 ---------- */
   function rarityRankOf(c) {
     var c2 = normalizeCustom(c);
@@ -1520,7 +1528,7 @@
     else gearText = '줄 상태 미등록';
     return {
       custom: c, has: hasCustom(c), body: bodyOf(c.body), rarity: topRarity(c),
-      spec: specText(c),
+      spec: specText(c), specLabel: specLabel(c),
       effectName: (itemOf('effect', c.effect) || {}).name || '',
       level: lvl, gear: st, gearText: gearText
     };
@@ -1531,8 +1539,9 @@
     opts = opts || {};
     var c = customFor(state, userKey);
     var lvl = opts.level || 'ok';
-    return '<span class="rkperson' + (hasCustom(c) ? '' : ' is-default') + '" title="커스텀 라켓' +
-      (specText(c) ? ' · ' + U.esc(specText(c)) : '') + '">' +
+    /* 목록 카드의 미니 라켓 설명도 프로필 모달과 같은 말을 쓰게 맞춥니다 */
+    return '<span class="rkperson' + (hasCustom(c) ? '' : ' is-default') + '" title="' +
+      U.esc(hasCustom(c) ? '커스텀 라켓 · ' + specText(c) : '아직 기본 라켓이에요') + '">' +
       svg(c, { level: lvl }) + '</span>';
   }
 
@@ -6574,7 +6583,7 @@
     /* bm-v1.98.0 — 그립 이니셜 각인 (선택 옵션) */
     INK_MAX: INK_MAX, normalizeInitial: normalizeInitial, inkOf: inkOf, lumOf: lumOf,
     inkHtml: inkHtml, applyInk: applyInk, drawInk2d: drawInk2d,
-    hasCustom: hasCustom, customOf: customOf, customFor: customFor, specText: specText,
+    hasCustom: hasCustom, customOf: customOf, customFor: customFor, specText: specText, specLabel: specLabel,
     priceOf: priceOf, heartNow: heartNow, ownedCount: ownedCount, isAdminUser: isAdminUser,
     pointsToday: pointsToday,
     lastLogDate: lastLogDate, conditionOf: conditionOf,
