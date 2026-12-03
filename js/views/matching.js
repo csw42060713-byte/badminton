@@ -1402,7 +1402,7 @@
       '<p class="mycard__meta">' + U.esc(meta.length ? meta.join(' · ') : '매칭 카드가 아직 없어요') + '</p></div>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-act="edit-match">' + (mp.level || mp.region ? '수정' : '만들기') + '</button></div>' +
       (ready ? '' : '<p class="mycard__hint">급수·종목·지역을 등록하면 맞는 상대부터 보여드려요.</p>') +
-      '<div class="mycard__hearts">하트 <b>' + balance + '</b><span>· 수락 시 하트 ' + cost + '개 차감</span>' +
+      '<div class="mycard__hearts">하트 <b>' + balance + '</b><span>· 수락하면 <b>보낸 분</b> 하트 ' + cost + '개 차감</span>' +
       (balance < cost ? '<span class="warn">' + (cost - balance) + '개 부족</span>' : '') +
       '</div>' +
       /* 하트가 모자랄 때 — 안내 바로 밑에서 광고 한 번으로 +1 (bm-v1.47.0) */

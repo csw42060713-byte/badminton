@@ -680,6 +680,66 @@
       '</div></details>';
   }
 
+  /* ---------- bm-v1.135.0 — 통증·회복 우선 날의 접힘 정리 ----------
+   * 무릎·발목 통증으로 상체·스트레칭·회복 드릴만 추천한 날에도 기술 드릴 · 선수 루틴 ·
+   * 이번 주 플랜 · 급수 플랜까지 8줄이 나란히 붙어 무엇부터 볼지 알기 어려웠습니다
+   * (2026-12-03 18시 점검). 그런 날은 '자세히 보기 · 관절 보호 체크 · 맞춤 처방' 세 줄만
+   * 남기고, 나머지는 '더 보기' 한 접기 안에 조용히 모아 둡니다. */
+  function recoveryModeOf(an) {
+    var mode = an && an.drills && an.drills.mode;
+    return mode === 'pain' || mode === 'rest';
+  }
+
+  function moreFold(map) {
+    var inner = '', labels = [];
+    (map || []).forEach(function (pair) {
+      if (!pair || !pair[0]) return;
+      inner += pair[0];
+      if (pair[1]) labels.push(pair[1]);
+    });
+    if (!inner) return '';
+    return '<details class="fold fold--ai fold--more" data-fold="more">' +
+      '<summary class="fold__sum"><span>더 보기 <small>' + U.esc(labels.join(' · ')) + '</small></span>' +
+      '<i class="fold__val">' + labels.length + '가지</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body fold__body--nested">' + inner + '</div></details>';
+  }
+
+  function weekFold(an) {
+    return '<details class="fold fold--ai" data-fold="week">' +
+      '<summary class="fold__sum"><span>이번 주 루틴 <small>다음 훈련 · 실전</small></span>' +
+      '<i class="fold__val">' + an.week.length + '회차</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body"><div class="week">' + an.week.map(function (w) {
+        return '<div class="week__row"><span class="week__day">' + U.esc(w.day) + '</span>' +
+          '<span class="week__focus">' + U.esc(w.focus) + '</span><span class="week__menu">' + U.esc(w.menu) + '</span></div>';
+      }).join('') + '</div></div></details>';
+  }
+
+  function careFold(an) {
+    return '<details class="fold fold--ai" data-fold="care">' +
+      '<summary class="fold__sum"><span>맞춤 처방 <small>웜업 · 회복 · 스트레칭</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body"><div class="care">' +
+      (an.care.warmup && an.care.warmup.length
+        ? '<div class="care__col"><h4>웜업</h4>' + bulletList(an.care.warmup) + '</div>' : '') +
+      '<div class="care__col"><h4>회복</h4>' + bulletList(an.care.rehab) + '</div>' +
+      '<div class="care__col"><h4>스트레칭</h4>' + bulletList(an.care.stretch) + '</div>' +
+      '<div class="care__col"><h4>마음</h4>' + bulletList(an.care.mental) + '</div>' +
+      '</div></div></details>';
+  }
+
+  function extraFold(gp, pb, nested) {
+    if (!(gp || (pb && pb.tips && pb.tips.length))) return '';
+    return '<details class="fold fold--ai" data-fold="extra">' +
+      '<summary class="fold__sum"><span>' +
+        (nested ? '급수 플랜 <small>전술 노트</small>' : '더 보기 <small>급수 플랜 · 전술 노트</small>') + '</span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (gp ? '<div class="planbox"><p class="planbox__t">' + U.esc(gp.grade) + ' 플랜 · ' + U.esc(gp.focus) + '</p>' +
+        '<p class="planbox__v">' + U.esc(gp.volume) + '</p>' + bulletList(gp.rules) + '</div>' : '') +
+      (pb && pb.tips && pb.tips.length
+        ? '<div class="care__col mt8"><h4>전술 노트 · ' + U.esc(pb.discipline) + '</h4>' + bulletList(pb.tips) + '</div>' : '') +
+      '</div></details>';
+  }
+
   /* 심화 · 선수 루틴 묶음 (bm-v1.72.0)
    * 저장 뒤 접힘 메뉴가 9개씩 이어지면 동호인은 무엇부터 봐야 할지 모릅니다(2026-11-25 06시 점검).
    * 선수 7대 훈련 균형 · 오프코트 · 실전 감각연습 · 시합 당일 준비는 이 한 접기 안에 묶습니다. */
@@ -903,45 +963,32 @@
       /* 통증 부위에 부담 큰 드릴을 바꿨으면 왜 바뀌었는지 먼저 한 줄 (bm-v1.72.0) */
       (an.drills && an.drills.note
         ? '<p class="hint drill__swap" data-drill-swap>' + UI.icon('alert') + ' ' + U.esc(an.drills.note) + '</p>' : '') +
-      easyGuide(an, drills) +
+      (recoveryModeOf(an) ? '' : easyGuide(an, drills)) +
       '<ol class="drills drills--core">' + drills.map(function (d, i) {
         return '<li class="drill drill--core"><div class="drill__no">' + (i + 1) + '</div><div class="drill__body">' +
           '<div class="drill__top"><strong>' + U.esc(d.name) + '</strong><span class="pill pill--ghost">' + U.esc(d.sets) + '</span></div>' +
           '<p class="drill__method">' + U.esc(d.method) + '</p>' +
           '<div class="drill__foot">' + timerWidget('drill:' + i, d.name) + '</div></div></li>';
       }).join('') + '</ol>' +
-      analysisDetails(an, D.partnerStats(((state && state.data && state.data.records) || []), { limit: 3 })) +
-      preventFold(an) +
-      jumpFold(an) +
-      stateFold(an) +
-      guardFold(an) +
-      proFold(an) +
-      '<details class="fold fold--ai" data-fold="week">' +
-      '<summary class="fold__sum"><span>이번 주 루틴 <small>다음 훈련 · 실전</small></span>' +
-      '<i class="fold__val">' + an.week.length + '회차</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
-      '<div class="fold__body"><div class="week">' + an.week.map(function (w) {
-        return '<div class="week__row"><span class="week__day">' + U.esc(w.day) + '</span>' +
-          '<span class="week__focus">' + U.esc(w.focus) + '</span><span class="week__menu">' + U.esc(w.menu) + '</span></div>';
-      }).join('') + '</div></div></details>' +
-      '<details class="fold fold--ai" data-fold="care">' +
-      '<summary class="fold__sum"><span>맞춤 처방 <small>웜업 · 회복 · 스트레칭</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
-      '<div class="fold__body"><div class="care">' +
-      (an.care.warmup && an.care.warmup.length
-        ? '<div class="care__col"><h4>웜업</h4>' + bulletList(an.care.warmup) + '</div>' : '') +
-      '<div class="care__col"><h4>회복</h4>' + bulletList(an.care.rehab) + '</div>' +
-      '<div class="care__col"><h4>스트레칭</h4>' + bulletList(an.care.stretch) + '</div>' +
-      '<div class="care__col"><h4>마음</h4>' + bulletList(an.care.mental) + '</div>' +
-      '</div></div></details>' +
-      ((gp || (pb && pb.tips && pb.tips.length))
-        ? '<details class="fold fold--ai" data-fold="extra">' +
-          '<summary class="fold__sum"><span>더 보기 <small>급수 플랜 · 전술 노트</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
-          '<div class="fold__body">' +
-          (gp ? '<div class="planbox"><p class="planbox__t">' + U.esc(gp.grade) + ' 플랜 · ' + U.esc(gp.focus) + '</p>' +
-            '<p class="planbox__v">' + U.esc(gp.volume) + '</p>' + bulletList(gp.rules) + '</div>' : '') +
-          (pb && pb.tips && pb.tips.length
-            ? '<div class="care__col mt8"><h4>전술 노트 · ' + U.esc(pb.discipline) + '</h4>' + bulletList(pb.tips) + '</div>' : '') +
-          '</div></details>'
-        : '') +
+      (recoveryModeOf(an)
+        /* 통증·회복 우선 날: 진단 → 관절 보호 → 맞춤 처방만 펼쳐 두고 나머지는 한 접기에 */
+        ? analysisDetails(an, D.partnerStats(((state && state.data && state.data.records) || []), { limit: 3 })) +
+          guardFold(an) + careFold(an) +
+          moreFold([
+            [preventFold(an), '예방 워밍업'],
+            [stateFold(an), '컨디션 케어'],
+            [weekFold(an), '이번 주 플랜'],
+            [extraFold(gp, pb, true), '급수 플랜']
+          ])
+        : analysisDetails(an, D.partnerStats(((state && state.data && state.data.records) || []), { limit: 3 })) +
+          preventFold(an) +
+          jumpFold(an) +
+          stateFold(an) +
+          guardFold(an) +
+          proFold(an) +
+          weekFold(an) +
+          careFold(an) +
+          extraFold(gp, pb)) +
       '</section>';
   }
 
@@ -950,7 +997,12 @@
    * (옛 약점 탭의 순서 그대로 — 왜 이렇게 하는지 → 어떻게 하는지) */
   function easyGuide(an, drills) {
     if (!BM.beginner) return '';
-    var names = (drills || []).map(function (d) { return d.name; }).concat(an.weakness || []);
+    /* bm-v1.135.0 — 무릎·발목 통증(또는 회복 우선 날)로 드릴이
+     * 상체·스트레칭·회복으로 바뀐 날에는 기술 설명을 붙이지 않습니다.
+     * 예전에는 '무릎 쉬기' 안내 바로 아래에 '"처음이라면 · 쉬운 설명 드라이브"'가
+     * 함께 붙어 흐름을 끊었습니다(2026-12-03 18시 점검). */
+    var names = (drills || []).map(function (d) { return d.name; });
+    if (!recoveryModeOf(an)) names = names.concat(an.weakness || []);
     return BM.beginner.easyGuideHtml(names);
   }
 
@@ -962,17 +1014,34 @@
       (sum.count ? sum.count + '경기 ' + sum.wins + '승 ' + sum.losses + '패' : '')].filter(Boolean).join(' · ');
   }
 
-  /* 저장 직후 스트립 (bm-v1.80.0 → 2026-11-30 한 곳) — 방금 쓴 오늘 운동이 그대로 담긴 스매시 임팩트 공유 카드로 바로.
+  /* 방금 쓴 일지 한 줄 요약 (bm-v1.135.0)
+   * 예전에는 컨디션 '짧은 이름(무난)'만 남아 "무난" 한 단어가 덩그러니 뜨고,
+   * 운동 시간·아픈 부위는 빠졌습니다(2026-12-03 18시 점검).
+   * 이제 컨디션은 '무난한 컨디션'처럼 읽히는 이름으로 쓰고, 시간 · 아픈 부위 · 오늘 한 훈련까지 담습니다. */
+  function shareNowSummary(rec) {
+    if (!rec) return '';
+    var bits = [];
+    var cond = (rec.cond != null && D.condBandOf) ? D.condBandOf(rec.cond) : null;
+    if (cond) bits.push(cond.label || cond.short);
+    if (rec.minutes) bits.push(rec.minutes + '분');
+    if (rec.intensity) bits.push('강도 ' + rec.intensity);
+    var pain = U.uniq((rec.pain || []).filter(Boolean));
+    if (pain.length) bits.push(pain.slice(0, 2).join('·') + ' 통증');
+    var done = U.uniq((rec.done || []).filter(Boolean));
+    var weak = U.uniq((rec.weakness || []).filter(Boolean));
+    if (done.length) bits.push(done.slice(0, 2).join('·') + (done.length > 2 ? ' +' + (done.length - 2) : ''));
+    /* 오늘 아쉬웠던 기술도 한 줄에 — 훈련 이름과 같은 값이면 두 번 쓰지 않습니다 */
+    var weakRest = weak.filter(function (w) { return done.indexOf(w) < 0; }).slice(0, done.length ? 1 : 2);
+    if (weakRest.length) bits.push(weakRest.join('·'));
+    if (!bits.length) bits.push('오늘 기록 그대로');
+    else if (bits.length === 1) bits.push('오늘 운동 기록');
+    return bits.join(' · ');
+  }
+
+  /* 저장 직후 스트립 (bm-v1.80.0 → 2026-11-30 한 곳 → bm-v1.135.0 요약 문구)
    * 화면 아래 띄우던 중복 바를 걷어내고, 저장 직후 공유 입구는 이 카드 한 곳만 남겼습니다. */
   function shareNowHtml(state, rec) {
     var rc = BM.racketcustom;
-    var cond = (rec && rec.cond != null && D.condBandOf) ? D.condBandOf(rec.cond) : null;
-    var bits = [];
-    if (rec && rec.minutes) bits.push(rec.minutes + '분');
-    if (cond) bits.push(cond.short);
-    if (rec && rec.intensity) bits.push('강도 ' + rec.intensity);
-    var focus = rec && ((rec.weakness || [])[0] || (rec.done || [])[0]);
-    if (focus) bits.push(focus);
     var gain = rc ? rc.pointsToday(state) : 0;
     var rkOn = !BM.sharecard || typeof BM.sharecard.racketOn !== 'function' ? true : BM.sharecard.racketOn();
     /* bm-v1.120.0 — 카드 안에 또 상자를 넣고 버튼 3개를 쌓던 자리를,
@@ -982,7 +1051,7 @@
       '<div class="sharebar__top">' +
         '<span class="sharebar__rk" aria-hidden="true">' + (rc ? rc.miniHtml(rc.customOf(state.me), { level: 'prime' }) : '') + '</span>' +
         '<div class="sharebar__hd"><p class="sharebar__t">📸 방금 쓴 오늘 운동 그대로 공유하기</p>' +
-        '<p class="sharebar__s">' + U.esc(bits.join(' · ')) + (gain ? ' · +' + gain + 'P' : '') + '</p></div>' +
+        '<p class="sharebar__s">' + U.esc(shareNowSummary(rec)) + (gain ? ' · +' + gain + 'P' : '') + '</p></div>' +
         '<button type="button" class="sharebar__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
       '</div>' +
       '<div class="sharebar__acts">' +
@@ -1018,8 +1087,21 @@
   function lastFillSource(state) {
     var recs = (state && state.data && state.data.records) || [];
     var editId = state && state.ui && state.ui.editLogId;
+    var editRec = null;
+    if (editId) {
+      for (var j = 0; j < recs.length; j++) {
+        if (String(recs[j].id) === String(editId)) { editRec = recs[j]; break; }
+      }
+    }
+    /* bm-v1.135.0 — '지난 운동'은 **오늘 이전**의 가장 최근 운동을 우선합니다.
+     * 저장 직후 방금 쓴 오늘 일지를 그대로 불러오면 같은 날 일지를 두 번 저장하기 쉽습니다
+     * (2026-12-03 18시 점검). 지난 일지를 고치는 중이면 그 일지보다 앞선 운동에서 가져옵니다. */
+    var before = editRec ? String(editRec.date || U.ymd()) : U.ymd();
     for (var i = 0; i < recs.length; i++) {
-      if (!editId || String(recs[i].id) !== String(editId)) return recs[i];
+      if (editId && String(recs[i].id) === String(editId)) continue;
+      var d = String(recs[i].date || '');
+      if (!d) continue;
+      if (d < before) return recs[i];
     }
     return null;
   }
@@ -1067,6 +1149,17 @@
   function quickFillSig(state) {
     var rec = lastFillSource(state);
     return rec ? String(rec.id || '') + '|' + String(rec.date || '') : '';
+  }
+
+  /* 저장 직후에만 폼 맨 위에 남기는 한 줄 (bm-v1.135.0)
+   * 칸이 비워진 것이 '저장이 안 됐다'로 보이지 않게, 방금 저장한 요약과 다음 할 일을 알려 줍니다.
+   * 새 값을 하나라도 고르면 setDraft가 lastSavedLog를 지워 이 줄도 함께 사라집니다. */
+  function savedNote(state) {
+    var rec = state && state.ui && state.ui.lastSavedLog;
+    if (!rec) return '';
+    return '<div class="savednote" data-log-saved role="status">' + UI.icon('check') +
+      '<span><b>방금 저장했어요.</b> ' + U.esc(fillSummary(rec)) +
+      '<br>아래 칸은 새 일지용으로 비워 뒀어요 — 오늘 한 번 더 쳤다면 이어서 적어 주세요.</span></div>';
   }
 
   /* 자리(슬롯)는 늘 있고 내용만 바뀍니다 — 첫 일지를 저장하는 순간 그 자리에서 버튼이 나타나고,
@@ -2155,7 +2248,10 @@
             '<div class="row mt8"><button type="button" class="linkbtn" data-act="cancel-edit">수정 취소</button></div></div>'
           : '') +
 
-        /* bm-v1.79.0 — 입력 폼 맨 위 '⚡ 지난 운동 그대로 채우기' (직전 일지가 있을 때만) */
+        /* bm-v1.135.0 — 저장 직후 한 줄(방금 저장했어요 · 아래 칸은 비워 뒀어요) */
+        savedNote(state) +
+
+        /* bm-v1.79.0 — 입력 폼 맨 위 '⚡ 지난 운동 그대로 채우기' (오늘 이전 지난 일지가 있을 때만) */
         quickFillSlot(state) +
 
         /* v1.56 — 컨디션은 5단계 구간 카드(세로 5줄)로 고릅니다. 훈련강도는 그대로 슬라이더 */
@@ -2947,6 +3043,10 @@
   view.quickFillSig = quickFillSig;
   view.shareRecordOf = shareRecordOf;           /* v1.62: 입구별로 열 일지 고르기 */
   view.shareNowHtml = shareNowHtml;             /* v1.80: 저장 직후 공유 스트립 */
+  view.shareNowSummary = shareNowSummary;       /* v1.135: 방금 쓴 일지 한 줄 요약 */
+  view.savedNote = savedNote;                   /* v1.135: 저장 직후 폼 위 한 줄 */
+  view.recoveryModeOf = recoveryModeOf;         /* v1.135: 통증·회복 우선 날 */
+  view.moreFold = moreFold;
   view.sharePreview = sharePreview;
   view.analysisCard = analysisCard;
   view.challengeBlock = challengeBlock;

@@ -189,7 +189,7 @@
     eq(patch.cond, 6, '컨디션');
     eq(patch.intensity, 7, '강도');
     eq(patch.weakness.join(','), '풋워크,스매시', '약점 칩');
-    /* bm-v1.136.0 — 버튼 이름('지난 운동 그대로')과 동작을 맞춰 완료 훈련도 함께 채웁니다 */
+    /* bm-v1.137.0 — 버튼 이름('지난 운동 그대로')과 동작을 맞춰 완료 훈련도 함께 채웁니다 */
     eq((patch.done || []).join(','), '스트록', '완료 훈련도 함께');
     eq(patch.pain, undefined, '아픈 부위는 그대로');
     eq(patch.games, undefined, '게임 점수는 그대로');
@@ -203,7 +203,7 @@
     eq(Object.keys(patch).length, 0, '빈 일지에서는 채울 값 없음');
     var state = stateOf([], { data: { records: [{ id: 'x', date: '2026-11-20', note: '메모만' }] } });
     eq(BM.views.log.quickFillBar(state), '', '채울 값이 없으면 버튼 숨김');
-    /* bm-v1.136.0 — 완료 훈련만 있는 지난 일지도 이제 '그대로 채우기'로 이어집니다 */
+    /* bm-v1.137.0 — 완료 훈련만 있는 지난 일지도 이제 '그대로 채우기'로 이어집니다 */
     var doneOnly = stateOf([], { data: { records: [{ id: 'd', date: '2026-11-21', done: ['스트록', '풋워크'] }] } });
     includes(BM.views.log.quickFillBar(doneOnly), '지난 운동 그대로 채우기', '훈련만 있어도 버튼이 보인다');
     eq(BM.views.log.fillPatchOf({ id: 'd', date: '2026-11-21', done: ['스트록', '스트록', ' 풋워크 '] }).done.join(','),
@@ -228,8 +228,11 @@
 
   test('v1.79 채우기: 저장한 일지 → 채우기 → 저장이 한 번에 이어진다', function () {
     return freshStore({ empty: true }).then(function (store) {
+      /* bm-v1.135.0 — '지난 운동'은 오늘 이전 일지에서 가져옵니다(같은 날 중복 저장 방지).
+       * 그래서 '어제 친 운동'을 저장해 두고, 오늘 화면에서 그대로 채웁니다. */
+      var yesterday = U.ymd(U.addDays(new Date(), -1));
       store.actions.setDraft({
-        minutes: 60, cond: 8, intensity: 6, weakness: ['풋워크'], note: '첫 일지', done: ['스트록']
+        date: yesterday, minutes: 60, cond: 8, intensity: 6, weakness: ['풋워크'], note: '첫 일지', done: ['스트록']
       });
       var saved = store.actions.saveLog();
       ok(saved && saved.ok, '첫 일지 저장');
@@ -254,6 +257,8 @@
       var second = store.actions.saveLog();
       ok(second && second.ok, '고쳐서 저장');
       eq(store.state.data.records[0].minutes, 70, '고친 값으로 저장');
+      /* 방금 저장한 오늘 일지는 다시 '지난 운동'으로 잡히지 않습니다 */
+      eq(BM.views.log.quickFillBar(store.state).indexOf('70분'), -1, '오늘 일지는 지난 운동으로 안 쓰인다');
       return store.flush();
     });
   });
@@ -420,15 +425,15 @@
 
   test('v1.79 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.136.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.136.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.136.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261203-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.137.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.137.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.137.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261204-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.136.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.136.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 130, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.136.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.137.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.137.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 131, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.137.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v179.test.js', '테스트 목록 배선');
     includes(readRoot('styles.css'), '.cheerbtn', '응원 버튼 스타일');
     includes(readRoot('styles.css'), '.quickfill', '채우기 버튼 스타일');

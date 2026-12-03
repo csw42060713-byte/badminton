@@ -2074,7 +2074,7 @@
   var REST_LOAD_WORDS = ['풋워크', '육각', '인터벌', '점프', '스매시', '연속', '전력', '셔틀런', '버피', '달리기'];
 
   function restDayDrills(drills, cond, level) {
-    var out = { drills: (drills || []).slice(), note: '', swapped: [] };
+    var out = { drills: (drills || []).slice(), note: '', swapped: [], mode: '' };
     var band = (BM.domain && BM.domain.condBandOf) ? BM.domain.condBandOf(cond) : null;
     if (!band || band.id !== 'rest') return out;
     out.swapped = (drills || []).filter(function (d) { return drillLoadHit(d, REST_LOAD_WORDS); })
@@ -2083,13 +2083,14 @@
       return { name: d.name, level: level || LEVEL_FALLBACK, method: d.method, sets: d.sets, point: d.point };
     });
     out.note = '컨디션 ' + band.min + '~' + band.max + '점(회복 우선)이라 고강도 대신 회복·가벼운 기술 점검 3가지로 바꿨어요.';
+    out.mode = 'rest';    /* bm-v1.135.0 — 화면이 '회복 우선 날'로 접힘을 줄일 수 있게 */
     return out;
   }
 
   /* 통증 부위 → 부담 없는 드릴 3개 + 화면에 쓸 안내 한 줄 */
   function painSafeDrills(drills, areas, level) {
     var list = U.uniq((areas || []).filter(Boolean));
-    var out = { drills: (drills || []).slice(), note: '', swapped: [] };
+    var out = { drills: (drills || []).slice(), note: '', swapped: [], mode: '' };
     if (!list.length) return out;
     var kind = painAreaKind(list);
     var words = [];
@@ -2105,6 +2106,7 @@
       out.swapped = (drills || []).filter(function (d) { return drillLoadHit(d, words); }).map(function (d) { return d.name; });
       out.note = list.join('·') + ' 통증이 있어 오늘 추천 드릴은 ' + list.join('·') +
         '에 부담이 큰 동작 대신 상체·스트레칭·회복 3가지로 바꿨어요.';
+      out.mode = 'pain';   /* bm-v1.135.0 — 다리를 쓰지 않는 날: 기술 드릴 안내·기술 접힘을 감춥니다 */
       return out;
     }
 
@@ -3552,7 +3554,9 @@
         note: [drillSwap.note || '', jumpSwap.note || '', restSwap.note || ''].filter(Boolean).join(' '),
         swapped: (drillSwap.swapped || []).concat(jumpSwap.swapped || []).slice(),
         jumpSwapped: (jumpSwap.swapped || []).slice(),
-        areas: painList.slice()
+        areas: painList.slice(),
+        /* bm-v1.135.0 — 'pain'(다리를 쓰지 않는 상체·스트레칭·회복) · 'rest'(회복 우선) · ''(평소) */
+        mode: drillSwap.mode || restSwap.mode || ''
       },
       care: care,
       prevent: prevent,

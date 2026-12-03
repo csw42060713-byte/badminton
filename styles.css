@@ -2834,6 +2834,24 @@ summary { display: list-item; }
 .fold--pro .fold__body > .fold { margin-top: 10px; border-top: 1px dashed var(--line); }
 .fold--pro .fold__body > .fold:first-child { margin-top: 6px; border-top: 0; }
 .fold--pro .fold__body > .fold .fold__sum { min-height: 46px; }
+
+/* bm-v1.135.0 — 통증·회복 우선 날: 나머지 안내를 '더 보기' 한 접기에 모읍니다 (v1.72와 같은 결) */
+.fold--more .fold__body > .fold { margin-top: 10px; border-top: 1px dashed var(--line); }
+.fold--more .fold__body > .fold:first-child { margin-top: 6px; border-top: 0; }
+.fold--more .fold__body > .fold .fold__sum { min-height: 46px; }
+
+/* bm-v1.135.0 — 저장 직후 폼 맨 위 한 줄(방금 저장했어요 · 아래 칸은 비워 뒀어요) */
+.savednote {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 2px 0 10px; padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--good) 26%, transparent);
+  background: color-mix(in srgb, var(--good) 10%, transparent);
+  color: color-mix(in srgb, var(--good) 72%, var(--text));
+  font-size: 12.5px; line-height: 1.5;
+}
+.savednote b { font-weight: 800; }
+.savednote .ico { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; color: var(--good); }
 /* 통증으로 드릴을 바꿨을 때 한 줄 — 드릴 제목 바로 아래 */
 .drill__swap { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 10px;
   background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--text-2); }

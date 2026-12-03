@@ -1178,8 +1178,13 @@
         state.analysis = built.an;
         state.ui.tab = 'log';
         state.ui.lastSavedLog = entity;   /* 저장 직후 '커뮤니티에 공유' 카드용 */
-        commit();
+        /* bm-v1.135.0 — 저장하면 입력칸을 새 일지용으로 비웁니다.
+         * 예전에는 commit() 뒤에 비워서 화면이 그 사실을 몰랐고, 앱의 저장 버튼은
+         * keepDraft로 초안을 남겨 두어 방금 쓴 컨디션·무릎·시간이 그대로 남았습니다.
+         * (같은 날 일지를 한 번 더 저장하기 쉬웠습니다 — 2026-12-03 18시 점검)
+         * 이제 초안을 먼저 비우고 알린 뒤(commit) 화면이 빈 폼을 그립니다. */
         if (opts.keepDraft !== true) { state.drafts.log = defaultDraft(); clearDraftCache(); }
+        commit();
         return { ok: true, entity: entity, analysis: built.an };
       },
 

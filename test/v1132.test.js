@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1132.test.js — bm-v1.136.0 (100회 테스트 후속 6건 · 로컬 미리보기)
+ * test/v1132.test.js — bm-v1.137.0 (100회 테스트 후속 6건 · 로컬 미리보기)
  *
  *  ① MY → 내 커스텀 라켓 — 파츠를 바꾼 직후 5초 '방금 전으로 되돌리기'
  *  ② 일지 & AI — '지난 운동 그대로 채우기'가 완료 훈련까지 채운다
@@ -147,7 +147,9 @@
 
   test('v1.132 채우기: 저장 → 채우기 → 저장이 초안에 그대로 이어진다', function () {
     return freshStore().then(function (store) {
-      store.actions.setDraft({ minutes: 60, cond: 8, done: ['스트록'], note: '첫 일지' });
+      /* bm-v1.135.0 — '지난 운동'은 오늘 이전 일지에서 가져옵니다(같은 날 중복 저장 방지) */
+      var yesterday = U.ymd(U.addDays(new Date(), -1));
+      store.actions.setDraft({ date: yesterday, minutes: 60, cond: 8, done: ['스트록'], note: '첫 일지' });
       var saved = store.actions.saveLog();
       ok(saved && saved.ok, '첫 일지 저장');
       store.actions.resetDraft();

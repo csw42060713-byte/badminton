@@ -664,7 +664,9 @@
     UI.haptic(12);
 
     var chBefore = BM.domain.weekChallenge(store.state.data.records || [], {});
-    var res = store.actions.saveLog({ keepDraft: true });
+    /* bm-v1.135.0 — 저장하면 초안을 비웁니다(예전 keepDraft: true 는 방금 쓴 값을
+     * 폼에 남겨 두어 같은 날 일지를 한 번 더 저장하기 쉬웠습니다). */
+    var res = store.actions.saveLog();
     if (res.ok) {
       /* bm-v1.80.0 — 저장 순간, 라켓이 스매시처럼 터지며 오늘 운동 수치가 퍼지는 짧은 연출(0.88초) */
       if (!res.updated && BM.racketcustom && BM.racketcustom.burst) {
@@ -678,12 +680,15 @@
       UI.toast((res.updated ? '일지를 수정했어요. 같은 기록이 그대로 갱신됐어요.' : '일지를 저장했어요. AI 분석을 준비했어요.') +
         challengeToast(chBefore, store.state.data.records));
       setTimeout(function () {
-        /* 수정 저장이 끝났으면 입력칸을 새 일지로 돌리고(수정 모드 해제) */
-        if (res.updated) { repaint(); return; }
         btn.dataset.busy = '0';
         btn.classList.remove('is-busy');
         if (label) label.textContent = '저장하고 AI 분석';
-      }, res.updated ? 520 : 1100);
+        /* bm-v1.135.0 — 저장·수정 저장 모두 화면을 다시 그려
+         * 입력칸을 빈 새 일지로 돌리고(수정이면 수정 모드 해제),
+         * 방금 저장한 값이 폼에 남지 않게 합니다.
+         * 새 저장은 스매시 연출(0.88초)이 끝난 뒤에 그립니다. */
+        repaint();
+      }, res.updated ? 520 : 900);
       setTimeout(function () {
         var an = el('main') && el('main').querySelector('[data-region="analysis"]');
         if (an && an.scrollIntoView) an.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1262,7 +1267,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.136.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.137.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
