@@ -144,6 +144,34 @@
    *    이 줄은 '꾸미기'라고 밝히고, 하트 3개로 무엇이 열리는지 한 줄로 적습니다.
    *  · bm-v1.123.0 — 두 이름이 나란히 서도 무료/유료가 바로 갈리도록 하트로 여는 쪽은
    *    '영구'를 앞에 붙입니다(한 번 열면 계속 · 하루 1회 무료 줄과 다른 점). */
+  /* 영구 하트 부스트가 실제로 올려 주는 것 — 출석·광고 두 가지뿐입니다 (12-03)
+   *  · 해금해도 프로필 프레임·배경·아이콘·배지·라켓 파츠는 열리지 않습니다(각각 따로 엽니다).
+   *  · 숫자는 규칙값(HEART_RULES)에서 계산해 문구가 규칙과 어긋나지 않게 합니다:
+   *    출석 1→2 · 광고 1→2 · 하루 최대 +6(출석 1회 + 광고 5회). */
+  function boostGain(hearts) {
+    var R = (D && D.HEART_RULES) || {};
+    var b = (hearts && hearts.boost) || {};
+    var up = Math.max(1, Number(b.bonus) || Number(D && D.BOOST_BONUS) || 1);
+    var ck = Math.max(1, Number(R.CHECKIN) || 1);
+    var ad = Math.max(1, Number(R.AD_REWARD) || 1);
+    var perDay = Math.max(1, Number(R.AD_PER_DAY) || 5);
+    return { up: up, checkin: ck, checkinTo: ck + up, ad: ad, adTo: ad + up, cap: up * (1 + perDay) };
+  }
+
+  /* 한 줄 문구용 — '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +6개' */
+  function boostGainText(hearts) {
+    var g = boostGain(hearts);
+    return '출석 +' + g.checkin + '→+' + g.checkinTo + ' · 광고 +' + g.ad + '→+' + g.adTo + ' · 하루 최대 +' + g.cap + '개';
+  }
+
+  function boostPerks(hearts) {
+    var g = boostGain(hearts);
+    return '<span class="boostline__perks">' +
+      '<em>출석 +' + g.checkin + '→+' + g.checkinTo + '</em>' +
+      '<em>광고 +' + g.ad + '→+' + g.adTo + '</em>' +
+      '<em>하루 최대 +' + g.cap + '개</em></span>';
+  }
+
   function boostLine(hearts) {
     var b = (hearts && hearts.boost) || {};
     var price = Math.max(1, Number(b.price) || 3);
@@ -158,7 +186,8 @@
       UI.icon('spark') +
       '<span class="boostline__txt">' +
       '<span class="boostline__t">영구 하트 부스트 · 꾸미기</span>' +
-      '<span class="boostline__s">' + U.esc(sub) + '</span></span>' + btn + '</div>';
+      '<span class="boostline__s">' + U.esc(sub) + '</span></span>' +
+      boostPerks(hearts) + btn + '</div>';
   }
 
   /* 하트 부스트 열기/켜기/끄기 (bm-v1.64.0)
@@ -196,8 +225,10 @@
             need: price,
             intro: function (s) {
               return '<p class="sheet__text">영구 하트 부스트 — <b>하트 ' + price +
-                '개</b>로 한 번 열면 계속 써요. 지금 <b>' + s.balance + '개</b> 있어요.' +
-                (s.balance < price ? ' <span class="warn">' + (price - s.balance) + '개 부족</span>' : '') + '</p>';
+                '개</b>로 한 번 열면 계속 써요. ' + U.esc(boostGainText(hearts)) + '를 더 받아요. ' +
+                '지금 <b>' + s.balance + '개</b> 있어요.' +
+                (s.balance < price ? ' <span class="warn">' + (price - s.balance) + '개 부족</span>' : '') +
+                '<br><small class="hint">프레임·배지 같은 다른 꾸미기는 이 해금에 포함되지 않아요.</small></p>';
             },
             continueLabel: '열기',
             onContinue: function () { runBoost(ctx, true, after); }
@@ -538,7 +569,7 @@
   function sharePanel(state) {
     var n = ((state.data && state.data.records) || []).length;
     return '<p class="sheet__text">운동 기록이나 대회 사진을 인스타 카드로 만들어 스토리에 올려요. ' +
-      '카드 문구는 민턴일기 · 민턴기록 같은 프리셋에서 고르거나 직접 쓸 수 있어요. ' +
+      '카드 문구는 셔틀릭스 · 민턴기록 같은 프리셋에서 고르거나 직접 쓸 수 있어요. ' +
       '매거진 · 필름 · 투명 스티커 중에서 고르고 피드 4:5 · 스토리 9:16으로 저장해요. ' +
       '사진은 폰 안에서만 합쳐지고 서버로 보내지 않아요.</p>' +
       '<div class="row gap8 mt8">' +

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1127.test.js — bm-v1.135.0 (바탕화면 APK v6)
+ * test/v1127.test.js — bm-v1.136.0 (바탕화면 APK v6)
  *   "지금 내가 쓰는 거 그대로 바탕화면에" · "스매시도 안되고 셔틀이 생기지도 않아" · "오라도 다 안 생기는거 같아"
  *
  *   실기기 영상에서 확인된 것:
@@ -180,7 +180,7 @@
   /* ---- 3. 스매시 & 셔틀콕 ---- */
   test('v1.128 앱: 스매시 임팩트가 손가락이 아니라 헤드 정타에서 터진다', function () {
     if (!hasNode) return;
-    /* bm-v1.135.0 — v7 부터 임팩트·셔틀콕은 WallpaperMotion 이 헤드 좌표에서 냅니다 */
+    /* bm-v1.136.0 — v7 부터 임팩트·셔틀콕은 WallpaperMotion 이 헤드 좌표에서 냅니다 */
     var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
       readRoot('android-wallpaper/WallpaperMotion.java');
     includes(svc, 'headX', '헤드 좌표');
@@ -215,15 +215,15 @@
   /* ---- 4. 버전 ---- */
   test('v1.128 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.135.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.135.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.135.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.135.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261203-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.136.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.136.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.136.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.136.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261203-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.135.0', 'TWA 이름');
-    eq(twa.appVersionCode, 129, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.135.0', 'README 이력');
+    eq(twa.appVersionName, '1.136.0', 'TWA 이름');
+    eq(twa.appVersionCode, 130, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.136.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1127.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
   });

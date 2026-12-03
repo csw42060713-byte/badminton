@@ -142,7 +142,7 @@
       big: { value: '90', unit: '분', label: '운동 시간' },
       bigLine: '90분 · 2승 1패',
       stats: [{ label: '경기', value: '2승 1패' }, { label: '연속 기록', value: '5일' }],
-      meta: '민호와 함께 · vs 지호', metaLine: '나래울체육관', phrase: '민턴일기', label: '2승 1패 · 11/23 (일)',
+      meta: '민호와 함께 · vs 지호', metaLine: '나래울체육관', phrase: '셔틀릭스', label: '2승 1패 · 11/23 (일)',
       date: '11/23 (일)',
       comp: null
     };
@@ -153,6 +153,9 @@
   function compSpec(patch) {
     var s = {
       mode: 'comp', top: '11/22 (일)', kicker: '○○시 오픈 배드민턴 대회',
+      /* 카드에 직접 쓴 문구가 없으면 기본 문구(셔틀릭스)는 메타 줄에 넣지 않고
+       * 대회 정보(종목·파트너)를 보여 줍니다 — 그 기본 상태를 그대로 재현합니다. */
+      phrase: '셔틀릭스',
       big: { value: '준우승', unit: '', label: '성적' }, bigLine: '준우승 · B조 복식',
       stats: [{ label: '종목', value: 'B조 복식' }, { label: '파트너', value: '민호' }],
       meta: '', metaLine: '○○시 오픈 배드민턴 대회', label: '○○시 오픈 배드민턴 대회 · B조 복식'
@@ -344,7 +347,7 @@
     eq(m.log.ops[0], 'clearRect', '투명하게 비우고 시작');
     eq(m.log.rects.length, 0, '배경 사각형 없음');
     includes(m.log.texts.join('|'), '90', '큰 숫자');
-    includes(m.log.texts.join('|'), '민턴일기', '문구 한 줄');
+    includes(m.log.texts.join('|'), '셔틀릭스', '문구 한 줄');
     ok(m.log.strokes >= 4, '셔틀콕 라인 아이콘');
     ok(m.log.textColors.indexOf('#ffffff') >= 0, '사진 위에서도 읽히게 흰 글씨');
   });
@@ -424,7 +427,7 @@
     includes(spec.top, '나래울체육관', '위 줄 체육관');
     includes(spec.meta, '민호와 함께', '파트너');
     includes(spec.meta, 'vs 지호', '라이벌');
-    eq(spec.phrase, '민턴일기', '카드 문구 기본값');
+    eq(spec.phrase, '셔틀릭스', '카드 문구 기본값');
     includes(spec.label, '2승 1패', '스티커 한 줄');
   });
 
@@ -614,13 +617,13 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.135.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.136.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.135.0'", 'app.js');
-    includes(index, 'styles.css?v=20261203-3', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.135.0', 'TWA 이름');
-    eq(twa.appVersion, '1.135.0', 'TWA 버전');
-    eq(twa.appVersionCode, 129, 'TWA 코드');
+    includes(app, "version: 'v1.136.0'", 'app.js');
+    includes(index, 'styles.css?v=20261203-4', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.136.0', 'TWA 이름');
+    eq(twa.appVersion, '1.136.0', 'TWA 버전');
+    eq(twa.appVersionCode, 130, 'TWA 코드');
     includes(index, 'js/sharecard.js', 'index 스크립트');
   });
 

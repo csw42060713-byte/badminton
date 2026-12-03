@@ -26,7 +26,7 @@
  *    시트의 '꾸밈 배지'를 켰을 때만 마지막에 얹습니다(영수증 종이에는 얹지 않음).
  *  · 색은 5종(나이트·코트 블루·선셋·사쿠라·챔피언 골드)에서 포인트 1색만 씁니다.
  *  · 사진 밝기 3단계(원본·살짝 어둡게·감성 어둡게)로 밝은 체육관 사진에서도 글씨가 살아납니다.
- *  · 문구는 프리셋 5종(민턴일기 · 오늘도, 배드민턴 · 민턴기록 · 민턴성장기 · COURT TIME)에서
+ *  · 문구는 프리셋 5종(셔틀릭스 · 오늘도, 배드민턴 · 민턴기록 · 민턴성장기 · COURT TIME)에서
  *    한 번에 고르거나 '직접 쓰기'로 24자까지 씁니다. 고른 문구는 매거진 · 필름 · 스티커
  *    세 디자인 모두에 제목 줄로 들어가고, 마지막에 고른 디자인·비율·색·문구는
  *    이 기기(localStorage)에 가볍게 기억해 다음에 또 고르지 않아도 됩니다.
@@ -63,7 +63,7 @@
   var MONO = '"SF Mono","JetBrains Mono","Roboto Mono",ui-monospace,SFMono-Regular,Menlo,"Noto Sans Mono","Nanum Gothic Coding",monospace';
 
   var MODES = [
-    { id: 'today', name: '오늘 운동', note: '민턴일기 · 운동 기록' },
+    { id: 'today', name: '오늘 운동', note: '셔틀릭스 · 운동 기록' },
     { id: 'comp', name: '대회 인증', note: '메달 · 상장 사진 위에' }
   ];
 
@@ -73,7 +73,7 @@
    * 실제 배드민턴 동호인·선수 인스타 게시물에서 가장 많이 쓰는 짧은 문구만 골랐습니다.
    * '직접 쓰기'는 입력칸에 포커스만 옮기고, 타이핑한 문구가 그대로 카드에 들어갑니다. */
   var PHRASES = [
-    { id: 'mintern', text: '민턴일기', note: '매일 쓰는 기록' },
+    { id: 'mintern', text: '셔틀릭스', note: '앱 이름으로' },
     { id: 'today', text: '오늘도, 배드민턴', note: '오늘 하루도' },
     { id: 'record', text: '민턴기록', note: '숫자로 남기기' },
     { id: 'growth', text: '민턴성장기', note: '느는 중' },
@@ -1583,7 +1583,7 @@
       var cPa = (spec.comp && spec.comp.partner) || '';
       if (cEv) cbits0.push(cEv);
       if (cPa) cbits0.push('파트너 ' + cPa);
-      /* 직접 쓴 제목은 짧은 한 줄 끝에 — 기본 문구('민턴일기')는 카드에 넣지 않습니다 */
+      /* 직접 쓴 제목은 짧은 한 줄 끝에 — 기본 문구('셔틀릭스')는 카드에 넣지 않습니다 */
       if (spec.phrase && spec.phrase !== DEFAULT_PHRASE) cbits0.push(spec.phrase);
       shortLine = cbits0.join('  ·  ');
     }

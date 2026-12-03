@@ -4943,7 +4943,9 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 /* 하트 부스트 한 줄 (bm-v1.64.0) — MY 하트 카드 · 꾸미기 시트 공용
  *  왼쪽: 이름 / 가운데: 상태 설명 / 오른쪽: 열기·켜기·끄기 칩 */
 .boostline {
-  display: flex; align-items: center; gap: 7px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 2px 7px;
   margin-top: 6px; padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -4951,9 +4953,19 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
   font-size: 11.5px; color: var(--text-2);
 }
 .boostline .ico { flex: none; width: 14px; height: 14px; color: var(--muted); }
-.boostline__txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.boostline__txt { min-width: 0; display: grid; gap: 1px; }
 .boostline__t { font-weight: 800; color: var(--text); flex: none; }
 .boostline__s { min-width: 0; font-size: 11px; line-height: 1.35; color: var(--muted); }
+/* 영구 하트 부스트가 올려 주는 값 — 출석·광고·하루 최대 (12-03) */
+.boostline__perks {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;
+}
+.boostline__perks em {
+  font-style: normal; font-size: 10px; font-weight: 800; line-height: 1;
+  padding: 4px 7px; border-radius: 999px;
+  color: var(--text-2); border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
 .boostline .chip { flex: none; }
 .boostline.is-on {
   border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
@@ -4961,6 +4973,9 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 }
 .boostline.is-on .ico { color: var(--accent); }
 .boostline.is-on .boostline__s { color: var(--text); font-weight: 700; }
+.boostline.is-on .boostline__perks em {
+  color: var(--text); border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+}
 [data-theme="th_night"] .ptnchip.is-on,
 [data-theme="th_court"] .ptnchip.is-on { color: var(--accent); }
 
@@ -7081,10 +7096,18 @@ body {
   box-shadow: 0 1px 2px rgba(0,0,0,0.18);
 }
 .sc__design--sticker i { background: repeating-conic-gradient(rgba(255,255,255,0.10) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px, #0e1512; }
+/* 스티커(투명) 그림 — 체크 무늬(투명) 위에 흰 스티커 한 장을 살짝 기울여 얹습니다.
+ * 예전엔 여기에 숫자 '65'가 남아 있어 버튼 안에 의미 없는 숫자처럼 보였습니다(12-03). */
 .sc__design--sticker i::after {
-  content: '65'; position: absolute; left: 7px; bottom: 5px;
-  font-size: 20px; font-weight: 900; color: #fff; line-height: 1;
-  text-shadow: 0 1px 5px rgba(0,0,0,0.65);
+  content: ''; position: absolute; left: 13%; right: 13%; top: 31%; bottom: 31%;
+  border-radius: 999px; background: #fff;
+  transform: rotate(-6deg);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.9);
+}
+.sc__design--sticker i::before {
+  content: ''; position: absolute; z-index: 1; left: 25%; top: 50%; width: 6px; height: 6px;
+  margin-top: -3px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
 }
 
 /* 비율 2종 — 작은 프레임 그림 + 이름 */

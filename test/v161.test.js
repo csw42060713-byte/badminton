@@ -8,7 +8,7 @@
  *
  *   1) '오운완' 고정 표기를 카드·시트·MY 어디에도 쓰지 않는다
  *      (MY 메뉴 줄은 '셔틀릭스 · 대회 인증' — 2026-11-30 옛 이름 정리).
- *   2) 프리셋 5종(민턴일기 · 오늘도, 배드민턴 · 민턴기록 · 민턴성장기 · COURT TIME)
+ *   2) 프리셋 5종(셔틀릭스 · 오늘도, 배드민턴 · 민턴기록 · 민턴성장기 · COURT TIME)
  *      + '직접 쓰기'(24자) — 고른/쓴 문구가 매거진 · 필름 · 스티커 셋 다에 들어간다.
  *   3) 줄바꿈·제어문자 정리 · 24자 상한 · HTML 이스케이프(캔버스는 fillText).
  *   4) 대회 카드도 제목 한 줄을 바꿀 수 있다.
@@ -73,7 +73,7 @@
   function uiState(patch) {
     var s = {
       mode: 'today', design: 'magazine', ratio: 'feed', shade: 'original', palette: 'night', recordId: 'r_v161', photo: null,
-      phrase: '민턴일기', phraseComp: '민턴일기',
+      phrase: '셔틀릭스', phraseComp: '셔틀릭스',
       gym: '나래울체육관', partner: '민호', rival: '지호', contest: '', event: '', result: '우승',
       compPartner: '', date: '2026-11-23'
     };
@@ -124,7 +124,7 @@
   function cardSpec(patch) {
     var s = {
       mode: 'today', design: 'magazine', ratio: 'feed', shade: 'original', palette: 'night', photo: null,
-      phrase: '민턴일기',
+      phrase: '셔틀릭스',
       top: '11/23 (일) · 나래울체육관', kicker: '운동 시간',
       big: { value: '90', unit: '분', label: '운동 시간' },
       bigLine: '90분 · 2승 1패',
@@ -138,7 +138,7 @@
 
   function compSpec(patch) {
     var s = {
-      mode: 'comp', phrase: '민턴일기', top: '11/22 (일)', kicker: '○○시 오픈 배드민턴 대회',
+      mode: 'comp', phrase: '셔틀릭스', top: '11/22 (일)', kicker: '○○시 오픈 배드민턴 대회',
       big: { value: '준우승', unit: '', label: '성적' }, bigLine: '준우승 · B조 복식',
       stats: [{ label: '종목', value: 'B조 복식' }, { label: '파트너', value: '민호' }],
       meta: '', metaLine: '○○시 오픈 배드민턴 대회', label: '○○시 오픈 배드민턴 대회 · B조 복식'
@@ -153,19 +153,19 @@
    * 1. 프리셋 — 실제 게시물에서 많이 쓰는 다섯 문구 + 직접 쓰기
    * ========================================================= */
 
-  test('v1.61 프리셋: 민턴일기 · 오늘도, 배드민턴 · 민턴기록 · 민턴성장기 · COURT TIME 다섯 + 직접 쓰기', function () {
+  test('v1.61 프리셋: 셔틀릭스 · 오늘도, 배드민턴 · 민턴기록 · 민턴성장기 · COURT TIME 다섯 + 직접 쓰기', function () {
     var sc = SC();
     eq(sc.PHRASES.length, 5, '프리셋 5종');
     eq(sc.PHRASES.map(function (p) { return p.text; }).join('|'),
-      '민턴일기|오늘도, 배드민턴|민턴기록|민턴성장기|COURT TIME', '문구 그대로');
+      '셔틀릭스|오늘도, 배드민턴|민턴기록|민턴성장기|COURT TIME', '문구 그대로');
     eq(sc.PHRASES.map(function (p) { return p.id; }).join(','), 'mintern,today,record,growth,court', '아이디');
-    eq(sc.DEFAULT_PHRASE, '민턴일기', '기본은 민턴일기');
+    eq(sc.DEFAULT_PHRASE, '셔틀릭스', '기본은 앱 이름');
     eq(sc.PHRASE_MAX, 24, '직접 입력 24자까지');
     eq(sc.phraseById('growth').text, '민턴성장기', '아이디로 찾기');
     eq(sc.phraseById('없음'), null, '모르는 아이디');
     eq(sc.isPresetPhrase('민턴기록'), true, '프리셋이면 true');
     eq(sc.isPresetPhrase('내가 쓴 문구'), false, '직접 쓴 문구는 false');
-    eq(sc.phraseById('mintern').note, '매일 쓰는 기록', '짧은 설명');
+    eq(sc.phraseById('mintern').note, '앱 이름으로', '짧은 설명');
     /* 문구마다 24자 안 · 빈 문구 없음 */
     sc.PHRASES.forEach(function (p) {
       ok(p.text.length > 0 && p.text.length <= sc.PHRASE_MAX, p.text + ' 길이');
@@ -205,14 +205,14 @@
     ['mintern', 'today', 'record', 'growth', 'court', 'custom'].forEach(function (id) {
       includes(html, 'data-sc-phrase="' + id + '"', '칩 ' + id);
     });
-    includes(html, '>민턴일기<', '민턴일기 칩 글자');
+    includes(html, '>셔틀릭스<', '셔틀릭스 칩 글자');
     includes(html, '>오늘도, 배드민턴<', '오늘도, 배드민턴 칩 글자');
     includes(html, '>민턴기록<', '민턴기록 칩 글자');
     includes(html, '>민턴성장기<', '민턴성장기 칩 글자');
     includes(html, '>COURT TIME<', 'COURT TIME 칩 글자');
     includes(html, '>직접 쓰기<', '직접 쓰기 칩');
 
-    /* 기본은 민턴일기 — 그 칩만 눌린 상태 */
+    /* 기본은 셔틀릭스 — 그 칩만 눌린 상태 */
     includes(html, 'data-sc-phrase="mintern" aria-pressed="true"', '기본 칩 선택');
     includes(html, 'class="chip sc__phrasechip is-on" data-sc-phrase="mintern"', '기본 칩이 색으로 켜짐');
     includes(html, 'data-sc-phrase="custom" aria-pressed="false"', '직접 쓰기는 꺼짐');
@@ -221,7 +221,7 @@
     /* 직접 입력칸 — 24자 제한 · 현재 문구가 들어 있음 */
     includes(html, 'data-sc-field="phrase"', '입력칸');
     includes(html, 'maxlength="24"', '24자 제한');
-    includes(html, 'value="민턴일기"', '지금 문구');
+    includes(html, 'value="셔틀릭스"', '지금 문구');
     includes(html, '24자까지', '안내 문구');
     includes(html, 'data-sc-phrase-count', '글자 수');
     includes(html, '4/24', '지금 글자 수');
@@ -323,7 +323,7 @@
    * 4. 모델 — 일지/대회 입력 + 문구 → 카드 스펙
    * ========================================================= */
 
-  test('v1.61 모델: 오늘 카드 문구가 스펙에 들어가고 기본은 민턴일기', function () {
+  test('v1.61 모델: 오늘 카드 문구가 스펙에 들어가고 기본은 셔틀릭스', function () {
     if (!hasNode) return;
     var sc = SC();
     var state = stateOf([rec()]);
@@ -337,9 +337,9 @@
     includes(spec.label, '2승 1패', '스티커 한 줄은 스탯');
 
     sc._setState(uiState({ phrase: '' }));
-    eq(sc._specOf(ctxOf(state)).phrase, '민턴일기', '비면 기본 문구');
+    eq(sc._specOf(ctxOf(state)).phrase, '셔틀릭스', '비면 기본 문구');
     sc._setState(uiState({ phrase: '   ' }));
-    eq(sc._specOf(ctxOf(state)).phrase, '민턴일기', '공백만 있어도 기본 문구');
+    eq(sc._specOf(ctxOf(state)).phrase, '셔틀릭스', '공백만 있어도 기본 문구');
     sc._setState(uiState({ phrase: '내 문구\n둘째 줄' }));
     eq(sc._specOf(ctxOf(state)).phrase, '내 문구 둘째 줄', '줄바꿈은 공백으로');
   });
@@ -356,7 +356,7 @@
     eq(spec.kicker, '○○시 오픈 배드민턴 대회', '대회명은 kicker');
     includes(spec.label, 'B조 복식', '스티커 한 줄');
     sc._setState(uiState({ mode: 'comp', phraseComp: '' }));
-    eq(sc._specOf(ctxOf(state)).phrase, '민턴일기', '비면 기본 문구');
+    eq(sc._specOf(ctxOf(state)).phrase, '셔틀릭스', '비면 기본 문구');
   });
 
   test('v1.61 요약: 고른 문구가 카드 요약 첫머리에 남는다', function () {
@@ -430,7 +430,7 @@
       eq(safe.design, 'magazine', '모르는 디자인은 매거진');
       eq(safe.ratio, 'feed', '모르는 비율은 피드');
       eq(safe.palette, 'night', '모르는 색은 나이트');
-      eq(safe.phrase, '민턴일기', '문구가 아니면 기본');
+      eq(safe.phrase, '셔틀릭스', '문구가 아니면 기본');
       fake.setItem('bm_share_prefs_v1', '깨진 JSON');
       eq(sc._initialState(ctxOf(stateOf([rec()])), {}).design, 'magazine', '깨진 값이어도 기본');
     } finally {
@@ -497,13 +497,13 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.135.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.136.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.135.0'", 'app.js');
-    includes(index, 'styles.css?v=20261203-3', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.135.0', 'TWA 이름');
-    eq(twa.appVersion, '1.135.0', 'TWA 버전');
-    eq(twa.appVersionCode, 129, 'TWA 코드');
+    includes(app, "version: 'v1.136.0'", 'app.js');
+    includes(index, 'styles.css?v=20261203-4', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.136.0', 'TWA 이름');
+    eq(twa.appVersion, '1.136.0', 'TWA 버전');
+    eq(twa.appVersionCode, 130, 'TWA 코드');
     includes(index, 'js/sharecard.js', 'index 스크립트');
   });
 
