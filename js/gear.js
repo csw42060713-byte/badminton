@@ -332,17 +332,31 @@
     return arr.map(function (g, i) { return gearBlock(g, i, arr.length); }).join('');
   }
 
+  /* 서브 칸 이름 — 한 자루만 있는 상태면 '서브 라켓 추가하기'로 무엇이 펼쳐지는지 밝힙니다 */
+  function addLabelOf(n) {
+    return n <= 1 ? '+ 서브 라켓 추가하기' : '+ 라켓 한 자루 더';
+  }
+
   function sheetBody(me, extra) {
     var list = listOf(me);
     var arr = list.length ? list.slice() : [blank()];
-    /* '+ 라켓 한 자루 더'로 열면 빈 자루가 붙은 채로 시작합니다 (bm-v1.84.0) */
-    if (extra && arr.length < MAX_RACKETS) arr.push(blank());
+    /* '+ 라켓 한 자루 더'로 열면 빈 자루가 붙은 채로 시작합니다 (bm-v1.84.0)
+     * bm-v1.135.0 — 이미 빈 자루가 하나뿐이면(기록 없음) 두 칸을 미리 펼치지 않습니다.
+     *  처음엔 '라켓 1 · 메인' 한 칸만 보여 주고, 서브는 직접 눌러 펼치게 합니다. */
+    var lastHas = arr.length ? hasGear(arr[arr.length - 1]) : false;
+    if (extra && arr.length < MAX_RACKETS && lastHas) arr.push(blank());
+    /* 서브 칸 이름 — 한 자루만 적힌 상태면 '서브 라켓 추가하기'로 무엇이 펼쳐지는지 밝힙니다 */
+    var addLabel = addLabelOf(arr.length);
     return '' +
       '<div class="gearform" data-gear-form>' +
-      '<p class="gblock__hint">메인 라켓을 첫 줄에, 서브 라켓은 아래에 한 자루씩 적어 두세요. 최대 ' + MAX_RACKETS + '자루까지 기억해 둬요.</p>' +
+      '<p class="gblock__hint">' +
+      (arr.length <= 1
+        ? '메인 라켓부터 적어 두세요. 서브 라켓은 아래 단추를 눌러 한 자루씩 더할 수 있어요(최대 ' + MAX_RACKETS + '자루).'
+        : '메인 라켓을 첫 줄에, 서브 라켓은 아래에 한 자루씩 적어 두세요. 최대 ' + MAX_RACKETS + '자루까지 기억해 둬요.') +
+      '</p>' +
       '<div class="gblocks" data-gear-list>' + blocksHtml(arr) + '</div>' +
       '<button type="button" class="btn btn--ghost gadd" data-gear-add="1"' +
-      (arr.length >= MAX_RACKETS ? ' disabled' : '') + '>+ 라켓 한 자루 더</button>' +
+      (arr.length >= MAX_RACKETS ? ' disabled' : '') + '>' + addLabel + '</button>' +
       '<div class="row gap8 mt16">' +
       '<button type="button" class="btn btn--ghost grow" data-close="1">닫기</button>' +
       '<button type="button" class="btn btn--primary grow" data-gear-save="1">저장</button></div>' +
@@ -398,7 +412,11 @@
           if (!listHost) return;
           listHost.innerHTML = blocksHtml(list);
           var add = form.querySelector('[data-gear-add]');
-          if (add) add.disabled = list.length >= MAX_RACKETS;
+          if (add) {
+            add.disabled = list.length >= MAX_RACKETS;
+            /* 자루 수에 맞춰 단추 이름도 같이 바뀝니다 (서브 → 한 자루 더) */
+            add.textContent = addLabelOf(list.length);
+          }
         }
         form.addEventListener('click', function (ev) {
           var item = ev.target.closest('[data-gear-item]');

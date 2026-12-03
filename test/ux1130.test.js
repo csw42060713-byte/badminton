@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1130.test.js — 2026-11-30 화면 동선·사용감 점검 (미리보기 8건 · bm-v1.134.0)
+ * test/ux1130.test.js — 2026-11-30 화면 동선·사용감 점검 (미리보기 8건 · bm-v1.135.0)
  *
  *   1) 일지 저장 후 공유 바·배너 정리 — 배너는 AI 분석 카드 한 곳, 저장 바는 분석을 가리지 않음
  *   2) 코치 채팅방 — ✕ 한 번에 닫기 · 1:1 매칭 평가 카드 안 뜸
@@ -344,16 +344,16 @@
 
   test('v1.116 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.134.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.134.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.134.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.134.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261203-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.135.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.135.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.135.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.135.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261203-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.134.0', 'TWA 이름');
-    eq(twa.appVersion, '1.134.0', 'TWA 버전');
-    eq(twa.appVersionCode, 128, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.134.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.135.0', 'TWA 이름');
+    eq(twa.appVersion, '1.135.0', 'TWA 버전');
+    eq(twa.appVersionCode, 129, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.135.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1130.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

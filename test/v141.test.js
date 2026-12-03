@@ -74,16 +74,19 @@
     includes(r.compareText, '11월 8일', '비교 기간 표기');
   });
 
-  test('v1.41 월간: 이번 달 1일~오늘 · 지난달은 1일~말일', function () {
+  test('v1.41 월간: 이번 달 1일~오늘 · 지난달은 같은 날짜까지(1일~오늘 일자)', function () {
     var r = buildOf([], 'month');
     eq(r.mode, 'month', '기간 종류');
     eq(r.from, '2026-11-01', '이번 달 시작');
     eq(r.to, '2026-11-21', '오늘까지');
     eq(r.prevFrom, '2026-10-01', '지난달 시작');
-    eq(r.prevTo, '2026-10-31', '지난달 끝');
+    /* bm-v1.135.0 — 월초에 지난달 한 달 전체와 비교해 급감처럼 보이지 않게 같은 날짜까지 */
+    eq(r.prevTo, '2026-10-21', '지난달 같은 날짜까지');
+    eq(r.prevDays, 21, '지난달도 21일치');
     eq(r.days, 21, '이번 달 지난 날짜');
     includes(r.rangeText, '2026년 11월', '월 표기');
-    includes(r.compareText, '지난달', '지난달 안내');
+    includes(r.compareText, '지난달 동기', '지난달 동기 안내');
+    includes(r.compareText, '10/1~10/21', '비교 기간 날짜');
     eq(r.nextLabel, '다음 달', '다음 달');
   });
 
@@ -298,7 +301,7 @@
   });
 
   test('v1.41 입구 문구는 요청 그대로 — 📊 주간·월간 상세 리포트 보기', function () {
-    /* bm-v1.134.0 — 📊는 제목 앞 글자가 아니라 인스타 공유 카드 입구와 같은
+    /* bm-v1.135.0 — 📊는 제목 앞 글자가 아니라 인스타 공유 카드 입구와 같은
      *  아이콘 타일(rptbtn__ico)로 옮겼습니다. 문구는 그대로입니다. */
     var html = BM.report.entryHtml();
     includes(html, 'rptbtn__ico', '아이콘 타일');
@@ -356,11 +359,11 @@
   test('v1.41 버전: sw.js · app.js · twa-manifest.json이 1.41.1으로 맞는다', function () {
     var sw = readRoot('sw.js'), app = readRoot('app.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.134.0'", 'sw.js');
-    includes(app, "version: 'v1.134.0'", 'app.js');
-    eq(twa.appVersionName, '1.134.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.134.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 128, '코드 38 유지');
+    includes(sw, "var VERSION = 'bm-v1.135.0'", 'sw.js');
+    includes(app, "version: 'v1.135.0'", 'app.js');
+    eq(twa.appVersionName, '1.135.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.135.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 129, '코드 38 유지');
   });
 
   test('v1.41 로드: index.html · sw.js 캐시에 js/report.js가 들어 있다', function () {
@@ -368,7 +371,7 @@
     includes(index, 'js/report.js', 'index.html');
     includes(sw, "./js/report.js", 'sw.js SHELL');
     ok(index.indexOf('js/report.js') < index.indexOf('app.js'), 'app.js보다 먼저');
-    includes(index, 'styles.css?v=20261203-2', '스타일 캐시');
+    includes(index, 'styles.css?v=20261203-3', '스타일 캐시');
     var css = readRoot('styles.css');
     includes(css, '.rptbtn', '입구 스타일');
     includes(css, '.rpt__bar', '막대 스타일');

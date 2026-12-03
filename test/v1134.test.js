@@ -1,4 +1,4 @@
-/* test/v1134.test.js — bm-v1.134.0: 무릎·발목 브레이크(KNEE_BRAKE) 급수별 AI 코칭 */
+/* test/v1134.test.js — bm-v1.135.0: 무릎·발목 브레이크(KNEE_BRAKE) 급수별 AI 코칭 */
 (function () {
   var T = BM.test;
   var test = T.test, ok = T.ok, eq = T.eq, includes = T.includes;
@@ -51,11 +51,11 @@
 
   test('v1.134 버전 및 이름 금지 확인', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.134.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.134.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.134.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.134.0'", 'racket3d.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261203-2', 'styles.css');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.135.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.135.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.135.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.135.0'", 'racket3d.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261203-3', 'styles.css');
     var ai = readRoot('js/ai.js');
     ok(!/(김원호|안세영|서승재)/.test(ai), '실존 선수 이름 미노출');
   });

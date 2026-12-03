@@ -290,7 +290,12 @@
     includes(BM.ads.boostText(s), '적용 중(+1)', '시트 한 줄');
     eq(BM.ads.boostText({ boost: { equipped: false } }), '', '꺼져 있으면 빈 줄');
     includes(readRoot('js/ads.js'), 'data-boost-line', '충전 시트 본문');
-    includes(readRoot('js/views/my.js'), 'data-sub="boost"', '꾸미기 시트 안에도');
+    /* bm-v1.135.0 — 프로필 꾸미기 시트에 들어가 있던 부스트 블록은 중복이라 뺐습니다. */
+    var myJs = readRoot('js/views/my.js');
+    var decoStart = myJs.indexOf('function decorateBody');
+    var deco = decoStart >= 0 ? myJs.slice(decoStart, myJs.indexOf('function sheetScrollOf', decoStart)) : '';
+    excludes(deco, 'data-sub="boost"', '꾸미기 시트에는 부스트 줄을 되풀이하지 않는다');
+    excludes(deco, 'boostLine(', '꾸미기 시트에 부스트 카드를 넣지 않는다');
   });
 
   test('v1.64 연속 보너스 UI: 남은 날을 MY 카드·시트가 같은 문구로', function () {
@@ -617,14 +622,14 @@
   test('v1.64 버전: sw · app · index · TWA가 함께 bm-v1.74.0', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.134.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.135.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.134.0'", 'app.js');
-    includes(index, 'styles.css?v=20261203-2', 'styles.css 캐시');
+    includes(app, "version: 'v1.135.0'", 'app.js');
+    includes(index, 'styles.css?v=20261203-3', 'styles.css 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.134.0', 'TWA 이름');
-    eq(twa.appVersion, '1.134.0', 'TWA 버전');
-    eq(twa.appVersionCode, 128, 'TWA 코드');
+    eq(twa.appVersionName, '1.135.0', 'TWA 이름');
+    eq(twa.appVersion, '1.135.0', 'TWA 버전');
+    eq(twa.appVersionCode, 129, 'TWA 코드');
   });
 
   test('v1.64 배선: 새 파일 없이 화면 코드만 · 테스트 목록에 v164', function () {

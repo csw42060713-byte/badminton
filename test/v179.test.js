@@ -189,7 +189,7 @@
     eq(patch.cond, 6, '컨디션');
     eq(patch.intensity, 7, '강도');
     eq(patch.weakness.join(','), '풋워크,스매시', '약점 칩');
-    /* bm-v1.134.0 — 버튼 이름('지난 운동 그대로')과 동작을 맞춰 완료 훈련도 함께 채웁니다 */
+    /* bm-v1.135.0 — 버튼 이름('지난 운동 그대로')과 동작을 맞춰 완료 훈련도 함께 채웁니다 */
     eq((patch.done || []).join(','), '스트록', '완료 훈련도 함께');
     eq(patch.pain, undefined, '아픈 부위는 그대로');
     eq(patch.games, undefined, '게임 점수는 그대로');
@@ -203,7 +203,7 @@
     eq(Object.keys(patch).length, 0, '빈 일지에서는 채울 값 없음');
     var state = stateOf([], { data: { records: [{ id: 'x', date: '2026-11-20', note: '메모만' }] } });
     eq(BM.views.log.quickFillBar(state), '', '채울 값이 없으면 버튼 숨김');
-    /* bm-v1.134.0 — 완료 훈련만 있는 지난 일지도 이제 '그대로 채우기'로 이어집니다 */
+    /* bm-v1.135.0 — 완료 훈련만 있는 지난 일지도 이제 '그대로 채우기'로 이어집니다 */
     var doneOnly = stateOf([], { data: { records: [{ id: 'd', date: '2026-11-21', done: ['스트록', '풋워크'] }] } });
     includes(BM.views.log.quickFillBar(doneOnly), '지난 운동 그대로 채우기', '훈련만 있어도 버튼이 보인다');
     eq(BM.views.log.fillPatchOf({ id: 'd', date: '2026-11-21', done: ['스트록', '스트록', ' 풋워크 '] }).done.join(','),
@@ -420,15 +420,15 @@
 
   test('v1.79 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.134.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.134.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.134.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261203-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.135.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.135.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.135.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261203-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.134.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.134.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 128, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.134.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.135.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.135.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 129, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.135.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v179.test.js', '테스트 목록 배선');
     includes(readRoot('styles.css'), '.cheerbtn', '응원 버튼 스타일');
     includes(readRoot('styles.css'), '.quickfill', '채우기 버튼 스타일');

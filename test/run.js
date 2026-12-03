@@ -62,7 +62,8 @@ const files = [
   'test/v1131.test.js',
   'test/v1132.test.js',
   'test/v1133.test.js',
-  'test/v1134.test.js'
+  'test/v1134.test.js',
+  'test/ux1203.test.js'
 ];
 
 const sandbox = {

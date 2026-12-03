@@ -5184,6 +5184,11 @@
     var W = BM.wallpaper;
     var wpInApp = !!(W && W.appEnv && W.appEnv());
     var wpAndroid = !!(W && W.isAndroid && W.isAndroid());
+    /* bm-v1.135.0 — 상태 배지와 제목이 같은 말이면 한 번만 보여 줍니다.
+     *  ('줄 상태 좋아요'가 배지·제목으로 두 줄 연달아 나오던 중복) */
+    var heroBadge = cond.level === 'prime' ? '최상 컨디션' : cond.level === 'worn' ? '줄이 느슨해요'
+      : cond.level === 'broken' ? '줄이 끊어졌어요' : '줄 상태 좋아요';
+    if (heroBadge === cond.title) heroBadge = '';
     return '<div class="rksheet">' +
       stageBadgeHtml(state) +
       /* 3D 라켓 — 끌어서 360°, 톡 치면 스매시 */
@@ -5214,7 +5219,7 @@
       stringAgeHtml(state) +
       '<div class="rkhero rkhero--' + cond.level + '">' +
         '<div class="rkhero__txt">' +
-          '<p class="rkhero__badge">' + U.esc(cond.level === 'prime' ? '최상 컨디션' : cond.level === 'worn' ? '줄이 느슨해요' : cond.level === 'broken' ? '줄이 끊어졌어요' : '줄 상태 좋아요') + '</p>' +
+          (heroBadge ? '<p class="rkhero__badge">' + U.esc(heroBadge) + '</p>' : '') +
           '<p class="rkhero__t">' + U.esc(cond.title) + '</p>' +
           '<p class="rkhero__s">' + U.esc(cond.line) + '</p>' +
           '<p class="rkhero__r">' + U.esc(racketLine) + (specText(c) ? ' · ' + U.esc(specText(c)) : '') + '</p>' +

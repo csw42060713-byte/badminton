@@ -2,7 +2,8 @@
  * js/report.js — 주간 / 월간 상세 리포트 (bm-v1.41.1)
  *
  *  사용자가 고른 3번째 기능 — 일지 & AI · MY에서 한 번 눌러 여는 리포트.
- *   · 주간 = 최근 7일 vs 직전 7일 / 월간 = 이번 달 vs 지난달
+ *   · 주간 = 최근 7일 vs 직전 7일 / 월간 = 이번 달 1일~오늘 vs 지난달 같은 날짜까지
+ *     (bm-v1.135.0 — 월초에 지난달 한 달 전체와 비교해 급감처럼 보이던 것을 고쳤습니다)
  *   · state.data.records(내 일지)만 셉니다. 새 시트 칸·새 DB 컬럼 없이 계산만 합니다.
  *   · 1) 운동량·승률(전체 + 접전 3점차) 변화
  *     2) 가장 자주 뜬 약점 TOP 3 (빈도 · 비중 막대 · 지난 기간 대비 증감)
@@ -67,23 +68,44 @@
     return d ? d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월' : String(key || '');
   }
 
-  /* 기간 창 — 주간은 최근 7일/직전 7일, 월간은 이번 달/지난달 */
+  /* 짧은 날짜 표기 — 비교 기간을 '11/1~11/3'처럼 한눈에 (bm-v1.135.0) */
+  function mdOf(key) {
+    var d = U.parseYmd(key);
+    if (!d) return String(key || '');
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function mdRangeOf(from, to) {
+    if (String(from) === String(to)) return mdOf(from);   /* 하루뿐이면 '11/1' */
+    return mdOf(from) + '~' + mdOf(to);
+  }
+
+  /* 기간 창 — 주간은 최근 7일/직전 7일, 월간은 이번 달 1일~오늘 /
+   * 지난달 '같은 날짜까지' (bm-v1.135.0)
+   *  · 예전엔 월초에도 지난달 한 달 전체와 비교해 12/3에 '-19회 · -770분'처럼
+   *    운동량이 급감한 것처럼 보였습니다. 이제 지난달 같은 기간(11/1~11/3)과 셉니다.
+   *  · 지난달에 없는 날짜(예: 31일)면 그 달 말일까지만 셉니다. */
   function period(mode, now) {
     var today = dateOf(now);
     if (mode === 'month') {
       var from = new Date(today.getFullYear(), today.getMonth(), 1);
-      var prevTo = new Date(today.getFullYear(), today.getMonth(), 0);
-      var prevFrom = new Date(prevTo.getFullYear(), prevTo.getMonth(), 1);
+      var prevFrom = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      var prevLast = new Date(today.getFullYear(), today.getMonth(), 0);
+      var sameDay = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+      /* 같은 날짜가 지난달에 없으면(31일 등) Date가 다음 달로 넘어가므로 그 달 말일로 */
+      var prevTo = sameDay.getMonth() === prevFrom.getMonth() && sameDay.getFullYear() === prevFrom.getFullYear()
+        ? sameDay : prevLast;
       return {
         mode: 'month', days: today.getDate(),
         from: U.ymd(from), to: U.ymd(today),
-        prevFrom: U.ymd(prevFrom), prevTo: U.ymd(prevTo)
+        prevFrom: U.ymd(prevFrom), prevTo: U.ymd(prevTo),
+        prevDays: Math.round((prevTo.getTime() - prevFrom.getTime()) / 86400000) + 1
       };
     }
     return {
       mode: 'week', days: WEEK_DAYS,
       from: U.ymd(U.addDays(today, -(WEEK_DAYS - 1))), to: U.ymd(today),
-      prevFrom: U.ymd(U.addDays(today, -(WEEK_DAYS * 2 - 1))), prevTo: U.ymd(U.addDays(today, -WEEK_DAYS))
+      prevFrom: U.ymd(U.addDays(today, -(WEEK_DAYS * 2 - 1))), prevTo: U.ymd(U.addDays(today, -WEEK_DAYS)),
+      prevDays: WEEK_DAYS
     };
   }
 
@@ -193,15 +215,18 @@
       mode: mode,
       modeLabel: mode === 'month' ? '월간' : '주간',
       periodLabel: mode === 'month' ? '이번 달' : '이번 주',
-      prevPeriodLabel: mode === 'month' ? '지난달' : '지난주',
+      /* 월간은 '지난달 한 달'이 아니라 '지난달 같은 날짜까지'와 비교합니다 (bm-v1.135.0) */
+      prevPeriodLabel: mode === 'month' ? '지난달 동기' : '지난주',
       nextLabel: mode === 'month' ? '다음 달' : '다음 주',
       from: w.from, to: w.to, days: w.days,
-      prevFrom: w.prevFrom, prevTo: w.prevTo,
+      prevFrom: w.prevFrom, prevTo: w.prevTo, prevDays: w.prevDays,
       rangeText: mode === 'month'
         ? monthOf(w.from) + ' ' + (+w.from.slice(8, 10)) + '일 ~ ' + shortOf(w.to)
         : shortOf(w.from) + ' ~ ' + shortOf(w.to) + ' (' + w.days + '일)',
+      /* 비교 기간을 화면에서 한눈에 — 예: '지난달 동기(11/1~11/3) 대비' */
+      compareShort: mode === 'month' ? '지난달 동기 대비' : '지난주 대비',
       compareText: mode === 'month'
-        ? '지난달(' + monthOf(w.prevFrom) + ')과 비교했어요'
+        ? '지난달 동기(' + mdRangeOf(w.prevFrom, w.prevTo) + ') 대비 · 같은 날짜까지 비교했어요'
         : '지난 7일(' + shortOf(w.prevFrom) + ' ~ ' + shortOf(w.prevTo) + ')과 비교했어요',
       current: cur, prev: prev,
       volumeDiff: cur.sessions - prev.sessions,
@@ -359,7 +384,7 @@
   function volumeHtml(r) {
     var c = r.current;
     return '<section class="rpt__sec" data-rpt-sec="volume">' +
-      '<h3 class="rpt__h">운동량 &amp; 승률 <small>' + U.esc(r.prevPeriodLabel) + ' 대비</small></h3>' +
+      '<h3 class="rpt__h">운동량 &amp; 승률 <small>' + U.esc(r.compareShort || (r.prevPeriodLabel + ' 대비')) + '</small></h3>' +
       '<div class="rpt__stats">' +
       statCell(c.sessions + '회', '훈련', deltaHtml(r.volumeDiff, '회')) +
       statCell(c.minutes + '분', '운동 시간', deltaHtml(r.minutesDiff, '분')) +

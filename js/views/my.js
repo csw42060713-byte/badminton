@@ -1640,11 +1640,10 @@
           (b ? U.esc(b) : '없음') + lockTag(db) + '</button>';
       }).join('') + '</div>' +
 
-      /* 하트 부스트 — 출석·광고 적립을 늘리는 꾸미기 (bm-v1.64.0).
-       * 꾸미기 상점과 같은 자리에서 열고 켜고 끕니다(시트는 그 자리에서 다시 그립니다).
-       * bm-v1.84.0 — MY 하트 카드의 '오늘의 하트 부스트'(무료·광고 1회)와 다름을 이름에 밝힙니다. */
-      '<p class="deco__sub" data-sub="boost">영구 하트 부스트 · 꾸미기 <small>하트로 열면 매일 +1</small></p>' +
-      boostLine(state.data && state.data.hearts) +
+      /* bm-v1.135.0 — 프로필 꾸미기 시트에서는 '영구 하트 부스트' 블록을 뺐습니다.
+       *  · 제목이 두 번 겹치고 MY → 하트의 '하트 3개로 열기' 카드가 똑같이 한 번 더
+       *    들어와 사진·프레임·배경·아이콘·배지·기본 정보 고치는 흐름이 끊겼습니다.
+       *  · 부스트는 MY → 하트 섹션 한 곳에서만 엽니다(boostLine). */
 
       '<h4 class="avstudio__label" data-sec="level">실력(급수)</h4>' +
       decoChips('level', D.VOCAB.grades, draft.level) +
@@ -1742,16 +1741,6 @@
           }, 120);
         }
         node.addEventListener('click', function (ev) {
-          /* 하트 부스트 — 꾸미기 시트 안에서 열고 켜고 끄기 (bm-v1.64.0) */
-          if (ev.target.closest('[data-act="boost"]')) {
-            ev.preventDefault();
-            var wantBoost = ev.target.closest('[data-act="boost"]').getAttribute('data-boost') === '1';
-            var at = sheetScrollOf(node);
-            runBoost(ctx, wantBoost, function () {
-              openDecorateSheet(ctx, { draft: draft, scroll: at });
-            });
-            return;
-          }
           var chip = ev.target.closest('[data-dfield]');
           if (chip) {
             ev.preventDefault();
