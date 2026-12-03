@@ -52,6 +52,18 @@ public final class WallpaperConfig {
     /* ---- 터치 동작(bm-v1.117.0) — smash · spin · both ---- */
     public String tapAction = TAP_SMASH;
 
+    /* bm-v1.128.0 — 앱 그대로 연동(2): 앱에서 고른 **모션**과 **그립 각인**, 그리고
+     *  바탕화면이 가만히 있어도 한 번씩 움직일지(autoShow).
+     *   · motion — js/racketcustom.js PARTS.motion (twist · showcase · flip · prismspin).
+     *     돌리기(스핀)의 회전 수·속도가 이 값을 그대로 따릅니다(앱과 같은 결).
+     *   · initial — ✍️ 그립 이니셜 각인(최대 6자). 그립 축을 따라 세로로 새깁니다.
+     *   · autoShow — 기본 켜짐. 런처가 터치를 넘겨주지 않는 기기에서도 동작이 실제로
+     *     나가는지 눈으로 볼 수 있게 18초에 한 번 스스로 한 번씩 움직입니다.
+     *     (설정 화면의 '가만히 있어도 움직이기' 칩으로 끌 수 있습니다) */
+    public String motion = "showcase";
+    public String initial = "";
+    public boolean autoShow = true;
+
     /* ---- 바디별 실제 규격(mm) — 웹앱 BODIES 와 같은 값 ---- */
     public float rx = 98f;
     public float ry = 120.5f;
@@ -101,8 +113,35 @@ public final class WallpaperConfig {
 
         c.tapAction = tapOf(m.get("tapAction") != null ? m.get("tapAction") : m.get("tap"));
 
+        /* bm-v1.128.0 — 모션 · 그립 각인 · 가만히 있어도 움직이기 */
+        c.motion = motionOf(m.get("motion"));
+        c.initial = initialOf(m.get("initial") != null ? m.get("initial") : m.get("gripInitial"));
+        String auto = m.get("autoShow");
+        if (auto != null) c.autoShow = !("0".equals(auto) || "false".equalsIgnoreCase(auto) || "no".equalsIgnoreCase(auto));
+
         c.applyBody();
         return c;
+    }
+
+    /* 앱 모션 id 하나로 — 모르는 값이면 쇼케이스 스핀 */
+    public static String motionOf(String v) {
+        if (v == null) return "showcase";
+        String s = v.trim().toLowerCase();
+        if ("twist".equals(s) || "showcase".equals(s) || "flip".equals(s) || "prismspin".equals(s)) return s;
+        return "showcase";
+    }
+
+    /* 그립 각인 — 영문·숫자·한글 최대 6자, 꺾쇠·제어문자는 지웁니다(웹앱 normalizeInitial 과 같음) */
+    public static String initialOf(String v) {
+        if (v == null) return "";
+        StringBuilder b = new StringBuilder(8);
+        for (int i = 0; i < v.length() && b.length() < 6; i++) {
+            char ch = v.charAt(i);
+            if (ch < 0x20 || (ch >= 0x7f && ch <= 0x9f)) continue;
+            if (ch == '<' || ch == '>' || ch == '&' || ch == '"' || ch == '\'' || ch == '`') continue;
+            b.append(ch);
+        }
+        return b.toString().trim();
     }
 
     /* 터치 동작 이름 하나로 — 모르는 값이면 스매시 */
@@ -139,6 +178,9 @@ public final class WallpaperConfig {
         b.append(",\"effect\":").append(q(effect));
         if (effectColor != 0) b.append(",\"effectColor\":").append(q(hex(effectColor)));
         b.append(",\"tapAction\":").append(q(tapAction));
+        b.append(",\"motion\":").append(q(motionOf(motion)));
+        if (initial != null && initial.length() > 0) b.append(",\"initial\":").append(q(initialOf(initial)));
+        b.append(",\"autoShow\":").append(autoShow ? "1" : "0");
         b.append("}");
         return b.toString();
     }

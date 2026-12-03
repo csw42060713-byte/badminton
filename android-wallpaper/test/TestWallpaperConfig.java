@@ -226,6 +226,31 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.parse("{\"body\":\"aero\",\"name\":\"내 라켓\"}").name, "내 라켓", "웹앱이 보낸 이름은 그대로");
         eqS(WallpaperConfig.parse("{\"body\":\"aero\",\"name\":\"파워 77\"}").name, "스피드 에어로", "옛 바디 이름은 새 바디로");
 
+        /* 10) bm-v1.128.0 — 앱 그대로 연동(2): 모션 · 그립 각인 · 가만히 있어도 움직이기 */
+        eqS(WallpaperConfig.parse(null).motion, "showcase", "기본 모션 = 쇼케이스");
+        eqS(WallpaperConfig.parse("{\"motion\":\"flip\"}").motion, "flip", "모션 flip");
+        eqS(WallpaperConfig.parse("{\"motion\":\"prismspin\"}").motion, "prismspin", "모션 prismspin");
+        eqS(WallpaperConfig.parse("{\"motion\":\"twist\"}").motion, "twist", "모션 twist");
+        eqS(WallpaperConfig.parse("{\"motion\":\"dance\"}").motion, "showcase", "모르는 모션 → 쇼케이스");
+        eqS(WallpaperConfig.parse("{\"initial\":\"SW\"}").initial, "SW", "그립 각인");
+        eqS(WallpaperConfig.parse("{\"gripInitial\":\"나래\"}").initial, "나래", "각인 별칭 gripInitial");
+        eqS(WallpaperConfig.parse("{\"initial\":\"<b>ABC</b>\"}").initial, "bABC/b", "각인은 꺾쇠를 지운다");
+        eqS(WallpaperConfig.parse("{\"initial\":\"ABCDEFGH\"}").initial, "ABCDEF", "각인은 6자까지");
+        eqS(WallpaperConfig.parse("{\"initial\":\"\"}").initial, "", "각인 비움");
+        check(WallpaperConfig.parse(null).autoShow, "가만히 있어도 움직이기 기본 켜짐");
+        check(!WallpaperConfig.parse("{\"autoShow\":\"0\"}").autoShow, "autoShow 0 → 꺼짐");
+        check(WallpaperConfig.parse("{\"autoShow\":\"1\"}").autoShow, "autoShow 1 → 켜짐");
+        WallpaperConfig mine2 = WallpaperConfig.parse(me);
+        mine2.motion = "flip";
+        mine2.initial = "SW";
+        mine2.autoShow = false;
+        WallpaperConfig back2 = WallpaperConfig.parse(mine2.toJson());
+        eqS(back2.motion, "flip", "모션 저장 왕복");
+        eqS(back2.initial, "SW", "각인 저장 왕복");
+        check(!back2.autoShow, "autoShow 저장 왕복");
+        eqS(back2.effect, "celestial", "모션·각인을 더해도 효과가 남는다");
+        eqS(back2.charm, "comet", "모션·각인을 더해도 참이 남는다");
+
         System.out.println((fail == 0 ? "  ✓ " : "  ✗ ") + pass + "/" + (pass + fail) + " 통과");
         if (fail > 0) System.exit(1);
     }

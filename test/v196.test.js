@@ -155,7 +155,7 @@
   if (hasNode) {
     test('v1.96 3D: 돌릴 때의 연출과 정타 임팩트가 서로 다른 코드·상태다', function () {
       var js = readRoot('js/racket3d.js');
-      /* bm-v1.132.0 — 돌릴 때 따라다니는 '실 같은 선'(회전 잔상 리본)은 없앴습니다.
+      /* bm-v1.133.0 — 돌릴 때 따라다니는 '실 같은 선'(회전 잔상 리본)은 없앴습니다.
        *  대신 링·스파크·글로우로 임팩트를 냅니다. */
       excludes(js, 'function updateSpinTrail', '회전 잔상 리본 제거');
       excludes(js, 'spinMesh', '리본 메시 제거');
@@ -241,7 +241,7 @@
       return s.need.some(function (n) { return RC.needIds(n).length > 1; });
     });
     eq(flex.length, RC.HIDDEN_SETS.length - 1, '히든 10종 중 9종은 허용 목록(첫 글자 선택)')
-    /* bm-v1.132.0 — 최상위 히든(셀레스티얼 크라운)은 정확히 네 파츠 한 조합만 인정합니다 */
+    /* bm-v1.133.0 — 최상위 히든(셀레스티얼 크라운)은 정확히 네 파츠 한 조합만 인정합니다 */
     var crown = RC.setById('celestialCrown');
     ok(!!crown, '최상위 히든 세트');
     ok(crown.need.every(function (n) { return RC.needIds(n).length === 1; }), '최상위 히든은 단일 조합');
@@ -392,17 +392,17 @@
     });
 
     test('v1.96 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-      includes(readRoot('sw.js'), "var VERSION = 'bm-v1.132.0'", 'sw 버전');
-      includes(readRoot('app.js'), "version: 'v1.132.0'", 'app 버전');
-      includes(readRoot('js/push.js'), "version: 'v1.132.0'", 'push 버전');
-      includes(readRoot('index.html'), 'styles.css?v=20261202-8', '스타일 캐시 키');
+      includes(readRoot('sw.js'), "var VERSION = 'bm-v1.133.0'", 'sw 버전');
+      includes(readRoot('app.js'), "version: 'v1.133.0'", 'app 버전');
+      includes(readRoot('js/push.js'), "version: 'v1.133.0'", 'push 버전');
+      includes(readRoot('index.html'), 'styles.css?v=20261203-1', '스타일 캐시 키');
       var twa = readJson('twa-manifest.json');
-      eq(twa.appVersionName, '1.132.0', 'TWA 이름');
-      eq(twa.appVersion, '1.132.0', 'TWA appVersion');
-      eq(twa.appVersionCode, 126, 'TWA 코드');
-      includes(readRoot('README.md'), 'bm-v1.132.0', 'README 변경 이력');
+      eq(twa.appVersionName, '1.133.0', 'TWA 이름');
+      eq(twa.appVersion, '1.133.0', 'TWA appVersion');
+      eq(twa.appVersionCode, 127, 'TWA 코드');
+      includes(readRoot('README.md'), 'bm-v1.133.0', 'README 변경 이력');
       includes(readRoot('test/run.js'), 'test/v196.test.js', '테스트 목록');
-      includes(readRoot('sw.js'), 'bm-v1.132.0', 'sw 캐시 설명');
+      includes(readRoot('sw.js'), 'bm-v1.133.0', 'sw 캐시 설명');
     });
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

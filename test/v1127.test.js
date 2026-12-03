@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1127.test.js — bm-v1.132.0 (바탕화면 APK v6)
+ * test/v1127.test.js — bm-v1.133.0 (바탕화면 APK v6)
  *   "지금 내가 쓰는 거 그대로 바탕화면에" · "스매시도 안되고 셔틀이 생기지도 않아" · "오라도 다 안 생기는거 같아"
  *
  *   실기기 영상에서 확인된 것:
@@ -180,48 +180,52 @@
   /* ---- 3. 스매시 & 셔틀콕 ---- */
   test('v1.127 앱: 스매시 임팩트가 손가락이 아니라 헤드 정타에서 터진다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    /* bm-v1.133.0 — v7 부터 임팩트·셔틀콕은 WallpaperMotion 이 헤드 좌표에서 냅니다 */
+    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
+      readRoot('android-wallpaper/WallpaperMotion.java');
     includes(svc, 'headX', '헤드 좌표');
-    includes(svc, 'spawnImpact(hx, hy, impactX, impactY)', '헤드 중심 임팩트');
+    includes(svc, 'spawnImpact(k, headSx, headSy, tapX, tapY)', '헤드 중심 임팩트');
     var imp = svc.slice(svc.indexOf('private void spawnImpact('));
-    includes(imp, 'spawnShuttle(hx, hy, dir, true)', '셔틀콕은 헤드에서');
+    includes(imp, 'spawnShuttle(k, hx, hy,', '셔틀콕은 헤드에서');
   });
 
   test('v1.127 앱: 셔틀콕에 깃·코르크·빛 꼬리가 있고 돌리기에서도 나간다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
-    var sh = svc.slice(svc.indexOf('private void updateShuttles('));
+    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
+      readRoot('android-wallpaper/WallpaperMotion.java');
+    var sh = svc.slice(svc.indexOf('private void drawShuttles('));
     includes(sh, '빛나는 꼬리', '꼬리 주석');
     includes(sh, '깃', '깃');
     includes(sh, '코르크', '코르크');
     includes(sh, '0xFFF7FBFA', '흰 깃 색');
-    ok(sh.indexOf('15f * density') > 0, '셔틀콕 크기(px)');
-    var spin = svc.slice(svc.indexOf('actDur = 0.78f;'));
-    includes(spin, 'spawnShuttle(', '돌리기에서도 셔틀콕');
+    ok(sh.indexOf('21f * density') > 0, '셔틀콕 크기(px)');
+    var spin = svc.slice(svc.indexOf('돌리기 — 손가락 자리에 링 세 장'));
+    includes(spin, 'spawnShuttle(k, tapX, tapY, rnd.nextFloat() < 0.5f ? -1f : 1f, false)', '돌리기에서도 셔틀콕');
   });
 
   test('v1.127 앱: 스매시 스윙에 잔상과 하얀 궤적이 있다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
-    includes(svc, 'drawSwingArc(c, gy, act)', '스윙 궤적');
+    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
+      readRoot('android-wallpaper/WallpaperMotion.java');
+    includes(svc, 'drawSwingArc(c, k, padShift)', '스윙 궤적');
     includes(svc, 'saveLayerAlpha', '라켓 잔상');
-    includes(svc, 'smashAngle(act) * actSign', '스윙 각도');
+    includes(svc, 'smashAngle(progress()) * sign * swingK', '스윙 각도');
   });
 
   /* ---- 4. 버전 ---- */
   test('v1.127 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.132.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.132.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.132.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.132.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-8', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.133.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.133.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.133.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.133.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261203-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.132.0', 'TWA 이름');
-    eq(twa.appVersionCode, 126, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.132.0', 'README 이력');
+    eq(twa.appVersionName, '1.133.0', 'TWA 이름');
+    eq(twa.appVersionCode, 127, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.133.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1127.test.js', '테스트 목록');
-    includes(readRoot('js/wallpaper.js'), 'bm-v1.132.0', 'wallpaper.js 버전 표기');
+    includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
   });
 
   /* ---- 5. 실존 선수 이름 금지 ---- */

@@ -298,7 +298,7 @@
   });
 
   test('v1.41 입구 문구는 요청 그대로 — 📊 주간·월간 상세 리포트 보기', function () {
-    /* bm-v1.132.0 — 📊는 제목 앞 글자가 아니라 인스타 공유 카드 입구와 같은
+    /* bm-v1.133.0 — 📊는 제목 앞 글자가 아니라 인스타 공유 카드 입구와 같은
      *  아이콘 타일(rptbtn__ico)로 옮겼습니다. 문구는 그대로입니다. */
     var html = BM.report.entryHtml();
     includes(html, 'rptbtn__ico', '아이콘 타일');
@@ -356,11 +356,11 @@
   test('v1.41 버전: sw.js · app.js · twa-manifest.json이 1.41.1으로 맞는다', function () {
     var sw = readRoot('sw.js'), app = readRoot('app.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.132.0'", 'sw.js');
-    includes(app, "version: 'v1.132.0'", 'app.js');
-    eq(twa.appVersionName, '1.132.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.132.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 126, '코드 38 유지');
+    includes(sw, "var VERSION = 'bm-v1.133.0'", 'sw.js');
+    includes(app, "version: 'v1.133.0'", 'app.js');
+    eq(twa.appVersionName, '1.133.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.133.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 127, '코드 38 유지');
   });
 
   test('v1.41 로드: index.html · sw.js 캐시에 js/report.js가 들어 있다', function () {
@@ -368,7 +368,7 @@
     includes(index, 'js/report.js', 'index.html');
     includes(sw, "./js/report.js", 'sw.js SHELL');
     ok(index.indexOf('js/report.js') < index.indexOf('app.js'), 'app.js보다 먼저');
-    includes(index, 'styles.css?v=20261202-8', '스타일 캐시');
+    includes(index, 'styles.css?v=20261203-1', '스타일 캐시');
     var css = readRoot('styles.css');
     includes(css, '.rptbtn', '입구 스타일');
     includes(css, '.rpt__bar', '막대 스타일');

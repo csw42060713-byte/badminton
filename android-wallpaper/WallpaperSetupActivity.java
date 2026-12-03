@@ -128,6 +128,15 @@ public class WallpaperSetupActivity extends Activity {
         if (hasConfig) {
             WallpaperConfig cfg = WallpaperConfig.parse(json);
             if (tap != null) cfg.tapAction = WallpaperConfig.tapOf(tap);
+            /* bm-v1.128.0 — 앱 설정 화면에서 끈 '가만히 있어도 움직이기'와 그립 각인은
+             *  웹 JSON 에 없을 수 있습니다. 그때는 저장된 값을 그대로 지킵니다
+             *  (웹에서 바탕화면을 다시 걸 때마다 설정이 되돌아가지 않게). */
+            WallpaperConfig prev = WallpaperStore.config(this);
+            if (prev != null) {
+                if (json.indexOf("\"autoShow\"") < 0) cfg.autoShow = prev.autoShow;
+                if (json.indexOf("\"initial\"") < 0) cfg.initial = prev.initial;
+                if (json.indexOf("\"motion\"") < 0) cfg.motion = prev.motion;
+            }
             WallpaperStore.saveConfig(this, cfg);
         } else if (tap != null) {
             WallpaperStore.saveTap(this, tap);

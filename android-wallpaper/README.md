@@ -4,6 +4,23 @@
 웹앱 쪽은 `js/wallpaper.js` + `js/racketcustom.js` 의 `data-rk-wallpaper` · `data-rk-tap` ·
 `data-rk-wallpaper-choose` 가 담당합니다.
 
+> **bm-v1.133.0 로 웹 연동을 함께 배포** — 이 폴더의 v7 소스(모션·각인 전달, `WallpaperMotion` 동작 엔진,
+> 프레임 루프 try/finally)는 웹앱 `bm-v1.133.0` 에 함께 올라갔습니다. APK 자체는 아래 v7(versionName 1.128.0)을
+> 그대로 씁니다 — 다시 빌드하지 않았습니다.
+>
+> **bm-v1.128.0 (APK v7, 2026-12-03) — 승우 님 "앱 그대로 넣어줘" · "바탕화면에서도 안 되고,
+> 오라·임팩트·셔틀·돌아가는 것도 안 된다" 반영.**
+> ① **모든 증상의 공통 원인**: `draw()` 밖(배경 굽기·펜트 준비)에서 예외가 한 번 나면 ticker 가
+> 다시 예약되지 않아 **화면이 얼고 그 뒤 터치가 전부 죽었습니다.** ticker 전체를 try/finally 로
+> 감싸 어떤 예외에도 다음 프레임을 예약합니다.
+> ② **동작을 `WallpaperMotion` 한 파일로** — 바탕화면 서비스와 설정창 미리보기가 같은 코드로
+> 스매시·자전·임팩트·셔틀콕을 냅니다(미리보기는 이제 터치도 받습니다).
+> ③ **돌리기 = 제자리 세로축 자전**(예전엔 헤드 축 + 음수 이징으로 그립이 크게 휘둘렀습니다).
+> ④ **스매시는 화면 폭의 36%까지만** 휘둘러 헤드가 화면 밖으로 나가지 않습니다.
+> ⑤ **오라**는 효과가 none 이어도 늘 보이고 효과 색을 따라갑니다. **셔틀콕**은 21dp + 빛무리.
+> ⑥ 앱에서 마지막으로 고른 **모션**·**그립 각인**을 그대로 받아 그립니다.
+> ⑦ 런처가 터치를 안 넘기는 기기를 위해 **18초에 한 번 스스로 움직입니다**(`autoShow`, 설정에서 끔).
+>
 > bm-v1.122.0 — 웹앱은 **누른 그 순간(동기)** `intent://wallpaper?c=…` (패키지·스킴·
 > `S.browser_fallback_url` 포함)를 `<a href>` 클릭으로 먼저 엽니다. `setTimeout` 안에서 부르면
 > 크롬·삼성 인터넷이 사용자 제스처가 없다고 보고 막기 때문입니다. 커스텀 스킴은 화면이 그대로일 때만
@@ -34,11 +51,12 @@
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `ShuttlixWallpaperService.java` | 라이브 배경화면. 어두운 스튜디오 위에 커스텀 라켓이 떠 있고, 터치하면 고른 동작(스매시 스윙 / 라켓 돌리기)이 60fps(16ms 루프)로 나갑니다. 터치는 `onTouchEvent` 와 `onCommand("android.wallpaper.tap")` 두 길로 받습니다. |
+| `WallpaperMotion.java` | **bm-v1.128.0 — 동작 엔진(바탕화면·설정창 공용)**. 스매시 스윙 · 라켓 돌리기(제자리 세로축 자전 `scale(cosθ,1)`) · 임팩트 파티클 · 충격 링 · 셔틀콕 · 잔상 · 스윙 궤적을 모두 맡습니다. 두 화면이 이 파일 하나만 부르므로 동작이 1:1로 같습니다. 스윙은 화면 폭의 36%까지만 휘두르도록 스스로 줄입니다(헤드가 화면 밖으로 나가지 않게). |
+| `ShuttlixWallpaperService.java` | 라이브 배경화면. 어두운 스튜디오 위에 커스텀 라켓이 떠 있고, 터치하면 고른 동작(스매시 / 라켓 돌리기 / 번갈아)이 60fps(16ms 루프)로 나갑니다. 터치는 `onTouchEvent`(DOWN·POINTER_DOWN·UP)와 `onCommand("android.wallpaper.tap")` 및 이름이 tap/longPress 인 런처 명령까지 받습니다. **bm-v1.128.0 — ticker 전체를 try/catch/finally 로 감싸 어떤 예외에도 프레임 루프가 멈추지 않습니다**(예전에는 펜트·배경 준비에서 한 번 실패하면 화면이 얼고 터치가 죽은 것처럼 보였습니다). 가만히 있어도 18초에 한 번 스매시/돌리기를 해 봅니다(`autoShow`). |
 | `WallpaperConfig.java` | 웹앱이 넘긴 JSON 한 줄을 읽어 색·바디 비율·터치 동작(`tapAction`)을 정합니다(안드로이드 API 없음 → javac 로 단독 검증 가능). |
 | `WallpaperStore.java` | `SharedPreferences`(`shuttlix_wallpaper`) 한 칸에 설정을 **commit() 동기 저장**합니다. |
 | `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. bm-v1.126.0 — 이미 켜져 있는 기기에서도 토스트만 띄우고 닫지 않고 설정 화면을 엽니다(잠금만 설정한 기기에서 홈 화면을 고를 길). |
-| `WallpaperSettingsActivity.java` | bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
+| `WallpaperSettingsActivity.java` | bm-v1.128.0 — 미리보기(`RacketPreview`)가 **터치로 스매시·돌리기를 직접 냅니다**(`onTouchEvent` + 스크롤 가로채기 방지, 동작 중 60fps·대기 15fps). `⚡ 스매시 보기`·`🌀 돌리기 보기` 버튼과 '가만히 있어도 움직이기' 칩도 있습니다. bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
 | `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자) + **`android:settingsActivity`**(폰 설정 미리보기의 '설정' 버튼이 이 액티비티를 엽니다). |
 | `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**897건** — 파츠 목록↔팔레트 전수 + 참·weave·finish·여백). |
 | `test/RenderWallpaperArt.java` + `test/shim/android/graphics/` | 안드로이드 없이 **그림을 직접 그려** 파츠 76종이 빈 화면이 아니고 서로 다른지 확인(AWT 대역). |
@@ -66,8 +84,12 @@
 ```
 v(=2) · body · name · frame · frameColor · string · stringColor ·
 grip · gripColor · gripColor2 · stencil · stencilColor · charm · charmColor ·
-effect · effectColor · tapAction
+effect · effectColor · tapAction · motion · initial · autoShow
 ```
+
+`motion` 은 앱 3D 라켓에서 마지막으로 재생한 모션(`twist`·`showcase`·`flip`·`prismspin`)으로,
+돌리기의 회전 수·속도를 그대로 정합니다. `initial` 은 ✍️ 그립 이니셜 각인(최대 6자),
+`autoShow` 는 '가만히 있어도 움직이기'(기본 1)입니다.
 
 `tapAction` 은 `smash` · `spin` · `both` 셋뿐입니다(모르는 값은 `smash`).
 색은 `#rrggbb` 또는 `#aarrggbb`. 앱은 색이 비어 있거나 깨져도 파츠 이름으로 기본 팔레트를 찾아
@@ -77,12 +99,16 @@ effect · effectColor · tapAction
 ## 검증
 
 ```
-javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java test/shim/android/graphics/*.java test/TestWallpaperConfig.java
-java -cp out TestWallpaperConfig     # 897/897 통과
+javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
+      test/shim/android/graphics/*.java test/TestWallpaperConfig.java test/TestWallpaperMotion.java
+java -cp out TestWallpaperConfig     # 915/915 통과
+java -cp out TestWallpaperMotion     # 39/39 통과 — 스매시·자전·임팩트·셔틀콕·픽셀
 
-# 그림 확인(안드로이드 불필요) — 파츠 73종을 그려 downloads/wp-art/ 에 저장
-javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java test/shim/android/graphics/*.java test/RenderWallpaperArt.java
-java -Djava.awt.headless=true -cp out RenderWallpaperArt downloads/wp-art
+# 그림 확인(안드로이드 불필요) — 파츠 76종 + 동작 프레임을 downloads/wp-art-v7/ 에 저장
+javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
+      test/shim/android/graphics/*.java test/RenderWallpaperArt.java test/RenderWallpaperMotion.java
+java -Djava.awt.headless=true -cp out RenderWallpaperArt downloads/wp-art-v7
+java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v7
 ```
 
 APK 를 만든 뒤에는 안에 실제로 들어갔는지 확인합니다.

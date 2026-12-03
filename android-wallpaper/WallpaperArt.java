@@ -122,8 +122,14 @@ public final class WallpaperArt {
      * ① 라켓 뒤 — 오라 · 마법진 · 날개 · 빛무리
      * ============================================================ */
     public void drawBehind(Canvas c, float t) {
+        /* bm-v1.128.0 — 어떤 효과를 골랐든 라켓 뒤에 '숨 쉬는 오라'가 늘 있습니다.
+         *  (효과가 없을 때도 은은한 스튜디오 광채) — "오라가 안 보인다" 제보 반영.
+         *  효과 색 · 세기 모두 이펙트를 그대로 따라가서, 설정창과 바탕화면이 같은 빛을 냅니다. */
+        float breath = 0.5f + 0.5f * (float) Math.sin(t * 1.55f);
+        int halo = "none".equals(fx) ? 0xFF9FD8FF : fxColor();
+        softGlow(c, k.rx * (2.55f + 0.22f * breath), withAlpha(halo, (int) (36 + 30 * breath)));
+
         if ("none".equals(fx)) {
-            softGlow(c, k.rx * 2.6f, withAlpha(0xFF9FD8FF, 26));
             return;
         }
         if (crown) {
@@ -442,8 +448,34 @@ public final class WallpaperArt {
         }
         c.restore();
 
-        /* 그립 각인(이니셜) — 웹앱에서 넣은 글자 */
-        /* WallpaperConfig 에는 각인을 넘기지 않아 그리지 않습니다(색·모양만). */
+        /* 그립 각인(이니셜) — bm-v1.128.0 · 웹앱 ✍️ 각인을 바탕화면에도 그대로 새깁니다.
+         *  그립 축을 따라 세로로, 어두운 그립엔 밝은 금색 · 밝은 그립엔 짙은 잉크(웹앱 inkOf 와 같음). */
+        String ink = WallpaperConfig.initialOf(k.initial);
+        if (ink.length() > 0) {
+            int inkColor = lumOf(k.gripColor) < 0.32f ? 0xFFF8DC96 : 0xFF1B1F26;
+            p.reset();
+            p.setAntiAlias(true);
+            p.setStyle(Paint.Style.FILL);
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(Math.max(4f, Math.min(w * 0.62f, hh * 0.26f)));
+            p.setColor(withAlpha(inkColor, 225));
+            c.save();
+            c.rotate(-90f);
+            c.drawText(ink, 0f, p.getTextSize() * 0.35f, p);
+            c.restore();
+        }
+    }
+
+    /* 그립 색 밝기 — 각인 글자색을 고릅니다(웹앱 lumOf 와 같은 식) */
+    static float lumOf(int color) {
+        float r = ((color >> 16) & 0xFF) / 255f;
+        float g = ((color >> 8) & 0xFF) / 255f;
+        float b = (color & 0xFF) / 255f;
+        return 0.2126f * lin(r) + 0.7152f * lin(g) + 0.0722f * lin(b);
+    }
+
+    private static float lin(float c) {
+        return c <= 0.03928f ? c / 12.92f : (float) Math.pow((c + 0.055f) / 1.055f, 2.4f);
     }
 
     /* ---------- 프레임 마감 — 금속 · 오팔(프리즘) · 무광 ---------- */

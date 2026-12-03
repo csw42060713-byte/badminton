@@ -42,7 +42,9 @@ import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.Button;
@@ -76,6 +78,8 @@ public class WallpaperSettingsActivity extends Activity {
     private TextView racketName;
     private TextView statusLine;
     private TextView savedLine;
+    private TextView specLine;
+    private TextView autoChip;
     private LinearLayout tapRow;
     private final List<Chip> chips = new ArrayList<Chip>();
 
@@ -142,14 +146,22 @@ public class WallpaperSettingsActivity extends Activity {
         racketName.setGravity(Gravity.CENTER_HORIZONTAL);
         card.addView(racketName, lp(-1, -2, 10));
 
-        TextView spec = text("터치하면 " + tapLabel(cfg.tapAction) + " · 색을 고르면 바로 저장돼요",
+        /* bm-v1.128.0 — 미리보기에서도 터치하면 바탕화면과 똑같이 스매시·돌리기가 나갑니다 */
+        specLine = text("터치해 보세요 · " + tapLabel(cfg.tapAction) + "가 그대로 나가요",
                 12, MUTED, false);
-        spec.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.addView(spec, lp(-1, -2, 3));
+        specLine.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.addView(specLine, lp(-1, -2, 3));
 
         savedLine = text(savedText(), 11, MUTED, false);
         savedLine.setGravity(Gravity.CENTER_HORIZONTAL);
         card.addView(savedLine, lp(-1, -2, 6));
+
+        /* 손가락으로도 되지만, 눌러서 바로 확인하는 버튼도 둡니다(스크롤에 씹히지 않게) */
+        LinearLayout playRow = new LinearLayout(this);
+        playRow.setOrientation(LinearLayout.HORIZONTAL);
+        card.addView(playRow, lp(-1, -2, 8));
+        playRow.addView(playChip("⚡ 스매시 보기", WallpaperMotion.ACT_SMASH), weight(1f, 0));
+        playRow.addView(playChip("🌀 돌리기 보기", WallpaperMotion.ACT_SPIN), weight(1f, 8));
 
         /* ---- 터치 동작 ---- */
         box.addView(sectionTitle("바탕화면을 터치하면", "움직임만 바꿔요"), lp(-1, -2, 22));
@@ -157,6 +169,25 @@ public class WallpaperSettingsActivity extends Activity {
         tapRow.setOrientation(LinearLayout.HORIZONTAL);
         box.addView(tapRow, lp(-1, -2, 10));
         renderTapChips();
+
+        /* bm-v1.128.0 — 런처가 터치를 넘기지 않는 기기에서도 동작을 볼 수 있게 */
+        autoChip = text("", 12.5f, TEXT, false);
+        autoChip.setGravity(Gravity.CENTER);
+        autoChip.setPadding(dp(10), dp(11), dp(10), dp(11));
+        autoChip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (cfg == null) cfg = loadConfig();
+                cfg.autoShow = !cfg.autoShow;
+                WallpaperStore.saveConfig(WallpaperSettingsActivity.this, cfg);
+                renderAutoChip();
+                Toast.makeText(WallpaperSettingsActivity.this,
+                        cfg.autoShow ? "가만히 있어도 18초마다 한 번씩 움직여요"
+                                : "터치할 때만 움직여요", Toast.LENGTH_SHORT).show();
+            }
+        });
+        box.addView(autoChip, lp(-1, -2, 8));
+        renderAutoChip();
 
         /* ---- 색 고르기 (브라우저 딥링크가 막혀도 여기서 끝) ---- */
         box.addView(sectionTitle("내 라켓 색", "웹앱 커스텀 라켓과 같은 색이에요"), lp(-1, -2, 24));
@@ -271,7 +302,9 @@ public class WallpaperSettingsActivity extends Activity {
         if (racketName != null) racketName.setText(cfg.name);
         if (savedLine != null) savedLine.setText(savedText());
         if (statusLine != null) statusLine.setText(statusText());
+        if (specLine != null) specLine.setText("터치해 보세요 · " + tapLabel(cfg.tapAction) + "가 그대로 나가요");
         if (tapRow != null) renderTapChips();
+        renderAutoChip();
         refreshChips();
     }
 
@@ -418,6 +451,8 @@ public class WallpaperSettingsActivity extends Activity {
         if (racketName != null) racketName.setText(cfg.name);
         if (savedLine != null) savedLine.setText(savedText());
         if (statusLine != null) statusLine.setText(statusText());
+        if (specLine != null) specLine.setText("터치해 보세요 · " + tapLabel(cfg.tapAction) + "가 그대로 나가요");
+        renderAutoChip();
         refreshChips();
         Toast.makeText(this, WallpaperConfig.nameOf(slot, id) + " · 바탕화면에 바로 반영돼요",
                 Toast.LENGTH_SHORT).show();
@@ -475,6 +510,11 @@ public class WallpaperSettingsActivity extends Activity {
                     cfg.tapAction = id;
                     WallpaperStore.saveTap(WallpaperSettingsActivity.this, id);
                     renderTapChips();
+                    if (specLine != null) specLine.setText("터치해 보세요 · " + tapLabel(id) + "가 그대로 나가요");
+                    if (preview != null) preview.play(
+                            WallpaperConfig.TAP_SPIN.equals(id) ? WallpaperMotion.ACT_SPIN
+                                    : WallpaperMotion.ACT_SMASH,
+                            preview.getWidth() * 0.5f, preview.getHeight() * 0.42f);
                     Toast.makeText(WallpaperSettingsActivity.this,
                             tapLabel(id) + "으로 바꿨어요", Toast.LENGTH_SHORT).show();
                 }
@@ -484,6 +524,42 @@ public class WallpaperSettingsActivity extends Activity {
             if (i > 0) p.leftMargin = dp(8);
             tapRow.addView(chip, p);
         }
+    }
+
+    /* 미리보기에서 바로 한 번 재생하는 칩 — 터치가 스크롤에 씹히는 기기에서도 확실합니다 */
+    private TextView playChip(String label, final int kind) {
+        TextView chip = text(label, 12.5f, TEXT, true);
+        chip.setGravity(Gravity.CENTER);
+        chip.setPadding(dp(8), dp(11), dp(8), dp(11));
+        chip.setBackground(round(CARD, 12, LINE));
+        chip.setClickable(true);
+        chip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (preview == null) return;
+                float x = preview.getWidth() * 0.5f;
+                float y = preview.getHeight() * 0.42f;
+                preview.play(kind, x, y);
+            }
+        });
+        return chip;
+    }
+
+    private LinearLayout.LayoutParams weight(float w, int leftMargin) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, w);
+        if (leftMargin > 0) p.leftMargin = dp(leftMargin);
+        return p;
+    }
+
+    private void renderAutoChip() {
+        if (autoChip == null) return;
+        if (cfg == null) cfg = loadConfig();
+        boolean on = cfg.autoShow;
+        autoChip.setText(on
+                ? "가만히 있어도 움직이기 · 켜짐 (18초에 한 번)"
+                : "가만히 있어도 움직이기 · 꺼짐 (터치할 때만)");
+        autoChip.setTextColor(on ? TEXT : MUTED);
+        autoChip.setBackground(round(on ? CARD : BG, 12, on ? ACCENT : LINE));
     }
 
     private static String tapLabel(String id) {
@@ -663,11 +739,32 @@ public class WallpaperSettingsActivity extends Activity {
 
         private WallpaperConfig k = WallpaperConfig.defaults();
         private WallpaperArt art = new WallpaperArt(k);
+        /* bm-v1.128.0 — 바탕화면과 **같은 동작 엔진**을 씁니다(스매시·자전·임팩트·셔틀콕) */
+        private final WallpaperMotion motion = new WallpaperMotion();
+        private final WallpaperMotion.Painter painter = new WallpaperMotion.Painter() {
+            @Override
+            public void paint(Canvas c) {
+                art.drawScene(c, nowT);
+            }
+        };
         private final Paint bgp = new Paint(Paint.ANTI_ALIAS_FLAG);
         private long born = 0L;
+        private long lastAt = 0L;
+        private float nowT = 0f;
+        private float density = 2f;
+
+        private final int touchSlop;
+        private float downX = 0f, downY = 0f;
+        private boolean tapPossible = false;
+        private int taps = 0;
 
         RacketPreview(android.content.Context ctx) {
             super(ctx);
+            density = ctx.getResources().getDisplayMetrics().density;
+            if (density <= 0f) density = 2f;
+            ViewConfiguration vc = ViewConfiguration.get(ctx);
+            touchSlop = vc == null ? 12 : vc.getScaledTouchSlop();
+            setClickable(true);
         }
 
         void setConfig(WallpaperConfig c) {
@@ -677,12 +774,83 @@ public class WallpaperSettingsActivity extends Activity {
             invalidate();
         }
 
+        /* 바탕화면과 같은 규칙 — 고른 동작(smash·spin·both)과 길게 누르기 */
+        void play(int want, float x, float y) {
+            int kind = want;
+            if (kind != WallpaperMotion.ACT_SPIN) kind = WallpaperMotion.ACT_SMASH;
+            motion.setViewport(getWidth(), getHeight(), density);
+            motion.start(kind, k, x, y);
+            invalidate();
+        }
+
+        /* 터치 — 스크롤에 씹히지 않게 잡아 두고, 짧게 눌렀을 때만 동작을 냅니다 */
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (e == null) return false;
+            int a = e.getActionMasked();
+            float x = e.getX(), y = e.getY();
+            if (a == MotionEvent.ACTION_DOWN) {
+                downX = x;
+                downY = y;
+                tapPossible = true;
+                /* 이 카드 위에서 시작한 손가락은 ScrollView 가 가로채지 못하게 */
+                try {
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                } catch (RuntimeException ignored) { }
+                return true;
+            }
+            if (a == MotionEvent.ACTION_MOVE) {
+                if (Math.abs(x - downX) > touchSlop || Math.abs(y - downY) > touchSlop) tapPossible = false;
+                try {
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(tapPossible);
+                } catch (RuntimeException ignored) { }
+                return true;
+            }
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) {
+                try {
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                } catch (RuntimeException ignored) { }
+                if (tapPossible) {
+                    tapPossible = false;
+                    taps++;
+                    String pick = k.tapAction;
+                    int kind;
+                    if (WallpaperConfig.TAP_SPIN.equals(pick)) kind = WallpaperMotion.ACT_SPIN;
+                    else if (WallpaperConfig.TAP_BOTH.equals(pick)) {
+                        kind = (taps % 2 == 0) ? WallpaperMotion.ACT_SPIN : WallpaperMotion.ACT_SMASH;
+                    } else kind = WallpaperMotion.ACT_SMASH;
+                    motion.setViewport(getWidth(), getHeight(), density);
+                    motion.start(kind, k, x, y);
+                    invalidate();
+                    try { performClick(); } catch (RuntimeException ignored) { }
+                }
+                return true;
+            }
+            if (a == MotionEvent.ACTION_CANCEL) {
+                tapPossible = false;
+                try {
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                } catch (RuntimeException ignored) { }
+                return true;
+            }
+            return true;
+        }
+
         @Override
         protected void onDraw(Canvas c) {
             int W = getWidth(), H = getHeight();
             if (W <= 0 || H <= 0) return;
-            if (born == 0L) born = android.os.SystemClock.uptimeMillis();
-            float t = (android.os.SystemClock.uptimeMillis() - born) / 1000f;
+            long now = android.os.SystemClock.uptimeMillis();
+            if (born == 0L) {
+                born = now;
+                lastAt = now;
+            }
+            float dt = (now - lastAt) / 1000f;
+            if (dt <= 0f) dt = 0.016f;
+            if (dt > 0.05f) dt = 0.05f;
+            lastAt = now;
+            nowT = (now - born) / 1000f;
+            float t = nowT;
 
             /* 카드 배경 — 바탕화면과 같은 어두운 스튜디오 */
             bgp.reset();
@@ -694,6 +862,7 @@ public class WallpaperSettingsActivity extends Activity {
             bgp.setShader(null);
 
             float top = WallpaperArt.topPad(k), bot = WallpaperArt.bottomPad(k);
+            float padShift = (top - bot) / 2f;
             float span = k.totalLength() + top + bot;
             if (!(span > 0f)) return;
             float halfW = art.halfWidth();
@@ -701,21 +870,30 @@ public class WallpaperSettingsActivity extends Activity {
             if (!(s > 0f) || Float.isInfinite(s) || Float.isNaN(s)) return;
 
             float cx = W * 0.5f;
-            float headCy = (H - span * s) * 0.5f + (top + k.ry) * s;
+            float cy = H * 0.5f;
+
+            /* 바탕화면과 같은 순서 — 동작 진행 → 헤드 좌표 → 잔상 → 자세 → 그림 → 효과 */
+            motion.setViewport(W, H, density);
+            motion.update(dt, k, padShift, cx, cy, s);
 
             c.save();
             try {
-                c.translate(cx, headCy);
+                c.translate(cx, cy);
                 c.scale(s, s);
+                c.translate(0f, -(k.shaftLen + k.gripLen) / 2f + padShift);
+                motion.drawTrail(c, k, padShift, painter);
+                motion.pushRacket(c, k, padShift);
                 art.drawScene(c, t);
+                motion.popRacket(c);
             } catch (RuntimeException ignored) {
                 /* 미리보기 한 프레임이 실패해도 설정 화면은 그대로 써야 합니다 */
             } finally {
                 c.restore();
             }
+            motion.drawEffects(c, k);
 
-            /* 살아 있는 미리보기 — 15fps 면 충분합니다(배터리·발열 배려) */
-            if (isShown()) postInvalidateDelayed(66);
+            /* 동작 중에는 60fps, 가만히 있을 때는 15fps */
+            if (isShown()) postInvalidateDelayed(motion.active() ? 16 : 66);
         }
     }
 

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1111.test.js — ✨ 공중 스매시 구도 · 다각형 파편 · DM 헤더 정리 (bm-v1.132.0)
+ * test/v1111.test.js — ✨ 공중 스매시 구도 · 다각형 파편 · DM 헤더 정리 (bm-v1.133.0)
  *
  *  ① [공중 스매시] 스윙 중 이 프레임의 머리를 따라가고, 물러남·셰이크가 조정됐다
  *  ② [파편] 직육면체 → 쐐기·크리스탈·다각 기둥 지오메트리(38조각 계약 유지)
@@ -112,14 +112,14 @@
 
   test('v1.111 버전: sw · app · push · 스타일 캐시 · TWA · README 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.132.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.132.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.132.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261202-8', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.133.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.133.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.133.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261203-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.132.0', 'TWA 이름');
-    eq(twa.appVersionCode, 126, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.132.0', 'README');
+    eq(twa.appVersionName, '1.133.0', 'TWA 이름');
+    eq(twa.appVersionCode, 127, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.133.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1111.test.js', '테스트 목록');
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -66,6 +66,8 @@ public class Paint {
 
     public void setTextSize(float s) { textSize = s; }
 
+    public float getTextSize() { return textSize; }
+
     public void setFakeBoldText(boolean b) { bold = b; }
 
     public void setStrokeJoin(Join j) { join = j; }

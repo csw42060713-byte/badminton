@@ -1,5 +1,5 @@
 /* ============================================================
- * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.132.0)
+ * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.133.0)
  *
  *  · 커스텀 라켓 시트에서 고른 색(테두리·거트·그립·효과·바디)과 터치 동작을 그대로
  *    안드로이드 앱의 라이브 배경화면(ShuttlixWallpaperService)에 넘깁니다.
@@ -35,7 +35,12 @@
  *  앱(Java) 쪽 WallpaperConfig.java 와 같은 키를 씁니다 — 한쪽만 바꾸지 마세요.
  *    v(=2) · body · frame · frameColor · string · stringColor · grip · gripColor ·
  *    gripColor2 · stencil · stencilColor · charm · charmColor · effect · effectColor ·
- *    name · tapAction
+ *    name · tapAction · motion · initial
+ *
+ *  bm-v1.133.0 — '앱 그대로 연동(2)': 앱에서 마지막으로 재생한 모션(bm_wallpaper_motion)과
+ *    그립 이니셜 각인(custom.initial)까지 넘깁니다. 바탕화면의 돌리기는 그 모션의
+ *    회전 수·속도(twist 반 바퀴 · showcase 한 바퀴 · flip 세 바퀴 · prismspin 두 바퀴)를
+ *    그대로 따르고, 그립에는 각인 글자가 세로로 새겨집니다.
  *
  *  bm-v1.117.0 — 승우 님 실기기 제보 반영
  *    · tapAction(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아)을 골라 함께 넘깁니다.
@@ -63,6 +68,19 @@
     { id: 'spin', emoji: '🌀', name: '라켓 돌리기', hint: '터치하면 라켓이 한 바퀴 돕니다' },
     { id: 'both', emoji: '🎲', name: '번갈아', hint: '칠 때마다 스매시와 돌리기가 번갈아' }
   ];
+
+  /* bm-v1.133.0 — 앱(3D 라켓)에서 마지막으로 재생한 모션.
+   *  바탕화면의 '돌리기'가 이 모션의 회전 수·속도를 그대로 따릅니다(앱과 같은 결). */
+  var MOTION_KEY = 'bm_wallpaper_motion';
+  var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin'];
+
+  function motionOf() {
+    try {
+      var v = root.localStorage && root.localStorage.getItem(MOTION_KEY);
+      if (MOTIONS.indexOf(v) >= 0) return v;
+    } catch (e) { /* 사생활 보호 모드 등 */ }
+    return 'showcase';
+  }
 
   function tapOf() {
     try {
@@ -142,7 +160,10 @@
        *  웹이 보내지 않았습니다 — 여기서 채웁니다. */
       charm: String(c.charm || 'none'), charmColor: color('charm', c.charm),
       effect: String(c.effect || 'none'), effectColor: color('effect', c.effect),
-      tapAction: (tap === 'spin' || tap === 'both' || tap === 'smash') ? tap : tapOf()
+      tapAction: (tap === 'spin' || tap === 'both' || tap === 'smash') ? tap : tapOf(),
+      /* bm-v1.133.0 — 앱 그대로(2): 앱에서 고른 모션과 그립 각인까지 넘깁니다 */
+      motion: motionOf(),
+      initial: String(c.initial || '')
     };
   }
 
@@ -348,6 +369,7 @@
       return false;
     },
     tapOf: tapOf, setTap: setTap, tapName: tapName, hintText: hintText,
+    motionOf: motionOf, MOTIONS: MOTIONS,
     noticeFallback: noticeFallback
   };
 
