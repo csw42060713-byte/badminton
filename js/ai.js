@@ -1249,19 +1249,25 @@
     splitStepP: 0.05,          /* [WANG24] 발목·무릎 돌림 차이 유의수준 */
     aclRecords: 435,           /* [XIAO26] 6개 DB 검색 결과 */
     aclStudies: 11,            /* [XIAO26] 전향적 생체역학 연구 11편 */
+    achillesBwMin: 6,          /* [PHOM20] 전위 네트 런지 제동 시 아킬레스건 부하(체중 배수) */
+    achillesBwMax: 12,
+    patellarBw: 5,             /* [PHOM20] 전위 네트 런지 제동 시 슬개건 부하(체중 배수) */
+    aclBackhandLandingPct: 48, /* [PHOM20] 백핸드 후위 오버헤드 후 반대발 한 발 착지 ACL 비중 */
+    aclForehandCutPct: 38,     /* [PHOM20] 포핸드 사이드/백스텝 중 주력발 급정지 턴 ACL 비중 */
     heavyMinutes: 90,          /* 여기서부터 '피로 구간' 경고 */
     heavyIntensity: 8
   };
   var SHOULDER_SRC = 'Guermont et al., Phys Ther Sport 61:149-155, 2023 (DOI 10.1016/j.ptsp.2023.04.002) · ' +
     'Cejudo, IJERPH 19(20):13095, 2022 (DOI 10.3390/ijerph192013095)';
   var SHOULDER_SRC_SHORT = '참고 논문 · Guermont 2023 Phys Ther Sport · Cejudo 2022 IJERPH';
-  var LOWER_SRC = 'Du & Fan, Appl Sci 10(23):8703, 2020 (DOI 10.3390/app10238703) · ' +
+  var LOWER_SRC = 'Phomsoupha & Laffaye, Sci Sports 35(4), 2020 (DOI 10.1016/j.scispo.2020.01.002) · ' +
+    'Du & Fan, Appl Sci 10(23):8703, 2020 (DOI 10.3390/app10238703) · ' +
     'Valldecabres et al., PeerJ 6:e6033, 2018 (DOI 10.7717/peerj.6033) · ' +
     'Fong et al., J Sport Health Sci 12(1):139-144, 2023 (DOI 10.1016/j.jshs.2021.03.007) · ' +
     'Wang et al., Bioengineering 11(5):501, 2024 (DOI 10.3390/bioengineering11050501) · ' +
     'Wen et al., BMC Sports Sci Med Rehabil 17(1):341, 2025 (DOI 10.1186/s13102-025-01393-y) · ' +
     'Xiao et al., Res Sports Med 34(6):737-760, 2026 (DOI 10.1080/15438627.2026.2680707)';
-  var LOWER_SRC_SHORT = '참고 논문 · Du & Fan 2020 · Valldecabres 2018 · Fong 2021 · Wang 2024 · Wen 2025 · Xiao 2026';
+  var LOWER_SRC_SHORT = '참고 논문 · Du & Fan 2020 · Valldecabres 2018 · Fong 2021 · Wang 2024 · Wen 2025 · Xiao 2026 · Phomsoupha 2020';
   /* 팔꿈치·손목 과사용(라켓 엘보·손목 힘줄) — 내부 수치는 화면 문구와 테스트가 같이 씁니다 */
   var ARM_RISK = {
     tendinopathyPct: 28,      /* [SEN19] 25명 중 28%가 팔꿈치·손목·손 힘줄 통증 */
@@ -1357,13 +1363,57 @@
     };
   }
 
-  function guardLower() {
+  /* ---------- 무릎·발목 브레이크 (bm-v1.134.0) ----------
+   * [PHOM20] Phomsoupha & Laffaye (2020), Sci Sports 35(4), DOI 10.1016/j.scispo.2020.01.002
+   *   - 전위 네트 런지 제동 시 아킬레스건 체중 6~12배 · 슬개건 체중 5배 부하
+   *   - ACL 비접촉 부상 메커니즘: 백핸드 후위 오버헤드 후 반대발 한 발 착지(48%),
+   *     포핸드 사이드/백스텝 중 주력발 급정지 턴(38%)
+   * [XIAO26] Xiao et al. (2026) — 착지 시 knee valgus 방지 + 햄스트링·코어 안정성 */
+  var KNEE_BRAKE = {
+    title: '무릎·발목 브레이크',
+    holdSec: 3,
+    weekly: 3,
+    why: '전위 네트로 길게 뻗어 멈출 때 무릎 앞 힘줄에는 체중의 ' + LOWER_RISK.patellarBw +
+      '배, 아킬레스건에는 최대 ' + LOWER_RISK.achillesBwMax + '배 가까운 충격이 한 번에 걸려요. ' +
+      '특히 백핸드 뒤로 물러나 점프한 뒤 반대쪽 한 발로 내려앉을 때(' + LOWER_RISK.aclBackhandLandingPct +
+      '%)나 포핸드 옆 스텝에서 급하게 멈춰 설 때(' + LOWER_RISK.aclForehandCutPct +
+      '%) 무릎이 안쪽으로 꺾이기 쉬워요. 햄스트링(허벅지 뒤)과 코어로 브레이크를 걸어 주는 연습을 급수에 맞춰 함께 챙깁니다.',
+    tiers: {
+      low: {
+        label: '초심·D조', tool: '맨몸', sets: '8회 × 2세트',
+        drillName: '스플릿 → 두 발 착지 멈춤 (3초 버티기 · 8회 × 2)',
+        how: '제자리에서 가볍게 스플릿 스텝 후 두 발로 동시에 부드럽게 착지해 3초 멈추기 — 8회 × 2세트, 주 3번. 무릎이 발끝보다 안쪽으로 모이지 않는지 거울로 먼저 확인하세요.',
+        line: '초심·D조는 두 발 착지 3초 멈춤 8회 × 2세트부터 — 무릎이 안쪽으로 모이지 않게 발끝 방향과 나란히 세우는 감각부터 익히세요.'
+      },
+      mid: {
+        label: 'C조~A조', tool: '맨몸·코어', sets: '10회 × 3세트',
+        drillName: '반대발 한 발 착지 + 플랭크 30초 (3초 버티기 · 10회 × 3)',
+        how: '백핸드 뒤쪽 스윙 동작 후 라켓 반대쪽 한 발로 소리를 죽여 착지해 3초 멈추기 10회 + 플랭크 30초 — 3세트, 주 3번. 몸통이 흔들리지 않아야 무릎이 버텨요.',
+        line: 'C조~A조는 한 발 착지 3초 버티기 10회 + 플랭크 30초를 3세트로 — 지친 마지막 세트일수록 코어가 먼저 버텨 줘야 무릎이 안 꺾여요.'
+      },
+      high: {
+        label: '선수부·자강', tool: '코트 착지·햄스트링', sets: '12회 × 3세트',
+        drillName: '후위 점프 한 발 착지 + 한 발 햄스트링 브릿지 (12회 × 3)',
+        how: '백핸드 후위 점프 후 반대발 한 발 착지 3초 정지 12회 + 누워서 한 발 햄스트링 브릿지 12회 — 3세트, 주 3번. 착지 순간 발바닥 전체로 소리를 죽여 내려앉으세요.',
+        line: '선수부·자강은 후위 점프 한 발 착지 3초 정지 12회 × 3세트 + 한 발 햄스트링 브릿지 — 햄스트링과 코어가 같이 잡아야 후반 3세트 착지가 무너지지 않습니다.'
+      }
+    }
+  };
+
+  function guardLower(level) {
+    var brakeTier = brakeTierOf(level);
+    var kb = KNEE_BRAKE.tiers[brakeTier];
     return {
       label: '무릎·발목',
       title: '무릎·발목 보호 체크',
       thresholdTitle: '쉬운 기준',
       checkTitle: '조심할 동작',
       guideTitle: '오늘 할 것',
+      brakeTitle: KNEE_BRAKE.title + ' — 런지·착지 충격을 잡아 주는 힘',
+      brakeWhy: KNEE_BRAKE.why,
+      brakeTier: brakeTier,
+      brakeTierLabel: kb.label,
+      levelLine: kb.line,
       thresholds: [
         '배드민턴에서 가장 많이 다치는 곳이 다리이고, 부상은 대부분 경기·훈련 끝날 때 몰려요',
         '피곤해지면 무릎을 굽히는 힘과 착지에서 버티는 힘이 먼저 떨어져요',
@@ -1385,7 +1435,7 @@
       guides: [
         { name: '허벅지 앞 힘 기르기 (계단 오르기 → 런지 → 한 발 내리기)', how: '20cm 계단 오르내리기 12회 → 앞으로 런지 10회 → 한 발로 천천히 내려오기 8회, 주 2~3번(무릎이 아프면 앞 단계만).' },
         { name: '엉덩이 힘 기르기 (엉덩이 들기 · 옆으로 걷기)', how: '누워서 엉덩이 들어올리기 15회 × 3 + 밴드 걸고 옆으로 걷기 10걸음 × 2 — 피곤할 때 제일 먼저 풀리는 힘이에요.' },
-        { name: '발목 버티기 (한 발 서기 · 밴드 4방향)', how: '한 발로 30초 서기 2번(익숙해지면 눈 감고) + 밴드 4방향 15회 — 착지 순간 발목을 잡아 주는 힘이에요.' }
+        { name: '발목 버티기 · ' + kb.drillName, how: '한 발로 30초 서기 2번 + ' + kb.how }
       ],
       source: LOWER_SRC,
       sourceShort: LOWER_SRC_SHORT,
@@ -1631,7 +1681,7 @@
     /* ---- 무릎·발목 ---- */
     var lowerPain = pains.filter(function (p) { return p === '무릎' || p === '발목' || p === '아킬레스건'; });
     var footwork = weak.indexOf('풋워크') >= 0;
-    var lower = guardLower();
+    var lower = guardLower(ctx.level);
     lower.on = lowerPain.length > 0 || footwork || heavy;
     lower.level = lowerPain.length ? 'pain' : (heavy ? 'fatigue' : (footwork ? 'lunge' : ''));
     lower.pain = lowerPain.slice();
@@ -3561,7 +3611,7 @@
     hydrationGuide: hydrationGuide, HYDRATION: HYDRATION, HYDRATION_STATS: HYDRATION_STATS,
     mentalFatigue: mentalFatigue, MENTAL: MENTAL, MENTAL_STATS: MENTAL_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
-    SHOULDER_BRAKE: SHOULDER_BRAKE, brakeTierOf: brakeTierOf,
+    SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
     offcourtRoutine: offcourtRoutine, OFFCOURT: OFFCOURT,
     senseRoutine: senseRoutine, SENSE: SENSE, senseFocus: senseFocus,

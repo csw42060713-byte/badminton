@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.133.0';
+  var REV = '1.134.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -7022,7 +7022,7 @@
         holdAt = null;
         vel.yaw = 0; vel.pitch = 0;
         lastMove = Date.now();
-        /* bm-v1.133.0 — 마지막으로 재생한 모션을 기억해 폰 바탕화면의 돌리기 회전 수로 넘깁니다
+        /* bm-v1.134.0 — 마지막으로 재생한 모션을 기억해 폰 바탕화면의 돌리기 회전 수로 넘깁니다
          *  (twist 반 바퀴 · showcase 한 바퀴 · flip 세 바퀴 · prismspin 두 바퀴 — 앱과 같은 결) */
         try {
           if (root.localStorage) root.localStorage.setItem('bm_wallpaper_motion', k);

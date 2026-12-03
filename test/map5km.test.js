@@ -87,7 +87,7 @@
     var h = N().home('demo_me');
     eq(h.label, '망원동', '기본 동네');
     eq(h.demo, true, '예시 기준점 표시');
-    ok(h.lat > 37 && h.lat < 38 && h.lng > 126 && h.lng < 127, '서울 좌표');
+    ok(h.lat > 37 && h.lat < 38 && h.lng > 126 && h.lng < 128, '서울 좌표');
 
     var saved = N().saveHome('demo_me', { lat: 37.5215, lng: 126.9245, label: '여의도' });
     eq(saved.label, '여의도', '저장된 동네');

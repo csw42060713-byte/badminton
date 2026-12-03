@@ -212,7 +212,7 @@
         computeDigest: function (alg, text) {
           var h = crypto.createHash('sha256').update(String(text), 'utf8').digest();
           var out = [];
-          for (var i = 0; i < h.length; i++) out.push(h[i] > 127 ? h[i] - 256 : h[i]);
+          for (var i = 0; i < h.length; i++) out.push(h[i] > 128 ? h[i] - 256 : h[i]);
           return out;
         },
         getUuid: function () { return crypto.randomUUID(); }
