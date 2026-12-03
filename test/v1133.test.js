@@ -122,8 +122,10 @@
 
   test('v1.133 웹: 3D 라켓에서 모션을 재생하면 바탕화면용으로 기억한다', function () {
     if (!hasNode) return;
-    var js = readRoot('js/racketcustom.js');
-    includes(js, "localStorage.setItem('bm_wallpaper_motion'", '모션 재생 시 저장');
+    /* 실제 화면은 three.js 엔진(js/racket3d.js)의 motion() 을 부르고,
+     *  엔진을 못 쓰는 기기에서는 canvas 2D 대체본(js/racketcustom.js)이 같은 일을 합니다 — 둘 다 기억해야 합니다 */
+    includes(readRoot('js/racket3d.js'), "localStorage.setItem('bm_wallpaper_motion'", 'three.js 모션 재생 시 저장');
+    includes(readRoot('js/racketcustom.js'), "localStorage.setItem('bm_wallpaper_motion'", '대체 3D 모션 재생 시 저장');
     includes(readRoot('js/wallpaper.js'), "var MOTION_KEY = 'bm_wallpaper_motion'", '같은 키를 읽는다');
   });
 

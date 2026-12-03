@@ -7022,6 +7022,11 @@
         holdAt = null;
         vel.yaw = 0; vel.pitch = 0;
         lastMove = Date.now();
+        /* bm-v1.133.0 — 마지막으로 재생한 모션을 기억해 폰 바탕화면의 돌리기 회전 수로 넘깁니다
+         *  (twist 반 바퀴 · showcase 한 바퀴 · flip 세 바퀴 · prismspin 두 바퀴 — 앱과 같은 결) */
+        try {
+          if (root.localStorage) root.localStorage.setItem('bm_wallpaper_motion', k);
+        } catch (e) { /* 사생활 보호 모드 등 */ }
         /* 새 모션은 이벤트를 처음부터 다시 쏩니다 */
         mFireAt = -1; mFireIdx = -1;
         if (BM.ui) BM.ui.haptic(12);
