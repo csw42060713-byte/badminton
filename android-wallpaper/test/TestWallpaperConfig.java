@@ -84,7 +84,7 @@ public class TestWallpaperConfig {
         eq(WallpaperConfig.parse("{\"effect\":\"blaze\"}").impactKind(), 1, "블레이즈 → 불꽃");
         eq(WallpaperConfig.parse("{\"effect\":\"thunder\"}").impactKind(), 3, "번개");
         eq(WallpaperConfig.parse("{\"effect\":\"spark\"}").impactKind(), 3, "스파크 → 번개");
-        eq(WallpaperConfig.parse("{\"effect\":\"prism\"}").impactKind(), 5, "프리즘 → 프리즘 임팩트");
+        eq(WallpaperConfig.parse("{\"effect\":\"prism\"}").impactKind(), 3, "프리즘 → 금빛 임팩트(앱 IMPACT_MAP 과 같음)");
 
         /* 6-1) bm-v1.117.0 — 새 파츠·터치 동작 */
         eqS(WallpaperConfig.parse(null).tapAction, "smash", "기본 터치 동작 = 스매시");
@@ -251,7 +251,187 @@ public class TestWallpaperConfig {
         eqS(back2.effect, "celestial", "모션·각인을 더해도 효과가 남는다");
         eqS(back2.charm, "comet", "모션·각인을 더해도 참이 남는다");
 
+        /* 11) bm-v1.140.0 (APK v8) — bm-v1.139.0 신규 거트 '티타늄 그레이' + 임팩트 팔레트 */
+        eq(WallpaperConfig.parse("{\"string\":\"titanium\"}").stringColor, 0xFFB9C2CC, "티타늄 그레이 색");
+        eqS(WallpaperConfig.nameOf("string", "titanium"), "티타늄 그레이", "티타늄 그레이 이름");
+        eqS(WallpaperConfig.stringFinish("titanium"), "metal", "티타늄은 금속 광택 거트");
+        eqS(WallpaperConfig.stringFinish("lime"), "", "일반 거트는 금속 아님");
+        check(WallpaperConfig.hasPart("string", "titanium"), "티타늄이 거트 팔레트에 매핑됨");
+        check(WallpaperConfig.STRING_PRESETS.length == 14, "거트 14종(티타늄 포함)");
+
+        /* 임팩트 색이 앱 스매시 팔레트(SMASH_PALETTE)와 같은가 */
+        int[] cel = WallpaperConfig.parse("{\"effect\":\"celestial\"}").impactColors();
+        eq(cel[0], 0xFFFFFFFF, "셀레스티얼 코어 화이트");
+        eq(cel[2], 0xFFA9C9FF, "셀레스티얼 가운데 색");
+        int[] fire = WallpaperConfig.parse("{\"effect\":\"fire\"}").impactColors();
+        eq(fire[2], 0xFFFF8A2F, "불꽃 가운데 색");
+        eq(fire[3], 0xFFFF3B2F, "불꽃 깊은 색");
+        int[] gold = WallpaperConfig.parse("{\"effect\":\"goldbolt\"}").impactColors();
+        eq(gold[2], 0xFFFFD84A, "골드 번개 색");
+        check(WallpaperConfig.parse("{\"effect\":\"fire\"}").impactPower() >= 0.9f, "불꽃 임팩트 세기");
+
+        /* 11-1) 파츠 한 칸만 바꾸기 — 다른 파츠(스텐실 왕관·참·효과)가 사라지지 않는가
+         *   승우 님 제보 "효과 넣으면 왕관 같은 게 다 사라져" 가 다시 생기지 않게 전수 검사 */
+        WallpaperConfig keep = WallpaperConfig.parse(me);
+        WallpaperConfig.applyPart(keep, "effect", "fire");
+        eqS(keep.stencil, "starcrown", "효과를 바꿔도 스텐실(왕관) 유지");
+        eqS(keep.charm, "comet", "효과를 바꿔도 참 유지");
+        eqS(keep.frame, "celestia", "효과를 바꿔도 프레임 유지");
+        eq(keep.effectColor, 0xFFFF7A2F, "효과 색이 새 효과 색으로");
+        WallpaperConfig.applyPart(keep, "effect", "none");
+        eq(keep.effectColor, 0, "효과 없음이면 효과 색도 비움");
+        eqS(keep.stencil, "starcrown", "효과 없음으로 바꿔도 왕관 유지");
+        WallpaperConfig.applyPart(keep, "string", "titanium");
+        eq(keep.stringColor, 0xFFB9C2CC, "거트를 티타늄으로");
+        eqS(keep.charm, "comet", "거트를 바꿔도 참 유지");
+        WallpaperConfig mine3 = WallpaperConfig.parse(me);
+        WallpaperConfig.applyPart(mine3, "body", "aero");
+        eqS(mine3.name, "스피드 에어로", "바디를 바꾸면 바디 기본 이름으로");
+        WallpaperConfig named = WallpaperConfig.parse(me);
+        named.name = "내 라켓";
+        WallpaperConfig.applyPart(named, "body", "smash");
+        eqS(named.name, "내 라켓", "직접 지은 이름은 바디를 바꿔도 유지");
+
+        /* 11-2) 깨진 딥링크로 저장값을 덮어쓰지 않게 — 읽을 키가 있는지 */
+        check(!WallpaperConfig.hasAnyKey(null), "빈 값은 키 없음");
+        check(!WallpaperConfig.hasAnyKey("not-json"), "깨진 값은 키 없음");
+        check(WallpaperConfig.hasAnyKey("{\"frame\":\"gold\"}"), "정상 JSON 은 키 있음");
+
+        /* 12) 웹앱(js/racketcustom.js) PARTS 와 **전수 대조** — 빠진 파츠가 하나도 없어야 합니다.
+         *   파츠 이름·색·모션·개수까지 앱과 같은지 자동으로 확인합니다. */
+        parity();
+
         System.out.println((fail == 0 ? "  ✓ " : "  ✗ ") + pass + "/" + (pass + fail) + " 통과");
         if (fail > 0) System.exit(1);
+    }
+
+    /* ---------- 웹앱 PARTS 자동 대조 ----------
+     *  js/racketcustom.js 의 PARTS 블록을 읽어 슬롯별 id·색을 꺼내 WallpaperConfig 와 비교합니다.
+     *  (앱 팔레트에 파츠가 빠지면 바탕화면이 엉뚱한 색으로 그려지므로, 새 파츠를 넣을 때
+     *   양쪽을 같이 고치지 않으면 이 테스트가 실패합니다) */
+    static void parity() {
+        String src = readJs();
+        if (src == null) {
+            check(false, "js/racketcustom.js 를 찾지 못했습니다 (android-wallpaper 폴더에서 실행해 주세요)");
+            return;
+        }
+        int from = src.indexOf("var PARTS = {");
+        int to = src.indexOf("var MOTIONS =", from);
+        if (from < 0 || to < 0) {
+            check(false, "PARTS 블록을 찾지 못했습니다");
+            return;
+        }
+        /* PARTS.motion(모션 칩)은 효과 목록 뒤에 따로 붙어 있어, 그 앞에서 자릅니다 */
+        int motionStart = src.indexOf("PARTS.motion", from);
+        if (motionStart > from && motionStart < to) to = motionStart;
+        String block = src.substring(from, to);
+        String[] slots = {"frame", "string", "grip", "stencil", "charm", "effect"};
+        for (int s = 0; s < slots.length; s++) {
+            String slot = slots[s];
+            int a = block.indexOf("\n    " + slot + ": {");
+            if (a < 0) {
+                check(false, slot + " 슬롯을 PARTS 에서 찾지 못했습니다");
+                continue;
+            }
+            int b = block.length();
+            for (int t = 0; t < slots.length; t++) {
+                int c = block.indexOf("\n    " + slots[t] + ": {", a + 4);
+                if (c > a && c < b) b = c;
+            }
+            String part = block.substring(a, b);
+            java.util.List<String> ids = idsOf(part);
+            java.util.Map<String, Integer> colors = colorsOf(part);
+            java.util.Set<String> known = WallpaperConfig.partIds(slot);
+            check(ids.size() == known.size(),
+                    slot + " 파츠 수가 웹앱과 같다 (웹 " + ids.size() + " / 앱 " + known.size() + ")");
+            for (int i = 0; i < ids.size(); i++) {
+                String id = ids.get(i);
+                check(WallpaperConfig.hasPart(slot, id), slot + " 팔레트에 빠진 파츠: " + id);
+                Integer col = colors.get(id);
+                if (col != null) {
+                    eq(WallpaperConfig.paletteOf(slot, id), col.intValue(), slot + " 색 일치: " + id);
+                }
+            }
+            /* 앱 설정창 목록(순서 포함)도 웹앱과 같아야 같은 자리에서 찾습니다 */
+            String[][] presets = WallpaperConfig.presetsOf(slot);
+            check(presets.length == ids.size(), slot + " 목록 수가 웹앱과 같다");
+            for (int i = 0; i < presets.length && i < ids.size(); i++) {
+                eqS(presets[i][0], ids.get(i), slot + " 목록 순서 " + i);
+            }
+        }
+        /* 모션 4종도 같은가 */
+        int m0 = src.indexOf("var MOTIONS = [", to);
+        if (m0 > 0) {
+            int m1 = src.indexOf("]", m0);
+            String list = src.substring(m0 + 15, m1);
+            String[] ids = list.replace("'", "").replace(" ", "").split(",");
+            check(ids.length == WallpaperConfig.MOTIONS.length,
+                    "모션 수가 웹앱과 같다 (웹 " + ids.length + " / 앱 " + WallpaperConfig.MOTIONS.length + ")");
+            for (int i = 0; i < ids.length && i < WallpaperConfig.MOTIONS.length; i++) {
+                eqS(WallpaperConfig.MOTIONS[i], ids[i], "모션 id " + i);
+            }
+        }
+    }
+
+    /* { id: 'x' ... } 를 순서대로 */
+    static java.util.List<String> idsOf(String part) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        int i = 0;
+        while (true) {
+            int a = part.indexOf("id: '", i);
+            if (a < 0) break;
+            int b = part.indexOf("'", a + 5);
+            if (b < 0) break;
+            out.add(part.substring(a + 5, b));
+            i = b + 1;
+        }
+        return out;
+    }
+
+    /* id → color('#rrggbb') — transparent 는 건너뜁니다 */
+    static java.util.Map<String, Integer> colorsOf(String part) {
+        java.util.Map<String, Integer> out = new java.util.HashMap<String, Integer>();
+        int i = 0;
+        while (true) {
+            int a = part.indexOf("id: '", i);
+            if (a < 0) break;
+            int b = part.indexOf("'", a + 5);
+            if (b < 0) break;
+            String id = part.substring(a + 5, b);
+            int end = part.indexOf("}", b);
+            if (end < 0) end = part.length();
+            String item = part.substring(b, end);
+            int c = item.indexOf("color: '#");
+            if (c >= 0 && c + 10 <= item.length()) {
+                String hex = item.substring(c + 9, c + 15);
+                try {
+                    out.put(id, (int) (0xFF000000L | Long.parseLong(hex, 16)));
+                } catch (NumberFormatException ignored) { }
+            }
+            i = end;
+        }
+        return out;
+    }
+
+    static String readJs() {
+        String[] paths = {"../js/racketcustom.js", "js/racketcustom.js",
+                "android-wallpaper/../js/racketcustom.js", "../../js/racketcustom.js"};
+        for (int i = 0; i < paths.length; i++) {
+            try {
+                java.io.File f = new java.io.File(paths[i]);
+                if (!f.isFile()) continue;
+                byte[] buf = new byte[(int) f.length()];
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                int n = 0;
+                while (n < buf.length) {
+                    int r = in.read(buf, n, buf.length - n);
+                    if (r < 0) break;
+                    n += r;
+                }
+                in.close();
+                return new String(buf, 0, n, "UTF-8");
+            } catch (java.io.IOException ignored) { }
+        }
+        return null;
     }
 }

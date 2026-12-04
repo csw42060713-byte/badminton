@@ -3,7 +3,7 @@
  *
  *   javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
  *         test/shim/android/graphics/*.java test/RenderWallpaperMotion.java
- *   java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v7
+ *   java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v8
  *
  *  폰에서 보이는 것과 **같은 코드**(WallpaperArt + WallpaperMotion)로 그립니다.
  *  프레임을 이어 붙인 한 장(콘택트 시트)으로 저장해, 동작이 눈으로 이어져 보입니다.
@@ -29,7 +29,7 @@ public class RenderWallpaperMotion {
     static final int COLS = 4;
 
     public static void main(String[] args) throws Exception {
-        File out = new File(args.length > 0 ? args[0] : "wp-art-v7");
+        File out = new File(args.length > 0 ? args[0] : "wp-art-v8");
         out.mkdirs();
 
         WallpaperConfig me = WallpaperConfig.parse(
@@ -41,44 +41,59 @@ public class RenderWallpaperMotion {
                         + "\"effect\":\"celestial\",\"effectColor\":\"#a9c9ff\","
                         + "\"motion\":\"showcase\",\"initial\":\"SW\"}");
 
-        /* ① 스매시 — 뒤로 감았다가 내려치고 임팩트 · 셔틀콕 */
-        float[] smash = {0.06f, 0.16f, 0.24f, 0.32f, 0.42f, 0.50f, 0.60f, 0.95f};
+        /* ① 스매시 — 앱 타임라인: 0.25초 젖히기 → 0.346초 정타 → 폭발 */
+        float[] smash = {0.10f, 0.22f, 0.30f, 0.35f, 0.40f, 0.55f, 0.85f, 1.20f};
         sheet(new File(out, "wp-motion-01-smash.png"), me, WallpaperMotion.ACT_SMASH, smash, "스매시 스윙");
 
-        /* ② 라켓 돌리기 — 제자리 세로축 자전(앞면 → 옆면 → 뒷면 → 앞면) */
-        float[] spin = {0.02f, 0.12f, 0.25f, 0.38f, 0.50f, 0.62f, 0.78f, 0.98f};
-        sheet(new File(out, "wp-motion-02-spin.png"), me, WallpaperMotion.ACT_SPIN, spin, "제자리 자전");
+        /* ② 라켓 돌리기 — 앱 showcase(화면 안 한 바퀴 + 살짝 작아짐) */
+        float[] spin = {0.05f, 0.35f, 0.65f, 0.95f, 1.25f, 1.45f, 1.65f, 1.78f};
+        sheet(new File(out, "wp-motion-02-spin.png"), me, WallpaperMotion.ACT_SPIN, spin, "쇼케이스 스핀");
 
-        /* ③ 임팩트 — 링 · 파티클 · 셔틀콕이 퍼지는 순간들 */
-        float[] hit = {0.20f, 0.26f, 0.34f, 0.44f, 0.60f, 0.80f, 1.05f, 1.35f};
+        /* ③ 임팩트 — 충격파 링 3겹 · 방사형 빛줄기 · 셔틀콕 */
+        float[] hit = {0.346f, 0.37f, 0.44f, 0.55f, 0.70f, 0.90f, 1.10f, 1.24f};
         sheet(new File(out, "wp-motion-03-impact.png"), me, WallpaperMotion.ACT_SMASH, hit, "임팩트 · 셔틀콕");
 
-        /* ④ 효과별 임팩트 — 효과를 바꾸면 터지는 색·불티가 달라진다 */
+        /* ④ 효과별 임팩트 — 효과를 바꾸면 터지는 색·불티·결이 달라진다 */
         String[] fx = {"fire", "ice", "thunder", "aurora", "celestial", "void", "blossom", "riptide"};
         BufferedImage fxSheet = new BufferedImage(W * COLS, H * 2, BufferedImage.TYPE_INT_ARGB);
         for (int i = 0; i < fx.length; i++) {
             WallpaperConfig c = WallpaperConfig.parse(me.toJson());
             c.effect = fx[i];
             c.effectColor = WallpaperConfig.paletteOf("effect", fx[i]);
-            BufferedImage f = frame(c, WallpaperMotion.ACT_SMASH, 0.34f);
+            BufferedImage f = frame(c, WallpaperMotion.ACT_SMASH, 0.40f);
             paste(fxSheet, f, (i % COLS) * W, (i / COLS) * H);
             label(fxSheet, WallpaperConfig.nameOf("effect", fx[i]), (i % COLS) * W + 12, (i / COLS) * H + H - 14);
         }
         ImageIO.write(fxSheet, "png", new File(out, "wp-motion-04-effects.png"));
 
-        /* ⑤ 앱 모션 4종의 돌리기 — 회전 수가 다르다 */
+        /* ⑤ 앱 모션 4종의 돌리기 — 회전 수·이징이 다르다(같은 시점 0.6초) */
         String[] motions = {"twist", "showcase", "flip", "prismspin"};
         BufferedImage moSheet = new BufferedImage(W * COLS, H, BufferedImage.TYPE_INT_ARGB);
         for (int i = 0; i < motions.length; i++) {
             WallpaperConfig c = WallpaperConfig.parse(me.toJson());
             c.motion = motions[i];
-            BufferedImage f = frame(c, WallpaperMotion.ACT_SPIN, 0.34f);
+            BufferedImage f = frame(c, WallpaperMotion.ACT_SPIN, 0.60f);
             paste(moSheet, f, i * W, 0);
             label(moSheet, motions[i] + " (" + WallpaperMotion.spinTurnsOf(c) + "바퀴)", i * W + 12, H - 14);
         }
         ImageIO.write(moSheet, "png", new File(out, "wp-motion-05-motions.png"));
 
-        System.out.println("[RenderWallpaperMotion] " + out.getPath() + " — 5장 저장(스매시 8 · 자전 8 · 임팩트 8 · 효과 8 · 모션 4 프레임)");
+        /* ⑥ 오라 — 효과 8종의 가만히 있는 모습(오라가 보이는지) */
+        String[] aura = {"none", "celestial", "aurora", "fire", "ice", "thunder", "void", "blossom"};
+        BufferedImage auSheet = new BufferedImage(W * COLS, H * 2, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < aura.length; i++) {
+            WallpaperConfig c = WallpaperConfig.parse(me.toJson());
+            c.effect = aura[i];
+            c.effectColor = WallpaperConfig.paletteOf("effect", aura[i]);
+            BufferedImage f = frame(c, WallpaperMotion.ACT_NONE, 0f);
+            paste(auSheet, f, (i % COLS) * W, (i / COLS) * H);
+            label(auSheet, WallpaperConfig.nameOf("effect", aura[i]) + " · 오라",
+                    (i % COLS) * W + 12, (i / COLS) * H + H - 14);
+        }
+        ImageIO.write(auSheet, "png", new File(out, "wp-motion-06-aura.png"));
+
+        System.out.println("[RenderWallpaperMotion] " + out.getPath()
+                + " — 6장 저장(스매시 8 · 스핀 8 · 임팩트 8 · 효과 8 · 모션 4 · 오라 8 프레임)");
     }
 
     /* 한 동작의 여러 시점을 한 장에 */
@@ -122,15 +137,17 @@ public class RenderWallpaperMotion {
                 new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(0f, 0f, W, H, bg);
         bg.setShader(null);
-        bg.setColor(0xC0070B0F);
-        c.drawRect(0f, 0f, W, H, bg);
-        bg.setColor(0xFF070B0F);
-        c.drawRect(0f, 0f, W, H, bg);
+        /* 코트 바닥 느낌의 아래쪽 빛 — 바탕화면 배경과 같은 결 */
+        bg.setShader(new RadialGradient(W * 0.5f, H * 0.80f, W * 0.8f,
+                new int[]{0x3A86B8D8, 0x143A5A6E, 0x00000000},
+                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(0f, H * 0.45f, W, H, bg);
+        bg.setShader(null);
 
         WallpaperArt art = new WallpaperArt(k);
         WallpaperMotion motion = new WallpaperMotion();
         motion.setViewport(W, H, 2.2f);
-        motion.start(kind, k, W * 0.5f, H * 0.42f);
+        if (kind != WallpaperMotion.ACT_NONE) motion.start(kind, k, W * 0.5f, H * 0.42f);
 
         float padTop = WallpaperArt.topPad(k), padBot = WallpaperArt.bottomPad(k);
         float padShift = (padTop - padBot) / 2f;
@@ -147,25 +164,30 @@ public class RenderWallpaperMotion {
         }
 
         final float t = 1.4f;
+        float shx = motion.shakeX(), shy = motion.shakeY();
         c.save();
         c.translate(cx, cy);
+        c.translate(shx / scale, shy / scale);
         c.scale(scale, scale);
         c.translate(0f, -(k.shaftLen + k.gripLen) / 2f + padShift);
         motion.drawTrail(c, k, padShift, new WallpaperMotion.Painter() {
             public void paint(Canvas cc) {
-                art.drawBehind(cc, t);
                 art.drawRacket(cc, t);
-                art.drawFront(cc, t);
             }
         });
         motion.pushRacket(c, k, padShift);
+        art.setFace(motion.faceCos());
         art.drawBehind(c, t);
         art.drawRacket(c, t);
         art.drawFront(c, t);
+        art.setFace(1f);
         motion.popRacket(c);
         c.restore();
 
+        c.save();
+        c.translate(shx, shy);
         motion.drawEffects(c, k);
+        c.restore();
         return img;
     }
 }

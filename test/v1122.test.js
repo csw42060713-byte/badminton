@@ -261,9 +261,10 @@
   test('v1.122 약속: 앱은 주소의 c·tap·choose 를 그대로 읽고 매니페스트가 shuttlix://wallpaper 를 받는다', function () {
     if (!hasNode) return;
     var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
-    includes(setup, 'getQueryParameter("c")', '설정 JSON');
-    includes(setup, 'getQueryParameter("tap")', '터치 동작');
-    includes(setup, 'getQueryParameter("choose")', '홈/잠금 다시 고르기');
+    /* bm-v1.140.0(APK v8) — 딥링크 값은 param() 으로 방어적으로 읽습니다(이중 인코딩·# 뒤 값 포함) */
+    includes(setup, 'param(data, "c")', '설정 JSON');
+    includes(setup, 'param(data, "tap")', '터치 동작');
+    includes(setup, 'param(data, "choose")', '홈/잠금 다시 고르기');
     var man = readRoot('android-wallpaper/AndroidManifest.snippet.xml');
     includes(man, 'android:name=".WallpaperSetupActivity"', '받는 액티비티');
     includes(man, 'android:scheme="shuttlix"', '스킴');

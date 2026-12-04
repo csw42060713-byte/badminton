@@ -186,7 +186,7 @@
     includes(svc, 'headX', '헤드 좌표');
     includes(svc, 'spawnImpact(k, headSx, headSy, tapX, tapY)', '헤드 중심 임팩트');
     var imp = svc.slice(svc.indexOf('private void spawnImpact('));
-    includes(imp, 'spawnShuttle(k, hx, hy,', '셔틀콕은 헤드에서');
+    includes(imp, 'spawnShuttle(cfg, hx, hy,', '셔틀콕은 헤드에서');
   });
 
   test('v1.128 앱: 셔틀콕에 깃·코르크·빛 꼬리가 있고 돌리기에서도 나간다', function () {
@@ -199,8 +199,8 @@
     includes(sh, '코르크', '코르크');
     includes(sh, '0xFFF7FBFA', '흰 깃 색');
     ok(sh.indexOf('21f * density') > 0, '셔틀콕 크기(px)');
-    var spin = svc.slice(svc.indexOf('돌리기 — 손가락 자리에 링 세 장'));
-    includes(spin, 'spawnShuttle(k, tapX, tapY, rnd.nextFloat() < 0.5f ? -1f : 1f, false)', '돌리기에서도 셔틀콕');
+    /* bm-v1.140.0 — 돌리기의 셔틀콕은 앱 MOTION_FX 의 '착지' 박자에 나갑니다 */
+    includes(svc, 'spawnShuttle(k, hx, hy, rnd.nextFloat() < 0.5f ? -1f : 1f, true)', '돌리기에서도 셔틀콕');
   });
 
   test('v1.128 앱: 스매시 스윙에 잔상과 하얀 궤적이 있다', function () {
@@ -209,7 +209,7 @@
       readRoot('android-wallpaper/WallpaperMotion.java');
     includes(svc, 'drawSwingArc(c, k, padShift)', '스윙 궤적');
     includes(svc, 'saveLayerAlpha', '라켓 잔상');
-    includes(svc, 'smashAngle(progress()) * sign * swingK', '스윙 각도');
+    includes(svc, 'smashAngleAt(age) * sign * swingK', '스윙 각도(앱 타임라인)');
   });
 
   /* ---- 4. 버전 ---- */

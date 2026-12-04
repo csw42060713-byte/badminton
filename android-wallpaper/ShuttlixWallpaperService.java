@@ -54,11 +54,12 @@ public class ShuttlixWallpaperService extends WallpaperService {
 
     /* 프레임 간격 — 60fps(16ms) 목표 */
     private static final long FRAME_MS = 16L;
-    /* 가만히 있어도 움직이는 간격 — 처음엔 조금 있다가(2.6초), 그 뒤 18초마다 */
-    private static final long IDLE_FIRST_MS = 2600L;
-    private static final long IDLE_EVERY_MS = 18000L;
+    /* 가만히 있어도 움직이는 간격 — bm-v1.140.0: 바탕화면이 뜨면 1초 안에 한 번 보여 주고,
+     *  그 뒤 9초마다 한 번씩(승우 님 "변화를 바로 느끼고 싶다" 반영). */
+    private static final long IDLE_FIRST_MS = 900L;
+    private static final long IDLE_EVERY_MS = 9000L;
     /* 손가락이 닿은 뒤 이 시간 안에는 스스로 움직이지 않습니다 */
-    private static final long IDLE_QUIET_MS = 7000L;
+    private static final long IDLE_QUIET_MS = 4000L;
 
     @Override
     public Engine onCreateEngine() {
@@ -116,13 +117,12 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private final float[] mS = new float[MOTES];
         private final float[] mP = new float[MOTES];
 
-        /* 잔상용 — 라켓 한 자루를 그대로 다시 그립니다 */
+        /* 잔상용 — **라켓만** 다시 그립니다. 오라·효과까지 겹치면 잔상이 뭉개져
+         *  앱의 모션 블러와 달라 보입니다(bm-v1.140.0). */
         private final WallpaperMotion.Painter racketPainter = new WallpaperMotion.Painter() {
             @Override
             public void paint(Canvas c) {
-                art.drawBehind(c, t);
                 art.drawRacket(c, t);
-                art.drawFront(c, t);
             }
         };
 
@@ -418,6 +418,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
              *  손가락이 닿은 뒤 7초 동안은 스스로 움직이지 않습니다. */
             if (cfg.autoShow && !motion.active() && now >= nextIdleAt
                     && now - lastTapAt > IDLE_QUIET_MS) {
+                /* 처음엔 스매시(임팩트가 가장 잘 보임), 그 뒤 스매시↔돌리기를 번갈아 */
                 int kind = (idleCount % 2 == 0) ? WallpaperMotion.ACT_SMASH : WallpaperMotion.ACT_SPIN;
                 idleCount++;
                 motion.setViewport(w, h, density);
@@ -479,26 +480,39 @@ public class ShuttlixWallpaperService extends WallpaperService {
             motion.setViewport(w, h, density);
             motion.update(dt, cfg, padShift, cx, cy + bob, scale);
 
+            /* bm-v1.140.0 — 정타·착지 순간의 화면 흔들림(카메라 셰이크) */
+            float shakeX = motion.shakeX();
+            float shakeY = motion.shakeY();
+
             c.save();
             try {
                 c.translate(cx, cy + bob);
                 c.rotate(tilt);
+                c.translate(shakeX / scale, shakeY / scale);   /* 화면 px → mm(배율 보정) */
                 c.scale(scale, scale);
                 /* 라켓 전체의 가운데가 원점 — 서비스와 미리보기가 같은 좌표를 씁니다 */
                 c.translate(0f, -(cfg.shaftLen + cfg.gripLen) / 2f + padShift);
 
                 motion.drawTrail(c, cfg, padShift, racketPainter);   /* 스윙 호 · 잔상 */
-                motion.pushRacket(c, cfg, padShift);                 /* 스매시 그립축 · 돌리기 세로축 */
+                motion.pushRacket(c, cfg, padShift);                 /* 스매시 그립축 · 돌리기(앱 roll) */
+                art.setFace(motion.faceCos());                       /* 자전 앞뒤에 따른 밝기 */
                 art.drawBehind(c, t);
                 art.drawRacket(c, t);
                 art.drawFront(c, t);
+                art.setFace(1f);
                 motion.popRacket(c);
             } finally {
                 c.restore();
             }
 
             /* 임팩트 링 · 파티클 · 셔틀콕 — 화면 좌표 */
-            motion.drawEffects(c, cfg);
+            c.save();
+            try {
+                c.translate(shakeX, shakeY);
+                motion.drawEffects(c, cfg);
+            } finally {
+                c.restore();
+            }
         }
 
         /* ---------- 바닥 그림자 ---------- */

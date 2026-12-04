@@ -95,10 +95,41 @@ public final class WallpaperArt {
     private boolean crown;
     private String fx;
     private String weave;
+    /* bm-v1.140.0 — 자전할 때 앞면(+1)↔뒷면(-1). 앱의 3D 회전처럼 뒷면은 어둡게,
+     *  정면은 하이라이트를 살립니다(2D 캔버스에서도 입체감이 살아나게). */
+    private float face = 1f;
 
     public WallpaperArt(WallpaperConfig cfg) {
         setConfig(cfg);
     }
+
+    /** 자전 각도의 앞뒤 — cos(각도) 를 그대로 받습니다. 1 정면 · 0 옆면 · -1 뒷면. */
+    public void setFace(float f) {
+        if (f < -1f) f = -1f;
+        if (f > 1f) f = 1f;
+        face = f;
+    }
+
+    public float face() { return face; }
+
+    /* 앞뒤에 따른 밝기 — 옆·뒷면은 살짝 어두워지고 정면은 그대로 */
+    private int litColor(int c) {
+        if (face >= 0.98f) return c;
+        float d = (1f - face) * 0.22f;
+        if (d < 0f) d = 0f;
+        if (d > 0.44f) d = 0.44f;
+        return darken(c, d);
+    }
+
+    /* 정면일 때만 강한 하이라이트 — 옆·뒷면에서는 줄입니다 */
+    private int hiColor(int c, float t) {
+        return lighten(c, t * (0.45f + 0.55f * Math.max(0f, face)));
+    }
+
+    /* 자전 앞뒤를 반영한 파츠 색 — 뒷면은 살짝 어둡게 */
+    private int fcol() { return litColor(k.frameColor); }
+    private int gcol() { return litColor(k.gripColor); }
+    private int scol() { return litColor(k.stringColor); }
 
     public void setConfig(WallpaperConfig cfg) {
         k = cfg == null ? WallpaperConfig.defaults() : cfg;
@@ -122,48 +153,270 @@ public final class WallpaperArt {
      * ① 라켓 뒤 — 오라 · 마법진 · 날개 · 빛무리
      * ============================================================ */
     public void drawBehind(Canvas c, float t) {
-        /* bm-v1.128.0 — 어떤 효과를 골랐든 라켓 뒤에 '숨 쉬는 오라'가 늘 있습니다.
-         *  (효과가 없을 때도 은은한 스튜디오 광채) — "오라가 안 보인다" 제보 반영.
-         *  효과 색 · 세기 모두 이펙트를 그대로 따라가서, 설정창과 바탕화면이 같은 빛을 냅니다. */
+        /* bm-v1.140.0 — 오라를 훨씬 진하고 두껍게. 어두운 코트 배경·홈 화면 아이콘 뒤에서도
+         *  한눈에 보이도록 ① 겹친 글로우 3장 ② 바깥으로 뻗는 빛줄기 ③ 떠다니는 빛가루를
+         *  어떤 효과에서든(없음 포함) 늘 그립니다. 효과 색·세기를 그대로 따라갑니다. */
         float breath = 0.5f + 0.5f * (float) Math.sin(t * 1.55f);
-        int halo = "none".equals(fx) ? 0xFF9FD8FF : fxColor();
-        softGlow(c, k.rx * (2.55f + 0.22f * breath), withAlpha(halo, (int) (36 + 30 * breath)));
+        boolean plain = "none".equals(fx);
+        int halo = plain ? 0xFF9FD8FF : fxColor();
+        float strength = plain ? 0.55f : k.impactPower();      /* 셀레스티얼·불꽃이 가장 진함 */
 
-        if ("none".equals(fx)) {
-            return;
-        }
+        /* ① 세 겹으로 번지는 호흡 글로우 — 숨 쉬는 오라. 바깥이 넓고 안쪽이 밝습니다 */
+        softGlow(c, k.rx * (3.15f + 0.26f * breath), withAlpha(halo, (int) ((34 + 24 * breath) * strength)));
+        softGlow(c, k.rx * (2.30f + 0.20f * breath), withAlpha(halo, (int) ((62 + 36 * breath) * strength)));
+        softGlow(c, k.rx * (1.50f + 0.12f * breath), withAlpha(lighten(halo, 0.25f), (int) ((48 + 34 * breath) * strength)));
+
+        /* ② 라켓 뒤로 뻗는 빛줄기 — 천천히 돌아가며 숨 쉼(aura 가 '살아 있는' 느낌) */
+        auraRays(c, t, halo, strength);
+
+        /* ③ 떠다니는 빛가루 — 늘 반짝입니다 */
+        auraMotes(c, t, halo, plain ? 10 : 20, strength);
+
+        if (plain) return;
+        String style = k.impactStyle();
         if (crown) {
             celestialBehind(c, t);
             return;
         }
-        if ("aurora".equals(fx)) {
+        if ("aurora".equals(style)) {
             auroraBehind(c, t);
+            auraRing(c, t, halo, 1.86f, 2.6f, 150);
             return;
         }
-        if ("void".equals(fx)) {
-            softGlow(c, k.rx * 2.9f, withAlpha(fxColor(), 92));
-            vortex(c, t, fxColor());
+        if ("void".equals(style) || "wind".equals(style)) {
+            softGlow(c, k.rx * 3.0f, withAlpha(halo, 108));
+            vortex(c, t, halo);
             return;
         }
-        if ("wind".equals(fx)) {
-            softGlow(c, k.rx * 2.7f, withAlpha(fxColor(), 80));
-            vortex(c, t, fxColor());
+        if ("fire".equals(style) || "lava".equals(style)) {
+            softGlow(c, k.rx * 3.2f, withAlpha(0xFFFF8A2F, 116));
+            auraRing(c, t, mix(0xFFFF8A2F, halo, 0.4f), 1.42f, 5.0f, 120);
+            emberRise(c, t, halo, 16);
             return;
         }
-        if ("blaze".equals(fx) || "fire".equals(fx) || "ember".equals(fx)) {
-            softGlow(c, k.rx * 3.0f, withAlpha(0xFFFF8A2F, 96));
+        if ("ice".equals(style)) {
+            softGlow(c, k.rx * 3.2f, withAlpha(0xFFA9E8FF, 104));
+            auraRing(c, t, lighten(0xFFA9E8FF, 0.2f), 1.44f, 4.2f, 120);
+            frostMotes(c, t, halo, 14);
             return;
         }
-        if ("ice".equals(fx) || "snow".equals(fx)) {
-            softGlow(c, k.rx * 3.0f, withAlpha(0xFFA9E8FF, 84));
+        if ("thunder".equals(style)) {
+            softGlow(c, k.rx * 3.0f, withAlpha(halo, 96));
+            arcRing(c, t, halo, 1.52f, 10);
             return;
         }
-        if ("prism".equals(fx) || "speed".equals(fx)) {
-            softGlow(c, k.rx * 2.8f, withAlpha(fxColor(), 76));
+        if ("gold".equals(style) || "neon".equals(style)) {
+            softGlow(c, k.rx * 2.9f, withAlpha(halo, 92));
+            auraRing(c, t, halo, 1.62f, 2.4f, 140);
+            sparkleRing(c, t, halo, 1.86f, 12);
+            return;
+        }
+        if ("water".equals(style)) {
+            softGlow(c, k.rx * 3.0f, withAlpha(halo, 96));
+            rippleRing(c, t, halo);
+            return;
+        }
+        if ("blossom".equals(style)) {
+            softGlow(c, k.rx * 2.9f, withAlpha(halo, 88));
+            petalDrift(c, t, halo, 16);
+            return;
+        }
+        if ("celestial".equals(style)) {
+            softGlow(c, k.rx * 3.1f, withAlpha(halo, 90));
+            auraRing(c, t, halo, 1.66f, 3.0f, 150);
+            sparkleRing(c, t, halo, 1.92f, 14);
             return;
         }
         /* 그 밖의 효과 — 효과 색으로 은은하게 */
-        softGlow(c, k.rx * 2.7f, withAlpha(fxColor(), (int) (62 + 16 * Math.sin(t * 2.1f))));
+        softGlow(c, k.rx * 2.8f, withAlpha(halo, (int) (78 + 18 * Math.sin(t * 2.1f))));
+    }
+
+    /* 라켓 뒤로 뻗는 빛줄기 — 10 가닥이 천천히 돌면서 숨 쉽니다 */
+    private void auraRays(Canvas c, float t, int color, float strength) {
+        int n = 10;
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(i * (360.0 / n) + t * 7.0);
+            float len = k.rx * (1.9f + 0.55f * (float) Math.abs(Math.sin(t * 0.9f + i * 1.7f)));
+            float w = 0.06f + 0.05f * (i % 3);
+            path.reset();
+            path.moveTo((float) Math.cos(a - w) * k.rx * 0.9f, (float) Math.sin(a - w) * k.ry * 0.9f);
+            path.lineTo((float) Math.cos(a) * len, (float) Math.sin(a) * len * 1.12f);
+            path.lineTo((float) Math.cos(a + w) * k.rx * 0.9f, (float) Math.sin(a + w) * k.ry * 0.9f);
+            path.close();
+            p.reset();
+            p.setAntiAlias(true);
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(new LinearGradient(0f, 0f, (float) Math.cos(a) * len, (float) Math.sin(a) * len * 1.12f,
+                    new int[]{withAlpha(color, (int) (46 * strength)), withAlpha(color, 0)},
+                    new float[]{0f, 1f}, Shader.TileMode.CLAMP));
+            c.drawPath(path, p);
+            p.setShader(null);
+        }
+    }
+
+    /* 떠다니는 빛가루 — 오라 안을 천천히 떠오듭니다(상태 없이 시간으로만) */
+    private void auraMotes(Canvas c, float t, int color, int n, float strength) {
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < n; i++) {
+            float ph = (t * 0.11f + i * 0.137f) % 1f;
+            double a = Math.toRadians(i * 37.0 + t * 9.0);
+            float rad = k.rx * (0.55f + 0.95f * (0.4f + 0.6f * ((i * 0.37f) % 1f)));
+            float x = (float) Math.cos(a) * rad;
+            float y = (float) Math.sin(a) * rad * 0.78f - ph * k.ry * 1.5f;
+            float tw = (0.9f + 1.9f * (float) Math.abs(Math.sin(t * 2.2f + i * 2.1f))) * 1.25f;
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (150 * (1f - ph * 0.6f) * strength)));
+            c.drawCircle(x, y, tw, p);
+            p.setColor(withAlpha(color, (int) (76 * (1f - ph * 0.5f) * strength)));
+            c.drawCircle(x, y, tw * 3.2f, p);
+        }
+    }
+
+    /* 크고 굵은 고리 한 장 — 바탕화면에서 또렷하게 보이도록 면으로 그립니다 */
+    private void auraRing(Canvas c, float t, int color, float scale, float width, int alpha) {
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.STROKE);
+        float pulse = 1f + 0.035f * (float) Math.sin(t * 1.4f);
+        float rx2 = k.rx * scale * pulse, ry2 = k.ry * scale * pulse * 0.94f;
+        p.setStrokeWidth(width * 2.6f);
+        p.setColor(withAlpha(color, (int) (alpha * 0.35f)));
+        r.set(-rx2, -ry2, rx2, ry2);
+        c.drawOval(r, p);
+        p.setStrokeWidth(width);
+        p.setColor(withAlpha(lighten(color, 0.35f), alpha));
+        c.drawOval(r, p);
+        p.setStrokeWidth(Math.max(0.8f, width * 0.34f));
+        p.setColor(withAlpha(0xFFFFFFFF, (int) (alpha * 0.8f)));
+        c.drawOval(r, p);
+    }
+
+    /* 번개 고리 — 고리 위를 짧은 번개가 돕니다 */
+    private void arcRing(Canvas c, float t, int color, float scale, int n) {
+        auraRing(c, t, color, scale, 2.0f, 120);
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.STROKE);
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(i * (360.0 / n) + t * 24.0);
+            float x0 = (float) Math.cos(a) * k.rx * scale;
+            float y0 = (float) Math.sin(a) * k.ry * scale * 0.94f;
+            float x1 = (float) Math.cos(a + 0.16) * k.rx * (scale + 0.34f);
+            float y1 = (float) Math.sin(a + 0.16) * k.ry * (scale + 0.34f);
+            path.reset();
+            path.moveTo(x0, y0);
+            path.lineTo((x0 + x1) * 0.5f + 5f, (y0 + y1) * 0.5f - 6f);
+            path.lineTo(x1, y1);
+            p.setStrokeWidth(2.6f);
+            p.setColor(withAlpha(color, 190));
+            c.drawPath(path, p);
+            p.setStrokeWidth(1f);
+            p.setColor(withAlpha(0xFFFFFFFF, 210));
+            c.drawPath(path, p);
+        }
+    }
+
+    /* 반짝이는 별가루 고리 — 금·네온·셀레스티얼 */
+    private void sparkleRing(Canvas c, float t, int color, float scale, int n) {
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(i * (360.0 / n) + t * 11.0);
+            float x = (float) Math.cos(a) * k.rx * scale;
+            float y = (float) Math.sin(a) * k.ry * scale * 0.94f;
+            float tw = 1.6f + 2.2f * (float) Math.abs(Math.sin(t * 2.4f + i * 1.9f));
+            starPath(path, x, y, tw * 1.7f, tw * 0.6f, 4);
+            p.setColor(withAlpha(0xFFFFFFFF, 220));
+            c.drawPath(path, p);
+            p.setColor(withAlpha(color, 120));
+            c.drawCircle(x, y, tw * 2.6f, p);
+        }
+    }
+
+    /* 물결 — 라켓 둘레로 퍼지는 물빛 고리 두 겹 */
+    private void rippleRing(Canvas c, float t, int color) {
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.STROKE);
+        for (int i = 0; i < 2; i++) {
+            float ph = (t * 0.42f + i * 0.5f) % 1f;
+            float sc = 1.45f + ph * 0.85f;
+            p.setStrokeWidth(3.4f * (1f - ph * 0.5f));
+            p.setColor(withAlpha(color, (int) (150 * (1f - ph))));
+            r.set(-k.rx * sc, -k.ry * sc * 0.94f, k.rx * sc, k.ry * sc * 0.94f);
+            c.drawOval(r, p);
+            p.setStrokeWidth(1.2f);
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (120 * (1f - ph))));
+            c.drawOval(r, p);
+        }
+    }
+
+    /* 불티가 솟아오릅니다 — 불꽃·용암 */
+    private void emberRise(Canvas c, float t, int color, int n) {
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < n; i++) {
+            float ph = (t * 0.5f + i * 0.073f) % 1f;
+            float x = (float) Math.sin(i * 2.3f + t * 1.2f) * k.rx * 0.82f;
+            float y = k.ry * 0.75f - ph * k.ry * 2.1f;
+            p.setColor(withAlpha(i % 3 == 0 ? 0xFFFFE39A : color, (int) (230 * (1f - ph))));
+            c.drawCircle(x, y, 1.7f + (i % 3) * 1.1f, p);
+        }
+    }
+
+    /* 서리 가루 — 차갑게 반짝입니다 */
+    private void frostMotes(Canvas c, float t, int color, int n) {
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < n; i++) {
+            float ph = (t * 0.13f + i * 0.061f) % 1f;
+            float x = -k.rx * 1.1f + 2.2f * k.rx * ((i * 0.37f + 0.1f) % 1f);
+            float y = -k.ry * 1.2f + ph * k.ry * 2.6f;
+            c.save();
+            c.translate(x, y);
+            c.rotate(t * 22f + i * 30f);
+            path.reset();
+            path.moveTo(0f, -3.2f);
+            path.lineTo(1.4f, 0f);
+            path.lineTo(0f, 3.2f);
+            path.lineTo(-1.4f, 0f);
+            path.close();
+            p.setColor(withAlpha(0xFFFFFFFF, 200));
+            c.drawPath(path, p);
+            p.setColor(withAlpha(color, 90));
+            c.drawCircle(0f, 0f, 4.6f, p);
+            c.restore();
+        }
+    }
+
+    /* 꽃잎 — 분홍 잎이 흩날립니다 */
+    private void petalDrift(Canvas c, float t, int color, int n) {
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < n; i++) {
+            float ph = (t * 0.17f + i * 0.059f) % 1f;
+            float x = -k.rx * 1.25f + 2.5f * k.rx * ((i * 0.29f + 0.08f) % 1f)
+                    + (float) Math.sin(t * 0.8f + i) * k.rx * 0.12f;
+            float y = -k.ry * 1.15f + ph * k.ry * 2.6f;
+            c.save();
+            c.translate(x, y);
+            c.rotate(ph * 260f + i * 24f);
+            float sz = 3.6f + (i % 3);
+            path.reset();
+            path.moveTo(0f, -sz);
+            path.quadTo(sz, 0f, 0f, sz);
+            path.quadTo(-sz, 0f, 0f, -sz);
+            path.close();
+            p.setColor(withAlpha(i % 2 == 0 ? lighten(color, 0.3f) : 0xFFFF9EC4,
+                    (int) (225 * (1f - ph * 0.55f))));
+            c.drawPath(path, p);
+            c.restore();
+        }
     }
 
     private void softGlow(Canvas c, float radius, int color) {
@@ -238,8 +491,8 @@ public final class WallpaperArt {
         p.reset();
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(0.9f);
-        p.setColor(withAlpha(k.stringColor, 175));
+        p.setStrokeWidth("metal".equals(WallpaperConfig.stringFinish(k.string)) ? 1.1f : 0.9f);
+        p.setColor(withAlpha(scol(), 205));
         int nv = 15, nh = 17;
         for (int i = 1; i < nv; i++) {
             float x = -irx + (2f * irx) * i / nv;
@@ -258,6 +511,30 @@ public final class WallpaperArt {
                 c.drawLine(x, -iry, x, iry, p);
             }
         }
+        /* bm-v1.140.0 — bm-v1.139.0 신규 거트 '티타늄 그레이'(메탈릭 은회색)
+         *  · 앱 3D 쇼룸처럼 줄 자체가 금속 재질로 반짝입니다: 띠마다 밝은 은빛 결 + 지나가는 광택.
+         *  · 자전할 때(face) 빛이 미끄러지듯 함께 움직입니다. */
+        if ("metal".equals(WallpaperConfig.stringFinish(k.string))) {
+            p.setStrokeWidth(0.62f);
+            p.setColor(withAlpha(lighten(scol(), 0.55f), 130));
+            for (int i = 2; i < nv; i += 4) {
+                float x = -irx + (2f * irx) * i / nv;
+                c.drawLine(x, -iry, x, iry, p);
+            }
+            p.setColor(withAlpha(0xFFFFFFFF, 120));
+            for (int j = 3; j < nh; j += 5) {
+                float y = -iry + (2f * iry) * j / nh;
+                c.drawLine(-irx, y, irx, y, p);
+            }
+            /* 지나가는 금속 광택 — 자전·시간에 따라 좌우로 흐릅니다 */
+            float bandX = (float) Math.sin(t * 0.85f + face * 1.4f) * irx * 0.72f;
+            p.setStrokeWidth(2.6f);
+            p.setColor(withAlpha(0xFFFFFFFF, 150));
+            c.drawLine(bandX, -iry, bandX + 5f, iry, p);
+            p.setStrokeWidth(1.2f);
+            p.setColor(withAlpha(lighten(scol(), 0.3f), 120));
+            c.drawLine(bandX + 9f, -iry, bandX + 17f, iry, p);
+        }
         c.restore();
 
         /* 스텐실 */
@@ -267,10 +544,10 @@ public final class WallpaperArt {
         p.reset();
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(darken(k.frameColor, 0.3f));
+        p.setColor(darken(fcol(), 0.3f));
         r.set(-13f, k.ry - 7f, 13f, k.ry + 11f);
         c.drawRoundRect(r, 5f, 5f, p);
-        p.setColor(withAlpha(lighten(k.frameColor, 0.5f), 110));
+        p.setColor(withAlpha(lighten(fcol(), 0.5f), 110));
         r.set(-11f, k.ry - 6f, 11f, k.ry - 1f);
         c.drawRoundRect(r, 3f, 3f, p);
 
@@ -288,8 +565,8 @@ public final class WallpaperArt {
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.FILL);
         p.setShader(new LinearGradient(-sw * 0.55f, 0f, sw * 0.55f, 0f,
-                new int[]{darken(k.frameColor, 0.45f), lighten(k.frameColor, 0.5f),
-                        darken(k.frameColor, 0.5f)},
+                new int[]{darken(fcol(), 0.45f), lighten(fcol(), 0.5f),
+                        darken(fcol(), 0.5f)},
                 new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
         c.drawPath(path, p);
         p.setShader(null);
@@ -304,8 +581,8 @@ public final class WallpaperArt {
         path.lineTo(-gw * 0.46f, coneEnd);
         path.close();
         p.setShader(new LinearGradient(-gw * 0.5f, 0f, gw * 0.5f, 0f,
-                new int[]{darken(k.frameColor, 0.55f), lighten(k.frameColor, 0.18f),
-                        darken(k.frameColor, 0.6f)},
+                new int[]{darken(fcol(), 0.55f), lighten(fcol(), 0.18f),
+                        darken(fcol(), 0.6f)},
                 new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
         c.drawPath(path, p);
         p.setShader(null);
@@ -320,10 +597,10 @@ public final class WallpaperArt {
         p.reset();
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(darken(k.gripColor, 0.55f));
+        p.setColor(darken(gcol(), 0.55f));
         r.set(-gw / 2f, gripBot - 4f, gw / 2f, gripBot + 3.5f);
         c.drawRoundRect(r, 4f, 4f, p);
-        p.setColor(withAlpha(lighten(k.gripColor, 0.4f), 120));
+        p.setColor(withAlpha(lighten(gcol(), 0.4f), 120));
         r.set(-gw / 2f + 1.5f, gripBot - 3.4f, gw / 2f - 1.5f, gripBot - 1.4f);
         c.drawRoundRect(r, 2f, 2f, p);
 
@@ -333,7 +610,7 @@ public final class WallpaperArt {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(k.hoop * 1.12f);
         p.setShader(new LinearGradient(-k.rx, -k.ry, k.rx * 0.9f, k.ry * 1.05f,
-                new int[]{lighten(k.frameColor, 0.62f), k.frameColor, darken(k.frameColor, 0.5f)},
+                new int[]{lighten(fcol(), 0.62f), fcol(), darken(fcol(), 0.5f)},
                 new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
         c.drawOval(head, p);
         p.setShader(null);
@@ -343,12 +620,12 @@ public final class WallpaperArt {
         /* 안쪽 그늘 + 바깥 하이라이트 */
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(1.7f);
-        p.setColor(withAlpha(darken(k.frameColor, 0.62f), 150));
+        p.setColor(withAlpha(darken(fcol(), 0.62f), 150));
         r.set(-k.rx + k.hoop * 0.62f, -k.ry + k.hoop * 0.62f,
                 k.rx - k.hoop * 0.62f, k.ry - k.hoop * 0.62f);
         c.drawOval(r, p);
         p.setStrokeWidth(1.3f);
-        p.setColor(withAlpha(lighten(k.frameColor, 0.72f), 150));
+        p.setColor(withAlpha(lighten(fcol(), 0.72f), 150));
         c.drawOval(head, p);
 
         /* 참 */
@@ -363,7 +640,7 @@ public final class WallpaperArt {
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.FILL);
         p.setShader(new LinearGradient(-w / 2f, 0f, w / 2f, 0f,
-                new int[]{lighten(k.gripColor, 0.32f), k.gripColor, darken(k.gripColor, 0.45f)},
+                new int[]{lighten(gcol(), 0.32f), gcol(), darken(gcol(), 0.45f)},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
         c.drawRoundRect(r, 7f, 7f, p);
         p.setShader(null);
@@ -405,7 +682,7 @@ public final class WallpaperArt {
         } else if ("perf".equals(weave)) {
             /* 천공 오버그립 — 촘촘한 구멍 */
             p.setStyle(Paint.Style.FILL);
-            p.setColor(withAlpha(darken(k.gripColor, 0.6f), 150));
+            p.setColor(withAlpha(darken(gcol(), 0.6f), 150));
             float step = 5.4f, row = 0;
             for (float y = top + 3f; y < bot - 2f; y += step, row++) {
                 float off = (row % 2 == 0) ? 0f : step * 0.5f;
@@ -415,7 +692,7 @@ public final class WallpaperArt {
             }
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1f);
-            p.setColor(withAlpha(lighten(k.gripColor, 0.4f), 70));
+            p.setColor(withAlpha(lighten(gcol(), 0.4f), 70));
             for (float y = top + 1.5f; y < bot; y += 11f) {
                 c.drawLine(-w / 2f, y + 2f, w / 2f, y - 2f, p);
             }
@@ -424,11 +701,11 @@ public final class WallpaperArt {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1.1f);
             for (float y = top + 1f; y < bot; y += 2.4f) {
-                p.setColor(withAlpha(darken(k.gripColor, 0.28f), 60));
+                p.setColor(withAlpha(darken(gcol(), 0.28f), 60));
                 c.drawLine(-w / 2f, y, w / 2f, y, p);
             }
             p.setStrokeWidth(0.8f);
-            p.setColor(withAlpha(lighten(k.gripColor, 0.5f), 42));
+            p.setColor(withAlpha(lighten(gcol(), 0.5f), 42));
             for (float x = -w / 2f + 2f; x < w / 2f; x += 4.2f) {
                 c.drawLine(x, top, x, bot, p);
             }
@@ -436,12 +713,12 @@ public final class WallpaperArt {
             /* 기본 랩핑 — 비스듬한 감김 */
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1.15f);
-            p.setColor(withAlpha(darken(k.gripColor, 0.5f), 130));
+            p.setColor(withAlpha(darken(gcol(), 0.5f), 130));
             for (float y = top - 20f; y < bot + 20f; y += 8f) {
                 c.drawLine(-w / 2f, y, w / 2f, y - 4.2f, p);
             }
             p.setStrokeWidth(0.7f);
-            p.setColor(withAlpha(lighten(k.gripColor, 0.45f), 54));
+            p.setColor(withAlpha(lighten(gcol(), 0.45f), 54));
             for (float y = top - 16f; y < bot + 20f; y += 16f) {
                 c.drawLine(-w / 2f, y, w / 2f, y - 4.2f, p);
             }
@@ -452,7 +729,7 @@ public final class WallpaperArt {
          *  그립 축을 따라 세로로, 어두운 그립엔 밝은 금색 · 밝은 그립엔 짙은 잉크(웹앱 inkOf 와 같음). */
         String ink = WallpaperConfig.initialOf(k.initial);
         if (ink.length() > 0) {
-            int inkColor = lumOf(k.gripColor) < 0.32f ? 0xFFF8DC96 : 0xFF1B1F26;
+            int inkColor = lumOf(gcol()) < 0.32f ? 0xFFF8DC96 : 0xFF1B1F26;
             p.reset();
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.FILL);
@@ -502,7 +779,7 @@ public final class WallpaperArt {
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(k.hoop * 0.42f);
-            p.setColor(withAlpha(lighten(k.frameColor, 0.85f), 120));
+            p.setColor(withAlpha(lighten(fcol(), 0.85f), 120));
             r.set(-k.rx, -k.ry, k.rx, k.ry);
             c.drawArc(r, 168f, 96f, false, p);
             p.setStrokeWidth(k.hoop * 0.3f);
@@ -510,7 +787,7 @@ public final class WallpaperArt {
             c.drawArc(r, 186f, 52f, false, p);
             /* 아래쪽 반사 */
             p.setStrokeWidth(k.hoop * 0.34f);
-            p.setColor(withAlpha(lighten(k.frameColor, 0.35f), 56));
+            p.setColor(withAlpha(lighten(fcol(), 0.35f), 56));
             c.drawArc(r, 8f, 54f, false, p);
         }
     }
@@ -1025,10 +1302,10 @@ public final class WallpaperArt {
         /* ① 아래에서 올라오는 빛무리 (스튜디오 조명) */
         glowP.reset();
         glowP.setAntiAlias(true);
-        glowP.setShader(new RadialGradient(0f, 0f, k.ry * 2.1f,
-                new int[]{withAlpha(aura, 96), withAlpha(aura, 40), 0x00FFFFFF},
+        glowP.setShader(new RadialGradient(0f, 0f, k.ry * 1.55f,
+                new int[]{withAlpha(aura, 78), withAlpha(aura, 30), 0x00FFFFFF},
                 new float[]{0f, 0.52f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(0f, 0f, k.ry * 2.1f, glowP);
+        c.drawCircle(0f, 0f, k.ry * 1.55f, glowP);
         glowP.setShader(null);
 
         /* ② 위에서 내려오는 빛줄기(콘) — 쇼룸의 스포트라이트 */
@@ -1045,7 +1322,7 @@ public final class WallpaperArt {
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.FILL);
             p.setShader(new LinearGradient(0f, beamTop, 0f, -k.ry * 1.25f,
-                    new int[]{0x00E8EEFF, withAlpha(aura, b == 0 ? 34 : 40), withAlpha(aura, 4)},
+                    new int[]{0x00E8EEFF, withAlpha(aura, b == 0 ? 40 : 50), withAlpha(aura, 5)},
                     new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
             c.drawPath(path, p);
             p.setShader(null);
@@ -1056,22 +1333,22 @@ public final class WallpaperArt {
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.STROKE);
         float ringA = k.rx * 1.42f, ringB = k.ry * 1.34f;
-        p.setStrokeWidth(1.9f);
-        p.setColor(withAlpha(aura, 140));
+        p.setStrokeWidth(2.8f);
+        p.setColor(withAlpha(aura, 205));
         r.set(-ringA, -ringB, ringA, ringB);
         c.drawOval(r, p);
-        p.setStrokeWidth(1.1f);
-        p.setColor(withAlpha(0xFFFFFFFF, 110));
+        p.setStrokeWidth(1.5f);
+        p.setColor(withAlpha(0xFFFFFFFF, 170));
         r.set(-ringA * 0.9f, -ringB * 0.9f, ringA * 0.9f, ringB * 0.9f);
         c.drawOval(r, p);
-        p.setStrokeWidth(2.6f);
-        p.setColor(withAlpha(col, 90));
+        p.setStrokeWidth(3.4f);
+        p.setColor(withAlpha(col, 140));
         r.set(-ringA * 1.16f, -ringB * 1.12f, ringA * 1.16f, ringB * 1.12f);
         c.drawOval(r, p);
 
         /* 눈금 — 두 고리 사이의 짧은 선이 천천히 돕니다 */
-        p.setStrokeWidth(1.6f);
-        p.setColor(withAlpha(0xFFFFFFFF, 150));
+        p.setStrokeWidth(2.1f);
+        p.setColor(withAlpha(0xFFFFFFFF, 215));
         int ticks = 60;
         for (int i = 0; i < ticks; i++) {
             double a = Math.toRadians(i * (360.0 / ticks) + t * 9.0);
@@ -1090,7 +1367,7 @@ public final class WallpaperArt {
                     cxx * ringA * 1.18f, cyy * ringB * 1.14f, p);
             p.setStyle(Paint.Style.FILL);
             starPath(path, cxx * ringA * 1.26f, cyy * ringB * 1.2f, 4.6f, 1.9f, 5);
-            p.setColor(withAlpha(0xFFFFFFFF, 205));
+            p.setColor(withAlpha(0xFFFFFFFF, 240));
             c.drawPath(path, p);
             p.setStyle(Paint.Style.STROKE);
         }
@@ -1098,8 +1375,8 @@ public final class WallpaperArt {
         /* 기울어진 궤도 링 — 행성 궤도처럼 */
         c.save();
         c.rotate(-16f);
-        p.setStrokeWidth(2.2f);
-        p.setColor(withAlpha(mix(col, 0xFFB08CFF, 0.4f), 105));
+        p.setStrokeWidth(2.8f);
+        p.setColor(withAlpha(mix(col, 0xFFB08CFF, 0.4f), 155));
         r.set(-k.rx * 1.62f, -k.ry * 0.52f, k.rx * 1.62f, k.ry * 0.52f);
         c.drawOval(r, p);
         /* 궤도 위의 작은 빛 */
@@ -1120,17 +1397,17 @@ public final class WallpaperArt {
 
         /* ⑤ 별가루 — 마법진을 따라 떠오릅니다 */
         p.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 26; i++) {
             float ph = (t * 0.16f + i * 0.055f) % 1f;
             double a = Math.toRadians(i * 20 + t * 12.0);
             float rad = 0.55f + 0.62f * ph;
             float sx = (float) Math.cos(a) * ringA * rad;
             float sy = (float) Math.sin(a) * ringB * rad;
             float tw = 1.1f + (float) Math.abs(Math.sin(t * 2.6f + i)) * 1.9f;
-            p.setColor(withAlpha(0xFFFFFFFF, (int) (215 * (1f - ph * 0.55f))));
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (245 * (1f - ph * 0.45f))));
             c.drawCircle(sx, sy, tw, p);
-            p.setColor(withAlpha(aura, 70));
-            c.drawCircle(sx, sy, tw * 2.8f, p);
+            p.setColor(withAlpha(aura, 118));
+            c.drawCircle(sx, sy, tw * 3.4f, p);
         }
     }
 
@@ -1147,7 +1424,7 @@ public final class WallpaperArt {
         glowP.setAntiAlias(true);
         glowP.setStyle(Paint.Style.FILL);
         glowP.setShader(new RadialGradient(k.rx * 0.55f, 0f, k.rx * 0.95f,
-                new int[]{withAlpha(0xFFEAF2FF, 90), 0x00EAF2FF},
+                new int[]{withAlpha(0xFFEAF2FF, 96), 0x00EAF2FF},
                 new float[]{0f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(k.rx * 0.55f, 0f, k.rx * 0.95f, glowP);
         glowP.setShader(null);
@@ -1168,8 +1445,8 @@ public final class WallpaperArt {
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.FILL);
             p.setShader(new LinearGradient(0f, 0f, len, 0f,
-                    new int[]{withAlpha(0xFFFFFFFF, 240), withAlpha(feather, 205),
-                            withAlpha(fxColor(), 60)},
+                    new int[]{withAlpha(0xFFFFFFFF, 255), withAlpha(feather, 235),
+                            withAlpha(fxColor(), 112)},
                     new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
             c.drawPath(path, p);
             p.setShader(null);
