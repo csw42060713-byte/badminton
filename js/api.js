@@ -78,7 +78,11 @@
     var rowsKey = opts.rowsKey || ROWS_KEY;
     var identity = opts.me || null;      /* {nick, level, discipline, region, club} */
     var rows = U.readJSON(rowsKey, null);
+    /* Day 13 (bm-v1.139.0) — 깨진·다른 모양의 저장값(문자열·객체·'null')이 남아 있어도
+     * 26칸 행 배열이 아니면 버리고 씨앗으로 다시 시작합니다(.map/.forEach 터짐 방지). */
+    if (!Array.isArray(rows)) rows = null;
     var dedupe = U.readJSON(DEDUPE_KEY, {});
+    if (!dedupe || typeof dedupe !== 'object' || Array.isArray(dedupe)) dedupe = {};
     var meKey = opts.meKey || U.readJSON('bm_me_v1', null) || BM.seed.ME;
     var listeners = [];
 

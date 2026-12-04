@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.138.0';
+  var REV = '1.139.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -657,14 +657,18 @@
    *  · 색은 그대로 두고 발광·환경 반사·거친 정도만 낮춥니다(사진에서 은은하게 무해).
    *  · bm-v1.119.0 — 3D 쇼룸에서 '느슨함'이 더 분명히 보이게 광택을 한 단계 더 죽였습니다
    *    (거친 정도 0.68 · 발광 0.14 · 반사 0.26 — 새 줄과 나란히 보면 바로 알아보입니다). */
-  function stringMaterial(T, hex, level) {
+  function stringMaterial(T, hex, level, finish) {
     var loose = level === 'worn';
+    /* bm-v1.139.0 — 티타늄 그레이(finish: 'metal')는 금속 거트로 살짝 번쩍입니다
+     *  (금속성 0.4 · 거친 정도 0.34 — 형광 라임 같은 일반 거트와 나란히 보면 구분됩니다). */
+    var metal = finish === 'metal' && !loose;
     return new T.MeshStandardMaterial({
       color: new T.Color(hex || '#c6f24e'),
-      metalness: loose ? 0.02 : 0.05, roughness: loose ? 0.68 : 0.50,
+      metalness: metal ? 0.40 : (loose ? 0.02 : 0.05),
+      roughness: metal ? 0.34 : (loose ? 0.68 : 0.50),
       emissive: new T.Color(hex || '#c6f24e'),
-      emissiveIntensity: loose ? 0.14 : 0.40,
-      envMapIntensity: loose ? 0.26 : 0.55,
+      emissiveIntensity: metal ? 0.10 : (loose ? 0.14 : 0.40),
+      envMapIntensity: metal ? 1.10 : (loose ? 0.26 : 0.55),
       side: T.DoubleSide
     });
   }
@@ -1041,7 +1045,7 @@
       custom: c, gm: gm, level: level,
       set: setInfo,
       frame: { id: c.frame, color: frameIt.color || '#23272b', finish: frameIt.finish || '', shine: frameIt.shine || '#cfd8e4', irid: !!frameIt.irid },
-      string: { color: stringIt.color || '#c6f24e' },
+      string: { color: stringIt.color || '#c6f24e', finish: stringIt.finish || '' },
       /* bm-v1.98.0 — 그립 이니셜 각인(빈 글자면 각인 레이어를 만들지 않음) */
       grip: { color: gripIt.color || '#1d2124', color2: gripIt.color2 || '', weave: gripIt.weave || '', initial: c.initial || '' },
       stencil: { id: c.stencil, color: stencilIt.color || '#f2c14e' },
@@ -1192,8 +1196,8 @@
     bedGroup.userData.slot = 'string';
     group.add(bedGroup);
     var sagZ = look.level === 'worn' ? 1.9 : 0;
-    var mainMat = stringMaterial(T, look.string.color, look.level);
-    var crossMat = stringMaterial(T, look.string.color, look.level);
+    var mainMat = stringMaterial(T, look.string.color, look.level, look.string.finish);
+    var crossMat = stringMaterial(T, look.string.color, look.level, look.string.finish);
     var mainPts = [], crossPts = [], si;
     var SX = gm.rx * 0.93, SY = gm.ry * 0.93;
     for (si = 0; si < 19; si++) {
@@ -6654,7 +6658,7 @@
       /* 조각은 본체보다 어둡게 — 밝은 재질 그대로면 면이 다 뭉개져 종이 조각처럼 보입니다.
        *  (발광은 그대로라 어두운 몸통의 모서리가 빛나는 '카본 조각'이 됩니다) */
       frameMat.color.multiplyScalar(0.52);
-      var strMat = stringMaterial(T, look.string.color, look.level).clone();
+      var strMat = stringMaterial(T, look.string.color, look.level, look.string.finish).clone();
       strMat.emissive = new T.Color('#fff0c8');
       strMat.emissiveIntensity = 0;
       strMat.side = T.DoubleSide;

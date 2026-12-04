@@ -194,14 +194,14 @@
 
   test('v1.117 버전: sw · app · push · TWA · 스타일 캐시가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.138.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.138.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.138.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.139.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.139.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.139.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261204-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
-    eq(twa.appVersionCode, 132, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.138.0', 'README');
+    eq(twa.appVersionName, '1.139.0', 'TWA 이름');
+    eq(twa.appVersionCode, 133, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.139.0', 'README');
   });
 
   test('v1.117 금지: 실존 선수 이름이 바탕화면 카드에 없다', function () {

@@ -249,13 +249,13 @@
   test('v1.112 상태: worn 이면 3D 거트 광택이 가라앉는다(색은 그대로)', function () {
     if (!hasNode) return;
     var r3 = readRoot('js/racket3d.js');
-    includes(r3, 'function stringMaterial(T, hex, level) {', '줄 상태를 받는 거트 재질');
+    includes(r3, 'function stringMaterial(T, hex, level, finish) {', '줄 상태를 받는 거트 재질');
     includes(r3, 'var loose = level === \'worn\';', '느슨 판정');
-    includes(r3, 'emissiveIntensity: loose ? 0.14 : 0.40,', '발광을 더 낮춘다');
-    includes(r3, 'envMapIntensity: loose ? 0.26 : 0.55,', '환경 반사를 더 낮춘다');
-    includes(r3, 'roughness: loose ? 0.68 : 0.50,', '더 거칠게');
-    includes(r3, 'var mainMat = stringMaterial(T, look.string.color, look.level);', '세로줄에 상태를 넘긴다');
-    includes(r3, 'var crossMat = stringMaterial(T, look.string.color, look.level);', '가로줄에 상태를 넘긴다');
+    includes(r3, 'emissiveIntensity: metal ? 0.10 : (loose ? 0.14 : 0.40),', '발광을 더 낮춘다');
+    includes(r3, 'envMapIntensity: metal ? 1.10 : (loose ? 0.26 : 0.55),', '환경 반사를 더 낮춘다');
+    includes(r3, 'roughness: metal ? 0.34 : (loose ? 0.68 : 0.50),', '더 거칠게');
+    includes(r3, 'var mainMat = stringMaterial(T, look.string.color, look.level, look.string.finish);', '세로줄에 상태를 넘긴다');
+    includes(r3, 'var crossMat = stringMaterial(T, look.string.color, look.level, look.string.finish);', '가로줄에 상태를 넘긴다');
   });
 
   test('v1.112 상태: worn 은 💧 안내, broken 은 ✂️ 경고 띠 + 더 또렷한 회복 버튼', function () {
@@ -318,9 +318,9 @@
     });
   });
 
-  test('v1.112 SQL: heart-rpc-v1.119-all.sql 이 앱 가격표 87품목과 1:1', function () {
+  test('v1.112 SQL: heart-rpc-v1.119-all.sql 이 앱 가격표 88품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.119-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.139-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -337,7 +337,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 87, '앱 87품목');
+    eq(Object.keys(app).length, 88, '앱 88품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     includes(sql, "when 'frame:silver'   then 3", 'SQL 매트 실버 3❤');
@@ -418,15 +418,15 @@
 
   test('v1.112 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.138.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.138.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.138.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-2', '스타일 캐시 키(CSS 변경)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.139.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.139.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.139.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261204-3', '스타일 캐시 키(CSS 변경)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
-    eq(twa.appVersion, '1.138.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 132, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.138.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.139.0', 'TWA 이름');
+    eq(twa.appVersion, '1.139.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 133, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.139.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1112.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

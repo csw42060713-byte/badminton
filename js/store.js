@@ -27,6 +27,13 @@
   /* 서버에 보내는 모드 — 시트 브리지와 Supabase 는 같은 큐·재시도를 씁니다 */
   function isRemoteMode(mode) { return mode === 'sheets' || mode === 'supabase'; }
 
+  /* Day 13 (bm-v1.139.0) — 대기열·격리 읽기: 배열이 아니면(깨진 JSON·옛 모양) 빈 배열로.
+   * 깨진 저장값이 남아 있어도 앱이 열리고 저장이 되게 하는 회복 장치입니다. */
+  function queueFromStorage(key) {
+    var v = U.readJSON(key || QUEUE_KEY, []);
+    return Array.isArray(v) ? v : [];
+  }
+
   /* ---------- 파생 데이터 (순수 함수: 테스트에서도 그대로 사용) ---------- */
     function derive(rows, meKey, meInfo) {
     var idx = D.index(rows.map(function (r) { return Array.isArray(r) ? D.fromRow(r) : r; }));
@@ -242,10 +249,11 @@
       /* 전송 대기열은 시트(서버) 모드에서만 씁니다.
        * 기기 저장(체험·게스트) 모드에서 예전 버전이 남긴 대기열을 그대로 읽으면
        * '저장 중… 35건 남음'처럼 보이거나 실패만 반복합니다. */
-      queue: isRemoteMode(api && api.mode) ? (U.readJSON(QUEUE_KEY, []) || []) : [],
+      /* Day 13 (bm-v1.139.0) — 대기열은 반드시 배열. 깨진 값이 남아도 [] 로 되돌립니다. */
+      queue: isRemoteMode(api && api.mode) ? queueFromStorage() : [],
       /* bm-v1.58.0 — 영구 실패로 대기열에서 빼 둔 저장(격리)과 오류 종류
        * syncErrorKind: 'auth' | 'perm' | 'data' | 'net' | null — 화면 안내 문구를 고릅니다 */
-      syncBlocked: isRemoteMode(api && api.mode) ? (U.readJSON(DEAD_KEY, []) || []) : [],
+      syncBlocked: isRemoteMode(api && api.mode) ? queueFromStorage(DEAD_KEY) : [],
       syncErrorKind: null,
       syncBlockedAt: '',
       locks: {},

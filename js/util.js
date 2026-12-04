@@ -198,7 +198,12 @@
   function readJSON(key, fallback) {
     var raw = storage.getItem(key);
     if (!raw) return fallback;
-    try { return JSON.parse(raw); } catch (e) { return fallback; }
+    try {
+      var v = JSON.parse(raw);
+      /* Day 13 (bm-v1.139.0) — 'null'·'0'·'"문자열"' 같은 저장값이 그대로 흘러 나가
+       * 화면 코드에서 .map·.forEach 가 터지지 않게, 값이 없는 저장(null)은 기본값으로 되돌립니다. */
+      return (v === null || v === undefined) ? fallback : v;
+    } catch (e) { return fallback; }
   }
 
   function writeJSON(key, value) {

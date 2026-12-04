@@ -5,7 +5,7 @@
  *
  *   1) 새 파츠 — 참 '골드 셔틀 참'(에픽 ❤3) · 그립 '네온 투톤'(레어 ❤2, 대각선 랩핑)
  *      · 2D 미니 라켓 · 공유 카드 그림 · 3D 쇼룸이 모두 같은 결을 그린다
- *      · 서버 가격표(supabase/heart-rpc-v1.119-all.sql) 87품목과 1:1
+ *      · 서버 가격표(supabase/heart-rpc-v1.139-all.sql) 87품목과 1:1
  *   2) 라켓 상태 연출 — worn 거트 광택 저하 · broken 끊긴 줄 가닥 흔들림 ·
  *      상단 회복 버튼 44px 시인성
  *   3) 하트·리워드 광고 — 충전 시트 1초 갱신(남은 횟수·부족 줄·안내) ·
@@ -97,10 +97,10 @@
     includes(r3, 'ch.scale.setScalar(isShuttle ? 9.5 : 1.5);', '셔틀콕은 조금 크게');
   });
 
-  test('v1.119 SQL: heart-rpc-v1.119-all.sql 이 앱 가격표 87품목과 1:1', function () {
+  test('v1.119 SQL: heart-rpc-v1.119-all.sql 이 앱 가격표 88품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.119-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.139-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -117,7 +117,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 87, '앱 87품목');
+    eq(Object.keys(app).length, 88, '앱 88품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     includes(sql, "when 'grip:neon2tone' then 2", 'SQL 네온 투톤 2❤');
@@ -131,9 +131,9 @@
   test('v1.119 상태: worn 은 거트 광택이 더 죽고, broken 은 끊긴 가닥이 흔들린다', function () {
     if (!hasNode) return;
     var r3 = readRoot('js/racket3d.js');
-    includes(r3, "roughness: loose ? 0.68 : 0.50,", 'worn 거트는 더 거칠게');
-    includes(r3, "emissiveIntensity: loose ? 0.14 : 0.40,", 'worn 거트는 덜 빛난다');
-    includes(r3, "envMapIntensity: loose ? 0.26 : 0.55,", 'worn 거트는 반사가 줄어든다');
+    includes(r3, "roughness: metal ? 0.34 : (loose ? 0.68 : 0.50),", 'worn 거트는 더 거칠게');
+    includes(r3, "emissiveIntensity: metal ? 0.10 : (loose ? 0.14 : 0.40),", 'worn 거트는 덜 빛난다');
+    includes(r3, "envMapIntensity: metal ? 1.10 : (loose ? 0.26 : 0.55),", 'worn 거트는 반사가 줄어든다');
     includes(r3, "var sagZ = look.level === 'worn' ? 1.9 : 0;", 'worn 은 가운데가 더 처진다');
     includes(r3, 'frays.push({ mesh: cm, z: z });', '끊긴 가닥을 모아 둔다');
     includes(r3, 'if (frays.length) parts.frays = frays;', '3D 조립이 가닥을 넘긴다');
@@ -431,23 +431,23 @@
 
   test('v1.119 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.138.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.138.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.138.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.138.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.139.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.139.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.139.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.139.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261204-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
-    eq(twa.appVersion, '1.138.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 132, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.138.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.139.0', 'TWA 이름');
+    eq(twa.appVersion, '1.139.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 133, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.139.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1119.test.js', '테스트 목록');
   });
 
   test('v1.119 안전: 화면·코드·테스트에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
     var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/views/matching.js',
-      'supabase/heart-rpc-v1.119-all.sql', 'test/v1119.test.js'];
+      'supabase/heart-rpc-v1.139-all.sql', 'test/v1119.test.js'];
     files.forEach(function (f) {
       var s = readRoot(f);
       ['김원호', '안세영', '서승재', '요넥스', 'YONEX'].forEach(function (n) {
@@ -457,7 +457,7 @@
       });
     });
     /* 공개 저장소에 비밀값(시트 ID·키)이 없다 */
-    var sql = readRoot('supabase/heart-rpc-v1.119-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.139-all.sql');
     excludes(sql, 'service_role', '서비스 키 없음');
     excludes(sql, 'sk_live', '결제 키 없음');
   });

@@ -82,6 +82,9 @@
         /* bm-v1.106.0 — 물결 세트용 거트: 맑은 아쿠아 · 구리빛 코퍼 */
         { id: 'aqua', name: '아쿠아', color: '#7ff0e6', heart: 2, rarity: 'rare' },
         { id: 'copper', name: '코퍼', color: '#e08a4a', heart: 2, rarity: 'rare' },
+        /* bm-v1.139.0 — 티타늄 그레이: 메탈릭 은회색 고반발 거트(finish: 'metal')
+         *  · 3D 쇼룸에서는 금속 재질로 살짝 번쩍이고, 2D 미니 라켓·공유 카드는 같은 은회색으로 그립니다. */
+        { id: 'titanium', name: '티타늄 그레이', color: '#b9c2cc', heart: 2, rarity: 'rare', finish: 'metal', note: '메탈릭 은회색 고반발 거트' },
         /* bm-v1.108.0 — 👑 카테고리 1위 거트: 별빛이 흐르는 프리즘 화이트 */
         { id: 'starlight', name: '스타라이트 프리즘', color: '#dbe6ff', heart: 4, rarity: 'legend', note: '별빛이 흐르는 프리즘 거트' }
       ]
@@ -5017,6 +5020,27 @@
       '</div>';
   }
 
+  /* Day 14 (bm-v1.139.0) — 하트로 파츠를 열거나 되돌린 뒤, 열려 있는 시트를 통째로
+   * 다시 그리지 않고 보유 하트 칸(.rkhearts)만 그 자리에서 고칩니다.
+   *  · 3D 재마운트·스크롤 튐·선택 카드 상태 초기화가 없습니다(refreshSheet 대신).
+   *  · 같은 내용이면 아무것도 바꾸지 않습니다(불필요한 교체 없음).
+   *  · DOM 이 없는 곳(노드 테스트)에서는 조용히 false 를 돌려줍니다. */
+  function syncHearts(host, ctx) {
+    if (!host || !ctx || !host.querySelector) return false;
+    var el = host.querySelector('.rkhearts');
+    if (!el || !el.parentNode) return false;
+    var fresh = heartsHtml(ctx.store.state);
+    if (el.outerHTML === fresh) return false;
+    el.outerHTML = fresh;
+    return true;
+  }
+
+  function syncHeartsIfOpen(host, ctx) {
+    if (!host) return false;
+    if (typeof host.isConnected === 'boolean' && !host.isConnected) return false;
+    return syncHearts(host, ctx);
+  }
+
   /* ---------- 세트 조합 배지 + 도감 (bm-v1.95.0) ----------
    *  · 발동 중이면 맨 위에 '⚡ 썬더 골드 풀세트 발동! (전체 낙뢰)'를 크게,
    *  · 아직이면 가장 가까운 공개 세트의 '2/3 노랑 파츠'를 보여 줘서 모을 맛을 냅니다.
@@ -5218,6 +5242,8 @@
       '</div>' +
       /* bm-v1.105.0 — 📸 내 라켓 자랑하기 (3D 를 보자마자 누를 수 있게 바로 아래) */
       bragHtml() +
+      /* bm-v1.139.0 — 🎮 내 라켓으로 3D 랠리 치기 (SMASH RALLY 3D 로 ?c= 스킨 연동) */
+      playHtml() +
       /* bm-v1.98.0 — 거트·그립 선택창을 3D 바로 뒤로 당깁니다.
        *  예전엔 '조합 도감' 카드가 사이에 있어 파츠를 고르려면 1000px 넘게 내려가야 했고,
        *  고르는 동안 라켓이 화면 밖으로 사라졌습니다(승우 님 제보). */
@@ -5697,6 +5723,8 @@
         }
         paintHeader(ctx.store.state);
         if (ctx.repaint) ctx.repaint();
+        /* Day 14 (bm-v1.139.0) — 시트가 열려 있으면 보유 하트 칸만 그 자리에서 고칩니다 */
+        syncHeartsIfOpen(host, ctx);
       } else if (res.reason === 'hearts') {
         BM.ui.toast('하트가 ' + (res.need || need) + '개 부족해요 · 출석·광고로 모아 보세요', 'error');
       } else if (res.reason === 'unknown') {
@@ -5816,6 +5844,13 @@
             ev.preventDefault();
             if (BM.ui && BM.ui.haptic) BM.ui.haptic(10);
             openBrag(host, ctx);
+            return;
+          }
+          /* ---- 🎮 내 라켓으로 3D 랠리 치기 (bm-v1.139.0) ---- */
+          if (ev.target.closest('[data-rk-play3d]')) {
+            ev.preventDefault();
+            if (BM.ui && BM.ui.haptic) BM.ui.haptic(10);
+            openPlay3d(ctx);
             return;
           }
           /* ---- ✍️ 그립 이니셜 각인 (bm-v1.98.0) ---- */
@@ -6680,6 +6715,69 @@
       '</div>';
   }
 
+  /* ---------- 🎮 내 라켓으로 3D 랠리 치기 (bm-v1.139.0) ----------
+   * SMASH RALLY 3D(https://csw42060713-byte.github.io/badminton-rally-3d/)가
+   * '?c=' 로 받는 셔틀릭스 스킨 링크(게임 js/store.js exportURL 과 같은 포맷)로
+   * 지금 입은 파츠·효과를 그대로 넘깁니다:
+   *   · 코드 = base64url(JSON { body, frame, string, grip, stencil, charm, effect, initial })
+   *   · 게임 쪽 textToJson → parseRacketInput 이 같은 모양을 읽습니다(모르는 파츠는 기본값). */
+  var GAME3D_URL = 'https://csw42060713-byte.github.io/badminton-rally-3d/';
+
+  function play3dCode(custom) {
+    var c = normalizeCustom(custom || {});
+    return JSON.stringify({
+      body: c.body, frame: c.frame, string: c.string, grip: c.grip,
+      stencil: c.stencil, charm: c.charm, effect: c.effect, initial: c.initial || ''
+    });
+  }
+
+  /* UTF-8 → base64url(padding 없음 — 게임 쪽에서 패딩을 다시 붙여 읽습니다).
+   * btoa 없이도 계산되게 순수 함수로 둡니다(노드 테스트·구형 브라우저 공용). */
+  function b64urlEnc(str) {
+    var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var bytes = [], i, c;
+    for (i = 0; i < str.length; i++) {
+      c = str.codePointAt ? str.codePointAt(i) : str.charCodeAt(i);
+      if (c > 0xffff) i++;                       /* 대행(surrogate) 한 쌍을 한 글자로 */
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    var out = '';
+    for (i = 0; i < bytes.length; i += 3) {
+      var b0 = bytes[i], b1 = i + 1 < bytes.length ? bytes[i + 1] : null, b2 = i + 2 < bytes.length ? bytes[i + 2] : null;
+      out += B64[b0 >> 2];
+      out += B64[((b0 & 3) << 4) | (b1 == null ? 0 : (b1 >> 4))];
+      out += b1 == null ? '' : B64[((b1 & 15) << 2) | (b2 == null ? 0 : (b2 >> 6))];
+      out += b2 == null ? '' : B64[b2 & 63];
+    }
+    return out;
+  }
+
+  function play3dUrl(custom) {
+    return GAME3D_URL + '?c=' + b64urlEnc(play3dCode(custom));
+  }
+
+  function playHtml() {
+    return '<div class="rkplay">' +
+      '<button type="button" class="rkplay__go" data-rk-play3d="1"' +
+        ' aria-label="지금 라켓 그대로 3D 랠리 게임으로 이동하기">' +
+        '<span aria-hidden="true">🎮</span> 내 라켓으로 3D 랠리 치기</button>' +
+      '<p class="rkplay__hint">SMASH RALLY 3D 로 지금 입은 파츠·거트·효과를 그대로 가져가요</p>' +
+      '</div>';
+  }
+
+  function openPlay3d(ctx) {
+    var url = play3dUrl(customOf(ctx && ctx.store && ctx.store.state ? ctx.store.state.me : {}));
+    if (hasDom && root && typeof root.open === 'function') {
+      root.open(url, '_blank', 'noopener');
+      return url;
+    }
+    if (hasDom && root && root.location) { root.location.href = url; return url; }
+    return url;
+  }
+
   /* 공유 카드에 넣을 내 라켓·친구 코드 정보 */
   function shareInfo(state) {
     var c = customOf(state && state.me);
@@ -6738,6 +6836,9 @@
     /* bm-v1.105.0 — 📸 내 라켓 자랑 카드 (값·배치·그리기) */
     CARD_RATIOS: CARD_RATIOS, cardRatioOf: cardRatioOf, cardLayout: cardLayout,
     cardModel: cardModel, paintCard: paintCard, bragHtml: bragHtml, openBrag: openBrag,
+    /* bm-v1.139.0 — 🎮 내 라켓으로 3D 랠리 치기 (?c= 스킨 연결) */
+    GAME3D_URL: GAME3D_URL, play3dCode: play3dCode, b64urlEnc: b64urlEnc,
+    play3dUrl: play3dUrl, playHtml: playHtml, openPlay3d: openPlay3d,
     /* bm-v1.132.0 — 방금 바꾼 조합 되돌리기 (테스트·화면 공용) */
     SWAP_MS: SWAP_MS, swapBarHtml: swapBarHtml, undoSwap: undoSwap,
     _noteSwap: noteSwap, _clearSwap: clearSwap, _lastSwap: function () { return lastSwap; },
@@ -6746,6 +6847,8 @@
     sheetBody: sheetBody, stageHtml: stageHtml, openSheet: openSheet, pickSlot: pickSlot, mount3d: mount3d,
     /* bm-v1.98.0 — 파츠 선택 때 시트를 다시 그리지 않고 카드 표시만 갱신 */
     syncChosen: syncChosen,
+    /* Day 14 (bm-v1.139.0) — 보유 하트 칸만 부분 갱신 (전체 다시 그리기 없음) */
+    syncHearts: syncHearts, syncHeartsIfOpen: syncHeartsIfOpen,
     /* bm-v1.88.0 — 3D 뷰가 '지금 스매시/꾸미기 모드인지' 물어볼 수 있게 */
     stageModeGet: function () { return stageMode; },
     stringAge: stringAge, stringAgeHtml: stringAgeHtml,

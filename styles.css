@@ -7971,6 +7971,19 @@ body {
 .rkbrag__go:active { transform: scale(0.98); }
 .rkbrag__hint { margin: 6px 2px 0; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
 
+/* 🎮 내 라켓으로 3D 랠리 치기 (bm-v1.139.0) — 자랑 버튼 바로 아래, 한 줄 원탭.
+ *  · 터치 영역 46px 이상 · 가로 넘침 0(시트 폭 안에서 100%) · 자랑 버튼과 색을 갈라 놓음 */
+.rkplay { margin: 0 0 10px; }
+.rkplay__go {
+  width: 100%; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px;
+  font: inherit; font-size: 14px; font-weight: 900; color: #061021; letter-spacing: -0.2px;
+  background: linear-gradient(135deg, #7fd8ff, #4aa3ff);
+  box-shadow: 0 8px 20px rgba(74,163,255,0.22);
+}
+.rkplay__go span { margin-right: 6px; }
+.rkplay__go:active { transform: scale(0.98); }
+.rkplay__hint { margin: 6px 2px 0; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
+
 .rkcard { display: flex; flex-direction: column; gap: 10px; }
 .rkcard__frame {
   display: flex; justify-content: center; border-radius: 18px; overflow: hidden;
@@ -8324,6 +8337,7 @@ body {
 .sheet.is-rkfull .rkset,
 .sheet.is-rkfull .rkpick,
 .sheet.is-rkfull .rkbrag,
+.sheet.is-rkfull .rkplay,
 .sheet.is-rkfull .rkhero,
 .sheet.is-rkfull .rkhearts,
 .sheet.is-rkfull .rkstagebadge,
