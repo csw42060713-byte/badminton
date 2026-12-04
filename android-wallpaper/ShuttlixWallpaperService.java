@@ -427,6 +427,13 @@ public class ShuttlixWallpaperService extends WallpaperService {
             motion.start(kind, cfg, x, y);
             /* 손가락이 닿았으니 한동안은 스스로 움직이지 않습니다 */
             nextIdleAt = now + IDLE_EVERY_MS;
+            /* bm-v1.141.0 — 대기 프레임은 최대 50ms 뒤에 오므로, 터치하면 그 자리에서 한 프레임을
+             *  바로 깨워 손끝 반응이 늦지 않게 합니다(예약된 대기 프레임은 취소하고 다시 잡음). */
+            Handler h = handler;
+            if (h != null && visible) {
+                h.removeCallbacks(ticker);
+                h.post(ticker);
+            }
             /* 화면이 안 보이는 상태에서 들어온 터치(잠금 화면 등)도 다음에 보일 때 이어집니다 */
         }
 

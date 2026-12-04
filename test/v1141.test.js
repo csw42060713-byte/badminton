@@ -52,6 +52,9 @@
     includes(s, 'private void tapOnRenderThread(', '터치는 렌더 스레드에서만 모션 시작');
     var tap = s.slice(s.indexOf('private void onTap('));
     includes(tap, 'onRenderThread(new Runnable()', 'onTap → 렌더 스레드');
+    var tapRun = s.slice(s.indexOf('private void tapOnRenderThread('));
+    includes(tapRun, 'h.removeCallbacks(ticker);', '터치하면 대기 프레임을 취소하고');
+    includes(tapRun, 'h.post(ticker);', '그 자리에서 한 프레임(50ms 대기 없이 반응)');
     includes(s, 'private volatile WallpaperConfig cfg', '설정은 volatile');
     var pref = s.slice(s.indexOf('public void onSharedPreferenceChanged'));
     includes(pref, 'onRenderThread(new Runnable()', 'SharedPreferences 리스너도 렌더 스레드');
