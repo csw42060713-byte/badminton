@@ -32,11 +32,53 @@ public class Canvas {
     private float alphaMul = 1f;
     private final Deque<Float> alphaStack = new ArrayDeque<Float>();
 
+    private int width = 0, height = 0;
+
     public Canvas(BufferedImage img) {
         g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        width = img.getWidth();
+        height = img.getHeight();
+    }
+
+    /* 배경화면 서비스가 표면 비트맵에 그릴 때 쓰는 생성자 */
+    public Canvas(Bitmap bmp) {
+        this(bmp.image());
+    }
+
+    /** 실제 Android Canvas 처럼 캔버스(표면) 크기를 알려 줍니다. */
+    public int getWidth() { return width; }
+
+    public int getHeight() { return height; }
+
+    public void drawBitmap(Bitmap bmp, float x, float y, Paint paint) {
+        if (bmp == null) return;
+        Composite old = g.getComposite();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alphaOf(paint) * alphaMul));
+        g.drawImage(bmp.image(), Math.round(x), Math.round(y), null);
+        g.setComposite(old);
+    }
+
+    public void drawBitmap(Bitmap bmp, Rect src, RectF dst, Paint paint) {
+        if (bmp == null || dst == null) return;
+        Composite old = g.getComposite();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alphaOf(paint) * alphaMul));
+        java.awt.image.BufferedImage img = bmp.image();
+        if (src != null) {
+            img = img.getSubimage(Math.max(0, src.left), Math.max(0, src.top),
+                    Math.min(img.getWidth() - Math.max(0, src.left), Math.max(1, src.width())),
+                    Math.min(img.getHeight() - Math.max(0, src.top), Math.max(1, src.height())));
+        }
+        g.drawImage(img, Math.round(dst.left), Math.round(dst.top),
+                Math.round(dst.width()), Math.round(dst.height()), null);
+        g.setComposite(old);
+    }
+
+    private static float alphaOf(Paint p) {
+        if (p == null) return 1f;
+        return Math.max(0f, Math.min(1f, p.alpha / 255f));
     }
 
     public Graphics2D awt() { return g; }

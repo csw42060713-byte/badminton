@@ -8,6 +8,35 @@
 > 프레임 루프 try/finally)는 웹앱 `bm-v1.133.0` 에 함께 올라갔습니다. APK 자체는 아래 v7(versionName 1.128.0)을
 > 그대로 씁니다 — 다시 빌드하지 않았습니다.
 >
+> **APK v11 · 2026-12-04 — OS 서비스 미실행 원인 규명·수정 (versionCode 123 / 1.139.0).**
+> 승우 님 v10 설치 뒤 제보: 삼성 One UI 배경화면 선택창에 점 4개(로딩)만 돌고, `배경화면 설정` 을 누르면 홈 화면이
+> **완전 검정**(`downloads/v10_video_frames/f_0184.jpg` · `f_0739.jpg`). 앱 진입과 앱 안 미리보기는 정상.
+>
+> **진짜 원인은 v9 의 HandlerThread(전용 렌더 스레드)였습니다.** 버전별 1변수 대조 —
+> v7(정상) = 메인 Looper + `lockHardwareCanvas` · **v9(깨짐) = 전용 `HandlerThread` + v7 과 같은 캔버스** ·
+> v10(그대로 깨짐) = `HandlerThread` + `lockCanvas`. `WallpaperService` 의 표면은 엔진 콜백이 도는 **메인 스레드**가
+> 만들고 그 스레드에서 lock/unlock 하는 것이 표준 경로라, 다른 스레드에서 게시하면 첫 프레임이 나가지 않습니다.
+> (v10 이 캔버스를 바꾼 것은 헛다리였습니다. R8 문제도 아닙니다 — v10 `mapping.txt`·`usage.txt` 에 제거·변형된
+> 클래스가 없고, `AndroidManifest.xml`·`shuttlix_wallpaper.xml`·`WallpaperStore` 는 v7 과 100% 동일합니다.)
+>
+> ① **그리기를 메인 스레드로 복귀** — v7 이 실기기에서 증명한 경로. v9 의 경량화(대기 50ms=20fps · 모션 16ms ·
+>   최소 8ms 휴식 · 셰이더 캐시 · 잔상 1장)는 그대로 유지하고, 느린 프레임은 **걸린 시간만큼** 쉬어 점유를 50% 아래로 묶습니다.
+> ② **절대 죽지 않는 방어막** — `onCreateEngine`·`onCreate`·`onDestroy`·`onVisibilityChanged`·`onSurface*`·
+>   `onOffsetsChanged`·`onTouchEvent`·`onCommand`·`onSharedPreferenceChanged`·`ticker`·`draw` 전부 `try/catch(Throwable)`.
+> ③ **첫 프레임 보장** — 표면이 만들어지면(`onSurfaceCreated`·`Changed`·`RedrawNeeded`) `visible` 과 무관하게 그 자리에서
+>   한 장을 그리고 `unlockCanvasAndPost` 까지 끝냅니다. 실패하면 **60ms · 200ms · 600ms · 1.5s · 3s** 에 다시 시도합니다.
+> ④ **캔버스 폴백** — `lockHardwareCanvas`(v7 검증) → 던지거나 null 이면 `lockCanvas`. 하드웨어 프레임이 45ms 넘게 세 번
+>   걸리면 소프트웨어로 바꿔 CPU·GPU 를 아낍니다.
+> ⑤ **간이 라켓 폴백** — `WallpaperArt`/`WallpaperMotion` 이 죽어도 어두운 스튜디오 배경 위에 셰이더·비트맵 없는
+>   라켓 실루엣을 그립니다(완전 검정 금지). 게시 전에 바탕색 `#04060A` 를 먼저 칠합니다.
+> ⑥ **R8** — 확인 결과 원인이 아니었지만, 서비스·화면·그림 클래스가 앞으로 조용히 사라지지 않도록 `proguard-rules.pro`
+>   `-keep` 을 추가했습니다(기본 규칙 파일과 함께 넘겨 R8 동작은 그대로).
+> ⑦ **검증** — `TestWallpaperConfig` 1,210/1,210 · `TestWallpaperMotion` 84/84 · **`TestWallpaperService` 24/24**
+>   (JVM 에서 엔진 생명주기를 실제로 돌려 `unlockCanvasAndPost` 횟수를 셉니다: 미리보기 첫 프레임 · 20fps · 터치 ·
+>   하드웨어 실패/null 폴백 · 그림 실패 폴백 · 쓰레기 값 · onDestroy 뒤 정지).
+>   APK `downloads/shuttlix-wallpaper-v11.apk` (**2,845,054바이트 · md5 `0e0e25606e41ec2e5ebaaf677d947779`**).
+>   실기기 미리보기·홈 화면은 아직 확인하지 못했습니다.
+
 > **APK v10 · 2026-12-04 — OS 미리보기 첫 프레임 즉시 렌더 (versionCode 122 / 1.139.0).**
 > 승우 님 녹화 영상(삼성 One UI 배경화면 선택창에서 '배경화면 설정' 버튼은 뜨는데 가운데 점 4개만 계속 도는 문제)과
 > `"또 검은 화면이야"`(앱 안 미리보기는 정상, 바탕화면 서비스만 검정) 반영.
@@ -99,12 +128,13 @@
 | 파일 | 하는 일 |
 | --- | --- |
 | `WallpaperMotion.java` | **bm-v1.140.0 — 동작 엔진(바탕화면·설정창 공용 · 앱 motionPose·앱 타임라인)**. 스매시 스윙 · 라켓 돌리기(제자리 세로축 자전 `scale(cosθ,1)`) · 임팩트 파티클 · 충격 링 · 셔틀콕 · 잔상 · 스윙 궤적을 모두 맡습니다. 두 화면이 이 파일 하나만 부르므로 동작이 1:1로 같습니다. 스윙은 화면 폭의 36%까지만 휘두르도록 스스로 줄입니다(헤드가 화면 밖으로 나가지 않게). |
-| `ShuttlixWallpaperService.java` | 라이브 배경화면. **bm-v1.142.0(APK v10) — 표면이 준비되면 `visible` 과 무관하게 첫 프레임을 그려 OS 미리보기 로딩을 끝냅니다**(`onSurfaceCreated`·`onSurfaceChanged`·`onSurfaceRedrawNeeded` → `primeFrame` → `draw` → `unlockCanvasAndPost`, 실패 시 80ms×4 재시도, 소프트웨어 `lockCanvas` 전용, 캔버스 크기 보정). **bm-v1.141.0(APK v9) — 렌더링 전용 `HandlerThread`** 에서 `draw()`를 돌려 앱 UI 스레드를 점유하지 않습니다(터치·설정·크기 변경도 같은 스레드). idle 50ms(20fps) · 모션 16ms · 최소 8ms 대기, 잔상 1장. 터치는 `onTouchEvent`(DOWN·POINTER_DOWN·UP)와 `onCommand("android.wallpaper.tap")` 및 이름이 tap/longPress 인 런처 명령까지 받습니다. ticker 전체를 try/catch 로 감싸 어떤 예외에도 프레임 루프가 멈추지 않고, 프레임마다 배경을 먼저 칠해 장면이 죽어도 검은 화면이 되지 않습니다. |
+| `ShuttlixWallpaperService.java` | 라이브 배경화면. **bm-v1.143.0(APK v11) — 그리기를 메인 스레드로 되돌렸습니다**(v9 의 `HandlerThread` 가 실기기 검정 화면의 원인). 표면이 준비되면 `visible` 과 무관하게 첫 프레임을 그리고(`requestFirstFrame` → `prime` → `draw` → `unlockCanvasAndPost`, 실패 시 60ms·200ms·600ms·1.5s·3s 재시도), `lockHardwareCanvas` 우선 + `lockCanvas` 폴백, 모든 생명주기 콜백 `try/catch(Throwable)`, 그림이 죽으면 간이 라켓. idle 50ms(20fps) · 모션 16ms · 최소 8ms 대기. 터치는 `onTouchEvent`(DOWN·POINTER_DOWN·UP)와 `onCommand("android.wallpaper.tap")` 및 이름이 tap/longPress 인 런처 명령까지 받습니다. |
 | `WallpaperConfig.java` | 웹앱이 넘긴 JSON 한 줄을 읽어 색·바디 비율·터치 동작(`tapAction`)을 정합니다(안드로이드 API 없음 → javac 로 단독 검증 가능). |
 | `WallpaperStore.java` | `SharedPreferences`(`shuttlix_wallpaper`) 한 칸에 설정을 **commit() 동기 저장**합니다. |
 | `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. bm-v1.126.0 — 이미 켜져 있는 기기에서도 토스트만 띄우고 닫지 않고 설정 화면을 엽니다(잠금만 설정한 기기에서 홈 화면을 고를 길). |
 | `WallpaperSettingsActivity.java` | bm-v1.128.0 — 미리보기(`RacketPreview`)가 **터치로 스매시·돌리기를 직접 냅니다**(`onTouchEvent` + 스크롤 가로채기 방지, 동작 중 60fps·대기 15fps). `⚡ 스매시 보기`·`🌀 돌리기 보기` 버튼과 '가만히 있어도 움직이기' 칩도 있습니다. bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
 | `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자) + **`android:settingsActivity`**(폰 설정 미리보기의 '설정' 버튼이 이 액티비티를 엽니다). |
+| `proguard-rules.pro` | **APK v11** — TWA 프로젝트 `app/proguard-rules.pro` 에 넣는 R8 `-keep` 규칙. 서비스·엔진 콜백·화가·동작·설정 클래스가 앞으로의 R8 설정 변화로 조용히 사라지지 않게 못을 박습니다(빌드에서는 `getDefaultProguardFile('proguard-android.txt')` 와 함께 넘깁니다). |
 | `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**1,210건** — 파츠 목록↔팔레트 전수 + `js/racketcustom.js` PARTS 자동 대조 + 참·weave·finish·여백·applyPart). |
 | `test/RenderWallpaperArt.java` + `test/shim/android/graphics/` | 안드로이드 없이 **그림을 직접 그려** 파츠 76종이 빈 화면이 아니고 서로 다른지 확인(AWT 대역). |
 
@@ -150,6 +180,12 @@ javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMot
       test/shim/android/graphics/*.java test/TestWallpaperConfig.java test/TestWallpaperMotion.java
 java -cp out TestWallpaperConfig     # 1,210/1,210 통과 (PARTS 자동 대조 포함)
 java -cp out TestWallpaperMotion     # 84/84 통과 — 앱 타임라인·앱 모션·임팩트·셔틀콕·픽셀·발열(셰이더 0개)
+
+# 배경화면 서비스 — 엔진 생명주기를 JVM 에서 실제로 돌려 첫 프레임 게시를 셉니다 (APK v11)
+javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
+      WallpaperStore.java ShuttlixWallpaperService.java \
+      $(find test/shim -name '*.java') test/TestWallpaperService.java
+java -Djava.awt.headless=true -cp out TestWallpaperService   # 24/24 통과
 
 # 그림 확인(안드로이드 불필요) — 파츠 77종 + 동작·오라 프레임을 downloads/wp-art-v9/ 에 저장
 javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \

@@ -60,6 +60,10 @@ public class Paint {
 
     public Shader getShader() { return shader; }
 
+    public void setColorFilter(ColorFilter f) { /* 테스트에서는 무시 */ }
+
+    public ColorFilter getColorFilter() { return null; }
+
     public void setTextAlign(Align a) { align = a; }
 
     public Align getTextAlign() { return align; }

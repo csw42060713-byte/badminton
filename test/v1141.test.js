@@ -1,17 +1,17 @@
 /* ============================================================
- * test/v1141.test.js — 2026-12-04 · 바탕화면 APK v9 (전용 렌더 스레드·발열 경량화)
+ * test/v1141.test.js — 2026-12-04 · 바탕화면 APK v9 (경량화) → APK v11 (메인 스레드 복귀)
  *
  *   승우 님 실기기 제보
  *     "갑자기 앱이 안들어가져" · "바탕화면도 검정색되고"
  *     "핸드폰 터치도 잘안되 지금" · "뜨거워졌어"
  *
  *   이 파일이 지키는 약속 (v9 를 다시 v8 처럼 만들면 실패)
- *     1) draw() 는 **앱 메인 Looper 가 아니라** 전용 HandlerThread 에서만 돈다
- *     2) 터치·설정 변경·화면 크기 변경도 같은 스레드로 넘긴다(모션 상태를 한 스레드만 만짐)
- *     3) 대기 20fps(50ms) · 모션 16ms · 최소 8ms 대기(CPU 100% 방지)
- *     4) 오라 빛줄기는 매 프레임 Shader 를 만들지 않는다 / 모든 그라데이션은 캐시를 통한다
- *     5) 스매시 잔상 saveLayerAlpha 는 한 프레임에 1장, 비었으면 열지 않는다
- *     6) 장면이 예외로 죽어도 배경(검은 스튜디오)은 먼저 그려져 있다
+ *     1) 그리기는 **메인 Looper** 한 곳에서만 — 전용 HandlerThread 는 실기기에서 첫 프레임이
+ *        게시되지 않아 v11 에서 제거했습니다(v9·v10 검정 화면의 원인)
+ *     2) 대기 20fps(50ms) · 모션 16ms · 최소 8ms 대기(CPU 100% 방지)
+ *     3) 오라 빛줄기는 매 프레임 Shader 를 만들지 않는다 / 모든 그라데이션은 캐시를 통한다
+ *     4) 스매시 잔상 saveLayerAlpha 는 한 프레임에 1장, 비었으면 열지 않는다
+ *     5) 장면이 예외로 죽어도 배경(어두운 스튜디오)은 먼저 그려져 있다
  *   실행: node test/run.js
  * ============================================================ */
 (function (root) {
@@ -31,35 +31,30 @@
   function art() { return readRoot('android-wallpaper/WallpaperArt.java'); }
   function motion() { return readRoot('android-wallpaper/WallpaperMotion.java'); }
 
-  test('v9 앱: 렌더링은 앱 메인 스레드가 아니라 전용 HandlerThread 에서 돈다', function () {
+  test('v11 앱: 그리기는 메인 Looper 한 곳 — 전용 HandlerThread 는 없다', function () {
     if (!hasNode) return;
     var s = svc();
-    includes(s, 'new HandlerThread("ShuttlixWallpaper"', '전용 렌더 스레드 이름');
-    includes(s, 'Process.THREAD_PRIORITY_DISPLAY', '렌더 우선순위');
-    includes(s, 'handler = new Handler(t.getLooper())', '그 스레드의 Looper 로 Handler');
-    includes(s, 't.quitSafely()', 'onDestroy 에서 안전 종료');
-    excludes(s, 'new Handler(Looper.getMainLooper())', '메인 Looper 점유 없음');
-    /* ticker 도 그 스레드의 handler 로 예약 */
+    includes(s, 'new Handler(Looper.getMainLooper())', '메인 Looper 의 Handler');
+    excludes(s, 'new HandlerThread(', '전용 렌더 스레드 없음');
+    excludes(s, 'Process.THREAD_PRIORITY_DISPLAY', '렌더 스레드 우선순위 없음');
+    excludes(s, 'onRenderThread(', '스레드 넘김 없음');
+    /* ticker 도 같은 handler 로 예약 */
     var tick = s.slice(s.indexOf('private final Runnable ticker'));
-    includes(tick, 'Handler h = handler;', 'ticker 가 렌더 스레드 handler 를 씀');
-    includes(tick, 'h.postDelayed(this, delay)', '렌더 스레드에 다음 프레임 예약');
+    includes(tick, '.postDelayed(this, delay)', '다음 프레임 예약');
+    /* 상태를 한 스레드만 만지므로 프레임 상태가 일반 필드입니다(락 없이 안전) */
+    includes(s, 'private int framesPosted = 0;', '프레임 상태는 단일 스레드 필드');
   });
 
-  test('v9 앱: 터치·설정·화면 크기 변경도 렌더 스레드로 넘긴다', function () {
+  test('v9 앱: 터치·설정·화면 크기 변경도 같은 스레드에서 바로 처리한다', function () {
     if (!hasNode) return;
     var s = svc();
-    includes(s, 'private void onRenderThread(Runnable r)', '스레드 넘김 도우미');
-    includes(s, 'private void tapOnRenderThread(', '터치는 렌더 스레드에서만 모션 시작');
     var tap = s.slice(s.indexOf('private void onTap('));
-    includes(tap, 'onRenderThread(new Runnable()', 'onTap → 렌더 스레드');
-    var tapRun = s.slice(s.indexOf('private void tapOnRenderThread('));
-    includes(tapRun, 'h.removeCallbacks(ticker);', '터치하면 대기 프레임을 취소하고');
-    includes(tapRun, 'ensureTicker();', '그 자리에서 한 프레임(50ms 대기 없이 반응 · v10 은 중복 예약 방지 경유)');
-    includes(s, 'private volatile WallpaperConfig cfg', '설정은 volatile');
+    includes(tap, 'motion.start(kind, cfg, x, y);', '터치 → 그 자리에서 동작 시작');
+    includes(tap, 'kickTicker();', '대기 프레임을 깨워 바로 반응');
     var pref = s.slice(s.indexOf('public void onSharedPreferenceChanged'));
-    includes(pref, 'onRenderThread(new Runnable()', 'SharedPreferences 리스너도 렌더 스레드');
+    includes(pref, 'reloadConfig();', 'SharedPreferences 리스너 즉시 반영');
     var surf = s.slice(s.indexOf('public void onSurfaceChanged'));
-    includes(surf, 'onRenderThread(new Runnable()', '크기 변경도 렌더 스레드(비트맵 재사용 경합 방지)');
+    includes(surf, 'requestFirstFrame();', '크기 변경 → 첫 프레임');
   });
 
   test('v9 앱: 대기 20fps · 모션 16ms · 최소 8ms — CPU 를 태우지 않는다', function () {
@@ -73,6 +68,9 @@
     var tick = s.slice(s.indexOf('private final Runnable ticker'));
     includes(tick, 'if (delay < FRAME_MIN_MS) delay = FRAME_MIN_MS;', '예약 하한');
     includes(tick, 'busy ? FRAME_MOTION_MS : FRAME_IDLE_MS', '모션/대기 구분');
+    /* 프레임이 무거우면 걸린 시간만큼 쉬어 점유를 50% 아래로 */
+    includes(tick, 'frameMs > FRAME_SLOW_MS', '느린 프레임 감지');
+    includes(tick, 'delay = frameMs;', '걸린 시간만큼 쉼');
     var m = motion();
     includes(m, 'public boolean busy()', '동작·링·파티클이 남았는지');
   });
@@ -114,9 +112,11 @@
     if (!hasNode) return;
     var s = svc();
     includes(s, 'private void paintBackground(Canvas c)', '배경 먼저');
-    var render = s.slice(s.indexOf('private void render(Canvas c, float dt)'));
-    includes(render, 'paintBackground(c);', 'render 시작이 배경');
-    includes(render, 'catch (Throwable ignored)', '장면 예외 흡수');
+    var draw = s.slice(s.indexOf('private boolean draw()'));
+    includes(draw, 'paintBackground(c);', 'draw 가 배경을 먼저');
+    ok(draw.indexOf('paintBackground(c);') < draw.indexOf('paintScene(c, dt, now);'), '배경 → 장면 순서');
+    includes(draw, 'catch (Throwable e)', '장면 예외 흡수');
+    includes(draw, 'drawFallbackRacket(c);', '장면이 죽으면 간이 라켓');
     var bg = s.slice(s.indexOf('private void paintBackground'));
     includes(bg, 'b != null && !b.isRecycled()', 'recycle 된 비트맵 가드');
   });

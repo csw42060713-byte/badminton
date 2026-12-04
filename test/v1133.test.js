@@ -193,7 +193,9 @@
     includes(tick, 'catch (Throwable ignored)', '예외 흡수');
     /* bm-v1.141.0(APK v9) — 전용 렌더 스레드로 옮겨 handler 지역 변수(h)로 예약합니다 */
     includes(tick, '.postDelayed(this, delay)', '항상 다음 프레임 예약');
-    includes(svc, 'HandlerThread("ShuttlixWallpaper"', '전용 렌더 스레드');
+    /* bm-v1.143.0(APK v11) — v9 의 전용 렌더 스레드가 실기기 검정 화면의 원인이어서 메인 Looper 로 되돌렸습니다 */
+    includes(svc, 'new Handler(Looper.getMainLooper())', '그리기는 메인 Looper 에서');
+    excludes(svc, 'new HandlerThread(', '전용 렌더 스레드 없음(실기기 검정 원인)');
     includes(svc, 'FRAME_MIN_MS = 8L', '최소 8ms 대기(CPU 100% 방지)');
     includes(svc, 'FRAME_IDLE_MS = 50L', '대기 20fps');
     includes(svc, 'catch (Throwable ignored)', 'draw 단계도 Throwable 까지');
