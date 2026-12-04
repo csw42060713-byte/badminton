@@ -10,6 +10,364 @@
 
   var AVATARS = D.VOCAB && D.AVATAR ? D.AVATAR.emojis : ['🏸', '🦋', '🐻', '🦊', '🐧', '🐰', '🦉', '🐯', '🐨', '🔥', '🌟', '🥇'];
 
+  /* ============================================================
+   * 📲 홈 화면에 앱 추가 (아이폰 PWA 설치 안내)
+   *
+   * 아이폰은 앱 스토어 없이도 Safari 의 '홈 화면에 추가'로 앱처럼 쓸 수 있지만,
+   * 그 메뉴가 어디 있는지 아는 사람이 드물고 카카오톡·인스타 안에서는 아예 보이지
+   * 않습니다. MY 탭의 한 줄 버튼에서 기기·브라우저에 맞는 안내 시트를 열어 줍니다.
+   *
+   *  · 이미 홈 화면 앱(standalone)으로 열려 있으면 버튼을 그리지 않습니다.
+   *  · iOS Safari           → ① 공유 ② 홈 화면에 추가 ③ 추가 (3단계 그림 안내)
+   *  · iOS 인앱·다른 브라우저 → "Safari로 열어 주세요" + 링크 복사
+   *  · 안드로이드           → beforeinstallprompt 가 있으면 바로 설치 팝업,
+   *                          없으면 브라우저 메뉴(⋮ → 홈 화면에 추가) 안내
+   *
+   * 네트워크·저장소를 건드리지 않고, 문구는 이 블록 한 곳에만 있습니다.
+   * (새 스크립트 파일을 만들면 sw.js 캐시 목록도 같이 고쳐야 해서 MY 안에 둡니다.)
+   * ============================================================ */
+  var pwaInstall = (function () {
+    /* 홈 화면 아이콘이 가리킬 주소 — 로컬 미리보기(localhost·file)에서는 라이브로 */
+    var LIVE_URL = 'https://csw42060713-byte.github.io/badminton/';
+
+    /* 인앱 브라우저 UA — 이름을 알아 두면 "카카오톡에서는 …"처럼 짚어 줄 수 있습니다 */
+    var INAPP = [
+      { re: /KAKAOTALK/i, name: '카카오톡' },
+      { re: /Instagram/i, name: '인스타그램' },
+      { re: /Threads|Barcelona/i, name: '스레드' },
+      { re: /FBAN|FBAV|FB_IAB/i, name: '페이스북' },
+      { re: /NAVER\(inapp|NAVER\//i, name: '네이버' },
+      { re: /DaumApps|Daum\//i, name: '다음' },
+      { re: /Line\//i, name: '라인' },
+      { re: /BAND\//i, name: '밴드' },
+      { re: /Twitter/i, name: 'X' },
+      { re: /TikTok|musical_ly|BytedanceWebview/i, name: '틱톡' },
+      { re: /YouTube/i, name: '유튜브' },
+      { re: /WhatsApp/i, name: '왓츠앱' },
+      { re: /Karrot/i, name: '당근' },
+      { re: /EVERYTIME/i, name: '에브리타임' }
+    ];
+
+    /* 작은 그림 — 공유·홈화면 추가·더보기 (시트 안에서만 씁니다) */
+    var ART = {
+      share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M8.4 7.6 12 4l3.6 3.6"/><path d="M5.5 13v6.5h13V13"/></svg>',
+      homeadd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6"/><path d="M6.2 9.6V20h11.6V9.6"/><path d="M12 12.6v4.2M9.9 14.7h4.2"/></svg>',
+      dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg>'
+    };
+
+    function isStandalone(nav) {
+      try {
+        if (nav && nav.standalone === true) return true;
+        if (typeof window !== 'undefined' && window.matchMedia) {
+          if (window.matchMedia('(display-mode: standalone)').matches) return true;
+          if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+          if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+        }
+      } catch (e) { /* matchMedia 가 없어도 계속합니다 */ }
+      return false;
+    }
+
+    function linkOf(href) {
+      var h = href == null
+        ? ((typeof location !== 'undefined' && location.href) ? location.href : '')
+        : String(href);
+      h = String(h || '');
+      if (!h || /^(file|blob|data|about):/i.test(h)) return LIVE_URL;
+      if (!/^https?:\/\//i.test(h)) return LIVE_URL;
+      if (/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(h)) return LIVE_URL;
+      var base = h.split('#')[0].split('?')[0];
+      return base || LIVE_URL;
+    }
+
+    function detect(input) {
+      input = input || {};
+      var nav = (typeof navigator !== 'undefined') ? navigator : null;
+      var ua = input.ua != null ? String(input.ua) : String((nav && nav.userAgent) || '');
+      var touch = input.touch != null ? Number(input.touch) : Number((nav && nav.maxTouchPoints) || 0);
+      var standalone = input.standalone != null ? !!input.standalone : isStandalone(nav);
+
+      /* 아이패드는 iPadOS 13 부터 "Macintosh" 로 오지만 손가락이 여러 개입니다 */
+      var ios = /iPad|iPhone|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1);
+      var android = /Android/i.test(ua);
+      var inapp = '';
+      for (var i = 0; i < INAPP.length; i++) {
+        if (INAPP[i].re.test(ua)) { inapp = INAPP[i].name; break; }
+      }
+      var browser = 'other';
+      if (/CriOS/i.test(ua)) browser = 'chrome';
+      else if (/FxiOS/i.test(ua)) browser = 'firefox';
+      else if (/EdgiOS|Edg\//i.test(ua)) browser = 'edge';
+      else if (/OPiOS|OPR\//i.test(ua)) browser = 'opera';
+      else if (/Chrome|Chromium/i.test(ua)) browser = 'chrome';
+      else if (/Firefox/i.test(ua)) browser = 'firefox';
+      else if (/Safari/i.test(ua)) browser = 'safari';
+
+      var kind;
+      if (standalone) kind = 'standalone';
+      else if (ios && inapp) kind = 'ios-inapp';
+      else if (ios && browser === 'safari') kind = 'ios-safari';
+      else if (ios) kind = 'ios-other';
+      else if (android && inapp) kind = 'android-inapp';
+      else if (android) kind = 'android';
+      else kind = 'desktop';
+
+      return {
+        kind: kind,
+        ios: ios,
+        android: android,
+        inapp: !!inapp,
+        inappName: inapp,
+        browser: browser,
+        standalone: standalone,
+        link: linkOf(input.href),
+        canPrompt: kind !== 'standalone' && !ios && !!deferredPrompt
+      };
+    }
+
+    /* ---------- MY 탭 한 줄 버튼 ---------- */
+    function subOf(env) {
+      if (env.kind === 'ios-safari') return 'Safari 공유 → 홈 화면에 추가, 3단계';
+      if (env.kind === 'ios-inapp') return (env.inappName || '지금 앱') + '에서는 안 보여요 · Safari로 3단계';
+      if (env.kind === 'ios-other') return 'Safari로 열어 3단계면 끝나요';
+      if (env.kind === 'android' || env.kind === 'android-inapp') {
+        return env.canPrompt ? '앱처럼 전체 화면으로 켜기' : '브라우저 메뉴 ⋮ → 홈 화면에 추가';
+      }
+      return '주소창 없이 앱처럼 켜기';
+    }
+
+    function entryHtml(env) {
+      env = env || detect();
+      if (env.kind === 'standalone') return '';
+      return '<button type="button" class="install-entry" data-act="install-app" data-install="' + U.esc(env.kind) + '"' +
+        ' aria-label="홈 화면에 앱 추가 안내 열기">' +
+        '<span class="install-entry__ico" aria-hidden="true">📲</span>' +
+        '<span class="install-entry__txt">' +
+        '<span class="install-entry__t">홈 화면에 앱 추가</span>' +
+        '<span class="install-entry__s">' + U.esc(subOf(env)) + '</span>' +
+        '</span>' + UI.icon('arrow') + '</button>';
+    }
+
+    /* ---------- 안내 시트 ---------- */
+    /* 단계 한 줄 — 번호 · 설명 · 오른쪽에 작은 그림 */
+    function stepHtml(n, title, desc, art) {
+      return '<li class="ipwa__step">' +
+        '<span class="ipwa__n">' + n + '</span>' +
+        '<div class="ipwa__b"><b class="ipwa__t">' + title + '</b>' +
+        '<span class="ipwa__d">' + desc + '</span></div>' +
+        (art || '') + '</li>';
+    }
+
+    function artShare() {
+      return '<span class="ipwa__art ipwa__art--share" aria-hidden="true">' +
+        '<span class="ipwa__bar">' +
+        '<i class="ipwa__dot"></i><i class="ipwa__dot"></i>' +
+        '<i class="ipwa__glyph is-on">' + ART.share + '</i>' +
+        '<i class="ipwa__dot"></i><i class="ipwa__dot"></i>' +
+        '</span></span>';
+    }
+
+    function artMenu() {
+      return '<span class="ipwa__art ipwa__art--menu" aria-hidden="true">' +
+        '<span class="ipwa__row"><i class="ipwa__dot"></i><i class="ipwa__ln"></i></span>' +
+        '<span class="ipwa__row is-on"><i class="ipwa__glyph">' + ART.homeadd + '</i><i class="ipwa__ln"></i></span>' +
+        '<span class="ipwa__row"><i class="ipwa__dot"></i><i class="ipwa__ln"></i></span>' +
+        '</span>';
+    }
+
+    function artAdd() {
+      return '<span class="ipwa__art ipwa__art--add" aria-hidden="true">' +
+        '<span class="ipwa__dialog"><i class="ipwa__ln"></i>' +
+        '<i class="ipwa__pill is-on">추가</i></span></span>';
+    }
+
+    function iosSafari(env) {
+      return '<p class="sheet__text">아이폰·아이패드는 <b>Safari</b>에서만 홈 화면에 추가할 수 있어요. 아래 3단계면 끝납니다.</p>' +
+        '<ol class="ipwa__steps">' +
+        stepHtml(1, '아래 <b>공유</b> 버튼을 눌러요',
+          '사파리 화면 맨 아래 가운데, 네모에서 화살표가 나오는 모양이에요.', artShare()) +
+        stepHtml(2, '아래로 내려 <b>홈 화면에 추가</b>를 눌러요',
+          '공유 목록을 조금 내리면 나와요. 없으면 맨 아래 <b>편집</b>에서 켤 수 있어요.', artMenu()) +
+        stepHtml(3, '오른쪽 위 <b>추가</b>를 눌러요',
+          '이름은 셔틀릭스로 두고 <b>추가</b>를 누르면 홈 화면에 아이콘이 생겨요.', artAdd()) +
+        '</ol>' +
+        '<p class="ipwa__tip">' + ART.homeadd + '추가한 뒤에는 주소창 없이 앱처럼 열리고, 알림도 조금 더 잘 와요.</p>' +
+        '<div class="row gap8 mt16"><button type="button" class="btn grow" data-close="1">알겠어요</button></div>';
+    }
+
+    function browserSwitch(env) {
+      var who = env.inapp ? (env.inappName || '지금 앱') : (env.browser === 'chrome' ? 'Chrome' : '지금 브라우저');
+      return '<div class="ipwa__notice" role="note">' + ART.share +
+        '<p><b>지금 브라우저에서는 홈 화면 추가가 안 보일 수 있어요.</b> Safari로 열어 주세요.</p></div>' +
+        '<ol class="ipwa__steps">' +
+        stepHtml(1, who + ' 오른쪽 위 <b>···</b> 또는 공유 버튼을 눌러요',
+          (env.ios ? '메뉴에 <b>Safari로 열기</b>가 있어요.' : '메뉴에 <b>브라우저로 열기</b>가 있어요.'), '') +
+        stepHtml(2, '열린 Safari에서 다시 <b>MY → 홈 화면에 앱 추가</b>를 눌러요',
+          '같은 안내가 3단계 그림으로 나와요. 아래 링크를 복사해 Safari 주소창에 붙여넣어도 돼요.', '') +
+        '</ol>' +
+        '<div class="ipwa__link"><span class="ipwa__url">' + U.esc(env.link) + '</span></div>' +
+        '<div class="row gap8 mt16">' +
+        '<button type="button" class="btn btn--ghost grow" data-ipwa-copy="1">링크 복사</button>' +
+        '<button type="button" class="btn grow" data-close="1">알겠어요</button></div>' +
+        '<p class="ipwa__tip ipwa__tip--quiet">복사한 링크를 Safari 주소창에 붙여넣으면 바로 열려요.</p>';
+    }
+
+    function androidMenu(env) {
+      if (env.inapp) {
+        return '<div class="ipwa__notice" role="note">' + ART.share +
+          '<p><b>지금 앱 안에서는 홈 화면 추가가 안 보여요.</b> Chrome으로 열어 주세요.</p></div>' +
+          '<ol class="ipwa__steps">' +
+          stepHtml(1, '오른쪽 위 <b>···</b> → <b>Chrome으로 열기</b>',
+            '메뉴에 없으면 아래 링크를 복사해 Chrome 주소창에 붙여넣어 주세요.', '') +
+          stepHtml(2, 'Chrome에서 <b>⋮ → 홈 화면에 추가</b>',
+            '<b>앱 설치</b>가 보이면 그걸 눌러도 같은 앱이 깔려요.', '') +
+          '</ol>' +
+          '<div class="ipwa__link"><span class="ipwa__url">' + U.esc(env.link) + '</span></div>' +
+          '<div class="row gap8 mt16">' +
+          '<button type="button" class="btn btn--ghost grow" data-ipwa-copy="1">링크 복사</button>' +
+          '<button type="button" class="btn grow" data-close="1">알겠어요</button></div>';
+      }
+      return '<p class="sheet__text">안드로이드는 <b>Chrome</b>에서 두 번만 누르면 홈 화면에 앱이 생겨요.</p>' +
+        '<ol class="ipwa__steps">' +
+        stepHtml(1, '오른쪽 위 <b>⋮</b> 를 눌러요', '주소창 오른쪽 끝의 점 세 개예요.',
+          '<span class="ipwa__art ipwa__art--dots" aria-hidden="true">' + ART.dots + '</span>') +
+        stepHtml(2, '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 눌러요', '설치 팝업이 뜨면 <b>설치</b>를 누르면 돼요.', '') +
+        '</ol>' +
+        '<p class="ipwa__tip">' + ART.homeadd + '설치하면 주소창 없이 전체 화면으로 열려요.</p>' +
+        '<div class="row gap8 mt16"><button type="button" class="btn grow" data-close="1">알겠어요</button></div>';
+    }
+
+    function desktopTip() {
+      return '<p class="sheet__text">컴퓨터에서는 브라우저 주소창 오른쪽의 <b>설치 아이콘</b>(모니터에 화살표)을 누르면 앱처럼 따로 열 수 있어요.</p>' +
+        '<p class="ipwa__tip">휴대폰에서는 <b>Safari</b>(아이폰) 또는 <b>Chrome</b>(안드로이드)에서 열면 홈 화면에 추가할 수 있어요.</p>' +
+        '<div class="row gap8 mt16">' +
+        '<button type="button" class="btn btn--ghost grow" data-ipwa-copy="1">링크 복사</button>' +
+        '<button type="button" class="btn grow" data-close="1">알겠어요</button></div>';
+    }
+
+    function sheetBody(env) {
+      env = env || detect();
+      if (env.kind === 'standalone') {
+        return '<p class="sheet__text">지금은 <b>홈 화면 앱</b>으로 열려 있어요. 주소창 없이 그대로 쓰시면 됩니다.</p>' +
+          '<div class="row gap8 mt16"><button type="button" class="btn grow" data-close="1">알겠어요</button></div>';
+      }
+      if (env.kind === 'ios-safari') return iosSafari(env);
+      if (env.kind === 'ios-inapp' || env.kind === 'ios-other') return browserSwitch(env);
+      if (env.kind === 'android' || env.kind === 'android-inapp') return androidMenu(env);
+      return desktopTip(env);
+    }
+
+    /* ---------- 링크 복사 (친구 코드 복사와 같은 길) ---------- */
+    function copyLink(link) {
+      var text = link || LIVE_URL;
+      var task = (BM.views.friends && typeof BM.views.friends.copyText === 'function')
+        ? BM.views.friends.copyText(text)
+        : Promise.resolve(false);
+      return task.then(function (done) {
+        if (done) {
+          UI.haptic(8);
+          UI.toast('링크를 복사했어요 · Safari 주소창에 붙여넣기');
+        } else {
+          UI.toast('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요', 'error');
+        }
+        return done;
+      });
+    }
+
+    /* ---------- beforeinstallprompt (안드로이드 크롬) ---------- */
+    var deferredPrompt = null;
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('beforeinstallprompt', function (e) {
+        /* 작은 미리 안내 대신 우리 버튼에서 띄웁니다 */
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        deferredPrompt = e;
+        /* 이미 그려 둔 버튼의 한 줄 설명도 '설치 팝업' 쪽으로 바꿔 줍니다 */
+        try {
+          var sub = document.querySelector('.install-entry__s');
+          if (sub) sub.textContent = '앱처럼 전체 화면으로 켜기';
+        } catch (err) { /* 무시 */ }
+      });
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        /* 설치가 끝나면 MY 의 버튼은 더 할 일이 없습니다 */
+        try {
+          var el = document.querySelector('.install-entry');
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+        } catch (err) { /* 무시 */ }
+      });
+    }
+
+    function promptInstall() {
+      var ev = deferredPrompt;
+      if (!ev || typeof ev.prompt !== 'function') return Promise.resolve({ ok: false, reason: 'unavailable' });
+      var asked;
+      try { asked = ev.prompt(); } catch (e) { asked = null; }
+      return Promise.resolve(asked).then(function () {
+        return ev.userChoice || null;
+      }).then(function (choice) {
+        deferredPrompt = null;
+        var accepted = !!(choice && choice.outcome === 'accepted');
+        UI.toast(accepted ? '홈 화면에 추가하는 중이에요' : '나중에 MY 탭에서 다시 추가할 수 있어요');
+        return { ok: accepted, outcome: (choice && choice.outcome) || '', reason: accepted ? '' : 'dismissed' };
+      }, function () {
+        deferredPrompt = null;
+        return { ok: false, reason: 'unavailable' };
+      });
+    }
+
+    /* ---------- 화면 열기 ---------- */
+    function openSheet(env) {
+      env = env || detect();
+      var wrap = UI.openSheet({ title: '홈 화면에 앱 추가', body: sheetBody(env) });
+      if (!wrap) return null;
+      wrap.addEventListener('click', function (ev) {
+        var cp = ev.target.closest ? ev.target.closest('[data-ipwa-copy]') : null;
+        if (!cp) return;
+        ev.preventDefault();
+        copyLink(env.link).then(function (done) {
+          if (done && cp) {
+            cp.classList.add('is-done');
+            cp.textContent = '복사했어요 ✓';
+          }
+        });
+      });
+      return wrap;
+    }
+
+    function tap() {
+      var env = detect();
+      UI.haptic(8);
+      if (env.kind === 'standalone') {
+        UI.toast('이미 홈 화면 앱으로 열려 있어요');
+        return Promise.resolve({ opened: 'toast' });
+      }
+      if (env.canPrompt) {
+        return promptInstall().then(function (res) {
+          if (res && res.reason === 'unavailable') {
+            openSheet(detect());
+            return { opened: 'sheet' };
+          }
+          return res;
+        });
+      }
+      openSheet(env);
+      return Promise.resolve({ opened: 'sheet' });
+    }
+
+    return {
+      LIVE_URL: LIVE_URL,
+      detect: detect,
+      linkOf: linkOf,
+      entryHtml: entryHtml,
+      sheetBody: sheetBody,
+      openSheet: openSheet,
+      copyLink: copyLink,
+      promptInstall: promptInstall,
+      tap: tap,
+      hasPrompt: function () { return !!deferredPrompt; }
+    };
+  })();
+  BM.pwa = pwaInstall;
+
   function myAvatar(me) {
     return D.avatarOf({ theme: (me && me.theme) || {}, avatar: (me && me.theme && me.theme.avatar) || '🏸' });
   }
@@ -896,6 +1254,10 @@
 
         accountCard(state) +
 
+        /* bm-v1.139 미리보기 — 📲 홈 화면에 앱 추가(아이폰 PWA 설치).
+         *  이미 홈 화면 앱으로 열려 있으면 BM.pwa 가 빈 문자열을 돌려줍니다. */
+        (BM.pwa ? BM.pwa.entryHtml() : '') +
+
         group('alarm', 'bell', '알림 · 편지지', alarmSummary(state), alarmPanel(state)) +
 
         group('theme', 'palette', '테마', themeName(theme), themeSwatches(state)) +
@@ -1190,6 +1552,11 @@
           ev.preventDefault();
           if (BM.safety) BM.safety.doUnblock(ctx, unblockBtn.getAttribute('data-unblock'));
           else ctx.actions.unblockUser(unblockBtn.getAttribute('data-unblock'));
+          return;
+        }
+        if (ev.target.closest('[data-act="install-app"]')) {
+          ev.preventDefault();
+          if (BM.pwa) BM.pwa.tap();
           return;
         }
         if (ev.target.closest('[data-act="help"]')) {
