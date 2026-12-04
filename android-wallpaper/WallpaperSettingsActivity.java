@@ -182,7 +182,7 @@ public class WallpaperSettingsActivity extends Activity {
                 WallpaperStore.saveConfig(WallpaperSettingsActivity.this, cfg);
                 renderAutoChip();
                 Toast.makeText(WallpaperSettingsActivity.this,
-                        cfg.autoShow ? "가만히 있어도 18초마다 한 번씩 움직여요"
+                        cfg.autoShow ? "가만히 있어도 9초마다 한 번씩 움직여요"
                                 : "터치할 때만 움직여요", Toast.LENGTH_SHORT).show();
             }
         });
@@ -417,30 +417,9 @@ public class WallpaperSettingsActivity extends Activity {
 
     private void applySlot(String slot, String id) {
         if (cfg == null) cfg = loadConfig();
-        if ("body".equals(slot)) {
-            cfg.body = id;
-            cfg.applyBody();                       /* 헤드 비율이 바디에 맞게 바뀝니다 */
-            cfg.name = WallpaperConfig.nameOf("body", id);
-        } else if ("frame".equals(slot)) {
-            cfg.frame = id;
-            cfg.frameColor = WallpaperConfig.paletteOf("frame", id);
-        } else if ("string".equals(slot)) {
-            cfg.string = id;
-            cfg.stringColor = WallpaperConfig.paletteOf("string", id);
-        } else if ("grip".equals(slot)) {
-            cfg.grip = id;
-            cfg.gripColor = WallpaperConfig.paletteOf("grip", id);
-            cfg.gripColor2 = WallpaperConfig.secondColorOf("grip", id);
-        } else if ("stencil".equals(slot)) {
-            cfg.stencil = id;
-            cfg.stencilColor = "none".equals(id) ? 0 : WallpaperConfig.paletteOf("stencil", id);
-        } else if ("charm".equals(slot)) {
-            cfg.charm = id;
-            cfg.charmColor = "none".equals(id) ? 0 : WallpaperConfig.paletteOf("charm", id);
-        } else if ("effect".equals(slot)) {
-            cfg.effect = id;
-            if (!"none".equals(id)) cfg.effectColor = WallpaperConfig.paletteOf("effect", id);
-        }
+        /* bm-v1.140.0 — 슬롯 하나만 바꾸는 규칙을 WallpaperConfig.applyPart 한 곳으로 모았습니다.
+         *  (효과를 바꿀 때 왕관·참·프레임이 초기화되던 문제가 다시 생기지 않게 + 테스트로 검사) */
+        WallpaperConfig.applyPart(cfg, slot, id);
         /* 동기 저장(commit) — 배경화면이 1초 안에 새 값을 읽어 다시 그립니다 */
         WallpaperStore.saveConfig(this, cfg);
         refreshUi(slot, id);
@@ -556,7 +535,7 @@ public class WallpaperSettingsActivity extends Activity {
         if (cfg == null) cfg = loadConfig();
         boolean on = cfg.autoShow;
         autoChip.setText(on
-                ? "가만히 있어도 움직이기 · 켜짐 (18초에 한 번)"
+                ? "가만히 있어도 움직이기 · 켜짐 (9초에 한 번)"
                 : "가만히 있어도 움직이기 · 꺼짐 (터치할 때만)");
         autoChip.setTextColor(on ? TEXT : MUTED);
         autoChip.setBackground(round(on ? CARD : BG, 12, on ? ACCENT : LINE));
@@ -744,7 +723,7 @@ public class WallpaperSettingsActivity extends Activity {
         private final WallpaperMotion.Painter painter = new WallpaperMotion.Painter() {
             @Override
             public void paint(Canvas c) {
-                art.drawScene(c, nowT);
+                art.drawRacket(c, nowT);     /* 잔상은 라켓만 — 앱 모션 블러와 같은 결 */
             }
         };
         private final Paint bgp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -778,7 +757,10 @@ public class WallpaperSettingsActivity extends Activity {
         void play(int want, float x, float y) {
             int kind = want;
             if (kind != WallpaperMotion.ACT_SPIN) kind = WallpaperMotion.ACT_SMASH;
-            motion.setViewport(getWidth(), getHeight(), density);
+            int ww = getWidth(), hh = getHeight();
+            if (x <= 0f) x = ww > 0 ? ww * 0.5f : 1f;
+            if (y <= 0f) y = hh > 0 ? hh * 0.42f : 1f;
+            motion.setViewport(ww, hh, density);
             motion.start(kind, k, x, y);
             invalidate();
         }
@@ -876,21 +858,31 @@ public class WallpaperSettingsActivity extends Activity {
             motion.setViewport(W, H, density);
             motion.update(dt, k, padShift, cx, cy, s);
 
+            float shakeX = motion.shakeX(), shakeY = motion.shakeY();
             c.save();
             try {
                 c.translate(cx, cy);
+                c.translate(shakeX / s, shakeY / s);     /* 화면 px → mm */
                 c.scale(s, s);
                 c.translate(0f, -(k.shaftLen + k.gripLen) / 2f + padShift);
                 motion.drawTrail(c, k, padShift, painter);
                 motion.pushRacket(c, k, padShift);
+                art.setFace(motion.faceCos());
                 art.drawScene(c, t);
+                art.setFace(1f);
                 motion.popRacket(c);
             } catch (RuntimeException ignored) {
                 /* 미리보기 한 프레임이 실패해도 설정 화면은 그대로 써야 합니다 */
             } finally {
                 c.restore();
             }
-            motion.drawEffects(c, k);
+            c.save();
+            try {
+                c.translate(shakeX, shakeY);
+                motion.drawEffects(c, k);
+            } finally {
+                c.restore();
+            }
 
             /* 동작 중에는 60fps, 가만히 있을 때는 15fps */
             if (isShown()) postInvalidateDelayed(motion.active() ? 16 : 66);

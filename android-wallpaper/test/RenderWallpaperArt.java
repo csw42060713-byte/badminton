@@ -86,6 +86,8 @@ public class RenderWallpaperArt {
         grid(new File(out, "wp-art-06-stencils.png"), WallpaperConfig.STENCIL_PRESETS, "stencil", 4, 2);
         /* ---------- 6) 프레임 15종 ---------- */
         grid(new File(out, "wp-art-07-frames.png"), WallpaperConfig.FRAME_PRESETS, "frame", 4, 4);
+        /* ---------- 7) 거트 14종 — bm-v1.139.0 신규 '티타늄 그레이' 포함 ---------- */
+        grid(new File(out, "wp-art-08-strings.png"), WallpaperConfig.STRING_PRESETS, "string", 4, 4);
 
         System.out.println("[RenderWallpaperArt] " + checked + "개 파츠 · 빈 파츠 " + empty + "개");
         if (log.length() > 0) System.out.print(log);

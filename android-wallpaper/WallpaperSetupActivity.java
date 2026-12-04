@@ -101,17 +101,29 @@ public class WallpaperSetupActivity extends Activity {
 
         Uri data = intent == null ? null : intent.getData();
         if (data != null) {
-            json = data.getQueryParameter("c");
-            if (json == null) json = data.getQueryParameter("config");
-            tap = data.getQueryParameter("tap");
-            if (tap == null) tap = data.getQueryParameter("tapAction");
-            choose = truthy(data.getQueryParameter("choose")) || truthy(data.getQueryParameter("pick"));
-            /* shuttlix://wallpaper?open=settings — 앱 안 설정 화면을 바로 엽니다 */
-            if ("settings".equals(data.getQueryParameter("open"))) {
-                if (tap != null) WallpaperStore.saveTap(this, tap);
-                if (launch(new Intent(this, WallpaperSettingsActivity.class), REQ_SETTINGS)) return;
-                finish();
-                return;
+            /* bm-v1.140.0 — 딥링크 파싱을 전부 방어적으로. Uri 모양이 이상하거나
+             *  한글·json 이 한 번 더 인코딩돼 와도(브라우저·커스텀탭이 제각각) 값이 유실되지 않게 합니다. */
+            try {
+                json = decodeJson(param(data, "c"));
+                if (json == null) json = decodeJson(param(data, "config"));
+                tap = param(data, "tap");
+                if (tap == null) tap = param(data, "tapAction");
+                choose = truthy(param(data, "choose")) || truthy(param(data, "pick"));
+                /* shuttlix://wallpaper?open=settings — 앱 안 설정 화면을 바로 엽니다 */
+                if ("settings".equals(param(data, "open"))) {
+                    if (tap != null) WallpaperStore.saveTap(this, tap);
+                    if (launch(new Intent(this, WallpaperSettingsActivity.class), REQ_SETTINGS)) return;
+                    finish();
+                    return;
+                }
+            } catch (RuntimeException ignored) {
+                /* 주소를 못 읽어도 아래 '앱 안 설정 화면' 길로 계속 갑니다 */
+            }
+            /* ? 가 아니라 # 뒤에 붙어 오는 경우(일부 브라우저·커스텀탭) */
+            if (json == null && data.getFragment() != null) {
+                try {
+                    json = decodeJson(param(Uri.parse("shuttlix://x?" + data.getFragment()), "c"));
+                } catch (RuntimeException ignored) { }
             }
         }
         if (intent != null) {
@@ -125,6 +137,8 @@ public class WallpaperSetupActivity extends Activity {
 
         /* 설정이 왔으면 정리해서 저장 — 웹 JSON 을 그대로 넣지 않고 한 번 파싱해 값만 남깁니다 */
         boolean hasConfig = json != null && json.length() > 0;
+        /* 깨진·잘린 JSON 으로 저장된 라켓을 기본값으로 덮어쓰지 않습니다(파츠가 사라지는 사고 방지) */
+        if (hasConfig && !WallpaperConfig.hasAnyKey(json)) hasConfig = false;
         if (hasConfig) {
             WallpaperConfig cfg = WallpaperConfig.parse(json);
             if (tap != null) cfg.tapAction = WallpaperConfig.tapOf(tap);
@@ -177,6 +191,33 @@ public class WallpaperSetupActivity extends Activity {
         }
         if (launch(new Intent(this, WallpaperSettingsActivity.class), REQ_SETTINGS)) return;
         finish();
+    }
+
+    /* 쿼리 값 하나 — 이상한 Uri 에서도 예외 없이 null */
+    private static String param(Uri uri, String key) {
+        if (uri == null || key == null) return null;
+        try {
+            return uri.getQueryParameter(key);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /* 한 번 더 인코딩된 JSON(%7B%22…)까지 풀어 줍니다 — 두 번까지 */
+    private static String decodeJson(String v) {
+        if (v == null) return null;
+        String s = v.trim();
+        if (s.length() == 0) return null;
+        for (int i = 0; i < 3 && !s.startsWith("{") && s.indexOf('%') >= 0; i++) {
+            try {
+                String d = Uri.decode(s);
+                if (d == null || d.equals(s)) break;
+                s = d.trim();
+            } catch (RuntimeException e) {
+                break;
+            }
+        }
+        return s;
     }
 
     private static boolean truthy(String v) {

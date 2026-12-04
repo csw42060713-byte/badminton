@@ -833,7 +833,17 @@
  *   (라켓 이름 · 줄 상태)을 넣어 세 곳이 같은 말을 하게 했습니다(js/racketcustom.js).
  * · v1.137.0의 12-03 저녁 점검 3건(저장 뒤 폼 비우기 · AI 공유 카드 요약과 통증 날 접힘 ·
  *   매칭 하트 차감 주체)은 그대로입니다. */
-var VERSION = 'bm-v1.139.0';
+/* bm-v1.140.0 — 📲 홈 화면에 앱 추가(아이폰 PWA 설치 안내)
+ *   (미리보기 `/workspace/badminton-ux-preview-ios-pwa`).
+ * · MY › 계정 카드 아래 한 줄 버튼 '홈 화면에 앱 추가' — 이미 홈 화면 앱(standalone)으로
+ *   열려 있으면 그리지 않고, 설치가 끝나면(appinstalled) 스스로 사라집니다.
+ * · 안내 시트는 기기·브라우저에 맞춰 갈립니다 — iOS Safari 는 공유 → 홈 화면에 추가 →
+ *   추가 3단계를 그림과 함께, iOS 인앱(카카오톡·인스타 등)은 'Safari로 열기' 안내와
+ *   '링크 복사', 안드로이드는 beforeinstallprompt 가 있으면 설치 팝업 없으면 ⋮ 메뉴 안내,
+ *   컴퓨터는 주소창 설치 아이콘 안내입니다. 문구·그림은 js/views/my.js 한 곳에 있습니다.
+ * · index.html apple-touch-icon 에 192·512 sizes 를 적어 아이폰 홈 화면 아이콘을 보완했습니다.
+ *   js·css 가 바뀌어 이 VERSION 을 올립니다(styles.css 캐시 키 v=20261204-3). */
+var VERSION = 'bm-v1.140.0';
 var SHELL = [
   './',
   './index.html',

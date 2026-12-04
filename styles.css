@@ -10094,3 +10094,113 @@ html, body {
 .gymreviewpanel__chip.is-bad { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
 .gymreviewpanel__text { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-2); word-break: keep-all; }
 .gymreviewpanel__acts { display: flex; gap: 6px; }
+
+/* ============================================================
+ * bm-v1.140.0 — 📲 홈 화면에 앱 추가 (아이폰 PWA 설치 안내)
+ *   MY 한 줄 버튼(.install-entry) + 안내 시트(.ipwa__*).
+ *   시트의 작은 그림은 공유 바 · 메뉴 줄 · '추가' 대화상자를 CSS로만 그립니다.
+ * ============================================================ */
+.install-entry {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  margin: 0; padding: 12px 14px; min-height: 64px;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text); text-align: left; font: inherit; cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  -webkit-tap-highlight-color: transparent;
+}
+.install-entry:active { transform: scale(0.985); }
+.install-entry__ico {
+  flex: none; display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--accent-soft);
+  font-size: 19px; line-height: 1;
+}
+.install-entry__txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.install-entry__t { font-size: 13.5px; font-weight: 900; letter-spacing: -0.35px; }
+.install-entry__s { font-size: 11px; font-weight: 700; color: var(--text-2); letter-spacing: -0.15px; }
+.install-entry > .ico { flex: none; width: 16px; height: 16px; color: var(--accent); }
+
+/* ---------- 시트: 3단계 ---------- */
+.ipwa__steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
+.ipwa__step {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center; gap: 10px;
+  padding: 11px 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card-2);
+}
+.ipwa__n {
+  display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  font-size: 11.5px; font-weight: 900;
+}
+.ipwa__b { display: grid; gap: 2px; min-width: 0; }
+.ipwa__t { font-size: 12.8px; font-weight: 900; letter-spacing: -0.25px; color: var(--text); }
+.ipwa__t b { color: var(--accent); }
+.ipwa__d { font-size: 11px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+.ipwa__d b { color: var(--text-2); }
+
+/* ---------- 작은 그림 ---------- */
+.ipwa__art { flex: none; display: block; width: 78px; }
+.ipwa__art svg { display: block; }
+
+.ipwa__bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 3px; width: 78px; height: 30px; padding: 0 8px;
+  border-radius: 9px; border: 1px solid var(--line-2); background: var(--card);
+}
+.ipwa__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--line-2); }
+.ipwa__glyph { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: var(--muted); }
+.ipwa__glyph svg { width: 14px; height: 14px; }
+.ipwa__glyph.is-on {
+  color: var(--accent-ink); background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.ipwa__art--menu { display: grid; gap: 3px; }
+.ipwa__row {
+  display: flex; align-items: center; gap: 5px; height: 15px; padding: 0 5px;
+  border-radius: 5px; border: 1px solid var(--line); background: var(--card);
+}
+.ipwa__row.is-on { border-color: var(--accent-line); background: var(--accent-soft); }
+.ipwa__row .ipwa__glyph { width: 10px; height: 10px; color: var(--accent); }
+.ipwa__row .ipwa__glyph svg { width: 10px; height: 10px; }
+.ipwa__ln { flex: 1; height: 3px; border-radius: 2px; background: var(--line-2); }
+.ipwa__row.is-on .ipwa__ln { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+.ipwa__art--add .ipwa__dialog {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 78px; padding: 7px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--card);
+}
+.ipwa__art--add .ipwa__ln { max-width: 24px; }
+.ipwa__pill { padding: 2px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 900; letter-spacing: -0.1px; }
+.ipwa__pill.is-on { background: var(--accent); color: var(--accent-ink); }
+.ipwa__art--dots { width: 22px; color: var(--text-2); }
+.ipwa__art--dots svg { width: 18px; height: 18px; margin: 0 auto; }
+
+/* ---------- 안내 상자 · 링크 · 덧붙임 ---------- */
+.ipwa__notice {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-top: 12px; padding: 12px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--line));
+  background: color-mix(in srgb, var(--warn) 8%, var(--card));
+}
+.ipwa__notice > svg { flex: none; width: 18px; height: 18px; color: var(--warn); margin-top: 1px; }
+.ipwa__notice p { font-size: 12.5px; line-height: 1.5; color: var(--text-2); word-break: keep-all; }
+.ipwa__notice b { color: var(--text); }
+
+.ipwa__link {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  border: 1px dashed var(--line-2); background: var(--card-2);
+}
+.ipwa__url { font-size: 11.5px; font-weight: 700; color: var(--text-2); word-break: break-all; }
+
+.ipwa__tip {
+  display: flex; align-items: flex-start; gap: 7px;
+  margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); word-break: keep-all;
+}
+.ipwa__tip > svg { flex: none; width: 15px; height: 15px; color: var(--accent); margin-top: 1px; }
+.ipwa__tip--quiet { font-size: 11px; margin-top: 8px; }
+
+.btn.is-done { background: var(--accent-soft); color: var(--text); }
