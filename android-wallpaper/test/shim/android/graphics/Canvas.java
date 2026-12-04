@@ -160,15 +160,18 @@ public class Canvas {
     }
 
     private java.awt.Paint paintOf(Paint p) {
+        /* bm-v1.141.0 — Paint.setAlpha 와 saveLayerAlpha 가 **셰이더 색에도** 걸리도록 맞춥니다
+         *  (softGlow 가 RadialGradient 대신 캐시된 셰이더 + setAlpha 로 알파를 줍니다) */
+        float mul = (p.alpha / 255f) * alphaMul;
         if (p.shader instanceof LinearGradient) {
             LinearGradient lg = (LinearGradient) p.shader;
             return new java.awt.LinearGradientPaint(lg.x0, lg.y0, lg.x1, lg.y1,
-                    fractions(lg.colors.length, lg.positions), colors(lg.colors));
+                    fractions(lg.colors.length, lg.positions), colors(lg.colors, mul));
         }
         if (p.shader instanceof RadialGradient) {
             RadialGradient rg = (RadialGradient) p.shader;
             float[] fr = fractions(rg.colors.length, rg.positions);
-            java.awt.Color[] cs = colors(rg.colors);
+            java.awt.Color[] cs = colors(rg.colors, mul);
             try {
                 return new java.awt.RadialGradientPaint(
                         new java.awt.geom.Point2D.Float(rg.cx, rg.cy), Math.max(0.6f, rg.radius), fr, cs);
@@ -205,9 +208,13 @@ public class Canvas {
         return f;
     }
 
-    private static Color[] colors(int[] argb) {
+    private static Color[] colors(int[] argb, float mul) {
         Color[] out = new Color[argb.length];
-        for (int i = 0; i < argb.length; i++) out[i] = new Color(argb[i], true);
+        for (int i = 0; i < argb.length; i++) {
+            Color c = new Color(argb[i], true);
+            int a = Math.max(0, Math.min(255, Math.round(c.getAlpha() * mul)));
+            out[i] = new Color(c.getRed(), c.getGreen(), c.getBlue(), a);
+        }
         return out;
     }
 

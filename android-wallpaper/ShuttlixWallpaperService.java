@@ -6,8 +6,8 @@
  *
  *  · 색은 WallpaperStore(SharedPreferences)에서 읽습니다 — 웹앱의 '📱 폰 바탕화면으로
  *    설정하기' 가 넘긴 값이 그대로 반영되고, 떠 있는 동안 값이 바뀌면 다시 읽습니다.
- *  · 프레임은 16ms 간격(60fps)으로 그리고, 배경(그라데이션·조명·바닥)은 화면 크기가
- *    바뀔 때 한 번만 비트맵에 굽습니다.
+ *  · 프레임은 모션 중 16ms(60fps) · 가만히 있을 때 33ms(30fps) 간격으로 그리고,
+ *    배경(그라데이션·조명·바닥)은 화면 크기가 바뀔 때 한 번만 비트맵에 굽습니다.
  *  · 그림은 WallpaperArt, 동작(스매시·돌리기·임팩트·셔틀콕)은 WallpaperMotion —
  *    설정창 미리보기와 **같은 파일**을 쓰므로 두 화면의 모습과 동작이 1:1로 같습니다.
  *
@@ -26,6 +26,14 @@
  *   ④ **가만히 있어도 움직이기** — 런처가 터치를 넘기지 않는 기기에서도 동작이 실제로
  *      나가는지 볼 수 있게, 18초에 한 번 스스로 스매시/돌리기를 한 번씩 합니다.
  *      (설정 화면에서 끌 수 있습니다 — WallpaperConfig.autoShow)
+ *
+ *  bm-v1.141.0 (APK v9) — 승우 님 "갑자기 앱이 안들어가져" · "바탕화면도 검정색되고"
+ *   ① **렌더링을 전용 스레드로** — v8 은 ticker 가 메인 Looper 에서 돌아 무거운 한 프레임이
+ *     메인 스레드를 마비시키면 바탕화면과 LauncherActivity 가 함께 죽었습니다. 이제 draw() 는
+ *     HandlerThread("ShuttlixWallpaper", THREAD_PRIORITY_DISPLAY) 에서만 돕니다.
+ *   ② **터치·설정·크기 변경도 렌더 스레드로** — motion·art 를 한 스레드만 만져 락 없이 안전합니다.
+ *   ③ **프레임 예약** — 모션 중 16ms / 대기 33ms, 최소 4ms(스레드 starvation 방지).
+ *   ④ **배경 먼저** — 장면이 예외로 죽어도 bg 는 이미 그려져 검은 화면이 되지 않습니다.
  */
 package io.github.csw42060713_byte.badminton;
 
@@ -42,7 +50,9 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.Process;
 import android.os.SystemClock;
 import android.service.wallpaper.WallpaperService;
 import android.view.MotionEvent;
@@ -52,12 +62,17 @@ import java.util.Random;
 
 public class ShuttlixWallpaperService extends WallpaperService {
 
-    /* 프레임 간격 — 60fps(16ms) 목표 */
-    private static final long FRAME_MS = 16L;
-    /* 가만히 있어도 움직이는 간격 — bm-v1.140.0: 바탕화면이 뜨면 1초 안에 한 번 보여 주고,
-     *  그 뒤 9초마다 한 번씩(승우 님 "변화를 바로 느끼고 싶다" 반영). */
-    private static final long IDLE_FIRST_MS = 900L;
-    private static final long IDLE_EVERY_MS = 9000L;
+    /* 프레임 간격 — bm-v1.141.0(APK v9) 실기기 제보 "핸드폰 터치도 잘안되" · "뜨거워졌어" 반영:
+     *  · 가만히 있을 때 **50ms(20fps)** — 라켓은 천천히 떠 있고 오라만 숨 쉬므로 20fps 로 충분합니다.
+     *  · 모션 중에도 한 프레임이 오래 걸리면 **최소 8ms** 는 반드시 쉬게 — CPU 를 100% 태우지 않습니다.
+     *  (사용자 제보: 60fps 무한 루프 + 매 프레임 Shader 생성이 발열과 터치 먹통을 만들었습니다) */
+    private static final long FRAME_MOTION_MS = 16L;
+    private static final long FRAME_IDLE_MS = 50L;
+    private static final long FRAME_MIN_MS = 8L;
+    /* 가만히 있어도 움직이는 간격 — 1.8초 뒤 한 번, 그 뒤 15초마다 한 번씩.
+     *  12초마다 스매시를 한 번씩 터뜨리면 그때마다 파티클·잔상·셰이더가 몰려 발열이 쌓입니다. */
+    private static final long IDLE_FIRST_MS = 1800L;
+    private static final long IDLE_EVERY_MS = 15000L;
     /* 손가락이 닿은 뒤 이 시간 안에는 스스로 움직이지 않습니다 */
     private static final long IDLE_QUIET_MS = 4000L;
 
@@ -71,17 +86,27 @@ public class ShuttlixWallpaperService extends WallpaperService {
     private class RacketEngine extends Engine
             implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-        private final Handler handler = new Handler(Looper.getMainLooper());
+        /* bm-v1.141.0(APK v9) — **전용 렌더 스레드**.
+         *  v8 은 ticker 가 Looper.getMainLooper()(앱 UI 스레드)에서 돌아, 오라·잔상·파티클이 무거워진
+         *  한 프레임이 16ms를 넘기면 delay=1ms 로 계속 재예약되며 메인 스레드를 마비시켰습니다.
+         *  그 결과 바탕화면이 검게 죽고 같은 프로세스의 LauncherActivity 진입까지 막혔습니다
+         *  (승우 님 "갑자기 앱이 안들어가져" · "바탕화면도 검정색되고").
+         *  이제 draw() 는 이 스레드에서만 돌고, 터치·설정 변경·크기 변경도 모두 이 스레드로 넘겨
+         *  모션 상태를 한 스레드에서만 만집니다(락 없이도 안전). */
+        private HandlerThread renderThread = null;
+        private volatile Handler handler = null;
+        private boolean destroyed = false;
+
         private final Random rnd = new Random();
 
-        private boolean visible = false;
-        private int w = 0, h = 0;
-        private float density = 2f;
+        private volatile boolean visible = false;
+        private volatile int w = 0, h = 0;
+        private volatile float density = 2f;
 
         private Bitmap bg = null;
         private Bitmap glow = null;
 
-        private WallpaperConfig cfg = WallpaperConfig.defaults();
+        private volatile WallpaperConfig cfg = WallpaperConfig.defaults();
         /* bm-v1.127.0 — 설정 미리보기와 같은 화가(왕관·날개·오라·참·투톤 그립까지 같은 코드) */
         private WallpaperArt art = new WallpaperArt(null);
         /* bm-v1.128.0 — 설정 미리보기와 같은 동작 엔진(스매시·자전·임팩트·셔틀콕) */
@@ -132,22 +157,54 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private final Runnable ticker = new Runnable() {
             @Override
             public void run() {
-                long delay = FRAME_MS;
+                Handler h = handler;
+                if (h == null || h.getLooper() == null) return;
+                long delay = FRAME_IDLE_MS;
                 try {
                     if (visible) {
                         long frameStart = SystemClock.uptimeMillis();
-                        draw();
-                        delay = FRAME_MS - (SystemClock.uptimeMillis() - frameStart);
+                        boolean busy = draw();
+                        long target = busy ? FRAME_MOTION_MS : FRAME_IDLE_MS;
+                        delay = target - (SystemClock.uptimeMillis() - frameStart);
                     }
                 } catch (Throwable ignored) {
                     /* 한 프레임이 실패해도 다음 프레임은 예약합니다 */
                 }
-                if (visible) {
-                    if (delay < 1L) delay = 1L;
-                    handler.postDelayed(this, delay);
+                if (visible && !destroyed) {
+                    /* 최소 8ms — 한 프레임이 오래 걸려도 같은 스레드를 굶기지 않게 */
+                    if (delay < FRAME_MIN_MS) delay = FRAME_MIN_MS;
+                    h.postDelayed(this, delay);
                 }
             }
         };
+
+        /* ============================================================
+         * 렌더 스레드 — 시작 · 정리 · 넘기기
+         * ============================================================ */
+        private void ensureRenderThread() {
+            if (handler != null || destroyed) return;
+            try {
+                HandlerThread t = new HandlerThread("ShuttlixWallpaper",
+                        Process.THREAD_PRIORITY_DISPLAY);
+                t.start();
+                renderThread = t;
+                handler = new Handler(t.getLooper());
+            } catch (Throwable ignored) {
+                /* 스레드를 못 만들면 화면은 그대로 두고 다음 기회에 다시 시도합니다 */
+            }
+        }
+
+        /** 장면(모션·설정·크기)을 만지는 일은 모두 이 함수로 — draw() 와 같은 스레드에서 실행됩니다. */
+        private void onRenderThread(Runnable r) {
+            Handler h = handler;
+            if (h == null) return;
+            Looper lo = h.getLooper();
+            if (lo != null && lo == Looper.myLooper()) {
+                r.run();
+                return;
+            }
+            h.post(r);
+        }
 
         @Override
         public void onCreate(SurfaceHolder holder) {
@@ -160,42 +217,79 @@ public class ShuttlixWallpaperService extends WallpaperService {
             startedAt = SystemClock.uptimeMillis();
             cfg = WallpaperStore.config(ShuttlixWallpaperService.this);
             loadedUpdatedAt = WallpaperStore.updatedAt(ShuttlixWallpaperService.this);
-            art.setConfig(cfg);
             WallpaperStore.prefs(ShuttlixWallpaperService.this)
                     .registerOnSharedPreferenceChangeListener(this);
-            initMotes();
-            nextIdleAt = startedAt + IDLE_FIRST_MS;
+            ensureRenderThread();
+            onRenderThread(new Runnable() {
+                @Override
+                public void run() {
+                    art.setConfig(cfg);
+                    initMotes();
+                    nextIdleAt = SystemClock.uptimeMillis() + IDLE_FIRST_MS;
+                }
+            });
         }
 
         @Override
         public void onDestroy() {
-            handler.removeCallbacks(ticker);
+            visible = false;
+            destroyed = true;
             try {
                 WallpaperStore.prefs(ShuttlixWallpaperService.this)
                         .unregisterOnSharedPreferenceChangeListener(this);
             } catch (RuntimeException ignored) {
             }
-            recycle();
+            Handler h = handler;
+            if (h != null) {
+                h.removeCallbacksAndMessages(null);
+                /* 비트맵 정리도 렌더 스레드에서 — 그리던 중인 프레임과 겹치지 않게 */
+                h.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        recycle();
+                    }
+                });
+            }
+            HandlerThread t = renderThread;
+            renderThread = null;
+            handler = null;
+            if (t != null) {
+                try {
+                    t.quitSafely();
+                } catch (RuntimeException ignored) {
+                }
+            }
             super.onDestroy();
         }
 
         @Override
         public void onVisibilityChanged(boolean v) {
             visible = v;
-            handler.removeCallbacks(ticker);
+            ensureRenderThread();
             if (v) {
                 /* bm-v1.128.0 — 보일 때마다 터치 수신을 다시 켭니다(런처·OS 버전에 따라
                  *  엔진이 새로 만들어지거나 잠금 화면에서 돌아올 때 초기화되는 경우 대비) */
                 try {
                     setTouchEventsEnabled(true);
                 } catch (RuntimeException ignored) { }
-                reloadConfig();
-                lastFrameAt = 0L;
-                nextIdleAt = SystemClock.uptimeMillis() + IDLE_FIRST_MS;
-                handler.post(ticker);
             }
+            final boolean on = v;
+            onRenderThread(new Runnable() {
+                @Override
+                public void run() {
+                    Handler h = handler;
+                    if (h == null) return;
+                    h.removeCallbacks(ticker);
+                    if (!on) return;
+                    reloadConfig();
+                    lastFrameAt = 0L;
+                    nextIdleAt = SystemClock.uptimeMillis() + IDLE_FIRST_MS;
+                    h.post(ticker);
+                }
+            });
         }
 
+        /** 저장된 설정을 다시 읽습니다 — 렌더 스레드에서만 부릅니다. */
         private void reloadConfig() {
             WallpaperConfig next = WallpaperStore.config(ShuttlixWallpaperService.this);
             loadedUpdatedAt = WallpaperStore.updatedAt(ShuttlixWallpaperService.this);
@@ -204,19 +298,33 @@ public class ShuttlixWallpaperService extends WallpaperService {
         }
 
         @Override
-        public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+        public void onSurfaceChanged(SurfaceHolder holder, int format, final int width, final int height) {
             super.onSurfaceChanged(holder, format, width, height);
             w = width;
             h = height;
-            motion.setViewport(w, h, density);
-            buildBackground();
+            final float d = density;
+            onRenderThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (width <= 0 || height <= 0) return;
+                    motion.setViewport(width, height, d);
+                    buildBackground();
+                    lastFrameAt = 0L;
+                }
+            });
         }
 
         @Override
         public void onSurfaceDestroyed(SurfaceHolder holder) {
             visible = false;
-            handler.removeCallbacks(ticker);
-            recycle();
+            onRenderThread(new Runnable() {
+                @Override
+                public void run() {
+                    Handler hh = handler;
+                    if (hh != null) hh.removeCallbacks(ticker);
+                    recycle();
+                }
+            });
             super.onSurfaceDestroyed(holder);
         }
 
@@ -229,15 +337,22 @@ public class ShuttlixWallpaperService extends WallpaperService {
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-            if (WallpaperStore.KEY_CONFIG.equals(key)) {
-                try {
-                    cfg = WallpaperConfig.parse(prefs.getString(key, null));
-                    art.setConfig(cfg);
-                    loadedUpdatedAt = prefs.getLong(WallpaperStore.KEY_UPDATED, 0L);
-                } catch (RuntimeException ignored) {
-                    /* 깨진 값이 와도 지금 그림 그대로 계속 */
+            if (!WallpaperStore.KEY_CONFIG.equals(key)) return;
+            /* 콜백은 메인 스레드로 옵니다 — 그림에 쓰이는 art/cfg 는 렌더 스레드에서만 바꿉니다 */
+            final SharedPreferences p = prefs;
+            onRenderThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        WallpaperConfig next = WallpaperConfig.parse(p.getString(WallpaperStore.KEY_CONFIG, null));
+                        cfg = next;
+                        art.setConfig(next);
+                        loadedUpdatedAt = p.getLong(WallpaperStore.KEY_UPDATED, 0L);
+                    } catch (RuntimeException ignored) {
+                        /* 깨진 값이 와도 지금 그림 그대로 계속 */
+                    }
                 }
-            }
+            });
         }
 
         /* bm-v1.117.0 — 터치 길 ① 직접 터치를 받는 기기
@@ -273,8 +388,18 @@ public class ShuttlixWallpaperService extends WallpaperService {
             return super.onCommand(action, x, y, z, extras, resultRequested);
         }
 
-        /* 한 번의 터치 — 같은 터치가 두 길로 겹쳐 와도 한 번만 반응합니다 */
-        private void onTap(float x, float y, boolean secondary) {
+        /* 한 번의 터치 — 같은 터치가 두 길로 겹쳐 와도 한 번만 반응합니다.
+         *  bm-v1.141.0 — 모션 상태는 렌더 스레드만 만지므로, 좌표를 담아 그 스레드로 넘깁니다. */
+        private void onTap(final float tx, final float ty, final boolean secondary) {
+            onRenderThread(new Runnable() {
+                @Override
+                public void run() {
+                    tapOnRenderThread(tx, ty, secondary);
+                }
+            });
+        }
+
+        private void tapOnRenderThread(float x, float y, boolean secondary) {
             long now = SystemClock.uptimeMillis();
             if (now - lastTapAt < TAP_DEDUP_MS) return;
             lastTapAt = now;
@@ -394,11 +519,12 @@ public class ShuttlixWallpaperService extends WallpaperService {
         }
 
         /* ============================================================
-         * 한 프레임
+         * 한 프레임 — 렌더 스레드에서만 실행됩니다.
+         *  돌려주는 값: 모션이 도는 중인지(= 다음 프레임을 16ms 로 잡을지)
          * ============================================================ */
-        private void draw() {
+        private boolean draw() {
             SurfaceHolder holder = getSurfaceHolder();
-            if (holder == null || w <= 0 || h <= 0) return;
+            if (holder == null || w <= 0 || h <= 0) return false;
 
             long now = SystemClock.uptimeMillis();
             float dt = lastFrameAt == 0L ? 0.016f : (now - lastFrameAt) / 1000f;
@@ -438,10 +564,10 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 try {
                     c = holder.lockCanvas();
                 } catch (Throwable e) {
-                    return;
+                    return motion.busy();
                 }
             }
-            if (c == null) return;
+            if (c == null) return motion.busy();
             try {
                 render(c, dt);
             } catch (Throwable e) {
@@ -452,12 +578,30 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 } catch (Throwable ignored) {
                 }
             }
+            return motion.busy();
+        }
+
+        /** 배경(어두운 스튜디오)은 어떤 경우에도 먼저 칠해 둡니다 —
+         *  그 뒤 장면이 예외로 죽어도 검은 화면 대신 배경이 남습니다. */
+        private void paintBackground(Canvas c) {
+            try {
+                c.drawColor(0xFF04060A);
+                Bitmap b = bg;
+                if (b != null && !b.isRecycled()) c.drawBitmap(b, 0f, 0f, null);
+            } catch (Throwable ignored) {
+            }
         }
 
         private void render(Canvas c, float dt) {
-            c.drawColor(0xFF04060A);
-            if (bg != null) c.drawBitmap(bg, 0f, 0f, null);
+            paintBackground(c);
+            try {
+                paintScene(c, dt);
+            } catch (Throwable ignored) {
+                /* 라켓·오라가 실패한 프레임에도 배경은 이미 그려졌습니다 */
+            }
+        }
 
+        private void paintScene(Canvas c, float dt) {
             drawMotes(c, dt);
 
             float padTop = WallpaperArt.topPad(cfg);

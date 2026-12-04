@@ -51,6 +51,28 @@ public final class WallpaperMotion {
 
     private static final float TAU = 6.2831855f;
 
+    /* ============================================================
+     * 렌더 안전 가드 (bm-v1.141.0 / APK v9)
+     *  · RadialGradient 는 반지름 <= 0 이면 IllegalArgumentException
+     *  · LinearGradient 는 시작·끝이 같거나 NaN/Infinity 면 그리기 단계에서 예외
+     *  Math.max(1f, NaN) 은 NaN 이라서 반드시 NaN 을 먼저 걸러야 합니다.
+     *  깨진 설정값이 한 프레임을 죽여 바탕화면이 얼지 않게 모든 셰이더가 이 함수를 통과합니다.
+     * ============================================================ */
+    static float safeRadius(float r) {
+        if (Float.isNaN(r) || Float.isInfinite(r) || r < 1f) return 1f;
+        return r;
+    }
+
+    static float safeCoord(float v) {
+        if (Float.isNaN(v) || Float.isInfinite(v)) return 0f;
+        return v;
+    }
+
+    static RadialGradient radial(float cx, float cy, float radius, int[] colors, float[] pos,
+                                Shader.TileMode mode) {
+        return new RadialGradient(safeCoord(cx), safeCoord(cy), safeRadius(radius), colors, pos, mode);
+    }
+
     /** 라켓 한 자루를 그려 주는 콜백 — 잔상은 이 콜백으로 옅게 다시 그립니다. */
     public interface Painter {
         void paint(Canvas c);
@@ -166,6 +188,18 @@ public final class WallpaperMotion {
     public int kind() { return kind; }
 
     public boolean active() { return kind != ACT_NONE; }
+
+    /** 그릴 것이 남아 있는가 — 바탕화면이 다음 프레임을 16ms(60fps)로 잡을지 판단합니다.
+     *  동작이 끝난 뒤에도 링·파티클·셔틀콕이 남아 있으면 부드럽게 이어서 그립니다. */
+    public boolean busy() {
+        if (kind != ACT_NONE) return true;
+        if (flashAge >= 0f && flashAge < 0.30f) return true;
+        for (int i = 0; i < MAX_P; i++) if (pLife[i] > 0f) return true;
+        for (int i = 0; i < MAX_R; i++) if (rAge[i] < 1f && rAge[i] >= 0f) return true;
+        for (int i = 0; i < MAX_ST; i++) if (tAge[i] < 1f) return true;
+        for (int i = 0; i < MAX_S; i++) if (sAge[i] < 1f) return true;
+        return false;
+    }
 
     public boolean isSmash() { return kind == ACT_SMASH; }
 
@@ -749,17 +783,16 @@ public final class WallpaperMotion {
         if (kind == ACT_SMASH) {
             drawSwingArc(c, k, padShift);
             float gy = gripY(k);
-            float dyK = vw / 390f;
-            /* 헤드 잔상 2장 — 스윙이 빨라질수록 진하게(모션 블러) */
-            for (int gi = 2; gi >= 1; gi--) {
-                float past = Math.max(0f, age - gi * 0.022f);
-                c.save();
-                c.translate(0f, gy);
-                c.rotate(smashAngleAt(past) * sign * swingK);
-                c.translate(0f, -gy);
-                layer(c, k, gi == 2 ? 28 : 58, painter);
-                c.restore();
-            }
+            /* 헤드 잔상 **1장** — bm-v1.141.0(APK v9): 두 장을 saveLayerAlpha 로 겹치면
+             *  오프스크린 비트맵을 두 번 만들며 발열·터치 먹통을 만들었습니다(승우 님 제보).
+             *  이제 프레임당 saveLayerAlpha 는 최대 1회입니다. */
+            float past = Math.max(0f, age - 0.022f);
+            c.save();
+            c.translate(0f, gy);
+            c.rotate(smashAngleAt(past) * sign * swingK);
+            c.translate(0f, -gy);
+            layer(c, k, 46, painter);
+            c.restore();
         } else {
             float dyK = vw / 390f;
             float pivot = centerY(k);
@@ -787,13 +820,28 @@ public final class WallpaperMotion {
 
     private final float[] POSE_TMP2 = new float[5];
 
-    /* 옅은 잔상 한 장 — saveLayerAlpha 로 통째로 흐리게 */
+    /* 옅은 잔상 한 장 — saveLayerAlpha 로 통째로 흐리게
+     *  bm-v1.141.0 — alpha/영역이 비었거나 NaN 이면 레이어를 열지 않습니다(빈 레이어는 낭비입니다). */
     private void layer(Canvas c, WallpaperConfig k, int alpha, Painter painter) {
+        if (c == null || k == null || painter == null || alpha <= 0) return;
+        float left = -k.rx * 2.4f;
+        float right = k.rx * 2.4f;
         float top = -k.ry * 2.8f;
         float bot = k.ry + k.shaftLen + k.gripLen + 150f;
-        c.saveLayerAlpha(-k.rx * 2.4f, top, k.rx * 2.4f, bot, alpha);
-        painter.paint(c);
-        c.restore();
+        if (!finite(left) || !finite(right) || !finite(top) || !finite(bot)) return;
+        if (!(right > left) || !(bot > top)) return;
+        c.saveLayerAlpha(left, top, right, bot, alpha);
+        try {
+            painter.paint(c);
+        } catch (Throwable ignored) {
+            /* 잔상 한 장이 실패해도 라켓 본체는 그대로 그립니다 */
+        } finally {
+            c.restore();
+        }
+    }
+
+    private static boolean finite(float v) {
+        return !Float.isNaN(v) && !Float.isInfinite(v);
     }
 
     /* 스윙 궤적 — 헤드가 지나온 하얀 호 */
@@ -886,11 +934,11 @@ public final class WallpaperMotion {
         glowP.reset();
         glowP.setAntiAlias(true);
         glowP.setStyle(Paint.Style.FILL);
-        glowP.setShader(new RadialGradient(headSx, headSy, Math.max(1f, rad),
+        glowP.setShader(radial(headSx, headSy, Math.max(1f, rad),
                 new int[]{WallpaperArt.withAlpha(col, (int) (150 * pulse)),
                         WallpaperArt.withAlpha(col, 0),},
                 new float[]{0f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(headSx, headSy, rad, glowP);
+        c.drawCircle(headSx, headSy, Math.max(1f, rad), glowP);
         glowP.setShader(null);
     }
 
@@ -911,12 +959,12 @@ public final class WallpaperMotion {
         glowP.reset();
         glowP.setAntiAlias(true);
         glowP.setStyle(Paint.Style.FILL);
-        glowP.setShader(new RadialGradient(flashX, flashY, rad,
+        glowP.setShader(radial(flashX, flashY, rad,
                 new int[]{WallpaperArt.withAlpha(0xFFFFFFFF, (int) (170 * a)),
                         WallpaperArt.withAlpha(flashCol, (int) (96 * a)),
                         WallpaperArt.withAlpha(flashCol, 0)},
                 new float[]{0f, 0.36f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(flashX, flashY, rad, glowP);
+        c.drawCircle(flashX, flashY, Math.max(1f, rad), glowP);
         glowP.setShader(null);
     }
 
@@ -1205,12 +1253,12 @@ public final class WallpaperMotion {
             glowP.setAntiAlias(true);
             glowP.setStyle(Paint.Style.FILL);
             /* ⓪ 뒤에 은은한 빛 — 파티클 틈에서도 셔틀콕이 보이게 */
-            glowP.setShader(new RadialGradient(sX[i], sY[i], Math.max(1f, sz * 2.6f),
+            glowP.setShader(radial(sX[i], sY[i], sz * 2.6f,
                     new int[]{WallpaperArt.withAlpha(0xFFFFFFFF, (int) (130 * fade)),
                             WallpaperArt.withAlpha(sCol[i], (int) (70 * fade)),
                             WallpaperArt.withAlpha(sCol[i], 0)},
                     new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-            c.drawCircle(sX[i], sY[i], sz * 2.6f, glowP);
+            c.drawCircle(sX[i], sY[i], safeRadius(sz * 2.6f), glowP);
             glowP.setShader(null);
 
             p.reset();

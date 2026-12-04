@@ -8,6 +8,22 @@
 > 프레임 루프 try/finally)는 웹앱 `bm-v1.133.0` 에 함께 올라갔습니다. APK 자체는 아래 v7(versionName 1.128.0)을
 > 그대로 씁니다 — 다시 빌드하지 않았습니다.
 >
+> **APK v9 · 2026-12-04 — 렌더 스레드 분리 + 발열·터치 먹통 수정 (versionCode 121 / 1.139.0).**
+> 승우 님 제보 `"갑자기 앱이 안들어가져"` · `"바탕화면도 검정색되고"` · `"핸드폰 터치도 잘안되 지금"` · `"뜨거워졌어"` 반영.
+> ① **렌더링을 전용 스레드로** — v8은 `ticker`가 메인 Looper에서 돌아, 16ms를 넘긴 한 프레임이 `delay<=0`으로
+>   계속 재예약되며 앱 UI 스레드를 마비시켰습니다(바탕화면 검게 죽음 + LauncherActivity 진입 불가).
+>   `HandlerThread("ShuttlixWallpaper", THREAD_PRIORITY_DISPLAY)`에서만 `draw()`를 돌리고,
+>   터치·설정 리스너·화면 크기 변경도 모두 이 스레드로 post 합니다(모션 상태를 한 스레드만 접근, `cfg`는 volatile).
+> ② **발열** — idle **50ms(20fps)** · 모션 16ms · **최소 8ms** 대기. '가만히 있어도 움직이기'는 **1.8초 뒤 · 그 뒤 15초마다**.
+> ③ **매 프레임 Shader 0개** — 오라 빛줄기는 셰이더 없는 4단 알파 삼각형으로 바꾸고, 모든 Linear/Radial/Sweep
+>   셰이더를 모양·색 기준 **캐시**(192칸)로 재사용합니다. 실측: 가만히 300프레임(15초)에 새 Shader **0개**.
+> ④ **잔상 1장** — 스매시 `saveLayerAlpha`를 2장 → 1장. alpha<=0·영역 0·NaN이면 레이어를 열지 않습니다.
+> ⑤ **검은 화면 방지** — 프레임마다 배경을 먼저 칠하고 장면은 그 위에 따로 그립니다(장면이 예외로 죽어도 배경 유지).
+>   RadialGradient 반지름 0·NaN, LinearGradient 시작=끝 좌표를 가드합니다(`Math.max(1f, NaN)`은 NaN이라 무력).
+> ⑥ **검증** — `TestWallpaperConfig` 1,210/1,210 · `TestWallpaperMotion` **84/84** · 웹 2,631/2,631 ·
+>   렌더 `downloads/wp-art-v9/` · APK `downloads/shuttlix-wallpaper-v9.apk` (versionCode 121 / 1.139.0).
+>   실기기 발열·터치는 아직 확인하지 못했습니다.
+>
 > **APK v8 · bm-v1.140.0 (2026-12-04) — 승우 님 "돌리기 모션도 다르고 오라 스매시 임팩트가 안되는거 같아" 반영.**
 > ① **돌리기 = 앱 motionPose 그대로** — 예전 세로축 자전(`scale(cosθ,1)`)을 버리고, `js/racketcustom.js` 의
 >    네 모션(twist·showcase·flip·prismspin) 자세 값(roll·yaw·pitch·dy·sq)을 같은 식으로 계산합니다.
@@ -66,7 +82,7 @@
 | 파일 | 하는 일 |
 | --- | --- |
 | `WallpaperMotion.java` | **bm-v1.140.0 — 동작 엔진(바탕화면·설정창 공용 · 앱 motionPose·앱 타임라인)**. 스매시 스윙 · 라켓 돌리기(제자리 세로축 자전 `scale(cosθ,1)`) · 임팩트 파티클 · 충격 링 · 셔틀콕 · 잔상 · 스윙 궤적을 모두 맡습니다. 두 화면이 이 파일 하나만 부르므로 동작이 1:1로 같습니다. 스윙은 화면 폭의 36%까지만 휘두르도록 스스로 줄입니다(헤드가 화면 밖으로 나가지 않게). |
-| `ShuttlixWallpaperService.java` | 라이브 배경화면. 어두운 스튜디오 위에 커스텀 라켓이 떠 있고, 터치하면 고른 동작(스매시 / 라켓 돌리기 / 번갈아)이 60fps(16ms 루프)로 나갑니다. 터치는 `onTouchEvent`(DOWN·POINTER_DOWN·UP)와 `onCommand("android.wallpaper.tap")` 및 이름이 tap/longPress 인 런처 명령까지 받습니다. **bm-v1.128.0 — ticker 전체를 try/catch/finally 로 감싸 어떤 예외에도 프레임 루프가 멈추지 않습니다**(예전에는 펜트·배경 준비에서 한 번 실패하면 화면이 얼고 터치가 죽은 것처럼 보였습니다). 가만히 있어도 18초에 한 번 스매시/돌리기를 해 봅니다(`autoShow`). |
+| `ShuttlixWallpaperService.java` | 라이브 배경화면. **bm-v1.141.0(APK v9) — 렌더링 전용 `HandlerThread`** 에서 `draw()`를 돌려 앱 UI 스레드를 점유하지 않습니다(터치·설정·크기 변경도 같은 스레드). idle 50ms(20fps) · 모션 16ms · 최소 8ms 대기, 잔상 1장. 터치는 `onTouchEvent`(DOWN·POINTER_DOWN·UP)와 `onCommand("android.wallpaper.tap")` 및 이름이 tap/longPress 인 런처 명령까지 받습니다. ticker 전체를 try/catch 로 감싸 어떤 예외에도 프레임 루프가 멈추지 않고, 프레임마다 배경을 먼저 칠해 장면이 죽어도 검은 화면이 되지 않습니다. |
 | `WallpaperConfig.java` | 웹앱이 넘긴 JSON 한 줄을 읽어 색·바디 비율·터치 동작(`tapAction`)을 정합니다(안드로이드 API 없음 → javac 로 단독 검증 가능). |
 | `WallpaperStore.java` | `SharedPreferences`(`shuttlix_wallpaper`) 한 칸에 설정을 **commit() 동기 저장**합니다. |
 | `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. bm-v1.126.0 — 이미 켜져 있는 기기에서도 토스트만 띄우고 닫지 않고 설정 화면을 엽니다(잠금만 설정한 기기에서 홈 화면을 고를 길). |
@@ -116,13 +132,13 @@ effect · effectColor · tapAction · motion · initial · autoShow
 javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
       test/shim/android/graphics/*.java test/TestWallpaperConfig.java test/TestWallpaperMotion.java
 java -cp out TestWallpaperConfig     # 1,210/1,210 통과 (PARTS 자동 대조 포함)
-java -cp out TestWallpaperMotion     # 71/71 통과 — 앱 타임라인·앱 모션·임팩트·셔틀콕·픽셀
+java -cp out TestWallpaperMotion     # 84/84 통과 — 앱 타임라인·앱 모션·임팩트·셔틀콕·픽셀·발열(셰이더 0개)
 
-# 그림 확인(안드로이드 불필요) — 파츠 77종 + 동작·오라 프레임을 downloads/wp-art-v8/ 에 저장
+# 그림 확인(안드로이드 불필요) — 파츠 77종 + 동작·오라 프레임을 downloads/wp-art-v9/ 에 저장
 javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
       test/shim/android/graphics/*.java test/RenderWallpaperArt.java test/RenderWallpaperMotion.java
-java -Djava.awt.headless=true -cp out RenderWallpaperArt downloads/wp-art-v8
-java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v8
+java -Djava.awt.headless=true -cp out RenderWallpaperArt downloads/wp-art-v9
+java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v9
 ```
 
 APK 를 만든 뒤에는 안에 실제로 들어갔는지 확인합니다.

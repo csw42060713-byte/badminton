@@ -38,6 +38,42 @@ public final class WallpaperArt {
 
     private static final float TAU = 6.2831855f;
 
+    /* ============================================================
+     * 렌더 안전 가드 (bm-v1.141.0 / APK v9)
+     *  · RadialGradient 는 반지름 <= 0 이면 IllegalArgumentException
+     *  · LinearGradient 는 시작·끝이 같거나 NaN/Infinity 면 그리기 단계에서 예외
+     *  Math.max(1f, NaN) 은 NaN 이라서 반드시 NaN 을 먼저 걸러야 합니다.
+     *  깨진 설정값·0 크기가 한 프레임을 죽이지 않도록 모든 셰이더가 이 함수를 통과합니다.
+     * ============================================================ */
+    public static float safeRadius(float r) {
+        if (Float.isNaN(r) || Float.isInfinite(r) || r < 1f) return 1f;
+        return r;
+    }
+
+    public static float safeCoord(float v) {
+        if (Float.isNaN(v) || Float.isInfinite(v)) return 0f;
+        return v;
+    }
+
+    public static RadialGradient radial(float cx, float cy, float radius, int[] colors, float[] pos,
+                                 Shader.TileMode mode) {
+        shaderAllocations++;
+        return new RadialGradient(safeCoord(cx), safeCoord(cy), safeRadius(radius), colors, pos, mode);
+    }
+
+    /** 진단용 — 지금까지 실제로 만든 셰이더 수(테스트가 프레임당 0개인지 확인합니다). */
+    public static int shaderAllocations = 0;
+
+    public static LinearGradient linear(float x0, float y0, float x1, float y1,
+                                 int[] colors, float[] pos, Shader.TileMode mode) {
+        float ax = safeCoord(x0), ay = safeCoord(y0);
+        float bx = safeCoord(x1), by = safeCoord(y1);
+        /* 시작과 끝이 같으면 그라데이션 구간이 0 이라 그리기 단계에서 예외 — 1px 밀어 둡니다 */
+        if (Math.abs(bx - ax) + Math.abs(by - ay) < 0.01f) bx = ax + 1f;
+        shaderAllocations++;
+        return new LinearGradient(ax, ay, bx, by, colors, pos, mode);
+    }
+
     /* 색 도구 — ShuttlixWallpaperService · 미리보기가 같이 씁니다 */
     public static int withAlpha(int color, int a) {
         return (color & 0x00FFFFFF) | ((a & 0xFF) << 24);
@@ -91,10 +127,84 @@ public final class WallpaperArt {
     private final RectF r2 = new RectF();
     private final Matrix matrix = new Matrix();
 
+    /* ============================================================
+     * 셰이더 캐시 (bm-v1.141.0 / APK v9 — 발열·터치 먹통 대응)
+     *  매 프레임 new LinearGradient/RadialGradient 를 만들면 네이티브 객체와
+     *  내부 비트맵이 계속 쌓여 GC·GPU 를 함께 갈아버립니다(승우 님 "뜨거워졌어").
+     *  같은 모양·색의 셰이더는 한 번만 만들어 재사용하고, 설정이 바뀌면 통째로 버립니다.
+     *  가만히 있는 동안에는 **새 Shader 0개** 가 되도록 모든 그라데이션이 이 캐시를 통과합니다.
+     * ============================================================ */
+    private static final int SHADER_CACHE = 192;
+    private final long[] shKey = new long[SHADER_CACHE];
+    private final Shader[] shVal = new Shader[SHADER_CACHE];
+    private int shCount = 0;
+
+    private static long hashF(long h, float v) {
+        int b = Float.floatToIntBits(Math.round(v * 20f) / 20f);
+        return (h ^ b) * 1099511628211L;
+    }
+
+    private static long hashI(long h, int v) {
+        return (h ^ v) * 1099511628211L;
+    }
+
+    private Shader lookup(long key, boolean radial) {
+        for (int i = 0; i < shCount; i++) {
+            if (shKey[i] != key) continue;
+            Shader s = shVal[i];
+            if (radial ? s instanceof RadialGradient : s instanceof LinearGradient) return s;
+        }
+        return null;
+    }
+
+    private void store(long key, Shader s) {
+        if (shCount >= SHADER_CACHE) shCount = 0;   /* 가득 차면 처음부터 — 메모리는 묶어 둡니다 */
+        shKey[shCount] = key;
+        shVal[shCount] = s;
+        shCount++;
+    }
+
+    /** 같은 모양이면 다시 만들지 않는 LinearGradient */
+    private LinearGradient linearCached(float x0, float y0, float x1, float y1,
+                                        int[] colors, float[] pos, Shader.TileMode mode) {
+        long h = 1469598103934665603L;
+        h = hashF(h, x0); h = hashF(h, y0); h = hashF(h, x1); h = hashF(h, y1);
+        h = hashI(h, colors == null ? 0 : colors.length);
+        if (colors != null) for (int i = 0; i < colors.length; i++) h = hashI(h, colors[i]);
+        if (pos != null) for (int i = 0; i < pos.length; i++) h = hashF(h, pos[i]);
+        h = hashI(h, 0x4C4E);
+        h = hashI(h, mode == null ? 0 : mode.ordinal());
+        Shader s = lookup(h, false);
+        if (s != null) return (LinearGradient) s;
+        LinearGradient g = linear(x0, y0, x1, y1, colors, pos, mode);
+        store(h, g);
+        return g;
+    }
+
+    /** 같은 모양이면 다시 만들지 않는 RadialGradient (알파는 Paint.setAlpha 로) */
+    private RadialGradient radialCached(float cx, float cy, float radius, int[] colors, float[] pos,
+                                        Shader.TileMode mode) {
+        long h = 1469598103934665603L;
+        h = hashF(h, cx); h = hashF(h, cy); h = hashF(h, radius);
+        h = hashI(h, colors == null ? 0 : colors.length);
+        if (colors != null) for (int i = 0; i < colors.length; i++) h = hashI(h, colors[i]);
+        if (pos != null) for (int i = 0; i < pos.length; i++) h = hashF(h, pos[i]);
+        h = hashI(h, 0x5244);
+        h = hashI(h, mode == null ? 0 : mode.ordinal());
+        Shader s = lookup(h, true);
+        if (s != null) return (RadialGradient) s;
+        RadialGradient g = radial(cx, cy, radius, colors, pos, mode);
+        store(h, g);
+        return g;
+    }
+
     private WallpaperConfig k;
     private boolean crown;
     private String fx;
     private String weave;
+    /* bm-v1.141.0 — 프레임마다 새로 만들던 SweepGradient 두 장을 캐시합니다(설정이 바뀌면 버립니다) */
+    private SweepGradient iridSweep = null;
+    private SweepGradient prismSweep = null;
     /* bm-v1.140.0 — 자전할 때 앞면(+1)↔뒷면(-1). 앱의 3D 회전처럼 뒷면은 어둡게,
      *  정면은 하이라이트를 살립니다(2D 캔버스에서도 입체감이 살아나게). */
     private float face = 1f;
@@ -136,6 +246,10 @@ public final class WallpaperArt {
         fx = k.effect == null ? "none" : k.effect;
         crown = isCrown(fx);
         weave = WallpaperConfig.weaveOf(k.grip);
+        /* 규격·색이 바뀌면 셰이더 캐시를 버립니다 */
+        iridSweep = null;
+        prismSweep = null;
+        shCount = 0;
     }
 
     public WallpaperConfig config() { return k; }
@@ -231,26 +345,38 @@ public final class WallpaperArt {
         softGlow(c, k.rx * 2.8f, withAlpha(halo, (int) (78 + 18 * Math.sin(t * 2.1f))));
     }
 
-    /* 라켓 뒤로 뻗는 빛줄기 — 10 가닥이 천천히 돌면서 숨 쉽니다 */
+    /* 라켓 뒤로 뻗는 빛줄기 — 10 가닥이 천천히 돌면서 숨 쉽니다.
+     *  bm-v1.141.0(APK v9) — 예전에는 **매 프레임 LinearGradient 10개**를 새로 만들어
+     *  (60fps 에서 초당 600개) GC·렌더가 함께 무거워졌습니다. 이제 셰이더 없이
+     *  알파를 4단으로 겹친 삼각형으로 같은 부드러운 꼬리를 냅니다 — 프레임당 새 Shader 0개. */
     private void auraRays(Canvas c, float t, int color, float strength) {
         int n = 10;
+        int baseA = (int) (56 * strength);
+        if (baseA <= 3) return;
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
         for (int i = 0; i < n; i++) {
             double a = Math.toRadians(i * (360.0 / n) + t * 7.0);
+            float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
             float len = k.rx * (1.9f + 0.55f * (float) Math.abs(Math.sin(t * 0.9f + i * 1.7f)));
+            if (Float.isNaN(len) || Float.isInfinite(len) || len < 2f) continue;
             float w = 0.06f + 0.05f * (i % 3);
-            path.reset();
-            path.moveTo((float) Math.cos(a - w) * k.rx * 0.9f, (float) Math.sin(a - w) * k.ry * 0.9f);
-            path.lineTo((float) Math.cos(a) * len, (float) Math.sin(a) * len * 1.12f);
-            path.lineTo((float) Math.cos(a + w) * k.rx * 0.9f, (float) Math.sin(a + w) * k.ry * 0.9f);
-            path.close();
-            p.reset();
-            p.setAntiAlias(true);
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0f, 0f, (float) Math.cos(a) * len, (float) Math.sin(a) * len * 1.12f,
-                    new int[]{withAlpha(color, (int) (46 * strength)), withAlpha(color, 0)},
-                    new float[]{0f, 1f}, Shader.TileMode.CLAMP));
-            c.drawPath(path, p);
-            p.setShader(null);
+            float bx0 = (float) Math.cos(a - w) * k.rx * 0.9f;
+            float by0 = (float) Math.sin(a - w) * k.ry * 0.9f;
+            float bx1 = (float) Math.cos(a + w) * k.rx * 0.9f;
+            float by1 = (float) Math.sin(a + w) * k.ry * 0.9f;
+            /* 바깥(길고 흐림) → 안쪽(짧고 밝음) 4단 — 겹칠수록 밝아져 그라데이션처럼 보입니다 */
+            for (int s = 0; s < 4; s++) {
+                float q = 1f - s * 0.22f;
+                path.reset();
+                path.moveTo(bx0, by0);
+                path.lineTo(ca * len * q, sa * len * 1.12f * q);
+                path.lineTo(bx1, by1);
+                path.close();
+                p.setColor(withAlpha(color, (baseA * (2 + s)) / 16));
+                c.drawPath(path, p);
+            }
         }
     }
 
@@ -420,13 +546,22 @@ public final class WallpaperArt {
     }
 
     private void softGlow(Canvas c, float radius, int color) {
+        float r0 = safeRadius(radius);
+        int a = (color >>> 24) & 0xFF;
+        if (a <= 0 || r0 < 1f) return;
+        /* 반지름을 1mm 단위로 고정 — 오라 호흡의 0.5mm 차이는 눈에 보이지 않지만,
+         *  셰이더는 한 바퀴(≈80프레임) 돌면 모두 캐시에 올라가 그 뒤 **새 Shader 0개**가 됩니다. */
+        float q = Math.max(1f, Math.round(r0));
+        int rgb = color & 0x00FFFFFF;
         glowP.reset();
         glowP.setAntiAlias(true);
         glowP.setStyle(Paint.Style.FILL);
-        glowP.setShader(new RadialGradient(0f, 0f, radius,
-                new int[]{color, withAlpha(color, 0)},
+        glowP.setShader(radialCached(0f, 0f, q,
+                new int[]{rgb | 0xFF000000, rgb},
                 new float[]{0f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(0f, 0f, radius, glowP);
+        glowP.setAlpha(a);
+        c.drawCircle(0f, 0f, q, glowP);
+        glowP.setAlpha(255);
         glowP.setShader(null);
     }
 
@@ -564,7 +699,7 @@ public final class WallpaperArt {
         p.reset();
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.FILL);
-        p.setShader(new LinearGradient(-sw * 0.55f, 0f, sw * 0.55f, 0f,
+        p.setShader(linearCached(-sw * 0.55f, 0f, sw * 0.55f, 0f,
                 new int[]{darken(fcol(), 0.45f), lighten(fcol(), 0.5f),
                         darken(fcol(), 0.5f)},
                 new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
@@ -580,7 +715,7 @@ public final class WallpaperArt {
         path.lineTo(gw * 0.46f, coneEnd);
         path.lineTo(-gw * 0.46f, coneEnd);
         path.close();
-        p.setShader(new LinearGradient(-gw * 0.5f, 0f, gw * 0.5f, 0f,
+        p.setShader(linearCached(-gw * 0.5f, 0f, gw * 0.5f, 0f,
                 new int[]{darken(fcol(), 0.55f), lighten(fcol(), 0.18f),
                         darken(fcol(), 0.6f)},
                 new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
@@ -609,7 +744,7 @@ public final class WallpaperArt {
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(k.hoop * 1.12f);
-        p.setShader(new LinearGradient(-k.rx, -k.ry, k.rx * 0.9f, k.ry * 1.05f,
+        p.setShader(linearCached(-k.rx, -k.ry, k.rx * 0.9f, k.ry * 1.05f,
                 new int[]{lighten(fcol(), 0.62f), fcol(), darken(fcol(), 0.5f)},
                 new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
         c.drawOval(head, p);
@@ -639,7 +774,7 @@ public final class WallpaperArt {
         p.reset();
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.FILL);
-        p.setShader(new LinearGradient(-w / 2f, 0f, w / 2f, 0f,
+        p.setShader(linearCached(-w / 2f, 0f, w / 2f, 0f,
                 new int[]{lighten(gcol(), 0.32f), gcol(), darken(gcol(), 0.45f)},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
         c.drawRoundRect(r, 7f, 7f, p);
@@ -759,17 +894,21 @@ public final class WallpaperArt {
     private void frameFinish(Canvas c, float t, RectF head) {
         String finish = WallpaperConfig.frameFinish(k.frame);
         if ("irid".equals(finish)) {
-            /* 셀레스티얼 오팔 — 각도마다 무지갯빛이 흐르는 프리즘 코팅 */
-            SweepGradient sg = new SweepGradient(0f, 0f, new int[]{
-                    0x00FF8080, 0x66FFD9A8, 0x66A8FFC8, 0x668FD8FF,
-                    0x669C8CFF, 0x66FF9ED8, 0x00FF8080}, null);
+            /* 셀레스티얼 오팔 — 각도마다 무지갯빛이 흐르는 프리즘 코팅.
+             *  bm-v1.141.0 — SweepGradient 는 한 번만 만들고 localMatrix 로만 돌립니다
+             *  (매 프레임 새로 만들면 텍스처를 매번 다시 만듭니다). */
+            if (iridSweep == null) {
+                iridSweep = new SweepGradient(0f, 0f, new int[]{
+                        0x00FF8080, 0x66FFD9A8, 0x66A8FFC8, 0x668FD8FF,
+                        0x669C8CFF, 0x66FF9ED8, 0x00FF8080}, null);
+            }
             matrix.setRotate(t * 24f);
-            sg.setLocalMatrix(matrix);
+            iridSweep.setLocalMatrix(matrix);
             p.reset();
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(k.hoop * 0.62f);
-            p.setShader(sg);
+            p.setShader(iridSweep);
             c.drawOval(head, p);
             p.setShader(null);
         }
@@ -909,7 +1048,7 @@ public final class WallpaperArt {
         /* 참 뒤 은은한 빛 */
         glowP.reset();
         glowP.setAntiAlias(true);
-        glowP.setShader(new RadialGradient(0f, 0f, 16f,
+        glowP.setShader(radialCached(0f, 0f, 16f,
                 new int[]{withAlpha(col, 120), withAlpha(col, 0)},
                 new float[]{0f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(0f, 0f, 16f, glowP);
@@ -964,7 +1103,7 @@ public final class WallpaperArt {
         } else if ("pearl".equals(id)) {
             glowP.reset();
             glowP.setAntiAlias(true);
-            glowP.setShader(new RadialGradient(0f, 0f, 14f,
+            glowP.setShader(radialCached(0f, 0f, 14f,
                     new int[]{withAlpha(0xFFDFF6FF, 150), 0x00DFF6FF},
                     new float[]{0f, 1f}, Shader.TileMode.CLAMP));
             c.drawCircle(0f, 0f, 14f, glowP);
@@ -1205,16 +1344,19 @@ public final class WallpaperArt {
                 c.drawOval(r, p);
             }
         } else if ("prism".equals(fx)) {
-            SweepGradient sg = new SweepGradient(0f, 0f, new int[]{
-                    0xFFFF8080, 0xFFFFE07A, 0xFF7AFFA8, 0xFF7AD8FF,
-                    0xFFB47AFF, 0xFFFF80C8, 0xFFFF8080}, null);
+            /* bm-v1.141.0 — 프리즘도 SweepGradient 한 장을 재사용합니다 */
+            if (prismSweep == null) {
+                prismSweep = new SweepGradient(0f, 0f, new int[]{
+                        0xFFFF8080, 0xFFFFE07A, 0xFF7AFFA8, 0xFF7AD8FF,
+                        0xFFB47AFF, 0xFFFF80C8, 0xFFFF8080}, null);
+            }
             matrix.setRotate(t * 36f);
-            sg.setLocalMatrix(matrix);
+            prismSweep.setLocalMatrix(matrix);
             p.reset();
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(3f);
-            p.setShader(sg);
+            p.setShader(prismSweep);
             p.setAlpha(170);
             r.set(-k.rx - 3f, -k.ry - 3f, k.rx + 3f, k.ry + 3f);
             c.drawOval(r, p);
@@ -1302,7 +1444,7 @@ public final class WallpaperArt {
         /* ① 아래에서 올라오는 빛무리 (스튜디오 조명) */
         glowP.reset();
         glowP.setAntiAlias(true);
-        glowP.setShader(new RadialGradient(0f, 0f, k.ry * 1.55f,
+        glowP.setShader(radialCached(0f, 0f, k.ry * 1.55f,
                 new int[]{withAlpha(aura, 78), withAlpha(aura, 30), 0x00FFFFFF},
                 new float[]{0f, 0.52f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(0f, 0f, k.ry * 1.55f, glowP);
@@ -1321,7 +1463,7 @@ public final class WallpaperArt {
             p.reset();
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0f, beamTop, 0f, -k.ry * 1.25f,
+            p.setShader(linearCached(0f, beamTop, 0f, -k.ry * 1.25f,
                     new int[]{0x00E8EEFF, withAlpha(aura, b == 0 ? 40 : 50), withAlpha(aura, 5)},
                     new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
             c.drawPath(path, p);
@@ -1423,7 +1565,7 @@ public final class WallpaperArt {
         glowP.reset();
         glowP.setAntiAlias(true);
         glowP.setStyle(Paint.Style.FILL);
-        glowP.setShader(new RadialGradient(k.rx * 0.55f, 0f, k.rx * 0.95f,
+        glowP.setShader(radialCached(k.rx * 0.55f, 0f, k.rx * 0.95f,
                 new int[]{withAlpha(0xFFEAF2FF, 96), 0x00EAF2FF},
                 new float[]{0f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(k.rx * 0.55f, 0f, k.rx * 0.95f, glowP);
@@ -1444,7 +1586,7 @@ public final class WallpaperArt {
             p.reset();
             p.setAntiAlias(true);
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0f, 0f, len, 0f,
+            p.setShader(linearCached(0f, 0f, len, 0f,
                     new int[]{withAlpha(0xFFFFFFFF, 255), withAlpha(feather, 235),
                             withAlpha(fxColor(), 112)},
                     new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
@@ -1479,7 +1621,7 @@ public final class WallpaperArt {
         /* 왕관 뒤 빛 */
         glowP.reset();
         glowP.setAntiAlias(true);
-        glowP.setShader(new RadialGradient(0f, -hh * 0.55f, cw * 1.55f,
+        glowP.setShader(radialCached(0f, -hh * 0.55f, cw * 1.55f,
                 new int[]{0x77FFE9A8, 0x22FFD76A, 0x00FFD76A},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(0f, -hh * 0.55f, cw * 1.55f, glowP);
@@ -1490,7 +1632,7 @@ public final class WallpaperArt {
         p.reset();
         p.setAntiAlias(true);
         p.setStyle(Paint.Style.FILL);
-        p.setShader(new LinearGradient(0f, -bandH, 0f, 0f,
+        p.setShader(linearCached(0f, -bandH, 0f, 0f,
                 new int[]{0xFFFFF8D8, 0xFFFFD76A, 0xFFD99A22, 0xFF8A5A12},
                 new float[]{0f, 0.32f, 0.7f, 1f}, Shader.TileMode.CLAMP));
         r.set(-cw, -bandH, cw, 0f);
@@ -1508,7 +1650,7 @@ public final class WallpaperArt {
             path.quadTo(px[i] + bw * 0.45f, -bandH - ph[i] * 0.55f, px[i] + bw, -bandH + 0.5f);
             path.close();
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0f, -bandH - ph[i], 0f, -bandH,
+            p.setShader(linearCached(0f, -bandH - ph[i], 0f, -bandH,
                     new int[]{0xFFFFFBE4, 0xFFFFDC7E, 0xFFC98A1C},
                     new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
             c.drawPath(path, p);

@@ -191,7 +191,11 @@
     var tick = svc.slice(svc.indexOf('private final Runnable ticker'));
     includes(tick, 'try {', 'try');
     includes(tick, 'catch (Throwable ignored)', '예외 흡수');
-    includes(tick, 'handler.postDelayed(this, delay)', '항상 다음 프레임 예약');
+    /* bm-v1.141.0(APK v9) — 전용 렌더 스레드로 옮겨 handler 지역 변수(h)로 예약합니다 */
+    includes(tick, '.postDelayed(this, delay)', '항상 다음 프레임 예약');
+    includes(svc, 'HandlerThread("ShuttlixWallpaper"', '전용 렌더 스레드');
+    includes(svc, 'FRAME_MIN_MS = 8L', '최소 8ms 대기(CPU 100% 방지)');
+    includes(svc, 'FRAME_IDLE_MS = 50L', '대기 20fps');
     includes(svc, 'catch (Throwable ignored)', 'draw 단계도 Throwable 까지');
     excludes(svc, '} catch (RuntimeException e) {\n                /* 한 프레임이 실패해도', '예전 좁은 catch 없음');
   });
@@ -212,12 +216,12 @@
     includes(svc, 'motion.start(kind, cfg, x, y)', '터치 → 동작 시작');
   });
 
-  test('v1.133 앱: 가만히 있어도 9초에 한 번 움직인다(autoShow)', function () {
+  test('v1.133 앱: 가만히 있어도 15초에 한 번 움직인다(autoShow)', function () {
     if (!hasNode) return;
     var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
-    /* bm-v1.140.0 — 뜨자마자 0.9초 뒤 한 번, 그 뒤 9초마다(변화를 바로 느끼게) */
-    includes(svc, 'IDLE_EVERY_MS = 9000L', '9초');
-    includes(svc, 'IDLE_FIRST_MS = 900L', '첫 시연 0.9초');
+    /* bm-v1.141.0(APK v9) — 발열 대응: 1.8초 뒤 한 번, 그 뒤 15초마다 */
+    includes(svc, 'IDLE_EVERY_MS = 15000L', '15초');
+    includes(svc, 'IDLE_FIRST_MS = 1800L', '첫 시연 1.8초');
     includes(svc, 'cfg.autoShow && !motion.active()', '설정을 따름');
     includes(svc, 'IDLE_QUIET_MS', '손가락 뒤 조용히');
     var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
