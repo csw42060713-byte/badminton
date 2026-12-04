@@ -1162,6 +1162,23 @@
       '<br>아래 칸은 새 일지용으로 비워 뒀어요 — 오늘 한 번 더 쳤다면 이어서 적어 주세요.</span></div>';
   }
 
+  /* 2026-12-04 — 날이 바뀌어 되살린 초안 안내
+   *  날짜 추천 메모가 어제로 남아 있으면 오늘 일지를 어제 날짜로 저장하기 쉽습니다.
+   *  내용은 그대로 두고 날짜 칸만 오늘로 맞춘 뒤, 이 작은 줄로 사실을 알려 줍니다. */
+  function draftCarryBlock(state) {
+    var c = state && state.ui && state.ui.draftCarry;
+    if (!c || !c.from || !c.to) return '';
+    var when = U.relDay(c.from) || U.shortDay(c.from);
+    return '<div data-draft-carry>' +
+      '<div class="pp__note pp__note--info">' + UI.icon('clock') +
+      '<span><b>' + U.esc(when + '(' + U.shortDay(c.from) + ')') + ' 쓰던 초안을 이어 왔어요.</b> ' +
+      '날짜 칸은 오늘(' + U.esc(U.shortDay(c.to)) + ')로 맞춰 두었어요.</span></div>' +
+      '<div class="row mt8 gap8">' +
+      '<button type="button" class="linkbtn" data-act="draft-carry-back">' + U.esc(U.shortDay(c.from)) + ' 기록으로 남기기</button>' +
+      '<button type="button" class="linkbtn" data-act="draft-carry-ok">확인</button>' +
+      '</div></div>';
+  }
+
   /* 자리(슬롯)는 늘 있고 내용만 바뀍니다 — 첫 일지를 저장하는 순간 그 자리에서 버튼이 나타나고,
    * 새 일지를 저장하면 안내하는 '지난 운동'도 그 일지로 바뀍니다(화면을 통째로 다시 그리지 않음). */
   function quickFillSlot(state) {
@@ -2251,6 +2268,9 @@
         /* bm-v1.135.0 — 저장 직후 한 줄(방금 저장했어요 · 아래 칸은 비워 뒀어요) */
         savedNote(state) +
 
+        /* 2026-12-04 — 날이 바뀌어 어제 초안을 되살렸을 때의 작은 안내 */
+        (!editing ? draftCarryBlock(state) : '') +
+
         /* bm-v1.79.0 — 입력 폼 맨 위 '⚡ 지난 운동 그대로 채우기' (오늘 이전 지난 일지가 있을 때만) */
         quickFillSlot(state) +
 
@@ -2701,6 +2721,28 @@
           ev.preventDefault();
           ctx.actions.setRoutineWeek(+wk.getAttribute('data-rtn-week'));
           UI.haptic(6);
+          return;
+        }
+        /* 2026-12-04 — 어제 초안 안내: 그 날짜로 남기거나 안내만 닫기 */
+        if (ev.target.closest('[data-act="draft-carry-back"]')) {
+          ev.preventDefault();
+          var carry = ctx.store.state.ui.draftCarry;
+          var fromDate = carry && carry.from;
+          if (fromDate) {
+            ctx.actions.setDraft({ date: fromDate });
+            UI.toast(U.shortDay(fromDate) + ' 기록으로 맞췄어요');
+            UI.haptic(8);
+          } else {
+            ctx.actions.dismissDraftCarry();
+          }
+          if (ctx.repaint) ctx.repaint();
+          return;
+        }
+        if (ev.target.closest('[data-act="draft-carry-ok"]')) {
+          ev.preventDefault();
+          ctx.actions.dismissDraftCarry();
+          UI.haptic(6);
+          if (ctx.repaint) ctx.repaint();
           return;
         }
         /* 수정 중인 일지를 그만 고치기 — 입력칸을 비우고 새 일지로 돌아갑니다 */

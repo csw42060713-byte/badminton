@@ -1037,6 +1037,9 @@
         '<div class="peek__who">' +
           '<div class="peek__name">' + U.esc(p.nick) + gradePill(p) + genderPill(p) + '</div>' +
           '<p class="peek__meta">' + (metaHtml(p) || '지역 미입력') + '</p>' +
+          /* 2026-12-04 — 내 라켓이면 상단 헤더와 같은 문장으로 상태를 적어,
+           * 글 옆 아이콘·구경 시트·헤더가 서로 다른 말을 하지 않게 합니다. */
+          (mine ? '<p class="peek__meta" data-peek-self="1">' + U.esc(rc.selfStatusText(state)) + '</p>' : '') +
           '<span class="rkrar rkrar--' + shop.id + '">' + U.esc(shop.name) + ' 등급</span>' +
         '</div></div>' +
       '<dl class="pp__spec peek__spec">' + rows + '</dl>' +

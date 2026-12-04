@@ -290,7 +290,7 @@
     includes(BM.ads.boostText(s), '적용 중(+1)', '시트 한 줄');
     eq(BM.ads.boostText({ boost: { equipped: false } }), '', '꺼져 있으면 빈 줄');
     includes(readRoot('js/ads.js'), 'data-boost-line', '충전 시트 본문');
-    /* bm-v1.137.0 — 프로필 꾸미기 시트에 들어가 있던 부스트 블록은 중복이라 뺐습니다. */
+    /* bm-v1.138.0 — 프로필 꾸미기 시트에 들어가 있던 부스트 블록은 중복이라 뺐습니다. */
     var myJs = readRoot('js/views/my.js');
     var decoStart = myJs.indexOf('function decorateBody');
     var deco = decoStart >= 0 ? myJs.slice(decoStart, myJs.indexOf('function sheetScrollOf', decoStart)) : '';
@@ -622,14 +622,14 @@
   test('v1.64 버전: sw · app · index · TWA가 함께 bm-v1.74.0', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.137.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.138.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.137.0'", 'app.js');
-    includes(index, 'styles.css?v=20261204-1', 'styles.css 캐시');
+    includes(app, "version: 'v1.138.0'", 'app.js');
+    includes(index, 'styles.css?v=20261204-2', 'styles.css 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.137.0', 'TWA 이름');
-    eq(twa.appVersion, '1.137.0', 'TWA 버전');
-    eq(twa.appVersionCode, 131, 'TWA 코드');
+    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
+    eq(twa.appVersion, '1.138.0', 'TWA 버전');
+    eq(twa.appVersionCode, 132, 'TWA 코드');
   });
 
   test('v1.64 배선: 새 파일 없이 화면 코드만 · 테스트 목록에 v164', function () {

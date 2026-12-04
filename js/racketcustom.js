@@ -1551,20 +1551,33 @@
     return svg(customOf(state && state.me), { level: cond.level });
   }
 
+  /* 2026-12-04 — 헤더 라켓 이름을 장착 상태에 맞춥니다.
+   *  꾸민 파츠가 없는데도 '내 커스텀 라켓'이라고 적어, 글 옆 미니 라켓의
+   *  '아직 기본 라켓이에요'와 정반대로 보이던 문제를 없앱니다. */
+  function ownRacketName(c) {
+    return hasCustom(c) ? '내 커스텀 라켓' : '내 기본 라켓';
+  }
+
+  /* 헤더·구경 시트가 같은 문장으로 상태를 말하게 — 2026-12-04 */
+  function selfStatusText(state) {
+    return ownRacketName(customOf(state && state.me)) + ' · ' + conditionOf(state).title;
+  }
+
   function paintHeader(state) {
     if (!hasDom) return;
     var btn = document.getElementById('hdrRacket');
     if (!btn) return;
     var cond = conditionOf(state);
     var c = customOf(state && state.me);
-    var sig = [cond.level, c.body, c.frame, c.string, c.grip, c.stencil, c.charm, c.effect, c.initial].join('|');
+    var sig = [cond.level, c.body, c.frame, c.string, c.grip, c.stencil, c.charm, c.effect, c.initial].join('|') +
+      '|' + (c.unlocked || []).length + '|' + (c.found || []).length;
     if (btn.getAttribute('data-sig') === sig) return;
     btn.setAttribute('data-sig', sig);
     var art = btn.querySelector('.hedracket__art');
     if (art) art.innerHTML = svg(c, { level: cond.level });
     btn.className = 'hedracket is-' + cond.level;
     btn.title = cond.title + ' · 눌러서 내 라켓 꾸미기';
-    btn.setAttribute('aria-label', '내 커스텀 라켓 · ' + cond.title + ' · 눌러서 꾸미기');
+    btn.setAttribute('aria-label', ownRacketName(c) + ' · ' + cond.title + ' · 눌러서 꾸미기');
   }
 
   /* ============================================================
@@ -6721,7 +6734,7 @@
     _parts: { head: addHead, edge: addFrameEdge, decals: addDecals, strings: addStrings, stencil: addStencil,
       shaft: addShaft, grip: addGrip, charm: addCharm, paint: paintPrims, fxBack: fxBack,
       fxFront: fxFront, draw: draw3d },
-    headerHtml: headerHtml, paintHeader: paintHeader,
+    headerHtml: headerHtml, paintHeader: paintHeader, ownRacketName: ownRacketName, selfStatusText: selfStatusText,
     /* bm-v1.105.0 — 📸 내 라켓 자랑 카드 (값·배치·그리기) */
     CARD_RATIOS: CARD_RATIOS, cardRatioOf: cardRatioOf, cardLayout: cardLayout,
     cardModel: cardModel, paintCard: paintCard, bragHtml: bragHtml, openBrag: openBrag,

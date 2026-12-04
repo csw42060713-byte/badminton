@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1131.test.js — bm-v1.137.0 (100회 테스트에서 나온 명백한 버그 2건)
+ * test/v1131.test.js — bm-v1.138.0 (100회 테스트에서 나온 명백한 버그 2건)
  *
  *  ① 빈 일지 저장 — 아무 항목도 고르지 않은 빈 초안으로 '저장하고 AI 분석'을 누르면
  *     '12/2 오늘 훈련' 빈 줄이 저장되고 최근 기록 건수·2주 배지가 올라갔습니다.
@@ -257,15 +257,15 @@
    * ============================================================ */
   test('v1.131 버전: sw.js · app.js · js/push.js · twa-manifest.json · README가 맞는다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.137.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.137.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.137.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.137.0'", 'racket3d.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.138.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.138.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.138.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.138.0'", 'racket3d.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.137.0', 'TWA 이름');
-    eq(twa.appVersion, '1.137.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 131, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.137.0', 'README 변경 이력');
-    includes(readRoot('sw.js'), 'bm-v1.137.0', 'sw.js 변경 이력');
+    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
+    eq(twa.appVersion, '1.138.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 132, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.138.0', 'README 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.138.0', 'sw.js 변경 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

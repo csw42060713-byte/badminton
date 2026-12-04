@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1110.test.js — 🔍 전체 오류 점검 + 💥 바닥 강타 임팩트 폴리싱 (bm-v1.137.0)
+ * test/v1110.test.js — 🔍 전체 오류 점검 + 💥 바닥 강타 임팩트 폴리싱 (bm-v1.138.0)
  *
  *  ① [바닥 강타] 파편 발광·스파클·충돌 섬광·바닥 균열이 코드에 있다
  *  ② [강타 구도] 눈이 이 프레임의 머리를 따라가고, lookAt 은 위치를 다 정한 뒤에 한다
@@ -100,13 +100,13 @@
 
   test('v1.110 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.137.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.137.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.137.0'", 'push.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.138.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.138.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.138.0'", 'push.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.137.0', 'TWA 이름');
-    eq(twa.appVersionCode, 131, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.137.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
+    eq(twa.appVersionCode, 132, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.138.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1110.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

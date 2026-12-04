@@ -100,7 +100,7 @@
     if (!hasNode) return;
     var js = readRoot('js/racket3d.js');
     includes(js, 'var shock = new T.Mesh(', '충격파 토러스');
-    /* bm-v1.137.0 — 정타 링은 '에너지 파동'처럼 얇게(0.055 → 0.030) 다듬었습니다 */
+    /* bm-v1.138.0 — 정타 링은 '에너지 파동'처럼 얇게(0.055 → 0.030) 다듬었습니다 */
     includes(js, 'new T.TorusGeometry(1, 0.030', '충격파 링 두께');
     includes(js, 'var shock2 = new T.Mesh(', '두 번째 충격파 링');
     includes(js, 'function spawnImpact', '정타 연출 한 번에');
@@ -121,9 +121,9 @@
     includes(js, 'var EXTRA_STOP = 58', '한 박자 더 긴 히트스톱');
     includes(js, 'var STOP_TOTAL = 30 + EXTRA_STOP', '기존 30ms + 58ms');
     includes(js, 'el <= R2.HIT_AT + STOP_TOTAL ? R2.HIT_AT', '정타 뒤 88ms 동안 그 자리에 박힌다');
-    /* bm-v1.137.0 — 강타는 머리가 화면 밖으로 밀리지 않게 30 으로 낮췄습니다(공중 40 그대로). */
+    /* bm-v1.138.0 — 강타는 머리가 화면 밖으로 밀리지 않게 30 으로 낮췄습니다(공중 40 그대로). */
     includes(js, 'var amp = (smashKind === \'slam\' ? 30 : 26) * boom * boom', '카메라 셰이크');
-    /* bm-v1.137.0 — 셰이크는 rollAmp 로 모아 lookAt 뒤에 적용합니다(시선이 흐르지 않게). */
+    /* bm-v1.138.0 — 셰이크는 rollAmp 로 모아 lookAt 뒤에 적용합니다(시선이 흐르지 않게). */
     includes(js, 'rollAmp = Math.sin(after / 6.2) * amp', '기울기까지 섞은 셰이크');
     includes(js, 'camera.rotation.z += rollAmp;', '시선 확정 뒤 기울기');
     includes(js, 'dollyT -= 0.045 * Math.max(0, 1 - after / 170)', '정타에 밀고 들어오는 펀치');
@@ -333,7 +333,7 @@
     ok(html.indexOf('js/smashsound.js') < html.indexOf('js/racket3d.js'), '소리 모듈이 3D 보다 먼저');
     var sw = readRoot('sw.js');
     includes(sw, "'./js/smashsound.js'", '서비스워커 캐시');
-    includes(sw, "var VERSION = 'bm-v1.137.0'", '캐시 버전');
+    includes(sw, "var VERSION = 'bm-v1.138.0'", '캐시 버전');
   });
 
   test('v1.90 보호: 효과·모션·파츠·폴백이 그대로다', function () {
@@ -359,15 +359,15 @@
 
   test('v1.90 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.137.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.137.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.137.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.138.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.138.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.138.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261204-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.137.0', 'TWA 이름');
-    eq(twa.appVersion, '1.137.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 131, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.137.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
+    eq(twa.appVersion, '1.138.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 132, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.138.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v190.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -896,12 +896,19 @@
     var guestOn = ((state.ui && state.ui.composerTopic) || '자유') === D.MEET.topic;
     var guest = guestOn ? '' : '<button type="button" class="btn btn--ghost btn--sm" data-act="write-guest">' +
       UI.icon('bolt') + '게스트 모집 글쓰기</button>';
+    /* 2026-12-04 — '지난 기록 그대로 공유'는 바로 올리지 않고 작성 칸에 채워 둡니다.
+     *  이미 채워 두었으면 같은 버튼을 또 보여 주지 않고 어디서 올리는지 알려 줍니다. */
+    var fill = (state.ui && state.ui.shareFill && String(state.ui.composer || '').trim()) ? state.ui.shareFill : null;
+    var shareBtn = rec
+      ? '<button type="button" class="btn btn--primary btn--sm" data-act="share-last">' +
+        UI.icon('send') + U.shortDay(rec.date) + ' 기록 그대로 공유</button>'
+      : '';
+    var fillHint = '<p class="muted sm" data-sharefill-hint>' +
+      '위 칸에 ' + U.esc(U.shortDay(rec ? rec.date : '')) + ' 기록을 채워 두었어요. 확인하고 <b>올리기</b>를 눌러 주세요.</p>';
     var action = '<div class="empty__acts">' +
       (rec
-        ? '<button type="button" class="btn btn--primary btn--sm" data-act="share-last">' +
-          UI.icon('send') + U.shortDay(rec.date) + ' 기록 그대로 공유</button>' +
-          guest +
-          '<button type="button" class="linkbtn" data-act="write-log">새 일지 쓰기</button>'
+        ? (fill ? fillHint + guest : shareBtn + guest +
+          '<button type="button" class="linkbtn" data-act="write-log">새 일지 쓰기</button>')
         : '<button type="button" class="btn btn--primary btn--sm" data-act="write-log">' +
           UI.icon('edit') + '일지 쓰고 공유하기</button>' +
           guest) +
@@ -1306,17 +1313,41 @@
           ctx.refresh();
           return;
         }
-        /* 빈 화면 — 지난 기록 원탭 공유 / 일지 쓰기 */
+        /* 빈 화면 — 지난 기록을 작성 칸에 채워 확인 뒤 올리기 (2026-12-04)
+         *  예전에는 누르는 즉시 글이 올라가 띄어쓰기를 고칠 수도, 잘못 올린 걸 막을 수도 없었습니다. */
         if (ev.target.closest('[data-act="share-last"]')) {
           ev.preventDefault();
           var rec = shareableRecord(ctx.store.state);
           if (!rec) { ctx.actions.setTab('log'); return; }
-          var shared = ctx.actions.shareLogToCommunity(rec.id);
-          if (shared.ok) { UI.toast('지난 기록을 공유했어요'); UI.haptic(10); }
-          else if (shared.reason === 'already') UI.toast('이미 공유한 기록이에요');
-          else if (shared.reason === 'no_login') UI.toast('로그인하면 커뮤니티에 공유할 수 있어요');
-          else if (shared.reason === 'locked') UI.toast('잠시만요, 올리는 중이에요');
-          else UI.toast('공유할 기록이 없어요');
+          var filled = ctx.actions.fillShareComposer(rec.id);
+          if (!filled.ok) {
+            if (filled.reason === 'already') UI.toast('이미 공유한 기록이에요');
+            else if (filled.reason === 'no_login') UI.toast('로그인하면 커뮤니티에 공유할 수 있어요');
+            else UI.toast('공유할 기록이 없어요');
+            return;
+          }
+          UI.toast('입력칸에 채웠어요 · 확인하고 올리기를 눌러 주세요');
+          UI.haptic(10);
+          /* 상태만 바뀌면 작성 칸(textarea)은 입력 중 값을 지키느라 그대로입니다.
+           * 이 흐름은 채운 글을 보여 주는 것이 목적이므로 화면을 한 번 새로 그립니다. */
+          if (ctx.repaint) ctx.repaint();
+          var goFill = function () {
+            /* 방금 화면을 새로 그렸으니 예전 root 가 아니라 지금 화면에서 찾습니다 */
+            var card = document.querySelector('[data-view="community"] .card--composer');
+            var ta = document.querySelector('[data-view="community"] [data-composer]') || document.querySelector('[data-composer]');
+            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (ta && ta.focus) {
+              /* 채운 글 전체가 보이게 높이를 글자에 맞춰 늘립니다(기본은 한 줄 높이) */
+              try {
+                ta.style.height = 'auto';
+                /* scrollHeight 는 글자 높이에 딱 맞게 나와 마지막 줄 밑이 잘리기 때문에 여유를 둡니다 */
+                ta.style.height = Math.max(52, Math.min(ta.scrollHeight + 14, 184)) + 'px';
+              } catch (e3) { /* 높이 계산이 안 되는 브라우저는 그대로 */ }
+              try { ta.focus({ preventScroll: true }); } catch (e2) { ta.focus(); }
+            }
+          };
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(goFill);
+          else goFill();
           return;
         }
         if (ev.target.closest('[data-act="write-log"]')) {

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1121.test.js — bm-v1.137.0
+ * test/v1121.test.js — bm-v1.138.0
  *
  *   승우 님 요청: "1:1 매칭 편지지가 앱 들어오면 날아오는 연출"
  *   (앱 진입 시 새 매칭 요청 1건을 봉투 → 편지지로 한 번만)
@@ -366,18 +366,18 @@
 
   test('v1.121 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     ok(hasNode, '소스 확인은 node 에서만');
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.137.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.137.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.137.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.137.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.138.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.138.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.138.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.138.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261204-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.137.0', 'TWA 이름');
-    eq(twa.appVersion, '1.137.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 131, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.137.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.138.0', 'TWA 이름');
+    eq(twa.appVersion, '1.138.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 132, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.138.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1121.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.137.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.138.0', 'sw 변경 이력');
     includes(readRoot('sw.js'), 'v=20261201-5', 'sw 이력의 스타일 캐시 키');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

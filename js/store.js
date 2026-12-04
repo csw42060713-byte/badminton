@@ -229,7 +229,14 @@
         composerGym: { name: '', floor: '', light: '', parking: '', shower: '' }, replyTo: null,
         routineWeek: 0,          /* 초보자 루틴: 보고 있는 주차 (0이면 아직 덜 끝낸 주차) */
         editLogId: null,         /* 수정 중인 일지 ID (있으면 저장은 새 줄이 아니라 갱신) */
-        lastSavedLog: null       /* 방금 저장한 일지 → 커뮤니티 원탭 공유 */
+        lastSavedLog: null,      /* 방금 저장한 일지 → 커뮤니티 원탭 공유 */
+        /* 2026-12-04 — 날이 바뀐 뒤 어제 초안을 되살렸을 때의 안내
+         *  { from:'2026-12-03', to:'2026-12-04' } · 없으면 안내하지 않습니다. */
+        draftCarry: null,
+        /* 사용자가 직접 고른 날짜 — 같은 초안을 다시 열어도 안내를 반복하지 않게 */
+        draftDateAck: '',
+        /* 커뮤니티 '지난 기록 그대로 공유'로 입력칸에 채워 둔 글 — 올리면 비웁니다 */
+        shareFill: null
       },
       analysis: null,
       /* 전송 대기열은 시트(서버) 모드에서만 씁니다.
@@ -325,11 +332,14 @@
      *  · 다른 계정이 남긴 초안은 쓰지 않습니다. */
     function draftCachePayload() {
       var me = state.me || {};
-      return { me: me.key || '', draft: state.drafts.log, editId: state.ui.editLogId || '', at: U.stamp() };
+      return { me: me.key || '', draft: state.drafts.log, editId: state.ui.editLogId || '',
+        ack: state.ui.draftDateAck || '', at: U.stamp() };
     }
 
     function clearDraftCache() {
       U.storage.removeItem(DRAFT_KEY);
+      /* 초안이 사라지면 '어제 초안' 안내도 함께 사라집니다(저장·초기화·수정 취소 모두 이 길) */
+      state.ui.draftCarry = null;
     }
 
     function saveDraftCache() {
@@ -350,12 +360,26 @@
       Object.keys(c.draft).forEach(function (k) {
         if (c.draft[k] !== undefined) d[k] = c.draft[k];
       });
-      state.drafts.log = d;
+      /* 2026-12-04 — 날이 바뀐 뒤 되살린 초안은 날짜 칸을 오늘로 맞춥니다.
+       *  · 어제 쓰던 내용(컨디션·메모·훈련)은 그대로 이어 쓰되, 날짜가 어제로 남아
+       *    오늘 일지를 어제 날짜로 저장하는 실수를 막습니다.
+       *  · 안내에서 '그 날짜로 남기기'를 골랐으면(ack) 그 날짜를 그대로 둡니다.
+       *  · 기록을 고치던 중(editId)이면 그 기록의 날짜가 진실이므로 건드리지 않습니다. */
       var editId = c.editId ? String(c.editId) : '';
-      state.ui.editLogId = editId && (state.rows || []).some(function (r) {
+      var isEdit = !!editId && (state.rows || []).some(function (r) {
         var rr = Array.isArray(r) ? D.fromRow(r) : r;
         return String(rr.id) === editId && (!rr.type || rr.type === '기록');
-      }) ? editId : null;
+      });
+      var today = U.ymd();
+      var savedDate = String(d.date || '');
+      state.ui.draftCarry = null;
+      state.ui.draftDateAck = c.ack ? String(c.ack) : '';
+      if (!isEdit && savedDate && savedDate < today && state.ui.draftDateAck !== savedDate) {
+        d.date = today;
+        state.ui.draftCarry = { from: savedDate, to: today };
+      }
+      state.drafts.log = d;
+      state.ui.editLogId = isEdit ? editId : null;
       return true;
     }
 
@@ -734,7 +758,21 @@
       }
       if (e.cond) tail.push('컨디션 ' + e.cond + '/10');
       if (e.pain && e.pain.length) tail.push('아픈 곳 ' + e.pain.join('·'));
-      return head + (tail.length ? '\n' + tail.join(' · ') : '');
+      /* 2026-12-04 — 날짜와 본문이 줄바꿈 없이 "12/3컨디션 …"으로 붙어 보이던 문제.
+       *  한 줄에 ' · '로 이어 적어, 글로 옮겨도 띄어쓰기가 빠지지 않게 합니다. */
+      return head + (tail.length ? ' · ' + tail.join(' · ') : '');
+    }
+
+    /* 공유할 일지의 본문 글만 만들기 — 아직 올리지 않습니다(커뮤니티 입력칸 미리보기). */
+    function logShareTextOf(logId) {
+      var me = state.me || {};
+      if (!me.key) return { ok: false, reason: 'no_login' };
+      var e = null;
+      if (logId) {
+        e = (state.data.records || []).filter(function (r) { return String(r.id) === String(logId); })[0] || null;
+      }
+      if (!e) return { ok: false, reason: 'no_log' };
+      return { ok: true, id: e.id, text: shareTextOf(e) };
     }
 
     function meEntity(extra) {
@@ -1119,8 +1157,21 @@
         Object.keys(patch).forEach(function (k) { state.drafts.log[k] = patch[k]; });
         state.analysis = null;
         state.ui.lastSavedLog = null;     /* 다시 고치면 공유 카드는 감춥니다 */
+        /* 날짜를 직접 골랐으면 그 선택을 기억합니다 — 같은 초안을 다시 열어도
+         * '어제 날짜로 남기기'를 고른 사람에게 안내를 되풀이하지 않습니다. */
+        if (typeof patch.date === 'string' && patch.date) {
+          state.ui.draftDateAck = patch.date;
+          state.ui.draftCarry = null;
+        }
         saveDraftCache();                 /* v1.132 — 새로고침해도 쓰던 초안이 남게 */
         emit();
+      },
+
+      /* '어제 초안' 안내를 닫기만 합니다(초안 내용은 그대로) */
+      dismissDraftCarry: function () {
+        state.ui.draftCarry = null;
+        emit();
+        return { ok: true, date: state.drafts.log.date };
       },
 
       resetDraft: function () {
@@ -1270,8 +1321,32 @@
         });
         pushRow(entity);
         state.ui.lastSavedLog = null;      /* 공유했으면 카드는 접습니다 */
+        state.ui.shareFill = null;
         commit();
         return { ok: true, text: entity.text };
+      },
+
+      /* 2026-12-04 — 일지 본문 글만 만들기(올리지 않음). 커뮤니티가 입력칸에 채워 확인합니다. */
+      logShareText: function (logId) {
+        return logShareTextOf(logId);
+      },
+
+      /* 2026-12-04 — '지난 기록 그대로 공유'를 누르면 바로 올리지 않고,
+       * 작성 칸에 본문을 채워 둡니다(분류 '일지'). 사용자가 보고 고친 뒤 '올리기'를 누릅니다. */
+      fillShareComposer: function (logId) {
+        var r = logShareTextOf(logId);
+        if (!r.ok) return r;
+        var already = (state.idx.byType['소셜'] || []).some(function (p) {
+          return p.userKey === (state.me && state.me.key) && String(p.target || '') === String(r.id);
+        });
+        if (already) return { ok: false, reason: 'already' };
+        state.ui.composer = r.text;
+        state.ui.composerTopic = '일지';
+        state.ui.composerMeet = { when: '', place: '', cap: '', fee: '', level: '' };
+        state.ui.composerGym = { name: '', floor: '', light: '', parking: '', shower: '' };
+        state.ui.shareFill = { logId: String(r.id), text: r.text };
+        commit();
+        return { ok: true, id: r.id, text: r.text };
       },
 
       /* ---------- 꾸미기 해금 (하트 소모처) ----------
@@ -1546,15 +1621,21 @@
         var plan = { topic: tag };
         if (hasMeet) plan.meet = mv;
         if (hasGym) plan.gym = gv;
+        /* 2026-12-04 — '지난 기록 그대로 공유'로 채운 글은 그 일지에 이어 둡니다.
+         *  같은 일지를 두 번 공유하지 않게(shareableRecord·shareLogToCommunity 가 보는 대상). */
+        var shareSource = (state.ui.shareFill && String(state.ui.shareFill.text) === String(text))
+          ? String(state.ui.shareFill.logId || '') : '';
         var entity = meEntity({
           type: '소셜', date: U.ymd(), id: U.uid(), clientId: U.clientId(), text: text,
           plan: plan
         });
+        if (shareSource) entity.target = shareSource;
         pushRow(entity);
         state.ui.composer = '';
         state.ui.composerTopic = '자유';
         state.ui.composerMeet = { when: '', place: '', cap: '', fee: '', level: '' };
         state.ui.composerGym = { name: '', floor: '', light: '', parking: '', shower: '' };
+        state.ui.shareFill = null;         /* 2026-12-04 — 채워 둔 공유 글도 올렸으면 비웁니다 */
         commit();
         return { ok: true, topic: tag, meet: plan.meet || null, gym: plan.gym || null, text: text };
       },
