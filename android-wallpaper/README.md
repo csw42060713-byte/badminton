@@ -8,6 +8,23 @@
 > 프레임 루프 try/finally)는 웹앱 `bm-v1.133.0` 에 함께 올라갔습니다. APK 자체는 아래 v7(versionName 1.128.0)을
 > 그대로 씁니다 — 다시 빌드하지 않았습니다.
 >
+> **APK v10 · 2026-12-04 — OS 미리보기 첫 프레임 즉시 렌더 (versionCode 122 / 1.139.0).**
+> 승우 님 녹화 영상(삼성 One UI 배경화면 선택창에서 '배경화면 설정' 버튼은 뜨는데 가운데 점 4개만 계속 도는 문제)과
+> `"또 검은 화면이야"`(앱 안 미리보기는 정상, 바탕화면 서비스만 검정) 반영.
+> ① **표면이 준비되면 바로 한 장** — `onSurfaceCreated` · `onSurfaceChanged` · `onSurfaceRedrawNeeded` 에서
+>   `visible` 과 무관하게 `draw()` → `paintBackground` + `paintScene` + `unlockCanvasAndPost` 를 끝냅니다.
+>   v9은 `onVisibilityChanged(true)` 가 와야만 그려서, 삼성 미리보기에서 그 신호가 늦거나 없으면 영원히 로딩만 돌았습니다.
+> ② **캔버스는 `lockCanvas()` 하나** — 삼성 `WallpaperService` Surface 에서 `lockHardwareCanvas()` 가 검게 남는 사례가 있어
+>   (앱 안 미리보기는 하드웨어 View 캔버스라 정상) 소프트웨어 경로로 통일. 프레임이 22ms 넘게 걸리면 걸린 시간의 절반을
+>   더 쉬어 CPU 점유를 낮춥니다(`FRAME_SLOW_MS`).
+> ③ **순서·재시도** — 배경 굽기 → 장면 → 게시 순서 고정. 락 실패 시 80ms 간격 최대 4회, 미리보기(비표시)면 0.3초·1.2초에
+>   한 장씩 더. `onSurfaceChanged` 를 안 보내는 기기를 위해 **캔버스 크기로 보정**해서 그립니다.
+> ④ **중복 예약 방지** — `tickerQueued` 로 같은 루프가 두 번 돌지 않게. `adb logcat -s ShuttlixWallpaper` 로
+>   `첫 프레임 게시 … (미리보기|표시 중)` 을 확인할 수 있습니다.
+> ⑤ **검증** — `TestWallpaperConfig` 1,210/1,210 · `TestWallpaperMotion` 84/84 · 웹 **2,637/2,637**(신규 `test/v1142.test.js` 6건)
+>   · APK `downloads/shuttlix-wallpaper-v10.apk` (2,840,958바이트 · md5 `8e654011f38d4ae0efb7ecd890cd15e8`).
+>   실기기 미리보기·홈 화면은 아직 확인하지 못했습니다.
+>
 > **APK v9 · 2026-12-04 — 렌더 스레드 분리 + 발열·터치 먹통 수정 (versionCode 121 / 1.139.0).**
 > 승우 님 제보 `"갑자기 앱이 안들어가져"` · `"바탕화면도 검정색되고"` · `"핸드폰 터치도 잘안되 지금"` · `"뜨거워졌어"` 반영.
 > ① **렌더링을 전용 스레드로** — v8은 `ticker`가 메인 Looper에서 돌아, 16ms를 넘긴 한 프레임이 `delay<=0`으로
@@ -82,7 +99,7 @@
 | 파일 | 하는 일 |
 | --- | --- |
 | `WallpaperMotion.java` | **bm-v1.140.0 — 동작 엔진(바탕화면·설정창 공용 · 앱 motionPose·앱 타임라인)**. 스매시 스윙 · 라켓 돌리기(제자리 세로축 자전 `scale(cosθ,1)`) · 임팩트 파티클 · 충격 링 · 셔틀콕 · 잔상 · 스윙 궤적을 모두 맡습니다. 두 화면이 이 파일 하나만 부르므로 동작이 1:1로 같습니다. 스윙은 화면 폭의 36%까지만 휘두르도록 스스로 줄입니다(헤드가 화면 밖으로 나가지 않게). |
-| `ShuttlixWallpaperService.java` | 라이브 배경화면. **bm-v1.141.0(APK v9) — 렌더링 전용 `HandlerThread`** 에서 `draw()`를 돌려 앱 UI 스레드를 점유하지 않습니다(터치·설정·크기 변경도 같은 스레드). idle 50ms(20fps) · 모션 16ms · 최소 8ms 대기, 잔상 1장. 터치는 `onTouchEvent`(DOWN·POINTER_DOWN·UP)와 `onCommand("android.wallpaper.tap")` 및 이름이 tap/longPress 인 런처 명령까지 받습니다. ticker 전체를 try/catch 로 감싸 어떤 예외에도 프레임 루프가 멈추지 않고, 프레임마다 배경을 먼저 칠해 장면이 죽어도 검은 화면이 되지 않습니다. |
+| `ShuttlixWallpaperService.java` | 라이브 배경화면. **bm-v1.142.0(APK v10) — 표면이 준비되면 `visible` 과 무관하게 첫 프레임을 그려 OS 미리보기 로딩을 끝냅니다**(`onSurfaceCreated`·`onSurfaceChanged`·`onSurfaceRedrawNeeded` → `primeFrame` → `draw` → `unlockCanvasAndPost`, 실패 시 80ms×4 재시도, 소프트웨어 `lockCanvas` 전용, 캔버스 크기 보정). **bm-v1.141.0(APK v9) — 렌더링 전용 `HandlerThread`** 에서 `draw()`를 돌려 앱 UI 스레드를 점유하지 않습니다(터치·설정·크기 변경도 같은 스레드). idle 50ms(20fps) · 모션 16ms · 최소 8ms 대기, 잔상 1장. 터치는 `onTouchEvent`(DOWN·POINTER_DOWN·UP)와 `onCommand("android.wallpaper.tap")` 및 이름이 tap/longPress 인 런처 명령까지 받습니다. ticker 전체를 try/catch 로 감싸 어떤 예외에도 프레임 루프가 멈추지 않고, 프레임마다 배경을 먼저 칠해 장면이 죽어도 검은 화면이 되지 않습니다. |
 | `WallpaperConfig.java` | 웹앱이 넘긴 JSON 한 줄을 읽어 색·바디 비율·터치 동작(`tapAction`)을 정합니다(안드로이드 API 없음 → javac 로 단독 검증 가능). |
 | `WallpaperStore.java` | `SharedPreferences`(`shuttlix_wallpaper`) 한 칸에 설정을 **commit() 동기 저장**합니다. |
 | `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. bm-v1.126.0 — 이미 켜져 있는 기기에서도 토스트만 띄우고 닫지 않고 설정 화면을 엽니다(잠금만 설정한 기기에서 홈 화면을 고를 길). |
@@ -138,7 +155,7 @@ java -cp out TestWallpaperMotion     # 84/84 통과 — 앱 타임라인·앱 �
 javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
       test/shim/android/graphics/*.java test/RenderWallpaperArt.java test/RenderWallpaperMotion.java
 java -Djava.awt.headless=true -cp out RenderWallpaperArt downloads/wp-art-v9
-java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v9
+java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v10
 ```
 
 APK 를 만든 뒤에는 안에 실제로 들어갔는지 확인합니다.

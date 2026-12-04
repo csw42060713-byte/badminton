@@ -34,6 +34,22 @@
  *   ② **터치·설정·크기 변경도 렌더 스레드로** — motion·art 를 한 스레드만 만져 락 없이 안전합니다.
  *   ③ **프레임 예약** — 모션 중 16ms / 대기 33ms, 최소 4ms(스레드 starvation 방지).
  *   ④ **배경 먼저** — 장면이 예외로 죽어도 bg 는 이미 그려져 검은 화면이 되지 않습니다.
+ *
+ *  bm-v1.142.0 (APK v10) — 승우 님 녹화 영상: 삼성 One UI 배경화면 선택창(LiveWallpaperPreview)에서
+ *   '배경화면 설정' 버튼은 뜨는데 가운데 점 4개(로딩)만 계속 돌고 바탕화면이 그려지지 않던 문제.
+ *   ① **표면이 준비되면 첫 프레임을 바로 그립니다** — onSurfaceCreated · onSurfaceChanged ·
+ *     onSurfaceRedrawNeeded 에서 visible 과 무관하게 draw() 를 한 번 실행해 unlockCanvasAndPost 까지
+ *     끝냅니다. OS 미리보기는 첫 프레임이 들어올 때까지 로딩 점을 돌리므로, 이 한 장이 없으면
+ *     onVisibilityChanged(true) 가 늦게/안 오는 기기에서 영원히 로딩만 돕니다.
+ *   ② **캔버스는 소프트웨어(lockCanvas) 하나로** — 승우 님 "또 검은 화면이야"(앱 안 미리보기는 정상,
+ *     바탕화면 서비스만 검정). 삼성 One UI 의 WallpaperService Surface 에서 lockHardwareCanvas() 가
+ *     검은 화면으로 남는 사례가 있어 미리보기·홈 화면 모두 lockCanvas 로 그립니다(라이브 배경화면의
+ *     표준 경로). 대신 프레임이 22ms 넘게 걸리면 그만큼 더 쉬어 CPU 점유(duty)를 낮춥니다.
+ *   ③ **첫 프레임 실패 시 다시 시도** — 표면이 아직 준비되지 않아 락이 실패하면 80ms 간격으로 최대 4번
+ *     더 시도하고, 그 뒤에도 미리보기(비표시) 상태면 0.3초·1.2초에 한 장씩 더 그려 둡니다.
+ *   ④ **프레임 예약 중복 방지** — tickerQueued 플래그로 같은 루프가 두 번 돌지 않게 하고,
+ *     표면이 준비된 시점에 visible 이면 그때 ticker 를 시작합니다.
+ *   ⑤ **로그** — adb logcat -s ShuttlixWallpaper 로 '첫 프레임 게시 1080x2400 (미리보기)' 를 확인할 수 있게 했습니다.
  */
 package io.github.csw42060713_byte.badminton;
 
@@ -55,12 +71,16 @@ import android.os.Looper;
 import android.os.Process;
 import android.os.SystemClock;
 import android.service.wallpaper.WallpaperService;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 
 import java.util.Random;
 
 public class ShuttlixWallpaperService extends WallpaperService {
+
+    /** 실기기 로그(adb logcat -s ShuttlixWallpaper)로 첫 프레임이 나갔는지 확인할 수 있게 남깁니다. */
+    static final String TAG = "ShuttlixWallpaper";
 
     /* 프레임 간격 — bm-v1.141.0(APK v9) 실기기 제보 "핸드폰 터치도 잘안되" · "뜨거워졌어" 반영:
      *  · 가만히 있을 때 **50ms(20fps)** — 라켓은 천천히 떠 있고 오라만 숨 쉬므로 20fps 로 충분합니다.
@@ -69,6 +89,8 @@ public class ShuttlixWallpaperService extends WallpaperService {
     private static final long FRAME_MOTION_MS = 16L;
     private static final long FRAME_IDLE_MS = 50L;
     private static final long FRAME_MIN_MS = 8L;
+    /* 한 프레임이 이보다 오래 걸리면(소프트웨어 캔버스·저사양) 그 절반만큼 더 쉽니다 */
+    private static final long FRAME_SLOW_MS = 22L;
     /* 가만히 있어도 움직이는 간격 — 1.8초 뒤 한 번, 그 뒤 15초마다 한 번씩.
      *  12초마다 스매시를 한 번씩 터뜨리면 그때마다 파티클·잔상·셰이더가 몰려 발열이 쌓입니다. */
     private static final long IDLE_FIRST_MS = 1800L;
@@ -96,6 +118,11 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private HandlerThread renderThread = null;
         private volatile Handler handler = null;
         private boolean destroyed = false;
+        /* bm-v1.142.0(APK v10) — 렌더 스레드에서만 만지는 프레임 상태.
+         *  tickerQueued: 같은 ticker 루프를 두 번 예약하지 않기 위한 표시
+         *  framePosted : 마지막 draw() 가 unlockCanvasAndPost 까지 끝냈는지(첫 프레임 재시도 판단) */
+        private boolean tickerQueued = false;
+        private boolean framePosted = false;
 
         private final Random rnd = new Random();
 
@@ -157,6 +184,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private final Runnable ticker = new Runnable() {
             @Override
             public void run() {
+                tickerQueued = false;
                 Handler h = handler;
                 if (h == null || h.getLooper() == null) return;
                 long delay = FRAME_IDLE_MS;
@@ -164,8 +192,11 @@ public class ShuttlixWallpaperService extends WallpaperService {
                     if (visible) {
                         long frameStart = SystemClock.uptimeMillis();
                         boolean busy = draw();
+                        long frameMs = SystemClock.uptimeMillis() - frameStart;
                         long target = busy ? FRAME_MOTION_MS : FRAME_IDLE_MS;
-                        delay = target - (SystemClock.uptimeMillis() - frameStart);
+                        delay = target - frameMs;
+                        /* 프레임이 무거운 기기에서 CPU 를 계속 태우지 않게 — 걸린 시간의 절반은 쉽니다 */
+                        if (frameMs > FRAME_SLOW_MS && delay < frameMs / 2) delay = frameMs / 2;
                     }
                 } catch (Throwable ignored) {
                     /* 한 프레임이 실패해도 다음 프레임은 예약합니다 */
@@ -173,10 +204,20 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 if (visible && !destroyed) {
                     /* 최소 8ms — 한 프레임이 오래 걸려도 같은 스레드를 굶기지 않게 */
                     if (delay < FRAME_MIN_MS) delay = FRAME_MIN_MS;
-                    h.postDelayed(this, delay);
+                    tickerQueued = true;
+                    if (!h.postDelayed(this, delay)) tickerQueued = false;
                 }
             }
         };
+
+        /** 프레임 루프를 한 번만 예약합니다 — 렌더 스레드에서만 부릅니다. */
+        private void ensureTicker() {
+            Handler h = handler;
+            if (h == null || destroyed || !visible) return;
+            if (tickerQueued) return;
+            tickerQueued = true;
+            if (!h.post(ticker)) tickerQueued = false;
+        }
 
         /* ============================================================
          * 렌더 스레드 — 시작 · 정리 · 넘기기
@@ -204,6 +245,91 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 return;
             }
             h.post(r);
+        }
+
+        /* ============================================================
+         * bm-v1.142.0(APK v10) — OS 미리보기 첫 프레임
+         *  삼성 One UI 의 배경화면 선택창(LiveWallpaperPreview)은 첫 프레임이 들어올 때까지 가운데 점 4개
+         *  (로딩)를 돌립니다. onVisibilityChanged(true) 는 늦게 오거나 아예 오지 않을 수 있어, 표면이
+         *  준비된 시점에 visible 과 상관없이 한 장을 그려 로딩을 끝냅니다.
+         * ============================================================ */
+        private void requestFirstFrame() {
+            ensureRenderThread();
+            onRenderThread(new Runnable() {
+                @Override
+                public void run() {
+                    primeFrame(0);
+                }
+            });
+        }
+
+        /** 첫 프레임을 그립니다 — 소프트웨어 캔버스 · 실패하면 80ms 간격으로 다시. 렌더 스레드 전용. */
+        private void primeFrame(final int attempt) {
+            if (destroyed) return;
+            boolean posted = false;
+            try {
+                /* 크기를 아직 모르면 draw() 가 캔버스 크기로 보정해 그립니다(onSurfaceChanged 를
+                 *  보내지 않는 미리보기가 있어도 첫 장이 나가게). */
+                if (w > 0 && h > 0 && (bg == null || bg.getWidth() != w || bg.getHeight() != h)) {
+                    buildBackground();
+                }
+                lastFrameAt = 0L;
+                draw();                            /* 배경 → 장면 → unlockCanvasAndPost 까지 한 번에 */
+                posted = framePosted;
+            } catch (Throwable e) {
+                Log.w(TAG, "첫 프레임 그리기 실패 (시도 " + attempt + ")", e);
+            }
+            if (!posted) {
+                /* 표면이 아직 준비되지 않았거나 락이 실패 — 미리보기 창이 뜨는 순간의 경합을 넘깁니다 */
+                Handler hh = handler;
+                if (attempt < 4 && hh != null && !destroyed) {
+                    hh.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            primeFrame(attempt + 1);
+                        }
+                    }, 80L);
+                } else if (visible) {
+                    /* 홈 화면인데 아직 못 그렸다면 프레임 루프가 계속 시도합니다(검은 채로 멈추지 않게) */
+                    ensureTicker();
+                } else if (hh != null && !destroyed) {
+                    scheduleSettle(0);
+                }
+                return;
+            }
+            if (attempt == 0) {
+                Log.d(TAG, "첫 프레임 게시 " + w + "x" + h + (visible ? " (표시 중)" : " (미리보기)"));
+            }
+            if (visible) {
+                /* 홈 화면 — 표면이 준비된 이 시점에 프레임 루프를 시작합니다 */
+                ensureTicker();
+            } else {
+                /* 미리보기 — OS 가 첫 장을 늦게 합성하거나 표면이 한 번 더 바뀌는 경우를 대비해
+                 *  0.3초·1.2초에 한 장씩 더 그려 둡니다(두 장, 부하 없음). */
+                if (attempt == 0) scheduleSettle(0);
+            }
+        }
+
+        /** 미리보기에서만 쓰는 여분 프레임 — 보이기 시작하면 루프로 넘깁니다. */
+        private void scheduleSettle(final int n) {
+            Handler hh = handler;
+            if (hh == null || destroyed) return;
+            hh.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (destroyed) return;
+                    if (visible) {
+                        ensureTicker();
+                        return;
+                    }
+                    try {
+                        lastFrameAt = 0L;
+                        draw();
+                    } catch (Throwable ignored) {
+                    }
+                    if (n < 2) scheduleSettle(n + 1);
+                }
+            }, n == 0 ? 300L : 900L);
         }
 
         @Override
@@ -240,6 +366,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
             } catch (RuntimeException ignored) {
             }
             Handler h = handler;
+            tickerQueued = false;
             if (h != null) {
                 h.removeCallbacksAndMessages(null);
                 /* 비트맵 정리도 렌더 스레드에서 — 그리던 중인 프레임과 겹치지 않게 */
@@ -280,11 +407,13 @@ public class ShuttlixWallpaperService extends WallpaperService {
                     Handler h = handler;
                     if (h == null) return;
                     h.removeCallbacks(ticker);
+                    tickerQueued = false;
                     if (!on) return;
                     reloadConfig();
                     lastFrameAt = 0L;
                     nextIdleAt = SystemClock.uptimeMillis() + IDLE_FIRST_MS;
-                    h.post(ticker);
+                    /* bm-v1.142.0 — 보이기 시작하면 먼저 한 장을 바로 그리고(첫 프레임) 루프를 겁니다 */
+                    primeFrame(0);
                 }
             });
         }
@@ -295,6 +424,13 @@ public class ShuttlixWallpaperService extends WallpaperService {
             loadedUpdatedAt = WallpaperStore.updatedAt(ShuttlixWallpaperService.this);
             cfg = next;
             art.setConfig(next);
+        }
+
+        @Override
+        public void onSurfaceCreated(SurfaceHolder holder) {
+            super.onSurfaceCreated(holder);
+            /* bm-v1.142.0 — 표면이 생기면 곧바로 첫 프레임을 시도(크기를 아직 몰라도 다음 단계가 잇습니다) */
+            requestFirstFrame();
         }
 
         @Override
@@ -310,8 +446,18 @@ public class ShuttlixWallpaperService extends WallpaperService {
                     motion.setViewport(width, height, d);
                     buildBackground();
                     lastFrameAt = 0L;
+                    /* bm-v1.142.0 — 크기가 정해진 지금이 미리보기 첫 프레임을 그릴 수 있는 첫 시점입니다.
+                     *  visible 과 무관하게 한 장을 그려 OS 미리보기의 로딩 점을 끝냅니다. */
+                    primeFrame(0);
                 }
             });
+        }
+
+        @Override
+        public void onSurfaceRedrawNeeded(SurfaceHolder holder) {
+            super.onSurfaceRedrawNeeded(holder);
+            /* bm-v1.142.0 — OS 가 '다시 그려라'라고 요청하면 그 자리에서 한 장을 그립니다 */
+            requestFirstFrame();
         }
 
         @Override
@@ -322,6 +468,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 public void run() {
                     Handler hh = handler;
                     if (hh != null) hh.removeCallbacks(ticker);
+                    tickerQueued = false;
                     recycle();
                 }
             });
@@ -429,11 +576,10 @@ public class ShuttlixWallpaperService extends WallpaperService {
             nextIdleAt = now + IDLE_EVERY_MS;
             /* bm-v1.141.0 — 대기 프레임은 최대 50ms 뒤에 오므로, 터치하면 그 자리에서 한 프레임을
              *  바로 깨워 손끝 반응이 늦지 않게 합니다(예약된 대기 프레임은 취소하고 다시 잡음). */
+            tickerQueued = false;
             Handler h = handler;
-            if (h != null && visible) {
-                h.removeCallbacks(ticker);
-                h.post(ticker);
-            }
+            if (h != null) h.removeCallbacks(ticker);
+            ensureTicker();
             /* 화면이 안 보이는 상태에서 들어온 터치(잠금 화면 등)도 다음에 보일 때 이어집니다 */
         }
 
@@ -531,7 +677,7 @@ public class ShuttlixWallpaperService extends WallpaperService {
          * ============================================================ */
         private boolean draw() {
             SurfaceHolder holder = getSurfaceHolder();
-            if (holder == null || w <= 0 || h <= 0) return false;
+            if (holder == null) return false;
 
             long now = SystemClock.uptimeMillis();
             float dt = lastFrameAt == 0L ? 0.016f : (now - lastFrameAt) / 1000f;
@@ -547,41 +693,54 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 if (ts != loadedUpdatedAt) reloadConfig();
             }
 
-            /* 가만히 있어도 움직이기 — 런처가 터치를 넘기지 않는 기기에서도 동작을 볼 수 있게.
-             *  손가락이 닿은 뒤 7초 동안은 스스로 움직이지 않습니다. */
-            if (cfg.autoShow && !motion.active() && now >= nextIdleAt
-                    && now - lastTapAt > IDLE_QUIET_MS) {
-                /* 처음엔 스매시(임팩트가 가장 잘 보임), 그 뒤 스매시↔돌리기를 번갈아 */
-                int kind = (idleCount % 2 == 0) ? WallpaperMotion.ACT_SMASH : WallpaperMotion.ACT_SPIN;
-                idleCount++;
-                motion.setViewport(w, h, density);
-                motion.start(kind, cfg, w * 0.5f, h * 0.42f);
-                nextIdleAt = now + IDLE_EVERY_MS;
-            }
-
-            if (bg == null || bg.getWidth() != w || bg.getHeight() != h) buildBackground();
-
-            Canvas c = null;
+            /* bm-v1.142.0 — **소프트웨어 캔버스(lockCanvas) 하나로** 그립니다.
+             *  삼성 One UI 의 WallpaperService Surface 에서 lockHardwareCanvas() 를 쓰면 화면이 검게
+             *  남는 사례가 있어(앱 안 미리보기는 하드웨어 View 캔버스라 정상), 라이브 배경화면의 표준
+             *  경로인 lockCanvas 로 통일했습니다. 대기 20fps·모션 60fps 기준 부하는 프레임 시간의
+             *  절반을 쉬는 FRAME_SLOW_MS 규칙으로 낮춥니다. */
+            Canvas c;
+            framePosted = false;
             try {
-                c = holder.lockHardwareCanvas();
+                c = holder.lockCanvas();
             } catch (Throwable e) {
-                c = null;
-            }
-            if (c == null) {
-                try {
-                    c = holder.lockCanvas();
-                } catch (Throwable e) {
-                    return motion.busy();
-                }
+                return motion.busy();
             }
             if (c == null) return motion.busy();
             try {
-                render(c, dt);
+                /* bm-v1.142.0 — onSurfaceChanged 를 못 받은 기기(삼성 미리보기) 대비:
+                 *  캔버스가 알려 주는 크기로 보정하고 그 위에 그립니다. 크기가 0이면 그리지 않습니다. */
+                if ((w <= 0 || h <= 0) && c.getWidth() > 0 && c.getHeight() > 0) {
+                    w = c.getWidth();
+                    h = c.getHeight();
+                    motion.setViewport(w, h, density);
+                    Log.d(TAG, "표면 크기를 캔버스에서 보정 " + w + "x" + h);
+                }
+                if (w > 0 && h > 0) {
+                    if (bg == null || bg.getWidth() != w || bg.getHeight() != h) buildBackground();
+
+                    /* 가만히 있어도 움직이기 — 런처가 터치를 넘기지 않는 기기에서도 동작을 볼 수 있게.
+                     *  손가락이 닿은 뒤 4초 동안은 스스로 움직이지 않습니다. */
+                    if (cfg.autoShow && !motion.active() && now >= nextIdleAt
+                            && now - lastTapAt > IDLE_QUIET_MS) {
+                        /* 처음엔 스매시(임팩트가 가장 잘 보임), 그 뒤 스매시↔돌리기를 번갈아 */
+                        int kind = (idleCount % 2 == 0) ? WallpaperMotion.ACT_SMASH : WallpaperMotion.ACT_SPIN;
+                        idleCount++;
+                        motion.setViewport(w, h, density);
+                        motion.start(kind, cfg, w * 0.5f, h * 0.42f);
+                        nextIdleAt = now + IDLE_EVERY_MS;
+                    }
+
+                    render(c, dt);
+                } else {
+                    /* 크기를 모르는 첫 순간에도 검은 채로 두지 않고 바탕색은 칠해 둡니다 */
+                    c.drawColor(0xFF04060A);
+                }
             } catch (Throwable e) {
                 /* 한 프레임이 실패해도 배경화면은 계속 떠 있어야 합니다 */
             } finally {
                 try {
                     holder.unlockCanvasAndPost(c);
+                    framePosted = true;
                 } catch (Throwable ignored) {
                 }
             }
