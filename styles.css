@@ -7967,7 +7967,6 @@ body {
   background: linear-gradient(135deg, #c6f24e, #93e83c);
   box-shadow: 0 8px 20px rgba(198,242,78,0.22);
 }
-.rkbrag__go span { margin-right: 6px; }
 .rkbrag__go:active { transform: scale(0.98); }
 .rkbrag__hint { margin: 6px 2px 0; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
 
@@ -10204,3 +10203,38 @@ html, body {
 .ipwa__tip--quiet { font-size: 11px; margin-top: 8px; }
 
 .btn.is-done { background: var(--accent-soft); color: var(--text); }
+
+/* ============================================================
+ * 2026-12-04 점심 점검 미리보기
+ *   ① 알림 · 편지지 — 지금 알림이 오는 길을 맨 위 한 줄로
+ *   ② 내 커스텀 라켓 — 자랑 카드와 공유 카드를 목적·담기는 것 두 줄로 구분
+ * ============================================================ */
+
+/* ① 지금 이 기기에서 알림이 오는 길 — 패널 맨 위 요약 */
+.nnow {
+  margin: 2px 0 10px; padding: 11px 13px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card-2);
+}
+.nnow.is-on { border-color: var(--accent-line); background: var(--accent-soft); }
+.nnow__k {
+  display: inline-block; font-size: 10.5px; font-weight: 900; letter-spacing: -0.1px;
+  color: var(--muted);
+}
+.nnow.is-on .nnow__k { color: var(--accent); }
+.nnow__v { margin: 4px 0 0; font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; color: var(--text); word-break: keep-all; }
+.nnow__s { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+.pushsteps__h { margin: 12px 2px 0; font-size: 11px; font-weight: 900; letter-spacing: -0.1px; color: var(--muted); }
+
+/* ② 라켓 공유 두 버튼 — 목적(굵게) + 담기는 것(작게) */
+.rkbrag { display: grid; gap: 6px; }
+.rkbrag__go, .rkbrag__share {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 52px; padding: 9px 13px; text-align: left; font: inherit;
+}
+.rkbrag__share { margin-top: 0; }
+.rkbrag__ico { flex: none; font-size: 19px; line-height: 1; }
+.rkbrag__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rkbrag__go .rkbrag__lbl { font-size: 14px; font-weight: 900; letter-spacing: -0.2px; }
+.rkbrag__share .rkbrag__lbl { font-size: 13px; font-weight: 900; letter-spacing: -0.2px; color: var(--text); }
+.rkbrag__sub { font-size: 11px; font-weight: 700; line-height: 1.35; opacity: 0.72; word-break: keep-all; }
+.rkbrag__share .rkbrag__sub { color: var(--muted); opacity: 1; }

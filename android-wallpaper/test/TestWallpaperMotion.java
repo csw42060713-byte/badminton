@@ -1,5 +1,5 @@
 /*
- * WallpaperMotion 단독 검증 — 안드로이드 없이 javac/java 로 돌립니다 (bm-v1.140.0 / APK v8)
+ * WallpaperMotion 단독 검증 — 안드로이드 없이 javac/java 로 돌립니다 (bm-v1.141.0 / APK v9)
  *
  *   javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
  *         test/shim/android/graphics/*.java test/TestWallpaperMotion.java
@@ -69,7 +69,7 @@ public class TestWallpaperMotion {
     }
 
     public static void main(String[] args) throws Exception {
-        System.out.println("[WallpaperMotion] 바탕화면·미리보기 공용 동작 검증 (APK v8)");
+        System.out.println("[WallpaperMotion] 바탕화면·미리보기 공용 동작 검증 (APK v9)");
 
         /* ---------- ① 스매시 타임라인 · 스윙 곡선 ---------- */
         near(WallpaperMotion.smashAngleAt(0f), 0f, 0.001f, "스매시 시작은 제자리");
@@ -217,6 +217,100 @@ public class TestWallpaperMotion {
         painted += pixels(WallpaperMotion.ACT_SMASH, 0.42f, "smash", cfgOf("showcase", "celestial"));
         painted += pixels(WallpaperMotion.ACT_SPIN, 0.90f, "spin", cfgOf("prismspin", "celestial"));
         check(painted > 0, "동작 그림이 픽셀을 남긴다 (" + painted + ")");
+
+        /* ---------- ⑦ v9 — 프레임 예산·런타임 안전 가드 ---------- */
+        /* 바탕화면은 busy() 로 다음 프레임을 16ms(모션)/33ms(대기)로 고릅니다 */
+        WallpaperMotion bm = new WallpaperMotion();
+        bm.setViewport(1080, 2400, 2.75f);
+        check(!bm.busy(), "가만히 있을 때는 대기 프레임 — busy false");
+        bm.start(WallpaperMotion.ACT_SMASH, CFG, 540f, 800f);
+        check(bm.busy(), "스매시 중에는 60fps — busy true");
+        for (int i = 0; i < 90; i++) bm.update(0.02f, CFG, PAD, 540f, 1200f, 1.8f);
+        check(!bm.active(), "동작은 1.25초에 끝난다");
+        bm.clearEffects();
+        check(!bm.busy(), "효과까지 모두 사라지면 대기 프레임으로 돌아간다");
+
+        /* 셰이더 반지름·좌표 가드 — NaN·0·Infinity 가 들어가도 예외 없이 그려야 합니다 */
+        near(WallpaperArt.safeRadius(Float.NaN), 1f, 0.0001f, "반지름 NaN → 1(0 반지름 예외 방지)");
+        near(WallpaperArt.safeRadius(0f), 1f, 0.0001f, "반지름 0 → 1");
+        near(WallpaperArt.safeRadius(Float.POSITIVE_INFINITY), 1f, 0.0001f, "반지름 Infinity → 1");
+        near(WallpaperArt.safeCoord(Float.POSITIVE_INFINITY), 0f, 0.0001f, "좌표 Infinity → 0");
+        check(WallpaperArt.linear(0f, 0f, 0f, 0f, new int[]{0xFFFFFFFF, 0},
+                new float[]{0f, 1f}, android.graphics.Shader.TileMode.CLAMP) != null,
+                "시작·끝이 같은 LinearGradient 도 예외 없이 만듭니다");
+        check(WallpaperArt.radial(0f, 0f, 0f, new int[]{0xFFFFFFFF, 0},
+                new float[]{0f, 1f}, android.graphics.Shader.TileMode.CLAMP) != null,
+                "반지름 0 인 RadialGradient 도 예외 없이 만듭니다");
+
+        /* 몸통 규격이 0 으로 깨진 설정 — 한 프레임(그리기 한 번)이 죽지 않아야 합니다 */
+        WallpaperConfig broken = WallpaperConfig.parse(CFG.toJson());
+        broken.rx = 0f;
+        broken.ry = 0f;
+        broken.hoop = 0f;
+        broken.shaftLen = 0;
+        broken.gripLen = 0;
+        boolean survived = true;
+        try {
+            BufferedImage img2 = new BufferedImage(300, 600, BufferedImage.TYPE_INT_ARGB);
+            Canvas c2 = new Canvas(img2);
+            WallpaperArt ba = new WallpaperArt(broken);
+            ba.drawScene(c2, 1f);
+            WallpaperMotion mb = new WallpaperMotion();
+            mb.setViewport(300, 600, 2f);
+            mb.start(WallpaperMotion.ACT_SMASH, broken, 150f, 250f);
+            for (int i = 0; i < 80; i++) mb.update(0.02f, broken, 0f, 150f, 250f, 1f);
+            mb.drawTrail(c2, broken, 0f, new WallpaperMotion.Painter() {
+                public void paint(Canvas cc) { }
+            });
+            mb.pushRacket(c2, broken, 0f);
+            mb.popRacket(c2);
+            mb.drawEffects(c2, broken);
+        } catch (Throwable e) {
+            survived = false;
+            System.out.println("    깨진 규격 그리기 예외: " + e);
+        }
+        check(survived, "규격이 0 인 깨진 설정도 예외 없이 그린다(검은 화면 방지 가드)");
+
+        /* 오라 빛줄기 10가닥 — 프레임당 새 Shader 없이 그려도 픽셀이 남는지 */
+        BufferedImage img3 = new BufferedImage(300, 600, BufferedImage.TYPE_INT_ARGB);
+        Canvas c3 = new Canvas(img3);
+        c3.drawColor(0xFF04060A);
+        WallpaperArt aa = new WallpaperArt(CFG);
+        c3.save();
+        c3.translate(150f, 300f);
+        c3.scale(0.6f, 0.6f);
+        aa.drawBehind(c3, 2.2f);
+        c3.restore();
+        int auraPx = 0;
+        for (int y = 0; y < 600; y += 2) {
+            for (int x = 0; x < 300; x += 2) {
+                if ((img3.getRGB(x, y) & 0xFFFFFF) != 0x04060A) auraPx++;
+            }
+        }
+        check(auraPx > 300, "오라 빛줄기가 셰이더 없이도 보인다 (" + auraPx + " 픽셀)");
+
+        /* 가만히 있는 동안 새 셰이더가 거의 생기지 않는지 — 발열의 핵심 지표 */
+        BufferedImage warmImg = new BufferedImage(360, 720, BufferedImage.TYPE_INT_ARGB);
+        Canvas wc = new Canvas(warmImg);
+        WallpaperArt wa = new WallpaperArt(CFG);
+        for (int i = 0; i < 160; i++) {
+            wc.save();
+            wc.translate(180f, 360f);
+            wa.drawBehind(wc, i * 0.05f);
+            wa.drawRacket(wc, i * 0.05f);
+            wc.restore();
+        }
+        int shaderBefore = WallpaperArt.shaderAllocations;
+        for (int i = 0; i < 30; i++) {
+            wc.save();
+            wc.translate(180f, 360f);
+            wa.drawBehind(wc, 1f + i * 0.05f);
+            wa.drawRacket(wc, 1f + i * 0.05f);
+            wc.restore();
+        }
+        int shaderAfter = WallpaperArt.shaderAllocations;
+        check(shaderAfter - shaderBefore <= 6,
+                "가만히 30프레임에 새 셰이더 " + (shaderAfter - shaderBefore) + "개(발열 방지 · 캐시 재사용)");
 
         System.out.println((fail == 0 ? "  ✓ " : "  ✗ ") + pass + "/" + (pass + fail) + " 통과");
         if (fail > 0) System.exit(1);

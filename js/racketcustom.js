@@ -6705,13 +6705,27 @@
     return wrap;
   }
 
-  /* 시트 3D 바로 아래 — 📸 자랑하기 원탭 */
+  /* 시트 3D 바로 아래 — 공유 입구 두 가지 (2026-12-04 점심 점검)
+   *  '📸 내 라켓 자랑하기'와 '공유 카드로 만들기'가 나란히 있어 무엇이 다른지
+   *  한눈에 안 들어오던 문제로, 목적을 제목으로 올리고 무엇이 담기는지 한 줄로 쪼갰습니다.
+   *  · 왼쪽 자리(초록): 지금 3D 라켓만 담은 자랑 카드 (data-rk-brag)
+   *  · 오른쪽 자리(테두리): 오늘 기록·파츠·친구 코드까지 담는 공유 카드 (data-rk-share)
+   *  두 버튼의 동작·data 속성은 그대로입니다. */
   function bragHtml() {
     return '<div class="rkbrag">' +
-      '<button type="button" class="rkbrag__go" data-rk-brag="1" aria-label="지금 3D 라켓을 인스타 자랑 카드로 만들기">' +
-        '<span aria-hidden="true">📸</span> 내 라켓 자랑하기</button>' +
-      '<button type="button" class="rkbrag__share" data-rk-share="1" aria-label="지금 라켓을 인스타 공유 카드로 만들기">공유 카드로 만들기</button>' +
-      '<p class="rkbrag__hint">자랑 카드는 지금 3D 그대로 · 공유 카드는 기록·파츠·친구 코드까지 한 장으로</p>' +
+      '<button type="button" class="rkbrag__go" data-rk-brag="1" aria-label="지금 3D 라켓만 사진 카드로 저장하기">' +
+        '<span class="rkbrag__ico" aria-hidden="true">📸</span>' +
+        '<span class="rkbrag__txt">' +
+          '<span class="rkbrag__lbl">3D 라켓만 저장</span>' +
+          '<span class="rkbrag__sub">내 라켓 자랑하기 · 지금 입은 라켓 그대로, 기록은 빠져요</span>' +
+        '</span></button>' +
+      '<button type="button" class="rkbrag__share" data-rk-share="1" aria-label="오늘 기록과 라켓을 인스타 공유 카드로 만들기">' +
+        '<span class="rkbrag__ico" aria-hidden="true">📊</span>' +
+        '<span class="rkbrag__txt">' +
+          '<span class="rkbrag__lbl">기록 + 라켓 공유 카드</span>' +
+          '<span class="rkbrag__sub">공유 카드로 만들기 · 오늘 기록·파츠·친구 코드까지 한 장</span>' +
+        '</span></button>' +
+      '<p class="rkbrag__hint">둘 다 인스타 피드·스토리로 저장돼요 · 위는 3D 라켓 한 장, 아래는 기록까지 담아요</p>' +
       '</div>';
   }
 

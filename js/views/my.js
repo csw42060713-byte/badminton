@@ -855,11 +855,59 @@
     return { id: 'ready', label: 'Firebase 연결 준비됨 · 곧 켜져요', permission: 'default', firebaseReady: false };
   }
 
+  /* 2026-12-04 점심 점검 — 알림이 실제로 오는 길을 패널 맨 위에서 한 줄로 알려 줍니다.
+   *  · '새 메시지 알림 켬'인데 '실시간 알림 (앱 켜짐) 꺼짐'으로 보여 헷갈리던 문제:
+   *    앱을 켜 둔 동안 오는 알림은 '새 메시지 알림' 스위치를 따르도록 맞췄습니다.
+   *  · '브라우저 알림이 차단되어 있어요'는 아래 browserNotifyLine 한 곳에서만 말합니다(두 번 겹침 제거). */
+  function notifPermission() {
+    return (typeof Notification !== 'undefined' && Notification.permission) || 'unsupported';
+  }
+
+  function alarmNow(state) {
+    var notifyOn = prefOn(state, 'notify');
+    var perm = notifPermission();
+    var pushOn = !!(state && state.prefs && state.prefs.push === true);
+    var bg = (BM.push && BM.push.background) ? BM.push.background() : { id: 'ready' };
+    var ways = [];
+    if (notifyOn) ways.push('앱 안 배너 · 짧은 진동');
+    if (notifyOn && perm === 'granted') ways.push('브라우저 알림');
+    if (pushOn && bg.id === 'linked') ways.push('앱 닫힌 폰 알림');
+    var sub;
+    if (!notifyOn) sub = '새 메시지 알림을 켜면 앱 안 배너와 짧은 진동으로 바로 알려 드려요.';
+    else if (perm === 'denied') sub = '브라우저 알림은 꺼져 있어 앱을 열어 둔 동안만 알려 드려요.';
+    else if (perm === 'granted') sub = '앱을 켜 두지 않아도 다른 탭에서 브라우저 알림으로 알려 드려요.';
+    else if (perm === 'default') sub = '아래에서 브라우저 알림을 허용하면 앱 밖에서도 알려 드려요.';
+    else sub = '이 브라우저에서는 앱 안 배너로만 알려 드려요.';
+    return '<div class="nnow' + (notifyOn ? ' is-on' : '') + '" data-alarm-now>' +
+      '<span class="nnow__k">' + (notifyOn ? '지금 알림 받는 중' : '지금 알림 꺼짐') + '</span>' +
+      '<p class="nnow__v" data-alarm-now-ways>' + U.esc(ways.length ? ways.join(' · ') : '받는 알림 없음') + '</p>' +
+      '<p class="nnow__s">' + U.esc(sub) + '</p></div>';
+  }
+
+  /* 브라우저 알림 권한 — 같은 안내를 두 번 하지 않도록 이 한 곳에서만 보여 줍니다. */
+  function browserNotifyLine() {
+    var perm = notifPermission();
+    if (perm === 'granted') {
+      return '<p class="hint" data-notify-perm="granted">' + UI.icon('bell') +
+        '브라우저 알림이 허용되어 있어요. 다른 탭·백그라운드에서도 알려 줘요.</p>';
+    }
+    if (perm === 'denied') {
+      return '<p class="hint" data-notify-perm="denied">브라우저 알림이 차단되어 있어요. ' +
+        '폰 설정 &gt; 사이트 설정에서 이 사이트 알림을 허용하면 켜져요.</p>';
+    }
+    if (perm === 'default') {
+      return '<button type="button" class="linkbtn" data-act="allow-notify" data-notify-perm="default">' +
+        '브라우저 알림 허용하기</button>';
+    }
+    return '<p class="hint" data-notify-perm="unsupported">이 브라우저는 시스템 알림을 지원하지 않아요. 앱 안 배너로 알려 드려요.</p>';
+  }
+
   function pushRow(state) {
     var on = !!(state && state.prefs && state.prefs.push === true);
     var st = pushStatusOf();
+    /* 차단 안내는 위 browserNotifyLine 이 이미 합니다 — 여기서는 앱 닫힌 알림에 필요한 것만 적습니다 */
     var hint = st.id === 'denied'
-      ? '브라우저 알림이 차단되어 있어요. 폰 설정 > 사이트 설정에서 이 사이트 알림을 허용하면 켜져요.'
+      ? '앱을 닫아 둔 알림은 브라우저 알림 허용과 스토어 앱 설치가 함께 필요해요.'
       : st.id === 'unsupported'
         ? '이 브라우저는 실시간 푸시를 지원하지 않아요. 앱 안 배너로 알려 드려요.'
         : st.firebaseReady
@@ -877,19 +925,21 @@
   /* bm-v1.77.0 — 알림이 어느 길로 오는지 두 줄로 나눠 보여 줍니다.
    *   1) 실시간 알림 (앱 켜짐) : 앱을 열어 둔 동안 화면 배너·진동·브라우저 알림
    *   2) 백그라운드 푸시 (앱 닫힘) : 스토어 앱(FCM)이 토큰을 넘겨 주면 폰 알림으로 */
+  /* 2026-12-04 점심 점검 — 1번 줄(앱 켜짐)은 '새 메시지 알림' 스위치를 따릅니다.
+   *  예전에는 푸시 스위치·브라우저 권한을 함께 봐서, 새 메시지 알림이 켜져 있어도 꺼짐으로 보였습니다. */
   function pushSteps(state) {
-    var on = !!(state && state.prefs && state.prefs.push === true);
-    var st = pushStatusOf();
+    var notifyOn = prefOn(state, 'notify');
+    var perm = notifPermission();
     var bg = (BM.push && BM.push.background) ? BM.push.background() : { id: 'ready', label: '스토어 앱 연결 준비', detail: '' };
-    var liveOn = on && st.permission === 'granted';
-    var liveLabel = liveOn ? '켜짐' : (on ? '권한 필요' : '꺼짐');
-    var liveHint = liveOn
-      ? '새 채팅·신청이 오면 화면 위 배너·짧은 진동으로 바로 알려 드려요.'
-      : on
-        ? '브라우저 알림을 허용하면 앱을 켜 둔 동안 바로 알려 드려요.'
-        : '스위치를 켜면 앱을 켜 둔 동안 바로 알려 드려요.';
+    var liveOn = notifyOn;
+    var liveLabel = !notifyOn ? '꺼짐' : (perm === 'granted' ? '켜짐' : '앱 안에서만');
+    var liveHint = !notifyOn
+      ? '위의 새 메시지 알림을 켜면 앱을 켜 둔 동안 바로 알려 드려요.'
+      : '새 채팅·신청이 오면 화면 위 배너·짧은 진동으로 바로 알려 드려요.' +
+        (perm === 'granted' ? ' 브라우저 알림도 함께 와요.' : '');
     var bgHint = String(bg.detail || '앱을 설치하고 알림을 켜면 이 기기가 연결돼요.');
-    return '<div class="pushsteps" data-push-steps>' +
+    return '<p class="pushsteps__h" data-push-steps-head>알림이 오는 길</p>' +
+      '<div class="pushsteps" data-push-steps>' +
       step('live', '실시간 알림 (앱 켜짐)', liveLabel, liveHint, liveOn) +
       step('bg', '백그라운드 푸시 (앱 닫힘)', String(bg.label || ''), bgHint, bg.id === 'linked') +
       '</div>';
@@ -903,21 +953,19 @@
   }
 
   function alarmPanel(state) {
-    var perm = (typeof Notification !== 'undefined' && Notification.permission) || 'unsupported';
-    var hint = perm === 'granted' ? '<p class="hint">브라우저 알림이 허용되어 있어요. 다른 탭·백그라운드에서도 알려 줘요.</p>'
-      : perm === 'denied' ? '<p class="hint">브라우저 알림이 차단되어 있어요. 앱 안 배너와 진동으로만 알려 드려요.</p>'
-      : perm === 'default' ? '<button type="button" class="linkbtn" data-act="allow-notify">브라우저 알림 허용하기</button>'
-      : '<p class="hint">이 브라우저는 시스템 알림을 지원하지 않아요. 앱 안 배너로 알려 드려요.</p>';
-    return prefRow(state, 'notify', '새 메시지 알림', '상대의 새 메시지·1:1 요청이 오면 앱 안 배너·브라우저 알림·짧은 진동으로 알려 줘요.') +
-      hint +
+    return alarmNow(state) +
+      prefRow(state, 'notify', '새 메시지 알림', '상대의 새 메시지·1:1 요청이 오면 앱 안 배너와 짧은 진동으로 알려 줘요.') +
+      browserNotifyLine() +
       pushRow(state) +
       prefRow(state, 'letter', '편지지 형식 사용', '끄면 1:1 요청을 보낼 때와 받을 때 모두 편지지 대신 간단한 요청 카드로 보여요.') +
       '<p class="hint">이 기기에만 저장돼요. 끄고 켜도 보낸 요청과 기록은 그대로예요.</p>';
   }
 
+  /* 접힌 묶음 제목 옆 요약 — 브라우저 알림이 막혀 있으면 그 이유까지 한눈에 */
   function alarmSummary(state) {
     return '알림 ' + (prefOn(state, 'notify') ? '켬' : '끔') + ' · 편지지 ' + (prefOn(state, 'letter') ? '켬' : '끔') +
-      (state && state.prefs && state.prefs.push === true ? ' · 푸시 켬' : '');
+      (state && state.prefs && state.prefs.push === true ? ' · 푸시 켬' : '') +
+      (notifPermission() === 'denied' ? ' · 브라우저 차단' : '');
   }
 
   /* ---------- 인스타 공유 카드 (bm-v1.57.0 → v1.61.0 → v1.62.0) ----------
@@ -990,7 +1038,9 @@
       (queued || skipped
         ? '<button type="button" class="linkbtn" data-act="clear-queue">대기 중 비우기</button>' +
           '<p class="hint">비우면 이 기기에 남은 보내지 못한 저장만 사라져요. 서버에 이미 저장된 기록은 그대로예요.</p>'
-        : '<p class="hint">보내지 못한 저장이 없어요. 기록은 저장되는 대로 서버에 올라갑니다.</p>') +
+        : '<p class="hint">' + (localOnly(state)
+          ? '보내지 못한 저장이 없어요. 기록은 이 기기에만 저장돼요.'
+          : '보내지 못한 저장이 없어요. 기록은 저장되는 대로 서버에 올라갑니다.') + '</p>') +
       '</div>';
   }
 
@@ -1016,9 +1066,11 @@
         : '이 기기 브라우저에 저장돼요. 로그인하면 실시간 서버에 쌓입니다.';
     var tools =
       '<div class="row gap8 mt8">' +
-      '<button class="btn btn--ghost grow" data-act="connect">' + UI.icon('edit') +
+      '<button class="btn btn--ghost grow" data-act="export">JSON 내보내기</button>' +
+      '<button class="btn btn--ghost grow" data-act="import">JSON 가져오기(복원)</button></div>' +
+      '<button class="btn btn--ghost btn--sm mt8" data-act="connect">' + UI.icon('edit') +
       (live ? '시트로 바꾸기' : '시트 연결') + '</button>' +
-      '<button class="btn btn--ghost grow" data-act="export">JSON 내보내기</button></div>' +
+      '<p class="hint" data-import-hint>내보낸 JSON 파일을 고르면 형식을 확인한 뒤 되살려요. 같은 기록은 두 번 들어가지 않아요.</p>' +
       (!live && signed
         ? '<button class="btn btn--primary btn--sm mt8" data-act="use-supabase">실시간 서버(Supabase)로 바꾸기</button>'
         : '') +
@@ -1044,6 +1096,15 @@
           '<summary>고급 · 시트 연결 · JSON 백업</summary>' +
           '<div class="adv__body">' + tools + syncPanel(state) + '</div></details>') +
       ((state.mode === 'local' && isGuest()) ? '<button class="linkbtn mt8" data-act="reset-demo">저장된 기록 모두 지우기</button>' : '');
+  }
+
+  /* 이 기기에만 저장되는 모드인가 — 체험 모드(local)는 서버로 보내지 않습니다.
+   * 2026-12-04 점심 점검 — 체험 모드에서도 "서버에 올라갑니다"고 적혀 아래
+   * '개인정보 · 계정'의 "이 기기에만 저장돼요"와 어긋나던 문구를 맞춥니다. */
+  function localOnly(state) {
+    var mode = state && state.mode;
+    if (mode) return mode === 'local';
+    return isGuest();
   }
 
   /* 시트·백업 도구를 접기 없이 보여 줄 사람 — 관리자이거나 이미 시트로 쓰는 계정 */
@@ -1544,6 +1605,11 @@
         if (ev.target.closest('[data-act="export"]')) {
           ev.preventDefault();
           exportJson(ctx);
+          return;
+        }
+        if (ev.target.closest('[data-act="import"]')) {
+          ev.preventDefault();
+          openImportPicker(ctx);
           return;
         }
         /* v1.55 — 차단한 사람 해제 */
@@ -2498,6 +2564,91 @@
     });
   }
 
+  /* ---------- JSON 백업 복원 (2026-12-04 점심 점검) ----------
+   * 예전엔 'JSON 내보내기'만 있어 백업 파일을 되살릴 길이 없었습니다.
+   *  · 내보내기 형식({ exportedAt, columns, rows })과 rows 배열만 있는 파일을 모두 받습니다.
+   *  · 26칸(D.COLS) 배열이거나 컴럼 이름을 키로 가진 객체 행만 통과시키고,
+   *    ID·유형이 없는 줄은 버립니다(다른 앱 JSON을 잘못 골랐을 때를 대비).
+   *  · 적용 전에 확인 시트에서 건수를 보여 주고 '복원하기'를 눌러야 들어갑니다. */
+  function cellsFromBackupRow(r) {
+    if (Array.isArray(r)) {
+      var cells = r.slice(0, D.COLS.length);
+      while (cells.length < D.COLS.length) cells.push('');
+      return cells.map(function (v) { return v == null ? '' : String(v); });
+    }
+    if (r && typeof r === 'object') {
+      var out = [];
+      for (var i = 0; i < D.COLS.length; i++) {
+        var v = r[D.COLS[i]];
+        out.push(v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v)));
+      }
+      return out;
+    }
+    return null;
+  }
+
+  function parseBackup(text) {
+    var raw;
+    try { raw = JSON.parse(String(text == null ? '' : text)); }
+    catch (e) { return { ok: false, message: 'JSON 파일을 읽지 못했어요. 파일이 깨졌는지 확인해 주세요.' }; }
+    var list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' && Array.isArray(raw.rows) ? raw.rows : null);
+    if (!list) return { ok: false, message: '셔틀릭스 백업 파일이 아니에요. JSON 내보내기로 받은 파일을 골라 주세요.' };
+    var rows = [], bad = 0;
+    list.forEach(function (r) {
+      var cells = cellsFromBackupRow(r);
+      if (!cells) { bad++; return; }
+      var id = String(cells[D.COL['ID']] || '').trim();
+      var type = String(cells[D.COL['유형']] || '').trim();
+      if (!id || !type) { bad++; return; }
+      rows.push(cells);
+    });
+    if (!rows.length) return { ok: false, message: '되살릴 기록이 없어요. 셔틀릭스에서 내보낸 JSON인지 확인해 주세요.' };
+    var extra = bad ? ' (형식이 맞지 않는 ' + bad + '건은 건너뜀)' : '';
+    return {
+      ok: true, rows: rows, count: rows.length, bad: bad,
+      exportedAt: String((!Array.isArray(raw) && raw.exportedAt) || ''),
+      message: '백업 파일에서 기록 ' + rows.length + '건을 찾았어요' + extra + '.',
+      question: '백업 파일에서 기록 ' + rows.length + '건을 찾았어요' + extra +
+        '. 지금 기기 기록에 더할까요? 같은 ID로 이미 있는 기록은 두 번 들어가지 않아요.'
+    };
+  }
+
+  function openImportPicker(ctx) {
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json';
+    inp.setAttribute('data-import-file', '1');
+    inp.style.position = 'fixed';
+    inp.style.left = '-9999px';
+    var clean = function () { if (inp.parentNode) inp.parentNode.removeChild(inp); };
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) { clean(); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { UI.toast('파일을 읽지 못했어요', 'error'); clean(); };
+      reader.onload = function () {
+        var res = parseBackup(reader.result);
+        if (!res.ok) { UI.toast(res.message, 'error'); clean(); return; }
+        UI.confirm(res.question, '복원하기').then(function (ok) {
+          clean();
+          if (!ok) return;
+          var out = (ctx.actions && ctx.actions.importRows) ? ctx.actions.importRows(res.rows) : null;
+          if (!out || out.ok === false) { UI.toast('복원하지 못했어요', 'error'); return; }
+          UI.toast('기록 ' + out.added + '건을 되살렸어요' +
+            (out.skipped ? ' · 이미 있던 ' + out.skipped + '건은 그대로' : ''));
+          if (ctx.refresh) ctx.refresh();
+        });
+      };
+      reader.readAsText(f);
+    });
+    document.body.appendChild(inp);
+    inp.click();
+    /* 파일 창을 그냥 닫으면 change 가 오지 않으니 1분 뒤에는 정리합니다 */
+    if (typeof setTimeout === 'function') setTimeout(clean, 60000);
+    return inp;
+  }
+
   function exportJson(ctx) {
     var rows = ctx.store.state.rows || [];
     var payload = JSON.stringify({ exportedAt: U.stamp(), columns: D.COLS, rows: rows }, null, 2);
@@ -2524,6 +2675,10 @@
   BM.views.my.blockPanel = blockPanel;               /* 테스트·점검용 (v1.55: 차단한 사람 목록) */
   BM.views.my.connectDefaults = connectDefaults;     /* 테스트·점검용 (기본 채움 값) */
   BM.views.my.alarmPanel = alarmPanel;               /* 테스트·점검용 (알림·편지지 설정) */
+  BM.views.my.alarmNow = alarmNow;                   /* 테스트·점검용 (지금 알림 한 줄 요약) */
+  BM.views.my.alarmSummary = alarmSummary;           /* 테스트·점검용 (접힌 제목 요약) */
+  BM.views.my.browserNotifyLine = browserNotifyLine; /* 테스트·점검용 (브라우저 권한 한 줄) */
+  BM.views.my.parseBackup = parseBackup;             /* 테스트·점검용 (JSON 복원 검증) */
   BM.views.my.prefRow = prefRow;                     /* 테스트·점검용 */
   BM.views.my.pushRow = pushRow;                     /* 테스트·점검용 (v1.57 푸시 알림 상태) */
   BM.views.my.pushSteps = pushSteps;                 /* 테스트·점검용 (v1.77 실시간·백그라운드 두 줄) */
