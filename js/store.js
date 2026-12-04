@@ -2859,6 +2859,29 @@
         });
       },
 
+      /* JSON 백업 복원 (2026-12-04 점심 점검) — 내보낸 파일의 행을 이 기기 기록에 더합니다.
+       *  · 같은 ID가 이미 있으면 건너뜁니다 — 지금 쓰는 기록을 덮어쓰지 않습니다.
+       *  · 새 행만 대기열(append)에 넣어 서버 모드에서는 평소처럼 올라갑니다. */
+      importRows: function (rows) {
+        var list = Array.isArray(rows) ? rows : [];
+        var have = {};
+        (state.rows || []).forEach(function (r) { if (r && r[0] != null) have[String(r[0])] = true; });
+        var added = 0, skipped = 0;
+        list.forEach(function (cells) {
+          if (!Array.isArray(cells)) { skipped++; return; }
+          var row = cells.slice(0, D.COLS.length).map(function (v) { return v == null ? '' : String(v); });
+          while (row.length < D.COLS.length) row.push('');
+          var id = String(row[0] || '');
+          if (!id || have[id]) { skipped++; return; }
+          have[id] = true;
+          state.rows.push(row);
+          enqueue({ kind: 'append', row: row, clientId: U.clientId() });
+          added++;
+        });
+        if (added) { recompute(); emit(); }
+        return { ok: true, added: added, skipped: skipped };
+      },
+
       /* 계정 삭제(탈퇴): 시트(서버)의 내 기록을 지우고 화면 상태도 비웁니다.
        * 실패하면 아무것도 지우지 않고 오류를 그대로 돌려줍니다(부분 삭제 방지). */
       deleteAccount: function () {

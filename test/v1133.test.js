@@ -158,7 +158,7 @@
     includes(act, 'motion.drawEffects(c, k)', '미리보기 임팩트');
   });
 
-  test('v1.133 앱: 돌리기는 그립이 아니라 제자리 회전 — bm-v1.140.0 앱 motionPose 그대로', function () {
+  test('v1.133 앱: 돌리기는 그립이 아니라 제자리 회전 — bm-v1.141.0 앱 motionPose 그대로', function () {
     if (!hasNode) return;
     var mo = readRoot('android-wallpaper/WallpaperMotion.java');
     /* v8: 화면 안 roll 회전 + 회전 중 살짝 작아지는 원근 + 좌우/앞뒤 3D 회전(yaw·pitch) */
@@ -314,15 +314,15 @@
 
   test('v1.133 버전: sw · app · push · 3D rev · TWA · 테스트 목록 · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.140.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.140.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.140.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.140.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.141.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.141.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.141.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.141.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261204-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.140.0', 'TWA 이름');
-    eq(twa.appVersionCode, 134, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.140.0', 'README 이력');
+    eq(twa.appVersionName, '1.141.0', 'TWA 이름');
+    eq(twa.appVersionCode, 135, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.141.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1133.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
     includes(readRoot('android-wallpaper/README.md'), 'bm-v1.133.0', '안드로이드 README 이력');
