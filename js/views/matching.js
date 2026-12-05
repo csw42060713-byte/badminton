@@ -117,6 +117,21 @@
     return state.ui.matchSort === 'recent' ? 'recent' : 'score';
   }
 
+  /* '전체 선수 보기'로 들어온 상태인지 — 이때만 14일 넘게 쉬는 선수까지 보입니다 */
+  function showsResting(state) {
+    return !!(state && state.ui && state.ui.matchShowRest);
+  }
+
+  /* 정렬 버튼 — 지금 고른 기준이 눌린 상태로 뚜렷이 보이게 aria-pressed까지 맞춥니다 */
+  function sortSeg(state) {
+    return '<div class="sortseg" role="group" aria-label="정렬 기준">' +
+      '<button type="button" class="sortseg__b' + (sortOf(state) === 'score' ? ' is-on' : '') + '"' +
+      ' data-sort="score" aria-pressed="' + (sortOf(state) === 'score' ? 'true' : 'false') + '">궁합순</button>' +
+      '<button type="button" class="sortseg__b' + (sortOf(state) === 'recent' ? ' is-on' : '') + '"' +
+      ' data-sort="recent" aria-pressed="' + (sortOf(state) === 'recent' ? 'true' : 'false') + '">최근순</button>' +
+      '</div>';
+  }
+
   function tabOf(state) {
     var t = state.ui.matchTab;
     return (t === 'in' || t === 'out' || t === 'chat') ? t : 'find';
@@ -198,9 +213,14 @@
     var scored = D.matchScore(mp, p, mp);
     var key = U.esc(p.userKey);
     var meta = metaHtml(p);
-    /* 14일 넘게 조용하지만 친구·대화 중이라 남아 있는 카드는 '오래전'으로 밝힙니다
-     * (안내 문구의 '최근 14일' 기준과 카드가 엇갈리지 않게) */
+    /* 14일 넘게 조용한 카드는 '휴식 중'으로 밝힙니다. '전체 선수 보기'에서 함께 볼 때는
+     * 이 배지로 구분하고, 친구·대화 중이라 기본 목록에 남은 카드는 예전처럼 '오래전'. */
     var quiet = D.isInactiveProfile(p);
+    var restBadge = quiet
+      ? (showsResting(state)
+        ? '<span class="pill pill--rest" title="최근 ' + D.INACTIVE_HIDE_DAYS + '일 넘게 새 활동이 없어요">휴식 중</span>'
+        : '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없어요">오래전</span>')
+      : '';
     var spec = [p.availability, p.experience].filter(Boolean).join(' · ');
 
     var action;
@@ -226,12 +246,12 @@
      *  상단: 프로필(사진·닉네임·급수·성별) + 오른쪽 궁합 점수
      *  중단: 한 줄 소개와 태그(종목·스타일·가능 시간·궁합 이유)
      *  하단: 응원·하트 안내·매칭 버튼 (구분선으로 살짝 나눔) */
-    return '<article class="pcard" data-player="' + key + '" data-open-profile="' + key + '">' +
+    return '<article class="pcard' + (quiet ? ' pcard--rest' : '') + '" data-player="' + key + '" data-open-profile="' + key + '">' +
       '<div class="pcard__top">' + UI.avatar(p, 50) +
       '<div class="pcard__id"><div class="pcard__name">' + U.esc(p.nick) +
       gradePill(p) + genderPill(p) +
       (st.friend.state === 'friends' ? '<span class="pill pill--friend">친구</span>' : '') +
-      (quiet ? '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없어요">오래전</span>' : '') + '</div>' +
+      restBadge + '</div>' +
       '<p class="pcard__meta">' + racketMini(state, p.userKey) + (meta || '지역 미입력') + '</p></div>' +
       '<div class="pcard__side"><div class="fit"><strong>' + scored.score + '</strong><span>궁합</span></div></div></div>' +
       '<div class="pcard__mid">' +
@@ -261,11 +281,13 @@
   }
 
   /* bm-v1.59.0 — 최근 14일 안에 활동한 사람만 목록에 남깁니다.
-   * 본인·친구·대화 중인 상대는 대화가 끊기지 않게 그대로 둡니다(js/domain.js). */
+   * 본인·친구·대화 중인 상대는 대화가 끊기지 않게 그대로 둡니다(js/domain.js).
+   * 2026-12-04 — '전체 선수 보기'로 들어왔을 때는 쉬고 있는 선수까지 그대로 보여 줍니다. */
   function sortedPlayers(state) {
     var mp = myProfile(state);
-    var list = D.withoutInactive(matchedPlayers(state), state.data.idx, meKey(state))
-      .map(function (p) { return { p: p, s: D.matchScore(mp, p, mp).score }; });
+    var pool = matchedPlayers(state);
+    if (!showsResting(state)) pool = D.withoutInactive(pool, state.data.idx, meKey(state));
+    var list = pool.map(function (p) { return { p: p, s: D.matchScore(mp, p, mp).score }; });
     if (sortOf(state) === 'recent') {
       list.sort(function (a, b) {
         var A = a.p.createdAt || '', B = b.p.createdAt || '';
@@ -291,7 +313,7 @@
       return (p.userKey || '') + ':' + (p.activityAt || '');
     }).join(',');
     return [f.level || '', f.gender || '', f.region || '', f.discipline || '', f.query || '',
-      searchStarted(state) ? '1' : '0',
+      searchStarted(state) ? '1' : '0', showsResting(state) ? '1' : '0',
       sortOf(state), (state.data.matchProfiles || []).length, reqs, rooms, acts,
       (state.me && state.me.nick) || '', (state.me && state.me.theme && state.me.theme.avatar) || ''].join('|');
   }
@@ -321,10 +343,7 @@
   function recommendBar(state, n) {
     return '<div class="resultbar resultbar--rec">' +
       '<p><span class="resultbar__rec">추천</span> <b>' + n + '</b>명 찾음</p>' +
-      '<div class="sortseg" role="group" aria-label="정렬 기준">' +
-      '<button type="button" class="sortseg__b' + (sortOf(state) === 'score' ? ' is-on' : '') + '" data-sort="score">궁합순</button>' +
-      '<button type="button" class="sortseg__b' + (sortOf(state) === 'recent' ? ' is-on' : '') + '" data-sort="recent">최근순</button>' +
-      '</div></div>';
+      sortSeg(state) + '</div>';
   }
 
   /* 조건을 고르기 전 첫 화면 — 추천 선수 목록 (없을 때만 안내) */
@@ -346,15 +365,22 @@
     }
     return recommendBar(state, list.length) + inactiveNote(state) +
       '<div class="pcards pcards--rec">' + list.map(function (p) { return playerCard(p, state); }).join('') + '</div>' +
-      '<p class="resultbar__quiet">내 동네 · 비슷한 급수를 먼저 보여 드려요 · ‘전체 선수 보기’를 누르면 모든 선수를 볼 수 있어요</p>';
+      '<p class="resultbar__quiet">내 동네 · 비슷한 급수를 먼저 보여 드려요 · ‘전체 선수 보기’를 누르면 쉬고 있는 선수까지 모두 볼 수 있어요</p>';
   }
 
   /* bm-v1.59.0 — 14일 미접속으로 숨긴 사람이 있으면 목록 아래에 조용히 알려 줍니다.
-   * (숨김은 탐색 목록에서만 — 친구·대화방은 그대로) */
+   * (숨김은 탐색 목록에서만 — 친구·대화방은 그대로)
+   * 2026-12-04 — '전체 선수 보기'에서는 감추지 않고 함께 보여 주므로, 안내도
+   * '감추었다'가 아니라 '함께 보고 있고 휴식 중 표시가 붙는다'로 바뀝니다. */
   function inactiveNote(state) {
     var hidden = D.inactiveHiddenCount(matchedPlayers(state), state.data.idx, meKey(state));
     var days = D.INACTIVE_HIDE_DAYS;
     /* 친구·대화 중인 분은 대화가 끼지 않게 계속 보여 주므로, 안내도 그 예외까지 적습니다 */
+    if (showsResting(state)) {
+      return '<p class="resultbar__quiet" data-rest-note>전체 선수를 보여 드려요' +
+        (hidden ? ' · 오래 쉬고 있는 <b>' + hidden + '명</b>은 이름 옆에 <b>휴식 중</b> 표시가 붙어요' : '') +
+        '</p>';
+    }
     return '<p class="resultbar__quiet">최근 ' + days + '일 안에 활동한 분들만 보여 드려요' +
       ' · 친구·대화 중인 분은 오래전이어도 함께 보여요' +
       (hidden ? ' · 쉬고 있는 ' + hidden + '명은 잠시 감춰 뒀어요' : '') + '</p>';
@@ -389,10 +415,7 @@
       '<b>' + players.length + '</b>명 찾음' +
       (active.length ? ' <span class="muted">· 조건 ' + active.length + '개</span>' : '') +
       '</p>' +
-      '<div class="sortseg" role="group" aria-label="정렬 기준">' +
-      '<button type="button" class="sortseg__b' + (sortOf(state) === 'score' ? ' is-on' : '') + '" data-sort="score">궁합순</button>' +
-      '<button type="button" class="sortseg__b' + (sortOf(state) === 'recent' ? ' is-on' : '') + '" data-sort="recent">최근순</button>' +
-      '</div></div>' +
+      sortSeg(state) + '</div>' +
       (players.length ? inactiveNote(state) : '') +
       (players.length
         ? '<div class="pcards">' + players.map(function (p) { return playerCard(p, state); }).join('') + '</div>'
@@ -1746,6 +1769,8 @@
     openLetterSheet: openLetterSheet,
     statusOf: statusOf,
     resultsHtml: resultsHtml,
+    resultsSig: resultsSig,          /* 2026-12-04: '전체 선수 보기' 상태까지 화면 서명에 포함(테스트·재사용) */
+    showsResting: showsResting,
     recommendPlayers: recommendPlayers,
     visiblePlayers: visiblePlayers,
     pendingIncoming: pendingIncoming,
@@ -1794,6 +1819,7 @@
     }
     return '<div class="fbar" data-fbar>' +
       '<button type="button" class="fall' + (started && !active.length ? ' is-on' : '') + '" data-act="show-all"' +
+      ' aria-pressed="' + (started && !active.length ? 'true' : 'false') + '"' +
       ' aria-label="' + (active.length ? '조건을 모두 풀고 전체 선수 보기' : '전체 선수 보기') + '">' +
       UI.icon(started && !active.length ? 'check' : 'refresh') + '<span>전체</span></button>' +
       button('level', '급수') + button('region', '지역') + button('discipline', '종목') + button('gender', '성별') +

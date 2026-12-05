@@ -1692,10 +1692,21 @@
     }).join('') + '</div>';
   }
 
+  /* 이름 칸 + '적용' — 적는 동안에도 이름표에는 이미 반영되지만, 사람은 '언제 확정되는지'
+   * 궁금해합니다(2026-12-04 18:00 점검). 눌러서 바로 닫히게 하고 Enter도 같은 일을 합니다. */
+  function sbNameApplyLabel(field) {
+    if (field === 'rival') return '상대 이름 적용';
+    if (field === 'rival2') return '상대 2 이름 적용';
+    return '파트너 이름 적용';
+  }
+
   function sbNameInput(field, cur, label, ph) {
-    return '<input type="text" data-sb-name-input="' + field + '" maxlength="' +
+    return '<div class="sb__name-row">' +
+      '<input type="text" data-sb-name-input="' + field + '" maxlength="' +
       ((BM.scoreboard && BM.scoreboard.NAME_MAX) || 20) + '" value="' + U.esc(cur) + '" ' +
-      'placeholder="' + U.esc(ph || '이름 (비워도 돼요)') + '" aria-label="' + U.esc(label) + '" enterkeyhint="done">';
+      'placeholder="' + U.esc(ph || '이름 (비워도 돼요)') + '" aria-label="' + U.esc(label) + '" enterkeyhint="done">' +
+      '<button type="button" class="sb__name-go" data-sb-name-apply="' + field + '"' +
+      ' aria-label="' + U.esc(sbNameApplyLabel(field)) + '">적용</button></div>';
   }
 
   function sbPickClose(label) {
@@ -2100,6 +2111,21 @@
       if (emptyEl) emptyEl.hidden = !!String(el.value || '').trim();
     });
 
+    /* 이름 칸에서 Enter — 옆의 '적용' 버튼과 똑같이 이름을 확정하고 칸을 닫습니다.
+     * (예전에는 Enter가 아무 일도 하지 않아 적은 이름이 확정됐는지 알 수 없었습니다) */
+    node.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return;
+      var el = ev.target;
+      var field = el && el.getAttribute && el.getAttribute('data-sb-name-input');
+      if (!field) return;
+      ev.preventDefault();
+      sbState = SB.setName(sbState, field, el.value);
+      if (typeof el.blur === 'function') el.blur();
+      sbPicker = '';
+      UI.haptic(6);
+      repaint();
+    });
+
     node.addEventListener('click', function (ev) {
       var el;
       if ((el = ev.target.closest('[data-sb-close]'))) {
@@ -2112,6 +2138,21 @@
         var pickField = el.getAttribute('data-sb-pick') === 'rival' ? 'rival' : 'partner';
         sbPicker = sbPicker === pickField ? '' : pickField;
         UI.haptic(6);
+        repaint();
+        return;
+      }
+      if ((el = ev.target.closest('[data-sb-name-apply]'))) {
+        ev.preventDefault();
+        var applyField = el.getAttribute('data-sb-name-apply');
+        if (applyField !== 'partner' && applyField !== 'rival' && applyField !== 'rival2') applyField = 'partner';
+        /* 화면에 지금 적혀 있는 글자를 그대로 확정합니다 (적는 중에도 이미 반영되고 있음) */
+        var applyInp = node.querySelector('[data-sb-name-input="' + applyField + '"]');
+        sbState = SB.setName(sbState, applyField, applyInp ? applyInp.value : '');
+        sbPicker = '';
+        UI.toast(sbState[applyField]
+          ? (applyField === 'partner' ? '파트너 이름을 적용했어요' : '상대 이름을 적용했어요')
+          : '이름을 비웠어요');
+        UI.haptic(8);
         repaint();
         return;
       }

@@ -10247,3 +10247,51 @@ html, body {
 .rkbrag__share .rkbrag__lbl { font-size: 13px; font-weight: 900; letter-spacing: -0.2px; color: var(--text); }
 .rkbrag__sub { font-size: 11px; font-weight: 700; line-height: 1.35; opacity: 0.72; word-break: keep-all; }
 .rkbrag__share .rkbrag__sub { color: var(--muted); opacity: 1; }
+
+/* ============================================================
+ * 2026-12-04 18:00 사용성 점검 — 로컬 미리보기 (bm-v1.141.0 기준)
+ *  ① 1:1 매칭 '전체 선수 보기'에서 함께 보이는 쉬는 선수 배지
+ *  ② 정렬 버튼의 '지금 고른 기준' 표시 — 밝은 회색 위 흰 카드색은 구분이 약했습니다
+ *  ③ 코트 점수판 이름 칸 옆 '적용' 버튼
+ * ============================================================ */
+
+/* ① 휴식 중 — 경고(노랑)가 아니라 차분한 회색. 쉬는 중은 잘못이 아니니까요. */
+.pill--rest {
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--text-2);
+  font-weight: 800;
+}
+/* 함께 보이지만 지금은 활동이 없는 카드 — 이름·점수는 그대로 읽히고 사진만 살짝 가라앉게 */
+.pcard--rest .pcard__top { opacity: 0.9; }
+
+/* ② 정렬 — 고른 쪽을 앱 포인트색으로 채워 한눈에 (칩이 선택됐을 때와 같은 결) */
+.sortseg__b.is-on,
+.sortseg__b[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.seg--sort .seg__btn.is-on,
+.seg--sort .seg__btn[aria-pressed="true"],
+.seg--sort[data-sort] .seg__btn.is-on,
+.seg--sort[data-sort] .seg__btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* ③ 이름 칸 + 적용 — 적는 칸과 확정 버튼을 한 줄에 */
+.sb__name-row { display: flex; align-items: stretch; gap: 6px; }
+.sb__name-row input[type="text"] { flex: 1; min-width: 0; width: auto; }
+.sb__name-go {
+  flex: none; min-height: 34px; padding: 0 12px; border-radius: 10px;
+  border: 0; background: var(--accent); color: var(--accent-ink);
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px;
+  transition: transform 80ms;
+}
+.sb__name-go:active { transform: scale(0.95); }
+/* 가로 점수판 — 세로보다 한 줄이 귀하므로 같은 줄에 낮게 */
+.sbfull.is-land .sb__name-row { grid-area: input; }
+.sbfull.is-land .sb__name-row input[type="text"] { width: auto; min-height: 30px; }
+.sbfull.is-land .sb__name-go { min-height: 30px; padding: 0 9px; font-size: 11.5px; }

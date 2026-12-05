@@ -967,9 +967,11 @@
         '<button class="btn btn--primary btn--sm" data-act="post">' + UI.icon('send') + '올리기</button></div>' +
         '</section>' +
         topicFilterBar() +
-        '<div class="seg seg--wide" data-sort>' +
-        '<button class="seg__btn' + (sortMode === 'new' ? ' is-on' : '') + '" data-sortval="new">최신</button>' +
-        '<button class="seg__btn' + (sortMode === 'hot' ? ' is-on' : '') + '" data-sortval="hot">인기</button>' +
+        '<div class="seg seg--wide seg--sort" role="group" aria-label="정렬 기준" data-sort>' +
+        '<button class="seg__btn' + (sortMode === 'new' ? ' is-on' : '') + '" data-sortval="new"' +
+        ' aria-pressed="' + (sortMode === 'new' ? 'true' : 'false') + '">최신</button>' +
+        '<button class="seg__btn' + (sortMode === 'hot' ? ' is-on' : '') + '" data-sortval="hot"' +
+        ' aria-pressed="' + (sortMode === 'hot' ? 'true' : 'false') + '">인기</button>' +
         '</div>' +
         '<section class="card card--flush" data-region="posts">' +
         postsHtml(state) +
