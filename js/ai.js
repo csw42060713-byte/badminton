@@ -1630,6 +1630,14 @@
     ];
   }
 
+  /* 받침에 따라 '을/를'을 골라 '타점를' 같은 어색한 표기를 없앱니다 */
+  function withJosa(word, withBatchim, without) {
+    var s = String(word || '');
+    var code = s.charCodeAt(s.length - 1);
+    var has = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 !== 0 : false;
+    return s + (has ? withBatchim : without);
+  }
+
   /* smashPointGuide(painList, weakSkills, ctx)
    *   ctx: { intensity, minutes, note, level }
    *   → { on, level:'note'|'weak', title, label, minutes, why[], reason, items[], advice, drills[],
@@ -1697,7 +1705,7 @@
 
     var reason = level === 'note'
       ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요. 이럴 때 손목 힘부터 의심하면 점점 더 세게 치다가 자세만 무너집니다. ' + contactWhy + ' ' + jumpWhy + tiredWhy
-      : '오늘 ' + smashSkill + '를 약점으로 골랐어요. 세게 치는 것보다 자리를 되찾는 게 먼저예요. ' + contactWhy + ' ' + jumpWhy + tiredWhy;
+      : '오늘 ' + withJosa(smashSkill, '을', '를') + ' 약점으로 골랐어요. 세게 치는 것보다 자리를 되찾는 게 먼저예요. ' + contactWhy + ' ' + jumpWhy + tiredWhy;
 
     var items = [
       {
@@ -1716,7 +1724,7 @@
     if (tired) advice += ' 오늘은 점프 스매시 개수를 절반으로 줄이고 제자리 스매시로 확인하세요.';
 
     var brief = level === 'note'
-      ? '스매시 타점·점프 힘 — ‘' + noteWord + '’은 ① 타점이 뒤로 밀렸는지(뜸), 낮거나 늦는지(네트에 걸림) → ② 다리 점프 힘 순서로 보세요.'
+      ? '스매시 타점·점프 힘 — ‘' + noteWord + '’ 신호는 ① 타점이 뒤로 밀렸는지(뜸), 낮거나 늦는지(네트에 걸림) → ② 다리 점프 힘 순서로 보세요.'
       : '스매시 타점·점프 힘 — 세게 치기 전에 ① 타점 위치(머리 앞·위) → ② 다리 점프 힘(최고점에서 치기) 순서로 점검하세요.';
     if (tired && level !== 'note') brief += ' 오늘은 점프 스매시는 절반으로.';
 

@@ -168,6 +168,14 @@
     includes(s.drills[2].name, '무릎 앉히기 리듬', '③ 드릴');
     includes(s.drills[0].how, '라켓을 어깨 위로 먼저', '타점 감각');
     includes(s.drills[1].how, '1초 버티기', '착지 버티기');
+
+    /* 받침에 맞는 조사 — '타점를'처럼 어색하게 읽히지 않는다 */
+    var contact = guide({ cond: 7, intensity: 6, minutes: 60, weakness: ['타점'] });
+    includes(contact.reason, '타점을 약점으로', '타점 + 을');
+    var back = guide({ cond: 7, intensity: 6, minutes: 60, weakness: ['후위'] });
+    includes(back.reason, '후위를 약점으로', '후위 + 를');
+    var note = guide({ cond: 7, intensity: 6, minutes: 60, weakness: [], note: '스매시가 네트에 걸려' });
+    includes(note.brief, '’ 신호는', '조사 없이 읽히는 진단 줄');
   });
 
   test('v1.144 코칭: 하체 통증·센 날은 ② 점프 힘부터 보고 점프 스매시를 줄인다', function () {
