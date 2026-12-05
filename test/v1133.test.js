@@ -158,7 +158,7 @@
     includes(act, 'motion.drawEffects(c, k)', '미리보기 임팩트');
   });
 
-  test('v1.133 앱: 돌리기는 그립이 아니라 제자리 회전 — bm-v1.144.0 앱 motionPose 그대로', function () {
+  test('v1.133 앱: 돌리기는 그립이 아니라 제자리 회전 — bm-v1.145.0 앱 motionPose 그대로', function () {
     if (!hasNode) return;
     var mo = readRoot('android-wallpaper/WallpaperMotion.java');
     /* v8: 화면 안 roll 회전 + 회전 중 살짝 작아지는 원근 + 좌우/앞뒤 3D 회전(yaw·pitch) */
@@ -191,9 +191,9 @@
     var tick = svc.slice(svc.indexOf('private final Runnable ticker'));
     includes(tick, 'try {', 'try');
     includes(tick, 'catch (Throwable ignored)', '예외 흡수');
-    /* bm-v1.144.0(APK v9) — 전용 렌더 스레드로 옮겨 handler 지역 변수(h)로 예약합니다 */
+    /* bm-v1.145.0(APK v9) — 전용 렌더 스레드로 옮겨 handler 지역 변수(h)로 예약합니다 */
     includes(tick, '.postDelayed(this, delay)', '항상 다음 프레임 예약');
-    /* bm-v1.144.0(APK v11) — v9 의 전용 렌더 스레드가 실기기 검정 화면의 원인이어서 메인 Looper 로 되돌렸습니다 */
+    /* bm-v1.145.0(APK v11) — v9 의 전용 렌더 스레드가 실기기 검정 화면의 원인이어서 메인 Looper 로 되돌렸습니다 */
     includes(svc, 'new Handler(Looper.getMainLooper())', '그리기는 메인 Looper 에서');
     excludes(svc, 'new HandlerThread(', '전용 렌더 스레드 없음(실기기 검정 원인)');
     includes(svc, 'FRAME_MIN_MS = 8L', '최소 8ms 대기(CPU 100% 방지)');
@@ -221,7 +221,7 @@
   test('v1.133 앱: 가만히 있어도 15초에 한 번 움직인다(autoShow)', function () {
     if (!hasNode) return;
     var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
-    /* bm-v1.144.0(APK v9) — 발열 대응: 1.8초 뒤 한 번, 그 뒤 15초마다 */
+    /* bm-v1.145.0(APK v9) — 발열 대응: 1.8초 뒤 한 번, 그 뒤 15초마다 */
     includes(svc, 'IDLE_EVERY_MS = 15000L', '15초');
     includes(svc, 'IDLE_FIRST_MS = 1800L', '첫 시연 1.8초');
     includes(svc, 'cfg.autoShow && !motion.active()', '설정을 따름');
@@ -314,15 +314,15 @@
 
   test('v1.133 버전: sw · app · push · 3D rev · TWA · 테스트 목록 · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.144.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.144.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.144.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.144.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.145.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.145.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.145.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.145.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.144.0', 'TWA 이름');
-    eq(twa.appVersionCode, 138, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.144.0', 'README 이력');
+    eq(twa.appVersionName, '1.145.0', 'TWA 이름');
+    eq(twa.appVersionCode, 139, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.145.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1133.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
     includes(readRoot('android-wallpaper/README.md'), 'bm-v1.133.0', '안드로이드 README 이력');

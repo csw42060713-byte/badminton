@@ -227,6 +227,11 @@
          * 급수·지역·종목·성별을 고르거나 검색어를 넣거나 '전체'를 누르면 목록이 나옵니다. */
         matchFilter: { level: '', gender: '', region: '', discipline: '', query: '' },
         matchStarted: false,     /* 조건·전체를 골라 선수 목록을 보여 주는 중인지 */
+        /* 2026-12-04 18:00 점검 — '전체 선수 보기'를 눌러도 14일 넘게 조용한 선수가
+         * 감춰진 채라 추천과 같은 사람만 보이던 문제. '전체'를 고른 동안에는
+         * 쉬고 있는 선수까지 함께 보여 주고 카드에 '휴식 중'으로 표시합니다.
+         * (조건을 새로 고르면 다시 활동한 사람만 — 기본 동작 그대로) */
+        matchShowRest: false,
         matchTab: 'find',        /* find · in(받은 요청) · out(보낸 요청) · chat(대화) */
         matchSort: 'score',      /* score(궁합순) · recent(최근순) */
         matchFilterOpen: '',     /* 펼친 필터 줄 (level · region · discipline · gender) */
@@ -2717,12 +2722,15 @@
         Object.keys(patch).forEach(function (k) { state.ui.matchFilter[k] = patch[k]; });
         /* 한 조건이라도 고르면 그 순간부터 선수 목록을 보여 줍니다 */
         state.ui.matchStarted = true;
+        /* 조건을 새로 고르면 '전체' 보기에서 벗어납니다 — 쉬는 선수는 다시 감춥니다 */
+        state.ui.matchShowRest = false;
         emit();
       },
 
       setMatchQuery: function (query) {
         var q = String(query == null ? '' : query);
         state.ui.matchFilter.query = q;
+        state.ui.matchShowRest = false;
         if (q.trim()) state.ui.matchStarted = true;
         else if (!D.activeFilters(state.ui.matchFilter).length) state.ui.matchStarted = false;
         emit();
@@ -2752,6 +2760,8 @@
         state.ui.matchFilter = { level: '', gender: '', region: '', discipline: '', query: '' };
         state.ui.matchStarted = true;
         state.ui.matchFilterOpen = '';
+        /* '전체'는 '모든 선수'라는 뜻 그대로 — 쉬고 있는 선수까지 함께 보여 줍니다 */
+        state.ui.matchShowRest = true;
         emit();
       },
 
@@ -2759,6 +2769,7 @@
       clearMatchFilter: function () {
         state.ui.matchFilter = { level: '', gender: '', region: '', discipline: '', query: '' };
         state.ui.matchStarted = false;
+        state.ui.matchShowRest = false;
         state.ui.matchFilterOpen = '';
         emit();
       },
