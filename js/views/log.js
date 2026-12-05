@@ -577,6 +577,8 @@
           '<p class="planbox__v">' + U.esc(b.brakeWhy) + '</p>' +
           (b.levelLine ? '<p class="planbox__v">' + U.esc(b.levelLine) + '</p>' : '')
         : '') +
+      /* 오늘 어깨 브레이크 — 통증·메모·머리 위 샷·강도/시간에 켜지는 그날 세 동작 (bm-v1.143.0) */
+      (b.brakeToday && b.brakeToday.on ? brakeTodayBlock(b.brakeToday) : '') +
       '<p class="planbox__t mt8">' + U.esc(b.thresholdTitle || '기준') + '</p><ul class="bullets">' + thresholds + '</ul>' +
       '<p class="planbox__t mt8">' + U.esc(b.checkTitle || '자가 체크') + '</p><ul class="bullets">' + checks + '</ul>' +
       '<p class="planbox__t mt8">' + U.esc(b.guideTitle || '오늘 할 것') + '</p><ul class="bullets">' + guides + '</ul>' +
@@ -778,6 +780,22 @@
       (drills ? '<p class="planbox__t mt8">오늘 할 교정 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
       (p.levelNote ? '<p class="planbox__v">' + U.esc(p.levelNote) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(p.sourceShort || p.source) + '</p></div>';
+  }
+
+  /* 오늘 어깨 브레이크 — 어깨 블록 안에 붙는 그날의 세 동작 (bm-v1.143.0)
+   *   새 접기를 만들지 않고 관절 보호 카드 안에만 붙여, 첫 화면 접기 수는 그대로입니다. */
+  function brakeTodayBlock(s) {
+    if (!s || !s.on) return '';
+    var items = (s.items || []).map(function (it) {
+      return '<li><b>' + U.esc(it.name) + '</b> — ' + U.esc(it.how) + '</li>';
+    }).join('');
+    return '<div class="planbox mt8" data-shoulder-brake="' + U.esc(s.level) + '">' +
+      '<p class="planbox__t">오늘 ' + U.esc(s.title) + ' · ' + U.esc(s.label) + '</p>' +
+      '<p class="planbox__v">' + U.esc(s.reason) + '</p>' +
+      (items ? '<ul class="bullets">' + items + '</ul>' : '') +
+      (s.advice ? '<p class="planbox__t mt8">오늘 강도</p><p class="planbox__v">' + U.esc(s.advice) + '</p>' : '') +
+      (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div>';
   }
 
   function guardFold(an) {
