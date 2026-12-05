@@ -32,53 +32,11 @@ public class Canvas {
     private float alphaMul = 1f;
     private final Deque<Float> alphaStack = new ArrayDeque<Float>();
 
-    private int width = 0, height = 0;
-
     public Canvas(BufferedImage img) {
         g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        width = img.getWidth();
-        height = img.getHeight();
-    }
-
-    /* 배경화면 서비스가 표면 비트맵에 그릴 때 쓰는 생성자 */
-    public Canvas(Bitmap bmp) {
-        this(bmp.image());
-    }
-
-    /** 실제 Android Canvas 처럼 캔버스(표면) 크기를 알려 줍니다. */
-    public int getWidth() { return width; }
-
-    public int getHeight() { return height; }
-
-    public void drawBitmap(Bitmap bmp, float x, float y, Paint paint) {
-        if (bmp == null) return;
-        Composite old = g.getComposite();
-        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alphaOf(paint) * alphaMul));
-        g.drawImage(bmp.image(), Math.round(x), Math.round(y), null);
-        g.setComposite(old);
-    }
-
-    public void drawBitmap(Bitmap bmp, Rect src, RectF dst, Paint paint) {
-        if (bmp == null || dst == null) return;
-        Composite old = g.getComposite();
-        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alphaOf(paint) * alphaMul));
-        java.awt.image.BufferedImage img = bmp.image();
-        if (src != null) {
-            img = img.getSubimage(Math.max(0, src.left), Math.max(0, src.top),
-                    Math.min(img.getWidth() - Math.max(0, src.left), Math.max(1, src.width())),
-                    Math.min(img.getHeight() - Math.max(0, src.top), Math.max(1, src.height())));
-        }
-        g.drawImage(img, Math.round(dst.left), Math.round(dst.top),
-                Math.round(dst.width()), Math.round(dst.height()), null);
-        g.setComposite(old);
-    }
-
-    private static float alphaOf(Paint p) {
-        if (p == null) return 1f;
-        return Math.max(0f, Math.min(1f, p.alpha / 255f));
     }
 
     public Graphics2D awt() { return g; }
@@ -202,18 +160,15 @@ public class Canvas {
     }
 
     private java.awt.Paint paintOf(Paint p) {
-        /* bm-v1.141.0 — Paint.setAlpha 와 saveLayerAlpha 가 **셰이더 색에도** 걸리도록 맞춥니다
-         *  (softGlow 가 RadialGradient 대신 캐시된 셰이더 + setAlpha 로 알파를 줍니다) */
-        float mul = (p.alpha / 255f) * alphaMul;
         if (p.shader instanceof LinearGradient) {
             LinearGradient lg = (LinearGradient) p.shader;
             return new java.awt.LinearGradientPaint(lg.x0, lg.y0, lg.x1, lg.y1,
-                    fractions(lg.colors.length, lg.positions), colors(lg.colors, mul));
+                    fractions(lg.colors.length, lg.positions), colors(lg.colors));
         }
         if (p.shader instanceof RadialGradient) {
             RadialGradient rg = (RadialGradient) p.shader;
             float[] fr = fractions(rg.colors.length, rg.positions);
-            java.awt.Color[] cs = colors(rg.colors, mul);
+            java.awt.Color[] cs = colors(rg.colors);
             try {
                 return new java.awt.RadialGradientPaint(
                         new java.awt.geom.Point2D.Float(rg.cx, rg.cy), Math.max(0.6f, rg.radius), fr, cs);
@@ -250,13 +205,9 @@ public class Canvas {
         return f;
     }
 
-    private static Color[] colors(int[] argb, float mul) {
+    private static Color[] colors(int[] argb) {
         Color[] out = new Color[argb.length];
-        for (int i = 0; i < argb.length; i++) {
-            Color c = new Color(argb[i], true);
-            int a = Math.max(0, Math.min(255, Math.round(c.getAlpha() * mul)));
-            out[i] = new Color(c.getRed(), c.getGreen(), c.getBlue(), a);
-        }
+        for (int i = 0; i < argb.length; i++) out[i] = new Color(argb[i], true);
         return out;
     }
 
