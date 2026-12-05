@@ -154,12 +154,12 @@
    * ⑤ 기존 기능 보호
    * ============================================================ */
 
-  test('v1.109 보호: 세트 16종 · 파츠 84종 · 프리즘 크라운 스핀 · 바닥 강타 38조각은 그대로', function () {
+  test('v1.109 보호: 세트 16종 · 파츠 85종 · 프리즘 크라운 스핀 · 바닥 강타 38조각은 그대로', function () {
     eq(RC.SETS.length, 16, '세트 16종');
     eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 84, '파츠 84종');
+    eq(total, 85, '파츠 85종');
     var c = wearSet(RC.setById('celestialCrown'));
     var act = RC.activeSet(c);
     ok(act && act.set.id === 'celestialCrown', '세트 발동 유지');
@@ -191,17 +191,17 @@
 
   test('v1.109 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.141.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.141.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.141.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-4', '스타일 캐시 키(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.142.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.142.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.142.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261205-1', '스타일 캐시 키(CSS 변경 없음)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.141.0', 'TWA 이름');
-    eq(twa.appVersion, '1.141.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 135, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.141.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.142.0', 'TWA 이름');
+    eq(twa.appVersion, '1.142.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 136, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.142.0', 'README 변경 이력');
     includes(readRoot('README.md'), '셀레스티얼 크라운 외형·임팩트 대폭 업그레이드', 'README 제목');
     includes(readRoot('test/run.js'), 'test/v1109.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.141.0', 'sw 캐시 설명');
+    includes(readRoot('sw.js'), 'bm-v1.142.0', 'sw 캐시 설명');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

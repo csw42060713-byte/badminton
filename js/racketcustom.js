@@ -131,6 +131,10 @@
         { id: 'shuttle', name: '셔틀콕', color: '#eef2f4', heart: 2, rarity: 'rare' },
         /* bm-v1.105.0 — 챔피언 스타: 헤드 가운데 금빛 별 하나로 가장 멀리서도 보이는 마크 */
         { id: 'star', name: '챔피언 스타', color: '#ffd84a', heart: 3, rarity: 'epic', note: '멀리서도 보이는 별 마크' },
+        /* bm-v1.142.0 — 스피드 윙: 헤드 양옆으로 은빛·금빛 깃이 뻗은 날개 마크
+         *  · color 는 금빛 깃, color2 는 은빛 깃 — 3D 쇼룸은 두 색을 모두 쓰고,
+         *    2D 미니 라켓·공유 카드·바탕화면(단색)은 금빛을 대표색으로 씁니다. */
+        { id: 'wing', name: '스피드 윙', color: '#e8c86a', color2: '#dfe7ef', heart: 2, rarity: 'rare', note: '헤드 양옆으로 뻗은 은빛·금빛 날개 마크' },
         /* bm-v1.108.0 — 👑 카테고리 1위 스텐실: 작은 별 다섯으로 만든 왕관 */
         { id: 'starcrown', name: '스타 크라운', color: '#efe6ff', heart: 4, rarity: 'legend', note: '별빛으로 그린 왕관 마크' }
       ]
@@ -1022,6 +1026,26 @@
     return out;
   }
 
+  /* bm-v1.142.0 — 스피드 윙 좌표 (헤드 중심 0,0 · 반폭 ±1 · 반높이 ±1)
+   *  · 깃 하나 = 밑동 b → 조절 c1 → 끝 t → 조절 c2 → 다시 밑동 (닫힌 잎 모양)
+   *  · a 는 금빛 깃의 진하기 — 앞깃이 가장 진하고 아래로 갈수록 옅습니다.
+   *  · 미니 라켓·공유 카드·3D 거트 텍스처가 모두 이 한 벌을 다른 크기로 그립니다. */
+  var WING_FEATHERS = [
+    { b: [0.08, -0.06], c1: [0.60, -0.64], t: [1.04, -0.80], c2: [0.54, -0.10], a: 0.82 },
+    { b: [0.08, 0.14], c1: [0.54, -0.06], t: [0.94, 0.20], c2: [0.46, 0.38], a: 0.52 }
+  ];
+  function wingPt(p, sd, k) { return [k.cx + sd * p[0] * k.wx, k.cy + p[1] * k.wy]; }
+  function wingPathSvg(f, sd, k) {
+    var b = wingPt(f.b, sd, k), c1 = wingPt(f.c1, sd, k), t = wingPt(f.t, sd, k), c2 = wingPt(f.c2, sd, k);
+    return 'M' + b[0].toFixed(2) + ' ' + b[1].toFixed(2) +
+      'Q' + c1[0].toFixed(2) + ' ' + c1[1].toFixed(2) + ' ' + t[0].toFixed(2) + ' ' + t[1].toFixed(2) +
+      'Q' + c2[0].toFixed(2) + ' ' + c2[1].toFixed(2) + ' ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2) + 'Z';
+  }
+  function wingEdgeSvg(f, sd, k) {
+    var b = wingPt(f.b, sd, k), t = wingPt(f.t, sd, k);
+    return 'M' + b[0].toFixed(2) + ' ' + b[1].toFixed(2) + 'L' + t[0].toFixed(2) + ' ' + t[1].toFixed(2);
+  }
+
   function stencilSvg(c) {
     var id = c.stencil;
     if (!id || id === 'none') return '';
@@ -1036,6 +1060,23 @@
       s += '<path d="M24 32L24 22L28.5 26L32 19L35.5 26L40 22L40 32Z"/>';
     } else if (id === 'shuttle') {
       s += '<path d="M27 19L37 19L34 29L30 29Z"/><circle cx="32" cy="31.5" r="2.1" fill="' + col + '" stroke="none"/>';
+    } else if (id === 'wing') {
+      /* bm-v1.142.0 — 스피드 윙: 헤드 양옆으로 뻗은 세 깃 날개.
+       *  · 금빛 깃은 옅게 채우고, 은빛(color2)은 맨 앞깃 능선에 얹어 두 색이 함께 보이게 합니다.
+       *  · 3D 텍스처·공유 카드와 같은 WING_FEATHERS 좌표를 미니 라켓 크기로 줄여 그립니다. */
+      var wingSilver = (itemOf('stencil', 'wing') || {}).color2 || '#dfe7ef';
+      var wk = { cx: 32, cy: 27, wx: 19, wy: 22 };
+      WING_FEATHERS.forEach(function (f) {
+        [1, -1].forEach(function (sd) {
+          s += '<path d="' + wingPathSvg(f, sd, wk) + '" fill="' + col + '" fill-opacity="' +
+            String(f.a) + '" stroke="none"/>';
+        });
+      });
+      WING_FEATHERS.forEach(function (f) {
+        [1, -1].forEach(function (sd) {
+          s += '<path d="' + wingEdgeSvg(f, sd, wk) + '" stroke="' + wingSilver + '" stroke-width="0.95" opacity="0.85"/>';
+        });
+      });
     } else if (id === 'starcrown') {
       /* bm-v1.108.0 — 별빛 왕관: 작은 왕관 + 정수리 하나의 반짝임 */
       s += '<path d="M23.5 33.5L23.5 23.5L27.8 27.4L32 21L36.2 27.4L40.5 23.5L40.5 33.5Z"/>' +
@@ -1469,6 +1510,32 @@
       } else if (st === 'shuttle') {
         g.beginPath(); g.moveTo(27, 19); g.lineTo(37, 19); g.lineTo(34, 29); g.lineTo(30, 29); g.closePath(); g.stroke();
         g.beginPath(); g.arc(32, 31.5, 2.1, 0, Math.PI * 2); g.fill();
+      } else if (st === 'wing') {
+        /* bm-v1.142.0 — 스피드 윙: 미니 라켓(SVG)과 같은 WING_FEATHERS 를 캔버스로 (공유 카드·라켓 그림) */
+        var wk = { cx: 32, cy: 27, wx: 19, wy: 22 };
+        WING_FEATHERS.forEach(function (f) {
+          [1, -1].forEach(function (sd) {
+            var b = wingPt(f.b, sd, wk), c1 = wingPt(f.c1, sd, wk);
+            var t = wingPt(f.t, sd, wk), c2 = wingPt(f.c2, sd, wk);
+            g.globalAlpha = f.a;
+            g.beginPath();
+            g.moveTo(b[0], b[1]);
+            g.quadraticCurveTo(c1[0], c1[1], t[0], t[1]);
+            g.quadraticCurveTo(c2[0], c2[1], b[0], b[1]);
+            g.closePath();
+            g.fill();
+          });
+        });
+        g.globalAlpha = 0.85;
+        g.lineWidth = 0.95;
+        g.strokeStyle = (itemOf('stencil', 'wing') || {}).color2 || '#dfe7ef';
+        WING_FEATHERS.forEach(function (f) {
+          [1, -1].forEach(function (sd) {
+            var b = wingPt(f.b, sd, wk), t = wingPt(f.t, sd, wk);
+            g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(t[0], t[1]); g.stroke();
+          });
+        });
+        g.globalAlpha = 1;
       }
     }
 
@@ -2063,6 +2130,15 @@
       }
       star.push(star[0]);
       seg = [star];
+    } else if (id === 'wing') {
+      /* bm-v1.142.0 — 스피드 윙: 같은 WING_FEATHERS 를 선 폴리곤으로 (3D 텍스처가 없는 환경의 라켓 그림) */
+      var wkp = { cx: 0, cy: 0, wx: 83, wy: 126 };
+      seg = [];
+      WING_FEATHERS.forEach(function (f) {
+        [1, -1].forEach(function (sd) {
+          seg.push([wingPt(f.b, sd, wkp), wingPt(f.c1, sd, wkp), wingPt(f.t, sd, wkp), wingPt(f.c2, sd, wkp), wingPt(f.b, sd, wkp)]);
+        });
+      });
     }
     return seg.map(function (pts) {
       return pts.map(function (p) { return { x: p[0] * sx, y: p[1] * sy, z: 1.6 }; });
@@ -6835,6 +6911,8 @@
     pointsToday: pointsToday,
     lastLogDate: lastLogDate, conditionOf: conditionOf,
     svg: svg, drawRacket: drawRacket, miniHtml: miniHtml, personHtml: personHtml, peekOf: peekOf,
+    /* bm-v1.142.0 — 스피드 윙 좌표(2D·3D·바탕화면이 한 벌을 함께 씁니다) */
+    WING_FEATHERS: WING_FEATHERS,
     /* bm-v1.95.0 — 세트 조합 보너스 (공개 6 · 히든 9) */
     SETS: SETS, HIDDEN_SETS: HIDDEN_SETS, setById: setById, setHit: setHit, setHitRaw: setHitRaw, activeSet: activeSet, activeSetRaw: activeSetRaw,
     nextSet: nextSet, foundOf: foundOf, hiddenFoundCount: hiddenFoundCount, newlyFound: newlyFound,

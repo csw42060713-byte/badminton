@@ -999,6 +999,36 @@ public final class WallpaperArt {
             p.setStrokeWidth(1.2f);
             p.setColor(withAlpha(lighten(col, 0.5f), 150));
             c.drawPath(path, p);
+        } else if ("wing".equals(st)) {
+            /* bm-v1.142.0 — 스피드 윙: 헤드 양옆으로 뻗은 세 깃 날개(금빛 면 + 은빛 앞깃 선).
+             *  웹앱(js/racketcustom.js WING_FEATHERS)과 같은 정규화 좌표를 헤드 크기로 키워 그립니다. */
+            float wx = rx * 1.90f, wy = ry * 2.10f;
+            float[][] F = {
+                    {0.08f, -0.06f, 0.60f, -0.64f, 1.04f, -0.80f, 0.54f, -0.10f, 0.82f},
+                    {0.08f, 0.14f, 0.54f, -0.06f, 0.94f, 0.20f, 0.46f, 0.38f, 0.52f}
+            };
+            for (int i = 0; i < F.length; i++) {
+                float[] f = F[i];
+                for (int side = -1; side <= 1; side += 2) {
+                    path.reset();
+                    path.moveTo(side * f[0] * wx, f[1] * wy);
+                    path.quadTo(side * f[2] * wx, f[3] * wy, side * f[4] * wx, f[5] * wy);
+                    path.quadTo(side * f[6] * wx, f[7] * wy, side * f[0] * wx, f[1] * wy);
+                    path.close();
+                    p.setColor(withAlpha(col, Math.round(f[8] * 255)));
+                    c.drawPath(path, p);
+                }
+            }
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.8f);
+            p.setColor(withAlpha(0xFFDFE7EF, 205));
+            for (int i = 0; i < F.length; i++) {
+                float[] f = F[i];
+                for (int side = -1; side <= 1; side += 2) {
+                    c.drawLine(side * f[0] * wx, f[1] * wy, side * f[4] * wx, f[5] * wy, p);
+                }
+            }
+            p.setStyle(Paint.Style.FILL);
         } else if ("shuttle".equals(st)) {
             path.reset();
             path.moveTo(-rx * 0.5f, ry * 0.8f);
