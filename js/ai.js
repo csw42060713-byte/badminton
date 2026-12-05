@@ -1363,6 +1363,203 @@
     };
   }
 
+  /* ---------- 오늘의 어깨 브레이크 — 어깨 부하가 큰 날의 코칭 (bm-v1.143.0) ----------
+   * [GUER23] Guermont, Mittelheisser, Reboursière, Gauthier & Drigny (2023),
+   *   Phys Ther Sport 61:149-155 (DOI 10.1016/j.ptsp.2023.04.002) — 엘리트 19명 38주 추적.
+   *   같은 논문의 두 예측 인자를 '그날 할 일'로 옮깁니다.
+   *   ① 뒤쪽 어깨가 굳어 팔이 안으로 돌아가는 폭이 줄어든 어깨(GIRD > 14°, OR 36.14)
+   *   ② 스매시·클리어를 친 뒤 라켓을 멈춰 세우는 뒤쪽 힘이 약한 어깨(FR240 < 0.69, OR 28.0)
+   *   → 코트 뒤 ①·②를 한 벌로: 옆으로 누워 뒤쪽 어깨 풀기 · 팔 가슴 앞으로 당기기 ·
+   *     3초에 걸쳐 천천히 돌아오는 '어깨 브레이크'(브레이크 잡는 힘 보강).
+   *   고강도 날엔 같은 논문의 관리 원칙(오버헤드 볼륨 줄이고 전위·풋워크로 전환)을 붙입니다.
+   * 발동: 통증 '어깨' / 메모 '어깨·팔꿈치·결림·묵직' / 약점 '스매시·클리어'(머리 위 샷) /
+   *       강도 8 이상이거나 90분 이상으로 어깨 부하가 큰 날.
+   *       '드라이브'는 어깨 높이에서 팔을 뻗어 미는 동작이라, 강도 6 이상이거나 75분 이상인 날에만
+   *       함께 봅니다 — 드라이브만 고른 가벼운 날까지 켜면 매일 뜨는 카드가 되기 때문입니다.
+   * 화면 문구는 코트 말로, 논문 수치는 stats와 참고 논문 한 줄에만 둡니다. */
+  var SHOULDER_LOAD = {
+    hardIntensity: 8,      /* 강도 10점 중 8 이상이면 어깨 부하가 큰 날 */
+    longMinutes: 90,       /* 90분 이상이면 긴 날 */
+    driveIntensity: 6,     /* 드라이브만 고른 날은 강도 6 이상일 때 함께 봄 */
+    driveMinutes: 75,      /* 또는 75분 이상 */
+    minutes: 10,           /* 세 동작 합쳐 약 10분 */
+    words: ['어깨', '팔꿈치', '결림', '묵직'],
+    overhead: ['스매시', '클리어', '하이클리어', '오버헤드'],
+    drive: ['드라이브']
+  };
+  var SHOULDER_LOAD_STATS = {
+    hardIntensity: SHOULDER_LOAD.hardIntensity,
+    longMinutes: SHOULDER_LOAD.longMinutes,
+    driveIntensity: SHOULDER_LOAD.driveIntensity,
+    driveMinutes: SHOULDER_LOAD.driveMinutes,
+    minutes: SHOULDER_LOAD.minutes,
+    girdDeg: SHOULDER_RISK.girdDeg, girdOR: SHOULDER_RISK.girdOR,
+    fr240: SHOULDER_RISK.fr240, fr240OR: SHOULDER_RISK.fr240OR,
+    irRomDeg: SHOULDER_RISK.irRomDeg, irRomProbPct: SHOULDER_RISK.irRomProbPct,
+    eliteN: SHOULDER_RISK.eliteN, followWeeks: SHOULDER_RISK.followWeeks,
+    eliteInjuryPct: SHOULDER_RISK.eliteInjuryPct
+  };
+  /* 약점 이름에 '머리 위 샷'이 들어 있는지 — 하이클리어·점프 스매시처럼 이름이 길어도 잡습니다 */
+  function isOverheadSkill(name) {
+    var s = String(name == null ? '' : name);
+    for (var i = 0; i < SHOULDER_LOAD.overhead.length; i++) {
+      if (SHOULDER_LOAD.overhead[i] && s.indexOf(SHOULDER_LOAD.overhead[i]) >= 0) return true;
+    }
+    return false;
+  }
+
+  /* shoulderBrakeGuide(painList, weakSkills, ctx)
+   *   ctx: { intensity, minutes, note, load:{zone}, level }
+   *   → { on, level:'pain'|'note'|'overhead'|'drive'|'load', title, label, minutes, tier, tierLabel,
+   *       why[], reason, items[], advice, brief, stretchLine, rehabLine, note, source, sourceShort, stats }
+   * 같은 입력이면 항상 같은 결과 (순수 함수) */
+  function shoulderBrakeGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var intensity = ctx.intensity == null ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null ? null : Number(ctx.minutes);
+    var noteText = String(ctx.note || '');
+    var zone = (ctx.load && ctx.load.zone) || '';
+
+    var shoulderPain = pains.indexOf('어깨') >= 0;
+    var word = '';
+    for (var i = 0; i < SHOULDER_LOAD.words.length; i++) {
+      if (SHOULDER_LOAD.words[i] && noteText.indexOf(SHOULDER_LOAD.words[i]) >= 0) {
+        word = SHOULDER_LOAD.words[i];
+        break;
+      }
+    }
+    var overheadSkill = '';
+    for (var j = 0; j < weak.length; j++) {
+      if (isOverheadSkill(weak[j])) { overheadSkill = String(weak[j]); break; }
+    }
+    var drive = weak.some(function (w) { return String(w).indexOf('드라이브') >= 0; });
+    var hardDay = intensity != null && intensity >= SHOULDER_LOAD.hardIntensity;
+    var longDay = minutes != null && minutes >= SHOULDER_LOAD.longMinutes;
+    var heavyWeek = zone === 'spike' || zone === 'watch';
+    var driveDay = drive && (
+      (intensity != null && intensity >= SHOULDER_LOAD.driveIntensity) ||
+      (minutes != null && minutes >= SHOULDER_LOAD.driveMinutes)
+    );
+    var on = shoulderPain || !!word || !!overheadSkill || driveDay || hardDay || longDay;
+    var level = shoulderPain ? 'pain'
+      : (word ? 'note'
+        : (overheadSkill ? 'overhead'
+          : ((hardDay || longDay) ? 'load' : (driveDay ? 'drive' : ''))));
+
+    var tier = brakeTierOf(ctx.level);
+    var brake = SHOULDER_BRAKE.tiers[tier];
+
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: brake.label,
+        why: [], reason: '', items: [], advice: '', brief: '',
+        stretchLine: '', rehabLine: '', note: '', source: '', sourceShort: '', stats: SHOULDER_LOAD_STATS
+      };
+    }
+
+    var why = [];
+    if (shoulderPain) why.push('어깨 통증');
+    if (word) why.push('메모 ‘' + word + '’');
+    if (overheadSkill) why.push(overheadSkill + ' 약점');
+    if (driveDay) why.push('드라이브');
+    if (hardDay) why.push('강도 ' + intensity);
+    if (longDay) why.push(minutes + '분');
+
+    /* 왜 이 세 동작인지 — 코트 말로 한 단락 (논문 용어·수치는 여기 없음) */
+    var base = '스매시·클리어를 친 뒤 라켓이 앞으로 넘어가지 않게 멈춰 세우는 힘은 어깨 뒤쪽 근육이에요. ' +
+      '뒤쪽이 굳으면 팔이 안으로 돌아가는 폭이 줄고, 그 힘이 약하면 머리 위로 치는 날 어깨가 찝히기 쉬워요. ' +
+      '그래서 굳은 뒤쪽을 먼저 풀고, 3초에 걸쳐 천천히 버티는 브레이크 힘을 같이 기릅니다.';
+
+    var reason = '';
+    if (level === 'pain') {
+      reason = '오늘 어깨를 아픈 부위로 남겼어요. ' + base +
+        ' 아래 세 동작은 코트를 마친 뒤에 하세요.';
+    } else if (level === 'note') {
+      reason = '오늘 메모에 ‘' + word + '’이라고 적었어요. ' + base +
+        ' 묵직함이 남은 날은 이 세 동작을 먼저 하세요.';
+    } else if (level === 'overhead') {
+      reason = '오늘 ' + overheadSkill + '처럼 머리 위로 치는 샷을 약점으로 골랐어요. ' + base +
+        ' 코트 전후로 아래 세 동작을 넣어 주세요.';
+    } else if (level === 'drive') {
+      reason = '오늘 드라이브를 약점으로 골랐는데, 드라이브는 어깨 높이에서 팔을 뻗어 미는 동작이 반복되는 샷이에요. ' + base +
+        ' 드라이브 양을 줄이기보다 세트 사이에 어깨를 뒤로 모아 풀어 주세요.';
+    } else {
+      reason = '오늘은 ' + (longDay ? minutes + '분' : '강도 ' + intensity) + '으로 어깨에 부하가 큰 날이에요. ' + base +
+        ' 코트를 마친 뒤 세 동작으로 마무리하세요.';
+    }
+
+    var advice = '';
+    if (level === 'pain') {
+      advice = '오늘은 스매시·클리어 개수를 절반으로. 통증이 3/10을 넘으면 그 세트에서 끝내고, 다음 날은 전위·풋워크 위주로 돌리세요.';
+    } else if (level === 'note') {
+      advice = '묵직함이 남아 있으면 오늘 머리 위로 치는 양을 30% 줄이고 전위·풋워크 위주로 바꾸세요.';
+    } else if (level === 'overhead') {
+      advice = '코트 전 5분, 코트 후 5분 — 스매시를 많이 친 날은 브레이크 한 세트만 더 하세요.';
+    } else if (level === 'drive') {
+      advice = '드라이브는 어깨 높이에서 팔을 뻗어 미는 동작이에요. 세트 사이에 어깨를 뒤로 모아 3초 버티기로 풀어 주세요.';
+    } else {
+      advice = '긴·센 날은 마지막 30분에 어깨가 먼저 지쳐요 — 후반엔 스매시 개수를 줄이고 코스로 승부하세요.';
+    }
+    if (heavyWeek) advice += ' 이번 주 훈련량이 평소보다 많아 어깨 부하가 겹친 주예요.';
+
+    var items = [
+      {
+        name: '옆으로 누워 뒤쪽 어깨 풀기 (30초 × 3)',
+        how: '옆으로 누워 어깨를 90도로 들고 반대 손으로 손목을 바닥 쪽으로 살짝 눌러 30초 멈추기 — 굳은 뒤쪽을 풀어 팔이 안으로 돌아가는 폭을 되찾는 동작이에요. 통증 3/10 이하로 하루 1~2번.',
+        min: 3
+      },
+      {
+        name: '팔 가슴 앞으로 당기기 (30초 × 좌우 2)',
+        how: '한쪽 팔을 가슴 앞으로 가로질러 반대 손으로 팔꿈치를 몸 쪽으로 당겨 30초 — 어깨 뒤쪽이 늘어나는 느낌이에요. 좌우 2번씩.',
+        min: 2
+      },
+      {
+        name: brake.drillName,
+        how: brake.howStart + ' 팔꿈치를 몸에 붙인 채 3초에 걸쳐 바깥으로 돌렸다가 3초에 걸쳐 천천히 돌아오기 — ' +
+          brake.sets + ', 주 ' + SHOULDER_BRAKE.weekly + '번. ' + SHOULDER_BRAKE.grip,
+        min: 5
+      }
+    ];
+
+    var brief = '';
+    if (level === 'pain') {
+      brief = '어깨 브레이크 — 오늘은 스매시·클리어를 절반으로 줄이고, 코트 뒤 뒤쪽 어깨 풀기 30초 × 3 + 3초에 걸쳐 천천히 돌아오는 브레이크(' + brake.sets + ')로 마무리하세요.';
+    } else if (level === 'note') {
+      brief = '어깨 브레이크 — 「' + word + '」이 남은 날은 머리 위 샷을 줄이고, 코트 뒤 뒤쪽 어깨 풀기 30초 × 3 + 3초 천천히 브레이크(' + brake.sets + ')를 넣으세요.';
+    } else if (level === 'overhead') {
+      brief = '어깨 브레이크 — ' + overheadSkill + '를 친 날은 코트 전후로 뒤쪽 어깨 풀기 30초 × 3 + 3초 천천히 브레이크(' + brake.sets + ')를 넣으세요.';
+    } else if (level === 'drive') {
+      brief = '어깨 브레이크 — 드라이브가 많은 날은 세트 사이 어깨 뒤를 풀고, 3초 천천히 브레이크(' + brake.sets + ')로 마무리하세요.';
+    } else {
+      brief = '어깨 브레이크 — 길거나 센 날은 후반 스매시를 줄이고, 코트 뒤 뒤쪽 어깨 풀기 30초 × 3 + 3초 천천히 브레이크(' + brake.sets + ')를 하세요.';
+    }
+
+    return {
+      on: true,
+      level: level,
+      title: SHOULDER_BRAKE.title,
+      label: '세 동작 · 약 ' + SHOULDER_LOAD.minutes + '분',
+      minutes: SHOULDER_LOAD.minutes,
+      tier: tier,
+      tierLabel: brake.label,
+      why: why,
+      reason: reason,
+      items: items,
+      advice: advice,
+      brief: brief,
+      /* 맞춤처방(스트레칭·회복)에 한 줄로 들어가는 문장 */
+      stretchLine: '코트 뒤 어깨 브레이크 — 옆으로 누워 뒤쪽 어깨 풀기 30초 × 3 + 팔 가슴 앞으로 당기기 30초 × 좌우 2 + 3초에 걸쳐 천천히 돌아오는 브레이크 ' + brake.sets + '.',
+      rehabLine: advice,
+      note: '어깨가 찝히거나 팔이 안으로 덜 돌아가면 브레이크 힘이 약한 신호예요 — 세 동작을 6주 꾸준히 하면 어깨 뒤쪽 힘과 움직임이 같이 좋아집니다.',
+      source: SHOULDER_SRC,
+      sourceShort: SHOULDER_SRC_SHORT,
+      stats: SHOULDER_LOAD_STATS
+    };
+  }
+
   /* ---------- 무릎·발목 브레이크 (bm-v1.134.0) ----------
    * [PHOM20] Phomsoupha & Laffaye (2020), Sci Sports 35(4), DOI 10.1016/j.scispo.2020.01.002
    *   - 전위 네트 런지 제동 시 아킬레스건 체중 6~12배 · 슬개건 체중 5배 부하
@@ -1667,15 +1864,19 @@
     /* ---- 어깨 ---- */
     var shoulderPain = pains.indexOf('어깨') >= 0;
     var overhead = weak.indexOf('스매시') >= 0 || weak.indexOf('클리어') >= 0;
+    /* 오늘의 어깨 브레이크 — 메모(결림·묵직)·강도·시간까지 함께 보는 조건 (bm-v1.143.0) */
+    var brake = shoulderBrakeGuide(pains, weak, ctx);
     var shoulder = guardShoulder(ctx.level);
-    shoulder.on = shoulderPain || overhead;
-    shoulder.level = shoulderPain ? 'pain' : (overhead ? 'overhead' : '');
+    shoulder.on = shoulderPain || overhead || brake.on;
+    shoulder.level = shoulderPain ? 'pain' : (overhead ? 'overhead' : brake.level);
+    shoulder.brakeToday = brake;
     if (shoulderPain) {
       shoulder.reason = PAIN_RULE.stop + ' 어깨를 오늘 통증 부위로 남겼어요. 주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 오늘은 스매시·클리어 개수를 절반으로 줄이고 아래 어깨 브레이크(뒤쪽 풀기 → 3초 버티기)부터 해 보세요.';
     } else if (overhead) {
       shoulder.reason = '주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 머리 위로 치는 날은 코트 전후로 아래 어깨 브레이크 3가지를 넣어 주면 훨씬 편해져요.';
     } else {
-      shoulder.reason = '';
+      /* 메모·강도·시간으로만 켜진 날은 오늘 어깨 브레이크 문장이 그대로 앞에 섭니다 */
+      shoulder.reason = brake.on ? brake.reason : '';
     }
 
     /* ---- 무릎·발목 ---- */
@@ -3201,12 +3402,16 @@
     var weakCounts = tally(window30, 'weakness');
     var painCounts = tally(window30, 'pain');
     var todayWeak = (draft.weakness || []).slice();
-    var weakSkills = U.uniq(todayWeak.concat(weakCounts.map(function (w) { return w.name; }))).slice(0, 3);
+    /* 사용자가 실제로 고른 약점(기본값 대체 전) — 어깨 브레이크는 이 목록만 봅니다 */
+    var realWeak = U.uniq(todayWeak.concat(weakCounts.map(function (w) { return w.name; })));
+    var weakSkills = realWeak.slice(0, 3);
     if (!weakSkills.length) weakSkills = ['드라이브', '풋워크'];
 
     var painToday = draft.pain || [];
     var painTop = painCounts[0] || null;
     var repeatedPain = painCounts.filter(function (p) { return p.n >= 2; }).map(function (p) { return p.name; });
+    /* 통증 묶음 — 오늘 통증 + 최근 30일 3회 이상. 어깨 브레이크와 맞춤처방·드릴이 함께 씁니다 */
+    var painList = U.uniq(painToday.concat(painCounts.filter(function (p) { return p.n >= 3; }).map(function (p) { return p.name; })));
 
     /* 승률 */
     var recentGames = U.sortBy(window30.filter(function (r) { return r.score; }), function (r) { return r.date; }, true).slice(0, 5);
@@ -3260,6 +3465,11 @@
     });
     var mental = mentalFatigue({
       cond: cond, intensity: intensity, rate: ws.rate, note: noteText, weak: todayWeak
+    });
+    /* 어깨 브레이크 (bm-v1.143.0) — 통증·메모·머리 위 샷·강도/시간으로 그날 어깨 부하를 봅니다.
+     * 진단 한 줄·맞춤처방 한 줄·관절 보호 카드가 모두 이 결과를 함께 씁니다. */
+    var shoulderBrake = shoulderBrakeGuide(painList, realWeak, {
+      intensity: intensity, minutes: minutes, note: noteText, load: load, level: level
     });
 
     /* ---------- 점수 ---------- */
@@ -3358,6 +3568,14 @@
         detail: PAIN_RULE.stop + ' ' + PAIN_RULE.next
       });
     }
+    /* 오늘 어깨에 부하가 큰 날 — 코트 뒤 세 동작으로 마무리 (bm-v1.143.0) */
+    if (shoulderBrake.on) {
+      insights.push({
+        icon: shoulderBrake.level === 'pain' || shoulderBrake.level === 'note' ? 'alert' : 'gauge',
+        label: '어깨 브레이크',
+        detail: shoulderBrake.brief
+      });
+    }
     if (streakDays >= 3) {
       insights.push({ icon: 'fire', label: streakDays + '일 연속 기록', detail: streakDays >= 5 ? '대단해요. 다만 5일 넘으면 하루는 완전 휴식이 실력에 더 좋습니다.' : '꾸준함이 제일 큰 무기예요.' });
     }
@@ -3414,7 +3632,6 @@
 
     /* ---------- 맞춤처방 ---------- */
     var care = { rehab: [], stretch: [], mental: [], warmup: [] };
-    var painList = U.uniq(painToday.concat(painCounts.filter(function (p) { return p.n >= 3; }).map(function (p) { return p.name; })));
     /* 통증 부위에 부담이 큰 드릴은 빼고 안전한 드릴로 바꿉니다 (bm-v1.72.0)
      * — 위에서 "무릎 쉬기"라고 해 놓고 아래에서 육각 풋워크를 권하던 모순 제거 */
     var drillSwap = painSafeDrills(drills, painToday, level);
@@ -3429,7 +3646,7 @@
     drills = restSwap.drills;
     /* 통증 부위·종목에 맞춘 예방 워밍업과 종목별 인터벌 기준 (논문 근거) */
     var prevent = preventionWarmup(painList, discipline);
-    var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, load: load, level: level });
+    var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, note: noteText, load: load, level: level });
     /* 전완 회내 교정 — 약점: 스매시·클리어 또는 통증: 팔꿈치·손목일 때 켜집니다 (bm-v1.107.0) */
     var pronation = pronationGuide(painList, weakSkills, level);
     guard.pronation = pronation;
@@ -3463,6 +3680,15 @@
     if (cool.on) {
       care.stretch = U.uniq(care.stretch.concat([cool.stretchLine])).slice(0, 5);
       if (cool.advice) care.rehab = U.uniq(care.rehab.concat([cool.advice])).slice(0, 6);
+    }
+    /* 어깨 브레이크 (bm-v1.143.0) — 스트레칭 처방에는 세 동작, 회복 처방에는 그날 강도 안내.
+     * 어깨 통증 날은 기존 부위별 회복처방(절반으로 줄이기·냉찜질·진료 기준)을 밀어내지 않게
+     * 스트레칭·진단·관절 카드에만 남깁니다. */
+    if (shoulderBrake.on) {
+      care.stretch = U.uniq(care.stretch.concat([shoulderBrake.stretchLine])).slice(0, 6);
+      if (shoulderBrake.level !== 'pain') {
+        care.rehab = U.uniq(care.rehab.concat([shoulderBrake.rehabLine])).slice(0, 6);
+      }
     }
     care.stop = painToday.length ? PAIN_RULE.stop : '';
     /* 수분 카드가 켜진 날은 '회복' 처방에도 한 줄 — 코트에서 바로 쓸 수 있게 (bm-v1.101.0) */
@@ -3562,6 +3788,7 @@
       prevent: prevent,
       guard: guard,
       pronation: pronation,
+      shoulderBrake: shoulderBrake,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -3614,6 +3841,7 @@
     fatigueJump: fatigueJump, FATIGUE_JUMP: FATIGUE_JUMP, jumpSafeDrills: jumpSafeDrills,
     hydrationGuide: hydrationGuide, HYDRATION: HYDRATION, HYDRATION_STATS: HYDRATION_STATS,
     mentalFatigue: mentalFatigue, MENTAL: MENTAL, MENTAL_STATS: MENTAL_STATS,
+    shoulderBrakeGuide: shoulderBrakeGuide, SHOULDER_LOAD: SHOULDER_LOAD, SHOULDER_LOAD_STATS: SHOULDER_LOAD_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

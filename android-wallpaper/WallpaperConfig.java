@@ -124,12 +124,10 @@ public final class WallpaperConfig {
     }
 
     /* 앱 모션 id 하나로 — 모르는 값이면 쇼케이스 스핀 */
-    public static final String[] MOTIONS = {"twist", "showcase", "flip", "prismspin"};
-
     public static String motionOf(String v) {
         if (v == null) return "showcase";
         String s = v.trim().toLowerCase();
-        for (int i = 0; i < MOTIONS.length; i++) if (MOTIONS[i].equals(s)) return s;
+        if ("twist".equals(s) || "showcase".equals(s) || "flip".equals(s) || "prismspin".equals(s)) return s;
         return "showcase";
     }
 
@@ -251,158 +249,47 @@ public final class WallpaperConfig {
         return f == null ? "matte" : f;
     }
 
-    /* 거트 마감 — bm-v1.139.0 티타늄 그레이는 금속 광택(finish: 'metal')입니다.
-     *  바탕화면 거트도 앱처럼 줄 사이에 은회색 금속 빛이 흐르게 그립니다. */
-    public static String stringFinish(String string) {
-        if ("titanium".equals(string)) return "metal";
-        return "";
-    }
-
     public float totalLength() { return 2f * ry + shaftLen + gripLen; }
 
     /* 터치 임팩트 종류 — 라켓 효과가 그대로 바탕화면 터치 색이 됩니다
      *  0 기본(라임·화이트) · 1 불꽃 · 2 얼음/눈 · 3 번개 · 4 물결
      *  5 오로라/프리즘 · 6 어둠 · 7 바람/자연 · 8 꽃잎 */
     public int impactKind() {
-        String s = impactStyle();
-        if ("fire".equals(s) || "lava".equals(s)) return 1;
-        if ("ice".equals(s)) return 2;
-        if ("thunder".equals(s) || "gold".equals(s)) return 3;
-        if ("water".equals(s)) return 4;
-        if ("aurora".equals(s) || "celestial".equals(s) || "neon".equals(s)) return 5;
-        if ("void".equals(s)) return 6;
-        if ("wind".equals(s)) return 7;
-        if ("blossom".equals(s)) return 8;
+        String e = effect == null ? "none" : effect;
+        if ("fire".equals(e) || "blaze".equals(e) || "ember".equals(e)) return 1;
+        if ("ice".equals(e) || "snow".equals(e)) return 2;
+        if ("thunder".equals(e) || "spark".equals(e) || "goldbolt".equals(e)) return 3;
+        if ("riptide".equals(e)) return 4;
+        if ("aurora".equals(e) || "prism".equals(e) || "celestial".equals(e)) return 5;
+        if ("void".equals(e)) return 6;
+        if ("wind".equals(e)) return 7;
+        if ("blossom".equals(e)) return 8;
         return 0;
     }
 
-    /* bm-v1.140.0 — 임팩트 결을 js/racket3d.js 의 IMPACT_MAP 과 같은 이름으로 분류합니다.
-     *  파티클 모양(불티·얼음 조각·번개·물결·별가루·네온 줄기)과 충격 연출이 이 값을 따릅니다. */
-    public String impactStyle() {
-        String e = effect == null ? "none" : effect.trim();
-        if ("lightning".equals(e) || "voidbolt".equals(e) || "spark".equals(e)
-                || "thunder".equals(e)) return "thunder";
-        if ("void".equals(e)) return "void";
-        if ("ice".equals(e) || "snow".equals(e) || "frost".equals(e) || "snowstorm".equals(e)) return "ice";
-        if ("fire".equals(e) || "flame".equals(e) || "blaze".equals(e) || "pillar".equals(e)) return "fire";
-        if ("blossom".equals(e)) return "blossom";
-        if ("wind".equals(e) || "cyclone".equals(e)) return "wind";
-        if ("goldbolt".equals(e) || "prism".equals(e) || "confetti".equals(e)
-                || "champion".equals(e) || "gold".equals(e)) return "gold";
-        if ("speed".equals(e) || "cyber".equals(e) || "neon".equals(e)) return "neon";
-        if ("riptide".equals(e) || "abyss".equals(e) || "aquaRipple".equals(e)) return "water";
-        if ("ember".equals(e) || "magmaCore".equals(e) || "copperForge".equals(e)) return "lava";
-        if ("celestial".equals(e) || "celestialCrown".equals(e)) return "celestial";
-        if ("aurora".equals(e)) return "aurora";
-        return "none";
-    }
-
-    /* 앱(js/racketcustom.js SMASH_PALETTE)과 **같은 4색** — {코어, 뜨거운색, 중간색, 깊은색}
-     *  바탕화면 터치 임팩트가 앱 스매시와 같은 색으로 터지게 하는 표입니다. 한쪽만 바꾸지 마세요. */
-    static final Map<String, int[]> SMASH_PALETTE = new HashMap<String, int[]>();
-
-    static {
-        SMASH_PALETTE.put("fire", new int[]{0xFFFFF7DC, 0xFFFFD166, 0xFFFF8A2F, 0xFFFF3B2F});
-        SMASH_PALETTE.put("ice", new int[]{0xFFFFFFFF, 0xFFD8F6FF, 0xFF7FD8FF, 0xFF4AA9FF});
-        SMASH_PALETTE.put("thunder", new int[]{0xFFFFFFFF, 0xFFD6ECFF, 0xFF7FD8FF, 0xFF3F7CF2});
-        SMASH_PALETTE.put("goldbolt", new int[]{0xFFFFFCE0, 0xFFFFF2A8, 0xFFFFD84A, 0xFFC99000});
-        SMASH_PALETTE.put("void", new int[]{0xFFF2ECFF, 0xFFCBB8FF, 0xFF8F6BFF, 0xFF4A2FB0});
-        SMASH_PALETTE.put("wind", new int[]{0xFFF0FFF8, 0xFFB6FFE6, 0xFF45E0B0, 0xFF0F8F68});
-        SMASH_PALETTE.put("blossom", new int[]{0xFFFFF6FA, 0xFFFFD3E6, 0xFFFF9EC4, 0xFFC94A7A});
-        SMASH_PALETTE.put("snow", new int[]{0xFFFFFFFF, 0xFFEAFAFF, 0xFFC6ECFF, 0xFF7FB6D9});
-        SMASH_PALETTE.put("aurora", new int[]{0xFFF4FFFF, 0xFFC6FFE9, 0xFF7CE7D0, 0xFF4F7BE0});
-        SMASH_PALETTE.put("riptide", new int[]{0xFFF4FFFF, 0xFFCDFBFF, 0xFF5FF0E6, 0xFF1C8FA8});
-        SMASH_PALETTE.put("ember", new int[]{0xFFFFF6E0, 0xFFFFCF8A, 0xFFFF8B3C, 0xFFB8340C});
-        SMASH_PALETTE.put("celestial", new int[]{0xFFFFFFFF, 0xFFEAF2FF, 0xFFA9C9FF, 0xFF4A4BB8});
-        SMASH_PALETTE.put("none", new int[]{0xFFFFFFFF, 0xFFEAFFB0, 0xFFC6F24E, 0xFF7FD8FF});
-    }
-
-    /* 임팩트 4색 — 효과 id 가 앱 팔레트에 있으면 그 색 그대로(앱과 1:1),
-     *  새 효과는 결(impactStyle)에 맞춰 고른 색에서 만듭니다. */
+    /* 임팩트 4색 — 고른 효과 색을 바탕으로 밝고 진한 색을 만듭니다 */
     public int[] impactColors() {
-        int[] known = SMASH_PALETTE.get(effect == null ? "none" : effect);
-        if (known != null) return new int[]{known[0], known[1], known[2], known[3]};
         int base = effectColor == 0 ? 0xFFC6F24E : effectColor;
-        String s = impactStyle();
-        if ("fire".equals(s) || "lava".equals(s)) {
-            return new int[]{0xFFFFF7DC, 0xFFFFD166, mixTo(base, 0xFFFF8A2F, 0.55f), 0xFFFF3B2F};
+        switch (impactKind()) {
+            case 1:  /* 불꽃 */
+                return new int[]{0xFFFFF1C9, 0xFFFFD27A, mixTo(base, 0xFFFF7A2F, 0.55f), 0xFFFF4A18};
+            case 2:  /* 얼음 · 눈 */
+                return new int[]{0xFFFFFFFF, 0xFFEAFBFF, lightenTo(base, 0.35f), 0xFF6FC8F0};
+            case 3:  /* 번개 */
+                return new int[]{0xFFFFFFFF, 0xFFFFF7B0, lightenTo(base, 0.45f), base};
+            case 4:  /* 물결 */
+                return new int[]{0xFFF4FFFF, 0xFFCDFBFF, base, 0xFF1C8FA8};
+            case 5:  /* 오로라 · 프리즘 */
+                return new int[]{0xFFF4FFFF, 0xFFC6FFE9, base, 0xFF7AA0FF};
+            case 6:  /* 어둠 */
+                return new int[]{0xFFF2ECFF, 0xFFCBB8FF, base, 0xFF4A2FB0};
+            case 7:  /* 바람 */
+                return new int[]{0xFFF0FFF8, 0xFFB6FFE6, base, 0xFF0F8F68};
+            case 8:  /* 꽃잎 */
+                return new int[]{0xFFFFF6FA, 0xFFFFD3E6, base, 0xFFC94A7A};
+            default: /* 기본 스매시(라임·화이트) */
+                return new int[]{0xFFFFFFFF, 0xFFC6F24E, 0xFFF2C14E, 0xFFEAFBFF};
         }
-        if ("ice".equals(s)) {
-            return new int[]{0xFFFFFFFF, 0xFFEAFBFF, lightenTo(base, 0.35f), 0xFF6FC8F0};
-        }
-        if ("thunder".equals(s)) {
-            return new int[]{0xFFFFFFFF, 0xFFEAF4FF, lightenTo(base, 0.45f), base};
-        }
-        if ("water".equals(s)) {
-            return new int[]{0xFFF4FFFF, 0xFFCDFBFF, base, 0xFF1C8FA8};
-        }
-        if ("aurora".equals(s) || "celestial".equals(s) || "neon".equals(s)) {
-            return new int[]{0xFFF4FFFF, 0xFFE8EEFF, base, 0xFF7AA0FF};
-        }
-        if ("void".equals(s)) {
-            return new int[]{0xFFF2ECFF, 0xFFCBB8FF, base, 0xFF4A2FB0};
-        }
-        if ("wind".equals(s)) {
-            return new int[]{0xFFF0FFF8, 0xFFB6FFE6, base, 0xFF0F8F68};
-        }
-        if ("blossom".equals(s)) {
-            return new int[]{0xFFFFF6FA, 0xFFFFD3E6, base, 0xFFC94A7A};
-        }
-        if ("gold".equals(s)) {
-            return new int[]{0xFFFFFCE0, 0xFFFFF2A8, lightenTo(base, 0.3f), 0xFFC99000};
-        }
-        return new int[]{0xFFFFFFFF, 0xFFC6F24E, 0xFFF2C14E, 0xFFEAFBFF};
-    }
-
-    /* 이 효과의 임팩트 세기(0.6~1.0) — 셀레스티얼·불꽃·용암이 가장 크게 터집니다 */
-    public float impactPower() {
-        String s = impactStyle();
-        if ("celestial".equals(s)) return 1f;
-        if ("lava".equals(s) || "fire".equals(s) || "thunder".equals(s)) return 0.92f;
-        if ("gold".equals(s) || "aurora".equals(s) || "void".equals(s)) return 0.88f;
-        if ("ice".equals(s) || "water".equals(s) || "blossom".equals(s) || "wind".equals(s)) return 0.84f;
-        return 0.78f;
-    }
-
-    /* ---------- 파츠 한 칸 바꾸기 — 설정창·테스트가 같이 씁니다 ----------
-     *  고른 슬롯만 바꾸고 다른 파츠(왕관 스텐실·참·효과 색 등)는 절대 건드리지 않습니다.
-     *  ("효과를 바꾸면 왕관이 사라진다" 제보가 다시 생기지 않게 한 곳으로 모았습니다) */
-    public static void applyPart(WallpaperConfig c, String slot, String id) {
-        if (c == null || slot == null || id == null) return;
-        if ("body".equals(slot)) {
-            String oldBodyName = nameOf("body", c.body);
-            c.body = id;
-            c.applyBody();
-            /* 앱에서 지은 이름은 지키고, 바디 기본 이름만 새 바디 이름으로 */
-            if (c.name == null || c.name.length() == 0 || c.name.equals(oldBodyName) || isBodyName(c.name)) {
-                c.name = nameOf("body", c.body);
-            }
-        } else if ("frame".equals(slot)) {
-            c.frame = id;
-            c.frameColor = paletteOf("frame", id);
-        } else if ("string".equals(slot)) {
-            c.string = id;
-            c.stringColor = paletteOf("string", id);
-        } else if ("grip".equals(slot)) {
-            c.grip = id;
-            c.gripColor = paletteOf("grip", id);
-            c.gripColor2 = secondColorOf("grip", id);
-        } else if ("stencil".equals(slot)) {
-            c.stencil = id;
-            c.stencilColor = "none".equals(id) ? 0 : paletteOf("stencil", id);
-        } else if ("charm".equals(slot)) {
-            c.charm = id;
-            c.charmColor = "none".equals(id) ? 0 : paletteOf("charm", id);
-        } else if ("effect".equals(slot)) {
-            c.effect = id;
-            /* 효과를 '없음'으로 바꾸면 색도 비웁니다 — 남은 효과 색이 오라에 비치지 않게 */
-            c.effectColor = "none".equals(id) ? 0 : paletteOf("effect", id);
-        }
-    }
-
-    /* 깨진/빈 딥링크로 저장된 라켓을 덮어쓰지 않게 — 읽어 낼 키가 하나라도 있나 */
-    public static boolean hasAnyKey(String json) {
-        return !flat(json).isEmpty();
     }
 
     private static int lightenTo(int c, float t) {
@@ -500,8 +387,6 @@ public final class WallpaperConfig {
         STRINGS.put("aqua", 0xFF7FF0E6);
         STRINGS.put("copper", 0xFFE08A4A);
         STRINGS.put("starlight", 0xFFDBE6FF);
-        /* bm-v1.140.0 — bm-v1.139.0 신규 거트 '티타늄 그레이'(메탈릭 은회색) */
-        STRINGS.put("titanium", 0xFFB9C2CC);
 
         /* 그립 18종 */
         GRIPS.put("black", 0xFF1D2124);
@@ -525,13 +410,14 @@ public final class WallpaperConfig {
         /* bm-v1.119.0 — 네온 투톤(대각선 랩핑): 네온 라임 + 차콜 */
         GRIPS.put("neon2tone", 0xFFC6F24E);
 
-        /* 스텐실 8종 (none 은 색 없음) — bm-v1.142.0 스피드 윙까지 */
+        /* 스텐실 7종 (none 은 색 없음) */
         STENCILS.put("none", 0);
         STENCILS.put("x", 0xFFF2C14E);
         STENCILS.put("bolt", 0xFFC6F24E);
         STENCILS.put("crown", 0xFFF2C14E);
         STENCILS.put("shuttle", 0xFFEEF2F4);
         STENCILS.put("star", 0xFFFFD84A);
+        /* bm-v1.142.0 — 스피드 윙(금빛 깃 + 은빛 앞깃). 단색으로 그리는 곳은 금빛을 대표색으로 씁니다. */
         STENCILS.put("wing", 0xFFE8C86A);
         STENCILS.put("starcrown", 0xFFEFE6FF);
 
@@ -629,7 +515,7 @@ public final class WallpaperConfig {
             {"cobalt", "코발트 블루"}, {"pink", "핑크"}, {"crimson", "크림슨"},
             {"black", "미드나잇 블랙"}, {"ice", "아이스 블루"}, {"violet", "바이올렛"},
             {"emerald", "에메랄드"}, {"aqua", "아쿠아"}, {"copper", "코퍼"},
-            {"titanium", "티타늄 그레이"}, {"starlight", "스타라이트"}
+            {"starlight", "스타라이트"}
     };
     public static final String[][] GRIP_PRESETS = {
             {"black", "블랙"}, {"neon", "네온 라임"}, {"mint", "파스텔 민트"},
@@ -647,7 +533,8 @@ public final class WallpaperConfig {
     };
     public static final String[][] STENCIL_PRESETS = {
             {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},
-            {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"wing", "스피드 윙"}, {"starcrown", "스타 크라운"}
+            {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"wing", "스피드 윙"},
+            {"starcrown", "스타 크라운"}
     };
     public static final String[][] EFFECT_PRESETS = {
             {"none", "없음"}, {"speed", "스피드 링"}, {"spark", "스파크 전기"},
