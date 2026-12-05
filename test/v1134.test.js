@@ -51,11 +51,11 @@
 
   test('v1.134 버전 및 이름 금지 확인', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.142.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.142.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.142.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.142.0'", 'racket3d.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261205-1', 'styles.css');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.144.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.144.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.144.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.144.0'", 'racket3d.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-1', 'styles.css');
     var ai = readRoot('js/ai.js');
     ok(!/(김원호|안세영|서승재)/.test(ai), '실존 선수 이름 미노출');
   });
