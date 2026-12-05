@@ -199,7 +199,7 @@
     includes(sh, '코르크', '코르크');
     includes(sh, '0xFFF7FBFA', '흰 깃 색');
     ok(sh.indexOf('21f * density') > 0, '셔틀콕 크기(px)');
-    /* bm-v1.143.0 — 돌리기의 셔틀콕은 앱 MOTION_FX 의 '착지' 박자에 나갑니다 */
+    /* bm-v1.144.0 — 돌리기의 셔틀콕은 앱 MOTION_FX 의 '착지' 박자에 나갑니다 */
     includes(svc, 'spawnShuttle(k, hx, hy, rnd.nextFloat() < 0.5f ? -1f : 1f, true)', '돌리기에서도 셔틀콕');
   });
 
@@ -215,15 +215,15 @@
   /* ---- 4. 버전 ---- */
   test('v1.128 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.143.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.143.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.143.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.143.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261205-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.144.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.144.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.144.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.144.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.143.0', 'TWA 이름');
-    eq(twa.appVersionCode, 137, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.143.0', 'README 이력');
+    eq(twa.appVersionName, '1.144.0', 'TWA 이름');
+    eq(twa.appVersionCode, 138, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.144.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1127.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
   });

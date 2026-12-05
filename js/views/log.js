@@ -468,6 +468,7 @@
       UI.icon('arrow', 'fold__car') + '</summary>' +
       '<div class="fold__body">' +
       ((an.insights || []).length ? '<ul class="insights">' + an.insights.map(insightRow).join('') + '</ul>' : '') +
+      smashPointBlock(an && an.smashPoint) +
       (partners && partners.length
         ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
           partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
@@ -554,6 +555,28 @@
       (c.advice ? '<p class="planbox__t mt8">오늘 강도</p><p class="planbox__v">' + U.esc(c.advice) + '</p>' : '') +
       (c.note ? '<p class="planbox__v">' + U.esc(c.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(c.sourceShort || c.source) + '</p></div>';
+  }
+
+  /* 스매시가 뜨거나 네트에 걸리는 날 — 타점 → 다리 점프 힘 2단계 점검 (bm-v1.144.0)
+   *   새 접기를 만들지 않고 '자세히 보기' 안, 진단 목록 바로 아래에 붙입니다.
+   *   코트에서 바로 볼 수 있게 ① 타점 위치 → ② 다리 점프 힘 순서를 그대로 두고,
+   *   그 아래에 타점 되찾기 드릴과 오늘 할 것 한 줄을 붙입니다. */
+  function smashPointBlock(s) {
+    if (!s || !s.on) return '';
+    var items = (s.items || []).map(function (it) {
+      return '<li><b>' + U.esc(it.name) + '</b> — ' + U.esc(it.how) + '</li>';
+    }).join('');
+    var drills = (s.drills || []).map(function (d) {
+      return '<li><b>' + U.esc(d.name) + '</b> · ' + U.esc(d.sets) + ' — ' + U.esc(d.how) + '</li>';
+    }).join('');
+    return '<div class="planbox mt8" data-smash-point="' + U.esc(s.level) + '">' +
+      '<p class="planbox__t">' + U.esc(s.title) + ' · ' + U.esc(s.label) + '</p>' +
+      '<p class="planbox__v">' + U.esc(s.reason) + '</p>' +
+      (items ? '<p class="planbox__t mt8">코트에서 이 순서로 점검</p><ul class="bullets">' + items + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">타점 되찾기 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (s.advice ? '<p class="planbox__t mt8">오늘 이렇게</p><p class="planbox__v">' + U.esc(s.advice) + '</p>' : '') +
+      (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div>';
   }
 
   /* 관절 보호 체크 — 어깨·무릎/발목을 쉬운 코트 말투로 점검하는 접기

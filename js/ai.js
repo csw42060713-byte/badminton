@@ -238,6 +238,14 @@
  *        (DOI: 10.1186/s13102-024-00963-w) — 라켓 종목(배드민턴·테니스·탁구·파델) 문헌고찰.
  *        지각-인지 수행(반응시간·정확도)은 정신적 피로에서 떨어졌고, 신체 수행(점프 높이 등)은
  *        연구마다 달랐습니다 → 몸은 멀쩡해도 반응·타이밍이 먼저 무너지는 근거로 씁니다.
+ * [TOWLER23] Towler H., King M., <Comparing smash performance and technique between elite male and female
+ *        international badminton players>, Int J Racket Sports Sci 5(1):47-56, 2023 (DOI 10.30827/ijrss.33248) —
+ *        국제대회 남 26·여 26명 3D 분석(400Hz). 타점 높이 남 2.90±0.13m(신장 1.82m의 1.59배)·여 2.46±0.15m
+ *        (1.71m의 1.44배), 점프 높이 남 53.6±9.4cm·여 14.5±11.0cm. 타점이 높을수록 셔틀이 더 아래로 꽂혔고
+ *        (수평 아래 13.3° vs 7.3°, 6° 차이) 셔틀 속도도 빨랐습니다(98.7 vs 78.5 m/s).
+ *        → 스매시가 뜨거나 네트에 걸릴 때 '타점이 몸 뒤/낮은 쪽으로 밀렸는지'를 먼저 보는 근거.
+ * [WANG98] Wang H-S.(王鶴森) 등, ISBS 1998 (대만 엘리트 7명) — 타점이 신장의 145%(스매시)·159%(점프 스매시).
+ *        같은 방향의 값이라 앱은 '타점은 키의 1.4~1.6배'로만 화면에 씁니다(js/pose.js 와 같은 기준).
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -1557,6 +1565,180 @@
       source: SHOULDER_SRC,
       sourceShort: SHOULDER_SRC_SHORT,
       stats: SHOULDER_LOAD_STATS
+    };
+  }
+
+  /* ---------- 스매시가 뜨거나 네트에 걸릴 때 — 타점 → 다리 점프 힘 (bm-v1.144.0) ----------
+   * 체전 1등 선수 현장 제보(2026-12-06 자정 AI 인터뷰):
+   *   "'오늘따라 스매시가 자꾸 뜨거나 네트에 걸린다' 싶을 때 코트에서 제일 먼저 점검하는 것" = **타점 위치**,
+   *   그다음 = **다리 점프 힘**.
+   *   → ① 타점이 몸 뒤로 밀리면 공을 아래로 못 눌러 뜨고, 너무 낮거나 늦게 맞으면 각이 안 나와 네트에 걸림.
+   *     ② 하체가 무거운 날은 점프 높이가 떨어져 타점 자체가 통째로 내려감(그래서 손목 힘은 마지막 문제).
+   * 근거는 현장 기준 + 이미 앱이 쓰는 측정값 둘:
+   *   [TOWLER23] 타점 = 신장의 1.44~1.59배(남 2.90m / 여 2.46m), 타점이 높을수록 공이 6° 더 아래로 꽂힘.
+   *   [CHENG24] 피로 뒤 수직 점프 높이 3~4cm↓ → 같은 동작인데 타점이 내려갑니다.
+   * 화면 문구는 코트 말투, 논문 수치는 stats·참고 한 줄에만. 실존 선수 이름은 쓰지 않습니다. */
+  var SMASH_POINT = {
+    title: '스매시 타점·점프 힘',
+    label: '점검 2단계 · 드릴 약 10분',
+    minutes: 10,
+    /* 약점 목록에서 잡는 말 — '점프 스매시'도 '스매시'로 걸립니다 */
+    weakWords: ['스매시', '후위', '타점'],
+    /* 메모 주제어 — 이 말이 있을 때만 카드가 켜집니다 */
+    noteWords: ['스매시', '타점', '점프'],
+    /* 메모 증상어 — '네트'와 함께 있을 때만(네트에 걸린다) 켜집니다 */
+    noteSymptoms: ['뜬', '뜨는', '떴', '걸리', '걸려', '걸렸'],
+    lowerPain: ['무릎', '허벅지', '발목'],
+    hardIntensity: 8,
+    longMinutes: 90,
+    contactRatio: [1.44, 1.59],   /* [TOWLER23] 타점 높이 ÷ 신장 */
+    jumpHeightCm: 53.6,           /* [TOWLER23] 국제대회 남자 평균 점프 높이 */
+    steeperDeg: 6,                /* [TOWLER23] 타점이 높을수록 셔틀이 더 아래로 꽂히는 각도 차 */
+    jumpDropCm: [3, 4]            /* [CHENG24] 피로 뒤 점프 높이 감소 */
+  };
+  var SMASH_POINT_STATS = {
+    contactRatioMin: SMASH_POINT.contactRatio[0],
+    contactRatioMax: SMASH_POINT.contactRatio[1],
+    jumpHeightCm: SMASH_POINT.jumpHeightCm,
+    steeperDeg: SMASH_POINT.steeperDeg,
+    jumpDropCm: SMASH_POINT.jumpDropCm[0],
+    jumpDropCmMax: SMASH_POINT.jumpDropCm[1],
+    hardIntensity: SMASH_POINT.hardIntensity,
+    longMinutes: SMASH_POINT.longMinutes,
+    minutes: SMASH_POINT.minutes
+  };
+  var SMASH_POINT_SRC = 'Towler & King, Int J Racket Sports Sci 5(1):47-56, 2023 (DOI 10.30827/ijrss.33248) · ' +
+    'Cheng et al., Sports Health 17(1):126-134, 2024 (DOI 10.1177/19417381241245908) · ' +
+    '체전 1등 선수 현장 기준(2026-12-06)';
+  var SMASH_POINT_SRC_SHORT = '현장 기준 · 타점은 키의 1.44~1.59배 · 피로하면 점프 3~4cm↓ (Towler 2023 · Cheng 2024)';
+
+  /* 타점 되찾기 드릴 3개 — 급수와 상관없이 '타점 → 점프' 순서를 그대로 익힙니다 */
+  function smashDrills() {
+    return [
+      {
+        name: '타점 잡기', sets: '10개 × 2',
+        how: '파트너가 높게 올려 준 공을 제자리에서 칩니다. 공이 오기 전에 라켓을 어깨 위로 먼저 올려 두고, 공이 머리 앞 위에 왔을 때 팔을 쭉 펴서 맞히세요 — 뜨면 타점이 뒤, 네트에 걸리면 타점이 낮은 신호예요.'
+      },
+      {
+        name: '점프 최고점 스매시', sets: '8개 × 2',
+        how: '가볍게 두 발로 뛰어 최고점에서 공을 맞히고, 내려오면서 치지 않습니다. 착지 후 1초 버티기까지 한 동작으로 — 8개 중 점프가 눈에 띄게 낮아지는 공이 나오면 한 세트 쉬세요.'
+      },
+      {
+        name: '무릎 앉히기 리듬', sets: '10회',
+        how: '공 없이, 무릎을 한 번 앉히며 양팔을 뒤로 보냈다가 올라오면서 라켓을 머리 위로 올립니다. 3초에 한 번씩 10회 — 올라오는 힘이 타점 높이를 만든다는 감각부터 익히세요.'
+      }
+    ];
+  }
+
+  /* smashPointGuide(painList, weakSkills, ctx)
+   *   ctx: { intensity, minutes, note, level }
+   *   → { on, level:'note'|'weak', title, label, minutes, why[], reason, items[], advice, drills[],
+   *       brief, drillLine, note, tired, source, sourceShort, stats }
+   * 같은 입력이면 항상 같은 결과 (순수 함수) */
+  function smashPointGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var noteText = String(ctx.note || '');
+    var intensity = ctx.intensity == null ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null ? null : Number(ctx.minutes);
+
+    function firstWord(text, list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && text.indexOf(list[i]) >= 0) return list[i];
+      }
+      return '';
+    }
+    /* 메모: '스매시·타점·점프'가 있거나, '네트' + '뜨/걸리'가 함께 있을 때만 */
+    var topic = firstWord(noteText, SMASH_POINT.noteWords);
+    var symptom = firstWord(noteText, SMASH_POINT.noteSymptoms);
+    var netWord = noteText.indexOf('네트') >= 0;
+    var noteWord = topic || ((netWord && symptom) ? '네트' : '');
+    /* 약점: 스매시(점프 스매시 포함)·후위·타점 */
+    var smashSkill = '';
+    for (var j = 0; j < weak.length && !smashSkill; j++) {
+      var w = String(weak[j]);
+      for (var k = 0; k < SMASH_POINT.weakWords.length; k++) {
+        if (w.indexOf(SMASH_POINT.weakWords[k]) >= 0) { smashSkill = w; break; }
+      }
+    }
+    var lower = pains.filter(function (p) { return SMASH_POINT.lowerPain.indexOf(p) >= 0; });
+    var hardDay = intensity != null && intensity >= SMASH_POINT.hardIntensity;
+    var longDay = minutes != null && minutes >= SMASH_POINT.longMinutes;
+    var tired = lower.length > 0 || hardDay || longDay;
+    var on = !!noteWord || !!smashSkill;
+    var level = noteWord ? 'note' : (smashSkill ? 'weak' : '');
+
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tired: false,
+        why: [], reason: '', items: [], advice: '', drills: [],
+        brief: '', drillLine: '', note: '', source: '', sourceShort: '', stats: SMASH_POINT_STATS
+      };
+    }
+
+    var why = [];
+    if (noteWord) why.push('메모 ‘' + noteWord + '’');
+    if (smashSkill) why.push(smashSkill + ' 약점');
+    if (lower.length) why.push(lower.join('·') + ' 통증');
+    if (hardDay) why.push('강도 ' + intensity);
+    if (longDay) why.push(minutes + '분');
+
+    /* 왜 이 순서인지 — 코트 말로 두 문장 (논문 용어·수치는 여기 없음) */
+    var contactWhy = '먼저 ① 타점 위치 — 공이 몸 뒤로 밀려 맞으면 공을 아래로 누르지 못해 뜨고, 팔을 덜 펴고 낮게·늦게 맞으면 각이 안 나와 네트에 걸려요.';
+    var jumpWhy = '그다음 ② 다리 점프 힘 — 하체가 무거운 날은 점프가 낮아져서 같은 동작인데도 타점이 통째로 내려갑니다.';
+    var tiredWhy = '';
+    if (tired) {
+      tiredWhy = lower.length
+        ? ' 오늘 ' + lower[0] + ' 쪽이 무겁다고 남겼으니 ②부터 확인하세요.'
+        : ' 오늘 ' + (hardDay ? '강도 ' + intensity : minutes + '분') + '으로 다리가 지친 날이라 ②부터 확인하세요.';
+    }
+
+    var reason = level === 'note'
+      ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요. 이럴 때 손목 힘부터 의심하면 점점 더 세게 치다가 자세만 무너집니다. ' + contactWhy + ' ' + jumpWhy + tiredWhy
+      : '오늘 ' + smashSkill + '를 약점으로 골랐어요. 세게 치는 것보다 자리를 되찾는 게 먼저예요. ' + contactWhy + ' ' + jumpWhy + tiredWhy;
+
+    var items = [
+      {
+        name: '① 타점 위치 (공을 머리 앞·위에서 맞았나)',
+        how: '내려치는 자리가 몸 뒤로 밀렸으면 공을 아래로 못 눌러 뜨고, 팔을 덜 펴고 낮게·늦게 맞으면 각이 안 나와 네트에 걸려요. 라켓을 어깨 위로 먼저 올려 두고 공이 머리 앞 위에 왔을 때 팔을 쭉 펴서 맞히세요. 뜨면 타점이 뒤, 걸리면 타점이 낮은 신호예요.'
+      },
+      {
+        name: '② 다리 점프 힘 (뜨는 높이가 평소와 같은가)',
+        how: '준비할 때 무릎을 한 번 앉혔다가 올라오면서 치고, 점프는 최고점에서 공을 맞히세요. 내려오면서 치면 이미 타점이 떨어져 있어요. 마지막 세트에 점프가 낮아지거나 착지 소리가 커지면 다리 힘이 빠진 신호 — 그때는 점프를 줄이고 제자리 스매시로 타점만 다시 잡으세요.'
+      }
+    ];
+
+    var advice = level === 'note'
+      ? '오늘은 손목 힘을 더 주지 말고, 공이 오기 전에 라켓을 먼저 올려 두는 것 하나만 바꿔 보세요. 3개마다 떴는지·걸렸는지 세어 보면 원인이 바로 보여요.'
+      : '스매시를 세게 치기보다 타점 높이부터 잡으세요. 타점이 잡히면 같은 힘으로도 공이 앞·아래로 꽂혀요.';
+    if (tired) advice += ' 오늘은 점프 스매시 개수를 절반으로 줄이고 제자리 스매시로 확인하세요.';
+
+    var brief = level === 'note'
+      ? '스매시 타점·점프 힘 — ‘' + noteWord + '’은 ① 타점이 뒤로 밀렸는지(뜸), 낮거나 늦는지(네트에 걸림) → ② 다리 점프 힘 순서로 보세요.'
+      : '스매시 타점·점프 힘 — 세게 치기 전에 ① 타점 위치(머리 앞·위) → ② 다리 점프 힘(최고점에서 치기) 순서로 점검하세요.';
+    if (tired && level !== 'note') brief += ' 오늘은 점프 스매시는 절반으로.';
+
+    return {
+      on: true,
+      level: level,
+      title: SMASH_POINT.title,
+      label: SMASH_POINT.label,
+      minutes: SMASH_POINT.minutes,
+      tired: tired,
+      why: why,
+      reason: reason,
+      items: items,
+      advice: advice,
+      drills: smashDrills(),
+      brief: brief,
+      /* 맞춤처방(회복)에 한 줄로 들어가는 문장 */
+      drillLine: '스매시 타점 점검 — 타점 잡기 10개 × 2 + 점프 최고점 스매시 8개 × 2. 뜨면 타점이 뒤, 네트에 걸리면 타점이 낮은 신호예요.',
+      note: '타점이 높을수록 공이 더 아래로 꽂혀요 — 국제대회 선수 타점은 키의 1.4~1.6배였고, 피로하면 점프가 3~4cm 낮아져 타점도 같이 내려갑니다.',
+      source: SMASH_POINT_SRC,
+      sourceShort: SMASH_POINT_SRC_SHORT,
+      stats: SMASH_POINT_STATS
     };
   }
 
@@ -3471,6 +3653,11 @@
     var shoulderBrake = shoulderBrakeGuide(painList, realWeak, {
       intensity: intensity, minutes: minutes, note: noteText, load: load, level: level
     });
+    /* 스매시 타점·점프 힘 (bm-v1.144.0) — 메모(스매시·타점·점프·네트에 걸림)나 약점(스매시·후위·타점)이
+     * 있으면 켜지고, 하체 통증·센 날·긴 날이면 ② 다리 점프 힘을 먼저 보게 합니다. */
+    var smashPoint = smashPointGuide(painList, realWeak, {
+      intensity: intensity, minutes: minutes, note: noteText, level: level
+    });
 
     /* ---------- 점수 ---------- */
     var scoreIdx = 60;
@@ -3612,6 +3799,15 @@
         detail: jump.reason
       });
     }
+    /* 스매시가 뜨거나 네트에 걸리는 날 — 타점 → 다리 점프 힘 순서로 (bm-v1.144.0)
+     * 오늘 직접 적은 문제라 '강도 조절·피로 점프' 바로 뒤, 몸 상태 줄보다 앞에 둡니다. */
+    if (smashPoint.on) {
+      insights.splice((pace.level === 'brake' ? 1 : 0) + (jump.on ? 1 : 0), 0, {
+        icon: 'weak',
+        label: '스매시 타점·점프 힘',
+        detail: smashPoint.brief
+      });
+    }
     if (pace.level === 'brake' && load.zone) {
       /* 부하 조언에도 같은 브레이크 문구를 맨 앞에 둡니다 */
       load.tips = [SELF_PACE.brake].concat(load.tips || []).slice(0, 2);
@@ -3680,6 +3876,11 @@
     if (cool.on) {
       care.stretch = U.uniq(care.stretch.concat([cool.stretchLine])).slice(0, 5);
       if (cool.advice) care.rehab = U.uniq(care.rehab.concat([cool.advice])).slice(0, 6);
+    }
+    /* 스매시 타점·점프 힘 (bm-v1.144.0) — 회복 처방에 '타점 되찾기' 한 줄.
+     * 오늘 직접 적은 기술 문제라 어깨 브레이크 안내보다 앞에 두어, 통증 날 6줄이 차도 남습니다. */
+    if (smashPoint.on) {
+      care.rehab = U.uniq(care.rehab.concat([smashPoint.drillLine])).slice(0, 6);
     }
     /* 어깨 브레이크 (bm-v1.143.0) — 스트레칭 처방에는 세 동작, 회복 처방에는 그날 강도 안내.
      * 어깨 통증 날은 기존 부위별 회복처방(절반으로 줄이기·냉찜질·진료 기준)을 밀어내지 않게
@@ -3789,6 +3990,7 @@
       guard: guard,
       pronation: pronation,
       shoulderBrake: shoulderBrake,
+      smashPoint: smashPoint,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -3842,6 +4044,7 @@
     hydrationGuide: hydrationGuide, HYDRATION: HYDRATION, HYDRATION_STATS: HYDRATION_STATS,
     mentalFatigue: mentalFatigue, MENTAL: MENTAL, MENTAL_STATS: MENTAL_STATS,
     shoulderBrakeGuide: shoulderBrakeGuide, SHOULDER_LOAD: SHOULDER_LOAD, SHOULDER_LOAD_STATS: SHOULDER_LOAD_STATS,
+    smashPointGuide: smashPointGuide, SMASH_POINT: SMASH_POINT, SMASH_POINT_STATS: SMASH_POINT_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

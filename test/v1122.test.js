@@ -261,7 +261,7 @@
   test('v1.122 약속: 앱은 주소의 c·tap·choose 를 그대로 읽고 매니페스트가 shuttlix://wallpaper 를 받는다', function () {
     if (!hasNode) return;
     var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
-    /* bm-v1.143.0(APK v8) — 딥링크 값은 param() 으로 방어적으로 읽습니다(이중 인코딩·# 뒤 값 포함) */
+    /* bm-v1.144.0(APK v8) — 딥링크 값은 param() 으로 방어적으로 읽습니다(이중 인코딩·# 뒤 값 포함) */
     includes(setup, 'param(data, "c")', '설정 JSON');
     includes(setup, 'param(data, "tap")', '터치 동작');
     includes(setup, 'param(data, "choose")', '홈/잠금 다시 고르기');
@@ -300,17 +300,17 @@
 
   test('v1.122 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.143.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.143.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.143.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.143.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261205-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.144.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.144.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.144.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.144.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.143.0', 'TWA 이름');
-    eq(twa.appVersion, '1.143.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 137, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.143.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.144.0', 'TWA 이름');
+    eq(twa.appVersion, '1.144.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 138, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.144.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1122.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.143.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.144.0', 'sw 변경 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
