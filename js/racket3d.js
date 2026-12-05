@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.141.0';
+  var REV = '1.142.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -538,6 +538,44 @@
           g.lineTo(lerp(144, 188, t), lerp(100, 186, t));
           g.stroke();
         }
+      } else if (id === 'wing') {
+        /* bm-v1.142.0 — 스피드 윙: 헤드 양옆으로 뻗은 세 깃 날개(금빛 깃 + 은빛 앞깃 선).
+         *  미니 라켓(64×96)의 같은 정규화 좌표를 256 텍스처 크기로 키워 그립니다. */
+        var silver = '#dfe7ef';
+        var wingRows = [
+          { b: [0.08, -0.06], c1: [0.60, -0.64], t: [1.04, -0.80], c2: [0.54, -0.10], a: 0.82 },
+          { b: [0.08, 0.14], c1: [0.54, -0.06], t: [0.94, 0.20], c2: [0.46, 0.38], a: 0.52 }
+        ];
+        try {
+          var R0 = RC();
+          var wIt = R0 && R0.itemOf ? R0.itemOf('stencil', 'wing') : null;
+          if (wIt && wIt.color2) silver = wIt.color2;
+          if (R0 && R0.WING_FEATHERS) wingRows = R0.WING_FEATHERS;
+        } catch (e) { /* 기본 은빛·기본 좌표 */ }
+        var wk = { cx: 128, cy: 128, wx: 112, wy: 120 };
+        var wpt = function (p, sd) { return [wk.cx + sd * p[0] * wk.wx, wk.cy + p[1] * wk.wy]; };
+        wingRows.forEach(function (f) {
+          [1, -1].forEach(function (sd) {
+            var b = wpt(f.b, sd), c1 = wpt(f.c1, sd), t = wpt(f.t, sd), c2 = wpt(f.c2, sd);
+            g.globalAlpha = f.a;
+            g.beginPath();
+            g.moveTo(b[0], b[1]);
+            g.quadraticCurveTo(c1[0], c1[1], t[0], t[1]);
+            g.quadraticCurveTo(c2[0], c2[1], b[0], b[1]);
+            g.closePath();
+            g.fill();
+          });
+        });
+        g.globalAlpha = 0.88;
+        g.strokeStyle = silver;
+        g.lineWidth = 7;
+        wingRows.forEach(function (f) {
+          [1, -1].forEach(function (sd) {
+            var b = wpt(f.b, sd), t = wpt(f.t, sd);
+            g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(t[0], t[1]); g.stroke();
+          });
+        });
+        g.globalAlpha = 1;
       }
     });
   }

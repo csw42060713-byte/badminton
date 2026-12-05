@@ -1615,6 +1615,15 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .charge__d { font-size: 11.5px; color: var(--muted); }
 .charge__n { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--accent-2); }
 
+/* bm-v1.142.0 — 하트 충전 시트 아래 보조 링크(MY 하트 카드 보기 · MY에서 잔액 보기)도
+ *  손가락으로 누를 수 있는 44px 영역으로 (작은 글씨 링크는 높이가 25px 남짓이었습니다). */
+.sheet .linkbtn[data-charge="my"] {
+  display: inline-flex; align-items: center; justify-content: center;
+  align-self: center; min-height: 44px; padding: 0 16px;
+  border-radius: 12px;
+}
+.sheet .linkbtn[data-charge="my"]:active { background: color-mix(in srgb, var(--text) 6%, transparent); opacity: 1; }
+
 /* 공용 하트 충전 시트 — 필요 하트까지 채운 정도 + 오늘 남은 무료 하트 */
 .chargemeter {
   height: 8px; margin: 12px 0 0;

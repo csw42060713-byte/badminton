@@ -525,13 +525,14 @@ public final class WallpaperConfig {
         /* bm-v1.119.0 — 네온 투톤(대각선 랩핑): 네온 라임 + 차콜 */
         GRIPS.put("neon2tone", 0xFFC6F24E);
 
-        /* 스텐실 7종 (none 은 색 없음) */
+        /* 스텐실 8종 (none 은 색 없음) — bm-v1.142.0 스피드 윙까지 */
         STENCILS.put("none", 0);
         STENCILS.put("x", 0xFFF2C14E);
         STENCILS.put("bolt", 0xFFC6F24E);
         STENCILS.put("crown", 0xFFF2C14E);
         STENCILS.put("shuttle", 0xFFEEF2F4);
         STENCILS.put("star", 0xFFFFD84A);
+        STENCILS.put("wing", 0xFFE8C86A);
         STENCILS.put("starcrown", 0xFFEFE6FF);
 
         /* 참 8종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참까지 */
@@ -646,7 +647,7 @@ public final class WallpaperConfig {
     };
     public static final String[][] STENCIL_PRESETS = {
             {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},
-            {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"starcrown", "스타 크라운"}
+            {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"wing", "스피드 윙"}, {"starcrown", "스타 크라운"}
     };
     public static final String[][] EFFECT_PRESETS = {
             {"none", "없음"}, {"speed", "스피드 링"}, {"spark", "스파크 전기"},

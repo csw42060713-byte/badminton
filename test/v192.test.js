@@ -358,7 +358,7 @@
   test('v1.92 SQL: 가격표가 앱(js/racketcustom.js)의 하트 가격 전부와 일치한다', function () {
     if (!hasNode()) return;
     /* bm-v1.138.0 — 새 파츠·임팩트가 들어간 통합 SQL(v1.108)이 최신 가격표입니다 */
-    var sql = readRoot('supabase/heart-rpc-v1.139-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.142-all.sql');
     var m = sql.match(/create or replace function public\.bm_racket_price[\s\S]*?end;/);
     ok(m, 'bm_racket_price 본문');
     var db = {};
@@ -392,15 +392,15 @@
 
   test('v1.92 버전: sw · app · push · 스타일 캐시 · TWA · README', function () {
     if (!hasNode()) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.141.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.141.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.141.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261204-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.142.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.142.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.142.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261205-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.141.0', 'TWA 이름');
-    eq(twa.appVersion, '1.141.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 135, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.141.0', 'README');
+    eq(twa.appVersionName, '1.142.0', 'TWA 이름');
+    eq(twa.appVersion, '1.142.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 136, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.142.0', 'README');
     includes(readRoot('test/run.js'), 'test/v192.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
