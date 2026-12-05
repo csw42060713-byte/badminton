@@ -277,8 +277,19 @@
     eq(folds, 1, '관절 보호 접기 1개');
   });
 
-  test('v1.143 화면: 꺼진 날에는 오늘 브레이크가 뜨지 않는다', function () {
-    var an = analyze({ level: 'B조', cond: 7, intensity: 5, minutes: 60, pain: [], weakness: ['드라이브'] });
+  test('v1.143 화면: 어깨 통증 없이 길거나 센 날에도 오늘 브레이크가 뜬다', function () {
+    var an = analyze({ level: 'C조', cond: 6, intensity: 9, minutes: 60, pain: [], weakness: [] });
+    eq(an.shoulderBrake.level, 'load', '센 날 단계');
+    var html = BM.views.log.render(logState(an));
+    includes(html, 'data-shoulder-brake="load"', '센 날 카드');
+    includes(html, '오늘 어깨 브레이크', '소제목');
+    includes(html, '오늘 강도', '강도 안내');
+    includes(plain(html), '마지막 30분', '후반 전환 문장');
+    var folds = (html.match(/data-fold="guard"/g) || []).length;
+    eq(folds, 1, '관절 보호 접기 1개 그대로');
+  });
+
+  test('v1.143 화면: 꺼진 날에는 오늘 브레이크가 뜨지 않는다', function () {    var an = analyze({ level: 'B조', cond: 7, intensity: 5, minutes: 60, pain: [], weakness: ['드라이브'] });
     var html = BM.views.log.render(logState(an));
     excludes(html, 'data-shoulder-brake', '카드 없음');
     excludes(html, '오늘 어깨 브레이크', '소제목 없음');

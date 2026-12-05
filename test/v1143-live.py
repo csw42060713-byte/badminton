@@ -139,6 +139,27 @@ with sync_playwright() as p:
         el.first.screenshot(path=os.path.join(OUT, TAG + '-ai-card.png'))
         print('saved', TAG + '-ai-card.png', flush=True)
 
+    # 진단 한 줄도 한 장 (어깨 브레이크)
+    pg.evaluate("""() => {
+      const region = document.querySelector('[data-region="analysis"]');
+      if (region) region.scrollIntoView({block: 'start'});
+    }""")
+    pg.wait_for_timeout(500)
+    ins = pg.evaluate("""() => {
+      const fold = document.querySelector('[data-region="analysis"] [data-fold="ai-detail"]');
+      if (fold) fold.open = true;
+      const rows = Array.from(document.querySelectorAll('[data-region="analysis"] ul.insights > li.insight'));
+      const row = rows.filter(function (r) { return r.innerText.indexOf('어깨 브레이크') >= 0; })[0];
+      if (!row) return null;
+      const y = row.getBoundingClientRect().top + window.scrollY - 160;
+      window.scrollTo(0, Math.max(0, y));
+      return row.innerText.split(String.fromCharCode(10)).join(' | ');
+    }""")
+    check('진단 줄 화면에 보임', bool(ins), ins)
+    pg.wait_for_timeout(500)
+    pg.screenshot(path=os.path.join(OUT, TAG + '-ai-insight.png'))
+    print('saved', TAG + '-ai-insight.png', flush=True)
+
     # ---------- ③ 강도 9 · 120분 (센 날) / 드라이브 가벼운 날(꺼짐) ----------
     cases = pg.evaluate("""() => {
       function run(d) {
