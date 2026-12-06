@@ -60,6 +60,7 @@
     scope: 'guest', onlyFav: false, query: '', region: 'all', club: '', geo: null, geoState: 'idle', focus: '',
     home: null, posts: [], profiles: [], now: null,
     onlyLit: false, recruitOpen: false, draft: null, pickHome: false, person: '',
+    radiusAll: false,       /* 목록에 전국을 다 펼쳤는지 (2026-12-06 점심 점검 ①) */
     suggestOpen: false      /* 검색 후보 목록이 열려 있는지 (bm-v1.82.0) */
   };
   var map = null;              /* Leaflet 지도 */
@@ -830,25 +831,83 @@
       '</article>';
   }
 
-  /* 목록 위 한 줄 — 어떤 순서로 보여 주는지 (등록 순으로 보이던 문제를 눈으로 확인) */
-  function listSortHtml(m, list) {
+  /* 목록 위 한 줄 — 어떤 순서·범위로 보여 주는지 (등록 순으로 보이던 문제를 눈으로 확인) */
+  function listSortHtml(m, rv) {
+    var list = (rv && rv.list) || visible(m);
     var h = m.geo ? null : sortHome(m);
-    var label = m.geo
-      ? '내 위치에서 가까운 순'
-      : (h ? (h.demo ? '예시 내 집(' + (h.label || '망원동') + ')에서 가까운 순' : '내 집에서 가까운 순') : '등록 순');
+    var homeName = h ? (h.demo ? '예시 내 집(' + (h.label || '망원동') + ')' : '내 집') : '';
+    var label;
+    var limited = !!(rv && rv.active && !m.radiusAll && !rv.capped);
+    if (m.geo) label = limited ? '내 위치 반경 ' + rv.km + 'km 이내' : '내 위치에서 가까운 순';
+    else if (rv && rv.capped) label = '반경 ' + rv.km + 'km 안에 없어 가장 가까운 ' + list.length + '곳';
+    else if (limited) label = homeName + ' 반경 ' + rv.km + 'km 이내';
+    else if (h) label = homeName + '에서 가까운 순';
+    else label = '등록 순';
     var first = h && list.length && list[0].dist != null ? ' · 가장 가까운 곳 ' + G().distLabel(list[0].dist) : '';
     return '<p class="gymlist__sort" data-gymlist-sort>' + UI.icon('pin') +
-      '<span>' + U.esc(label + first) + ' · ' + list.length + '곳</span></p>';
+      '<span>' + U.esc(label + first + ' · ' + list.length + '곳') + '</span></p>';
+  }
+
+  /* ============================================================
+   * 반경 5km 목록 필터 (2026-12-06 점심 점검 ①)
+   *  · 지도 위에는 '반경 5km · 가까운 순'이라고 적혀 있는데 목록은 전국 120곳이
+   *    한꺼번에 펼쳐져, 190km 밖 체육관까지 스크롤해야 했습니다.
+   *  · 이제 목록은 반경 5km 안만 먼저 보여 주고, 목록 아래 토글로 전국을 펼칩니다.
+   *  · 5km 안이 한 곳도 없으면 가장 가까운 5곳을 보여 주고 그 사실을 적습니다.
+   *  · 내 집(기준 위치)이 없어 거리를 못 구하면 예전처럼 전체를 그대로 보여 줍니다.
+   * ============================================================ */
+  var RADIUS_FALLBACK = 5;     /* 5km 안이 0곳일 때 보여 줄 가장 가까운 곳 수 */
+
+  /* 어디선가 '이 체육관'을 눌러 들어왔으면 그 카드는 범위와 상관없이 맨 앞에 남깁니다
+   * (부산 체육관 후기 → 지도로 왔는데 목록에 그 집이 없으면 길을 잃습니다) */
+  function keepFocus(m, out, all) {
+    if (!m || !m.focus) return out;
+    if (out.some(function (v) { return v.id === m.focus; })) return out;
+    var f = all.filter(function (v) { return v.id === m.focus; })[0];
+    return f ? [f].concat(out) : out;
+  }
+
+  function radiusView(m, list) {
+    var km = Math.max(1, Number(N().RADIUS_KM) || 5);
+    var measured = list.length && list[0].dist != null;
+    if (!measured) {
+      return { list: list, active: false, all: list.length, inside: list.length, km: km, capped: false };
+    }
+    var inside = list.filter(function (v) { return v.dist != null && v.dist <= km; });
+    if (m && m.radiusAll) {
+      return { list: list, active: true, all: list.length, inside: inside.length, km: km, capped: false };
+    }
+    if (!inside.length) {
+      return { list: keepFocus(m, list.slice(0, RADIUS_FALLBACK), list), active: true, all: list.length, inside: 0, km: km, capped: true };
+    }
+    return { list: keepFocus(m, inside, list), active: true, all: list.length, inside: inside.length, km: km, capped: false };
+  }
+
+  /* 목록 위 토글 — [전국 N곳 모두 보기] ↔ [반경 5km 이내만 보기] */
+  function radiusToggleHtml(m, rv) {
+    if (!rv || !rv.active || rv.capped) return '';
+    var far = Math.max(0, rv.all - rv.inside);
+    if (m.radiusAll) {
+      return '<button type="button" class="gymradius" data-gym-radius aria-pressed="false">' +
+        UI.icon('pin') + '<span>반경 ' + rv.km + 'km 이내만 보기</span><i>' + rv.inside + '곳</i></button>';
+    }
+    if (!far) return '';
+    return '<button type="button" class="gymradius" data-gym-radius aria-pressed="true">' +
+      UI.icon('pin') + '<span>전국 ' + rv.all + '곳 모두 보기</span><i>5km 밖 ' + far + '곳</i></button>';
   }
 
   function listHtml(m) {
-    var list = visible(m);
-    if (!list.length) {
+    var all = visible(m);
+    if (!all.length) {
       return UI.emptyState('search', m.onlyFav ? '즐겨찾기한 체육관이 없어요' : '조건에 맞는 체육관이 없어요',
         m.onlyFav ? '카드나 핀의 별을 눌러 자주 가는 체육관을 등록해 보세요.' : '다른 조건으로 다시 찾아보세요.',
         m.onlyFav ? '<button type="button" class="btn btn--ghost btn--sm mt8" data-gym-filter="all">전체 체육관 보기</button>' : '');
     }
-    return listSortHtml(m, list) +
+    var rv = radiusView(m, all);
+    var list = rv.list;
+    /* 범위 토글은 목록 맨 위(정렬 줄 바로 아래) — 전국을 펼친 뒤에도 120장을 다 내리지 않고
+     * 바로 '반경 5km 이내만 보기'로 되돌릴 수 있게 합니다. */
+    return listSortHtml(m, rv) + radiusToggleHtml(m, rv) +
       '<div class="gymcards">' + list.map(function (v) { return cardHtml(v, m); }).join('') + '</div>';
   }
 
@@ -877,8 +936,8 @@
     if (!head) {
       var seoul = list.filter(function (v) { return v.region === '서울'; }).length;
       head = '전국 배드민턴 <b>' + list.length + '곳</b>이 지도에 보여요 · 서울 ' + seoul + '곳';
-      /* 내 집 5km로 보고 있으면 지도에는 그 근처만 보입니다 — 전국은 '전체 보기'로 */
-      if (mine) head = '전국 배드민턴 <b>' + list.length + '곳</b> · 서울 ' + seoul + '곳은 <b>전체 보기</b>에서';
+      /* 내 집 5km로 보고 있으면 지도에는 그 근처만 보입니다 — 지도는 늘 전국 핀입니다 */
+      if (mine) head = '지도 핀 전국 <b>' + list.length + '곳</b> · 서울 ' + seoul + '곳';
     }
     /* 내 집을 정해 두면 체육관 목록도 집 앞부터 — 정렬 이유를 한 줄로 알려 줍니다
      * (예시 기준점이면 '예시'라고 밝혀 실제 내 집으로 오해하지 않게) */
@@ -902,6 +961,9 @@
       '<div data-gymmystat>' + myStatHtml(m) + '</div>' +
       '<div data-gymhome>' + homeRowHtml(m) + '</div>' +
       '<div data-gymnear>' + nearHtml(m) + '</div>' +
+      /* 고른 동호인 카드 — 예전에는 화면 맨 아래에 따로 떠 있어 '눌렀는데 안 열린 것 같다'는
+       *  점검(12-06 12:00)이 있었습니다. 이제 동네 동호인 바로 아래에 붙여 흐름 안에 둡니다. */
+      '<div class="gymacthost" data-gymacthost>' + actHostHtml(m) + '</div>' +
       '<div data-gymfavs>' + favSectionHtml(m) + '</div>' + segHost(m) +
       '<div class="gymfilters">' + searchHtml(m) +
       '<div data-gymsuggest>' + suggestHtml(m) + '</div>' +
@@ -975,11 +1037,11 @@
       recruitOpen: !!(m && m.recruitOpen),
       draft: (m && m.draft) || null,
       person: (m && m.person) || '',
+      radiusAll: !!(m && m.radiusAll),
       reviewName: (m && m.reviewName) || '',
       suggestOpen: !!(m && m.suggestOpen)
     };
-    return headHtml(mm) + '<div class="gympage__body" data-gymbody>' + bodyHtml(mm) + '</div>' +
-      '<div class="gymacthost" data-gymacthost>' + actHostHtml(mm) + '</div>';
+    return headHtml(mm) + '<div class="gympage__body" data-gymbody>' + bodyHtml(mm) + '</div>';
   }
 
   /* ---------- 지도 ---------- */
@@ -1269,6 +1331,10 @@
     var after = page.querySelector('.nearlist');
     if (after && sx) after.scrollLeft = sx;
     if (!model.person) return;
+    /* 카드가 동네 동호인 바로 아래에 열리므로, 120곳 목록까지 내려와 있던 사람도
+     * 누른 즉시 카드가 보이도록 그 자리로 스크롤합니다(12-06 12:00 점검 ②). */
+    var act = page.querySelector('.nearact');
+    if (act && act.scrollIntoView) act.scrollIntoView({ behavior: 'smooth', block: 'center' });
     var pack = peopleOf(model);
     var p = pack.inside.filter(function (x) { return x.id === id; })[0];
     if (p && map) map.setView([p.lat, p.lng], 14, { animate: true });
@@ -1955,6 +2021,15 @@
 
       var all = ev.target.closest('[data-gym-all]');
       if (all) { ev.preventDefault(); UI.haptic(6); fitAll(); return; }
+
+      /* 목록 범위 토글 — 반경 5km 이내 ↔ 전국 120곳 (12-06 12:00 점검 ①) */
+      if (ev.target.closest('[data-gym-radius]')) {
+        ev.preventDefault();
+        model.radiusAll = !model.radiusAll;
+        UI.haptic(6);
+        refresh();
+        return;
+      }
 
       /* 권역 칩 — 누르면 그 권역만 남기고 지도를 그 권역에 맞춥니다 */
       var reg = ev.target.closest('[data-gym-region]');

@@ -247,7 +247,8 @@
   test("위치: '내 위치 기준' 화면은 가까운 순으로 카드를 그리고 거리 칩을 보여 준다", function () {
     resetFavs();
     var geo = { lat: 37.4825, lng: 127.0339 };
-    var html = BM.views.gyms.render({ scope: 'demo_me', geo: geo });
+    /* 12/6 점심 점검 ① — 목록은 기본으로 반경 5km 안만. 정렬·거리 칩은 전국으로 펼쳐 검사합니다. */
+    var html = BM.views.gyms.render({ scope: 'demo_me', geo: geo, radiusAll: true });
     includes(html, 'data-gym-geo', '내 위치 기준 버튼');
     includes(html, '내 위치에서 가까운 순', '가까운 순 안내');
     ok(html.indexOf('data-gym-card="maljuk"') < html.indexOf('data-gym-card="songpa"'), '가까운 곳이 카드 앞에');
@@ -257,11 +258,11 @@
 
     /* 위치를 거부했을 때 — 위치 거리 대신 '내 집(예시 망원동)' 기준으로 보여 준다 */
     BM.nearby.resetHome('demo_me');
-    var off = BM.views.gyms.render({ scope: 'demo_me', geoState: 'off' });
+    var off = BM.views.gyms.render({ scope: 'demo_me', geoState: 'off', radiusAll: true });
     includes(off, '위치를 허용하면 가까운 순으로 보여 드려요', '거부 안내');
     eq((off.match(/data-gym-card="/g) || []).length, G().count(), '기본 목록은 전국 전부');
     eq((off.match(/class="gymcard__dist"/g) || []).length, G().count(), '내 집 기준 거리 칩');
-    includes(off, '전국 배드민턴 <b>', '전국 목록 안내도 그대로');
+    includes(off, '지도 핀 전국 <b>', '지도는 전국 120곳 핀');
   });
 
   /* =========================================================
@@ -312,7 +313,7 @@
   });
 
   test('지도 연동: 체육관을 지정해 열면 동네·주소·코트 수를 맨 위에 보여 준다', function () {
-    var html = BM.views.gyms.render({ scope: 'demo_me', focus: 'mapo' });
+    var html = BM.views.gyms.render({ scope: 'demo_me', focus: 'mapo', radiusAll: true });
     includes(html, '지도에서 찾은 체육관', '요약 머리');
     includes(html, '서울 마포구 월드컵로25길 190', '주소');
     includes(html, '마포구 망원동 · 코트 12면', '동네·코트 수');
@@ -366,14 +367,21 @@
     var html = BM.views.gyms.render({ scope: 'demo_me' });
     includes(html, 'data-gymmap', '지도 상자');
     includes(html, 'data-gympins', '핀 레이어');
-    eq((html.match(/data-gym-pin="/g) || []).length, G().count(), '핀 개수 = 체육관 수');
-    eq((html.match(/data-gym-card="/g) || []).length, G().count(), '카드 개수 = 체육관 수');
-    eq((html.match(/data-gym-fav="/g) || []).length, G().count(), '별 버튼 개수 = 체육관 수');
+    eq((html.match(/data-gym-pin="/g) || []).length, G().count(), '핀 개수 = 체육관 수(지도는 전국)');
+    /* 12/6 점심 점검 ① — 목록은 기본으로 반경 5km 안만, 전국은 토글/'전체 보기'로 펼칩니다 */
+    var home5 = G().nearby(G().all(), BM.nearby.home('demo_me')).filter(function (v) {
+      return v.dist != null && v.dist <= BM.nearby.RADIUS_KM;
+    }).length;
+    eq((html.match(/data-gym-card="/g) || []).length, home5, '카드 개수 = 반경 5km 안');
+    includes(html, 'data-gym-radius', '전국 모두 보기 토글');
+    var allHtml = BM.views.gyms.render({ scope: 'demo_me', radiusAll: true });
+    eq((allHtml.match(/data-gym-card="/g) || []).length, G().count(), '전국 모두 보기 → 카드 120');
+    eq((html.match(/data-gym-fav="/g) || []).length, home5, '별 버튼 개수 = 목록 카드');
     includes(html, 'data-gym-filter="fav"', '즐겨찾기만 보기');
     includes(html, '자주 가는 체육관', '자주 가는 체육관 영역');
     includes(readRoot('js/views/gyms.js'), 'OpenStreetMap', '지도 저작자 표시');
     includes(html, '운영', '운영 시간 줄');
-    includes(html, '전국 배드민턴 <b>', '전국 지도 안내');
+    includes(html, '지도 핀 전국 <b>', '지도는 전국 120곳 핀');
     includes(html, '서울 ' + G().filter(G().all(), { region: 'seoul' }).length + '곳', '서울이 몇 곳인지 함께 안내');
   });
 
@@ -398,7 +406,7 @@
     resetFavs();
     var empty = BM.views.gyms.render({ scope: 'demo_me', onlyFav: true });
     includes(empty, '즐겨찾기한 체육관이 없어요', '빈 즐겨찾기 안내');
-    var mine = BM.views.gyms.render({ scope: 'demo_me', club: '나래울 배드민턴장' });
+    var mine = BM.views.gyms.render({ scope: 'demo_me', club: '나래울 배드민턴장', radiusAll: true });
     includes(mine, '내 주 체육관', '주 체육관 배지');
   });
 

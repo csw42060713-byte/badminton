@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1144.test.js — bm-v1.147.0
+ * test/v1144.test.js — bm-v1.148.0
  *
  *   2026-12-05 오전 9시 정기 수정(ideas.md 3순위)을 고정하는 테스트입니다.
  *
@@ -274,8 +274,8 @@
       boost: { equipped: true, bonus: 1 }, dailyBoostLeft: 1, dailyBoostAmount: 1, canCheckIn: true, checkinReward: 1
     });
     eq(A.boostText(boosted), '영구 하트 부스트 적용 중(+1) · 출석·광고 적립에 계속 붙어요', '영구 부스트 줄');
-    includes(A.dailyBoostText(boosted), '오늘의 하트 부스트(무료)', '오늘의 부스트는 다른 줄');
-    includes(A.adMeterText(boosted), '광고 2 + 보너스 1', '나뉨을 괄호로');
+    includes(A.dailyBoostText(boosted), '오늘 첫 광고 보너스(무료)', '첫 광고 보너스는 다른 줄');
+    includes(A.adMeterText(boosted), '광고 2 + 첫 광고 보너스 1', '나뉨을 괄호로');
     eq(A.boostText({ boost: { equipped: false, bonus: 1 } }), '', '안 켰으면 빈 줄');
 
     if (!hasNode) return;
@@ -396,15 +396,15 @@
 
   test('v1.142 버전: sw · app · push · racket3d · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.147.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.147.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.147.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.147.0'", 'racket3d REV');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.148.0'", 'racket3d REV');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.147.0', 'TWA 이름');
-    eq(twa.appVersionCode, 141, 'TWA 코드(+1)');
-    includes(readRoot('README.md'), 'bm-v1.147.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
+    eq(twa.appVersionCode, 142, 'TWA 코드(+1)');
+    includes(readRoot('README.md'), 'bm-v1.148.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1144.test.js', '테스트 목록');
   });
 

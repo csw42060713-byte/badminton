@@ -5293,18 +5293,14 @@ body {
 .near__empty { display: flex; align-items: center; gap: 6px; margin-top: 9px; font-size: 11.5px; color: var(--muted); }
 .near__hint { margin-top: 7px; font-size: 9.8px; }
 
-/* 선택한 동호인 — 지도·목록 어느 쪽에서 눌러도 화면 아래에 바로 매칭 요청 · 1:1 채팅 · 프로필 (bm-v1.63.0)
- * 전에는 사람을 누르면 토스트만 떴습니다. 이제 아래에 카드가 떠오릅니다. */
+/* 선택한 동호인 — 동네 동호인 바로 아래에 매칭 요청 · 1:1 채팅 · 프로필 (bm-v1.63.0)
+ * 12-06 12:00 점검 — 예전에는 화면 맨 아래에 떠 있어 120곳 목록을 지나야 보였습니다.
+ * 이제 동네 동호인 영역 바로 아래 흐름 안에 붙고, 누르면 그 카드로 스크롤합니다. */
 .gymacthost {
-  position: absolute; left: 12px; right: 12px;
-  bottom: calc(var(--safe-b) + 12px);
-  z-index: 4;
-  pointer-events: none;
   display: flex; justify-content: center;
 }
 .gymacthost:empty { display: none; }
 .nearact {
-  pointer-events: auto;
   width: 100%; max-width: 436px;
   padding: 11px 12px 10px;
   border: 1px solid var(--line); border-radius: 18px;
@@ -5853,6 +5849,25 @@ body {
 .gymlist__sort .ico { flex: none; width: 12px; height: 12px; opacity: 0.8; }
 
 .gymcards { display: flex; flex-direction: column; gap: 10px; }
+
+/* 목록 위 범위 토글 — [전국 N곳 모두 보기] ↔ [반경 5km 이내만 보기] (2026-12-06 점심 점검 ①) */
+.gymradius {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 42px; margin: 0 0 10px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px dashed var(--line-2);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  color: var(--text-2);
+  font-size: 12px; font-weight: 800; letter-spacing: -0.2px;
+}
+.gymradius:active { transform: scale(0.99); }
+.gymradius .ico { flex: none; width: 13px; height: 13px; opacity: 0.75; }
+.gymradius span { min-width: 0; }
+.gymradius i {
+  flex: none; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--muted);
+  padding: 2px 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent);
+}
 .gymcard {
   padding: 13px 14px;
   border-radius: var(--r-lg);

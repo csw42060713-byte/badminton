@@ -148,7 +148,8 @@
   test('지도: 내 집을 정하면 목록이 내 집에서 가까운 순으로 선다', function () {
     resetHomes();
     var home = { name: '내 집', label: '양재', lat: 37.4825, lng: 127.0339, demo: false };
-    var html = BM.views.gyms.render({ scope: 'demo_me', home: home, now: SAT });
+    /* 12/6 점심 점검 ① 이후 목록 기본값은 반경 5km 안 — 정렬 검사는 전국으로 펼쳐 봅니다 */
+    var html = BM.views.gyms.render({ scope: 'demo_me', home: home, now: SAT, radiusAll: true });
 
     var near = G().nearby(G().all(), home);
     var first = (html.match(/data-gym-card="([^"]+)"/) || [])[1];
@@ -177,7 +178,7 @@
   test('지도: 예시 기준점(망원동)만 있어도 목록은 집에서 가까운 순', function () {
     resetHomes();
     N().resetHome('demo_me');                 /* 망원동 예시 */
-    var html = BM.views.gyms.render({ scope: 'demo_me', now: SAT });
+    var html = BM.views.gyms.render({ scope: 'demo_me', now: SAT, radiusAll: true });
     var first = (html.match(/data-gym-card="([^"]+)"/) || [])[1];
     eq(first, G().nearby(G().all(), N().home('demo_me'))[0].id, '집에서 가장 가까운 체육관이 첫 카드');
     eq((html.match(/class="gymcard__dist"/g) || []).length, G().count(), '카드마다 거리 칩');
@@ -198,7 +199,7 @@
   test('지도: 권역·검색으로 좁혀도 그 안에서 가까운 순', function () {
     resetHomes();
     var home = { name: '내 집', label: '영통', lat: 37.2644, lng: 127.0852, demo: false };
-    var html = BM.views.gyms.render({ scope: 'demo_me', home: home, region: 'gg', now: SAT });
+    var html = BM.views.gyms.render({ scope: 'demo_me', home: home, region: 'gg', now: SAT, radiusAll: true });
     var first = (html.match(/data-gym-card="([^"]+)"/) || [])[1];
     eq(first, 'yeongtong', '영통에서 가장 가까운 곳이 첫 카드');
     eq((html.match(/data-gym-card="/g) || []).length, G().filter(G().all(), { region: 'gg' }).length, '권역 안만');

@@ -72,8 +72,7 @@
     note = note.slice(0, note.indexOf('</p>'));
     includes(note, '반경 5km', '내 집 기준');
     includes(note, '동호인 <b>', '동호인 수');
-    includes(note, '전체 보기', '지도 밖 체육관은 전체 보기로');
-    includes(note, '전국 배드민턴 <b>', '최신 main의 전국 안내도 그대로');
+    includes(note, '지도 핀 전국 <b>', '지도는 전국 120곳 핀(12/6 점심 점검으로 문구 정리)');
     includes(note, '서울 ', '서울 몇 곳인지');
   });
 
@@ -125,10 +124,10 @@
    * ========================================================= */
   test('v1.46 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.147.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.147.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-4', '스타일 캐시');
-    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.147.0"', 'TWA 버전');
-    includes(readRoot('twa-manifest.json'), '"appVersionCode": 141', '앱 버전 코드는 그대로');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시');
+    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.148.0"', 'TWA 버전');
+    includes(readRoot('twa-manifest.json'), '"appVersionCode": 142', '앱 버전 코드는 그대로');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

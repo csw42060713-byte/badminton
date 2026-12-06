@@ -212,7 +212,7 @@
     var home = N.home('t1202d');
     ok(home && home.demo, '기본 예시 기준점(망원동)');
 
-    var html = BM.views.gyms.render({ scope: 't1202d' });
+    var html = BM.views.gyms.render({ scope: 't1202d', radiusAll: true });
     includes(html, 'data-gymlist-sort', '정렬 안내 줄');
     includes(html, '가까운 순', '정렬 이유');
     includes(html, '예시 내 집(망원동)에서 가까운 순', '예시 기준임을 밝힘');

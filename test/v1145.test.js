@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1145.test.js — bm-v1.147.0
+ * test/v1145.test.js — bm-v1.148.0
  *   🦾 어깨 브레이크 — 그날 어깨 부하에 맞춘 AI 코칭 (개발·배포)
  *
  *   근거: Guermont, Mittelheisser, Reboursière, Gauthier & Drigny (2023),
@@ -324,16 +324,16 @@
    * ========================================================= */
   test('v1.143 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.147.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.147.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.147.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.147.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.148.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.147.0', 'TWA 이름');
-    eq(twa.appVersion, '1.147.0', 'TWA 버전');
-    eq(twa.appVersionCode, 141, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.147.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
+    eq(twa.appVersion, '1.148.0', 'TWA 버전');
+    eq(twa.appVersionCode, 142, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.148.0', 'README 변경 이력');
     includes(readRoot('README.md'), '10.1016/j.ptsp.2023.04.002', 'README에 원문 DOI');
     includes(readRoot('test/run.js'), 'test/v1145.test.js', '테스트 목록');
     includes(readRoot('js/ai.js'), '10.1016/j.ptsp.2023.04.002', '코드 주석에 DOI');
