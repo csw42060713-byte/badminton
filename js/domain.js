@@ -481,7 +481,7 @@
   /* 오늘의 하트 부스트 (bm-v1.73.0) — 하루 첫 광고 한 편에 +1 (하루 1회)
    *  · 하트 부스트(영구 +1)와 달리 무료이고 매일 새로 생깁니다.
    *  · 중복 방지 키는 '그날' 하나: 그날 첫 광고 행에서만 원장이 한 줄을 더합니다. */
-  var DAILY_BOOST = { amount: 1, label: '오늘의 하트 부스트' };
+  var DAILY_BOOST = { amount: 1, label: '첫 광고 보너스' };
 
   function adDailyBoost(idx, userKey, nowMs) {
     var today = U.ymd(new Date(nowMs || Date.now()));

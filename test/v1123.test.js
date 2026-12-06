@@ -225,13 +225,13 @@
     excludes(html, '<span class="boostline__t">하트 부스트 · 꾸미기', '무료 줄과 같은 이름은 쓰지 않는다');
   });
 
-  test('v1.123 하트: 무료 줄은 그대로 "오늘의 하트 부스트(무료) · 하루 1회"', function () {
+  test('v1.123 하트: 무료 줄은 "오늘 첫 광고 보너스(무료) · 하루 1회" (12/6 점심 점검으로 이름 정리)', function () {
     var s = BM.ads.getStatus({
       adLimit: 5, adUsedToday: 0, adRemaining: 5, adReward: 1,
       dailyBoostAmount: 1, dailyBoostLeft: 1, dailyBoost: { amount: 1, usedToday: false }
     });
     var daily = BM.ads.dailyBoostText(s);
-    includes(daily, '오늘의 하트 부스트(무료)', '무료라고 밝힘');
+    includes(daily, '오늘 첫 광고 보너스(무료)', '무료라고 밝힘');
     includes(daily, '하루 1회', '하루 한 번');
     excludes(daily, '영구', '영구는 유료 쪽 이름');
   });
@@ -242,7 +242,7 @@
       adLimit: 5, adUsedToday: 0, adRemaining: 5, adReward: 1, dailyBoostAmount: 1, dailyBoostLeft: 1
     }));
     var paid = BM.views.my.heartCard(hearts);
-    ok(free.indexOf('오늘의 하트 부스트') === 0, '무료 줄 이름');
+    ok(free.indexOf('오늘 첫 광고 보너스') === 0, '무료 줄 이름');
     ok(paid.indexOf('영구 하트 부스트 · 꾸미기') > 0, '유료 줄 이름');
     var text = BM.ads.boostText({ boost: { equipped: true, bonus: 1 } });
     includes(text, '영구 하트 부스트 적용 중(+1)', '켠 뒤 한 줄');
@@ -264,17 +264,17 @@
 
   test('v1.123 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.147.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.147.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.147.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.147.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-4', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.148.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.147.0', 'TWA 이름');
-    eq(twa.appVersion, '1.147.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 141, 'TWA 코드 +1');
-    includes(readRoot('README.md'), 'bm-v1.147.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
+    eq(twa.appVersion, '1.148.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 142, 'TWA 코드 +1');
+    includes(readRoot('README.md'), 'bm-v1.148.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1123.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.147.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.148.0', 'sw 변경 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

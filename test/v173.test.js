@@ -235,7 +235,7 @@
       var boostRows = store.state.data.hearts.history.filter(function (h) { return h.kind === 'ad-boost'; });
       eq(boostRows.length, 1, '원장의 오늘 부스트 줄은 하루 한 줄');
       eq(boostRows[0].delta, 1, '+1');
-      eq(boostRows[0].label, '오늘의 하트 부스트', '이름');
+      eq(boostRows[0].label, '첫 광고 보너스', '이름');
     });
   });
 
@@ -297,19 +297,19 @@
   test('v1.73 부스트: 안내 문구는 시트·하트 카드 공용 (받기 전/받은 뒤)', function () {
     var g = BM.ads.getStatus({ adReward: 1, adLimit: 5, adUsedToday: 0, adRemaining: 5,
       dailyBoostLeft: 1, dailyBoostAmount: 1, dailyBoost: { amount: 1, usedToday: false, available: true } });
-    includes(BM.ads.dailyBoostText(g), '오늘 첫 광고에 +1', '받기 전');
+    includes(BM.ads.dailyBoostText(g), '오늘 첫 광고 보너스(무료) +1', '받기 전');
     eq(g.freeHeartsLeft >= 1, true, '무료 하트에 부스트 포함');
     includes(BM.ads.adMeterText(g), '지금 바로 +2', '광고 줄에 부스트 포함');
 
     var done = BM.ads.getStatus({ adReward: 1, adLimit: 5, adUsedToday: 1, adRemaining: 4,
       dailyBoostLeft: 0, dailyBoostAmount: 1, dailyBoost: { amount: 1, usedToday: true, available: false } });
-    includes(BM.ads.dailyBoostText(done), '오늘의 하트 부스트 받음', '받은 뒤');
+    includes(BM.ads.dailyBoostText(done), '오늘 첫 광고 보너스 받음', '받은 뒤');
     includes(BM.ads.adMeterText(done), '지금 바로 +1', '둘째 광고는 +1');
 
     var noAd = BM.ads.getStatus({ adReward: 1, adLimit: 5, adUsedToday: 5, adRemaining: 0,
       dailyBoostLeft: 1, dailyBoostAmount: 1 });
     eq(noAd.dailyBoostLeft, 0, '오늘 광고가 없으면 부스트도 오늘은 못 받음');
-    includes(BM.ads.dailyBoostText(noAd), '내일 첫 광고에', '내일 안내');
+    includes(BM.ads.dailyBoostText(noAd), '내일 첫 광고 보너스', '내일 안내');
   });
 
   test('v1.73 부스트: MY 하트 카드·공용 충전 시트에 줄과 1탭 채우기 버튼', function () {
@@ -321,8 +321,8 @@
     };
     var card = BM.views.my.heartCard(hearts);
     includes(card, 'data-daily-boost', '하트 카드의 부스트 줄');
-    includes(card, '오늘 첫 광고에 +1', '문구');
-    eq(BM.views.my.dailyBoostLine(hearts).indexOf('오늘의 하트 부스트'), 0, '줄 문구');
+    includes(card, '오늘 첫 광고 보너스(무료) +1', '문구');
+    eq(BM.views.my.dailyBoostLine(hearts).indexOf('오늘 첫 광고 보너스'), 0, '줄 문구');
 
     var st = { ready: true, mode: 'local', me: { key: ME, nick: '나래' }, rows: [],
       data: { hearts: hearts, idx: D.index([]), matchProfiles: [], threads: [] }, ui: {}, drafts: {}, prefs: {} };
@@ -616,13 +616,13 @@
 
   test('v1.73 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.147.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.147.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.147.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.147.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 141, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.148.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.148.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 142, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.74.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v173.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'bm-v1.74.0', swIconCheck(readRoot('sw.js')));

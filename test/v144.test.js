@@ -253,16 +253,18 @@
     includes(html, 'data-gym-region="seoul"', '서울 칩');
     includes(html, 'data-gym-region="gangwon"', '강원·제주 칩');
     includes(html, 'aria-pressed="true"', '지금 고른 칩');
-    eq((html.match(/data-gym-card="/g) || []).length, G().count(), '처음엔 전부');
+    eq((html.match(/data-gym-card="/g) || []).length, 1, '처음엔 반경 5km 안만(12/6 점심 점검)');
+    var allRegions = BM.views.gyms.render({ scope: 'demo_me', radiusAll: true });
+    eq((allRegions.match(/data-gym-card="/g) || []).length, G().count(), '전국 모두 보기면 전부');
 
-    var seoulOnly = BM.views.gyms.render({ scope: 'demo_me', region: 'seoul' });
+    var seoulOnly = BM.views.gyms.render({ scope: 'demo_me', region: 'seoul', radiusAll: true });
     var n = (seoulOnly.match(/data-gym-card="/g) || []).length;
     eq(n, G().filter(G().all(), { region: 'seoul' }).length, '서울만 카드로');
     excludes(seoulOnly, 'data-gym-card="yeongtong"', '다른 권역 카드는 없음');
     includes(seoulOnly, '서울 <b>', '서울만 보인다는 안내');
     includes(seoulOnly, '전국 배드민턴 ' + G().count() + '곳', '머리말은 전국 수');
 
-    var searched = BM.views.gyms.render({ scope: 'demo_me', query: '수원' });
+    var searched = BM.views.gyms.render({ scope: 'demo_me', query: '수원', radiusAll: true });
     includes(searched, '검색 결과 <b>', '검색 결과 안내');
     ok(searched.indexOf('data-gym-card="yeongtong"') >= 0, '수원 검색에 영통');
   });
@@ -289,13 +291,13 @@
    * ========================================================= */
   test('v1.44 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.147.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.147.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-4', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.147.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.147.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 141, 'TWA 버전 코드 유지');
+    eq(twa.appVersionName, '1.148.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.148.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 142, 'TWA 버전 코드 유지');
     includes(readRoot('index.html'), 'js/scoreboard.js', '점수판 스크립트 유지');
     includes(readRoot('sw.js'), "'./js/gyms.js'", '체육관 모듈 캐시 유지');
     includes(readRoot('index.html'), 'js/vendor/leaflet/leaflet.js', '지도 라이브러리 유지');

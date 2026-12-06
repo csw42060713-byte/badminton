@@ -271,17 +271,17 @@
     return head + left + '일 더 하면 보너스 하트 +' + amount;
   }
 
-  /* 오늘의 하트 부스트 안내 한 줄 — MY 하트 카드·충전 시트 공용 (bm-v1.73.0)
+  /* 오늘 첫 광고 보너스 안내 한 줄 — MY 하트 카드·충전 시트 공용 (bm-v1.73.0)
    *  · 하트 부스트(영구 +1)를 열지 않은 사람도 광고를 볼 이유가 되도록,
    *    그날 첫 광고에 +1을 더 줍니다.
-   *  · bm-v1.84.0 — 하트 3개로 여는 '하트 부스트(꾸미기)'와 구분되게
-   *    무료·하루 한 번·첫 광고 한 편이라는 조건을 그 줄에 함께 적습니다. */
+   *  · 2026-12-06 점심 점검 — '영구 하트 부스트'와 이름이 겹쳐 같은 건지 헷갈렸습니다.
+   *    이제 무료로 하루 한 번 주는 쪽은 '첫 광고 보너스'라고만 부릅니다. */
   function dailyBoostText(s) {
     var amount = Math.max(0, numVal(s && s.dailyBoostAmount, 0));
     if (!(amount > 0)) return '';
-    if (numVal(s.dailyBoostLeft, 0) > 0) return '오늘의 하트 부스트(무료) · 오늘 첫 광고에 +' + amount + ' 더 · 하루 1회';
-    if (s && s.dailyBoost && s.dailyBoost.usedToday) return '오늘의 하트 부스트 받음 · 내일 첫 광고에 +' + amount;
-    return '내일 첫 광고에 하트 +' + amount + ' 더 (무료 · 하루 1회)';
+    if (numVal(s.dailyBoostLeft, 0) > 0) return '오늘 첫 광고 보너스(무료) +' + amount + ' · 하루 1회';
+    if (s && s.dailyBoost && s.dailyBoost.usedToday) return '오늘 첫 광고 보너스 받음 · 내일 첫 광고에 +' + amount;
+    return '내일 첫 광고 보너스 +' + amount + ' (무료 · 하루 1회)';
   }
 
   /* 광고 줄에 쓰는 한 줄 — 남은 초가 있으면 1초마다 이 문구가 바뀝니다 */
@@ -307,7 +307,7 @@
     var base = numVal(s.adReward, 1);
     var extra = numVal(s.dailyBoostLeft, 0);
     return head + ' · 지금 바로 +' + (base + extra) +
-      (extra > 0 ? ' = 광고 ' + base + ' + 보너스 ' + extra : '');
+      (extra > 0 ? ' (광고 ' + base + ' + 첫 광고 보너스 ' + extra + ')' : '');
   }
 
   /* 오늘 남은 광고 시청 횟수 한 줄 — '오늘 N/5회 남음' (bm-v1.87.0)
@@ -543,7 +543,7 @@
           ad: r
         };
         if (out.ok && !opts.silent && BM.ui) {
-          if (BM.ui.toast) BM.ui.toast('하트 +' + out.gained + (out.dailyBoost ? ' (오늘의 부스트 +' + out.dailyBoost + ' 포함)' : '') +
+          if (BM.ui.toast) BM.ui.toast('하트 +' + out.gained + (out.dailyBoost ? ' (첫 광고 보너스 +' + out.dailyBoost + ' 포함)' : '') +
             ' · 오늘 ' + out.remaining + '회 남음');
           if (BM.ui.haptic) BM.ui.haptic(16);
         }
@@ -833,7 +833,7 @@
         watchForHeart(ctx, { unit: 'heart_reward', silent: true }).then(function (res) {
           b.classList.remove('is-busy');
           if (res && res.ok) {
-            UI.toast('하트 +' + res.gained + (res.dailyBoost ? ' (오늘의 부스트 +' + res.dailyBoost + ' 포함)' : '') +
+            UI.toast('하트 +' + res.gained + (res.dailyBoost ? ' (첫 광고 보너스 +' + res.dailyBoost + ' 포함)' : '') +
               ' · 오늘 ' + res.remaining + '회 남음');
             UI.haptic(16);
             /* bm-v1.119.0 — 광고 한 번으로 필요 하트가 다 모였으면, 다시 열린 시트에서

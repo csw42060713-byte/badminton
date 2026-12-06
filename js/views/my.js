@@ -1553,7 +1553,7 @@
             var res = ctx.actions.watchAd({ verified: true, adUnit: r.adUnit, txId: r.txId });
             U.when(res, function (res) {
               if (res.ok) {
-                UI.toast('하트 +' + res.gained + (res.dailyBoost ? ' (오늘의 부스트 +' + res.dailyBoost + ' 포함)' : '') +
+                UI.toast('하트 +' + res.gained + (res.dailyBoost ? ' (첫 광고 보너스 +' + res.dailyBoost + ' 포함)' : '') +
                   ' · 오늘 ' + res.remaining + '회 남음');
                 UI.haptic(16);
               } else if (res.reason === 'limit') UI.toast('오늘 몫을 모두 받았어요. 내일 다시 만나요!');

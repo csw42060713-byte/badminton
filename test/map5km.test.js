@@ -319,7 +319,10 @@
     var empty = BM.views.gyms.render({ scope: 'demo_me', now: SAT });
     includes(empty, '첫 모집 글을 올려 보세요', '빈 안내');
     includes(empty, 'data-gym-recruit-new', '모집 글 쓰기 버튼');
-    eq((empty.match(/data-gym-recruit-gym=/g) || []).length, G().count(), '카드마다 모집 버튼');
+    eq((empty.match(/data-gym-recruit-gym=/g) || []).length, 1,
+      '카드마다 모집 버튼(기본은 반경 5km 안 카드)');
+    var far = BM.views.gyms.render({ scope: 'demo_me', now: SAT, radiusAll: true });
+    eq((far.match(/data-gym-recruit-gym=/g) || []).length, G().count(), '전국 모두 보기 → 카드마다 모집 버튼');
     var withPost = BM.views.gyms.render({ scope: 'demo_me', now: SAT, posts: [postOf('p1', '마포구민체육센터', '오늘 20:30', '4', '')] });
     includes(withPost, '모집 1', '카드 배지');
     includes(withPost, '이 체육관에서 게스트 모집 · 1건', '카드 버튼 문구');

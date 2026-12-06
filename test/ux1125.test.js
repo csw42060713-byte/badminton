@@ -115,16 +115,16 @@
     eq(BM.ads.adMeterText(s), '남은 3/5회 · 지금 바로 +1', '보너스 없으면 +1');
   });
 
-  test('v1.84 하트: 오늘의 부스트(무료)와 하트 3개 부스트(꾸미기)가 문구로 구분된다', function () {
+  test('v1.84 하트: 첫 광고 보너스(무료)와 하트 3개 부스트(꾸미기)가 문구로 구분된다', function () {
     var s = BM.ads.getStatus({
       adLimit: 5, adUsedToday: 0, adRemaining: 5, adReward: 1,
       dailyBoostAmount: 1, dailyBoostLeft: 1, dailyBoost: { amount: 1, usedToday: false }
     });
     var daily = BM.ads.dailyBoostText(s);
-    eq(daily.indexOf('오늘의 하트 부스트'), 0, '오늘 줄은 그대로 시작');
+    eq(daily.indexOf('오늘 첫 광고 보너스'), 0, '오늘 줄은 첫 광고 보너스로 시작');
     includes(daily, '(무료)', '무료라고 밝힘');
     includes(daily, '하루 1회', '하루 한 번');
-    includes(daily, '오늘 첫 광고에 +1', '첫 광고 한 편');
+    includes(daily, '오늘 첫 광고 보너스(무료) +1', '첫 광고 한 편');
 
     var hearts = D.heartStatus(D.index([]), ME, U.parseYmd(NOW).getTime());
     var html = BM.views.my.heartCard(hearts);
@@ -490,14 +490,14 @@
 
   test('v1.84 버전: sw · app · push · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.147.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.147.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.147.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.147.0', 'TWA 이름');
-    eq(twa.appVersion, '1.147.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 141, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.147.0', 'README');
+    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
+    eq(twa.appVersion, '1.148.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 142, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.148.0', 'README');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
