@@ -634,6 +634,9 @@
       '<p class="adleft" data-ad-left>' +
       '<span data-ad-left-t>' + U.esc(BM.ads && typeof BM.ads.adLeftText === 'function'
         ? BM.ads.adLeftText(live) : ('오늘 ' + live.adRemaining + '/' + live.adLimit + '회 남음')) + '</span></p>' +
+      /* bm-v1.145.0 — 오늘 광고 5회를 다 쓴 날에는, 그 아래에 실제 대체 적립 경로를 한 줄로 */
+      (BM.ads && typeof BM.ads.altEarnText === 'function' && BM.ads.altEarnText(live)
+        ? '<p class="hint altline" data-alt-earn>' + U.esc(BM.ads.altEarnText(live)) + '</p>' : '') +
 
       '<div class="heartacts">' +
       '<button class="btn btn--ghost grow heartact" data-act="checkin"' + checkDisabled + '>' +
@@ -795,6 +798,13 @@
       if (freeD && BM.ads && typeof BM.ads.freeDetail === 'function') freeD.textContent = BM.ads.freeDetail(h);
       var leftT = root.querySelector('[data-ad-left-t]');
       if (leftT && BM.ads && typeof BM.ads.adLeftText === 'function') leftT.textContent = BM.ads.adLeftText(h);
+      /* bm-v1.145.0 — 한도를 다 채우면 대체 적립 경로 줄이 그 자리에서 따라갑니다 */
+      var altLine = root.querySelector('[data-alt-earn]');
+      if (altLine && BM.ads && typeof BM.ads.altEarnText === 'function') {
+        var altTxt = BM.ads.altEarnText(h);
+        if (altTxt) altLine.textContent = altTxt;
+        else if (altLine.parentNode) altLine.parentNode.removeChild(altLine);
+      }
       if (h.nextAdInSec > 0) return;
 
       /* 0초 — 버튼을 바로 열고, 잔액·오늘 남은 무료 하트를 다시 계산합니다 */

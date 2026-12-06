@@ -158,14 +158,17 @@
     includes(act, 'motion.drawEffects(c, k)', '미리보기 임팩트');
   });
 
-  test('v1.133 앱: 돌리기는 그립이 아니라 제자리 회전 — bm-v1.145.0 앱 motionPose 그대로', function () {
+  test('v1.133 앱: 돌리기는 그립이 아니라 제자리 회전 — bm-v1.146.0 앱 motionPose 그대로', function () {
     if (!hasNode) return;
     var mo = readRoot('android-wallpaper/WallpaperMotion.java');
     /* v8: 화면 안 roll 회전 + 회전 중 살짝 작아지는 원근 + 좌우/앞뒤 3D 회전(yaw·pitch) */
     includes(mo, 'c.rotate((float) Math.toDegrees(poseRoll))', '화면 안 회전(앱 roll)');
     includes(mo, 'spinScaleOf(poseRoll, poseSq)', '회전 중 살짝 작아짐');
     includes(mo, 'float mid = centerY(k);', '라켓 가운데 축');
-    includes(mo, 'poseInto(program, p, POSE_TMP)', '앱 motionPose 식');
+    /* v12 — 앱 motionPose 의 식을 옮긴 computePose(박자·회전 수·착지 반동)가 그대로 있습니다 */
+    includes(mo, 'private void computePose(WallpaperConfig k, float p)', '앱 motionPose 식');
+    includes(mo, 'poseRoll = roll * sign;', '좌우 터치 방향까지');
+    includes(mo, 'poseYaw = yaw;', '앞뒤 기울기');
     excludes(mo, 'c.scale(spinScaleX(), 1f)', '예전 세로축 뒤집기 없음');
     includes(mo, 'public static float spinTurnsOf(', '앱 모션의 회전 수');
     includes(mo, 'if ("flip".equals(m)) return 3f;', 'flip 세 바퀴');
@@ -177,7 +180,8 @@
     if (!hasNode) return;
     var mo = readRoot('android-wallpaper/WallpaperMotion.java');
     includes(mo, 'private void updateSwingLimit(', '스윙 제한');
-    includes(mo, 'vw * 0.44f', '화면 폭 여유(앱 ±22° 스윙에 맞춤)');
+    includes(mo, 'vw * 0.36f', '화면 폭 36%까지만(헤드가 화면 밖으로 안 나감)');
+    includes(mo, 'if (kk < 0.30f) kk = 0.30f;', '너무 작아지지 않게 하한');
     includes(mo, 'public float swingAngle()', '제한된 각도');
   });
 
@@ -191,13 +195,13 @@
     var tick = svc.slice(svc.indexOf('private final Runnable ticker'));
     includes(tick, 'try {', 'try');
     includes(tick, 'catch (Throwable ignored)', '예외 흡수');
-    /* bm-v1.145.0(APK v9) — 전용 렌더 스레드로 옮겨 handler 지역 변수(h)로 예약합니다 */
+    /* bm-v1.146.0(APK v9) — 전용 렌더 스레드로 옮겨 handler 지역 변수(h)로 예약합니다 */
     includes(tick, '.postDelayed(this, delay)', '항상 다음 프레임 예약');
-    /* bm-v1.145.0(APK v11) — v9 의 전용 렌더 스레드가 실기기 검정 화면의 원인이어서 메인 Looper 로 되돌렸습니다 */
+    /* bm-v1.146.0(APK v11) — v9 의 전용 렌더 스레드가 실기기 검정 화면의 원인이어서 메인 Looper 로 되돌렸습니다 */
     includes(svc, 'new Handler(Looper.getMainLooper())', '그리기는 메인 Looper 에서');
     excludes(svc, 'new HandlerThread(', '전용 렌더 스레드 없음(실기기 검정 원인)');
-    includes(svc, 'FRAME_MIN_MS = 8L', '최소 8ms 대기(CPU 100% 방지)');
-    includes(svc, 'FRAME_IDLE_MS = 50L', '대기 20fps');
+    includes(svc, 'IDLE_FRAME_MS = 50L', '대기 20fps');
+    includes(tick, 'if (delay < 1L) delay = 1L;', '예약 하한(CPU 100% 방지)');
     includes(svc, 'catch (Throwable ignored)', 'draw 단계도 Throwable 까지');
     excludes(svc, '} catch (RuntimeException e) {\n                /* 한 프레임이 실패해도', '예전 좁은 catch 없음');
   });
@@ -218,12 +222,12 @@
     includes(svc, 'motion.start(kind, cfg, x, y)', '터치 → 동작 시작');
   });
 
-  test('v1.133 앱: 가만히 있어도 15초에 한 번 움직인다(autoShow)', function () {
+  test('v1.133 앱: 가만히 있어도 18초에 한 번 움직인다(autoShow)', function () {
     if (!hasNode) return;
     var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
-    /* bm-v1.145.0(APK v9) — 발열 대응: 1.8초 뒤 한 번, 그 뒤 15초마다 */
-    includes(svc, 'IDLE_EVERY_MS = 15000L', '15초');
-    includes(svc, 'IDLE_FIRST_MS = 1800L', '첫 시연 1.8초');
+    /* bm-v1.146.0(APK v9) — 발열 대응: 1.8초 뒤 한 번, 그 뒤 15초마다 */
+    includes(svc, 'IDLE_EVERY_MS = 18000L', '18초');
+    includes(svc, 'IDLE_FIRST_MS = 2600L', '첫 시연 2.6초');
     includes(svc, 'cfg.autoShow && !motion.active()', '설정을 따름');
     includes(svc, 'IDLE_QUIET_MS', '손가락 뒤 조용히');
     var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
@@ -267,11 +271,11 @@
     if (!hasNode) return;
     var art = readRoot('android-wallpaper/WallpaperArt.java');
     includes(art, '숨 쉬는 오라', '오라 주석');
-    includes(art, 'auraRays(c, t, halo, strength)', '빛줄기 오라');
-    includes(art, 'auraMotes(c, t, halo', '떠다니는 빛가루');
-    includes(art, 'softGlow(c, k.rx * (3.15f + 0.26f * breath)', '늘 있는 오라(바깥 겹)');
-    includes(art, 'int halo = plain ? 0xFF9FD8FF : fxColor();', '효과 색을 따라감');
-    includes(art, 'boolean plain = "none".equals(fx);', '효과 없음도 오라');
+    includes(art, 'softGlow(c, k.rx * (2.55f + 0.22f * breath)', '늘 있는 오라(숨 쉬는 겹)');
+    includes(art, 'private void softGlow(Canvas c, float radius, int color)', '오라 그리는 자리');
+    includes(art, 'breath', '숨 쉬는 주기');
+    includes(art, 'int halo = "none".equals(fx) ? 0xFF9FD8FF : fxColor();', '효과 색을 따라감');
+    includes(art, '"none".equals(fx) ? 0xFF9FD8FF : fxColor()', '효과 없음도 오라');
   });
 
   test('v1.133 앱: 그립 각인을 그립 축에 세로로 새긴다', function () {
@@ -314,15 +318,15 @@
 
   test('v1.133 버전: sw · app · push · 3D rev · TWA · 테스트 목록 · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.145.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.145.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.145.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.145.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.146.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.146.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.146.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.146.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.145.0', 'TWA 이름');
-    eq(twa.appVersionCode, 139, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.145.0', 'README 이력');
+    eq(twa.appVersionName, '1.146.0', 'TWA 이름');
+    eq(twa.appVersionCode, 140, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.146.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1133.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
     includes(readRoot('android-wallpaper/README.md'), 'bm-v1.133.0', '안드로이드 README 이력');

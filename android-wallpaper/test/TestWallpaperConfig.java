@@ -220,9 +220,11 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.frameFinish("silver"), "matte", "매트 실버 무광");
         eqS(WallpaperConfig.frameFinish("matte"), "matte", "매트 블랙");
 
-        /* 9-5) 참 목록 8종 — 설정창에서 이름으로 보인다 */
-        check(WallpaperConfig.CHARM_PRESETS.length == 8, "참 8종");
-        eqS(WallpaperConfig.nameOf("charm", "goldshuttle"), "골드 셔틀 참", "참 이름");
+        /* 9-5) 참 목록 9종 — 설정창에서 이름으로 보인다 (bm-v1.145.0 번개 태그까지) */
+        check(WallpaperConfig.CHARM_PRESETS.length == 9, "참 9종");
+        eqS(WallpaperConfig.nameOf("charm", "bolt_tag"), "번개 태그", "번개 태그 이름");
+        eq(WallpaperConfig.parse("{\"charm\":\"bolt_tag\"}").charmColor, 0xFFF2C14E, "번개 태그 대표색 금빛");
+        eqS(WallpaperConfig.nameOf("charm", "goldshuttle"), "골드 셔틀 참", "참 이름(기존 유지)");
         eqS(WallpaperConfig.nameOf("charm", "comet"), "프리즘 코멧", "코멧 이름");
 
         /* 9-2) 바디 목록 · 바디만 바꿨을 때 이름이 바디 이름으로 */

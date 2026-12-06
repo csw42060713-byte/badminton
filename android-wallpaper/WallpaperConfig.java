@@ -430,6 +430,8 @@ public final class WallpaperConfig {
         CHARMS.put("pearl", 0xFFDFF6FF);
         CHARMS.put("comet", 0xFFBFE3FF);
         CHARMS.put("goldshuttle", 0xFFF2C14E);
+        /* bm-v1.145.0 — 번개 태그: 대표색은 금빛 태그, 라임 번개(WallpaperArt 고정색) */
+        CHARMS.put("bolt_tag", 0xFFF2C14E);
 
             /* 그립 감김 결 — 웹앱 PARTS.grip 의 weave 값 */
         GRIP_WEAVE.put("towel", "towel");
@@ -529,7 +531,8 @@ public final class WallpaperConfig {
     public static final String[][] CHARM_PRESETS = {
             {"none", "없음"}, {"medal", "체전 메달"}, {"attend30", "30일 출석"},
             {"streak", "연속 7일"}, {"ace", "에이스"}, {"pearl", "심해 진주"},
-            {"comet", "프리즘 코멧"}, {"goldshuttle", "골드 셔틀 참"}
+            {"comet", "프리즘 코멧"}, {"goldshuttle", "골드 셔틀 참"},
+            {"bolt_tag", "번개 태그"}
     };
     public static final String[][] STENCIL_PRESETS = {
             {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},
