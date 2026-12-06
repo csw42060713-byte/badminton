@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.145.0';
+  var REV = '1.146.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -1087,7 +1087,7 @@
       /* bm-v1.98.0 — 그립 이니셜 각인(빈 글자면 각인 레이어를 만들지 않음) */
       grip: { color: gripIt.color || '#1d2124', color2: gripIt.color2 || '', weave: gripIt.weave || '', initial: c.initial || '' },
       stencil: { id: c.stencil, color: stencilIt.color || '#f2c14e' },
-      charm: { id: c.charm, color: charmIt.color || '#f2c14e' },
+      charm: { id: c.charm, color: charmIt.color || '#f2c14e', color2: charmIt.color2 || '' },
       effect: { id: c.effect, color: effectIt.color || '#c6f24e' },
       sig: [c.body, c.frame, c.string, c.grip, c.stencil, c.charm, c.effect, c.initial, level, setInfo ? setInfo.id : ''].join('|')
     };
@@ -1502,6 +1502,41 @@
         tail.position.set(-1.4, 6.6, -0.6);
         tail.rotation.z = 0.42;
         ch.add(tail);
+      } else if (look.charm.id === 'bolt_tag') {
+        /* bm-v1.145.0 — 번개 태그: 금빛 메탈 태그 위에 라임 번개가 새겨진 참.
+         *  · 태그(둥근 사각 금속) + 고리 + 번개 두 마디(라임 은은한 발광) 세 겹.
+         *  · 작게 보여도 '금색 판 + 라임 번개'로 읽히게 태그를 조금 크게 잡습니다. */
+        ch = new T.Group();
+        var tagLime = look.charm.color2 || '#c6f24e';
+        var tag = new T.Mesh(new T.BoxGeometry(7.2, 8.8, 0.95), cmat);
+        tag.position.y = -0.4;
+        ch.add(tag);
+        /* 태그 윗면을 따라 도는 가느다란 금테 */
+        var tagRim = new T.Mesh(new T.TorusGeometry(3.6, 0.28, 8, 20), cmat);
+        tagRim.position.y = -0.4;
+        ch.add(tagRim);
+        /* 고리 */
+        var ring = new T.Mesh(new T.TorusGeometry(1.25, 0.34, 8, 18), cmat);
+        ring.position.y = 4.6;
+        ch.add(ring);
+        var limeMat = new T.MeshPhysicalMaterial({
+          color: new T.Color(tagLime), metalness: 0.45, roughness: 0.28,
+          clearcoat: 0.8, clearcoatRoughness: 0.15, emissive: new T.Color(tagLime),
+          emissiveIntensity: 0.55, envMapIntensity: 1.4
+        });
+        /* 번개 — 위 마디(오른쪽 위 → 왼쪽 아래) → 짧은 꺾임 → 아래 마디(오른쪽 위 → 왼쪽 아래)
+         *  미니 라켓·공유 카드의 번개 폴리곤과 같은 방향으로 세 조각을 이어 붙입니다. */
+        var boltSeg = [
+          { x: 0.6, y: 1.85, len: 3.9, rot: 0.91 },
+          { x: 0.05, y: -0.03, len: 1.5, rot: -0.46 },
+          { x: -0.55, y: -1.88, len: 3.9, rot: 0.89 }
+        ];
+        boltSeg.forEach(function (b) {
+          var seg = new T.Mesh(new T.BoxGeometry(b.len, 1.05, 0.5), limeMat);
+          seg.position.set(b.x, b.y, 0.62);
+          seg.rotation.z = b.rot;
+          ch.add(seg);
+        });
       } else if (look.charm.id === 'goldshuttle') {
         /* bm-v1.119.0 — 골드 셔틀 참: 손잡이 끝에서 흔들리는 금빛 미니 셔틀콕.
          *  · 항목 하나에 '흔들리는 축'(swing)을 두고, 그 안에 깃·코르크를 답니다.

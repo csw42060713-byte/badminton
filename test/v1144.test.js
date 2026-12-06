@@ -1,11 +1,11 @@
 /* ============================================================
- * test/v1144.test.js — bm-v1.145.0
+ * test/v1144.test.js — bm-v1.146.0
  *
  *   2026-12-05 오전 9시 정기 수정(ideas.md 3순위)을 고정하는 테스트입니다.
  *
  *   1) 신규 스텐실 '스피드 윙'(wing · 레어 ❤2 · 은빛·금빛 날개 마크)
  *      · 2D 미니 라켓(SVG) · 2D 캔버스(공유 카드·라켓 그림) · 3D 거트 텍스처 · 바탕화면(Java 파츠 표)
- *      · 서버 가격표(supabase/heart-rpc-v1.142-all.sql) 89품목 1:1
+ *      · 서버 가격표(supabase/heart-rpc-v1.146-all.sql) 89품목 1:1
  *   2) 하트 충전 시트(openHeartSheet) — 남은 횟수(K/5회) · 30초 쿨타임 1초 카운트다운 ·
  *      영구 부스트(+1) 표기 · 44px 터치 영역
  *   3) 광고 txId — 같은 시청 건 재전달 · 광고 중간 닫기 · 화면/네트워크 실패 시 중복 지급 차단
@@ -192,16 +192,21 @@
     includes(art, '"wing".equals(st)', 'Java 그림 가지');
     /* 웹 파츠 순서와 Java 설정창 순서가 같아야 같은 자리에서 찾습니다 */
     var webIds = RC.itemsOf('stencil').map(function (it) { return it.id; }).join(',');
-    var javaOrder = (java.match(/\{"none", "없음"\}, \{"x"[^\n]*\n[^\n]*\n/) || [''])[0];
+    /* Java 설정창 목록 블록만 잘라 그 안의 순서를 봅니다(줄바꿈이 바뀌어도 같은 검사) */
+    var atSt = java.indexOf('STENCIL_PRESETS = {');
+    var javaOrder = atSt >= 0 ? java.slice(atSt, java.indexOf('};', atSt)) : '';
+    ok(javaOrder.length > 50, 'Java 스텐실 목록 블록을 찾음');
     ['none', 'x', 'bolt', 'crown', 'shuttle', 'star', 'wing', 'starcrown'].forEach(function (id) {
       includes(javaOrder || java, '"' + id + '"', 'Java 순서 ' + id);
     });
+    ok(javaOrder.indexOf('"wing"') > javaOrder.indexOf('"star"') &&
+      javaOrder.indexOf('"wing"') < javaOrder.indexOf('"starcrown"'), 'Java 순서도 별 다음·레전드 앞');
     ok(webIds.indexOf('wing') > webIds.indexOf('star') && webIds.indexOf('wing') < webIds.indexOf('starcrown'), '웹 순서도 별 다음·레전드 앞');
   });
 
-  test('v1.142 SQL: heart-rpc-v1.142-all.sql 이 앱 가격표 89품목과 1:1', function () {
+  test('v1.142 SQL: heart-rpc-v1.146-all.sql 이 앱 가격표 90품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.142-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.146-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -226,7 +231,7 @@
     Object.keys(RC.BODIES).forEach(function (id) {
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
-    eq(Object.keys(app).length, 89, '앱 89품목');
+    eq(Object.keys(app).length, 90, '앱 90품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
   });
@@ -391,21 +396,21 @@
 
   test('v1.142 버전: sw · app · push · racket3d · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.145.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.145.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.145.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.145.0'", 'racket3d REV');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.146.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.146.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.146.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.146.0'", 'racket3d REV');
+    includes(readRoot('index.html'), 'styles.css?v=20261206-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.145.0', 'TWA 이름');
-    eq(twa.appVersionCode, 139, 'TWA 코드(+1)');
-    includes(readRoot('README.md'), 'bm-v1.145.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.146.0', 'TWA 이름');
+    eq(twa.appVersionCode, 140, 'TWA 코드(+1)');
+    includes(readRoot('README.md'), 'bm-v1.146.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1144.test.js', '테스트 목록');
   });
 
   test('v1.142 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
-    var files = ['js/racketcustom.js', 'js/racket3d.js', 'supabase/heart-rpc-v1.142-all.sql',
+    var files = ['js/racketcustom.js', 'js/racket3d.js', 'supabase/heart-rpc-v1.146-all.sql',
       'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/WallpaperArt.java', 'sw.js'];
     ['김원호', '안세영', '서승재'].forEach(function (n) {
       files.forEach(function (f) { excludes(readRoot(f), n, f + ' 에 ' + n + ' 없음'); });

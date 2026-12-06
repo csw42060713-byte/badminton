@@ -185,8 +185,69 @@
       streakBonus: h.streakBonus || null,
 
       /* 하트 부스트 상태 (bm-v1.64.0) */
-      boost: h.boost || null
+      boost: h.boost || null,
+
+      /* bm-v1.146.0 — 내 체육관 후기 좋아요(하루 3개까지 하트 +1) — 광고 한도가 끝났을 때
+       *  대체 적립 경로로 안내하기 위해 지금 상태를 그대로 넘깁니다. */
+      reviewLike: h.reviewLike || null
     };
+  }
+
+  /* ---------- 오늘 광고 5회를 다 봤을 때의 대체 적립 경로 (bm-v1.146.0) ----------
+   *  · 승우 님 지적: 하트 충전 시트에서 '일일 광고 5회'를 다 쓰면 광고 줄만 잠겨 막막해집니다.
+   *  · 실제로 하트가 들어오는 길만 적습니다 — 출석 체크, 다른 사람이 내 체육관 후기에 누른
+   *    ❤ 좋아요(하루 3개), 연속 출석 보너스. (지인 코드는 친구만 추가되고 하트는 지급되지 않아 적지 않습니다.)
+   *  · 광고가 아직 남아 있으면 이 블록은 나오지 않습니다(있을 때만). */
+  function altEarnRows(s) {
+    if (!s || numVal(s.adRemaining, 0) > 0) return [];
+    var rows = [];
+    rows.push({
+      k: 'checkin', t: '출석 체크', n: '+' + numVal(s.checkinReward, 1),
+      d: s.canCheckIn ? '아직 안 했어요 · 위 출석 체크 줄에서 바로 받기' : '오늘 완료 · 내일 다시 +' + numVal(s.checkinReward, 1)
+    });
+    var r = s.reviewLike || { today: 0, perDay: 3, gain: 1 };
+    var per = Math.max(1, numVal(r.perDay, 3));
+    var today = Math.max(0, numVal(r.today, 0));
+    var left = Math.max(0, per - today);
+    rows.push({
+      k: 'review', t: '내 체육관 후기 ❤', n: '+' + numVal(r.gain, 1),
+      d: left > 0
+        ? '다른 사람이 내 후기에 좋아요를 누르면 +1 · 오늘 ' + today + '/' + per + ' (최대 ' + left + '개 더)'
+        : '오늘 ' + per + '개를 다 받았어요 · 내일 또 +1'
+    });
+    var b = s.streakBonus || null;
+    if (b && numVal(b.amount, 0) > 0) {
+      rows.push({
+        k: 'streak', t: '연속 출석 보너스', n: '+' + numVal(b.amount, 0),
+        d: (s.streak > 0 ? s.streak + '일 연속 · ' : '') + Math.max(1, numVal(b.left, 3)) + '일 더 하면 보너스'
+      });
+    }
+    return rows;
+  }
+
+  /* 대체 적립 경로 블록 — 시트 본문에 붙입니다 (광고가 남아 있으면 빈 글자) */
+  function altEarnHtml(s) {
+    var rows = altEarnRows(s);
+    if (!rows.length) return '';
+    return '<div class="altcharge" data-alt-earn>' +
+      '<p class="altcharge__h">오늘 광고 ' + Math.max(0, numVal(s.adLimit, 0)) + '/' +
+      Math.max(0, numVal(s.adLimit, 0)) + '회를 다 봤어요 · 이렇게 더 모아요</p>' +
+      '<ul class="altcharge__list">' +
+      rows.map(function (row) {
+        return '<li class="altcharge__row" data-alt="' + row.k + '">' +
+          '<span class="altcharge__t">' + escText(row.t) + '</span>' +
+          '<span class="altcharge__d">' + escText(row.d) + '</span>' +
+          '<b class="altcharge__n">' + escText(row.n) + '</b></li>';
+      }).join('') +
+      '</ul>' +
+      '<p class="altcharge__f">하트가 급하면 내일 0시 이후 광고 5회가 다시 채워져요.</p>' +
+      '</div>';
+  }
+
+  /* 한 줄 요약 — MY 하트 카드·시트가 같은 말을 씁니다 */
+  function altEarnText(s) {
+    if (!s || numVal(s.adRemaining, 0) > 0) return '';
+    return '오늘 광고 ' + Math.max(0, numVal(s.adLimit, 0)) + '회를 다 봤어요 · 출석·후기 좋아요로 더 모아요';
   }
 
   /* 하트 부스트 안내 한 줄 — MY 카드·충전 시트 공용 (bm-v1.64.0)
@@ -275,7 +336,9 @@
     var left = Math.max(0, Math.round(numVal(s.adRemaining, 0)));
     if (limit <= 0) return '하트 ' + need + '개 부족 · 지금은 볼 수 있는 광고가 없어요';
     var head = '하트 ' + need + '개 부족 · 광고 ' + times + '번 보면 바로 해금';
-    if (left <= 0) return head + ' · 오늘 ' + limit + '/' + limit + '회 다 봤어요(내일 다시)';
+    /* bm-v1.146.0 — 오늘 광고를 다 봤으면 '광고 N번이면 해금'은 오해를 부릅니다.
+     *  사실대로 '오늘 5/5회 다 봤어요'를 말하고, 바로 아래 대체 적립 블록으로 안내합니다. */
+    if (left <= 0) return '하트 ' + need + '개 부족 · 오늘 ' + limit + '/' + limit + '회 다 봤어요(내일 다시) · 아래 다른 방법도 봐 주세요';
     return head + ' (오늘 ' + left + '/' + limit + '회 남음)';
   }
 
@@ -641,6 +704,8 @@
         '<span data-free>' + escText(freeText(s)) + '</span>' +
         '<span class="freeline__d" data-free-d>' + escText(freeDetail(s)) + '</span></p>' +
         '<div class="charge">' + rowsHtml(s) + '</div>' +
+        /* bm-v1.146.0 — 오늘 광고 5회를 다 봤으면 대체 적립 경로(출석·후기 좋아요·연속 보너스)를 바로 아래에 */
+        altEarnHtml(s) +
         (streakText(s) ? '<p class="hint" data-streak-bonus>' + escText(streakText(s)) + '</p>' : '') +
         (dailyBoostText(s) ? '<p class="hint dailyline" data-daily-boost>' + escText(dailyBoostText(s)) + '</p>' : '') +
         (boostText(s) ? '<p class="hint" data-boost-line>' + escText(boostText(s)) + '</p>' : '') +
@@ -693,6 +758,14 @@
         if (af) {
           af.disabled = !s.canWatchAd;
           af.textContent = '광고 보고 +' + (numVal(s.adReward, 1) + numVal(s.dailyBoostLeft, 0)) + ' 받기';
+        }
+        /* bm-v1.146.0 — 마지막 광고를 보고 한도가 차면, 다시 열지 않아도 그 자리에서 대체 경로 블록이 나타납니다 */
+        var oldAlt = wrap.querySelector('[data-alt-earn]');
+        var altHtml = altEarnHtml(s);
+        if (!altHtml && oldAlt && oldAlt.parentNode) oldAlt.parentNode.removeChild(oldAlt);
+        else if (altHtml && !oldAlt) {
+          var charge = wrap.querySelector('.charge');
+          if (charge && charge.insertAdjacentHTML) charge.insertAdjacentHTML('afterend', altHtml);
         }
         if (s.nextAdInSec <= 0) stop();
       }, 1000);
@@ -852,6 +925,9 @@
     adShortText: adShortText,
     adShortChip: adShortChip,
     adCanEarnText: adCanEarnText,
+    altEarnRows: altEarnRows,
+    altEarnHtml: altEarnHtml,
+    altEarnText: altEarnText,
     syncText: syncText,
     freeText: freeText,
     freeDetail: freeDetail,

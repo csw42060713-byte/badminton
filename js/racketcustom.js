@@ -153,7 +153,11 @@
         { id: 'comet', name: '프리즘 코멧', color: '#bfe3ff', heart: 6, rarity: 'legend', note: '프리즘 결정이 달린 혜성 참' },
         /* bm-v1.119.0 — 골드 셔틀 참: 손잡이 끝에서 바람에 흔들리는 금빛 미니 셔틀콕
          *  · 3D 쇼룸에서는 줄에 매달린 채 천천히 좌우로 흔들립니다(parts.charmSwing). */
-        { id: 'goldshuttle', name: '골드 셔틀 참', color: '#f2c14e', heart: 3, rarity: 'epic', note: '손잡이 끝에서 흔들리는 금빛 셔틀콕' }
+        { id: 'goldshuttle', name: '골드 셔틀 참', color: '#f2c14e', heart: 3, rarity: 'epic', note: '손잡이 끝에서 흔들리는 금빛 셔틀콕' },
+        /* bm-v1.145.0 — 번개 태그: 금빛 메탈 태그 위에 라임 번개가 새겨진 참(레어 2❤)
+         *  · color 는 금빛 태그, color2 는 라임 번개 — 3D 쇼룸은 두 색을 모두 쓰고,
+         *    2D 미니 라켓·공유 카드·바탕화면(단색 태그)은 금빛을 대표색으로 씁니다. */
+        { id: 'bolt_tag', name: '번개 태그', color: '#f2c14e', color2: '#c6f24e', heart: 2, rarity: 'rare', note: '골드 메탈 태그에 라임 번개' }
       ]
     },
     /* 색이 아니라 '연출' — 3D 라켓 캔버스에서 움직입니다 */
@@ -1110,6 +1114,14 @@
         '<path d="M37.2 61.8L40 64.8M42.8 61.8L40 64.8" opacity="0.75" stroke-width="0.8"/>' +
         '<circle cx="40" cy="67.6" r="2.5" fill="' + col + '" stroke="none"/>' +
         '<circle cx="39.2" cy="66.8" r="0.75" fill="#fff6d8" stroke="none" opacity="0.9"/>';
+    } else if (id === 'bolt_tag') {
+      /* bm-v1.145.0 — 번개 태그: 금빛 메탈 태그(둥근 사각) + 라임 번개 + 고리.
+       *  · 금빛은 태그 면, 라임은 번개 — 미니 라켓에서도 두 색이 함께 읽히게 합니다. */
+      var boltLime = (itemOf('charm', 'bolt_tag') || {}).color2 || '#c6f24e';
+      s += '<circle cx="40" cy="61.6" r="1.15" fill="none" stroke="' + col + '" stroke-width="1.1"/>' +
+        '<rect x="36.1" y="62.2" width="7.8" height="9" rx="2.1" fill="' + col + '" fill-opacity="0.92" stroke="#8a5a12" stroke-width="0.7"/>' +
+        '<path d="M41.6 63.3L38.1 67.3H40.2L38.7 70.5L42.4 66.4H40.3Z" fill="' + boltLime + '" stroke="none"/>' +
+        '<path d="M37.4 63.4L37.4 70" stroke="#fff3c4" stroke-width="0.8" opacity="0.55"/>';
     }
     return s + '</g>';
   }
@@ -1551,6 +1563,19 @@
         g.moveTo(36.1, 61.4); g.lineTo(40, 65.8); g.lineTo(43.9, 61.4);
         g.closePath(); g.stroke();
         g.beginPath(); g.arc(40, 67.6, 2.5, 0, Math.PI * 2); g.fill();
+      } else if (ch === 'bolt_tag') {
+        /* bm-v1.145.0 — 번개 태그: 금빛 태그 + 라임 번개 (미니 라켓 SVG 와 같은 모양) */
+        var boltC = (itemOf('charm', 'bolt_tag') || {}).color2 || '#c6f24e';
+        g.beginPath(); g.arc(40, 61.6, 1.15, 0, Math.PI * 2); g.stroke();
+        roundRectPath(g, 36.1, 62.2, 7.8, 9, 2.1);
+        g.fill();
+        g.strokeStyle = '#8a5a12'; g.lineWidth = 0.7;
+        g.beginPath(); roundRectPath(g, 36.1, 62.2, 7.8, 9, 2.1); g.stroke();
+        g.fillStyle = boltC;
+        g.beginPath();
+        g.moveTo(41.6, 63.3); g.lineTo(38.1, 67.3); g.lineTo(40.2, 67.3);
+        g.lineTo(38.7, 70.5); g.lineTo(42.4, 66.4); g.lineTo(40.3, 66.4);
+        g.closePath(); g.fill();
       } else {
         g.beginPath(); g.arc(40, 66, 4.1, 0, Math.PI * 2); g.fill();
       }
@@ -2404,8 +2429,23 @@
   }
 
   /* ---------- 라켓 참 (그립 앞/뒤로 정확히 가려지도록 Z 정렬) ---------- */
+  /* bm-v1.145.0 — 번개 태그의 라임 번개 폴리곤 (태그 중심 기준 · r 은 태그 반높이) */
+  function boltTagBoltPts(cx, cy, z, r) {
+    var P = [[0.30, -0.62], [-0.52, 0.10], [-0.06, 0.10], [-0.30, 0.62], [0.52, -0.12], [0.06, -0.12]];
+    return P.map(function (p) { return { x: cx + p[0] * r, y: cy + p[1] * r, z: z }; });
+  }
   function charmPts(kind, cx, cy, z, r) {
     var out = [], i, n = 12;
+    if (kind === 'bolt_tag') {
+      /* bm-v1.145.0 — 번개 태그: 둥근 사각 태그를 여덟 점으로 (모서리를 깎은 사각) */
+      var corner = r * 0.46, half = r * 0.82, hg = r;
+      var T = [
+        [-half + corner, -hg], [half - corner, -hg], [half, -hg + corner], [half, hg - corner],
+        [half - corner, hg], [-half + corner, hg], [-half, hg - corner], [-half, -hg + corner]
+      ];
+      T.forEach(function (p) { out.push({ x: cx + p[0], y: cy + p[1], z: z }); });
+      return out;
+    }
     if (kind === 'ace') {
       for (i = 0; i < 10; i++) {
         var ang = -Math.PI / 2 + i * Math.PI / 5;
@@ -2449,8 +2489,17 @@
     prims.push({
       z: endZ + 1,
       pts: charmPts(c.charm, end.x, end.y, endZ + 1, Math.max(2.6, 4.2)).map(function (p) { return project3(p, v); }),
-      fill: shade(col, 0.45), alpha: 0.85
+      fill: c.charm === 'bolt_tag' ? '#8a5a12' : shade(col, 0.45), alpha: 0.85
     });
+    if (c.charm === 'bolt_tag') {
+      /* bm-v1.145.0 — 태그 위 라임 번개 (3D 텍스처가 없는 환경의 라켓 그림) */
+      var boltCol = (itemOf('charm', 'bolt_tag') || {}).color2 || '#c6f24e';
+      prims.push({
+        z: endZ + 1.2,
+        pts: boltTagBoltPts(end.x, end.y, endZ + 1.2, Math.max(5, 8.6)).map(function (p) { return project3(p, v); }),
+        fill: boltCol, alpha: 0.95
+      });
+    }
   }
 
   /* ============================================================

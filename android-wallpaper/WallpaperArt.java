@@ -760,6 +760,35 @@ public final class WallpaperArt {
             path.lineTo(0f, 9f);
             path.close();
             c.drawPath(path, p);
+        } else if ("bolt_tag".equals(id)) {
+            /* bm-v1.145.0 — 번개 태그: 금빛 메탈 태그(둥근 사각) 위에 라임 번개.
+             *  · 고리 → 태그 → 번개 순서. 미니 라켓(js/racketcustom.js)과 같은 비율입니다. */
+            int lime = 0xFFC6F24E;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.1f);
+            p.setColor(col);
+            c.drawCircle(0f, -5.6f, 1.5f, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(withAlpha(0xFF8A5A12, 235));
+            r.set(-5.3f, -4.9f, 5.3f, 7.3f);
+            c.drawRoundRect(r, 2.6f, 2.6f, p);
+            r.set(-4.8f, -4.4f, 4.8f, 6.7f);
+            p.setColor(withAlpha(col, 235));
+            c.drawRoundRect(r, 2.2f, 2.2f, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(withAlpha(lime, 245));
+            path.reset();
+            path.moveTo(1.6f, -3.2f);
+            path.lineTo(-2.6f, 0.2f);
+            path.lineTo(-0.2f, 0.2f);
+            path.lineTo(-1.6f, 5.0f);
+            path.lineTo(2.6f, 0.0f);
+            path.lineTo(0.2f, 0.0f);
+            path.close();
+            c.drawPath(path, p);
+            p.setColor(withAlpha(0xFFFFF3C4, 150));
+            r.set(-4.2f, -3.8f, -3.5f, 6.0f);
+            c.drawRoundRect(r, 0.6f, 0.6f, p);
         } else {   /* goldshuttle — 손잡이 끝의 금빛 미니 셔틀콕 */
             p.setStyle(Paint.Style.FILL);
             p.setColor(withAlpha(col, 235));

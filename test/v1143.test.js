@@ -1,21 +1,22 @@
 /* ============================================================
- * test/v1143.test.js — 2026-12-04 · 바탕화면 APK v11 (OS 서비스 미실행 원인 규명·수정)
+ * test/v1143.test.js — 2026-12-06 · 바탕화면 APK v11 → **APK v12 (v7 뼈대 복원)**
  *
  *   승우 님 제보 (v10 설치 뒤)
  *     삼성 One UI 배경화면 선택창 — 점 4개 로딩만 돌고 '배경화면 설정' 을 누르면 홈 화면이 완전 검정.
- *     앱 진입과 앱 안 미리보기(WallpaperSettingsActivity)는 정상.
  *
- *   원인 (v7 ↔ v9 1변수 대조)
- *     v7 = 메인 Looper + lockHardwareCanvas  → 실기기 정상
- *     v9 = 전용 HandlerThread + **같은** 캔버스 → 그때부터 검정 (v7→v9 에서 바뀐 변수는 스레드 하나)
- *     v10 = HandlerThread + lockCanvas → 그대로 검정 (캔버스 교체는 헛다리)
+ *   v12(2026-12-05)는 v8~v11 을 고쳐 쓰지 않고 v7(e16b9b6) 서비스·설정창·설치창을 **원본 그대로**
+ *   되돌렸습니다. v11 이 넣었던 전용 HandlerThread·표면 콜백 즉시 그리기·첫 프레임 재시도 사다리·
+ *   JVM 생명주기 테스트(TestWallpaperService)는 함께 없어졌습니다 — 이 파일을 **지금 실제 스펙**으로
+ *   다시 씁니다.
  *
  *   이 파일이 지키는 약속
- *     1) 그리기는 메인 스레드 한 곳(표면을 만든 스레드)에서 — HandlerThread 로 돌아가지 않는다
- *     2) 모든 생명주기 콜백에 try/catch(Throwable) 방어막
- *     3) 표면이 준비되면 첫 프레임을 재시도 사다리로 반드시 게시
- *     4) 그림이 죽어도 어두운 배경 + 간이 라켓을 게시(완전 검정 금지)
- *     5) JVM 에서 엔진 생명주기를 실제로 돌려 unlockCanvasAndPost 도달을 세는 테스트가 있다
+ *     1) v8~v11 이 왜 안 됐는지(HandlerThread·표면 콜백 즉시 그리기)와 v7 복원 사실이 소스에 남는다
+ *     2) 표면 크기를 받은 뒤 visible 일 때만 그린다 — 검정 화면이 돌아오지 않게
+ *     3) 생명주기 콜백은 예외를 밖으로 내보내지 않는다
+ *     4) 그림이 죽어도 바탕색 + 배경 + 라켓을 게시한다
+ *     5) 캔버스는 하드웨어 우선 + 소프트웨어 폴백
+ *     6) 무거운 JVM 생명주기 테스트 대신 소스 검사 + Java 파츠 테스트(Config·Motion)가 지킨다
+ *     7) README 에 APK v12 기록(버전·versionCode)이 있다
  *   실행: node test/run.js
  * ============================================================ */
 (function (root) {
@@ -38,103 +39,93 @@
 
   function svc() { return readRoot('android-wallpaper/ShuttlixWallpaperService.java'); }
 
-  test('v11 앱: 원인(HandlerThread)과 v7/v9 대조를 소스에 남긴다', function () {
+  test('v12 앱: v8~v11 원인(HandlerThread · 표면 콜백 즉시 그리기)과 v7 복원을 소스에 남긴다', function () {
     if (!hasNode) return;
     var s = svc();
-    includes(s, 'bm-v1.143.0 (APK v11)', 'v11 절');
-    includes(s, 'HandlerThread', '원인 이름');
-    includes(s, 'v9(깨짐)', 'v9 대조');
-    includes(s, 'v7(정상)', 'v7 대조');
-    includes(s, '메인 스레드', '결론');
+    includes(s, '(APK v12)', 'v12 절');
+    includes(s, 'v7', 'v7 기준');
+    includes(s, 'HandlerThread', '검정 화면 원인 이름');
+    includes(s, 'onSurfaceCreated', '표면 콜백 즉시 그리기 언급');
+    includes(s, '메인 Looper', '결론: 메인 Looper');
+    includes(s, 'v8~v11', 'v8~v11 대조');
   });
 
-  test('v11 앱: 첫 프레임은 메인 스레드에서, 재시도 사다리로 반드시 게시한다', function () {
+  test('v12 앱: 첫 프레임은 표면 크기를 받은 뒤 visible 일 때 그린다', function () {
     if (!hasNode) return;
     var s = svc();
-    includes(s, 'private void requestFirstFrame()', '첫 프레임 진입점');
-    var prime = s.slice(s.indexOf('private void prime('), s.indexOf('/* ============================================================\n         * 생명주기'));
-    includes(prime, 'posted = draw();', '게시 시도');
-    includes(prime, 'if (posted) {', '성공하면');
-    includes(prime, 'PRIME_DELAYS[step + 1]', '실패하면 다음 칸');
-    includes(prime, '} else if (visible) {', '홈 화면이면 루프가 계속');
-    /* onSurfaceCreated/Changed/RedrawNeeded 세 길 모두에서 부른다 */
-    var surf = s.slice(s.indexOf('public void onSurfaceCreated'));
-    ok((surf.match(/requestFirstFrame\(\);/g) || []).length >= 3, '표면 콜백 세 곳에서 첫 프레임');
+    includes(s, 'public void onSurfaceChanged(SurfaceHolder holder', '크기를 받는 자리');
+    var changed = s.slice(s.indexOf('public void onSurfaceChanged'), s.indexOf('public void onSurfaceDestroyed'));
+    includes(changed, 'w = width;', '폭 저장');
+    includes(changed, 'h = height;', '높이 저장');
+    includes(changed, 'buildBackground();', '배경 준비');
+    var vis = s.slice(s.indexOf('private void onVisibility('));
+    includes(vis, 'handler.post(ticker);', '보이면 루프 시작');
+    var tick = s.slice(s.indexOf('private final Runnable ticker'));
+    includes(tick, 'if (visible) {\n                        long frameStart', '보일 때만 프레임');
   });
 
-  test('v11 앱: 모든 생명주기 콜백에 try/catch(Throwable) 방어막', function () {
+  test('v12 앱: 모든 생명주기 콜백에 try/catch(Throwable) 방어막', function () {
     if (!hasNode) return;
     var s = svc();
-    var sigs = ['public void onCreate(SurfaceHolder holder)',
-      'public void onDestroy()',
-      'public void onVisibilityChanged(boolean v)',
-      'public void onSurfaceCreated(SurfaceHolder holder)',
-      'public void onSurfaceChanged(SurfaceHolder holder',
-      'public void onSurfaceRedrawNeeded(SurfaceHolder holder)',
-      'public void onSurfaceDestroyed(SurfaceHolder holder)',
-      'public void onOffsetsChanged(float offsetX',
-      'public void onTouchEvent(MotionEvent event)',
-      'public Bundle onCommand(String action',
-      'public void onSharedPreferenceChanged(SharedPreferences prefs, String key)',
-      'public Engine onCreateEngine()'];
-    var missing = sigs.filter(function (sig) {
+    ['public void onCreate(SurfaceHolder holder)',
+     'public void onDestroy()',
+     'public void onVisibilityChanged(boolean v)',
+     'public void onSurfaceChanged(SurfaceHolder holder',
+     'public void onSurfaceDestroyed(SurfaceHolder holder)',
+     'public void onOffsetsChanged(float offsetX',
+     'public void onTouchEvent(MotionEvent event)',
+     'public Bundle onCommand(String action',
+     'public void onSharedPreferenceChanged(SharedPreferences prefs, String key)'].forEach(function (sig) {
       var at = s.indexOf(sig);
-      if (at < 0) return true;
-      return s.slice(at, at + 2000).indexOf('catch (Throwable') < 0;
+      ok(at >= 0, '콜백 존재: ' + sig.split('(')[0]);
+      if (at < 0) return;
+      var body = s.slice(at, at + 2400);
+      includes(body, 'catch (Throwable', '예외 방어: ' + sig.split('(')[0]);
     });
-    ok(missing.length === 0, '방어막 없는 콜백: ' + missing.join(', '));
+    /* 엔진 생성도 슈퍼 호출 없이 그대로 만들고, 실패 지점은 각 콜백 안에서만 막습니다 */
+    includes(s, 'public Engine onCreateEngine() {\n        return new RacketEngine();\n    }', '엔진 생성은 단순 유지(v7 그대로)');
   });
 
-  test('v11 앱: 그림이 죽어도 배경 + 간이 라켓을 게시한다', function () {
+  test('v12 앱: 그림이 죽어도 바탕색 + 배경 + 라켓을 게시한다', function () {
     if (!hasNode) return;
     var s = svc();
-    includes(s, 'private void drawFallbackRacket(Canvas c)', '간이 라켓');
-    var draw = s.slice(s.indexOf('private boolean draw()'));
-    includes(draw, 'c.drawColor(0xFF04060A);', '바탕색 먼저');
-    includes(draw, 'drawFallbackRacket(c);', '장면 실패 → 간이 라켓');
-    includes(draw, 'holder.unlockCanvasAndPost(c);', '무조건 게시');
-    var fb = s.slice(s.indexOf('private void drawFallbackRacket(Canvas c)'), s.indexOf('private void drawFallbackRacket(Canvas c)') + 2400);
-    excludes(fb, 'setShader(', '셰이더 없는 폴백');
-    excludes(fb, 'drawBitmap(', '비트맵 없는 폴백');
+    var render = s.slice(s.indexOf('private void render('));
+    includes(render, 'c.drawColor(0xFF04060A);', '바탕색');
+    includes(render, 'if (bg != null) c.drawBitmap(bg, 0f, 0f, null);', '배경 비트맵');
+    includes(render, 'art.drawRacket(c, t);', '라켓');
+    var draw = s.slice(s.indexOf('private void draw()'), s.indexOf('private void render('));
+    includes(draw, 'try {\n                render(c, dt);\n            } catch (Throwable e) {', '장면 예외 흡수');
+    includes(draw, 'finally {\n                try {\n                    holder.unlockCanvasAndPost(c);', '게시는 finally');
   });
 
-  test('v11 앱: 캔버스는 하드웨어 우선 + 소프트웨어 폴백, 너무 느리면 교체', function () {
+  test('v12 앱: 캔버스는 하드웨어 우선 + 소프트웨어 폴백', function () {
     if (!hasNode) return;
     var s = svc();
-    includes(s, 'FRAME_SWAP_HW_MS = 45L', '하드웨어 교체 기준');
-    var lock = s.slice(s.indexOf('private Canvas lock(SurfaceHolder holder)'));
-    includes(lock, 'holder.lockHardwareCanvas()', '하드웨어 먼저');
-    includes(lock, 'return holder.lockCanvas();', '소프트웨어 폴백');
-    var hw = s.slice(s.indexOf('if (useHardware) {\n                    long ms'), s.indexOf('return framePosted;'));
-    includes(hw, 'useHardware = false;', '느리면 소프트웨어로 전환');
+    var draw = s.slice(s.indexOf('private void draw()'), s.indexOf('private void render('));
+    includes(draw, 'c = holder.lockHardwareCanvas();', '하드웨어');
+    includes(draw, 'c = null;', '던지면 null 로');
+    includes(draw, 'c = holder.lockCanvas();', '소프트웨어 폴백');
+    ok(draw.indexOf('lockHardwareCanvas') < draw.indexOf('lockCanvas'), '하드웨어 → 소프트웨어 순서');
   });
 
-  test('v11 앱: 엔진 생명주기를 JVM 에서 실제로 돌리는 테스트가 있다', function () {
+  test('v12 앱: 무거운 JVM 생명주기 테스트 대신 소스 검사 + Java 파츠 테스트가 지킨다', function () {
     if (!hasNode) return;
-    ok(exists('android-wallpaper/test/TestWallpaperService.java'), 'TestWallpaperService 존재');
-    var tst = readRoot('android-wallpaper/test/TestWallpaperService.java');
-    includes(tst, 'implements SurfaceHolder', '표면 대역');
-    includes(tst, 'public void unlockCanvasAndPost(Canvas c)', '게시 횟수 세기');
-    includes(tst, 'engine.onSurfaceCreated(surface);', '시스템 순서 재현');
-    includes(tst, 'engine.onVisibilityChanged(true);', '보이기 재현');
-    includes(tst, 'h.engine.onCommand("android.wallpaper.tap"', '터치 재현');
-    ['firstFrameOnPreview', 'twentyFpsWhenVisible', 'touchStartsMotion', 'hardwareFallback',
-      'hardwareNullFallback', 'sceneFailureDrawsFallback', 'garbageProof', 'destroyedStopsFrames']
-      .forEach(function (name) { includes(tst, 'static void ' + name + '(', '시나리오 ' + name); });
-    /* 스텁: 서비스가 쓰는 안드로이드 클래스 */
-    ['android/service/wallpaper/WallpaperService.java', 'android/view/SurfaceHolder.java',
-      'android/os/Looper.java', 'android/os/Handler.java', 'android/os/SystemClock.java',
-      'android/content/SharedPreferences.java', 'android/graphics/Bitmap.java']
-      .forEach(function (f) { ok(exists('android-wallpaper/test/shim/' + f), '스텁 ' + f); });
+    /* v12 에서 TestWallpaperService.java 와 그 셰도우(SharedPreferences·Canvas 확장)를 함께 걷어냈습니다 */
+    ok(!exists('android-wallpaper/test/TestWallpaperService.java'), 'JVM 생명주기 테스트는 v12에서 제거');
+    ok(exists('android-wallpaper/test/TestWallpaperConfig.java'), '설정·파츠 테스트는 그대로');
+    ok(exists('android-wallpaper/test/TestWallpaperMotion.java'), '동작 엔진 테스트는 그대로');
+    var cfg = readRoot('android-wallpaper/test/TestWallpaperConfig.java');
+    includes(cfg, 'WallpaperConfig.CHARM_PRESETS.length == 9', '참 9종(번개 태그 포함)');
+    var mo = readRoot('android-wallpaper/test/TestWallpaperMotion.java');
+    includes(mo, 'WallpaperMotion', '동작 검증');
   });
 
-  test('v11 앱: APK v11 기록(버전·크기·md5)이 README 에 있다', function () {
+  test('v12 앱: README 에 APK v12 기록(버전·versionCode)이 있다', function () {
     if (!hasNode) return;
-    var doc = readRoot('android-wallpaper/README.md');
-    includes(doc, 'APK v11', 'v11 절');
-    includes(doc, 'versionCode 123', '버전 코드');
-    includes(doc, 'shuttlix-wallpaper-v11.apk', 'APK 이름');
-    includes(doc, 'TestWallpaperService', 'JVM 테스트 언급');
-    includes(doc, '진짜 원인은 v9 의 HandlerThread', '원인 문장');
+    var readme = readRoot('android-wallpaper/README.md');
+    includes(readme, 'APK v12', 'v12 절');
+    includes(readme, 'versionCode **124**', 'versionCode 124');
+    includes(readme, 'v7 기준 원인 규명 및 복구', '복원 이유');
+    includes(readme, '실기기 확인은 아직입니다', '실기기 확인 남음(사실대로)');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

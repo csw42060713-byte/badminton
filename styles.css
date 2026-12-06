@@ -1615,6 +1615,42 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .charge__d { font-size: 11.5px; color: var(--muted); }
 .charge__n { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--accent-2); }
 
+/* bm-v1.145.0 — 오늘 광고 5회를 다 봤을 때의 대체 적립 경로 (하트 충전 시트)
+ *  · 광고 줄이 잠겨도 막막하지 않게, 실제로 하트가 들어오는 길만 줄로 적습니다.
+ *  · 줄마다 최소 44px — 손가락으로 짚어 읽기 편하게(320px 폭에서도 넘치지 않게 flex·wrap). */
+.altcharge {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line-2));
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.altcharge__h {
+  font-size: 12px; font-weight: 800; color: var(--text-2);
+  line-height: 1.45; letter-spacing: -0.2px;
+}
+.altcharge__list { display: grid; gap: 6px; margin-top: 8px; }
+.altcharge__row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  min-height: 44px; padding: 6px 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+}
+.altcharge__row:first-child { border-top: 0; }
+.altcharge__t { font-size: 12.5px; font-weight: 800; color: var(--text); flex: none; }
+.altcharge__d { font-size: 11px; color: var(--muted); flex: 1 1 130px; min-width: 0; line-height: 1.45; }
+.altcharge__n { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--accent-2); }
+.altcharge__f { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+/* bm-v1.142.0 — 하트 충전 시트 아래 보조 링크(MY 하트 카드 보기 · MY에서 잔액 보기)도
+ *  손가락으로 누를 수 있는 44px 영역으로 (작은 글씨 링크는 높이가 25px 남짓이었습니다). */
+.sheet .linkbtn[data-charge="my"] {
+  display: inline-flex; align-items: center; justify-content: center;
+  align-self: center; min-height: 44px; padding: 0 16px;
+  border-radius: 12px;
+}
+.sheet .linkbtn[data-charge="my"]:active { background: color-mix(in srgb, var(--text) 6%, transparent); opacity: 1; }
+
+
 /* bm-v1.142.0 — 하트 충전 시트 아래 보조 링크(MY 하트 카드 보기 · MY에서 잔액 보기)도
  *  손가락으로 누를 수 있는 44px 영역으로 (작은 글씨 링크는 높이가 25px 남짓이었습니다). */
 .sheet .linkbtn[data-charge="my"] {
