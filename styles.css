@@ -6398,6 +6398,43 @@ body {
 .sbfull__rot[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
 .sbfull__rot:active { transform: scale(0.96); }
 
+/* 코트 점수판 — 상단 설정 접기 (2026-12-06 06시 점검)
+ * 가로 보기에서는 21·25점제 · 단식/복식 · 이름 고르기 · 규칙 안내 줄을 접어
+ * 점수 숫자와 +1 터치 영역이 화면을 다 씁니다. 접힌 줄을 누르면 다시 펼칩니다. */
+.sbfull__fold {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 999px; padding: 0;
+  border: 1px solid var(--line-2); background: var(--card); color: var(--text-2);
+  touch-action: manipulation;
+}
+.sbfull__fold .ico { width: 15px; height: 15px; transform: rotate(-90deg); transition: transform .16s ease; }
+.sbfull__fold[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+.sbfull__fold[aria-pressed="true"] .ico { transform: rotate(90deg); }
+.sbfull__fold:active { transform: scale(.96); }
+.sbfull__cfg { display: grid; gap: 8px; flex: none; }
+.sbfull.is-land .sbfull__cfg { gap: 6px; }
+.sb--full.is-fold .sbfull__cfg { display: none; }
+.sbfull__cfgsum { display: none; }
+.sb--full.is-fold .sbfull__cfgsum {
+  flex: none; display: flex; align-items: center; gap: 8px; text-align: left;
+  min-height: 30px; padding: 0 10px; border-radius: 12px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text-2); font-size: 11.5px; font-weight: 700; letter-spacing: -.15px;
+  touch-action: manipulation;
+}
+.sbfull__cfgsum-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbfull__cfgsum-b { flex: none; display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-weight: 800; }
+.sbfull__cfgsum-b .ico { width: 13px; height: 13px; transform: rotate(90deg); }
+.sbfull__cfgsum:active { transform: scale(.99); }
+/* 접힌 만큼 카드가 커졌으니 숫자도 한 단계 키워 코트에서 멀리서도 읽히게 */
+.sb--full.is-fold .sb__card .sb__num { font-size: clamp(64px, 22vh, 136px); }
+.sbfull.is-land .sb--full.is-fold .sb__card .sb__num { font-size: clamp(48px, 24vh, 124px); }
+/* 가로에서 설정을 다시 편 동안 — 점수 카드가 뭉개지지 않게 최소 높이를 지키고,
+ * 넘치면 판을 위아래로 넘겨 봅니다(접으면 원래처럼 한 화면에 꽉 찹니다). */
+.sbfull.is-land .sb--full { overflow-y: auto; }
+.sbfull.is-land .sb__board { min-height: 148px; }
+.sbfull.is-land .sb--full.is-fold { overflow: hidden; }
+
 /* 코트 점수판 — 가로 배치 (내 팀 | 상대 팀 이 좌우로, 위아래 막대는 슬림하게) */
 .sbfull.is-land .sb--full { gap: 6px; }
 .sbfull.is-land .sbfull__hdr { gap: 6px; }
@@ -10331,3 +10368,9 @@ html, body {
 .sbfull.is-land .sb__name-row { grid-area: input; }
 .sbfull.is-land .sb__name-row input[type="text"] { width: auto; min-height: 30px; }
 .sbfull.is-land .sb__name-go { min-height: 30px; padding: 0 9px; font-size: 11.5px; }
+/* '자세히 보기' 안 스매시 타점 접기 (2026-12-06 06시 점검) — 점검 순서·드릴·근거를 한 접기에 */
+.fold--smash { margin-top: 10px; border-top: 1px dashed var(--line); }
+.fold--smash .fold__sum { min-height: 44px; font-size: 12.5px; }
+.fold--smash .fold__body { padding-top: 2px; }
+.fold--smash .bullets { margin-top: 0; }
+

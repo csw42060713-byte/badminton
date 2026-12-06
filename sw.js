@@ -898,7 +898,7 @@
  *   포인트색으로 채워지고 aria-pressed도 함께 맞습니다.
  * · ③ 코트 점수판 이름 입력칸(나·파트너·상대)에 '적용' 버튼 + Enter 확정.
  *   js·css 가 바뀌어 이 VERSION 을 올립니다(styles.css 캐시 키 v=20261206-2). */
-var VERSION = 'bm-v1.146.0';
+var VERSION = 'bm-v1.147.0';
 var SHELL = [
   './',
   './index.html',
