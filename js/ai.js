@@ -1682,7 +1682,7 @@
       return {
         on: false, level: '', title: '', label: '', minutes: 0, tired: false,
         why: [], reason: '', items: [], advice: '', drills: [],
-        brief: '', drillLine: '', note: '', source: '', sourceShort: '', stats: SMASH_POINT_STATS
+        brief: '', short: '', drillLine: '', note: '', source: '', sourceShort: '', stats: SMASH_POINT_STATS
       };
     }
 
@@ -1727,6 +1727,13 @@
       ? '스매시 타점·점프 힘 — ‘' + noteWord + '’ 신호는 ① 타점이 뒤로 밀렸는지(뜸), 낮거나 늦는지(네트에 걸림) → ② 다리 점프 힘 순서로 보세요.'
       : '스매시 타점·점프 힘 — 세게 치기 전에 ① 타점 위치(머리 앞·위) → ② 다리 점프 힘(최고점에서 치기) 순서로 점검하세요.';
     if (tired && level !== 'note') brief += ' 오늘은 점프 스매시는 절반으로.';
+    /* 2026-12-06 06시 점검 — 진단 목록에는 1~2줄 핵심만. 예전에는 위 brief(증상 설명 두 갈래)가
+     * 목록에 그대로 들어가 바로 아래 상세 카드·추천 드릴 1번과 같은 말이 겹쳤습니다.
+     * 목록은 짧게, 상세는 '자세히 보기' 안 한 접기로 내려 두었습니다(js/views/log.js). */
+    var short = level === 'note'
+      ? '뜨면 타점이 뒤, 걸리면 타점이 낮은 신호예요 — ① 타점 위치 → ② 다리 점프 힘 순서로 보세요.'
+      : '세게 치기 전에 ① 타점 위치 → ② 다리 점프 힘 순서로 보세요.';
+    if (tired) short += ' 오늘은 ②부터.';
 
     return {
       on: true,
@@ -1741,6 +1748,7 @@
       advice: advice,
       drills: smashDrills(),
       brief: brief,
+      short: short,
       /* 맞춤처방(회복)에 한 줄로 들어가는 문장 */
       drillLine: '스매시 타점 점검 — 타점 잡기 10개 × 2 + 점프 최고점 스매시 8개 × 2. 뜨면 타점이 뒤, 네트에 걸리면 타점이 낮은 신호예요.',
       note: '타점이 높을수록 공이 더 아래로 꽂혀요 — 국제대회 선수 타점은 키의 1.4~1.6배였고, 피로하면 점프가 3~4cm 낮아져 타점도 같이 내려갑니다.',
@@ -3813,7 +3821,7 @@
       insights.splice((pace.level === 'brake' ? 1 : 0) + (jump.on ? 1 : 0), 0, {
         icon: 'weak',
         label: '스매시 타점·점프 힘',
-        detail: smashPoint.brief
+        detail: smashPoint.short || smashPoint.brief
       });
     }
     if (pace.level === 'brake' && load.zone) {

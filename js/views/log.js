@@ -559,8 +559,14 @@
 
   /* 스매시가 뜨거나 네트에 걸리는 날 — 타점 → 다리 점프 힘 2단계 점검 (bm-v1.144.0)
    *   새 접기를 만들지 않고 '자세히 보기' 안, 진단 목록 바로 아래에 붙입니다.
-   *   코트에서 바로 볼 수 있게 ① 타점 위치 → ② 다리 점프 힘 순서를 그대로 두고,
-   *   그 아래에 타점 되찾기 드릴과 오늘 할 것 한 줄을 붙입니다. */
+   *   2026-12-06 06시 점검 — 겉면에 이유 3문장 + 점검 2개 전문 + 드릴 3개가 통째로 펼쳐져 있어
+   *   스크롤이 길고, 위 진단 줄·추천 드릴 1번과 같은 말이 겹쳤습니다.
+   *   → 코트에서 바로 쓸 '오늘 이렇게' 한 줄만 남기고, 점검 순서·드릴·근거는 한 접기에 담습니다. */
+  /* '오늘 이렇게 — 오늘은 …'처럼 같은 말이 붙지 않게 앞의 '오늘은'만 덜어 냅니다 */
+  function smashAdviceLine(text) {
+    return String(text || '').replace(/^오늘은\s+/, '').replace(/^오늘\s+/, '');
+  }
+
   function smashPointBlock(s) {
     if (!s || !s.on) return '';
     var items = (s.items || []).map(function (it) {
@@ -569,14 +575,20 @@
     var drills = (s.drills || []).map(function (d) {
       return '<li><b>' + U.esc(d.name) + '</b> · ' + U.esc(d.sets) + ' — ' + U.esc(d.how) + '</li>';
     }).join('');
+    var nDrill = (s.drills || []).length;
     return '<div class="planbox mt8" data-smash-point="' + U.esc(s.level) + '">' +
       '<p class="planbox__t">' + U.esc(s.title) + ' · ' + U.esc(s.label) + '</p>' +
-      '<p class="planbox__v">' + U.esc(s.reason) + '</p>' +
-      (items ? '<p class="planbox__t mt8">코트에서 이 순서로 점검</p><ul class="bullets">' + items + '</ul>' : '') +
+      (s.advice ? '<p class="planbox__v" data-smash-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(s.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="smash-point">' +
+      '<summary class="fold__sum"><span>코트에서 이 순서로 점검 <small>① 타점 → ② 점프 힘' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (items ? '<ul class="bullets">' + items + '</ul>' : '') +
       (drills ? '<p class="planbox__t mt8">타점 되찾기 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
-      (s.advice ? '<p class="planbox__t mt8">오늘 이렇게</p><p class="planbox__v">' + U.esc(s.advice) + '</p>' : '') +
+      (s.reason ? '<p class="planbox__v mt8">왜 이 순서인가 — ' + U.esc(s.reason) + '</p>' : '') +
       (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
-      '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div>';
+      '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div></details></div>';
   }
 
   /* 관절 보호 체크 — 어깨·무릎/발목을 쉬운 코트 말투로 점검하는 접기
@@ -1785,6 +1797,13 @@
    * ============================================================ */
   var sbSwap = false;          /* 코트 교대 — 화면에서 두 카드의 자리만 바꿉니다(점수 기록은 그대로) */
   var sbPicker = '';           /* '' | 'partner' | 'rival' — 지금 열린 이름 고르기 (bm-v1.54.0) */
+  /* 설정 접기 (2026-12-06 06시 점검)
+   *  · ''(아직 고르지 않음) — 가로 보기에서는 자동으로 접고, 세로에서는 펼칩니다
+   *  · 'fold' — 접힘 · 'open' — 펼침 (그 방향에서 고른 쪽이 기본값보다 우선)
+   *  · 접으면 21·25점제·단식/복식·이름 고르기·규칙 안내 줄이 한 줄 요약으로 내려가
+   *    점수 카드와 +1 터치 영역이 화면을 다 씁니다. */
+  var sbFold = '';
+  var sbFoldLand = null;       /* 어느 방향에서 접기/펴기를 골랐는지 (가로=true · 세로=false) */
 
   /* ---------- 가로 보기 (bm-v1.48.0) ----------
    * "그리고 점수판 가로로해야지" — 코트 옆에 폰을 눕혀 두고 쓰는 화면입니다.
@@ -1859,6 +1878,32 @@
     return rt || (st.type === '단식' ? '상대' : '상대 팀');
   }
 
+  /* 설정 접기 여부 — 사용자가 그 방향에서 고른 적이 없으면 가로 보기에서 자동으로 접습니다.
+   *  (가로에서 접어 두고 세로로 돌리면 세로는 다시 펼친 채로 — 방향마다 기본값이 다릅니다) */
+  function sbIsFold(land) {
+    if (sbFold && sbFoldLand === !!land) return sbFold === 'fold';
+    return !!land;
+  }
+
+  /* 두 카드의 자리 — 가로는 내 팀(왼쪽), 세로는 상대(위). 코트 교대는 그 자리를 바꿉니다 */
+  function sbOrder(land, swap) {
+    if (land) return swap ? ['b', 'a'] : ['a', 'b'];
+    return swap ? ['a', 'b'] : ['b', 'a'];
+  }
+
+  /* 접힌 설정 한 줄 — 지금 설정을 보여 주고 누르면 다시 폅니다 */
+  function sbCfgSum(st, fold) {
+    var bits = [st.mode + '점제', st.type];
+    if (st.type !== '단식' && st.partner) bits.push('파트너 ' + st.partner);
+    var rt = (BM.scoreboard && BM.scoreboard.rivalText) ? BM.scoreboard.rivalText(st) : String(st.rival || '');
+    if (rt) bits.push('상대 ' + rt);
+    var label = fold ? '코트 점수판 설정 펴기' : '코트 점수판 설정 접기';
+    return '<button type="button" class="sbfull__cfgsum" data-sb-fold aria-expanded="' + (fold ? 'false' : 'true') +
+      '" aria-label="' + U.esc(label) + '">' +
+      '<span class="sbfull__cfgsum-t">' + U.esc(bits.join(' · ')) + '</span>' +
+      '<span class="sbfull__cfgsum-b">' + (fold ? '설정' : '접기') + UI.icon('arrow') + '</span></button>';
+  }
+
   /* 세트 목록 한 덩이 — 전체 다시 그리기와 점수만 갱신하기가 같은 html을 씁니다 */
   function sbSetsHtml(st) {
     var list = BM.scoreboard.games(st);
@@ -1892,24 +1937,31 @@
     var land = typeof opts.land === 'boolean' ? opts.land : sbIsLand();
     var picker = typeof opts.picker === 'string' ? opts.picker : sbPicker;
     var cands = opts.cands || {};
+    var fold = typeof opts.fold === 'boolean' ? opts.fold : sbIsFold(land);
     /* 세로: 상대(위) → 내 팀(아래) / 가로: 내 팀(왼쪽) → 상대(오른쪽). 코트 교대는 그 자리를 바꿉니다 */
-    var order = land ? (swap ? ['b', 'a'] : ['a', 'b']) : (swap ? ['a', 'b'] : ['b', 'a']);
+    var order = sbOrder(land, swap);
     var cards = sbCard(st, order[0], land) + sbCard(st, order[1], land);
     var rotLabel = land ? '세로 보기' : '가로 보기';
-    return '<div class="sb sb--full' + (land ? ' is-land' : '') + '" data-sb data-sb-view="' + (land ? 'land' : 'port') + '">' +
+    var foldLabel = fold ? '설정 펴기' : '설정 접기';
+    return '<div class="sb sb--full' + (land ? ' is-land' : '') + (fold ? ' is-fold' : '') + '" data-sb data-sb-view="' + (land ? 'land' : 'port') + '">' +
       '<header class="sbfull__hdr">' +
         '<button type="button" class="iconbtn sbfull__x" data-sb-close aria-label="점수판 닫기">' + UI.icon('close') + '</button>' +
         '<div class="sbfull__t"><b>코트 점수판</b>' +
           '<span data-sb-sub>' + setNo + '세트 · ' + U.esc(st.type) + ' ' + st.mode + '점제</span></div>' +
+        '<button type="button" class="sbfull__fold" data-sb-fold aria-pressed="' + (fold ? 'true' : 'false') + '"' +
+          ' aria-label="' + U.esc(foldLabel) + '" title="' + U.esc(foldLabel) + '">' + UI.icon('arrow') + '</button>' +
         '<button type="button" class="sbfull__rot" data-sb-rotate aria-pressed="' + (land ? 'true' : 'false') + '"' +
           ' aria-label="' + U.esc(rotLabel) + '" title="' + U.esc(rotLabel) + '">' +
           UI.icon('rotate') + '<span>' + U.esc(rotLabel) + '</span></button>' +
         '<span class="sbfull__set" data-sb-set aria-label="세트 스코어 ' + U.esc(ss.text) + '">' + U.esc(ss.text) + '</span>' +
       '</header>' +
-      '<div class="sb__modes">' + sbSeg('mode', [21, 25], st.mode, '점제') + sbSeg('type', ['복식', '단식'], st.type, '') + '</div>' +
-      sbTeams(st, picker, cands) +
-      '<p class="sb__state sb__state--' + U.esc(stt.kind) + '" data-sb-state>' + U.esc(stt.text) + '</p>' +
-      '<div class="sb__board">' + cards + '</div>' +
+      sbCfgSum(st, fold) +
+      '<div class="sbfull__cfg" data-sb-cfg>' +
+        '<div class="sb__modes" data-sb-modes>' + sbSeg('mode', [21, 25], st.mode, '점제') + sbSeg('type', ['복식', '단식'], st.type, '') + '</div>' +
+        '<div data-sb-teams>' + sbTeams(st, picker, cands) + '</div>' +
+        '<p class="sb__state sb__state--' + U.esc(stt.kind) + '" data-sb-state>' + U.esc(stt.text) + '</p>' +
+      '</div>' +
+      '<div class="sb__board" data-sb-board>' + cards + '</div>' +
       '<div class="sb__setslot" data-sb-setslot>' + sbSetsHtml(st) + '</div>' +
       '<div class="sb__tools">' +
         '<button type="button" class="sb__tool" data-sb-undo aria-label="1점 되돌리기">' +
@@ -1924,9 +1976,10 @@
   }
 
   /* 점수판 전체화면 — 화면 전체를 덮고, 뒤로 가기·× 로 닫힙니다.
-   *  · 모양이 바뀌는 일(점수제·종목·이름 고르기·코트 교대·가로 보기)만 [data-sb]를 다시 그리고,
-   *  · 득점(+1)·되돌리기(−1)는 점수 숫자·세트 스코어·안내 한 줄·세트 목록만 그 자리에서 고칩니다.
-   *    (2026-12-02 — 버튼 전체를 갈아끼우며 깜박이고 포커스·흐름이 끊기던 현상 완화) */
+   *  · 득점(+1)·되돌리기(−1)·세트 초기화·다음 세트는 숫자·세트 스코어·안내 한 줄만 그 자리에서.
+   *  · 점수제·단식/복식은 버튼 켜짐 표시와 이름 칸만, 코트 교대는 카드 두 장의 자리만,
+   *    가로/세로 보기는 틀 클래스와 카드 배치만 — 어느 것도 점수판 전체를 갈아끼우지 않습니다.
+   *    (2026-12-02 숫자 부분 갱신 → 2026-12-06 06시 점검에서 나머지 버튼도 부분 갱신으로) */
   function scoreboardOpen(ctx) {
     var SB = BM.scoreboard;
     if (!SB) return null;
@@ -1953,6 +2006,91 @@
       if (!node) return;
       var host = node.querySelector('[data-sb]');
       if (host) host.outerHTML = scoreboardHtml(sbState, { swap: sbSwap, picker: sbPicker, cands: cands() });
+    }
+
+    /* ---------- 부분 갱신 (2026-12-06 06시 점검) ----------
+     *  예전에는 25점제·단식/복식·가로 보기·이름 고르기를 누를 때마다 점수판 전체를
+     *  새로 그려(outerHTML 교체) 연속 터치에서 화면이 깜박이고 반응이 끊겼습니다.
+     *  지금은 바뀐 구역만 — 버튼 클래스는 노드를 그대로 두고 이름만 바꿉니다. */
+
+    /* 점수제·종목 버튼의 켜짐 표시만 — 노드를 갈아끼우지 않아 타격 위치·포커스가 유지됩니다 */
+    function paintSegs(host) {
+      if (!host) return;
+      [['mode', sbState.mode], ['type', sbState.type]].forEach(function (pair) {
+        var btns = host.querySelectorAll('[data-sb-' + pair[0] + '-val]');
+        Array.prototype.forEach.call(btns, function (b) {
+          var on = String(b.getAttribute('data-sb-' + pair[0] + '-val')) === String(pair[1]);
+          if (b.classList.contains('is-on') !== on) b.classList.toggle('is-on', on);
+          var pressed = on ? 'true' : 'false';
+          if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed);
+        });
+      });
+    }
+
+    /* 팀 이름 버튼·이름 고르기 칸만 다시 — 헤더·점수 카드는 그대로 */
+    function paintTeams(host) {
+      var box = host && host.querySelector('[data-sb-teams]');
+      if (!box) return;
+      box.innerHTML = sbTeams(sbState, sbPicker, cands());
+    }
+
+    /* 점수 카드 두 장만 다시 — 가로/세로 전환처럼 카드 모양이 바뀔 때 */
+    function paintBoard(host) {
+      var box = host && host.querySelector('[data-sb-board]');
+      if (!box) return;
+      var land = host.getAttribute('data-sb-view') === 'land';
+      var order = sbOrder(land, sbSwap);
+      box.innerHTML = sbCard(sbState, order[0], land) + sbCard(sbState, order[1], land);
+    }
+
+    /* 코트 교대 — 카드 두 장의 자리만 DOM 에서 맞바꿉니다(다시 그리지 않음) */
+    function paintSwap(host) {
+      var box = host && host.querySelector('[data-sb-board]');
+      if (box) {
+        var cards = box.querySelectorAll('.sb__side');
+        if (cards.length === 2) box.insertBefore(cards[1], cards[0]);
+      }
+      var tool = host && host.querySelector('[data-sb-swap]');
+      if (tool) tool.setAttribute('aria-pressed', sbSwap ? 'true' : 'false');
+    }
+
+    /* 설정 접기/펴기 — 클래스만 바꿔 위 설정 줄을 감추고 한 줄 요약을 보입니다 */
+    function paintFold(host, fold) {
+      if (!host) return;
+      host.classList.toggle('is-fold', fold);
+      var btn = host.querySelector('.sbfull__fold');
+      paintFoldLabel(btn, fold);
+      var sum = host.querySelector('.sbfull__cfgsum');
+      if (sum) sum.outerHTML = sbCfgSum(sbState, fold);
+    }
+
+    /* 헤더 접기 버튼의 이름·표시를 접힘 여부에 맞춥니다 */
+    function paintFoldLabel(btn, fold) {
+      if (!btn) return;
+      var label = fold ? '설정 펴기' : '설정 접기';
+      btn.setAttribute('aria-pressed', fold ? 'true' : 'false');
+      if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+      if (btn.getAttribute('title') !== label) btn.setAttribute('title', label);
+    }
+
+    /* 가로/세로 보기 전환 — 틀 클래스·헤더 글자·카드 배치만 맞춥니다 */
+    function paintOrient(host) {
+      if (!host) return;
+      var land = sbIsLand();
+      host.setAttribute('data-sb-view', land ? 'land' : 'port');
+      host.classList.toggle('is-land', land);
+      paintFold(host, sbIsFold(land));
+      var rot = host.querySelector('[data-sb-rotate]');
+      if (rot) {
+        var label = land ? '세로 보기' : '가로 보기';
+        rot.setAttribute('aria-pressed', land ? 'true' : 'false');
+        rot.setAttribute('aria-label', label);
+        rot.setAttribute('title', label);
+        var tx = rot.querySelector('span');
+        if (tx && tx.textContent !== label) tx.textContent = label;
+      }
+      paintBoard(host);
+      paintScores('');
     }
 
     /* 점수만 그 자리에서 갱신 — 전체 다시 그리기 없이 필요한 부분만 바꿉니다.
@@ -2045,6 +2183,8 @@
       if (sbOrient === 'land') sbLockOrient(false);
       sbOrient = '';
       sbPicker = '';
+      sbFold = '';                           /* 다음에 열 때는 기기 방향을 따라 접고 펐습니다 */
+      sbFoldLand = null;
       n.classList.remove('is-on');
       document.body.classList.remove('no-scroll');
       setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 200);
@@ -2070,6 +2210,8 @@
       if (sbOrient === 'land') sbLockOrient(false);
       sbOrient = '';
       sbPicker = '';
+      sbFold = '';
+      sbFoldLand = null;
       n.classList.remove('is-on');
       document.body.classList.remove('no-scroll');
       setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 200);
@@ -2138,7 +2280,7 @@
         var pickField = el.getAttribute('data-sb-pick') === 'rival' ? 'rival' : 'partner';
         sbPicker = sbPicker === pickField ? '' : pickField;
         UI.haptic(6);
-        repaint();
+        paintTeams(node.querySelector('[data-sb]'));    /* 이름 칸만 열고 닫습니다 */
         return;
       }
       if ((el = ev.target.closest('[data-sb-name-apply]'))) {
@@ -2159,7 +2301,7 @@
       if (ev.target.closest('[data-sb-pick-close]')) {
         ev.preventDefault();
         sbPicker = '';
-        repaint();
+        paintTeams(node.querySelector('[data-sb]'));
         return;
       }
       if ((el = ev.target.closest('[data-sb-name]'))) {
@@ -2173,7 +2315,9 @@
         var duo = nameField === 'rival' && sbState.type !== '단식' && !sbState.rival2;
         if (!duo) sbPicker = '';
         UI.haptic(8);
-        repaint();
+        var nmHost = node.querySelector('[data-sb]');
+        paintTeams(nmHost);
+        paintScores('');
         return;
       }
       if ((el = ev.target.closest('[data-sb-point]'))) {
@@ -2194,7 +2338,9 @@
           sbState.mode = mode;
           sync();
           UI.haptic(6);
-          repaint();
+          var modeHost = node.querySelector('[data-sb]');
+          paintSegs(modeHost);              /* 버튼 켜짐 표시만 바꾸고 전체를 다시 그리지 않습니다 */
+          paintScores('');
         }
         return;
       }
@@ -2206,7 +2352,10 @@
           sbState.type = type;
           sync();
           UI.haptic(6);
-          repaint();
+          var typeHost = node.querySelector('[data-sb]');
+          paintSegs(typeHost);
+          paintTeams(typeHost);             /* 복식↔단식은 이름 버튼 모양만 달라집니다 */
+          paintScores('');
         }
         return;
       }
@@ -2224,7 +2373,18 @@
         ev.preventDefault();
         sbSwap = !sbSwap;
         UI.haptic(6);
-        repaint();
+        paintSwap(node.querySelector('[data-sb]'));      /* 카드 두 장의 자리만 맞바꿉니다 */
+        return;
+      }
+      /* 설정 접기/펴기 — 접으면 점수 카드와 +1 터치 영역이 화면을 다 씁니다 */
+      if (ev.target.closest('[data-sb-fold]')) {
+        ev.preventDefault();
+        var foldHost = node.querySelector('[data-sb]');
+        var foldLand = foldHost && foldHost.getAttribute('data-sb-view') === 'land';
+        sbFold = sbIsFold(foldLand) ? 'open' : 'fold';
+        sbFoldLand = !!foldLand;
+        UI.haptic(6);
+        paintFold(foldHost, sbIsFold(foldLand));
         return;
       }
       /* 가로 보기 ↔ 세로 보기 — 회전 잠금을 켜 둔 기기도 CSS 로 가로를 만듭니다 */
@@ -2235,7 +2395,7 @@
         sbApplyOrient(node);
         sbLockOrient(toLand);
         UI.haptic(8);
-        repaint();
+        paintOrient(node.querySelector('[data-sb]'));
         return;
       }
       if (ev.target.closest('[data-sb-reset]')) {
