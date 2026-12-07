@@ -8155,6 +8155,27 @@ body {
   background: color-mix(in srgb, var(--accent) 14%, var(--card));
 }
 .sc__smashart { flex: none; width: 24px; height: 36px; transform: rotate(-18deg); }
+.sc__smashart.sc__videoart {
+  width: 26px; height: 30px; display: grid; place-items: center;
+  transform: none; font-size: 19px; line-height: 1;
+}
+/* bm-v1.152.0 — 🎬 버스트 영상 패널 (내 라켓이 셔틀을 때리는 순간 → 오늘 운동) */
+.sc__video { display: grid; gap: 8px; }
+.sc__preview--video { background: #05090a; }
+.sc__preview--video { display: grid; place-items: center; width: fit-content; max-width: 100%; margin: 0 auto; }
+.sc__preview--video .sc__vcanvas {
+  display: block; width: auto; max-width: 100%;
+  height: clamp(200px, 46dvh, 400px); margin: 0 auto;
+  border-radius: 11px; touch-action: manipulation;
+}
+.sc__vrow { display: flex; gap: 8px; align-items: stretch; margin: 0 0 6px; }
+.sc__vrow .btn { min-height: 40px; font-size: 12px; }
+.sc__vhint { margin: 0 2px; }
+.sc__vsum { margin: 0 2px 2px; }
+.sc__videoban { margin-top: 8px; }
+.sc__videoban .sc__smashtx b i {
+  background: var(--accent); color: #08130a;
+}
 .sc__smashart .rksvg { width: 100%; height: 100%; display: block; }
 .sc__smashtx { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .sc__smashtx b { font-size: 12.6px; font-weight: 900; letter-spacing: -0.2px; }
@@ -8170,6 +8191,8 @@ body {
   border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
 }
 .sc__preview.is-smash { background: #060a09; }
+/* 영상 버튼 — 저장 중 상태(녹화 중 잠금)를 한눈에 */
+.sc__savebar .btn[disabled] { opacity: 0.72; }
 
 /* ============================================================
  * 저장 순간의 스매시 임팩트 (0.88초 · 조작을 막지 않음)
