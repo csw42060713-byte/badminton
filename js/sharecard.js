@@ -3413,6 +3413,8 @@
       /* 글씨 위치는 마지막에 고른 값을 기억합니다 (기본 '아래' = 예전과 같음) */
       textPos: textPosById(prefs.textPos).id,
       recordId: rec ? rec.id : '',
+      /* bm-v1.152.0 — 🎬 버스트 영상 모드(저장은 하지 않음 — 열 때마다 카드로 시작) */
+      video: false,
       photo: null,
       /* 사진 구도는 사진을 넣을 때마다 가운데 · 1.0배에서 시작합니다 */
       photoX: 0,
@@ -3943,11 +3945,28 @@
     var dims = dimsOf(ui.ratio);
     var sticker = ui.design === 'sticker';
     var smash = ui.design === SMASH_DESIGN;
+    var video = ui.video === true;   /* bm-v1.152.0 — 🎬 버스트 영상 모드 */
 
     var modeTabs = '<div class="seg seg--wide sc__modes" role="tablist">' + MODES.map(function (m) {
       return '<button type="button" class="seg__btn' + (ui.mode === m.id ? ' is-on' : '') + '" data-sc-mode="' + m.id + '" role="tab" ' +
         'aria-selected="' + (ui.mode === m.id ? 'true' : 'false') + '">' + U.esc(m.name) + '</button>';
     }).join('') + '</div>';
+
+    /* bm-v1.152.0 — 🎬 버스트 영상 모드.
+     *  · 기존 정적 공유 카드 화면은 한 줄도 바뀌지 않습니다. 이 모드에서만
+     *    미리보기 대신 영상 캔버스(내 라켓이 셔틀을 때리는 순간 → 오늘 운동)를 끼웁니다.
+     *  · 카드로 돌아가면 위에 있던 그 카드·설정 그대로입니다. */
+    if (video) {
+      var vguide = '<p class="sc__guide"><span><em>🎬</em>내 라켓이 셔틀을 때리는 순간</span>' +
+        '<i aria-hidden="true">→</i><span><em>▶</em>팡! 오늘 운동 등장</span></p>';
+      var vpanel = (BM.sharevideo && BM.sharevideo.panelHtml)
+        ? BM.sharevideo.panelHtml(specOf(ctx))
+        : '<p class="notice sc__notice">영상 미리보기를 불러오지 못했어요. 카드로 돌아가 주세요.</p>';
+      var vbar = '<div class="sc__savebar">' +
+        '<button type="button" class="btn btn--primary btn--big" data-sc-vsave>' +
+        BM.ui.icon('send') + '<span>영상 저장 · 인스타 공유</span></button></div>';
+      return modeTabs + vguide + vpanel + vbar;
+    }
 
     /* 한 줄 안내 — 3초 안에 무엇을 할지 */
     var guide = smash
@@ -3969,6 +3988,13 @@
       '<span class="sc__smashtx"><b>스매시 임팩트 <i>NEW</i></b>' +
       '<small>내 라켓이 터지며 오늘 운동이 사방으로 · 친구 코드까지</small></span>' +
       '<span class="sc__smashsw" aria-hidden="true">' + (smash ? '켜짐' : '켜기') + '</span></button>';
+
+    /* bm-v1.152.0 — 🎬 버스트 영상 (내 라켓이 셔틀을 때리는 순간 → 오늘 운동, 4초 9:16) */
+    var videoPick = '<button type="button" class="sc__smashban sc__videoban" data-sc-video="1">' +
+      '<span class="sc__smashart sc__videoart" aria-hidden="true">🎬</span>' +
+      '<span class="sc__smashtx"><b>버스트 영상 <i>NEW</i></b>' +
+      '<small>내 라켓이 정중앙 셔틀을 때리면 팡! 오늘 운동이 떠요 · 4초 9:16</small></span>' +
+      '<span class="sc__smashsw" aria-hidden="true">만들기</span></button>';
 
     var picker = '';
     if (records.length > 1) {
@@ -4112,12 +4138,13 @@
       '<button type="button" class="btn btn--primary btn--big" data-sc-save' + (emptyToday ? ' disabled' : '') + '>' +
       BM.ui.icon('send') + '<span>' + saveLabel + '</span></button></div>';
 
-    return modeTabs + guide + emptyNote + preview + smashPick + photoBox +
+    return modeTabs + guide + emptyNote + preview + smashPick + videoPick + photoBox +
       (ui.mode === 'comp' ? compFields : '') +
       designPicks + inkPicks() + lookPicks() + ratioPicks + more + saveBar;
   }
 
   function paintPreview(wrap, ctx) {
+    if (ui && ui.video) return;   /* 영상 모드에서는 카드 미리보기를 그리지 않습니다 (bm-v1.152.0) */
     var canvas = wrap.querySelector('.sc__canvas');
     if (!canvas) return;
     var spec = specOf(ctx);
@@ -4330,10 +4357,15 @@
     if (!BM.ui || !BM.ui.openSheet) return null;
     ui = initialState(ctx, opts);
     if (!hasCanvas()) return null;
+    /* bm-v1.152.0 — 시트를 닫으면 버스트 영상 재생도 함께 멈춥니다(배터리·녹화 정리) */
+    if (BM.ui.onSheetClose && BM.sharevideo && BM.sharevideo.stop) {
+      BM.ui.onSheetClose(function () { BM.sharevideo.stop(); });
+    }
     var wrap = BM.ui.openSheet({
       title: '인스타 공유 카드',
       body: sheetBody(ctx),
       onMount: function (node) {
+        if (ui.video) mountVideo();
         paintPreview(node, ctx);
         paintBgThumbs(node);
 
@@ -4384,15 +4416,54 @@
 
         function repaint() { paintPreview(node, ctx); }
 
+        /* bm-v1.152.0 — 🎬 버스트 영상 패널을 붙이고 재생을 시작합니다 */
+        function mountVideo() {
+          if (!ui || !ui.video || !BM.sharevideo) return;
+          var vc = node.querySelector('.sc__vcanvas');
+          if (!vc) return;
+          BM.sharevideo.mount(vc, specOf(ctx), { node: node });
+        }
+
         /* 대회 프레임을 열거나 모드를 바꾼 뒤 — 시트 안쪽만 다시 그립니다 */
         function refresh() {
           var body = node.querySelector('.sheet__body');
           if (body) body.innerHTML = sheetBody(ctx);
+          if (ui.video) { mountVideo(); return; }
+          if (BM.sharevideo && BM.sharevideo.stop) BM.sharevideo.stop();
           paintPreview(node, ctx);
           paintBgThumbs(node);
         }
 
         node.addEventListener('click', function (ev) {
+          /* bm-v1.152.0 — 🎬 버스트 영상: 시트 안에서 바로 재생 · 저장 */
+          if (ev.target.closest('[data-sc-video]')) {
+            ev.preventDefault();
+            ui.video = true;
+            BM.ui.haptic(8);
+            refresh();
+            return;
+          }
+          if (ev.target.closest('[data-sc-vcardback]')) {
+            ev.preventDefault();
+            ui.video = false;
+            if (BM.sharevideo && BM.sharevideo.stop) BM.sharevideo.stop();
+            BM.ui.haptic(6);
+            refresh();
+            return;
+          }
+          if (ev.target.closest('[data-sc-vreplay]')) {
+            ev.preventDefault();
+            BM.ui.haptic(6);
+            if (BM.sharevideo && BM.sharevideo.replay) BM.sharevideo.replay();
+            return;
+          }
+          if (ev.target.closest('[data-sc-vsave]')) {
+            ev.preventDefault();
+            var vbtn = ev.target.closest('[data-sc-vsave]');
+            if (vbtn.dataset.busy === '1') return;
+            BM.sharevideo.saveVideo(node, specOf(ctx), vbtn);
+            return;
+          }
           /* bm-v1.80.0 — 스매시 임팩트 카드 켜기/끄기 */
           if (ev.target.closest('[data-sc-smash]')) {
             ev.preventDefault();
@@ -4546,6 +4617,11 @@
             ev.preventDefault();
             if (ui.mode === mode.getAttribute('data-sc-mode')) return;
             ui.mode = mode.getAttribute('data-sc-mode');
+            /* bm-v1.152.0 — 모드를 바꾸면 카드 화면으로 돌아갑니다(영상 재생 정지) */
+            if (ui.video) {
+              ui.video = false;
+              if (BM.sharevideo && BM.sharevideo.stop) BM.sharevideo.stop();
+            }
             BM.ui.haptic(6);
             /* 시트를 닫았다 열지 않고 안쪽만 다시 그립니다 — 고른 사진·입력값 그대로 */
             var body = node.querySelector('.sheet__body');

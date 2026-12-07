@@ -73,4 +73,18 @@ public class Paint {
     public void setStrokeJoin(Join j) { join = j; }
 
     public void setStrokeCap(Object c) {}
+
+    /* 진단 화면이 쓰는 두 가지 — 글꼴 지정과 글자 폭 재기 */
+    public Object typeface = null;
+
+    public void setTypeface(Object tf) { typeface = tf; }
+
+    public float measureText(String text) {
+        if (text == null) return 0f;
+        java.awt.Font f = new java.awt.Font("SansSerif",
+                bold || typeface == Typeface.DEFAULT_BOLD ? java.awt.Font.BOLD : java.awt.Font.PLAIN,
+                Math.max(1, Math.round(textSize)));
+        return (float) f.getStringBounds(text,
+                new java.awt.font.FontRenderContext(null, true, true)).getWidth();
+    }
 }
