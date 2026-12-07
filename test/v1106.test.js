@@ -274,7 +274,7 @@
     eq(RC.SETS.length, 16, '세트 16종');
     eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸');
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin,flare', '모션 5종');
     var html = RC.sheetBody(stateOf(custom(bare()), false));
     includes(html, 'data-rk-full="1"', '전체화면 버튼');
     includes(html, 'data-rk-slam="1"', '바닥 강타');
@@ -319,7 +319,7 @@
     includes(r3, "kit.kind === 'water'", '물결 정타 애니메이션');
     includes(r3, "kit.kind === 'lava'", '용암 정타 애니메이션');
     /* 서버 가격표 */
-    var sql = readRoot('supabase/heart-rpc-v1.146-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.149-all.sql');
     ["effect:riptide", "effect:ember", "frame:teal", "frame:copper", "string:aqua", "grip:aqua", "charm:pearl"].forEach(function (k) {
       includes(sql, "when '" + k + "'", 'SQL ' + k);
     });
@@ -352,16 +352,16 @@
   });
 
   test('v1.106 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.149.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.149.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.149.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261207-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
-    eq(twa.appVersion, '1.148.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 142, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.148.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.149.0', 'TWA 이름');
+    eq(twa.appVersion, '1.149.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 143, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.149.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1106.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.148.0', 'sw 캐시 설명');
+    includes(readRoot('sw.js'), 'bm-v1.149.0', 'sw 캐시 설명');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

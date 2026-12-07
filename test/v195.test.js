@@ -353,7 +353,7 @@
 
   test('v1.95 SQL: 최신 가격표(heart-rpc-v1.146-all.sql)에 90개 품목이 모두 있다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.146-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.149-all.sql');
     includes(sql, 'bm_racket_price', '가격표');
     includes(sql, 'grant execute on function public.heart_balance', '잔액 함수 권한');
     includes(readRoot('supabase/heart-rpc-v1.95-all.sql'), 'grant execute on function public.heart_spend', '구매 함수 권한(v1.95)');
@@ -374,8 +374,8 @@
     Object.keys(RC.BODIES).forEach(function (id) {
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
-    /* bm-v1.148.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 + v1.119 2종 + 티타늄 1종 = 88개 */
-    eq(Object.keys(app).length, 90, '앱 90개 품목');
+    /* bm-v1.149.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 + v1.119 2종 + 티타늄 1종 = 88개 */
+    eq(Object.keys(app).length, 91, '앱 91개 품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격 일치'); });
     ['grip:gold', 'grip:violet', 'effect:aurora', 'effect:snow', 'frame:gold'].forEach(function (k) {
       ok(db[k] != null, 'SQL 에 ' + k);
@@ -389,7 +389,7 @@
 
   test('v1.95 보호: 기존 파츠 id·가격·칸·모션·스매시가 그대로다', function () {
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸 유지');
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종 유지');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin,flare', '모션 5종');
     eq(RC.priceOf('frame', 'matte'), 0, '매트 무료');
     eq(RC.priceOf('frame', 'carbon'), 2, '카본 2');
     eq(RC.priceOf('frame', 'onyx'), 4, '오닉스 4');
@@ -414,16 +414,16 @@
 
   test('v1.95 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.149.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.149.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.149.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261207-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
-    eq(twa.appVersion, '1.148.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 142, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.148.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.149.0', 'TWA 이름');
+    eq(twa.appVersion, '1.149.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 143, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.149.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v195.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.148.0', 'sw 이력');
+    includes(readRoot('sw.js'), 'bm-v1.149.0', 'sw 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

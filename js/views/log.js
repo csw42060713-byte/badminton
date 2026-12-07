@@ -12,6 +12,138 @@
     return Math.round((U.clamp(v == null ? 5 : v, 1, 10) - 1) / 9 * 100);
   }
 
+  /* ============================================================
+   * 입력값 사전 검증 (bm-v1.149.0 · Day 18 코딩 팁)
+   *  · 지나간 날짜가 아니라 **오늘 이후 날짜**, 0·음수·300분 초과 운동 시간,
+   *    너무 긴 메모(300자), 아무것도 안 적은 빈 일지는 저장 전에 막습니다.
+   *  · 막힌 이유는 그 칸 아래(날짜·시간·메모)와 저장 버튼 아래에 한 줄로 적고,
+   *    저장 버튼은 disabled 로 잠급니다 — 눌러 놓고 실패 토스트를 보지 않게.
+   *  · 지난 날짜는 그대로 허용합니다(지난 일지 남기기·수정이 정상 흐름입니다).
+   *  · 상수·함수를 그대로 내보내( view.logIssues ) 테스트가 경계값을 직접 넣어 봅니다.
+   * ============================================================ */
+  var LOG_MINUTES_MAX = 300;
+  var LOG_NOTE_MAX = 300;
+  var LOG_INPUT_KEYS = ['cond', 'intensity', 'minutes', 'done', 'result', 'pain', 'weakness',
+    'note', 'partner', 'rival', 'video', 'videoNote', 'pro'];
+
+  function noteLen(v) {
+    /* 앞뒤 공백은 세지 않습니다(저장할 때도 정리됨) */
+    return String(v == null ? '' : v).replace(/^\s+|\s+$/g, '').length;
+  }
+
+  function hasLogInput(v) {
+    if (v == null) return false;
+    if (typeof v === 'string') return v.trim() !== '';
+    if (typeof v === 'number') return isFinite(v);
+    if (typeof v === 'boolean') return v;
+    if (Array.isArray(v)) return v.some(hasLogInput);
+    if (typeof v === 'object') return Object.keys(v).some(function (k) { return hasLogInput(v[k]); });
+    return false;
+  }
+
+  function logIssues(draft, today) {
+    var d = draft || {};
+    var tdy = today || U.ymd();
+    var out = { blocking: [], date: '', minutes: '', note: '', hint: '' };
+
+    /* ① 날짜 — 오늘 이후(내일·먼 날)는 고를 수 없습니다 */
+    var date = String(d.date || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > tdy) {
+      out.date = '오늘 이후 날짜는 남길 수 없어요';
+      out.blocking.push({ key: 'date', text: out.date });
+    }
+
+    /* ② 운동 시간 — 5~300분만 (0·음수·초과는 막힘) */
+    if (d.minutes !== '' && d.minutes != null) {
+      var mv = Number(d.minutes);
+      if (!isFinite(mv) || mv < 0) {
+        out.minutes = '운동 시간은 0분보다 커야 해요';
+      } else if (mv === 0) {
+        out.minutes = '운동 시간은 5분부터 적을 수 있어요';
+      } else if (mv > LOG_MINUTES_MAX) {
+        out.minutes = '운동 시간은 ' + LOG_MINUTES_MAX + '분까지예요';
+      }
+      if (out.minutes) out.blocking.push({ key: 'minutes', text: out.minutes });
+    }
+
+    /* ③ 메모 길이 — 300자를 넘으면 저장하지 않습니다 */
+    if (noteLen(d.note) > LOG_NOTE_MAX) {
+      out.note = '메모는 ' + LOG_NOTE_MAX + '자까지 적을 수 있어요 (지금 ' + noteLen(d.note) + '자)';
+      out.blocking.push({ key: 'note', text: out.note });
+    }
+
+    /* ④ 빈 일지 — 운동 시간·컨디션·완료 훈련·점수 등 하나도 없으면 저장하지 않습니다 */
+    var any = LOG_INPUT_KEYS.some(function (k) { return hasLogInput(d[k]); });
+    if (!any) {
+      var games = (d.games || []).some(function (g) { return g && (hasLogInput(g.a) || hasLogInput(g.b)); });
+      if (!games) {
+        var t = '운동 시간·컨디션 중 하나는 골라 주세요';
+        out.blocking.push({ key: 'blank', text: t });
+      }
+    }
+
+    out.hint = out.blocking.map(function (b) { return b.text; }).join(' · ');
+    return out;
+  }
+
+  /* ---------- 입력하는 즉시 저장 버튼·안내를 따라오게 (bm-v1.149.0 · Day 14 부분 갱신) ----------
+   * 일지 화면은 입력 중 커서·키보드가 끊기지 않게 화면 전체를 다시 그리지 않습니다(update 없음).
+   * 그래서 검증 결과는 이 함수가 지금 화면의 버튼·안내만 콕 집어 바꿉니다. */
+  function syncLogGuard(form, st) {
+    if (!form || !st || !st.drafts || !st.drafts.log) return;
+    var iss = logIssues(st.drafts.log);
+    var locked = iss.blocking.length > 0;
+    var editing = !!(st.ui && st.ui.editLogId);
+
+    var btn = form.querySelector('[data-act="save-log"]');
+    if (btn) {
+      btn.disabled = locked;
+      btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    }
+    var need = form.querySelector('[data-log-need]');
+    if (need) {
+      need.textContent = locked ? iss.hint
+        : (editing ? '바뀐 칸만 새로 계산해 이 일지에 반영합니다' : '비워 둔 항목은 저장하지 않아요');
+      need.classList.toggle('is-warn', locked);
+    }
+
+    /* 걸린 칸 아래 한 줄 — 있으면 고치고, 풀리면 지웁니다 */
+    if (typeof document !== 'undefined') {
+      var mIn = form.querySelector('[data-field="minutes"]');
+      fieldNote(form, 'minutes', iss.minutes, mIn && mIn.closest ? mIn.closest('.stepper') : null);
+      if (mIn) mIn.setAttribute('aria-invalid', iss.minutes ? 'true' : 'false');
+      var dIn = form.querySelector('[data-field="date"]');
+      fieldNote(form, 'date', iss.date, dIn && dIn.closest ? dIn.closest('.datepick') : null);
+      if (dIn) dIn.setAttribute('aria-invalid', iss.date ? 'true' : 'false');
+      var nIn = form.querySelector('[data-field="note"]');
+      if (nIn) nIn.setAttribute('aria-invalid', iss.note ? 'true' : 'false');
+      var nc = form.querySelector('[data-note-count]');
+      if (nc) {
+        var nl = noteLen(st.drafts.log.note);
+        nc.textContent = nl > LOG_NOTE_MAX
+          ? ('메모는 ' + LOG_NOTE_MAX + '자까지 적을 수 있어요 (지금 ' + nl + '자)')
+          : (nl + ' / ' + LOG_NOTE_MAX + '자');
+        nc.classList.toggle('is-warn', nl > LOG_NOTE_MAX);
+      }
+    }
+  }
+
+  function fieldNote(form, key, text, anchor) {
+    var el = form.querySelector('[data-log-bad="' + key + '"]');
+    if (!text) {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      return;
+    }
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'field__hint is-warn';
+      el.setAttribute('data-log-bad', key);
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+      else return;
+    }
+    el.textContent = text;
+  }
+
   /* ---------- 저장 바가 AI 분석을 가리지 않게 (2026-11-30) ----------
    * '저장하고 AI 분석' 바는 화면 아래에 떠 있어서, 저장 뒤 분석 카드까지 내려오면
    * 접힘 메뉴('심화 · 선수 루틴 더 보기' 등)를 가렸습니다.
@@ -385,7 +517,12 @@
 
   function detailFields(d) {
     return '<div class="field"><div class="field__label"><span>메모</span><small>선택 · 한 줄이면 충분해요</small></div>' +
-        '<textarea rows="2" data-field="note" placeholder="오늘 느낀 점 한 줄">' + U.esc(d.note || '') + '</textarea></div>' +
+        '<textarea rows="2" maxlength="' + LOG_NOTE_MAX + '" data-field="note" aria-invalid="' + (noteLen(d.note) > LOG_NOTE_MAX ? 'true' : 'false') + '" placeholder="오늘 느낀 점 한 줄">' + U.esc(d.note || '') + '</textarea>' +
+        /* bm-v1.149.0 — Day 18: 메모도 300자까지만(넘으면 저장 버튼 잠금 + 한 줄 안내) */
+        '<p class="field__hint' + (noteLen(d.note) > LOG_NOTE_MAX ? ' is-warn' : '') + '" data-note-count>' +
+        (noteLen(d.note) > LOG_NOTE_MAX
+          ? '메모는 ' + LOG_NOTE_MAX + '자까지 적을 수 있어요 (지금 ' + noteLen(d.note) + '자)'
+          : noteLen(d.note) + ' / ' + LOG_NOTE_MAX + '자') + '</p></div>' +
 
         /* 스윙·경기 영상 — 링크만 저장합니다(앱에 올리지 않음). http(https)만 허용. */
         '<div class="field" data-video-field>' +
@@ -2472,10 +2609,16 @@
 
   var view = {
     title: '일지 & AI',
+    /* bm-v1.149.0 — 저장 전 검증(테스트가 경계값을 직접 넣어 봄) */
+    logIssues: logIssues,
+    LOG_MINUTES_MAX: LOG_MINUTES_MAX,
+    LOG_NOTE_MAX: LOG_NOTE_MAX,
     render: function (state) {
       var d = state.drafts.log;
       var an = state.analysis;
       var editing = !!(state.ui && state.ui.editLogId);
+      var iss = logIssues(d);          /* bm-v1.149.0 — 저장 전 검증(칸 안내·버튼 잠금) */
+      var locked = iss.blocking.length > 0;
       var recent = (state.data.records || []).slice(0, 8);
       var stats = state.data.stats || {};
       return '' +
@@ -2498,7 +2641,8 @@
          *  (입력까지 76px 빨라지고, 저장하면 바로 아래에서 숫자가 바뀝니다) */
         '<section class="card" data-form="log">' +
         '<header class="card__head"><h2>' + (editing ? '지난 일지 수정' : '오늘 일지') + '</h2>' +
-        '<label class="datepick"><input type="date" data-field="date" value="' + U.esc(d.date) + '"></label></header>' +
+        '<label class="datepick"><input type="date" data-field="date" max="' + U.esc(U.ymd()) + '" aria-invalid="' + (iss.date ? 'true' : 'false') + '" value="' + U.esc(d.date) + '"></label></header>' +
+        (iss.date ? '<p class="field__hint is-warn" data-log-bad="date" style="margin:-2px 0 8px">' + U.esc(iss.date) + '</p>' : '') +
 
         (editing
           ? '<div data-edit-banner>' +
@@ -2526,8 +2670,9 @@
 
         '<div class="field"><div class="field__label"><span>운동 시간</span><b data-out="minutes"' + (d.minutes == null ? ' class="is-unset"' : '') + '>' + (d.minutes == null ? '미입력' : d.minutes + '분') + '</b></div>' +
         '<div class="stepper"><button type="button" class="step" data-step="-5" aria-label="5분 줄이기">−</button>' +
-        '<input type="number" inputmode="numeric" min="0" max="300" step="5" value="' + (d.minutes == null ? '' : d.minutes) + '" placeholder="60" data-field="minutes" aria-label="운동 시간(분)">' +
-        '<button type="button" class="step" data-step="5" aria-label="5분 늘리기">+</button></div></div>' +
+        '<input type="number" inputmode="numeric" min="0" max="' + LOG_MINUTES_MAX + '" step="5" value="' + (d.minutes == null ? '' : d.minutes) + '" placeholder="60" data-field="minutes" aria-label="운동 시간(분)" aria-invalid="' + (iss.minutes ? 'true' : 'false') + '">' +
+        '<button type="button" class="step" data-step="5" aria-label="5분 늘리기">+</button></div>' +
+        (iss.minutes ? '<p class="field__hint is-warn" data-log-bad="minutes">' + U.esc(iss.minutes) + '</p>' : '') + '</div>' +
 
         /* 선수 유형(또는 MY에서 켠 사람)은 7대 훈련 블록, 그 외에는 지금의 완료 훈련 칩 */
         (proOn(state) ? proBlock(state, d) : doneField(d)) +
@@ -2543,9 +2688,10 @@
         detailFold(d) +
 
         '<div class="submit-wrap savebar">' +
-        '<button class="btn btn--primary btn--big" data-act="save-log">' +
+        '<button class="btn btn--primary btn--big" data-act="save-log"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
         UI.icon('check') + '<span>' + (editing ? '수정 저장' : '저장하고 AI 분석') + '</span></button>' +
-        '<p class="hint">' + (editing ? '바뀐 칸만 새로 계산해 이 일지에 반영합니다' : '비워 둔 항목은 저장하지 않아요') + '</p></div>' +
+        '<p class="hint' + (locked ? ' is-warn' : '') + '" data-log-need>' +
+        (locked ? U.esc(iss.hint) : (editing ? '바뀐 칸만 새로 계산해 이 일지에 반영합니다' : '비워 둔 항목은 저장하지 않아요')) + '</p></div>' +
         '</section>' +
 
         analysisCard(an, state) +
@@ -2608,6 +2754,13 @@
       var form = root.querySelector('[data-form="log"]');
       if (!form) return;
 
+      /* bm-v1.149.0 — Day 18: 입력·선택하는 즉시 저장 버튼 잠금과 안내를 따라오게
+       *  · 기존 입력/클릭 처리가 끝난 뒤에 도는 별도 리스너라 동작은 하나도 안 바꿉니다.
+       *  · 화면 전체를 다시 그리지 않고 버튼·안내 글자만 바꿉니다(Day 14). */
+      form.addEventListener('input', function () { syncLogGuard(form, ctx.store.state); }, { passive: true });
+      form.addEventListener('click', function () { syncLogGuard(form, ctx.store.state); });
+      syncLogGuard(form, ctx.store.state);
+
       /* 게임 목록을 상태에서 다시 그립니다 (추가·삭제·점수제 변경) */
       function repaintGames(focusLast) {
         var host = form.querySelector('[data-gamelist]');
@@ -2653,6 +2806,14 @@
           ctx.actions.setDraft({ date: el.value });
         } else if (f === 'note') {
           ctx.actions.setDraft({ note: el.value });
+          var nc = form.querySelector('[data-note-count]');
+          if (nc) {
+            var nl = noteLen(el.value);
+            nc.textContent = nl > LOG_NOTE_MAX
+              ? ('메모는 ' + LOG_NOTE_MAX + '자까지 적을 수 있어요 (지금 ' + nl + '자)')
+              : (nl + ' / ' + LOG_NOTE_MAX + '자');
+            nc.classList.toggle('is-warn', nl > LOG_NOTE_MAX);
+          }
         } else if (f === 'partner') {
           /* 이름은 저장할 때 정리합니다(20자·줄바꿈 제거) — 입력 중 커서가 끊기지 않게 그대로 둡니다 */
           ctx.actions.setDraft({ partner: el.value });
@@ -3261,6 +3422,8 @@
           (list.length ? '<ul class="loglist">' + list.map(recentRow).join('') + '</ul>'
             : UI.emptyState('log', '아직 기록이 없어요', '오늘 일지를 저장하면 여기에 쌓입니다.'));
       }
+      /* bm-v1.149.0 — 저장·다른 화면에서 돌아온 뒤에도 버튼 잠금 상태를 지금 초안과 맞춥니다 */
+      syncLogGuard(root.querySelector('[data-form="log"]'), state);
     }
   };
 

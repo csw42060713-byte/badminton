@@ -193,7 +193,7 @@
    * ============================================================ */
 
   test('v1.86 모션: 4종(트위스트·쇼케이스·플립·프리즘 크라운)과 하트 가격 1/2/3/7', function () {
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin,flare', '모션 5종');
     eq(RC.priceOf('motion', 'twist'), 1, '트위스트 ❤1');
     eq(RC.priceOf('motion', 'showcase'), 2, '쇼케이스 ❤2');
     eq(RC.priceOf('motion', 'flip'), 3, '플립 ❤3');
@@ -219,14 +219,14 @@
     var st = { me: { key: 'u_admin', email: 'csw42060713@gmail.com', nick: '관리자' }, data: { idx: BM.domain.index([]), hearts: { balance: 0 } }, ui: {} };
     eq(RC.isAdminUser(st), true, '관리자');
     var html = RC.stageHtml(st);
-    eq((html.match(/data-rk-motion=/g) || []).length, 4, '칩 4개');
+    eq((html.match(/data-rk-motion=/g) || []).length, 5, '칩 5개');
     excludes(html, 'is-lock', '관리자는 잠금 표시 없음');
   });
 
   test('v1.86 모션: 잠긴 모션 칩은 하트 가격을 보여 주고, 서버 가격표에 motion 행이 있다', function () {
     var st = { me: { key: 'u_me', nick: '나', theme: { theme: 'th_night' } }, data: { idx: BM.domain.index([]), hearts: { balance: 3 } }, ui: {} };
     var html = RC.stageHtml(st);
-    eq((html.match(/data-rk-motion=/g) || []).length, 4, '칩 4개');
+    eq((html.match(/data-rk-motion=/g) || []).length, 5, '칩 5개');
     includes(html, 'is-lock', '잠김 표시');
     includes(html, '❤ 1', '트위스트 가격');
     includes(html, '❤ 3', '플립 가격');
@@ -322,15 +322,15 @@
 
   test('v1.86 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261206-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.149.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.149.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.149.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261207-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
-    eq(twa.appVersion, '1.148.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 142, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.148.0', 'README');
+    eq(twa.appVersionName, '1.149.0', 'TWA 이름');
+    eq(twa.appVersion, '1.149.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 143, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.149.0', 'README');
     includes(readRoot('test/run.js'), 'test/v186.test.js', '테스트 목록');
   });
 

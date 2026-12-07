@@ -699,6 +699,10 @@
       if (label) label.textContent = '저장하고 AI 분석';
       if (res.reason === 'locked') UI.toast('잠시만요, 이미 저장 중이에요');
       else if (res.reason === 'blank') UI.toast('오늘 운동 시간이나 컨디션을 하나만 골라 주세요');
+      /* bm-v1.149.0 — Day 18: 화면이 버튼을 잠그지만, 다른 길로 들어온 값도 같은 말로 */
+      else if (res.reason === 'date') UI.toast('오늘 이후 날짜는 남길 수 없어요');
+      else if (res.reason === 'minutes') UI.toast('운동 시간은 5~300분 사이로 적어 주세요');
+      else if (res.reason === 'note') UI.toast('메모는 300자까지 적을 수 있어요');
     }
   }
 
@@ -1267,7 +1271,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.148.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.149.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

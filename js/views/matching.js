@@ -15,6 +15,42 @@
 
   var noteDrafts = {};   /* 선수별 '한마디' 임시 저장 */
 
+  /* ============================================================
+   * 입력값 사전 검증 (bm-v1.149.0 · Day 18 코딩 팁)
+   *  · 이 화면의 입력은 사람이 직접 쓰는 글(한마디·클럽·소개)뿐입니다 — 날짜·숫자 칸이 없어
+   *    '지나간 날짜·음수'는 해당 없고, '빈칸(한마디는 선택)'은 그대로 두되 너무 긴 글은 막습니다.
+   *  · 한마디 60자 · 클럽 20자 · 소개 80자 — 넘으면 바로 옆에 한 줄을 적고
+   *    보내기/저장 버튼을 disabled 로 잠급니다(서버 액션도 같은 규칙으로 다시 막음).
+   * ============================================================ */
+  var NOTE_MAX = 60, CLUB_MAX = 20, BIO_MAX = 80;
+
+  function lenOf(v) { return String(v == null ? '' : v).replace(/^\s+|\s+$/g, '').length; }
+
+  function noteIssue(v) {
+    var n = lenOf(v);
+    return n > NOTE_MAX ? '한마디는 ' + NOTE_MAX + '자까지예요 (지금 ' + n + '자)' : '';
+  }
+
+  function noteCount(v) {
+    var n = lenOf(v);
+    return n > NOTE_MAX ? noteIssue(v) : (n + ' / ' + NOTE_MAX + '자');
+  }
+
+  function cardIssues(c) {
+    c = c || {};
+    var out = { club: '', bio: '', blocking: [], hint: '' };
+    if (lenOf(c.club) > CLUB_MAX) {
+      out.club = '클럽은 ' + CLUB_MAX + '자까지 적을 수 있어요';
+      out.blocking.push(out.club);
+    }
+    if (lenOf(c.bio) > BIO_MAX) {
+      out.bio = '소개는 ' + BIO_MAX + '자까지 적을 수 있어요';
+      out.blocking.push(out.bio);
+    }
+    out.hint = out.blocking.join(' · ');
+    return out;
+  }
+
   function meKey(state) { return (state.me && state.me.key) || ''; }
 
   function myProfile(state) {
@@ -794,14 +830,16 @@
       /* 한마디는 여기서 적고, 편지지 형식이 켜져 있으면 '요청 보내기'가
        * 봉투 미리보기(편지지 작성 시트)로 이어집니다. 꺼져 있으면 바로 보내요. */
       footer = '<label class="flabel">한마디 남기기 <span class="muted">(선택)</span>' +
-        '<input type="text" data-note maxlength="60" placeholder="토요일 오전 어떠세요?" value="' + U.esc(noteDrafts[p.userKey] || '') + '"></label>' +
+        '<input type="text" data-note maxlength="' + NOTE_MAX + '" placeholder="토요일 오전 어떠세요?" aria-invalid="' + (noteIssue(noteDrafts[p.userKey]) ? 'true' : 'false') + '" value="' + U.esc(noteDrafts[p.userKey] || '') + '"></label>' +
+        '<p class="field__hint' + (noteIssue(noteDrafts[p.userKey]) ? ' is-warn' : '') + '" data-note-count>' + U.esc(noteCount(noteDrafts[p.userKey])) + '</p>' +
         '<p class="pp__cost">보유 하트 <b class="' + (short ? 'down' : 'up') + '">' + balance + '개</b> · 수락 시 <b>' + cost + '개</b>가 차감돼요' +
         (short ? '<span class="warn"> · ' + (cost - balance) + '개 부족</span>' : '') + '</p>' +
         '<div class="row gap8 mt8">' +
         '<button class="btn btn--ghost grow" data-close>닫기</button>' +
         (short
           ? '<button class="btn btn--primary grow" data-charge-hearts="' + key + '">하트 충전하기</button>'
-          : '<button class="btn btn--primary grow" data-send-request="' + key + '">' +
+          : '<button class="btn btn--primary grow" data-send-request="' + key + '"' +
+            (noteIssue(noteDrafts[p.userKey]) ? ' disabled aria-disabled="true"' : '') + '>' +
             (letterOn ? UI.icon('mail') : '') + '요청 보내기</button>') +
         '</div>' +
         (short ? '' : '<p class="hint mt8">' + (letterOn
@@ -877,6 +915,7 @@
           onContinue: function () { releaseRequest(ctx, p, note, opts); }
         });
       } else if (res.reason === 'already') UI.toast('이미 요청한 상대예요.');
+      else if (res.reason === 'note') UI.toast('한마디는 60자까지 보낼 수 있어요');
       else if (res.reason === 'locked') UI.toast('잠시만요, 처리 중이에요');
       else if (res.reason === 'offline' || res.reason === 'login') UI.toast(res.message || '인터넷에 연결되면 보낼 수 있어요', 'error');
       else UI.toast('요청을 보내지 못했어요', 'error');
@@ -896,8 +935,9 @@
       '<p class="env__note" data-env-note>' + (note ? U.esc(note) : '<span class="muted">한마디를 적어 보내 보세요.</span>') + '</p>' +
       '<div class="env__foot">' + U.esc((me && me.nick) || '나') + ' · 수락 시 보낸 분의 하트 ' + cost + '개 차감</div>' +
       '</div>' +
-      '<label class="flabel mt8">한마디 <span class="muted">(선택 · 60자)</span>' +
-      '<input type="text" data-note maxlength="60" placeholder="토요일 오전 어떠세요?" value="' + U.esc(note) + '"></label>' +
+      '<label class="flabel mt8">한마디 <span class="muted">(선택 · ' + NOTE_MAX + '자)</span>' +
+      '<input type="text" data-note maxlength="' + NOTE_MAX + '" placeholder="토요일 오전 어떠세요?" aria-invalid="' + (noteIssue(note) ? 'true' : 'false') + '" value="' + U.esc(note) + '"></label>' +
+      '<p class="field__hint' + (noteIssue(note) ? ' is-warn' : '') + '" data-note-count>' + U.esc(noteCount(note)) + '</p>' +
       '<p class="pp__cost">보유 하트 <b class="' + (balance < cost ? 'down' : 'up') + '">' + balance + '개</b>' +
       (balance < cost ? ' <span class="warn">' + (cost - balance) + '개 부족 · 광고 한 번이면 +1</span>' : '') + '</p>' +
       (balance < cost
@@ -905,8 +945,10 @@
         : '') +
       '<div class="row gap8 mt8">' +
       '<button type="button" class="btn btn--ghost grow" data-close>취소</button>' +
-      '<button type="button" class="btn btn--primary grow" data-letter-send="' + key + '">편지 보내기</button></div>' +
-      '<button type="button" class="linkbtn mt8" data-letter-off="' + key + '">편지지 없이 바로 보내기 (편지지 형식 끄기)</button>';
+      '<button type="button" class="btn btn--primary grow" data-letter-send="' + key + '"' +
+        (noteIssue(note) ? ' disabled aria-disabled="true"' : '') + '>편지 보내기</button></div>' +
+      '<button type="button" class="linkbtn mt8" data-letter-off="' + key + '"' +
+        (noteIssue(note) ? ' disabled aria-disabled="true"' : '') + '>편지지 없이 바로 보내기 (편지지 형식 끄기)</button>';
   }
 
   function openLetterCompose(ctx, p) {
@@ -924,6 +966,14 @@
             if (preview) {
               preview.innerHTML = input.value ? U.esc(input.value) : '<span class="muted">한마디를 적어 보내 보세요.</span>';
             }
+            /* bm-v1.149.0 — 60자를 넘으면 보내기 두 길을 모두 잠그고 그 자리에 한 줄 */
+            var bad = noteIssue(input.value);
+            var cnt = wrap.querySelector('[data-note-count]');
+            if (cnt) { cnt.textContent = noteCount(input.value); cnt.classList.toggle('is-warn', !!bad); }
+            input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+            Array.prototype.forEach.call(wrap.querySelectorAll('[data-letter-send],[data-letter-off]'), function (b) {
+              b.disabled = !!bad; b.setAttribute('aria-disabled', bad ? 'true' : 'false');
+            });
           }, { passive: true });
         }
         wrap.addEventListener('click', function (ev) {
@@ -1195,7 +1245,21 @@
           }
         });
         var input = wrap.querySelector('[data-note]');
-        if (input) input.addEventListener('input', function () { noteDrafts[p.userKey] = input.value; }, { passive: true });
+        /* bm-v1.149.0 — 입력하는 즉시 글자 수·경고·버튼 잠금을 그 자리에서(부분 갱신, Day 14) */
+        function syncNote() {
+          if (!input) return;
+          noteDrafts[p.userKey] = input.value;
+          var bad = noteIssue(input.value);
+          var cnt = wrap.querySelector('[data-note-count]');
+          if (cnt) {
+            cnt.textContent = noteCount(input.value);
+            cnt.classList.toggle('is-warn', !!bad);
+          }
+          input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+          var sendNow = wrap.querySelector('[data-send-request]');
+          if (sendNow) { sendNow.disabled = !!bad; sendNow.setAttribute('aria-disabled', bad ? 'true' : 'false'); }
+        }
+        if (input) input.addEventListener('input', syncNote, { passive: true });
       }
     });
   }
@@ -1447,6 +1511,13 @@
   /* ---------- 화면 ---------- */
   var view = {
     title: '1:1 매칭',
+    /* bm-v1.149.0 — 입력값 검증(테스트·점검용): 한마디 60자 · 클럽 20자 · 소개 80자 */
+    noteIssue: noteIssue,
+    noteCount: noteCount,
+    cardIssues: cardIssues,
+    NOTE_MAX: NOTE_MAX,
+    CLUB_MAX: CLUB_MAX,
+    BIO_MAX: BIO_MAX,
 
     render: function (state) {
       var tab = tabOf(state);
@@ -1883,10 +1954,15 @@
         '<label class="flabel">지역' + chips('region', D.VOCAB.regions) + '</label>' +
         '<label class="flabel">가능 시간' + chips('availability', D.VOCAB.availability) + '</label>' +
         '<label class="flabel">경력' + chips('experience', D.VOCAB.experience) + '</label>' +
-        '<label class="flabel">클럽<div class="flabel__row"><input type="text" data-mp-text="club" maxlength="20" value="' + U.esc(payload.club) + '">' +
+        '<label class="flabel">클럽<div class="flabel__row"><input type="text" data-mp-text="club" maxlength="' + CLUB_MAX + '" value="' + U.esc(payload.club) + '">' +
         '<button type="button" class="btn btn--ghost btn--sm flabel__map" data-act="mp-club-map">' + UI.icon('pin') + '지도에서 고르기</button></div></label>' +
-        '<label class="flabel">소개<input type="text" data-mp-text="bio" maxlength="80" value="' + U.esc(payload.bio) + '"></label>' +
-        '</div><button class="btn btn--primary btn--big mt16" data-act="save-mp">저장</button>',
+        '<label class="flabel">소개<input type="text" data-mp-text="bio" maxlength="' + BIO_MAX + '" value="' + U.esc(payload.bio) + '"></label>' +
+        '</div>' +
+        /* bm-v1.149.0 — Day 18: 너무 긴 클럽·소개는 저장 전에 그 자리에서 막습니다 */
+        '<p class="field__hint' + (cardIssues(payload).blocking.length ? ' is-warn' : '') + '" data-card-need>' +
+        U.esc(cardIssues(payload).hint || ('클럽 ' + CLUB_MAX + '자 · 소개 ' + BIO_MAX + '자까지')) + '</p>' +
+        '<button class="btn btn--primary btn--big mt16" data-act="save-mp"' +
+        (cardIssues(payload).blocking.length ? ' disabled aria-disabled="true"' : '') + '>저장</button>',
       onMount: function (wrap) {
         wrap.addEventListener('click', function (ev) {
           /* 클럽 칸의 '지도에서 고르기' — 고른 체육관 이름을 칸에 채웁니다(저장은 저장 버튼) */
@@ -1919,6 +1995,13 @@
             Array.prototype.forEach.call(wrap.querySelectorAll('[data-mp-text]'), function (inp) {
               payload[inp.getAttribute('data-mp-text')] = inp.value.trim();
             });
+            /* bm-v1.149.0 — 버튼이 잠겼어도 다른 경로로 저장하지 않게 한 번 더 확인 */
+            if (cardIssues(payload).blocking.length) {
+              var need = wrap.querySelector('[data-card-need]');
+              if (need) { need.textContent = cardIssues(payload).hint; need.classList.add('is-warn'); }
+              UI.toast(cardIssues(payload).hint, 'error');
+              return;
+            }
             ctx.actions.saveMatchProfile(payload);
             /* 성별·지역은 프로필에도 같이 남겨 MY 화면과 어긋나지 않게 합니다 */
             ctx.actions.saveProfile({
@@ -1929,6 +2012,24 @@
             UI.closeSheet();
             UI.toast('매칭 카드를 저장했어요.');
           }
+        });
+        /* bm-v1.149.0 — 글자 수·경고·저장 버튼 잠금을 입력하는 즉시(부분 갱신) */
+        function syncCard() {
+          var cur = { club: payload.club, bio: payload.bio };
+          Array.prototype.forEach.call(wrap.querySelectorAll('[data-mp-text]'), function (inp) {
+            cur[inp.getAttribute('data-mp-text')] = inp.value;
+          });
+          var iss = cardIssues(cur);
+          var need = wrap.querySelector('[data-card-need]');
+          if (need) {
+            need.textContent = iss.hint || ('클럽 ' + CLUB_MAX + '자 · 소개 ' + BIO_MAX + '자까지');
+            need.classList.toggle('is-warn', iss.blocking.length > 0);
+          }
+          var save = wrap.querySelector('[data-act="save-mp"]');
+          if (save) { save.disabled = iss.blocking.length > 0; save.setAttribute('aria-disabled', iss.blocking.length ? 'true' : 'false'); }
+        }
+        Array.prototype.forEach.call(wrap.querySelectorAll('[data-mp-text]'), function (inp) {
+          inp.addEventListener('input', syncCard, { passive: true });
         });
       }
     });

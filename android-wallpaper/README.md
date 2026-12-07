@@ -25,7 +25,7 @@
 > · **스피드 윙 스텐실**(bm-v1.142.0) — 헤드 양옆으로 뻗는 두 깃. 앱 미니 라켓과 같은 `WING_FEATHERS` 좌표를 쓰고,
 >   `Path` 두 장 + 선 두 개뿐이라 셰이더·비트맵을 만들지 않습니다. 날개 끝까지 잘리지 않게 `halfWidth()` 에 포함.
 > · **돌리기 = 앱과 같은 화면 안 회전(roll)** — v7 의 세로축 자전(`scale(cosθ,1)`)을 버리고
->   `js/racketcustom.js` 의 `motionPose`(twist·showcase·flip·prismspin)를 그대로 옮겼습니다(회전 수·길이·스냅 가속·
+>   `js/racketcustom.js` 의 `motionPose`(twist·showcase·flip·prismspin·flare)를 그대로 옮겼습니다(회전 수·길이·스냅 가속·
 >   착지 반동 동일). 길이도 앱 `MOTION_MS`(1.7·1.8·2.0·2.1초)와 같습니다. 회전 중에는 90°·270° 에서만 28% 작아져
 >   헤드가 화면을 벗어나지 않고, 0°·180°·360° 에서는 정확히 원래 크기로 돌아옵니다. 회전 잔상(라켓 여러 자루)은
 >   앱과 같이 **그리지 않습니다**.
@@ -124,7 +124,7 @@ grip · gripColor · gripColor2 · stencil · stencilColor · charm · charmColo
 effect · effectColor · tapAction · motion · initial · autoShow
 ```
 
-`motion` 은 앱 3D 라켓에서 마지막으로 재생한 모션(`twist`·`showcase`·`flip`·`prismspin`)으로,
+`motion` 은 앱 3D 라켓에서 마지막으로 재생한 모션(`twist`·`showcase`·`flip`·`prismspin`·`flare`)으로,
 돌리기의 회전 수·속도를 그대로 정합니다. `initial` 은 ✍️ 그립 이니셜 각인(최대 6자),
 `autoShow` 는 '가만히 있어도 움직이기'(기본 1)입니다.
 

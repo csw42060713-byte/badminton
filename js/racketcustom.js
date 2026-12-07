@@ -199,10 +199,13 @@
       { id: 'showcase', name: '쇼케이스 스핀', color: '#f2c14e', heart: 2, rarity: 'epic', note: '한 바퀴 스냅 회전 · 딱 멈춤' },
       { id: 'flip', name: '공중 3연속 스핀', color: '#ff8a2f', heart: 3, rarity: 'legend', note: '고속 3회전 · 착지 충격파' },
       /* bm-v1.108.0 — 👑 카테고리 1위 모션: 두 바퀴 상승 회전 → 별빛 안착 */
-      { id: 'prismspin', name: '프리즘 크라운 스핀', color: '#c9d8ff', heart: 7, rarity: 'legend', note: '떠올라 두 바퀴 · 별빛 착지' }
+      { id: 'prismspin', name: '프리즘 크라운 스핀', color: '#c9d8ff', heart: 7, rarity: 'legend', note: '떠올라 두 바퀴 · 별빛 착지' },
+      /* bm-v1.149.0 — 플레어 백스핀: 뒤로 젖혔다가 백핸드로 휘감아 도는 핑크 스핀 */
+      { id: 'flare', name: '플레어 백스핀', color: '#ff9ec4', heart: 2, rarity: 'epic', note: '뒤로 젖혔다 백핸드로 휘감는 스핀' }
     ]
   };
-  var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin'];
+  /* 칩 순서 — 기존 4종 뒤에 flare (bm-v1.149.0) */
+  var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin', 'flare'];
 
   var SLOTS = ['frame', 'string', 'grip', 'stencil', 'charm', 'effect'];
   /* 탭 이름 — 2026-11-30: 프레임 탭이 '테두리', 안쪽 제목이 '프레임'으로 엇갈려 한 이름(프레임)으로 통일 */
@@ -3114,7 +3117,7 @@
    *      ④ 돌릴 때 따라다니는 실 같은 선/리본은 쓰지 않습니다(사용자 피드백).
    *  · 자세 값만 돌려주므로 매 프레임 할당이 없습니다(60fps).
    * ============================================================ */
-  var MOTION_MS = { twist: 1700, showcase: 1800, flip: 2000, prismspin: 2100 };
+  var MOTION_MS = { twist: 1700, showcase: 1800, flip: 2000, prismspin: 2100, flare: 1950 };
 
   /* 모션별 '한 방' 시점 — f 는 재생 시간에 대한 비율(0~1).
    *  · spin = 회전 피크(짧은 원형 바람 링 + 튀는 스파크)
@@ -3143,6 +3146,13 @@
       { f: 0.52, kind: 'spin', power: 0.70 },
       { f: 0.74, kind: 'spin', power: 0.88 },
       { f: 0.90, kind: 'land', power: 1.00 }
+    ],
+    /* bm-v1.149.0 — 플레어 백스핀: 젖히는 순간 한 번, 백핸드 스냅에서 두 번, 마무리 착지 한 번 */
+    flare: [
+      { f: 0.22, kind: 'spin', power: 0.44 },
+      { f: 0.42, kind: 'spin', power: 0.62 },
+      { f: 0.66, kind: 'spin', power: 0.80 },
+      { f: 0.90, kind: 'land', power: 0.92 }
     ]
   };
   function motionDur(kind) { return MOTION_MS[kind] || 2000; }
@@ -3216,6 +3226,45 @@
         var decs = Math.exp(-lts * 30);
         out.sq = 1 - 0.05 * decs * Math.sin(lts * 220);
         out.dy += 4 * decs * Math.sin(lts * 200);
+      }
+    } else if (kind === 'flare') {
+      /* 플레어 백스핀 — bm-v1.149.0
+       *  · 뒤로 젖히는 테이크백(반 시계로 감았다가) → 백핸드 스냅으로 1.5바퀴(540°)를
+       *    고속으로 휘감고 → 마지막 반 바퀴는 미끄러지듯 풀리며 정면에 안착합니다.
+       *  · roll 합계 = -0.42(테이크백) + (3π + 0.42)(스냅) + π(정착) = 4π —
+       *    끝 각도가 2π 의 배수라 화면이 튀지 않고 정면에서 섭니다(flip·showcase 와 같은 규칙). */
+      var FB_WIND = 0.14, FB_SNAP = 0.80, FB_BACK = -0.42;
+      if (p < FB_WIND) {
+        var fw = easeOut3(p / FB_WIND);
+        out.roll = FB_BACK * fw;
+        out.pitch = -0.30 * fw;                 /* 살짝 뒤로 젖힘 */
+        out.yaw = 0.24 * fw;                    /* 옆으로 틀어 백핸드 채비 */
+        out.dy = 2.0 * Math.sin((p / FB_WIND) * Math.PI);
+      } else if (p < FB_SNAP) {
+        var fq = (p - FB_WIND) / (FB_SNAP - FB_WIND);
+        var fe;
+        if (fq <= 0.10) fe = Math.pow(fq / 0.10, 1.35) * 0.06;             /* 스냅 가속 */
+        else if (fq <= 0.94) fe = 0.06 + (fq - 0.10) * (0.90 / 0.84);      /* 최고 속도 유지 */
+        else fe = 0.96 + Math.pow((fq - 0.94) / 0.06, 0.8) * 0.04;         /* 끝에서 딱 */
+        out.roll = FB_BACK + (TAU * 1.5 - FB_BACK) * Math.min(1, fe);
+        out.yaw = 0.24 * (1 - fq) + Math.sin(fq * Math.PI) * 0.42;
+        out.pitch = -0.30 * (1 - fq) + Math.sin(fq * Math.PI) * 0.22;
+        out.dy = -8 * Math.sin(fq * Math.PI);
+        out.sq = 1 + 0.02 * Math.abs(Math.sin(fq * Math.PI * 3));
+      } else {
+        /* 마지막 반 바퀴 — 감속하며 정면(2바퀴 = 4π)으로 서고, 아주 작은 반동만 */
+        var fs = (p - FB_SNAP) / (1 - FB_SNAP);
+        var fse = fs * fs * (3 - 2 * fs);
+        out.roll = TAU * 1.5 + Math.PI * fse;
+        out.yaw = -0.14 * Math.sin(fs * Math.PI);
+        out.pitch = 0.05 * Math.sin(fs * Math.PI);
+        out.dy = -2.4 * Math.sin(fs * Math.PI);
+        var fl = fs - 0.62;
+        if (fl > 0) {
+          var fdec = Math.exp(-fl * 14);
+          out.dy += 3.4 * fdec * Math.sin(fl * 55);
+          out.sq = 1 - 0.05 * fdec * Math.sin(fl * 45);
+        }
       }
     } else if (kind === 'prismspin') {
       /* 프리즘 크라운 스핀 — bm-v1.108.0
@@ -5074,7 +5123,7 @@
 
   /* 라켓 모션 칩 — 3D 아래에서 눌러 바로 감상 (bm-v1.86.0)
    *  · 열린 모션은 바로 재생, 잠긴 모션은 첫 탭 = 미리보기 · 두 번째 탭 = 하트로 열기 */
-  var MOTION_EMOJI = { twist: '🌀', showcase: '✨', flip: '💫', prismspin: '👑' };
+  var MOTION_EMOJI = { twist: '🌀', showcase: '✨', flip: '💫', prismspin: '👑', flare: '🌸' };
   function motionChipsHtml(state) {
     var c = customOf(state && state.me);
     var admin = isAdminUser(state);

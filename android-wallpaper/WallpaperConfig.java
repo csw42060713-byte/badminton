@@ -127,7 +127,8 @@ public final class WallpaperConfig {
     public static String motionOf(String v) {
         if (v == null) return "showcase";
         String s = v.trim().toLowerCase();
-        if ("twist".equals(s) || "showcase".equals(s) || "flip".equals(s) || "prismspin".equals(s)) return s;
+        if ("twist".equals(s) || "showcase".equals(s) || "flip".equals(s) || "prismspin".equals(s)
+                || "flare".equals(s)) return s;
         return "showcase";
     }
 

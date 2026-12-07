@@ -288,7 +288,7 @@
    * ============================================================ */
 
   test('v1.102 보호: 모션 ID·가격·서버 키는 그대로, 이름·설명만 다회전으로', function () {
-    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin', '모션 4종 그대로');
+    eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin,flare', '모션 5종');
     var f = RC.itemOf('motion', 'flip');
     eq(f.id, 'flip', 'ID 그대로');
     eq(f.heart, 3, '가격 ❤3 그대로');
@@ -313,15 +313,15 @@
 
   test('v1.102 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.148.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.148.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.148.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.149.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.149.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.149.0'", 'push 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.148.0', 'TWA 이름');
-    eq(twa.appVersionCode, 142, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.148.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.149.0', 'TWA 이름');
+    eq(twa.appVersionCode, 143, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.149.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1102.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'bm-v1.148.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.149.0', 'sw 변경 이력');
   });
 
   test('v1.102 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {

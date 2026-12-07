@@ -3773,6 +3773,11 @@ input[type="date"] {
 
 /* 저장 바 안내 문구는 한 단계 작게 */
 .savebar .hint { font-size: 10.5px; color: var(--muted); }
+/* bm-v1.149.0 — 저장 전 검증(Day 18): 못 채운 항목을 버튼 아래 한 줄로 또렷하게.
+ * 320px 에서도 두 줄까지만 넘기고 버튼을 밀지 않게 줄간격을 조입니다. */
+.savebar .hint.is-warn { color: var(--bad); font-weight: 700; line-height: 1.35; }
+/* 한마디·매칭 카드 글자 수 안내 — 입력칸 바로 아래 */
+.flabel + .field__hint, .flabel .field__hint { margin-top: 4px; }
 
 /* AI 카드 · 지표 · 드릴 */
 .card--ai { border-color: var(--line); }
