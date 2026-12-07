@@ -617,13 +617,13 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.150.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.151.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.150.0'", 'app.js');
+    includes(app, "version: 'v1.151.0'", 'app.js');
     includes(index, 'styles.css?v=20261207-2', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.150.0', 'TWA 이름');
-    eq(twa.appVersion, '1.150.0', 'TWA 버전');
-    eq(twa.appVersionCode, 144, 'TWA 코드');
+    eq(twa.appVersionName, '1.151.0', 'TWA 이름');
+    eq(twa.appVersion, '1.151.0', 'TWA 버전');
+    eq(twa.appVersionCode, 145, 'TWA 코드');
     includes(index, 'js/sharecard.js', 'index 스크립트');
   });
 

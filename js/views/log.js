@@ -976,12 +976,36 @@
     var blocks = [g.shoulder, g.lower, g.chain, g.arm].filter(function (b) { return b && b.on; });
     var pr = an && an.pronation;
     var prHtml = pronationBlock(pr);
-    if (!blocks.length && !prHtml) return '';
-    var small = [g.label, (pr && pr.on) ? pr.label : ''].filter(Boolean).join(' · ');
+    var akHtml = ankleBlock(an && an.ankle);
+    if (!blocks.length && !prHtml && !akHtml) return '';
+    var small = [g.label, (pr && pr.on) ? pr.label : '', akHtml ? '발목 균형' : ''].filter(Boolean).join(' · ');
+    /* 발목 균형 카드는 같은 하체 카드 바로 아래에 붙입니다 — 아래쪽 다른 부위 블록에 밀리지 않게 */
+    var body = blocks.map(guardBlock);
+    if (akHtml) {
+      var akAt = g.lower && blocks.indexOf(g.lower);
+      if (akAt >= 0) body.splice(akAt + 1, 0, akHtml);
+      else body.push(akHtml);
+    }
     return '<details class="fold fold--ai" data-fold="guard">' +
       '<summary class="fold__sum"><span>관절 보호 체크 <small>' + U.esc(small || (pr && pr.title) || '') + '</small></span>' +
       '<i class="fold__val">' + (blocks.length ? blocks.length + '부위' : '교정') + '</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
-      '<div class="fold__body">' + blocks.map(guardBlock).join('') + prHtml + '</div></details>';
+      '<div class="fold__body">' + body.join('') + prHtml + '</div></details>';
+  }
+
+  /* 발목 다시 접질리지 않게 — 균형 3단계 (bm-v1.151.0)
+   *   발목·발 통증이나 메모에 접질 이야기가 있을 때만 관절 보호 접기 안에 붙습니다.
+   *   논문 수치는 맨 아래 '참고 논문' 한 줄에만 두고, 화면은 동작·횟수만 씁니다. */
+  function ankleBlock(a) {
+    if (!a || !a.on) return '';
+    var steps = (a.steps || []).map(function (s) {
+      return '<li><b>' + U.esc(s.name) + '</b> — ' + U.esc(s.how) + '</li>';
+    }).join('');
+    return '<div class="planbox mt8" data-ankle="' + U.esc(a.level) + '">' +
+      '<p class="planbox__t">' + U.esc(a.title) + ' · ' + U.esc(a.label) + '</p>' +
+      '<p class="planbox__v">' + U.esc(a.reason) + '</p>' +
+      (steps ? '<p class="planbox__t mt8">오늘부터 이 순서로</p><ul class="bullets">' + steps + '</ul>' : '') +
+      (a.note ? '<p class="planbox__v">' + U.esc(a.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(a.sourceShort || a.source) + '</p></div>';
   }
 
   /* 피로가 쌓인 날의 점프 스매시 전환 (bm-v1.83.0)
@@ -1021,6 +1045,23 @@
       '<p class="planbox__src">' + U.esc(h.sourceShort || h.source) + '</p></div>';
   }
 
+  /* 경기 사이 회복·보충 (bm-v1.151.0)
+   *   하루 2경기 이상 치른 날, 다음 경기까지 남는 시간을 다리 올리기·탄수화물·리워밍으로 쓰게 합니다.
+   *   수분 카드 바로 뒤에 붙여 '마시는 것 → 먹는 것 → 다시 깨우기' 순서로 읽힙니다. */
+  function betweenBlock(b) {
+    if (!b || !b.on) return '';
+    var steps = (b.steps || []).map(function (s) {
+      return '<li><b>' + U.esc(s.name) + '</b>' +
+        (s.min > 0 ? ' (' + s.min + '분)' : '') + ' — ' + U.esc(s.how) + '</li>';
+    }).join('');
+    return '<div class="planbox mt8" data-between="' + U.esc(b.level) + '">' +
+      '<p class="planbox__t">' + U.esc(b.title) + ' · ' + U.esc(b.label) + '</p>' +
+      '<p class="planbox__v">' + U.esc(b.reason) + '</p>' +
+      (steps ? '<ul class="bullets">' + steps + '</ul>' : '') +
+      (b.note ? '<p class="planbox__v">' + U.esc(b.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(b.sourceShort || b.source) + '</p></div>';
+  }
+
   function mentalBlock(m) {
     if (!m || !m.on) return '';
     var steps = (m.steps || []).map(function (s) {
@@ -1036,14 +1077,16 @@
   function stateFold(an) {
     var hyHtml = hydrationBlock(an && an.hydration);
     var mfHtml = mentalBlock(an && an.mental);
-    if (!hyHtml && !mfHtml) return '';
+    var btHtml = betweenBlock(an && an.between);
+    if (!hyHtml && !mfHtml && !btHtml) return '';
     var parts = [];
     if (hyHtml) parts.push('수분');
+    if (btHtml) parts.push('경기 사이');
     if (mfHtml) parts.push('머리 피로');
     return '<details class="fold fold--ai" data-fold="state">' +
       '<summary class="fold__sum"><span>오늘 컨디션 케어 <small>' + U.esc(parts.join(' · ')) + '</small></span>' +
       '<i class="fold__val">' + parts.length + '가지</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
-      '<div class="fold__body">' + hyHtml + mfHtml + '</div></details>';
+      '<div class="fold__body">' + hyHtml + btHtml + mfHtml + '</div></details>';
   }
 
   /* 실전 선수 오프코트 루틴 — 코트 날 · 웨이트 날 순서 + 코어·허리 보강 3종 + 자전거 40분 */

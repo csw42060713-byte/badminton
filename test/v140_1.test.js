@@ -334,12 +334,12 @@
 
   test('v1.40.1 버전: sw.js · app.js · twa-manifest.json이 1.41.1으로 맞는다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.150.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.150.0'", 'app.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.151.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.151.0'", 'app.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.150.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.150.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 144, 'TWA 버전 코드는 그대로');
+    eq(twa.appVersionName, '1.151.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.151.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 145, 'TWA 버전 코드는 그대로');
     includes(readRoot('index.html'), 'styles.css?v=20261207-2', '스타일 캐시 키');
   });
 
