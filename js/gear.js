@@ -282,11 +282,16 @@
   }
 
   /* ---------- 편집 시트 ---------- */
-  function pickRow(kind, values, current) {
+  /* 값 고르기 줄 — opts.suffix 를 주면 숫자 뒤에 단위를 붙여 보여 줍니다.
+   *  bm-v1.151.0 — 교체 주기 30·45·60·90 이 '무엇의' 숫자인지 바로 보이게 '일'을 붙였습니다.
+   *  (data-value 는 숫자 그대로 두어 저장·직접 입력과 값이 어긋나지 않습니다) */
+  function pickRow(kind, values, current, opts) {
+    opts = opts || {};
     return '<div class="gpick">' + values.map(function (v) {
       var on = String(v) === String(current == null ? '' : current);
       return '<button type="button" class="gpick__b' + (on ? ' is-on' : '') + '" data-gear-pick="' + kind + '"' +
-        ' data-value="' + U.esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(v) + '</button>';
+        ' data-value="' + U.esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(v) +
+        (opts.suffix ? '<span class="gpick__unit">' + U.esc(opts.suffix) + '</span>' : '') + '</button>';
     }).join('') + '</div>';
   }
 
@@ -319,7 +324,7 @@
       '<button type="button" class="btn btn--ghost btn--sm" data-gear-today="1">오늘</button></div></div>' +
 
       '<div class="gfield"><div class="gfield__l">교체 주기<small>보통 며칠마다</small></div>' +
-      '<div class="gfield__row">' + pickRow('cycleDays', CYCLES, cycle) +
+      '<div class="gfield__row">' + pickRow('cycleDays', CYCLES, cycle, { suffix: '일' }) +
       '<input class="gfield__num" type="number" inputmode="numeric" min="' + MIN_CYCLE + '" max="' + MAX_CYCLE + '" step="1" data-gear="cycleDays" value="' + cycle + '" placeholder="60" aria-label="교체 주기 직접 입력(일)"></div></div>' +
 
       '<label class="gfield"><span class="gfield__l">한 줄 메모<small>선택</small></span>' +

@@ -927,7 +927,7 @@
  *   통증 3/10 이하일 때만. 근거: Vriend 등, JISAKOS 1:202-213, 2016 (DOI 10.1136/jisakos-2016-000062) —
  *   균형 훈련 포함 신경근 훈련이 발목 염좌 RR 0.60, 이전에 접질린 선수 RR 0.69(약 31%↓) · Fong 2021.
  *   js 가 바뀌어 이 VERSION 을 올립니다(styles.css 는 그대로 — v=20261207-2). */
-var VERSION = 'bm-v1.152.0';
+var VERSION = 'bm-v1.153.0';
 var SHELL = [
   './',
   './index.html',

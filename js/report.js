@@ -392,6 +392,10 @@
       statCell(c.close.rate == null ? '—' : c.close.rate + '%', '접전 승률', rateDeltaHtml(c.close.rate, r.prev.close.rate, r, '%p', 'close')) +
       '</div>' +
       '<p class="rpt__note">' + U.esc(gamesNote(c)) + '</p>' +
+      /* bm-v1.151.0 — 경기 점수가 없어 승률·접전 승률이 비었을 때, 안내만 남기지 않고
+       *  그 자리에서 일지 작성으로 넘어가는 버튼을 둡니다(패널을 닫고 일지 폼으로). */
+      (c.games ? '' : '<button type="button" class="btn btn--ghost btn--sm rpt__golog" data-rpt-go-log="1">' +
+        UI.icon('edit') + '오늘 일지 남기기</button>') +
       '</section>';
   }
 
@@ -606,7 +610,30 @@
       role: D.roleOf(st.me || {}),
       level: (st.me && st.me.level) || '',
       onGoLog: function () {
-        if (ctx && ctx.actions && ctx.actions.setTab) ctx.actions.setTab('log');
+        if (!ctx || !ctx.actions || !ctx.actions.setTab) return;
+        /* 일지 탭으로만 보내면 화면 맨 위(요약)에 서서 다시 스크롤해야 합니다.
+         *  저장 폼까지 데려다주고 첫 입력칸에 커서를 둡니다.
+         *  패널을 닫으면 겹침 기록(history)을 한 칸 되돌리는데, 그 되돌림이 주소(#/my)를
+         *  다시 칠하기 전에 탭을 바꾸면 도로 MY 로 돌아가므로 잠깐 기다렸다 옮깁니다. */
+        var tries = 0;
+        var goForm = function () {
+          tries++;
+          var form = document.querySelector('[data-form="log"]');
+          if (!form) { if (tries < 4) setTimeout(goForm, 150); return; }   /* 화면이 아직 그려지는 중 */
+          if (form.scrollIntoView) {
+            try { form.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+            catch (e) { form.scrollIntoView(); }
+          }
+          /* 부드럽게 내려간 뒤에 첫 입력칸(날짜)에 커서를 둡니다 */
+          setTimeout(function () {
+            var first = form.querySelector('[data-field="minutes"], [data-field="cond"], input, textarea');
+            if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch (e) { /* 구형 브라우저 */ } }
+          }, 320);
+        };
+        setTimeout(function () {
+          ctx.actions.setTab('log');
+          setTimeout(goForm, 120);
+        }, 140);
       }
     });
   }
