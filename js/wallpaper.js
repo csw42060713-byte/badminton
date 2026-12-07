@@ -72,7 +72,7 @@
   /* bm-v1.133.0 — 앱(3D 라켓)에서 마지막으로 재생한 모션.
    *  바탕화면의 '돌리기'가 이 모션의 회전 수·속도를 그대로 따릅니다(앱과 같은 결). */
   var MOTION_KEY = 'bm_wallpaper_motion';
-  var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin'];
+  var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin', 'flare'];
 
   function motionOf() {
     try {

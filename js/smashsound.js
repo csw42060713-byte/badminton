@@ -319,7 +319,7 @@
    *  · 시각(ms)은 부르는 쪽(racket3d/racketcustom)이 넘겨 줍니다 —
    *    화면의 링·스파크와 소리가 같은 순간에 터집니다.
    *  · 음소거·자동재생 규칙(손짓 안에서만)은 기존 play 와 똑같이 지킵니다. */
-  var MOTION_LABEL = { twist: '손목 트위스트', showcase: '쇼케이스 스핀', flip: '공중 3연속 스핀', prismspin: '프리즘 크라운 스핀' };
+  var MOTION_LABEL = { twist: '손목 트위스트', showcase: '쇼케이스 스핀', flip: '공중 3연속 스핀', prismspin: '프리즘 크라운 스핀', flare: '플레어 백스핀' };
   function motionLayers(kind, timing) {
     var out = [];
     var spins = (timing && timing.spins && timing.spins.length) ? timing.spins : [80];

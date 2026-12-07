@@ -139,6 +139,9 @@ public class TestWallpaperMotion {
         near(WallpaperMotion.spinTurnsOf(WallpaperConfig.parse("{\"motion\":\"twist\"}")), 0.5f, 0.001f, "twist = 반 바퀴");
         near(WallpaperMotion.spinTurnsOf(WallpaperConfig.parse("{\"motion\":\"prismspin\"}")), 2f, 0.001f, "prismspin = 2바퀴");
         near(WallpaperMotion.spinTurnsOf(WallpaperConfig.parse(null)), 1f, 0.001f, "기본 = 한 바퀴");
+        /* bm-v1.149.0 — 플레어 백스핀: 1.5바퀴 휘감기 + 반 바퀴 정착 = 2바퀴 · 1.95초 */
+        near(WallpaperMotion.spinTurnsOf(WallpaperConfig.parse("{\"motion\":\"flare\"}")), 2f, 0.001f, "flare = 두 바퀴(정면 안착)");
+        near(WallpaperMotion.spinDurOf(WallpaperConfig.parse("{\"motion\":\"flare\"}")), 1.95f, 0.001f, "flare = 1.95초(앱 1950ms)");
 
         /* flip(3바퀴)도 1080°까지 실제로 돕니다 */
         WallpaperMotion fm = new WallpaperMotion();

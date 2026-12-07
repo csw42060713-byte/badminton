@@ -243,15 +243,17 @@ public final class WallpaperMotion {
         String m = (k == null || k.motion == null) ? "" : k.motion;
         if ("flip".equals(m)) return 3f;
         if ("prismspin".equals(m)) return 2f;
+        if ("flare".equals(m)) return 2f;
         if ("twist".equals(m)) return 0.5f;
         return 1f;                    /* showcase · 기본 */
     }
 
-    /** 돌리기 길이(초) — 앱 MOTION_MS 와 같은 값(twist 1.7 · showcase 1.8 · flip 2.0 · prismspin 2.1). */
+    /** 돌리기 길이(초) — 앱 MOTION_MS 와 같은 값(twist 1.7 · showcase 1.8 · flip 2.0 · prismspin 2.1 · flare 1.95). */
     public static float spinDurOf(WallpaperConfig k) {
         String m = (k == null || k.motion == null) ? "" : k.motion;
         if ("flip".equals(m)) return 2.00f;
         if ("prismspin".equals(m)) return 2.10f;
+        if ("flare".equals(m)) return 1.95f;
         if ("twist".equals(m)) return 1.70f;
         return 1.80f;
     }
@@ -298,6 +300,41 @@ public final class WallpaperMotion {
                 float dec = (float) Math.exp(-p2 * 11f);
                 dy += 4.6f * dec * (float) Math.sin(p2 * 26f);
                 sq = 1f - 0.045f * dec * (float) Math.sin(p2 * 30f);
+            }
+        } else if ("flare".equals(m)) {
+            /* 플레어 백스핀 — bm-v1.149.0 · js/racketcustom.js motionPose 와 같은 식
+             *  테이크백(-0.42) → 1.5바퀴(540°) 휘감기 → 마지막 반 바퀴 정착(정면, 4π). */
+            float wind = 0.14f, snap = 0.80f, back = -0.42f;
+            if (p < wind) {
+                float fw = 1f - (float) Math.pow(1f - clamp(p / wind), 3);
+                roll = back * fw;
+                pitch = -0.30f * fw;
+                yaw = 0.24f * fw;
+                dy = 2.0f * (float) Math.sin((p / wind) * Math.PI);
+            } else if (p < snap) {
+                float fq = (p - wind) / (snap - wind);
+                float fe;
+                if (fq <= 0.10f) fe = (float) Math.pow(fq / 0.10f, 1.35f) * 0.06f;
+                else if (fq <= 0.94f) fe = 0.06f + (fq - 0.10f) * (0.90f / 0.84f);
+                else fe = 0.96f + (float) Math.pow((fq - 0.94f) / 0.06f, 0.8f) * 0.04f;
+                roll = back + (TAU * 1.5f - back) * Math.min(1f, fe);
+                yaw = 0.24f * (1f - fq) + (float) Math.sin(fq * Math.PI) * 0.42f;
+                pitch = -0.30f * (1f - fq) + (float) Math.sin(fq * Math.PI) * 0.22f;
+                dy = -8f * (float) Math.sin(fq * Math.PI);
+                sq = 1f + 0.02f * Math.abs((float) Math.sin(fq * Math.PI * 3f));
+            } else {
+                float fs = (p - snap) / (1f - snap);
+                float fse = fs * fs * (3f - 2f * fs);
+                roll = TAU * 1.5f + (float) Math.PI * fse;
+                yaw = -0.14f * (float) Math.sin(fs * Math.PI);
+                pitch = 0.05f * (float) Math.sin(fs * Math.PI);
+                dy = -2.4f * (float) Math.sin(fs * Math.PI);
+                float fl = fs - 0.62f;
+                if (fl > 0f) {
+                    float fdec = (float) Math.exp(-fl * 14f);
+                    dy += 3.4f * fdec * (float) Math.sin(fl * 55f);
+                    sq = 1f - 0.05f * fdec * (float) Math.sin(fl * 45f);
+                }
             }
         } else if ("flip".equals(m)) {
             /* 공중 3연속 스핀 — 1080°(3바퀴). 스냅 가속 → 초고속 유지 → 딱 멈춤 → 착지 반동. */

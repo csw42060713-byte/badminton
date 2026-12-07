@@ -337,6 +337,27 @@
       return !games.length;
     }
 
+    /* ---------- 잘못된 입력 사전 차단 (bm-v1.149.0 · Day 18) ----------
+     * 화면(views/log)이 먼저 저장 버튼을 잠그지만, 다른 곳에서 saveLog 를 직접 부르거나
+     * 옛 초안·복원한 JSON 이 섞여 들어와도 같은 규칙으로 막습니다(화면과 같은 경계값).
+     *  · 오늘 이후 날짜 · 0/음수/300분 초과 운동 시간 · 300자 넘은 메모 */
+    var LOG_MINUTES_MAX = 300;
+    var LOG_NOTE_MAX = 300;
+
+    function logGuard(d) {
+      if (!d) return null;
+      var date = String(d.date || '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > U.ymd()) return { ok: false, reason: 'date' };
+      if (d.minutes !== '' && d.minutes != null) {
+        var mv = Number(d.minutes);
+        if (!isFinite(mv) || mv <= 0 || mv > LOG_MINUTES_MAX) return { ok: false, reason: 'minutes' };
+      }
+      if (String(d.note == null ? '' : d.note).replace(/^\s+|\s+$/g, '').length > LOG_NOTE_MAX) {
+        return { ok: false, reason: 'note' };
+      }
+      return null;
+    }
+
     /* ---------- 일지 임시저장 (bm-v1.132.0) ----------
      * 일지를 쓰다 새로고침하면 컨디션·시간·메모·완료 훈련이 사라졌습니다(캐시는 rows·me만).
      * 초안만 bm_draft_v1 에 작게 적어 두고, 앱을 다시 열 때 같은 계정의 초안을 되살립니다.
@@ -490,6 +511,9 @@
         return { ok: false, reason: 'not_found' };
       }
       var built = buildLog(state.drafts.log);
+      /* bm-v1.149.0 — 고치는 중에도 같은 규칙(오늘 이후 날짜·0/음수 시간·긴 메모) */
+      var badEdit = logGuard(state.drafts.log);
+      if (badEdit) return badEdit;
       var entity = {
         date: built.d.date || rec.date || U.ymd(),
         cond: built.d.cond, intensity: built.d.intensity, minutes: built.d.minutes,
@@ -1220,6 +1244,9 @@
           state.locks['log'] = 0;
           return { ok: false, reason: 'blank' };
         }
+        /* bm-v1.149.0 — 잘못된 값(날짜·운동 시간·메모)은 저장하지 않습니다 */
+        var bad = logGuard(state.drafts.log);
+        if (bad) { state.locks['log'] = 0; return bad; }
         var built = buildLog(state.drafts.log);
         if (!built) return { ok: false, reason: 'bad' };
         var entity = meEntity({
@@ -1918,6 +1945,11 @@
        * 보낸 사람의 하트가 (행을 세는 원장 규칙으로) 바로 차감됩니다. */
       requestMatch: function (targetKey, note) {
         if (!tryLock('match:' + targetKey, 1500)) return { ok: false, reason: 'locked' };
+        /* bm-v1.149.0 — Day 18: 한마디가 60자를 넘으면 보내지 않습니다(화면에서 먼저 막고, 여기서도 확인) */
+        if (String(note == null ? '' : note).replace(/^\s+|\s+$/g, '').length > 60) {
+          state.locks['match:' + targetKey] = 0;
+          return { ok: false, reason: 'note' };
+        }
         var balance = state.data.hearts.balance;
         var cost = D.HEART_RULES.MATCH_COST;
         /* bm-v1.114.0 — 취소한 요청은 '대기'가 아니므로 같은 상대에게 다시 보낼 수 있습니다 */

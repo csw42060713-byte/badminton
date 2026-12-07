@@ -238,6 +238,7 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.parse("{\"motion\":\"flip\"}").motion, "flip", "모션 flip");
         eqS(WallpaperConfig.parse("{\"motion\":\"prismspin\"}").motion, "prismspin", "모션 prismspin");
         eqS(WallpaperConfig.parse("{\"motion\":\"twist\"}").motion, "twist", "모션 twist");
+        eqS(WallpaperConfig.parse("{\"motion\":\"flare\"}").motion, "flare", "모션 flare (bm-v1.149.0)");
         eqS(WallpaperConfig.parse("{\"motion\":\"dance\"}").motion, "showcase", "모르는 모션 → 쇼케이스");
         eqS(WallpaperConfig.parse("{\"initial\":\"SW\"}").initial, "SW", "그립 각인");
         eqS(WallpaperConfig.parse("{\"gripInitial\":\"나래\"}").initial, "나래", "각인 별칭 gripInitial");
