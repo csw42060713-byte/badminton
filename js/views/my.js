@@ -1215,6 +1215,26 @@
       '</section>';
   }
 
+  /* 매칭을 위해 아직 비어 있는 항목 — MY 카드 안내와 꾸미기 시트 상단이 같은 목록을 씁니다
+   * (bm-v1.151.0) 예전엔 render 안에만 있어서 꾸미기 시트가 같은 판단을 다시 하지 못했습니다. */
+  function missingOf(state) {
+    state = state || {};
+    var me = state.me || {};
+    var mp = myMatchProfile(state);
+    var prof = (state.idx && D.profileOf(state.idx, me.key)) || {};
+    var myLevel = mp.level || prof.level || '';
+    var myDiscipline = mp.discipline || prof.discipline || '';
+    var myStyle = styleOf(state, me, mp);
+    var missing = [];
+    if (!myLevel) missing.push('실력');
+    if (!myDiscipline) missing.push('종목');
+    if (D.normalizeGender(mp.gender || me.gender) === '비공개') missing.push('성별');
+    if (!myStyle) missing.push('플레이 스타일');
+    if (!mp.region && !me.region) missing.push('활동 지역');
+    if (!mp.club && !me.club) missing.push('체육관');
+    return missing;
+  }
+
   /* 주간 약점 챌린지 연속 달성 배지 (bm-v1.34.0)
    *  · 집계는 D.challengeStreak 순수 함수 — 최근 주에 3회를 채운 주가 몇 주 연속인지.
    *  · 2주부터만 배지로 보입니다(1주는 '이번 주 달성' 한 줄). 0주면 조용히 숨김 —
@@ -1255,13 +1275,7 @@
         whereParts.push((BM.views && BM.views.gyms && BM.views.gyms.link(clubName)) || U.esc(clubName));
       }
       var whereHtml = whereParts.join(' · ');
-      var missing = [];
-      if (!myLevel) missing.push('실력');
-      if (!myDiscipline) missing.push('종목');
-      if (D.normalizeGender(mp.gender || me.gender) === '비공개') missing.push('성별');
-      if (!myStyle) missing.push('플레이 스타일');
-      if (!mp.region && !me.region) missing.push('활동 지역');
-      if (!mp.club && !me.club) missing.push('체육관');
+      var missing = missingOf(state);
       return '' +
         '<section class="card card--profile">' +
         '<div class="profile">' +
@@ -1711,13 +1725,61 @@
       });
 
       startAdTicker(root, ctx);
+      /* 다시 그린 뒤의 지문을 남겨 둡니다 — 다음 알림에서 값이 그대로면 건너뛰려고 */
+      var sig = mySig(ctx && ctx.store && ctx.store.state);
+      if (sig != null) root.setAttribute('data-my-sig', sig);
     },
 
     update: function (root, state, ctx) {
-      /* MY 화면은 값이 여러 곳에 흩어져 있어 통째로 다시 그립니다 */
+      /* bm-v1.151.0 — 예전에는 store 가 값을 낼 때마다(새 소식 확인 45초 · 활동 시각 60초 등)
+       *  MY 를 통째로 다시 그렸습니다. 화면에 보이는 값이 하나도 안 바뀐 때에도 main 이
+       *  갈아끼워져 스크롤이 튀고, 누르던 버튼이 사라지며, 입력 포커스가 풀렸습니다.
+       *  이제는 화면에 보이는 값의 지문(sig)이 그대로면 아무것도 하지 않고,
+       *  값이 실제로 달라졌을 때만 다시 그립니다. */
+      if (!root || !ctx || !ctx.refresh) return;
+      var sig = mySig(state);
+      if (sig == null) { ctx.refresh(); return; }
+      if (root.getAttribute('data-my-sig') === sig) return;
+      root.setAttribute('data-my-sig', sig);   /* 다시 그린 뒤 mount 가 같은 값으로 덮어씁니다 */
       ctx.refresh();
     }
   };
+
+  /* 화면에 실제로 보이는 값만 모은 지문.
+   *  · 시간이 흐르며 저절로 바뀌는 글자(‘3분 전’·광고 쿨타임 초)는 넣지 않습니다.
+   *    그 글자는 startAdTicker 가 1초마다 그 자리에서 고쳐 쓰고, 쿨타임이 끝나면
+   *    타이머가 한 번 다시 그립니다.
+   *  · 활동 시각(lastActiveAt·activityAt)도 넣지 않습니다 — 화면에 안 보입니다. */
+  function mySig(state) {
+    try {
+      state = state || {};
+      var pick = function (o, drop) {
+        var out = {};
+        Object.keys(o || {}).forEach(function (k) {
+          if (drop && drop.test(k)) return;
+          out[k] = o[k];
+        });
+        return out;
+      };
+      return JSON.stringify({
+        me: pick(state.me || {}, /lastActiveAt|activityAt/i),
+        mp: pick(myMatchProfile(state), /lastActiveAt|activityAt/i),
+        stats: pick((state.data && state.data.stats) || {}),
+        hearts: pick((state.data && state.data.hearts) || {}, /^(nextAdInSec|canWatchAd)$/),
+        coachApps: (state.data && state.data.coachApps) || [],
+        blocks: ((state.data && state.data.blocks) || []).length,
+        prefs: state.prefs || {},
+        routinePref: state.routinePref === undefined ? null : state.routinePref,
+        proPref: state.proPref === undefined ? null : state.proPref,
+        open: dataToolsOpen(state) ? 1 : 0,
+        mode: state.mode || '',
+        ver: (BM.app && BM.app.version) || ''
+      });
+    } catch (e) { return null; }     /* 비교할 수 없으면 예전처럼 통째로 다시 그립니다 */
+  }
+
+  view.signature = mySig;           /* 테스트·점검용 (재렌더 판단) */
+  view.missingOf = missingOf;       /* 테스트·점검용 (비어 있는 매칭 항목) */
 
   /* ---------- 프로필 꾸미기 (MY 카드 · 시트) ---------- */
   function frames() { return (D.AVATAR && D.AVATAR.frames) || [{ id: 'basic', name: '기본' }]; }
@@ -2053,6 +2115,61 @@
     return [draft.region, draft.club].filter(Boolean).join(' · ') || '지역 · 체육관';
   }
 
+  /* ---------- 꾸미기 시트 상단 '매칭 추천 채우기' (bm-v1.151.0) ----------
+   *  · MY 카드의 '성별 · 플레이 스타일을 채우면…' 안내와 같은 목록(missingOf)을 씁니다.
+   *  · 예전에는 성별·플레이 스타일 칸이 닉네임·사진·프레임·배경·아이콘·배지·급수 아래
+   *    한참 스크롤해야 나타나서, 무엇이 비었는지 모른 채 지나치기 쉬웠습니다.
+   *  · 값을 고르면 이 카드와 아래 같은 칩이 함께 따라가고, 다 채우면 완료 한 줄로 바뀡니다. */
+  var FILL_FIELDS = [
+    { key: 'level', label: '실력(급수)', values: function () { return D.VOCAB.grades; } },
+    { key: 'discipline', label: '주력 종목', values: function () { return D.VOCAB.disciplines; } },
+    { key: 'gender', label: '성별', values: function () { return D.VOCAB.genders; } },
+    { key: 'style', label: '플레이 스타일', values: function () { return D.VOCAB.styles; } },
+    { key: 'region', label: '활동 지역', values: function () { return D.VOCAB.regions; } },
+    { key: 'club', label: '주 체육관', values: null }
+  ];
+
+  function fillEmpty(key, draft) {
+    if (key === 'gender') return D.normalizeGender(draft.gender) === '비공개';
+    if (key === 'club') return !draft.club;
+    return !draft[key];
+  }
+
+  function decoFillBody(draft) {
+    draft = draft || {};
+    var open = FILL_FIELDS.filter(function (f) { return fillEmpty(f.key, draft); });
+    if (!open.length) {
+      return '<p class="decofill__done">' + UI.icon('check') +
+        '<span><b>매칭 추천 항목을 모두 채웠어요.</b> 같은 급수·지역·스타일과 더 잘 이어집니다.</span></p>';
+    }
+    var names = open.map(function (f) { return f.label; }).join(' · ');
+    return '<p class="decofill__t"><span class="decofill__ico" aria-hidden="true">🎯</span>' +
+      '<span><b>' + U.esc(names) + '</b>을 채우면 매칭이 더 잘 맞춰져요.</span></p>' +
+      open.map(function (f) {
+        return '<div class="decofill__row" data-fill="' + U.esc(f.key) + '">' +
+          '<span class="decofill__k">' + U.esc(f.label) + '</span>' +
+          (f.values
+            ? decoChips(f.key, f.values(), draft[f.key])
+            : '<button type="button" class="chip chip--sm" data-fill-go="club">' + UI.icon('pin') + '체육관 고르기</button>') +
+          '</div>';
+      }).join('') +
+      '<p class="decofill__hint">고른 값은 아래 <b>저장</b>을 누르면 프로필과 매칭에 함께 적용돼요.</p>';
+  }
+
+  /* 같은 항목의 칩을 한 번에 맞춥니다 — 상단 카드와 아래 본문 두 곳에 있기 때문입니다 */
+  function syncDecoChips(node, field, draft) {
+    Array.prototype.forEach.call(node.querySelectorAll('[data-dfield="' + field + '"]'), function (b) {
+      var on = b.getAttribute('data-dval') === draft[field];
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function paintDecoFill(node, draft) {
+    var box = node.querySelector('[data-deco-fill]');
+    if (box) box.innerHTML = decoFillBody(draft);
+  }
+
   function decoPreview(draft, me) {
     return '<div class="decostudio__stage">' +
       '<div class="decostudio__av" data-deco-preview>' + UI.avatar(draft, 96) + '</div>' +
@@ -2074,6 +2191,7 @@
 
   function decorateBody(draft, me, state) {
     return '<div class="decostudio">' +
+      '<div class="decofill" data-deco-fill>' + decoFillBody(draft) + '</div>' +
       decoPreview(draft, me) +
 
       '<h4 class="avstudio__label" data-sec="nick">닉네임</h4>' +
@@ -2230,6 +2348,9 @@
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
               });
             }
+            /* 상단 '매칭 추천' 카드와 아래 본문 칩을 한 번에 맞춥니다 (bm-v1.151.0) */
+            syncDecoChips(node, field, draft);
+            paintDecoFill(node, draft);
             paintDecoPreview(node, draft);
             UI.haptic(5);
             return;
@@ -2301,6 +2422,18 @@
             });
             paintDecoPreview(node, draft);
             UI.haptic(5);
+            return;
+          }
+          /* 상단 카드의 '체육관 고르기' — 주 체육관 칸으로 데려다 줍니다 */
+          if (ev.target.closest('[data-fill-go]')) {
+            ev.preventDefault();
+            var goKey = ev.target.closest('[data-fill-go]').getAttribute('data-fill-go');
+            var goSec = node.querySelector('[data-sec="' + goKey + '"]');
+            if (goSec && goSec.scrollIntoView) goSec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            var goInp = node.querySelector('[data-dtext="' + goKey + '"]');
+            setTimeout(function () {
+              if (goInp && goInp.focus) { try { goInp.focus({ preventScroll: true }); } catch (e) { /* 구형 브라우저 */ } }
+            }, 320);
             return;
           }
           /* 주 체육관 칸의 '지도에서 고르기' — 고른 이름을 칸과 미리보기에 바로 넣습니다 */
