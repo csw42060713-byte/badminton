@@ -1004,7 +1004,7 @@
         return;
       }
       var stream = null;
-      try { stream = canvas.captureStream(24); } catch (e) { stream = null; }
+      try { stream = canvas.captureStream(FPS); } catch (e) { stream = null; }
       if (!stream) { resolve({ ok: false, reason: 'no_stream' }); return; }
       if (typeof hooks.onStream === 'function') { try { hooks.onStream(stream); } catch (e_s) { /* 무시 */ } }
       var mime = forcedMime || pickMime();
@@ -1027,8 +1027,14 @@
         try { if (stream.getTracks) stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e6) { /* 무시 */ } }); } catch (e7) { /* 무시 */ }
         resolve(res);
       }
+      var firstAt = 0, lastAt = 0;
       rec.ondataavailable = function (ev) {
-        if (ev && ev.data && ev.data.size) chunks.push(ev.data);
+        if (ev && ev.data && ev.data.size) {
+          chunks.push(ev.data);
+          var now = Date.now();
+          if (!firstAt) firstAt = now;
+          lastAt = now;
+        }
       };
       rec.onerror = function () {
         var type0 = (rec && rec.mimeType) || mime;
@@ -1039,7 +1045,9 @@
         var blob = null;
         try { blob = new Blob(chunks, { type: type }); } catch (e8) { blob = null; }
         if (!blob || !blob.size) { finish({ ok: false, reason: 'empty', mime: type }); return; }
-        finish({ ok: true, blob: blob, mime: type, ext: extOf(type) });
+        /* 담긴 길이 — 인코더가 프레임을 놓치면 몇 초짜리 파일이 나옵니다(그건 실패로 봅니다) */
+        var span = (firstAt && lastAt) ? Math.max(0, lastAt - firstAt) : 0;
+        finish({ ok: true, blob: blob, mime: type, ext: extOf(type), span: span });
       };
       try {
         rec.start(120);
@@ -1170,7 +1178,7 @@
       return;
     }
     recordFrame(elapsed);
-    view.raf = root.setTimeout(recordTick, 40);
+    view.raf = root.setTimeout(recordTick, Math.round(1000 / FPS));
   }
 
   function tick(now) {
@@ -1316,12 +1324,14 @@
       }
       /* mp4 계열이 브라우저에 있다고 해도 실제로 빈 파일이 나오는 기기가 있어,
        *  한 번 비면 webm(vp9)으로 스스로 한 번 더 시도합니다. */
+      function good(res) {
+        return !!(res && res.ok && res.span && res.span >= (DUR - 1) * 1000);
+      }
       attempt('').then(function (first) {
-        if (first && first.ok) return first;
+        if (good(first)) return first;
         if (!view) return first;
-        view.startAt = nowMs();
         return attempt('video/webm;codecs=vp9').then(function (second) {
-          return (second && second.ok) ? second : (first || second);
+          return good(second) ? second : (first && first.ok ? first : second);
         });
       }).then(function (res) {
         if (view) {
@@ -1336,6 +1346,9 @@
             view.canvas.height = H;
           }
           paintView(DUR);          /* 화면에는 정착 프레임을 남깁니다 */
+        }
+        if (res && res.ok && res.span && res.span < (DUR - 1) * 1000) {
+          res = { ok: false, reason: 'short', mime: res.mime };
         }
         if (res && res.ok) {
           var name = burstName((BM.util && BM.util.ymd ? BM.util.ymd() : ''), res.ext);
