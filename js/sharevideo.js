@@ -1138,20 +1138,20 @@
   /* 녹화 한 장 — 화면에 붙은 캔버스는 합성 비용이 커서(저사양 폰·웹뷰),
    *  화면 밖 720×1280 캔버스에 1080 기준 좌표를 축소해 그립니다.
    *  이렇게 해야 4초짜리 영상이 30fps 로 끊김 없이 담깁니다. */
+  /* 녹화 한 장 — 녹화하는 동안만 화면 캔버스를 720×1280 으로 줄이고,
+   *  1080 기준 좌표를 축소해 그립니다. 화면에 붙어 합성되는 캔버스를 그대로 녹화해야
+   *  captureStream 이 프레임을 놓치지 않습니다(rAF 가 멈추는 웹뷰에서도 안전). */
   function recordFrame(t) {
     if (!view) return;
     view.draws = (view.draws || 0) + 1;
-    var rg = view.recG;
-    if (rg && view.recCanvas) {
-      var k = view.recCanvas.width / W;
-      rg.save();
-      if (rg.setTransform) rg.setTransform(k, 0, 0, k, 0, 0);
-      else if (rg.scale) rg.scale(k, k);
-      paintFrame(rg, W, H, t, view.model);
-      rg.restore();
-    } else {
-      paintView(t);
-    }
+    var g = view.g, cv = view.canvas;
+    if (!g || !cv) return;
+    var k = (cv.width || W) / W;
+    g.save();
+    if (g.setTransform) g.setTransform(k, 0, 0, k, 0, 0);
+    else if (g.scale) g.scale(k, k);
+    paintFrame(g, W, H, t, view.model);
+    g.restore();
   }
 
   function recordTick() {
@@ -1288,20 +1288,13 @@
         if (typeof st === 'function') st();
       }, (DUR + 4) * 1000);
       view.recGuard = guard;
-      /* 720×1280(같은 9:16)으로 녹화 — 인스타 업로드에 충분하고 인코딩이 가볍습니다 */
+      /* 녹화하는 동안만 화면 캔버스를 720×1280(같은 9:16)으로 — 인스타 업로드에 충분하고
+       *  인코딩이 가볍습니다. 끝나면 1080×1920 으로 되돌려 정착 프레임을 그립니다. */
       var recCanvas = canvas;
-      try {
-        var rc = document.createElement('canvas');
-        rc.width = 720; rc.height = 1280;
-        var rg2 = rc.getContext('2d');
-        if (rg2) {
-          view.recCanvas = rc; view.recG = rg2;
-          recCanvas = rc;
-          recordFrame(0);
-        }
-      } catch (e_rc) {
-        view.recCanvas = null; view.recG = null;
-        recCanvas = canvas;
+      if (canvas) {
+        canvas.width = 720;
+        canvas.height = 1280;
+        recordFrame(0);
       }
 
       /* 한 번 녹화를 시도합니다 — 시각표 처음부터 다시 */
@@ -1338,7 +1331,10 @@
           if (view.recGuard && root.clearTimeout) { try { root.clearTimeout(view.recGuard); } catch (e0) { /* 무시 */ } }
           view.recGuard = null;
           view.raf = 0;
-          view.recCanvas = null; view.recG = null;
+          if (view.canvas && view.canvas.width !== W) {
+            view.canvas.width = W;
+            view.canvas.height = H;
+          }
           paintView(DUR);          /* 화면에는 정착 프레임을 남깁니다 */
         }
         if (res && res.ok) {
