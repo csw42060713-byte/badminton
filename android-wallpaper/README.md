@@ -4,6 +4,42 @@
 웹앱 쪽은 `js/wallpaper.js` + `js/racketcustom.js` 의 `data-rk-wallpaper` · `data-rk-tap` ·
 `data-rk-wallpaper-choose` 가 담당합니다.
 
+> **APK v13 · 2026-12-07 — 검은 화면 원인 진단 + '무조건 그리기' (versionCode 125 / 1.151.0)**
+> 승우 님 재설치(v7, versionCode 119) 후에도 **"설치는 됐는데 검은 화면·로딩만 뜸"**.
+> **v12 의 "v7 은 실기기에서 정상" 은 사실이 아니었습니다** — 12-04 에 승우 님이 보낸 화면 녹화
+> (`attachments/2026-12-04/*.mp4`, 1080×2340)를 프레임으로 뽑아 보니 **v7·v8·v9·v10·v11·v12 가 모두
+> 똑같이 검정**이었습니다. 삼성 라이브 배경화면 상세 화면은 검정 + 4점 로딩 인디케이터에서 멈추고,
+> 적용한 홈 화면도 검정이었습니다.
+>
+> **① 진짜 원인 — '한 장도 게시되지 않아도 아무도 몰랐다'**
+> 여섯 벌은 그리는 방식이 서로 달랐는데 결과가 같았습니다. 공통점은 **첫 프레임의 전제조건**과
+> **조용한 예외 삼키기**였습니다.
+> · `ticker` 가 `if (visible)` 안에서만 그렸습니다. `visible` 은 `onVisibilityChanged` 에서만 true —
+>   프리뷰/일부 OS 에서 이 콜백이 오지 않으면 **예외 없이 0프레임**(검정 + 로딩 점)입니다.
+> · `draw()` 가 `w<=0 || h<=0` 이면 **조용히 return** — w·h 는 `onSurfaceChanged` 에서만 채워집니다.
+> · `lockHardwareCanvas()` 를 먼저 잡았습니다. 벽지 서피스의 하드웨어 캔버스는 기기·드라이버에 따라
+>   '성공한 것처럼 보이지만 합성되지 않는' 경우가 있습니다.
+> · 위 실패가 전부 `catch (Throwable ignored)` 로 덮여 **로그도 화면도 남기지 않았습니다.**
+>   → 그래서 매번 같은 처방(스레드·콜back·첫 프레임 사다리)이 같은 결과로 끝났습니다.
+>
+> **② v13 이 바꾼 것 — 전제조건 제거 + 자기 확인**
+> · **가시성 게이트 제거** — 표면만 있으면 그립니다(안 보이면 4fps, 보이면 16/50ms). 가시성은 '속도'만 정합니다.
+> · **크기 3단계** — `onSurfaceChanged` → `getSurfaceFrame()` → **`Canvas.getWidth/getHeight()`**.
+> · **소프트웨어 캔버스 우선** — `lockCanvas()` 먼저, 실패할 때만 `lockHardwareCanvas()`.
+> · **첫 프레임 watchdog** — 표면이 잡힌 뒤 1.2초 안에 게시 0장이면 화면에 상태를 직접 그립니다.
+> · **예외를 절대 삼키지 않음** — 그 프레임에 노란 글씨로 `[단계] 클래스: 메시지` + 스택 3줄 +
+>   `화면 1080x2340 · 보임=… · 시도 n · 게시 n · 잠금실패 n · 그리기실패 n` 을 그려 게시합니다.
+>   진단 글씨는 8초 뒤 사라지고, 정상 프레임 3장이면 자동 소거 / watchdog 에서 회복하면 아래쪽 띠만 남깁니다.
+> · **엔진 생성 실패까지 표시** — `onCreateEngine` 이 터지면 진단만 그리는 엔진으로 대체합니다.
+> · 판단·기록은 `WallpaperRenderGuard`(안드로이드 API 0개 → PC javac 시험), 글씨는 `WallpaperDiag`.
+>
+> **③ 검증** — `TestWallpaperConfig` **942/942** · `TestWallpaperMotion` **47/47** ·
+> `TestWallpaperRenderGuard` **53/53**(콜백 순서 11가지: 가시성 없음·surfaceChanged 없음·캔버스 실패·watchdog·회복).
+> 진단 화면 PC 렌더 `downloads/wp-art-v13/diag-01~03`. APK `apksigner verify`(CN=Shuttlix · `EB:05:FE…F0`),
+> `aapt2` versionCode **125** / 1.151.0, `dexdump` 로 진단 문자열·`onSurfaceRedrawNeeded` 포함 확인.
+> APK: `downloads/shuttlix-wallpaper-v13.apk` (2,836,862바이트 · md5 `691c47f602658a4ad7b4d2957b2dbc6f`).
+> **실기기 확인은 아직입니다** — 검정이면 이제 노란 진단 글씨가 뜨므로, 그 화면 캡처 한 장이면 원인을 알 수 있습니다.
+
 > **APK v12 · 2026-12-05 — v7 기준 원인 규명 및 복구 (versionCode 124 / 1.142.0)**
 > 승우 님: v7 은 실기기에서 정상, **v8~v11 은 모두 실기기에서 검정**("지금 몇번째야…").
 > v8~v11 소스를 고쳐 쓰지 않고, **v7(`e16b9b6`)의 서비스·설정창·설치창을 원본 그대로 되돌린 뒤**
@@ -95,7 +131,11 @@
 | `WallpaperSetupActivity.java` | `intent://wallpaper?c=<JSON>&tap=spin&choose=1#Intent;scheme=shuttlix;package=…` 로 **먼저** 불립니다(웹앱이 클릭과 같은 순간에 엽니다 · 커스텀 스킴 `shuttlix://wallpaper?c=…` 은 두 번째 길). 받은 설정을 저장하고 `WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER` 선택창을 엽니다. `choose=1` 이면 이미 켜져 있어도 홈/잠금 선택창을 다시 엽니다. bm-v1.126.0 — 이미 켜져 있는 기기에서도 토스트만 띄우고 닫지 않고 설정 화면을 엽니다(잠금만 설정한 기기에서 홈 화면을 고를 길). |
 | `WallpaperSettingsActivity.java` | bm-v1.128.0 — 미리보기(`RacketPreview`)가 **터치로 스매시·돌리기를 직접 냅니다**(`onTouchEvent` + 스크롤 가로채기 방지, 동작 중 60fps·대기 15fps). `⚡ 스매시 보기`·`🌀 돌리기 보기` 버튼과 '가만히 있어도 움직이기' 칩도 있습니다. bm-v1.117.0 — 앱 안 설정 화면(아이콘 길게 누르기 → `바탕화면 설정`, `shuttlix://settings`). 지금 색 고르기 · 터치 동작 칩 · `홈 화면 · 잠금 화면 적용하기`. 딥링크가 막히는 런처를 위한 확실한 길입니다. bm-v1.125.0 — 창이 뜨자마자 닫히지 않도록 null·예외·무한대 가드와 엣지투엣지 여백, `singleTop` + `onNewIntent` 새로 고침. |
 | `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보(설명·썸네일·제작자) + **`android:settingsActivity`**(폰 설정 미리보기의 '설정' 버튼이 이 액티비티를 엽니다). |
+| `WallpaperRenderGuard.java` | **APK v13 — 렌더 감시자(안드로이드 API 0개)**. 표면 준비·크기·게시 수·잠금 실패·예외를 세고, 1.2초 안에 게시가 0장이면 watchdog 을 켭니다. '가시성 콜백이 오지 않아도 그릴 수 있는가'를 서비스가 아니라 이 클래스가 판단하므로 PC 에서 그대로 시험됩니다. |
+| `WallpaperDiag.java` | **APK v13 — 진단 화면 화가**. 어두운 배경 + 노란 제목 + 흰 본문(스택 3줄·상태 한 줄). 서비스·엔진 생성 실패·PC 렌더 시험이 모두 이 한 곳을 씁니다. |
 | `test/TestWallpaperConfig.java` | 설정 파싱 단독 테스트(**897건** — 파츠 목록↔팔레트 전수 + 참·weave·finish·여백). |
+| `test/TestWallpaperRenderGuard.java` | **APK v13 — 감시자 단독 시험(53건)**. 가시성 없음·surfaceChanged 없음·캔버스 크기 채택·잠금 실패·watchdog·회복 등 11가지 콜백 순서. |
+| `test/RenderWallpaperDiag.java` | **APK v13 — 진단 화면을 PNG 로**(`downloads/wp-art-v13/diag-0*.png`). |
 | `test/RenderWallpaperArt.java` + `test/shim/android/graphics/` | 안드로이드 없이 **그림을 직접 그려** 파츠 76종이 빈 화면이 아니고 서로 다른지 확인(AWT 대역). |
 
 ## TWA 프로젝트에 넣는 순서
@@ -138,7 +178,8 @@ effect · effectColor · tapAction · motion · initial · autoShow
 ```
 javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
       test/shim/android/graphics/*.java test/TestWallpaperConfig.java test/TestWallpaperMotion.java
-java -cp out TestWallpaperConfig     # 928/928 통과 (스피드 윙 포함)
+java -cp out TestWallpaperConfig     # 942/942 통과 (스피드 윙·번개 태그 포함)
+java -cp out TestWallpaperRenderGuard # 53/53 통과 (v13 감시자 — 콜백 순서 11가지)
 java -cp out TestWallpaperMotion     # 45/45 통과 — 스매시·앱 roll 자전·임팩트·셔틀콕·픽셀
 
 # 그림 확인(안드로이드 불필요) — 파츠 77종 + 동작 프레임을 downloads/wp-art-v12/ 에 저장
@@ -146,6 +187,8 @@ javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMot
       test/shim/android/graphics/*.java test/RenderWallpaperArt.java test/RenderWallpaperMotion.java
 java -Djava.awt.headless=true -cp out RenderWallpaperArt downloads/wp-art-v12
 java -Djava.awt.headless=true -cp out RenderWallpaperMotion downloads/wp-art-v12
+# v13 진단 화면 (렌더 예외 · watchdog · 회복 띠)
+java -Djava.awt.headless=true -cp out RenderWallpaperDiag downloads/wp-art-v13
 ```
 
 APK 를 만든 뒤에는 안에 실제로 들어갔는지 확인합니다.

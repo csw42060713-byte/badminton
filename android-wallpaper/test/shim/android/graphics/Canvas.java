@@ -26,6 +26,7 @@ import java.util.Deque;
 public class Canvas {
 
     private final Graphics2D g;
+    private final BufferedImage img;
     private final Deque<AffineTransform> stack = new ArrayDeque<AffineTransform>();
     private final Deque<Shape> clips = new ArrayDeque<Shape>();
     private static final Shape NOCLIP = new Rectangle2D.Float(-100000f, -100000f, 200000f, 200000f);
@@ -33,6 +34,7 @@ public class Canvas {
     private final Deque<Float> alphaStack = new ArrayDeque<Float>();
 
     public Canvas(BufferedImage img) {
+        this.img = img;
         g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
@@ -40,6 +42,11 @@ public class Canvas {
     }
 
     public Graphics2D awt() { return g; }
+
+    /* 실제 안드로이드 Canvas 처럼 잠근 버퍼의 크기를 알려 줍니다(진단 화면이 쓰는 값) */
+    public int getWidth() { return img.getWidth(); }
+
+    public int getHeight() { return img.getHeight(); }
 
     public int save() {
         stack.push(g.getTransform());
@@ -123,7 +130,8 @@ public class Canvas {
     }
 
     public void drawText(String text, float x, float y, Paint paint) {
-        g.setFont(new Font("SansSerif", paint.bold ? Font.BOLD : Font.PLAIN,
+        g.setFont(new Font("SansSerif",
+                (paint.bold || paint.typeface == Typeface.DEFAULT_BOLD) ? Font.BOLD : Font.PLAIN,
                 Math.max(1, Math.round(paint.textSize))));
         g.setColor(withMul(colorOf(paint), alphaMul));
         int w = g.getFontMetrics().stringWidth(text);
