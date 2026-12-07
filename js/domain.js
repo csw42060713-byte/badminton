@@ -827,6 +827,28 @@
     return out;
   }
 
+  /* 모집 일시가 이미 지난 때인지 (2026-12-06 저녁 점검)
+   *  · '오늘'을 골라 놓고 18시가 넘었는데 14:00~16:00 을 그대로 골라 올리는 일을 막습니다.
+   *  · 날짜가 앞날(내일 등)이면 언제나 false — 내일로 바꾸면 같은 시간이 다시 골라집니다.
+   *  · 달력 칸은 오늘부터 고를 수 있어(min=오늘), 볼 것은 '오늘의 시작 시각'입니다.
+   *    시작 시각이 지났으면 지난 시간으로 봅니다(끝이 조금 남아 있어도 모집을 시작할 때가 지남).
+   *  · 시간을 아직 고르지 않았으면 날짜만 봅니다(오늘은 언제나 지나지 않음).
+   *  · now 를 넘기면 그 시각 기준(테스트·기기 시계 보정), 없으면 지금. */
+  function whenPast(dateStr, start, now) {
+    var key = String(dateStr == null ? '' : dateStr).trim();
+    var d = U.parseYmd(key);
+    if (!d || U.ymd(d) !== key) return false;
+    var base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+    var today = new Date(base.getFullYear(), base.getMonth(), base.getDate()).getTime();
+    var day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (day !== today) return false;
+    var s = whenTime(start);
+    if (!s) return false;
+    var hm = s.split(':');
+    var at = new Date(base.getFullYear(), base.getMonth(), base.getDate(), +hm[0], +hm[1]).getTime();
+    return at <= base.getTime();
+  }
+
   /* 적힌 글자에서 날짜·시간을 다시 꺼냅니다 (예전 자유 입력도 칸에 채워 고칠 수 있게)
    * '11/23(월) 19:00~21:00' → {date:'2026-11-23', start:'19:00', end:'21:00'} */
   function whenParse(text, now) {
@@ -3876,7 +3898,8 @@
     /* 모집 일시 고르기 (bm-v1.48.0) */
     meetWhen: {
       parse: whenParse, compose: whenCompose, dateLabel: whenDateLabel,
-      quickDates: whenQuickDates, quickTimes: WHEN_QUICK_TIMES, time: whenTime
+      quickDates: whenQuickDates, quickTimes: WHEN_QUICK_TIMES, time: whenTime,
+      past: whenPast
     },
     WHEN_QUICK_TIMES: WHEN_QUICK_TIMES,
     /* v1.43.0 — 게스트 참여 신청 · 수락/거절 · 나가기 · 마감 숨김 */

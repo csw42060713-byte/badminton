@@ -571,7 +571,12 @@
      *  · 이제 같은 값을 한 줄 안내(읽기 전용)로만 보여 줍니다 — 쓸 곳은 위의 날짜·시간 칸 하나. */
     paintWhenOut(root, text);
     ctx.actions.setComposerMeet('when', text);
-    paintWhen(root, { date: (date && date.value) || '', start: (start && start.value) || '', end: (end && end.value) || '' });
+    var cur = { date: (date && date.value) || '', start: (start && start.value) || '', end: (end && end.value) || '' };
+    paintWhen(root, cur);
+    /* 2026-12-06 저녁 — 날짜를 바꾸면 시간 칩의 '지남'도 함께 다시 칠합니다
+     * (오늘 → 내일로 바꾸면 같은 14:00~16:00 이 다시 골라집니다). */
+    paintTimeChips(root, cur);
+    paintPastNote(root, cur);
     return text;
   }
 
@@ -635,8 +640,8 @@
    * 예전에는 '11/23(월) 19:00~21:00'을 손으로 쳤습니다. 이제 칩·칸으로 고르면
    * 같은 글자가 만들어져 지금 그대로 meet.when 한 칸에 들어갑니다(카드·지도·신청 호환).
    *  · 칸을 바꿀 때마다 화면을 다시 그리지 않고 글자 칸·칩만 맞춥니다(포커스 유지). */
-  function whenQuickChips(cur) {
-    return D.meetWhen.quickDates().map(function (q) {
+  function whenQuickChips(cur, now) {
+    return D.meetWhen.quickDates(now).map(function (q) {
       var on = !!cur.date && cur.date === q.date;
       return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '"' +
         ' data-viteday-quick="' + U.esc(q.date) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
@@ -644,27 +649,56 @@
     }).join('');
   }
 
-  function whenTimeChips(cur) {
-    var now = (cur.start && cur.end) ? (cur.start + '~' + cur.end) : '';
+  /* 자주 치는 시간대 칩 — '오늘'의 이미 지난 시간대는 눌러도 채워지지 않게 흐리게 표시합니다.
+   *  2026-12-06 저녁 점검: 18시가 넘었는데 14:00~16:00 이 그대로 골라져 지난 모집이 올라갔습니다.
+   *  · 날짜가 앞날이면(내일 등) 모든 시간대가 다시 골라집니다. */
+  function whenTimeChips(cur, now) {
+    var nowv = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+    var nowRange = (cur.start && cur.end) ? (cur.start + '~' + cur.end) : '';
     return D.meetWhen.quickTimes.map(function (v) {
-      var on = v === now;
-      return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '"' +
-        ' data-vitetime-quick="' + U.esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        U.esc(v) + '</button>';
+      var parts = String(v).split('~');
+      var past = D.meetWhen.past(cur && cur.date, parts[0], nowv);
+      var on = v === nowRange;
+      return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + (past ? ' is-past' : '') + '"' +
+        ' data-vitetime-quick="' + U.esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        (past ? ' aria-disabled="true" title="이미 지난 시간이에요"' : '') + '>' +
+        U.esc(v) + (past ? '<i class="chip__tag">지남</i>' : '') + '</button>';
     }).join('');
   }
 
-  function meetFields(picked, state) {
+  /* 시간 칩의 켜짐·지남만 다시 칠합니다 (화면을 다시 그리지 않음 → 입력 포커스 유지) */
+  function paintTimeChips(root, cur, now) {
+    var host = root.querySelector('[data-vitetime]');
+    if (!host) return;
+    var html = whenTimeChips(cur, now);
+    if (host.innerHTML !== html) host.innerHTML = html;
+  }
+
+  /* 고른 일시가 지난 때면 칸 바로 아래에 한 줄로 알려 줍니다 */
+  function paintPastNote(root, cur, now) {
+    var el = root.querySelector('[data-vitewhen-past]');
+    if (!el) return;
+    var past = D.meetWhen.past(cur && cur.date, cur && cur.start, now);
+    el.hidden = !past;
+    el.textContent = past ? '이미 지난 시간이에요 · 다른 시간이나 내일을 골라 주세요' : '';
+  }
+
+  function meetFields(picked, state, now) {
+    var nowv = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
     var m = (state.ui && state.ui.composerMeet) || {};
     var on = picked === D.MEET.topic;
-    var cur = D.meetWhen.parse(m.when);
-    var today = U.ymd();
+    var cur = D.meetWhen.parse(m.when, nowv);
+    var today = U.ymd(nowv);
+    /* 날짜 칸은 아무것도 고르지 않아도 '오늘'이 채워져 있습니다(달력 min=오늘).
+     * 그래서 지난 시간 판단도 화면에 보이는 날짜(오늘)로 합니다 — 첫 화면에서 14:00 이 그대로 골라지던 문제. */
+    var day = cur.date || today;
+    var pastNow = D.meetWhen.past(day, cur.start, nowv);
     return '<div class="viteform" data-viteform' + (on ? '' : ' hidden') + '>' +
       '<p class="viteform__t">' + UI.icon('bolt') + U.esc(D.MEET.cardLabel) + ' <small>비워 두어도 올라가요</small></p>' +
       '<div class="viteform__grid">' +
       '<div class="viteform__f viteform__f--wide vitewhen" data-vitewhenbox>' +
       '<span>언제 <small>날짜·시간을 눌러서 골라요</small></span>' +
-      '<div class="chips viteform__chips vitewhen__quick" data-viteday>' + whenQuickChips(cur) + '</div>' +
+      '<div class="chips viteform__chips vitewhen__quick" data-viteday>' + whenQuickChips(cur, nowv) + '</div>' +
       '<div class="vitewhen__row">' +
       '<input type="date" class="vitewhen__date" data-vitewhen="date" min="' + U.esc(today) + '"' +
       ' value="' + U.esc(cur.date || today) + '" aria-label="모집 날짜">' +
@@ -675,7 +709,10 @@
       '<input type="time" class="vitewhen__time" data-vitewhen="end" step="1800"' +
       ' value="' + U.esc(cur.end) + '" aria-label="끝 시간">' +
       '</div></div>' +
-      '<div class="chips viteform__chips vitewhen__quick" data-vitetime>' + whenTimeChips(cur) + '</div>' +
+      '<div class="chips viteform__chips vitewhen__quick" data-vitetime>' + whenTimeChips({ date: day, start: cur.start, end: cur.end }, nowv) + '</div>' +
+      /* 2026-12-06 저녁 점검 — 지난 시간을 골랐을 때 칸 바로 아래 한 줄 (기본은 숨김) */
+      '<p class="vitewhen__past" data-vitewhen-past' + (pastNow ? '' : ' hidden') + '>' +
+        (pastNow ? '이미 지난 시간이에요 · 다른 시간이나 내일을 골라 주세요' : '') + '</p>' +
       '<p class="vitewhen__out' + (m.when ? '' : ' is-empty') + '" data-vitewhen-out>' +
         (m.when ? '📅 ' + U.esc(m.when) : '날짜·시간을 고르면 여기에 한 줄로 정리돼요') + '</p>' +
       '</div>' +
@@ -688,6 +725,7 @@
       '<label class="viteform__f viteform__f--wide"><span>어디 체육관</span>' +
       '<input type="text" maxlength="30" data-vitefield="place" placeholder="동네 체육관 이름" value="' + U.esc(m.place || '') + '">' +
       '<button type="button" class="viteform__pick" data-act="pick-gym">' + UI.icon('pin') + '지도에서 고르기</button></label>' +
+      guestGymQuick(state, m.place) +
       '<label class="viteform__f viteform__f--wide"><span>게스트비</span>' +
       '<input type="text" maxlength="12" data-vitefield="fee" enterkeyhint="done" placeholder="없음 또는 1만원" value="' + U.esc(m.fee || '') + '"></label>' +
       '<div class="chips viteform__chips" data-vitefee>' + feeChips(m.fee) + '</div>' +
@@ -743,15 +781,37 @@
 
   var GYM_PICK_LABEL = { home: '내 체육관', fav: '즐겨찾기', recent: '최근' };
 
-  function gymQuickChips(state, name) {
+  function gymQuickChips(state, name, attr) {
+    var at = attr || 'data-gymquick-pick';
     var list = gymQuickPicks(state);
     if (!list.length) return '';
     return '<div class="chips gymform__quick" data-gymquick>' + list.map(function (q) {
       var on = q.name === name;
       return '<button type="button" class="chip chip--sm gymform__qb' + (on ? ' is-on' : '') + '"' +
-        ' data-gymquick-pick="' + U.esc(q.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        ' ' + at + '="' + U.esc(q.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
         '<small>' + U.esc(GYM_PICK_LABEL[q.kind] || '') + '</small><span>' + U.esc(q.name) + '</span></button>';
     }).join('') + '</div>';
+  }
+
+  /* 게스트 모집의 '어디 체육관' — 체육관 후기와 같은 내 체육관·즐겨찾기 원터치 (2026-12-06 저녁 점검)
+   *  · 전에는 [지도에서 고르기]만 있어 매번 지도를 열거나 이름을 처야 했습니다.
+   *  · 체육관 후기의 빠른 선택(gymQuickPicks)과 같은 목록을 쓰되, 담기는 곳만 모집 칸(place)입니다. */
+  function guestGymQuick(state, name) {
+    var list = gymQuickPicks(state);
+    if (!list.length) return '';
+    return '<div class="vitegym" data-vitegym>' +
+      '<p class="vitegym__t">' + UI.icon('pin') + '내 체육관·즐겨찾기에서 한 번에</p>' +
+      gymQuickChips(state, name, 'data-vitegym-pick') + '</div>';
+  }
+
+  /* '어디 체육관' 칩의 켜짐만 맞춥니다 (입력·지도 선택 때 화면을 다시 그리지 않음) */
+  function syncGuestGymChips(root, name) {
+    if (!root) return;
+    UI.$$('[data-vitegym-pick]', root).forEach(function (b) {
+      var on = b.getAttribute('data-vitegym-pick') === String(name || '');
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   /* 글자에 맞는 등록 체육관 — 이름이 앞에서 시작하는 곳 → 이름·동네에 포함된 곳 순 */
@@ -863,6 +923,7 @@
         ctx.actions.setComposerMeet('place', v.name);
         var inp = root.querySelector('[data-vitefield="place"]');
         if (inp) inp.value = v.name;
+        syncGuestGymChips(root, v.name);
         var last = v.name.charCodeAt(v.name.length - 1);
         var josa = (last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0) ? '을' : '를';
         UI.toast('‘' + v.name + '’' + josa + ' 넣었어요');
@@ -952,8 +1013,10 @@
 
   var view = {
     title: '커뮤니티',
-    render: function (state) {
+    /* opts.now — 점검·테스트에서 '지금'을 고정해 지난 시간 칩을 확인할 때만 넘깁니다 */
+    render: function (state, opts) {
       var picked = state.ui.composerTopic || '자유';
+      var now = (opts && opts.now) || null;
       return '' +
         '<section class="card card--composer">' +
         '<div class="row">' + UI.avatar({ theme: state.me && state.me.theme }, 34) +
@@ -961,7 +1024,7 @@
         '<div class="topicpick-line"><span class="topicpick__lab">분류</span>' +
         '<div class="chips topicpick" data-topics data-tag="' + U.esc(picked) + '">' + topicChips(picked, 'data-topic', false) + '</div></div>' +
         '<p class="topicpick__hint" data-topichint>' + U.esc(topicHint(picked)) + '</p>' +
-        meetFields(picked, state) +
+        meetFields(picked, state, now) +
         gymFields(picked, state) +
         '<div class="row between mt8"><span class="muted sm">욕설·비방은 자제해 주세요</span>' +
         '<button class="btn btn--primary btn--sm" data-act="post">' + UI.icon('send') + '올리기</button></div>' +
@@ -993,6 +1056,15 @@
         var tchip = ev.target.closest('[data-vitetime-quick]');
         if (tchip) {
           ev.preventDefault();
+          /* 2026-12-06 저녁 점검 — '오늘'의 이미 지난 시간대는 채우지 않고 이유를 알려 줍니다.
+           *  흐리게 표시한 칩을 눌러도 고장이 아니라 '지남'임을 알 수 있게 토스트를 띄웁니다. */
+          if (tchip.classList.contains('is-past') || tchip.getAttribute('aria-disabled') === 'true') {
+            /* 안내 줄은 '실제로 고른 일시가 지났을 때'만 띄우고, 누른 순간에는 토스트로만 알려
+             * 같은 말을 두 곳에 띄우지 않습니다. */
+            UI.toast('이미 지난 시간이에요 · 다른 시간이나 내일을 골라 주세요', 'error');
+            UI.haptic(4);
+            return;
+          }
           var parts = String(tchip.getAttribute('data-vitetime-quick') || '').split('~');
           var sInp = root.querySelector('[data-vitewhen="start"]');
           var eInp = root.querySelector('[data-vitewhen="end"]');
@@ -1078,6 +1150,18 @@
           return;
         }
         /* 체육관 이름 빠른 선택 칩 · 목록 추천 · 그대로 쓰기 (2026-12-02) */
+        var vgq = ev.target.closest('[data-vitegym-pick]');
+        if (vgq) {
+          ev.preventDefault();
+          var vgName = vgq.getAttribute('data-vitegym-pick') || '';
+          ctx.actions.setComposerMeet('place', vgName);
+          var vgInp = root.querySelector('[data-vitefield="place"]');
+          if (vgInp) vgInp.value = vgName;
+          syncGuestGymChips(root, vgName);
+          UI.toast('‘' + vgName + '’을 어디 체육관에 넣었어요');
+          UI.haptic(6);
+          return;
+        }
         var gq = ev.target.closest('[data-gymquick-pick]');
         if (gq) {
           ev.preventDefault();
@@ -1437,6 +1521,8 @@
             });
             paintWhen(root, { date: U.ymd(), start: '', end: '' });
             paintWhenOut(root, '');
+            paintTimeChips(root, { date: U.ymd(), start: '', end: '' });
+            paintPastNote(root, { date: U.ymd(), start: '', end: '' });
             syncFeeChips(root, '');
             syncCapChips(root, '');
             syncLevelChips(root, '');
@@ -1459,6 +1545,8 @@
             UI.toast(res.gym ? D.GYM_REVIEW.label + '를 올렸어요' : (res.meet ? D.MEET.cardLabel + '을 올렸어요' : '글을 올렸어요')); UI.haptic(10);
           }
           else if (res.reason === 'empty') UI.toast('내용을 입력해 주세요');
+          /* 2026-12-06 저녁 점검 — 화면에서 막아 둔 지난 시간이 손으로 적혀 들어온 경우 */
+          else if (res.reason === 'past') UI.toast('이미 지난 시간이에요 · 날짜나 시간을 바꿔 주세요', 'error');
           else if (res.reason === 'locked') UI.toast('잠시만요, 올리는 중이에요');
           return;
         }
@@ -1472,6 +1560,8 @@
         if (vf) ctx.actions.setComposerMeet(vf.getAttribute('data-vitefield'), vf.value);
         /* 게스트비를 손으로 고쳐도 칩의 켜짐이 따라갑니다 */
         if (vf && vf.getAttribute('data-vitefield') === 'fee') syncFeeChips(root, vf.value);
+        /* '어디 체육관'을 손으로 고쳐도 내 체육관·즐겨찾기 칩의 켜짐이 따라갑니다 (2026-12-06 저녁) */
+        if (vf && vf.getAttribute('data-vitefield') === 'place') syncGuestGymChips(root, vf.value);
         /* 체육관 후기의 체육관 이름 — 화면을 다시 그리지 않고 값만 담아 둡니다 */
         var gfInp = ev.target.closest('[data-gymfield]');
         if (gfInp) {
@@ -1564,6 +1654,10 @@
     _meetFields: meetFields,
     _whenQuickChips: whenQuickChips,
     _whenTimeChips: whenTimeChips,
+    _paintTimeChips: paintTimeChips,
+    _paintPastNote: paintPastNote,
+    _guestGymQuick: guestGymQuick,
+    _syncGuestGymChips: syncGuestGymChips,
     _syncWhen: syncWhen,
     _paintWhen: paintWhen,
     _meetStatus: D.meetStatus,

@@ -1657,6 +1657,13 @@
         var hasGym = D.gymReviewFilled(gv);
         if (hasGym) text = D.gymReviewBody(gv, text);
         if (!text && !hasMeet) return { ok: false, reason: 'empty' };
+        /* 2026-12-06 저녁 점검 — 화면에서 지난 시간 칩을 막아 두어도, 손으로 시간을 적거나
+         * 오래 열어 둔 작성 칸에서는 지난 모집이 올라갈 수 있어 여기서 한 번 더 막습니다.
+         * 화면과 같은 규칙(D.meetWhen.past)이라 '내일'로 바꾸면 그대로 올라갑니다. */
+        if (hasMeet && mv.when) {
+          var wpast = D.meetWhen.parse(mv.when);
+          if (D.meetWhen.past(wpast.date, wpast.start)) return { ok: false, reason: 'past' };
+        }
         if (!tryLock('post', 1200)) return { ok: false, reason: 'locked' };
         var plan = { topic: tag };
         if (hasMeet) plan.meet = mv;
