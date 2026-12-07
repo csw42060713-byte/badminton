@@ -1129,6 +1129,97 @@
     };
   }
 
+  /* ---------- 경기 사이 회복·보충 (bm-v1.151.0) ----------
+   * 대회 날은 한 번에 2~4경기를 치릅니다. 다음 경기까지 남는 25분 안팎을 어떻게 쓰는지가
+   * 다음 경기의 다리와 연료를 정합니다. 수분 카드가 '마시는 것'을 맡으므로, 이 카드는
+   * '먹는 것(탄수화물) · 다리 올리기 · 다시 깨우기'만 맡습니다.
+   * [THOMAS16] Thomas D.T., Erdman K.A., Burke L.M., <Nutrition and Athletic Performance>,
+   *   Med Sci Sports Exerc 48(3):543-568, 2016 (DOI: 10.1249/MSS.0000000000000852)
+   *   — 미국스포츠의학회(ACSM)·영양학회(AND)·캐나다영양사(DC) 공동 포지션.
+   *   경기·훈련 1~4시간 전 탄수화물 1~4 g/kg, 1~2.5시간 이어지는 운동 중 30~60 g/h,
+   *   회복이 8시간 안이면 1.0~1.2 g/kg/h를 첫 4~6시간 동안. 고지방·고섬유 음식은 위장 부담.
+   * [PANG25]·[ABIAN14] 수분 카드와 같은 두 논문 — 연속 경기에서 물을 채워도 후반 점프 높이가
+   *   37.51 → 34.82cm(약 2.7cm)로 떨어졌습니다. 그래서 '물은 채웠는데 다리가 무거운' 몫을
+   *   경기 사이 음식과 다리 올리기로 나눠 다룹니다.
+   * 화면에는 그램·kg 대신 '바나나 한 개 + 주먹밥 반 개'처럼 바로 먹을 수 있는 말로 씁니다. */
+  var BETWEEN = {
+    manyGames: 2,             /* 하루 2경기 이상이면 켜짐 */
+    longGames: 3,             /* 3경기 이상이면 '긴 대회 날' */
+    longMinutes: 150,         /* 2시간 30분 이상도 긴 대회 날 */
+    restMinutes: 25,          /* [PANG25] 경기 사이 휴식 25분 */
+    carbPerHourG: '30~60',    /* [THOMAS16] 1~2.5시간 운동 중 */
+    recoveryGKgH: '1.0~1.2',  /* [THOMAS16] 회복 8시간 이내 첫 4~6시간 */
+    preEventGKg: '1~4',       /* [THOMAS16] 경기 1~4시간 전 */
+    preEventHours: '1~4',
+    jumpDropCm: 2.7           /* [ABIAN14] 37.51 → 34.82cm */
+  };
+  var BETWEEN_STATS = {
+    manyGames: BETWEEN.manyGames, longGames: BETWEEN.longGames, longMinutes: BETWEEN.longMinutes,
+    restMinutes: BETWEEN.restMinutes, carbPerHourG: BETWEEN.carbPerHourG,
+    recoveryGKgH: BETWEEN.recoveryGKgH, preEventGKg: BETWEEN.preEventGKg,
+    preEventHours: BETWEEN.preEventHours, jumpDropCm: BETWEEN.jumpDropCm
+  };
+  var BETWEEN_SRC = 'Thomas, Erdman & Burke, Med Sci Sports Exerc 48(3):543-568, 2016 ' +
+    '(ACSM·AND·DC 공동 포지션, DOI 10.1249/MSS.0000000000000852) — 경기 1~4시간 전 탄수화물 1~4 g/kg · ' +
+    '1~2.5시간 운동 중 30~60 g/h · 회복 8시간 이내 1.0~1.2 g/kg/h · ' +
+    'Pang et al., Int J Sports Physiol Perform 20(12):1647-1653, 2025 (DOI: 10.1123/ijspp.2024-0428) · ' +
+    'Abián-Vicén et al., Int J Sports Physiol Perform 9(4):689-694, 2014 (DOI: 10.1123/ijspp.2013-0269)';
+  var BETWEEN_SRC_SHORT = '참고 논문 · ACSM 2016 영양 포지션 (경기 사이 탄수화물 30~60g) · Pang 2025 IJSPP · Abián-Vicén 2014 IJSPP';
+
+  /* betweenMatches(ctx) → { on, level, games, title, label, steps, reason, brief, note, source, sourceShort, stats }
+   *   ctx: { games, minutes, intensity }
+   * 하루 2경기 이상일 때만 켜집니다. 같은 입력이면 항상 같은 결과(순수 함수). */
+  function betweenMatches(ctx) {
+    ctx = ctx || {};
+    var games = Number(ctx.games || 0);
+    var minutes = ctx.minutes == null ? null : Number(ctx.minutes);
+    var out = {
+      on: false, level: '', games: games, title: '경기 사이 회복·보충', label: '',
+      steps: [], reason: '', brief: '', note: '',
+      source: BETWEEN_SRC, sourceShort: BETWEEN_SRC_SHORT, stats: BETWEEN_STATS
+    };
+    if (!games || games < BETWEEN.manyGames) return out;
+
+    var long = games >= BETWEEN.longGames || (minutes != null && minutes >= BETWEEN.longMinutes);
+    var steps = [
+      {
+        name: '경기 끝나면 3분 걷기', min: 3,
+        how: '바로 앉지 말고 라켓을 내려놓고 3분 천천히 걸어 숨을 고릅니다. 젖은 옷은 갈아입어 몸이 식는 걸 막으세요.'
+      },
+      {
+        name: '다리 올리고 10분', min: 10,
+        how: '벤치에 눕거나 앉아 다리를 가방·의자보다 높게 올립니다. 종아리·발목을 가볍게 풀어 주고, 다음 경기 10분 전에는 내립니다.'
+      },
+      {
+        name: '다음 경기 60~90분 전 — 탄수화물 30~60g', min: 0,
+        how: '바나나 한 개 + 주먹밥 반 개, 또는 스포츠음료 500mL + 에너지바 하나. 한 번에 몰아 먹지 말고 두 번에 나눠 먹고, 기름진 음식은 피하세요.'
+      },
+      {
+        name: '다음 경기 10분 전 — 짧게 다시 깨우기', min: 10,
+        how: '스플릿 스텝 10회 · 짧은 랠리 2~3분 · 어깨 돌리기. 몸이 식은 채로 들어가면 첫 5점에서 발이 늦습니다.'
+      }
+    ];
+    if (long) {
+      steps.push({
+        name: '오늘 다 치고 4시간 안에 — 밥 + 단백질', min: 0,
+        how: '대회가 끝나면 4시간 안에 탄수화물과 단백질을 같이 드세요(밥 한 공기 + 고기·달걀). 내일 경기가 또 있으면 이 한 끼가 제일 중요합니다.'
+      });
+    }
+
+    out.on = true;
+    out.level = long ? 'long' : 'multi';
+    out.games = games;
+    out.label = games + '경기 사이';
+    out.steps = steps;
+    out.reason = '오늘 ' + games + '경기를 치렀어요. 연속 경기에서는 물을 채워도 후반 점프가 2~3cm쯤 떨어지고, ' +
+      '경기 사이에 채운 탄수화물이 다음 경기의 연료가 됩니다. 남는 ' + BETWEEN.restMinutes +
+      '분은 다리 올리기와 탄수화물로 쓰세요.';
+    out.brief = '경기 사이에는 다리 올리기 10분 + 다음 경기 60~90분 전 탄수화물 30~60g이 다음 경기 첫 5점을 가볍게 합니다.';
+    out.note = '하루에 여러 경기를 치르는 대회 기준이에요. 다음 경기까지 1시간 안쪽이면 바나나·음료처럼 가볍게, ' +
+      '2시간 넘게 남으면 밥·면으로 드세요. 물은 수분 카드처럼 쉬는 시간마다 한두 모금씩 나눠 마시면 됩니다.';
+    return out;
+  }
+
   /* ---------- 정신적 피로 (머리가 지친 날의 반응·판단) (bm-v1.101.0) ----------
    * [CUTSEM19] 정신적으로 지친 상태에서 시각-운동 반응이 약 7% 느려졌고(p < 0.001), 배드민턴 선수도
    *   대조군과 똑같이 느려졌습니다 → 몸이 아니라 머리가 지친 날은 판단이 필요한 기술이 먼저 흔들립니다.
@@ -1869,6 +1960,100 @@
       sourceShort: ARM_SRC_SHORT,
       stats: ARM_RISK
     };
+  }
+
+  /* ---------- 발목 재발 방지 — 균형 3단계 + 발목 바깥 힘 (bm-v1.151.0) ----------
+   * 배드민턴에서 가장 흔한 급성 부상이 발목 염좌(접질림)이고, 한 번 접질린 쪽은 또 접질립니다.
+   * 워밍업과 쿨다운은 '그날의 준비·정리'라면, 이 카드는 접질린 뒤·불편한 날에 집에서 하는
+   * 4주 프로그램입니다(주 3번 · 5분).
+   * [VRIEND16] Vriend I., Gouttebarge V., van Mechelen W., Verhagen E.A.L.M.,
+   *   <Neuromuscular training is effective to prevent ankle sprains in a sporting population:
+   *   a meta-analysis translating evidence into optimal prevention strategies>,
+   *   JISAKOS 1:202-213, 2016 (DOI: 10.1136/jisakos-2016-000062) — 30편(24 RCT).
+   *   균형 훈련을 포함한 신경근 훈련이 발목 염좌 위험을 유의하게 줄였습니다(RR 0.60, 95%CI 0.51~0.71).
+   *   이전에 접질린 선수만 모은 분석에서도 RR 0.69 (95%CI 0.49~0.98) → 약 31% 감소.
+   *   14편은 균형 훈련 하나만으로도 효과가 있었고, 기구(밸런스 보드) 없이도 같은 효과였습니다.
+   *   → 기구 없이 '한 발 서기 → 눈 감고 → 옆으로 뻗기'만으로 만든 프로그램.
+   * [FONG21] Fong et al., J Sport Health Sci 12(1):139-144, 2023 (DOI: 10.1016/j.jshs.2021.03.007) —
+   *   측후방 스텝에서 앞발 착지(발목 33° 저측굴곡 · 18° 내회전)가 급성 외측 염좌의 메커니즘.
+   * 화면에는 '다시 접질릴 위험을 30%가량 줄였다'만 쓰고 RR 값은 stats 에 둡니다. */
+  var ANKLE = {
+    title: '발목 다시 접질리지 않게',
+    weeks: 4,
+    perWeek: 3,
+    painSafeMax: 3,           /* 통증 3/10 이하일 때만 연습 */
+    words: ['접질', '삐끗', '삐었', '삐는', '발목'],
+    steps: [
+      {
+        name: '한 발 서기 30초 × 3 (좌우)',
+        how: '한 발로 서서 30초 버티기, 좌우 3번입니다. 발바닥 전체로 디디고 무릎은 살짝 굽힌 채, 흔들리면 손을 짚어도 됩니다.'
+      },
+      {
+        name: '눈 감고 한 발 서기 15초 × 3',
+        how: '1단계가 30초 동안 안 흔들리면 눈을 감고 15초입니다. 무서우면 벽 옆에서 하세요. 눈을 감으면 발목이 스스로 균형을 잡는 연습이 됩니다.'
+      },
+      {
+        name: '한 발로 옆으로 뻗었다 돌아오기 10회',
+        how: '한 발로 서서 반대발을 옆·뒤로 살짝 뻗었다가 발바닥 전체로 돌아옵니다. 코트에서 방향을 바꾸는 동작과 가장 비슷해요.'
+      },
+      {
+        name: '밴드로 발목 바깥으로 버티기 12회 × 2',
+        how: '의자 다리에 밴드를 걸고 발끝을 몸 바깥으로 천천히 밀었다 돌아옵니다. 접질림을 막는 발목 바깥 근육을 채워요.'
+      }
+    ]
+  };
+  var ANKLE_STATS = {
+    nmtRR: 0.60, nmtCI: '0.51~0.71',
+    prevSprainRR: 0.69, prevSprainCI: '0.49~0.98',
+    studies: 30, rcts: 24, balanceOnlyStudies: 14,
+    plantDeg: 33, irDeg: 18,
+    weeks: ANKLE.weeks, perWeek: ANKLE.perWeek
+  };
+  var ANKLE_SRC = 'Vriend et al., JISAKOS 1:202-213, 2016 (DOI: 10.1136/jisakos-2016-000062) — ' +
+    '균형 훈련 포함 신경근 훈련이 발목 염좌 위험 RR 0.60 (95%CI 0.51~0.71), 이전에 접질린 선수에서 RR 0.69 (95%CI 0.49~0.98) · ' +
+    'Fong et al., J Sport Health Sci 12(1):139-144, 2023 (DOI: 10.1016/j.jshs.2021.03.007) — 앞발 착지가 급성 외측 염좌의 메커니즘';
+  var ANKLE_SRC_SHORT = '참고 논문 · Vriend 2016 JISAKOS (균형 훈련, 재발 위험 31%↓) · Fong 2021 J Sport Health Sci';
+
+  /* ankleGuide(pains, ctx) → { on, level, title, label, steps, reason, brief, note, source, sourceShort, stats }
+   *   pains: 오늘 통증 + 최근 30일에 3회 이상 나온 부위
+   *   ctx: { note, level }
+   * 발목·발 통증이 있거나 메모에 '접질·삐끗' 같은 말이 있을 때만 켜집니다. */
+  function ankleGuide(pains, ctx) {
+    ctx = ctx || {};
+    var list = pains || [];
+    var note = String(ctx.note || '');
+    var pain = list.indexOf('발목') >= 0 || list.indexOf('발') >= 0;
+    var word = '';
+    if (!pain) {
+      for (var i = 0; i < ANKLE.words.length; i++) {
+        if (note.indexOf(ANKLE.words[i]) >= 0) { word = ANKLE.words[i]; break; }
+      }
+    }
+    var out = {
+      on: false, level: '', title: ANKLE.title, label: ANKLE.weeks + '주 · 주 ' + ANKLE.perWeek + '번',
+      steps: [], reason: '', brief: '', note: '',
+      source: ANKLE_SRC, sourceShort: ANKLE_SRC_SHORT, stats: ANKLE_STATS
+    };
+    if (!pain && !word) return out;
+
+    out.on = true;
+    out.level = pain ? 'pain' : 'note';
+    out.steps = ANKLE.steps.map(function (s) { return { name: s.name, how: s.how }; });
+    if (pain) {
+      out.reason = PAIN_RULE.stop + ' 발목·발을 오늘 통증 부위로 남겼어요. 발목을 한 번 접질리면 같은 쪽을 또 접질리기 쉬워요. ' +
+        '방향을 바꾸기 직전 발이 버텨 주는 힘(균형 감각)이 약해져 있기 때문입니다. ' +
+        '통증이 ' + ANKLE.painSafeMax + '/10 이하로 내려오면 아래 1단계부터 주 ' + ANKLE.perWeek + '번 시작하세요.';
+      out.note = '오늘은 붓기·통증부터 보세요. 통증이 ' + ANKLE.painSafeMax + '/10을 넘으면 연습하지 말고 냉찜질 10분만 하고, ' +
+        '붓기가 크거나 체중을 못 실으면 진료를 먼저 받으세요.';
+    } else {
+      out.reason = '메모에 ' + word + ' 말이 있어요. 한 번 접질린 발목은 같은 쪽을 또 접질리기 쉽습니다. ' +
+        '방향을 바꾸기 직전 발이 버텨 주는 힘이 약해져 있어서인데, 균형 연습은 그 위험을 30%가량 줄였고 기구 없이 한 발 서기만으로도 효과가 있었어요.';
+      out.note = '주 ' + ANKLE.perWeek + '번 · ' + ANKLE.weeks + '주를 채워야 위험이 줄어요. 통증이 ' + ANKLE.painSafeMax +
+        '/10을 넘으면 그날은 쉬고, 붓기가 크거나 체중을 못 실으면 진료를 먼저 받으세요.';
+    }
+    out.brief = '한 번 접질린 발목은 균형 연습으로 재발 위험을 30%가량 줄일 수 있어요 — 한 발 서기부터 주 ' +
+      ANKLE.perWeek + '번, ' + ANKLE.weeks + '주.';
+    return out;
   }
 
   /* ---------- 전완 회내(Pronation) — 스매시·클리어 속도의 핵심 (bm-v1.107.0) ----------
@@ -3661,6 +3846,8 @@
     var hydration = hydrationGuide({
       minutes: minutes, intensity: intensity, games: gsum.count, note: noteText
     });
+    /* 경기 사이 회복·보충 (bm-v1.151.0) — 하루 2경기 이상일 때만 켜집니다 */
+    var between = betweenMatches({ games: gsum.count, minutes: minutes, intensity: intensity });
     var mental = mentalFatigue({
       cond: cond, intensity: intensity, rate: ws.rate, note: noteText, weak: todayWeak
     });
@@ -3674,6 +3861,9 @@
     var smashPoint = smashPointGuide(painList, realWeak, {
       intensity: intensity, minutes: minutes, note: noteText, level: level
     });
+    /* 발목 재발 방지 (bm-v1.151.0) — 발목·발 통증이나 메모(접질·삐끗)가 있을 때만 켜집니다.
+     * 진단 한 줄과 관절 보호 카드가 같은 결과를 함께 씁니다. */
+    var ankle = ankleGuide(painList, { note: noteText, level: level });
 
     /* ---------- 점수 ---------- */
     var scoreIdx = 60;
@@ -3758,6 +3948,10 @@
     if (mental.on) {
       insights.push({ icon: 'gauge', label: '머리 피로', detail: mental.brief });
     }
+    /* 경기 사이 회복·보충 — 하루 2경기 이상인 날 한 줄 (bm-v1.151.0) */
+    if (between.on) {
+      insights.push({ icon: 'clock', label: '경기 사이 회복', detail: between.brief });
+    }
     if (repeatedPain.length) {
       insights.push({
         icon: 'alert',
@@ -3778,6 +3972,10 @@
         label: '어깨 브레이크',
         detail: shoulderBrake.brief
       });
+    }
+    /* 발목을 접질렸거나 발목이 아픈 날 — 균형 3단계 (bm-v1.151.0) */
+    if (ankle.on && ankle.level === 'note') {
+      insights.push({ icon: 'alert', label: '발목 균형', detail: ankle.brief });
     }
     if (streakDays >= 3) {
       insights.push({ icon: 'fire', label: streakDays + '일 연속 기록', detail: streakDays >= 5 ? '대단해요. 다만 5일 넘으면 하루는 완전 휴식이 실력에 더 좋습니다.' : '꾸준함이 제일 큰 무기예요.' });
@@ -3862,6 +4060,7 @@
     /* 전완 회내 교정 — 약점: 스매시·클리어 또는 통증: 팔꿈치·손목일 때 켜집니다 (bm-v1.107.0) */
     var pronation = pronationGuide(painList, weakSkills, level);
     guard.pronation = pronation;
+    guard.ankle = ankle;
     /* 종아리·아킬레스 쿨다운 — 발목·종아리·아킬레스 통증, 60분 이상·고강도, 주간 부하로 켜집니다 (bm-v1.91.0) */
     var cool = coolDown(painList, { minutes: minutes, intensity: intensity, load: load });
     /* 선수 7대 훈련 밸런스 · 주간 부하 리듬 (bm-v1.49.0) */
@@ -4010,6 +4209,8 @@
       cool: cool,
       jump: jump,
       hydration: hydration,
+      between: between,
+      ankle: ankle,
       mental: mental,
       balance: balance,
       rhythm: rhythm,
@@ -4058,6 +4259,8 @@
     pronationGuide: pronationGuide, PRONATION: PRONATION, PRONATION_DRILLS: PRONATION_DRILLS,
     fatigueJump: fatigueJump, FATIGUE_JUMP: FATIGUE_JUMP, jumpSafeDrills: jumpSafeDrills,
     hydrationGuide: hydrationGuide, HYDRATION: HYDRATION, HYDRATION_STATS: HYDRATION_STATS,
+    betweenMatches: betweenMatches, BETWEEN: BETWEEN, BETWEEN_STATS: BETWEEN_STATS,
+    ankleGuide: ankleGuide, ANKLE: ANKLE, ANKLE_STATS: ANKLE_STATS,
     mentalFatigue: mentalFatigue, MENTAL: MENTAL, MENTAL_STATS: MENTAL_STATS,
     shoulderBrakeGuide: shoulderBrakeGuide, SHOULDER_LOAD: SHOULDER_LOAD, SHOULDER_LOAD_STATS: SHOULDER_LOAD_STATS,
     smashPointGuide: smashPointGuide, SMASH_POINT: SMASH_POINT, SMASH_POINT_STATS: SMASH_POINT_STATS,
