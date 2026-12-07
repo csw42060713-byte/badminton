@@ -1004,7 +1004,7 @@
         return;
       }
       var stream = null;
-      try { stream = canvas.captureStream(FPS); } catch (e) { stream = null; }
+      try { stream = canvas.captureStream(24); } catch (e) { stream = null; }
       if (!stream) { resolve({ ok: false, reason: 'no_stream' }); return; }
       if (typeof hooks.onStream === 'function') { try { hooks.onStream(stream); } catch (e_s) { /* 무시 */ } }
       var mime = forcedMime || pickMime();
@@ -1170,7 +1170,7 @@
       return;
     }
     recordFrame(elapsed);
-    view.raf = root.setTimeout(recordTick, Math.round(1000 / FPS));
+    view.raf = root.setTimeout(recordTick, 40);
   }
 
   function tick(now) {
