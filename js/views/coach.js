@@ -609,9 +609,9 @@
       affRow(c.affiliation) +
       (meta ? '<p class="coachcard__meta">' + meta + '</p>' : '') + '</div></div>' +
       '<div class="coachcard__act">' +
-      '<button type="button" class="btn btn--primary btn--sm" data-coach-ask="' + key + '">' + UI.icon('spark') + '피드백 요청</button>' +
+      '<button type="button" class="btn btn--primary btn--sm" data-coach-ask="' + key + '" title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다">' + UI.icon('spark') + '피드백 요청</button>' +
       (canChat
-        ? '<button type="button" class="btn btn--ghost btn--sm" data-coach-chat="' + key + '">' + UI.icon('community') + '1:1 채팅' +
+        ? '<button type="button" class="btn btn--ghost btn--sm" data-coach-chat="' + key + '" title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('community') + '1:1 채팅' +
           (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>'
         : '<span class="coachcard__note">채팅은 승인된 코치와만 열립니다</span>') +
       '</div></li>';
@@ -619,11 +619,18 @@
 
   function playerCoachView(state) {
     var coaches = coachesOf(state);
+    /* 2026-12-06 저녁 점검 — 안내가 '일지를 남기면 코치가 한 줄 남겨요'처럼 자동으로 달리는 것처럼
+     *  읽혔지만, 실제로는 [피드백 요청]을 눌러 최근 일지 요약이 채워진 1:1 채팅을 여는 흐름입니다.
+     *  · 이미 일지가 있으면 '새 일지를 꼭 써야 하는 것처럼' 보이지 않게 문장을 바꿉니다. */
+    var hasLog = (state.data.records || []).length > 0;
     return '<section class="card card--coach">' +
       '<header class="card__head"><h2>' + UI.icon('coach') + '코치에게 피드백 받기</h2>' +
       (coaches.length ? '<span class="muted sm">코치 ' + coaches.length + '명</span>' : '') + '</header>' +
-      '<p class="coachintro">일지를 남기면 코치가 한 줄 피드백과 추천 드릴을 붙여 줍니다.</p>' +
-      '<p class="coachflow">일지 남기기 <i>→</i> 코치 확인 <i>→</i> 피드백</p>' +
+      '<p class="coachintro">' + (hasLog
+        ? '이미 남긴 일지로 바로 요청할 수 있어요. 아래 코치 카드의 <b>피드백 요청</b>을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열립니다.'
+        : '일지를 남긴 뒤 아래 코치 카드의 <b>피드백 요청</b>을 누르면, 최근 일지 요약이 담긴 1:1 채팅이 열립니다.') + '</p>' +
+      '<p class="coachflow">일지 남기기 <i>→</i> 피드백 요청 <i>→</i> 코치 1:1 채팅</p>' +
+      '<p class="coachnote">' + UI.icon('spark') + '<span><b>[피드백 요청]</b> 최근 일지 요약을 채운 채 1:1 채팅을 열어요 · <b>[1:1 채팅]</b> 그 대화를 이어서 봐요</span></p>' +
       '<button class="btn btn--primary btn--big mt16" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>' +
       (coaches.length
         ? '<ul class="coachcards mt16">' + coaches.slice(0, 6).map(function (c) { return coachCard(c, state); }).join('') + '</ul>'
@@ -787,7 +794,7 @@
               }).join('') + '</ul></section>' : '')
           : playerCoachView(state) +
             (myFeedback.length ? '' : '<section class="card">' +
-              UI.emptyState('spark', '받은 피드백이 아직 없어요', '일지를 남기면 코치가 여기에 한 줄 남겨요.') + '</section>'));
+              UI.emptyState('spark', '받은 피드백이 아직 없어요', '코치 카드의 [피드백 요청]으로 1:1 채팅을 열어 보내면, 코치가 일지를 보고 한 줄 피드백을 남길 수 있어요.') + '</section>'));
 
       return '' +
         mentorBanner(state) +

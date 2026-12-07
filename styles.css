@@ -10394,3 +10394,53 @@ html, body {
 .fold--smash .fold__body { padding-top: 2px; }
 .fold--smash .bullets { margin-top: 0; }
 
+
+/* ============================================================
+ * 2026-12-06 저녁 점검 — 게스트 모집 지난 시간 · 내 체육관 원터치 · 코치 안내
+ * ============================================================ */
+
+/* ① 모집 일시 — '오늘'의 이미 지난 시간대 칩은 흐리게, 누르면 이유를 알려 줍니다 */
+.vitewhen__quick .chip.is-past {
+  border-style: dashed;
+  border-color: var(--line-2);
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.72;
+}
+.vitewhen__quick .chip.is-past .chip__tag {
+  font-style: normal; font-size: 9.5px; font-weight: 800; line-height: 1;
+  padding: 2px 5px; border-radius: 999px;
+  border: 1px solid var(--line-2); color: var(--muted);
+}
+/* 고른 일시가 지난 때 칸 아래 한 줄 — 빨간 톤은 테마 색을 따라 살짝만 */
+.vitewhen__past {
+  margin: 2px 0 0; padding: 7px 10px; border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, #e2483d 46%, var(--line));
+  background: color-mix(in srgb, #e2483d 8%, var(--card));
+  font-size: 11.6px; font-weight: 800; letter-spacing: -0.2px; color: var(--text);
+  word-break: keep-all;
+}
+.vitewhen__past[hidden] { display: none; }
+
+/* ② 게스트 모집 '어디 체육관' — 체육관 후기와 같은 내 체육관·즐겨찾기 원터치 */
+.vitegym { grid-column: 1 / -1; display: grid; gap: 4px; margin-top: 2px; min-width: 0; }
+.vitegym__t {
+  display: flex; align-items: center; gap: 4px;
+  margin: 0; font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.1px;
+}
+.vitegym__t .ico { width: 12px; height: 12px; flex: none; color: var(--accent); }
+.vitegym .gymform__quick { margin-top: 0; }
+.vitegym .gymform__qb { min-height: 34px; }
+
+/* ③ 코치 — [피드백 요청]·[1:1 채팅]이 무엇을 하는 버튼인지 한 줄로 */
+.coachnote {
+  display: flex; align-items: flex-start; gap: 6px;
+  margin: 8px 0 0; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--accent) 30%, var(--line));
+  font-size: 11.4px; line-height: 1.5; font-weight: 700; color: var(--text-2);
+  word-break: keep-all;
+}
+.coachnote .ico { width: 13px; height: 13px; flex: none; margin-top: 1px; color: var(--accent); }
+.coachnote b { font-weight: 900; color: var(--text); }
+.coachintro b { font-weight: 900; color: var(--text); }
