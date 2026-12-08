@@ -72,8 +72,15 @@
  * [PHOM15] Phomsoupha M., Laffaye G., <The Science of Badminton: Game Characteristics, Anthropometry,
  *        Physiology, Visual Fitness and Biomechanics>, Sports Med 45(4):473-495, 2015 —
  *        랠리 약 7초·휴식 약 15초(랠리:휴식 ≈ 1:2), 실질 경기시간 약 31%.
- * [PHOM20] Phomsoupha M., Laffaye G., <Injuries in badminton: A review>, Science & Sports, 2020 —
- *        부상이 훈련 후반(48%)에 가장 많고, 피로로 힘·고유수용감각이 떨어질 때 늘어남.
+ * [PHOM20] Phomsoupha M., Laffaye G., <Injuries in badminton: A review>, Science & Sports 35:189-199, 2020
+ *        (DOI: 10.1016/j.scispo.2020.01.002) — 부상이 훈련 후반(48%)에 가장 많고, 피로로 힘·고유수용감각이
+ *        떨어질 때 늘어남. 하체 부상이 가장 많지만 결론에서 '몸통(trunk)이 하체 부상 예방에 기여하므로
+ *        이 부위에 따로 주목해야 한다'고 짚습니다 → 몸통 코어 카드의 근거.
+ * [LEE05] 이종하, <배드민턴 손상과 재활(Badminton Injuries and Rehabilitation)>, 대한의학회지(JKMA)
+ *        48(10):946-956, 2005 (DOI: 10.5124/jkma.2005.48.10.946) — 배드민턴에서 반복되는 '척추의 순간적인
+ *        과신전' 동작이 척추용해증(분절 과운동성)의 흔한 원인이고, 그 요통은 운동 후반에 피로해지면
+ *        심해집니다. 재활의 핵심은 과운동성 분절을 안정화하는 운동이며, 허리에 대한 수기치료·유연성 운동·
+ *        스트레칭은 피하도록 적고 있습니다 → '허리 아픈 날은 뒤로 젖히는 스트레칭 대신 몸통 버티기'의 근거.
  * [PHOM20P] Phomsoupha M., Jeuvrey J., Laffaye G., <Radio-ulnar pronation vs forearm extension:
  *        which the best to reach the maximal badminton racket velocity?>, Human Sport Medicine
  *        20(2):99-107, 2020 (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.  ※ 같은 해 부상 리뷰가
@@ -140,6 +147,11 @@
  *        a lateral backward step in badminton: A case report of a televised injury incident>,
  *        J Sport Health Sci 12(1):139-144, 2023 (DOI: 10.1016/j.jshs.2021.03.007) — 측후방 스텝 중 앞발 착지
  *        (발목 33° 저측굴곡·18° 내회전)가 급성 외측 염좌의 메커니즘. 예방은 앞발 착지 순간의 발목 제어.
+ * [HSUEH16] Hsueh Y-C., Pan K-M., Tsai C-L., <Hop timing of split step and kinetics analysis of lower
+ *        extremities in badminton start footwork>, ISBS Proceedings (34th Int. Conf. of Biomechanics in Sport),
+ *        2016 — 대학 엘리트 남자 8명, 6방향. 스플릿 스텝의 뜀은 상대 타구 후 0.014~0.037초에 시작해
+ *        0.117~0.138초에 착지했고, 이동 방향의 '반대쪽 다리'가 주 추진 다리였습니다. 상대 타구 후 0.3초 안에
+ *        최대 밀기 힘에 도달할 때 리턴이 효과적 → '반대발로 0.3초 안에 밀기'의 근거.
  * [WANG24] Wang Y., Xu L., Jiang H., Yu L., Wu H., Mei Q., <Biomechanical Effects of the Badminton
  *        Split-Step on Forecourt Lunging Footwork>, Bioengineering 11(5):501, 2024
  *        (DOI: 10.3390/bioengineering11050501) — 대학 수준 남자 선수 18명, VICON 모션캡처·지면반력 분석.
@@ -2079,6 +2091,374 @@
     return out;
   }
 
+  /* ---------- 몸통 코어 안정화 · 허리 과신전 보호 (bm-v1.156.0) ----------
+   * [PHOM20] Phomsoupha & Laffaye (Sci Sports 35:189-199, 2020) — 부상이 훈련 후반(48%)에 몰리고,
+   *   피로로 힘·고유수용감각이 떨어질 때 늘어나며, 결론이 '몸통이 하체 부상 예방에 기여하므로 이 부위에
+   *   따로 주목하라'고 짚습니다. → 스매시·클리어처럼 몸통을 비트는 동작이 반복되는 종목에서 몸통이
+   *   버텨 주지 못하면, 방향 전환 때 무릎까지 부하가 몰립니다.
+   * [LEE05] 이종하 (JKMA 48(10):946-956, 2005) — '척추의 순간적인 과신전'이 척추용해증(분절 과운동성)의
+   *   흔한 원인이고 요통은 운동 후반 피로 시 심해집니다. 재활 핵심은 과운동성 분절의 안정화 운동이며
+   *   허리에 대한 수기치료·유연성 운동·스트레칭은 피하라고 적습니다.
+   *   → 화면은 코트 말로만: '허리를 뒤로 젖히는 스트레칭 대신 배·엉덩이로 몸통 고정'. 논문 용어·수치는
+   *     stats와 맨 아래 참고 논문 한 줄에만 둡니다.
+   * 발동: 허리 통증(오늘/최근 일지) · 메모(허리·요통) · 약점(후위·스매시·클리어) · 강도 8 이상/90분 이상/
+   *       주간 부하 급증. 같은 입력이면 항상 같은 결과(순수 함수) — 테스트가 이 성질을 씁니다. */
+  var TRUNK_CORE = {
+    title: '몸통 코어 · 허리 보호',
+    label: '세 동작 · 약 8분',
+    minutes: 8,
+    hardIntensity: 8,      /* 강도 10점 중 8 이상이면 몸통에 부하는 큰 날 */
+    longMinutes: 90,
+    weakWords: ['후위', '스매시', '클리어'],
+    noteWords: ['허리', '요통', '디스크'],
+    caution: '허리를 뒤로 젖히는 스트레칭(엎드려 상체 들기·서서 뒤로 젖히기)은 오늘은 건너뛰세요.',
+    source: 'Phomsoupha & Laffaye, Science & Sports 35:189-199, 2020 (DOI 10.1016/j.scispo.2020.01.002) · ' +
+      '이종하, J Korean Med Assoc 48(10):946-956, 2005 (DOI 10.5124/jkma.2005.48.10.946)',
+    sourceShort: '참고 논문 · Phomsoupha 2020 Science & Sports (부상 리뷰) · 이종하 2005 대한의학회지 (허리 과신전·안정화)',
+    tiers: {
+      low: {
+        label: '초심·D조', hold: '10초 × 3번', side: '10초 × 좌우 2번', bridge: '10회 × 2세트',
+        line: '초심·D조는 배에 힘이 들어간 채 10초만 버티는 것부터 — 숨을 참지 말고 세면서 하세요.'
+      },
+      mid: {
+        label: 'C조~A조', hold: '15초 × 3번', side: '15초 × 좌우 2번', bridge: '12회 × 2세트',
+        line: 'C조~A조는 15초 버티기 3번, 옆으로 버티기는 좌우 같은 시간 — 좌우 차이를 줄이는 게 목적이에요.'
+      },
+      high: {
+        label: '선수부·자강', hold: '20초 × 3번', side: '20초 × 좌우 2번', bridge: '15회 × 2세트',
+        line: '선수부·자강은 20초 버티기 3번까지 — 세트 사이 30초 쉬고, 마지막 세트에서도 허리가 뜨지 않는지 보세요.'
+      }
+    }
+  };
+  var TRUNK_CORE_STATS = {
+    minutes: TRUNK_CORE.minutes,
+    hardIntensity: TRUNK_CORE.hardIntensity,
+    longMinutes: TRUNK_CORE.longMinutes,
+    endOfSessionPct: 48,      /* [PHOM20] 훈련 후반에 생긴 부상 비중 */
+    backSharePct: [11, 16]    /* [PHOM20] 전체 배드민턴 부상 중 허리·등 비중 */
+  };
+
+  /* trunkGuide(painList, weakSkills, ctx)
+   *   ctx: { intensity, minutes, note, load:{zone}, level, todayPains, painLast }
+   *   → { on, level:'pain'|'past'|'note'|'weak'|'load', title, label, minutes, tier, tierLabel,
+   *       why[], reason, items[], advice, brief, stretchLine, rehabLine, note, source, sourceShort, stats } */
+  function trunkGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var intensity = ctx.intensity == null ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null ? null : Number(ctx.minutes);
+    var noteText = String(ctx.note || '');
+    var zone = (ctx.load && ctx.load.zone) || '';
+
+    var backPain = pains.indexOf('허리') >= 0;
+    /* 오늘 직접 고른 허리인지 — 최근 일지에서 가져온 통증이면 '오늘'이라고 쓰지 않습니다 */
+    var backToday = backPain && (ctx.todayPains == null || ctx.todayPains.indexOf('허리') >= 0);
+    var word = '';
+    for (var i = 0; i < TRUNK_CORE.noteWords.length; i++) {
+      if (noteText.indexOf(TRUNK_CORE.noteWords[i]) >= 0) { word = TRUNK_CORE.noteWords[i]; break; }
+    }
+    var weakSkill = '';
+    for (var j = 0; j < weak.length && !weakSkill; j++) {
+      var w = String(weak[j]);
+      for (var k = 0; k < TRUNK_CORE.weakWords.length; k++) {
+        if (w.indexOf(TRUNK_CORE.weakWords[k]) >= 0) { weakSkill = w; break; }
+      }
+    }
+    var hardDay = intensity != null && intensity >= TRUNK_CORE.hardIntensity;
+    var longDay = minutes != null && minutes >= TRUNK_CORE.longMinutes;
+    var heavyWeek = zone === 'spike';
+
+    var on = backPain || !!word || !!weakSkill || hardDay || longDay || heavyWeek;
+    var level = '';
+    if (backToday) level = 'pain';
+    else if (backPain) level = 'past';
+    else if (word) level = 'note';
+    else if (weakSkill) level = 'weak';
+    else if (hardDay || longDay || heavyWeek) level = 'load';
+
+    var tier = brakeTierOf(ctx.level);
+    var t = TRUNK_CORE.tiers[tier];
+
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        why: [], reason: '', items: [], advice: '', brief: '', stretchLine: '', rehabLine: '', note: '',
+        source: '', sourceShort: '', stats: TRUNK_CORE_STATS
+      };
+    }
+
+    var why = [];
+    if (backToday) why.push('허리 통증');
+    else if (backPain) why.push('최근 일지 허리 통증');
+    if (word) why.push('메모 ‘' + word + '’');
+    if (weakSkill) why.push(weakSkill + ' 약점');
+    if (hardDay) why.push('강도 ' + intensity);
+    if (longDay) why.push(minutes + '분');
+    if (heavyWeek && !hardDay && !longDay) why.push('주간 부하 급증');
+
+    /* 왜 이 세 동작인지 — 코트 말로 한 단락 (논문 용어·수치는 여기 없음) */
+    var base = '스매시·클리어처럼 몸통을 비트는 동작이 반복되면 허리 아래쪽 마디가 앞뒤로 흔들리기 쉬워요. ' +
+      '여기에 방향 전환까지 겹치면 몸통이 버텨 주지 못해 무릎에까지 부하가 몰립니다. ' +
+      '그래서 허리를 뒤로 젖히는 스트레칭 대신 배와 엉덩이로 몸통을 고정하는 버티기로 받쳐 줍니다.';
+
+    var reason = '';
+    if (level === 'pain') {
+      reason = '오늘 허리를 아픈 부위로 남겼어요. ' + base + ' ' + TRUNK_CORE.caution;
+    } else if (level === 'past') {
+      reason = painRecentLine(['허리'], ctx.painLast && ctx.painLast['허리']) + ' ' + base + ' ' + TRUNK_CORE.caution;
+    } else if (level === 'note') {
+      reason = '오늘 메모에 ‘' + word + '’이라고 적었어요. ' + base + ' ' + TRUNK_CORE.caution;
+    } else if (level === 'weak') {
+      reason = '오늘 ' + weakSkill + '을 약점으로 골랐어요. ' + base +
+        ' 후위에서 몸을 젖혀 치는 샷이 많은 만큼, 코트 전후로 몸통 버티기를 넣어 주세요.';
+    } else {
+      reason = '오늘은 ' + (longDay ? minutes + '분' : hardDay ? '강도 ' + intensity : '주간 부하가 늘어난 주') +
+        '로 몸통이 지치기 쉬운 날이에요. ' + base;
+    }
+
+    var advice = '';
+    if (level === 'pain') {
+      advice = '오늘은 스매시·클리어 개수를 절반으로. 허리를 젖히는 동작이 나오면 그 세트에서 끝내세요.';
+    } else if (level === 'past') {
+      advice = '최근에 아팠던 허리예요 — 오늘은 뒤로 젖히는 동작을 줄이고, 코트를 마친 뒤 세 동작으로 마무리하세요. 셔틀을 주울 때는 허리를 굽히지 말고 무릎을 굽혀 앉으세요.';
+    } else if (level === 'note') {
+      advice = '메모에 남긴 만큼 오늘은 뒤로 젖히는 동작을 줄이고, 코트 뒤 세 동작으로 허리를 먼저 받쳐 주세요.';
+    } else if (level === 'weak') {
+      advice = '코트 전 5분, 코트 후 5분 — 후위 샷을 많이 친 날은 세 동작을 한 번만 더 하세요.';
+    } else {
+      advice = '긴·센 날은 마지막에 허리가 먼저 풀려요 — 후반엔 스매시를 줄이고 코스로 승부하세요. 보강은 코트 뒤에 몰아서 하세요.';
+    }
+
+    var items = [
+      {
+        name: '배에 힘 주고 버티기 (' + t.hold + ')',
+        how: '누워서 무릎을 굽히고 허리를 바닥에 붙입니다. 반대 팔·다리를 천천히 뻗었다 돌아오는데, 허리가 바닥에서 뜨면 거기까지만 — 숨은 참지 말고 세면서 하세요.',
+        min: 3
+      },
+      {
+        name: '옆으로 버티기 좌우 같은 시간 (' + t.side + ')',
+        how: '옆으로 누워 팔꿈치와 발 옆면으로 버팁니다. 주로 치는 쪽만 길게 하지 말고 양쪽을 같은 시간으로 — 허리가 아래로 꺼지지 않게 배에 힘을 주세요.',
+        min: 3
+      },
+      {
+        name: '엉덩이 들기 (' + t.bridge + ')',
+        how: '누워서 발바닥을 바닥에 대고 엉덩이를 들어 올려 허리·엉덩이가 일직선이 되게 합니다. 허리를 젖혀 올리지 말고 배에 힘을 준 채 엉덩이로만 들어요.',
+        min: 2
+      }
+    ];
+
+    var brief = '';
+    if (level === 'pain' || level === 'past') {
+      brief = '몸통 코어 — 허리를 뒤로 젖히는 스트레칭 대신 배에 힘 주고 버티기 ' + t.hold +
+        ' + 옆으로 버티기 ' + t.side + ' + 엉덩이 들기 ' + t.bridge + '로 마무리하세요.';
+    } else if (level === 'note') {
+      brief = '몸통 코어 — 「' + word + '」이 남은 날은 뒤로 젖히기 대신 배에 힘 주고 버티기 ' + t.hold +
+        ' + 옆으로 버티기 ' + t.side + ' + 엉덩이 들기 ' + t.bridge + '를 넣으세요.';
+    } else {
+      brief = '몸통 코어 — 몸통이 지친 날은 코트 뒤 배에 힘 주고 버티기 ' + t.hold + ' + 옆으로 버티기 ' +
+        t.side + ' + 엉덩이 들기 ' + t.bridge + '로 허리를 받쳐 주세요.';
+    }
+
+    return {
+      on: true,
+      level: level,
+      title: TRUNK_CORE.title,
+      label: TRUNK_CORE.label,
+      minutes: TRUNK_CORE.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      why: why,
+      reason: reason,
+      items: items,
+      advice: advice,
+      line: t.line,
+      brief: brief,
+      /* 맞춤처방(스트레칭 · 회복)에 한 줄로 들어가는 문장 */
+      stretchLine: '허리 보호 — 뒤로 젖히는 스트레칭 대신 몸통 고정: 배에 힘 주고 버티기 ' + t.hold +
+        ' · 옆으로 버티기 ' + t.side + ' · 엉덩이 들기 ' + t.bridge + '.',
+      rehabLine: advice,
+      note: '통증이 3일 넘게 이어지거나 다리로 저림이 내려오면 진료를 먼저 받으세요. 세 동작은 통증 3/10 이하에서만 하세요.',
+      source: TRUNK_CORE.source,
+      sourceShort: TRUNK_CORE.sourceShort,
+      stats: TRUNK_CORE_STATS
+    };
+  }
+
+  /* ---------- 스플릿 스텝 0.3초 반대발 밀기 · 포핸드 런지 무릎 보호 (bm-v1.156.0) ----------
+   * [HSUEH16] Hsueh·Pan·Tsai (ISBS 2016) — 대학 엘리트 8명. 스플릿 스텝의 뜀은 상대 타구 후
+   *   0.014~0.037초에 시작, 0.117~0.138초에 착지. 이동 방향의 반대쪽 다리가 주 추진 다리였고,
+   *   상대 타구 후 0.3초 안에 최대 밀기 힘에 도달할 때 리턴이 효과적이었습니다.
+   * [WANG24] Wang 외 (Bioengineering 11(5):501, 2024) — 포핸드 런지에서 스플릿 스텝을 먼저 밟으면
+   *   발이 닿는 순간 고관절 벌림·돌림이 커지고 무릎 굽힘이 줄며, 첫 지면반력 피크의 하중률이 커집니다.
+   * → 기존 SPLIT_STEP(반응 시간·스탠스 폭)과 이어 붙여, '가는 발만 뻗지 말고 착지 순간 반대발로
+   *   바닥을 0.3초 안에 밀어 출발'을 급수·약점·무릎 통증에 맞춰 코칭합니다.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var PUSH_OFF = {
+    title: '스플릿 스텝 · 반대발 0.3초 밀기',
+    label: '실전 드릴 · 약 8분',
+    minutes: 8,
+    hopSec: [0.014, 0.037],     /* [HSUEH16] 상대 타구 → 스플릿 스텝 뜀 */
+    landSec: [0.117, 0.138],    /* [HSUEH16] 상대 타구 → 착지 */
+    peakSec: 0.3,               /* [HSUEH16] 최대 밀기 힘 도달 한계 */
+    footworkWords: ['풋워크', '수비'],
+    forecourtWords: ['헤어핀', '드롭'],
+    noteWords: ['풋워크', '스텝', '첫발', '출발', '반대발'],
+    source: 'Hsueh, Pan & Tsai, ISBS Proceedings 34th Int. Conf. of Biomechanics in Sport, 2016 · ' +
+      'Wang et al., Bioengineering 11(5):501, 2024 (DOI 10.3390/bioengineering11050501)',
+    sourceShort: '참고 논문 · Hsueh 2016 ISBS (스플릿 스텝 시간·반대발 밀기) · Wang 2024 Bioengineering (포핸드 런지)',
+    tiers: {
+      low: {
+        label: '초심~D조', drill: '첫발 세 방향', sets: '8개 × 2세트',
+        how: '파트너가 앞·왼쪽·오른쪽으로만 셔틀을 보냅니다. 상대 라켓이 공에 닿으면 발을 살짝 띄웠다 내려 스플릿 스텝, 착지하자마자 가는 쪽 반대발로 바닥을 밀고 첫발. 8개씩 2세트.'
+      },
+      mid: {
+        label: 'C~B조', drill: '네 방향 0.3초 첫발', sets: '12개 × 3세트',
+        how: '네트 앞·양옆·뒤 네 방향으로 번갈아 12개. 상대 라켓이 공에 닿은 순간부터 밀고 나가기까지 셋을 세기 전에 끝나는지 폰 초시계로 확인하세요. 세트 사이 60초.'
+      },
+      high: {
+        label: 'A~자강', drill: '멀티셔틀 첫발 반응', sets: '15개 × 3세트',
+        how: '멀티셔틀 15개를 네 방향으로 흘려 보내고, 매번 스플릿 스텝 → 반대발 밀기 → 첫발 → 리턴. 마지막 5개는 지친 상태에서도 반대발이 먼저 밀리는지 보세요.'
+      }
+    }
+  };
+  var PUSH_OFF_STATS = {
+    minutes: PUSH_OFF.minutes,
+    hopSec: PUSH_OFF.hopSec,
+    landSec: PUSH_OFF.landSec,
+    peakSec: PUSH_OFF.peakSec,
+    players: 8,
+    directions: 6,
+    stanceHeightRatio: SPLIT_STEP.stanceHeightRatio
+  };
+  /* 급수 → 스플릿 스텝 단계 (low 초심~D조 / mid C~B조 / high A조~자강) */
+  function pushTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 4 ? 'high' : 'mid');
+  }
+
+  /* pushOffGuide(painList, weakSkills, ctx)
+   *   ctx: { note, level, todayPains, painLast }
+   *   → { on, level:'knee'|'kneePast'|'footwork'|'forecourt'|'note', title, label, minutes,
+   *       tierLabel, cue[], drills[], reason, advice, brief, note, source, sourceShort, stats } */
+  function pushOffGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var noteText = String(ctx.note || '');
+
+    var kneePain = pains.indexOf('무릎') >= 0;
+    var kneeToday = kneePain && (ctx.todayPains == null || ctx.todayPains.indexOf('무릎') >= 0);
+    var footSkill = '';
+    var foreSkill = '';
+    for (var i = 0; i < weak.length && !footSkill; i++) {
+      var w = String(weak[i]);
+      for (var a = 0; a < PUSH_OFF.footworkWords.length; a++) {
+        if (w.indexOf(PUSH_OFF.footworkWords[a]) >= 0) { footSkill = w; break; }
+      }
+    }
+    for (var j = 0; j < weak.length && !foreSkill; j++) {
+      var f = String(weak[j]);
+      for (var b = 0; b < PUSH_OFF.forecourtWords.length; b++) {
+        if (f.indexOf(PUSH_OFF.forecourtWords[b]) >= 0) { foreSkill = f; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < PUSH_OFF.noteWords.length; k++) {
+      if (noteText.indexOf(PUSH_OFF.noteWords[k]) >= 0) { word = PUSH_OFF.noteWords[k]; break; }
+    }
+
+    var on = kneePain || !!footSkill || !!foreSkill || !!word;
+    var level = '';
+    if (kneeToday) level = 'knee';
+    else if (kneePain) level = 'kneePast';
+    else if (footSkill) level = 'footwork';
+    else if (foreSkill) level = 'forecourt';
+    else if (word) level = 'note';
+
+    var tier = pushTierOf(ctx.level);
+    var t = PUSH_OFF.tiers[tier];
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        cue: [], drills: [], reason: '', advice: '', brief: '', note: '',
+        source: '', sourceShort: '', stats: PUSH_OFF_STATS
+      };
+    }
+
+    /* 코트에서 바로 쓰는 코치 포인트 — 셔틀을 보고 뛰지 말고, 상대 라켓을 보고 미리 발을 띄웁니다 */
+    var cue = [
+      '상대 라켓이 셔틀에 닿는 순간 발이 살짝 떴다가 내려오게 — 뜨는 건 상대 타구 직후, 내려오는 순간이 출발 준비예요.',
+      '착지하자마자 가는 쪽 반대발로 바닥을 밀기 — 가는 발만 뻗으면 반대발이 늦게 따라와 첫발이 안 나갑니다.',
+      '밀고 나가는 데까지 0.3초 — 상대가 공을 떠난 뒤 셋을 세기 전에 이미 나가 있어야 해요. 폰으로 옆에서 찍어 첫발 순간을 확인하세요.'
+    ];
+    if (kneePain) {
+      cue.push('포핸드 런지는 무릎이 발끝을 넘지 않게, 엉덩이를 낮게 내려 앉으며 나가기 — 스플릿 스텝을 먼저 밟으면 착지할 때 무릎이 덜 굽어요.');
+    }
+
+    var drills = [{
+      name: t.drill,
+      sets: t.sets,
+      how: t.how
+    }];
+
+    var reason = '';
+    if (kneeToday) {
+      reason = '오늘 무릎을 아픈 부위로 남겼어요. 스플릿 스텝 없이 발부터 길게 뻗으면 착지할 때 그 힘이 앞무릎에 그대로 걸립니다. ' +
+        '스플릿 스텝을 먼저 밟으면 발이 닿는 순간 엉덩이가 돌아가고 무릎이 덜 굽어서, 첫발도 빨라지고 무릎 부담도 줄어요.';
+    } else if (kneePain) {
+      reason = painRecentLine(['무릎'], ctx.painLast && ctx.painLast['무릎']) + ' ' +
+        '스플릿 스텝 없이 발부터 길게 뻗으면 착지할 때 그 힘이 앞무릎에 그대로 걸립니다. 스플릿 스텝을 먼저 밟으면 착지 순간 무릎이 덜 굽어 첫발과 무릎을 같이 지킬 수 있어요.';
+    } else if (level === 'footwork') {
+      reason = '오늘 ' + footSkill + '를 약점으로 골랐어요. 풋워크가 느린 건 발이 느려서가 아니라 출발이 늦어서인 경우가 많아요. ' +
+        '상대가 치는 순간 살짝 떴다 내려와(스플릿 스텝) 착지하자마자 가는 쪽 반대발로 바닥을 밀면, 가는 발만 뻗는 것보다 첫발이 훨씬 빨리 나갑니다.';
+    } else if (level === 'forecourt') {
+      reason = '오늘 ' + foreSkill + '를 약점으로 골랐어요. 헤어핀·드롭처럼 앞으로 나가야 하는 공은 발부터 나가면 늦습니다. ' +
+        '스플릿 스텝으로 한 번 받아 준 뒤 반대발로 밀고 나가면 네트 앞에서 몸이 서고, 착지할 때 무릎도 덜 굽어요.';
+    } else {
+      reason = '메모에 ‘' + word + '’ 이야기가 있어요. 출발이 늦으면 공을 봐 놓고도 한 걸음 늦습니다. ' +
+        '스플릿 스텝으로 한 번 받아 준 뒤 반대발로 밀고 나가면 첫발이 빨라지고, 착지할 때 무릎에 걸리는 힘도 줄어요.';
+    }
+
+    var advice = '';
+    if (kneePain) {
+      advice = '스플릿 스텝을 먼저 밟고 반대발로 밀어 나가되, 무릎이 발끝을 넘지 않게 엉덩이를 낮게 — 아프면 그 세트에서 끝내세요.';
+    } else {
+      advice = '상대 라켓이 공에 닿을 때 발을 살짝 띄웠다 내려 스플릿 스텝 — 착지하자마자 가는 쪽 반대발로 0.3초 안에 밀고 첫발. 가는 발만 뻗지 않기.';
+    }
+
+    var brief = '';
+    if (kneePain) {
+      brief = '무릎 보호 — 스플릿 스텝을 먼저 밟고 반대발로 0.3초 안에 밀어, 무릎이 발끝을 넘지 않게 나가세요. ' + t.drill + ' ' + t.sets + '.';
+    } else {
+      brief = '스플릿 스텝 — 상대가 치는 순간 살짝 떴다 내려와 가는 쪽 반대발로 0.3초 안에 바닥을 밀고 출발하세요. ' +
+        t.drill + ' ' + t.sets + '.';
+    }
+
+    return {
+      on: true,
+      level: level,
+      title: PUSH_OFF.title,
+      label: PUSH_OFF.label,
+      minutes: PUSH_OFF.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      drillLine: '풋워크 — 스플릿 스텝 뒤 반대발로 0.3초 안에 밀고 출발(' + t.drill + ' ' + t.sets + ').',
+      note: '가는 발만 앞으로 뻗으면 반대발이 늦게 따라와 첫발이 밀리지 않아요. 스플릿 스텝 → 착지 → 반대발 밀기를 한 동작으로 묶어 익히세요.',
+      source: PUSH_OFF.source,
+      sourceShort: PUSH_OFF.sourceShort,
+      stats: PUSH_OFF_STATS
+    };
+  }
+
   /* ---------- 전완 회내(Pronation) — 스매시·클리어 속도의 핵심 (bm-v1.107.0) ----------
    * [PHOM20P] Phomsoupha·Jeuvrey·Laffaye (2020), Human Sport Medicine 20(2):99-107
    *   (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.
@@ -3975,6 +4355,15 @@
     /* 발목 재발 방지 (bm-v1.151.0) — 발목·발 통증이나 메모(접질·삐끗)가 있을 때만 켜집니다.
      * 진단 한 줄과 관절 보호 카드가 같은 결과를 함께 씁니다. */
     var ankle = ankleGuide(painList, { note: noteText, level: level, todayPains: painToday, painLast: painLast });
+    /* 몸통 코어·허리 보호 (bm-v1.156.0) — 허리 통증·후위/스매시/클리어 약점·센 날/긴 날에 켜집니다. */
+    var trunk = trunkGuide(painList, realWeak, {
+      intensity: intensity, minutes: minutes, note: noteText, load: load, level: level,
+      todayPains: painToday, painLast: painLast
+    });
+    /* 스플릿 스텝 첫발 (bm-v1.156.0) — 풋워크/수비/헤어핀/드롭 약점·무릎 통증·메모(스텝)에 켜집니다. */
+    var pushOff = pushOffGuide(painList, realWeak, {
+      note: noteText, level: level, todayPains: painToday, painLast: painLast
+    });
 
     /* ---------- 점수 ---------- */
     var scoreIdx = 60;
@@ -4088,6 +4477,15 @@
     if (ankle.on && ankle.level === 'note') {
       insights.push({ icon: 'alert', label: '발목 균형', detail: ankle.brief });
     }
+    /* 몸통 코어·스플릿 스텝 (bm-v1.156.0)
+     *   통증·오늘 고른 약점으로 켜진 카드는 아래 splice에서 앞으로 올리고, 여기서는
+     *   그 밖의 날(피로·기본 약점)만 뒤에 붙입니다 — 진단 여섯 줄을 밀어내지 않게. */
+    if (trunk.on && trunk.level !== 'pain' && trunk.level !== 'past') {
+      insights.push({ icon: 'gauge', label: trunk.title, detail: trunk.brief });
+    }
+    if (pushOff.on && pushOff.level !== 'knee') {
+      insights.push({ icon: 'weak', label: '스플릿 스텝 첫발', detail: pushOff.brief });
+    }
     if (streakDays >= 3) {
       insights.push({ icon: 'fire', label: streakDays + '일 연속 기록', detail: streakDays >= 5 ? '대단해요. 다만 5일 넘으면 하루는 완전 휴식이 실력에 더 좋습니다.' : '꾸준함이 제일 큰 무기예요.' });
     }
@@ -4132,6 +4530,14 @@
         label: '스매시 타점·점프 힘',
         detail: smashPoint.short || smashPoint.brief
       });
+    }
+    /* 허리 통증 — 몸통 코어를 앞쪽에 (bm-v1.156.0). 오늘 고른 약점·피로로 켜진 날은 뒤에 붙어 있습니다. */
+    var frontAt = (pace.level === 'brake' ? 1 : 0) + (jump.on ? 1 : 0) + (smashPoint.on ? 1 : 0);
+    if (trunk.on && (trunk.level === 'pain' || trunk.level === 'past')) {
+      insights.splice(frontAt++, 0, { icon: 'alert', label: trunk.title, detail: trunk.brief });
+    }
+    if (pushOff.on && pushOff.level === 'knee') {
+      insights.splice(frontAt++, 0, { icon: 'alert', label: '스플릿 스텝 첫발', detail: pushOff.brief });
     }
     if (pace.level === 'brake' && load.zone) {
       /* 부하 조언에도 같은 브레이크 문구를 맨 앞에 둡니다 */
@@ -4216,6 +4622,12 @@
       if (shoulderBrake.level !== 'pain') {
         care.rehab = U.uniq(care.rehab.concat([shoulderBrake.rehabLine])).slice(0, 6);
       }
+    }
+    /* 몸통 코어·허리 보호 (bm-v1.156.0) — 스트레칭 처방은 '허리를 뒤로 젖히는 스트레칭 대신 버티기'로
+     * 앞에 두고, 회복 처방에는 그날 강도 안내를 한 줄 더합니다. */
+    if (trunk.on) {
+      care.stretch = U.uniq([trunk.stretchLine].concat(care.stretch)).slice(0, 6);
+      care.rehab = U.uniq(care.rehab.concat([trunk.rehabLine])).slice(0, 6);
     }
     care.stop = painToday.length ? PAIN_RULE.stop : '';
     /* 수분 카드가 켜진 날은 '회복' 처방에도 한 줄 — 코트에서 바로 쓸 수 있게 (bm-v1.101.0) */
@@ -4317,6 +4729,9 @@
       pronation: pronation,
       shoulderBrake: shoulderBrake,
       smashPoint: smashPoint,
+      /* bm-v1.156.0 — 몸통 코어·허리 보호 · 스플릿 스텝 반대발 밀기 */
+      trunk: trunk,
+      pushOff: pushOff,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -4375,6 +4790,9 @@
     mentalFatigue: mentalFatigue, MENTAL: MENTAL, MENTAL_STATS: MENTAL_STATS,
     shoulderBrakeGuide: shoulderBrakeGuide, SHOULDER_LOAD: SHOULDER_LOAD, SHOULDER_LOAD_STATS: SHOULDER_LOAD_STATS,
     smashPointGuide: smashPointGuide, SMASH_POINT: SMASH_POINT, SMASH_POINT_STATS: SMASH_POINT_STATS,
+    /* bm-v1.156.0 — 몸통 코어 안정화·허리 과신전 보호 · 스플릿 스텝 0.3초 반대발 밀기 */
+    trunkGuide: trunkGuide, TRUNK_CORE: TRUNK_CORE, TRUNK_CORE_STATS: TRUNK_CORE_STATS,
+    pushOffGuide: pushOffGuide, PUSH_OFF: PUSH_OFF, PUSH_OFF_STATS: PUSH_OFF_STATS, pushTierOf: pushTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

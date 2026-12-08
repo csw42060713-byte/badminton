@@ -230,15 +230,15 @@
    * ========================================================= */
   test('v1.108 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.155.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.155.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.155.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.156.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.156.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.156.0'", 'push 버전');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.155.0', 'TWA 이름');
-    eq(twa.appVersion, '1.155.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 149, 'TWA 업로드 코드 +1');
-    includes(readRoot('README.md'), 'bm-v1.155.0', 'README 변경 이력');
-    includes(readRoot('sw.js'), 'bm-v1.155.0', 'sw 변경 이력');
+    eq(twa.appVersionName, '1.156.0', 'TWA 이름');
+    eq(twa.appVersion, '1.156.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 150, 'TWA 업로드 코드 +1');
+    includes(readRoot('README.md'), 'bm-v1.156.0', 'README 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.156.0', 'sw 변경 이력');
     includes(readRoot('test/run.js'), 'v1107.test.js', '테스트 목록');
     includes(readRoot('js/ai.js'), '[PHOM20P]', '출처 주석');
     includes(readRoot('js/ai.js'), '10.14529/hsm200212', 'DOI 주석');

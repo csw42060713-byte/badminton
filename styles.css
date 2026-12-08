@@ -10579,3 +10579,11 @@ html, body {
 
 /* 하단 탭 배지 — 새 메시지가 없고 받은 요청만 남았을 때는 색을 달리해 오해를 줄입니다 */
 .nav__badge.is-req { background: var(--accent); color: #fff; }
+
+/* bm-v1.156.0 — 몸통 코어(허리 보호) · 스플릿 스텝 카드
+ * 관절 보호 접기와 '자세히 보기' 안에 붙는 카드라 새 접기는 만들지 않고,
+ * 허리가 아픈 날 · 무릎이 아픈 날의 제목만 경고 색으로 세워 코트에서 바로 눈에 들어오게 합니다. */
+.planbox[data-trunk] .bullets,
+.planbox[data-pushoff] .bullets { margin-top: 6px; }
+.planbox[data-trunk="pain"] > .planbox__t:first-child,
+.planbox[data-pushoff="knee"] > .planbox__t:first-child { color: var(--warn); }

@@ -635,6 +635,7 @@
     if (an.flow && an.flow.count) bits.push('경기 흐름');
     if (an.load && an.load.zone) bits.push('부하 점검');
     if (an.balance && an.balance.on) bits.push('훈련 균형');
+    if (an.pushOff && an.pushOff.on) bits.push('스플릿 스텝');
     if (partners && partners.length) bits.push('파트너 승률');
     return '<details class="fold fold--ai" data-fold="ai-detail">' +
       '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
@@ -642,6 +643,7 @@
       '<div class="fold__body">' +
       ((an.insights || []).length ? '<ul class="insights">' + an.insights.map(insightRow).join('') + '</ul>' : '') +
       smashPointBlock(an && an.smashPoint) +
+      pushOffBlock(an && an.pushOff) +
       (partners && partners.length
         ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
           partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
@@ -1006,6 +1008,51 @@
       '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div>';
   }
 
+  /* 스플릿 스텝 반대발 밀기 (bm-v1.156.0)
+   *   급수·약점(풋워크/수비/헤어핀/드롭)·무릎 통증에 따라 코치 포인트와 실전 드릴을 줍니다.
+   *   '자세히 보기' 안, 스매시 타점 카드 바로 뒤에 붙어 기술 문제 → 출발 순서로 읽힙니다.
+   *   겉면은 제목 + 오늘 한 줄, 코치 포인트·드릴·근거는 한 접기에 담습니다(스매시 카드와 같은 모양). */
+  function pushOffBlock(p) {
+    if (!p || !p.on) return '';
+    var cue = (p.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (p.drills || []).map(function (d) {
+      return '<li><b>' + U.esc(d.name) + '</b> · ' + U.esc(d.sets) + ' — ' + U.esc(d.how) + '</li>';
+    }).join('');
+    var nDrill = (p.drills || []).length;
+    return '<div class="planbox mt8" data-pushoff="' + U.esc(p.level) + '">' +
+      '<p class="planbox__t">' + U.esc(p.title) + ' · ' + U.esc(p.label) + '</p>' +
+      (p.advice ? '<p class="planbox__v" data-pushoff-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(p.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="pushoff">' +
+      '<summary class="fold__sum"><span>코치 포인트 · 실전 드릴 <small>스플릿 → 반대발 밀기 → 첫발' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (cue ? '<ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(p.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (p.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(p.reason) + '</p>' : '') +
+      (p.note ? '<p class="planbox__v">' + U.esc(p.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(p.sourceShort || p.source) + '</p></div></details></div>';
+  }
+
+  /* 몸통 코어 · 허리 보호 (bm-v1.156.0)
+   *   허리 통증·후위/스매시 약점·센 날/긴 날에만 관절 보호 접기 안에 붙습니다.
+   *   '허리를 뒤로 젖히는 스트레칭은 건너뛰기'를 목록보다 먼저 읽히게 두고,
+   *   논문 수치는 맨 아래 '참고 논문' 한 줄에만 둡니다. */
+  function trunkBlock(t) {
+    if (!t || !t.on) return '';
+    var items = (t.items || []).map(function (it) {
+      return '<li><b>' + U.esc(it.name) + '</b> — ' + U.esc(it.how) + '</li>';
+    }).join('');
+    return '<div class="planbox mt8" data-trunk="' + U.esc(t.level) + '">' +
+      '<p class="planbox__t">' + U.esc(t.title) + ' · ' + U.esc(t.label) + '</p>' +
+      '<p class="planbox__v">' + U.esc(t.reason) + '</p>' +
+      (items ? '<p class="planbox__t mt8">허리를 젖히지 말고 이렇게</p><ul class="bullets">' + items + '</ul>' : '') +
+      (t.line ? '<p class="planbox__v">' + U.esc(t.line) + '</p>' : '') +
+      (t.advice ? '<p class="planbox__t mt8">오늘 강도</p><p class="planbox__v">' + U.esc(t.advice) + '</p>' : '') +
+      (t.note ? '<p class="planbox__v">' + U.esc(t.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(t.sourceShort || t.source) + '</p></div>';
+  }
+
   function guardFold(an) {
     var g = an && an.guard;
     if (!g) return '';
@@ -1017,8 +1064,9 @@
     var pr = an && an.pronation;
     var prHtml = pronationBlock(pr);
     var akHtml = ankleBlock(an && an.ankle);
-    if (!blocks.length && !prHtml && !akHtml) return '';
-    var small = [g.label, (pr && pr.on) ? pr.label : '', akHtml ? '발목 균형' : ''].filter(Boolean).join(' · ');
+    var trHtml = trunkBlock(an && an.trunk);
+    if (!blocks.length && !prHtml && !akHtml && !trHtml) return '';
+    var small = [g.label, (pr && pr.on) ? pr.label : '', akHtml ? '발목 균형' : '', trHtml ? '몸통 코어' : ''].filter(Boolean).join(' · ');
     /* 발목 균형 카드는 같은 하체 카드 바로 아래에 붙입니다 — 오늘 발목 통증이면 맨 위로 */
     var body = blocks.map(guardBlock);
     if (akHtml) {
@@ -1027,6 +1075,7 @@
       else if (an.ankle && an.ankle.level === 'pain') body.unshift(akHtml);
       else body.push(akHtml);
     }
+    if (trHtml) body.push(trHtml);
     return '<details class="fold fold--ai" data-fold="guard">' +
       '<summary class="fold__sum"><span>관절 보호 체크 <small>' + U.esc(small || (pr && pr.title) || '') + '</small></span>' +
       '<i class="fold__val">' + (blocks.length ? blocks.length + '부위' : '교정') + '</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
