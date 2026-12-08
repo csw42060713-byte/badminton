@@ -859,6 +859,9 @@
             UI.toast('지금은 광고를 볼 수 없어요 · 잠시 뒤 다시 시도해 주세요');
           } else if (res && res.reason === 'no_store') {
             UI.toast('지금은 하트를 받을 수 없어요 · 아래 출석·후기 좋아요로 받아 보세요', 'error');
+          } else if (res && res.message) {
+            /* bm-v1.154.0 (Day 19) — 서버가 이유를 알려 줬으면 그 말 그대로(오프라인·로그인) */
+            UI.toast(res.message, 'error');
           } else {
             /* bm-v1.154.0 (Day 19) — 네트워크·알 수 없는 실패도 '다음에 무엇을 하면 되는지'까지 */
             UI.toast('하트를 받지 못했어요 · 잠시 뒤 다시 시도하거나 아래 출석으로 받아 보세요', 'error');
