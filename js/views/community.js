@@ -15,14 +15,19 @@
   var lastPostAt = 0;     /* 방금 올린 시각 — 올리기 연타로 '내용을 입력해 주세요'가 뜨지 않게 */
 
   /* 작성칸 안내 문구 — '게스트 모집'은 모집 칸만 채워도 올라가서 그렇게 알려 줍니다
-   * (bm-v1.39.1: 본문을 비운 채 모집 칸만 채우고 올리다가 막히던 문제) */
+   * (bm-v1.39.1: 본문을 비운 채 모집 칸만 채우고 올리다가 막히던 문제)
+   *
+   * 2026-12-07 저녁 점검 — '용품'은 안내가 바뀌는데 '경기 후기'는 기본 문구 그대로라
+   * 말머리를 골라도 무엇을 쓰는 칸인지 구분되지 않았습니다.
+   * 말머리마다 다른 한 줄을 두고, '자유'는 경기 이야기로 좁히지 않은 기본 문구를 씁니다. */
   function composerHint(topic) {
     var t = D.normalizeTopic(topic);
     if (t === D.MEET.topic) return D.MEET.topic + ' 한마디 (비워 두어도 올라가요)';
     if (t === (D.GYM_REVIEW && D.GYM_REVIEW.topic)) return '바닥·조명·주차는 어땠어요? 한 줄 남겨보세요';
     if (t === '용품') return '써 본 라켓·스트링·그립은 어땠어요?';
-    if (t === '후기') return '오늘 경기 어땠어요? 한 줄 남겨보세요';
-    return '오늘 경기 어땠어요? 한 줄 남겨보세요';
+    if (t === '후기') return '오늘 친 경기, 점수와 어땠는지 한 줄';
+    if (t === '일지') return '오늘 훈련 어땠어요? 기록 그대로 옮겨 적어도 좋아요';
+    return '배드민턴 이야기 아무거나 한 줄';
   }
 
   /* 말머리 이름표 — 저장 값(후기·용품·체육관 후기)은 그대로 두고 화면 글자만 뚜렷하게
@@ -241,12 +246,12 @@
   function postBodyText(p) {
     var raw = String((p && p.text) == null ? '' : p.text);
     var g = D.gymReviewOf(p);
-    if (!g) return raw;
+    if (!g) return D.tidyDayGap(raw);
     var lines = raw.split('\n');
     if (lines.length && lines[0].indexOf('🏟️ ') === 0) lines.shift();
     var summary = D.gymReviewText(g);
     if (summary && lines.length && lines[0].trim() === summary) lines.shift();
-    return lines.join('\n').trim();
+    return D.tidyDayGap(lines.join('\n').trim());
   }
 
   /* 모집글의 '어디 체육관' — 등록된 체육관과 이어지면 이름을 눌러 지도(주소·코트 수)를

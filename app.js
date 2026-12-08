@@ -18,6 +18,14 @@
     { id: 'my', label: 'MY', icon: 'my' }
   ];
 
+  /* 2026-12-07 저녁 점검 — 탭마다 주소(#/matching)가 있는데, 줄여 쓴 주소(#/match)로
+   * 들어오면 그 탭이 아닌 '일지 & AI'로 떨어졌습니다. 자주 쓰는 다른 이름을 받아 줍니다. */
+  var TAB_ALIAS = { match: 'matching', matches: 'matching', logs: 'log', board: 'community', me: 'my' };
+  function tabAlias(id) {
+    var s = String(id == null ? '' : id).trim().toLowerCase();
+    return TAB_ALIAS[s] || s;
+  }
+
   var store = null;
   var ctx = null;
   var currentTab = null;
@@ -92,16 +100,28 @@
       var matchBtn = nav.querySelector('[data-tab="matching"]');
       if (matchBtn) {
         var badge = matchBtn.querySelector('.nav__badge');
-        /* 매칭 탭 배지: 안 읽은 메시지 + 나에게 온 대기 중인 요청 */
+        /* 매칭 탭 배지: 안 읽은 메시지 + 나에게 온 대기 중인 요청
+         * 2026-12-07 저녁 점검 — 숫자만으로는 '안 읽은 메시지 1'인지 '받은 요청 1'인지
+         * 알 수 없어, 읽고 나와도 배지가 남는 것처럼 보였습니다.
+         * → 어느 쪽인지 이름을 붙이고(aria-label·title), 메시지가 없고 요청만 남았을 때는
+         *   색을 달리해 '새 메시지' 배지로 오해하지 않게 합니다. */
         var meKey = state.me && state.me.key;
         var pendingReq = (state.data.requests || []).filter(function (r) {
           return r.target === meKey && r.status === '대기';
         }).length;
-        var unread = (state.data.unread || 0) + pendingReq;
+        var unreadMsg = state.data.unread || 0;
+        var unread = unreadMsg + pendingReq;
         if (badge) {
           badge.textContent = unread > 9 ? '9+' : String(unread);
           badge.hidden = !unread;
+          badge.className = 'nav__badge' + (unreadMsg ? ' is-msg' : ' is-req');
         }
+        var why = [];
+        if (unreadMsg) why.push('새 메시지 ' + unreadMsg + '개');
+        if (pendingReq) why.push('받은 매칭 요청 ' + pendingReq + '개');
+        var navLabel = '1:1 매칭' + (why.length ? ' · ' + why.join(' · ') : '');
+        matchBtn.setAttribute('aria-label', navLabel);
+        matchBtn.setAttribute('title', navLabel);
       }
     }
     var theme = (state.me && state.me.theme && state.me.theme.theme) || 'th_def';
@@ -236,6 +256,7 @@
   }
 
   /* ---------- 1:1 채팅(DM) 패널 ---------- */
+  var markingRead = false;
   function paintDm(state) {
     var host = el('dm');
     if (!host) return;
@@ -252,6 +273,19 @@
       return;
     }
     var active = document.activeElement;
+    /* 2026-12-07 저녁 점검 — 대화방을 열어 둔 채로 새 메시지가 오면, 방을 나갔다 다시 들어와야
+     * 배지가 사라졌습니다. 화면에 보이는 방이면 그 자리에서 읽음으로 남깁니다. */
+    if (!markingRead && state.ui.chatRoom) {
+      var openThread = (state.data.threads || []).filter(function (t) {
+        return String(t.roomId) === String(state.ui.chatRoom);
+      })[0];
+      if (openThread && openThread.unread) {
+        markingRead = true;
+        try { store.actions.markChatRead(openThread.roomId, openThread.other || ''); }
+        catch (e) { /* 읽음 표시 실패는 화면을 막지 않습니다 */ }
+        markingRead = false;
+      }
+    }
     var keep = null;
     /* 입력 중인 글은 다시 그려도 그대로 남깁니다(새 소식 폴링으로 화면이 갱신될 때) */
     var liveInput = host.querySelector('[data-dm-input]');
@@ -435,7 +469,40 @@
   var pollTimer = null;
   var heartTimer = null;
 
+  /* ---------- Escape 키로 겹쳐 열린 화면 닫기 (2026-12-07 저녁 점검) ----------
+   *  데스크톱 브라우저·키보드에서 1:1 채팅 서랍이 Escape 로 닫히지 않아
+   *  마우스로만 닫을 수 있었습니다. 위에 열린 것부터 한 번에 하나씩 닫습니다.
+   *    ① 바텀시트 ② 대화방(방 → 목록) ③ 채팅 서랍
+   *  편지지·점수판처럼 자기 닫기를 스스로 관리하는 화면이 위에 있으면 건드리지 않습니다. */
+  function bindEscapeClose() {
+    if (typeof document === 'undefined' || bindEscapeClose.bound) return;
+    bindEscapeClose.bound = true;
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
+      if (ev.defaultPrevented || !store || gated || !store.state.ready) return;
+      var sheet = document.getElementById('sheet');
+      if (sheet && sheet.classList.contains('is-on')) {
+        ev.preventDefault();
+        UI.closeSheet();
+        return;
+      }
+      var lfly = document.getElementById('letterfly');
+      if (lfly && lfly.classList.contains('is-open')) return;   /* 편지지는 자기 방식으로 닫힙니다 */
+      var ui = store.state.ui || {};
+      if (ui.chatOpen && ui.chatRoom) {
+        ev.preventDefault();
+        store.actions.closeChat();          /* 대화방 → 대화 목록 */
+        return;
+      }
+      if (ui.chatOpen) {
+        ev.preventDefault();
+        store.actions.closeChats();         /* 대화 목록(서랍) → 본 화면 */
+      }
+    });
+  }
+
   function startWatchers() {
+    bindEscapeClose();
     if (typeof setInterval !== 'function') return;
     if (!pollTimer) {
       pollTimer = setInterval(function () {
@@ -974,13 +1041,19 @@
     BM.app.ctx = ctx;
     store.subscribe(onChange);
 
-    var startTab = (location.hash || '').replace('#/', '') || 'log';
+    var startRaw = (location.hash || '').replace('#/', '') || 'log';
+    var startTab = tabAlias(startRaw);
+    var startAliased = startTab !== startRaw;
     /* bm-v1.77.0 — 푸시 알림이 '#/chat/<방>' 으로 열어 준 경우: 채팅 목록 + 그 방까지 연다 */
     var startRoom = '';
     var roomHit = /^chat\/([A-Za-z0-9_-]{1,40})$/.exec(String(startTab));
-    if (roomHit) { startRoom = roomHit[1]; startTab = 'matching'; }
-    if (!TABS.some(function (t) { return t.id === startTab; })) startTab = 'log';
+    if (roomHit) { startRoom = roomHit[1]; startTab = 'matching'; startAliased = false; }
+    if (!TABS.some(function (t) { return t.id === startTab; })) { startTab = 'log'; startAliased = false; }
     store.state.ui.tab = startTab;
+    /* 줄여 쓴 주소(#/match)는 매칭 탭으로 열고, 주소도 정식 이름으로 맞춥니다 */
+    if (startAliased) {
+      try { history.replaceState(null, '', '#/' + startTab); } catch (e) { /* 무시 */ }
+    }
 
     store.actions.init().then(function () {
       if (!store) return;
@@ -1191,8 +1264,14 @@
 
     window.addEventListener('hashchange', function () {
       if (!store || gated) return;
-      var id = (location.hash || '').replace('#/', '');
-      if (TABS.some(function (t) { return t.id === id; })) store.actions.setTab(id);
+      var raw = (location.hash || '').replace('#/', '');
+      var id = tabAlias(raw);
+      if (!TABS.some(function (t) { return t.id === id; })) return;
+      store.actions.setTab(id);
+      /* #/match 처럼 줄여 쓴 주소도 정식 주소로 바꿔 둡니다(같은 탭에 머무는 경우 포함) */
+      if (id !== raw) {
+        try { history.replaceState(null, '', '#/' + id); } catch (e) { /* 무시 */ }
+      }
     });
   }
 
@@ -1271,7 +1350,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.154.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.155.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -3988,10 +3988,23 @@
       var vpanel = (BM.sharevideo && BM.sharevideo.panelHtml)
         ? BM.sharevideo.panelHtml(specOf(ctx))
         : '<p class="notice sc__notice">영상 미리보기를 불러오지 못했어요. 카드로 돌아가 주세요.</p>';
+      /* bm-v1.153.0 — 영상 화면 안에서 바로 다른 일지로 바꿔 다시 만들 수 있게
+       * (전에는 카드로 돌아가 세부 옵션을 거쳐야 했습니다 — 2026-12-08 06시 점검) */
+      var vpick = '';
+      if (records.length > 1) {
+        var vtexts = logPickTexts(records);
+        var vcur = (rec && rec.id) || (records[0] && records[0].id) || '';
+        vpick = '<label class="flabel sc__vpick"><span>어느 일지로 만들까요</span>' +
+          '<select data-sc-vrecord aria-label="영상으로 만들 일지">' +
+          records.map(function (r, i) {
+            return '<option value="' + U.esc(r.id) + '"' + (String(r.id) === String(vcur) ? ' selected' : '') + '>' +
+              U.esc(vtexts[i]) + '</option>';
+          }).join('') + '</select></label>';
+      }
       var vbar = '<div class="sc__savebar">' +
         '<button type="button" class="btn btn--primary btn--big" data-sc-vsave>' +
         BM.ui.icon('send') + '<span>영상 저장 · 인스타 공유</span></button></div>';
-      return modeTabs + vguide + vpanel + vbar;
+      return modeTabs + vguide + vpick + vpanel + vbar;
     }
 
     /* 한 줄 안내 — 3초 안에 무엇을 할지 */
@@ -4820,6 +4833,8 @@
         });
 
         node.addEventListener('input', function (ev) {
+          /* 영상 화면의 일지 고르기 — 'change'에서 한 번만 처리합니다 */
+          if (ev.target.closest('[data-sc-vrecord]')) return;
           /* 사진 확대 슬라이더 — 끄는 동안 바로 따라 그립니다 */
           var zr = ev.target.closest('[data-sc-zoom]');
           if (zr) {
@@ -4845,6 +4860,16 @@
         });
 
         node.addEventListener('change', function (ev) {
+          /* bm-v1.153.0 — 버스트 영상 화면에서 일지를 바꾸면 그 기록으로 영상을 다시 만듭니다 */
+          var vsel = ev.target.closest('[data-sc-vrecord]');
+          if (vsel) {
+            var vid = vsel.value;
+            if (String(ui.recordId || '') === String(vid)) return;
+            ui.recordId = vid;
+            if (BM.ui && BM.ui.haptic) BM.ui.haptic(8);
+            refresh();
+            return;
+          }
           /* 파트너·라이벌 이름이 정해지면 전적·맞춤 도발 칩을 새로 만듭니다 */
           var nf = ev.target.closest('[data-sc-field]');
           var nname = nf ? nf.getAttribute('data-sc-field') : '';

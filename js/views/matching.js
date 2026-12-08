@@ -714,24 +714,39 @@
     return '<ul class="roomlist">' + rooms.map(function (r) {
       var group = r.kind === 'group';
       var rp = group ? null : personOf(state, r.other);
-      return '<li class="room' + (group ? ' room--group' : '') + '" data-open-chat="' + U.esc(r.roomId) + '" data-other="' + U.esc(r.other) + '">' +
+      /* 2026-12-07 저녁 점검 — 어떤 대화에 새 메시지가 왔는지 행에서 바로 보이게.
+       *  예전에는 오른쪽 숫자 배지만 있어 목록만 훑어서는 알기 어려웠습니다. */
+      var nu = r.unread || 0;
+      var who = group ? (r.title || D.MEET.roomLabel) : (rp && rp.nick) || '회원';
+      return '<li class="room' + (group ? ' room--group' : '') + (nu ? ' is-new' : '') + '"' +
+        ' data-open-chat="' + U.esc(r.roomId) + '" data-other="' + U.esc(r.other) + '"' +
+        (nu ? ' aria-label="' + U.esc(who + ' · 새 메시지 ' + nu + '개 · 눌러서 읽기') + '"' : '') + '>' +
         (group
           ? '<span class="dmgroupav dmgroupav--sm" aria-hidden="true">' + UI.icon('users') + '</span>'
           : UI.avatar(rp, 42)) +
-        '<div class="room__mid"><strong>' + U.esc(group ? (r.title || D.MEET.roomLabel) : rp.nick) +
+        '<div class="room__mid"><strong>' +
+        (nu ? '<i class="room__dot" aria-hidden="true"></i>' : '') +
+        U.esc(who) +
         (group ? ' <span class="pill pill--ok">단체</span>' : '') +
         (!group && rp.level ? ' <span class="pill pill--grade">' + U.esc(rp.level) + '</span>' : '') + '</strong>' +
-        '<p>' + U.esc(U.truncate(D.chatTextPreview((r.last && r.last.text) || '대화를 시작해 보세요'), 34)) + '</p>' +
-        (group ? '' : UI.presence(D.presenceOf(state.data.idx, r.other), { cls: 'presence--row' })) + '</div>' +
+        '<p' + (nu ? ' class="is-new"' : '') + '>' +
+        U.esc(U.truncate(D.chatTextPreview((r.last && r.last.text) || '대화를 시작해 보세요'), 34)) + '</p>' +
+        /* 새 메시지가 있으면 그 줄에 '새 메시지 N개'를 (활동 시각 대신), 없으면 예전처럼 활동 표시 */
+        (nu ? '<span class="room__new">새 메시지 ' + nu + '개</span>'
+          : (group ? '' : UI.presence(D.presenceOf(state.data.idx, r.other), { cls: 'presence--row' }))) + '</div>' +
         '<div class="room__right"><time>' + U.esc(D.chatListTime(r.at)) + '</time>' +
-        (r.unread ? '<span class="badge">' + r.unread + '</span>' : '') + '</div></li>';
+        (nu ? '<span class="badge">' + (nu > 9 ? '9+' : nu) + '</span>' : '') + '</div></li>';
     }).join('') + '</ul>';
   }
 
   function chatTab(state) {
+    var nu = state.data.unread || 0;
+    var hasRooms = !!(state.data.threads || []).length;
     return '<section class="card" data-region="reqbody" data-sig="' + roomsSig(state) + '">' +
       '<header class="card__head"><h2>대화</h2>' +
-      (state.data.unread ? '<span class="badge">' + state.data.unread + ' 새 메시지</span>' : '') + '</header>' +
+      (nu
+        ? '<span class="badge badge--new">새 메시지 ' + nu + '개</span>'
+        : (hasRooms ? '<span class="card__headnote">모두 읽었어요</span>' : '')) + '</header>' +
       roomList(state) + '</section>';
   }
 
@@ -748,24 +763,41 @@
     return {
       'in': reqs.filter(function (r) { return r.target === me && r.status === '대기'; }).length,
       out: reqs.filter(function (r) { return r.userKey === me && r.status === '대기'; }).length,
-      chat: (state.data.threads || []).length
+      chat: (state.data.threads || []).length,
+      /* 2026-12-07 저녁 점검 — '대화 1'이 안 읽음 1처럼 보였습니다.
+       * 이제 새 메시지 수와 대화방 수를 따로 세고, 화면에는 새 메시지가 있을 때만
+       * 숫자를 알림 색으로 강조하고 없으면 옅은 '대화 수'로 씁니다. */
+      newMsgs: state.data.unread || 0
     };
   }
 
   function tabsSig(state) {
     var c = tabCounts(state);
-    return tabOf(state) + '|' + c['in'] + '|' + c.out + '|' + c.chat;
+    return tabOf(state) + '|' + c['in'] + '|' + c.out + '|' + c.chat + '|' + c.newMsgs;
   }
 
   function tabButtons(state) {
     var now = tabOf(state);
     var c = tabCounts(state);
-    function b(id, label, n) {
-      return '<button type="button" role="tab" class="mtab' + (now === id ? ' is-on' : '') + '"' +
-        ' data-match-tab="' + id + '" aria-selected="' + (now === id ? 'true' : 'false') + '">' + label +
-        (n ? '<i class="mtab__n">' + n + '</i>' : '') + '</button>';
+    function b(id, label, n, opt) {
+      opt = opt || {};
+      return '<button type="button" role="tab" class="mtab' + (now === id ? ' is-on' : '') +
+        (opt.cls ? ' ' + opt.cls : '') + '"' +
+        ' data-match-tab="' + id + '" aria-selected="' + (now === id ? 'true' : 'false') + '"' +
+        (opt.aria ? ' aria-label="' + U.esc(opt.aria) + '"' : '') + '>' + label +
+        (n ? '<i class="mtab__n' + (opt.nCls ? ' ' + opt.nCls : '') + '">' + n + '</i>' : '') + '</button>';
     }
-    return b('find', '찾기') + b('in', '받은 요청', c['in']) + b('out', '보낸 요청', c.out) + b('chat', '대화', c.chat);
+    /* 새 메시지가 있으면 그 수를 알림 색으로, 없으면 대화방 수를 옅게 */
+    var chatN = c.newMsgs || c.chat;
+    var chatAria = '대화 ' + c.chat + '개 · ' + (c.newMsgs ? '새 메시지 ' + c.newMsgs + '개' : '새 메시지 없음');
+    return b('find', '찾기') +
+      b('in', '받은 요청', c['in'], { aria: '받은 요청 ' + c['in'] + '개' }) +
+      b('out', '보낸 요청', c.out, { aria: '보낸 요청 ' + c.out + '개' }) +
+      b('chat', '대화', chatN, {
+        nCls: c.newMsgs ? 'is-new' : 'is-count',
+        cls: c.newMsgs ? 'has-new' : '',
+        aria: chatAria
+      });
   }
 
   function statusTabs(state) {
