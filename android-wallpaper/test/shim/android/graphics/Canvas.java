@@ -154,7 +154,8 @@ public class Canvas {
         }
         if (paint.style == Paint.Style.STROKE || paint.style == Paint.Style.FILL_AND_STROKE) {
             float w = Math.max(0.35f, paint.strokeWidth);
-            int cap = BasicStroke.CAP_ROUND;
+            int cap = paint.cap == Paint.Cap.BUTT ? BasicStroke.CAP_BUTT
+                    : (paint.cap == Paint.Cap.SQUARE ? BasicStroke.CAP_SQUARE : BasicStroke.CAP_ROUND);
             int join = paint.join == Paint.Join.ROUND ? BasicStroke.JOIN_ROUND
                     : (paint.join == Paint.Join.BEVEL ? BasicStroke.JOIN_BEVEL : BasicStroke.JOIN_MITER);
             g.setStroke(new BasicStroke(w, cap, join));

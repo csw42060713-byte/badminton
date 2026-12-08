@@ -124,10 +124,10 @@
    * ========================================================= */
   test('v1.46 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.153.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.153.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261207-4', '스타일 캐시');
-    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.153.0"', 'TWA 버전');
-    includes(readRoot('twa-manifest.json'), '"appVersionCode": 147', '앱 버전 코드는 그대로');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.154.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.154.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261208-1', '스타일 캐시');
+    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.154.0"', 'TWA 버전');
+    includes(readRoot('twa-manifest.json'), '"appVersionCode": 148', '앱 버전 코드는 그대로');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

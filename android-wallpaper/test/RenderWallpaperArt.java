@@ -4,7 +4,7 @@
  *   javac -encoding UTF-8 -d out test/shim/android/graphics/*.java WallpaperConfig.java WallpaperArt.java test/RenderWallpaperArt.java
  *   java -cp out RenderWallpaperArt <출력폴더>
  *
- *  · 파츠 전종(프레임 15 · 거트 13 · 그립 19 · 스텐실 7 · 참 8 · 효과 17)을 하나씩 그려
+ *  · 파츠 전종(프레임 15 · 거트 14 · 그립 19 · 스텐실 9 · 참 9 · 효과 17)을 하나씩 그려
  *    '아무것도 안 그려지는 파츠'(빈 화면과 같은 픽셀)가 없는지 픽셀로 확인합니다.
  *  · 사용자의 실제 조합(셀레스티얼 오팔 · 스타라이트 · 로열 오로라 · 스타 크라운 · 프리즘 코멧 ·
  *    셀레스티얼 효과)을 크게 한 장으로 그려 눈으로 확인할 수 있게 저장합니다.
@@ -81,9 +81,9 @@ public class RenderWallpaperArt {
                 WallpaperConfig.EFFECT_PRESETS, "effect", 4, 5);
         /* ---------- 4) 그립 19종 ---------- */
         grid(new File(out, "wp-art-04-grips.png"), WallpaperConfig.GRIP_PRESETS, "grip", 4, 5);
-        /* ---------- 5) 참 8종 + 스텐실 7종 ---------- */
-        grid(new File(out, "wp-art-05-charms.png"), WallpaperConfig.CHARM_PRESETS, "charm", 4, 2);
-        grid(new File(out, "wp-art-06-stencils.png"), WallpaperConfig.STENCIL_PRESETS, "stencil", 4, 2);
+        /* ---------- 5) 참 9종 + 스텐실 9종 (bm-v1.154.0 깃털 아크까지) ---------- */
+        grid(new File(out, "wp-art-05-charms.png"), WallpaperConfig.CHARM_PRESETS, "charm", 4, 3);
+        grid(new File(out, "wp-art-06-stencils.png"), WallpaperConfig.STENCIL_PRESETS, "stencil", 5, 2);
         /* ---------- 6) 프레임 15종 ---------- */
         grid(new File(out, "wp-art-07-frames.png"), WallpaperConfig.FRAME_PRESETS, "frame", 4, 4);
 

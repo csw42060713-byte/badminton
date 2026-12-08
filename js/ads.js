@@ -856,9 +856,12 @@
           } else if (res && res.reason === 'cancel') {
             UI.toast('광고를 끝까지 봐야 하트를 받을 수 있어요');
           } else if (res && (res.reason === 'not_rewarded' || res.reason === 'no_dom')) {
-            UI.toast('지금은 광고를 볼 수 없어요. 잠시 후 다시 시도해 주세요');
+            UI.toast('지금은 광고를 볼 수 없어요 · 잠시 뒤 다시 시도해 주세요');
+          } else if (res && res.reason === 'no_store') {
+            UI.toast('지금은 하트를 받을 수 없어요 · 아래 출석·후기 좋아요로 받아 보세요', 'error');
           } else {
-            UI.toast('하트를 받지 못했어요', 'error');
+            /* bm-v1.154.0 (Day 19) — 네트워크·알 수 없는 실패도 '다음에 무엇을 하면 되는지'까지 */
+            UI.toast('하트를 받지 못했어요 · 잠시 뒤 다시 시도하거나 아래 출석으로 받아 보세요', 'error');
           }
         });
       }

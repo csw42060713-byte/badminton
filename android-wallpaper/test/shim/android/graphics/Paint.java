@@ -12,9 +12,13 @@ public class Paint {
 
     public enum Join { MITER, ROUND, BEVEL }
 
+    /* bm-v1.154.0 — 실제 안드로이드 Paint.Cap 과 같은 이름. 깃털 아크가 둥근 끝을 씁니다. */
+    public enum Cap { BUTT, ROUND, SQUARE }
+
     public Style style = Style.FILL;
     public Align align = Align.LEFT;
     public Join join = Join.MITER;
+    public Cap cap = Cap.BUTT;
     public int color = 0xFF000000;
     public int alpha = 255;
     public float strokeWidth = 0f;
@@ -30,6 +34,7 @@ public class Paint {
         style = Style.FILL;
         align = Align.LEFT;
         join = Join.MITER;
+        cap = Cap.BUTT;
         color = 0xFF000000;
         alpha = 255;
         strokeWidth = 0f;
@@ -72,7 +77,7 @@ public class Paint {
 
     public void setStrokeJoin(Join j) { join = j; }
 
-    public void setStrokeCap(Object c) {}
+    public void setStrokeCap(Cap c) { cap = c; }
 
     /* 진단 화면이 쓰는 두 가지 — 글꼴 지정과 글자 폭 재기 */
     public Object typeface = null;

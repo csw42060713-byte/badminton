@@ -420,6 +420,8 @@ public final class WallpaperConfig {
         STENCILS.put("star", 0xFFFFD84A);
         /* bm-v1.142.0 — 스피드 윙(금빛 깃 + 은빛 앞깃). 단색으로 그리는 곳은 금빛을 대표색으로 씁니다. */
         STENCILS.put("wing", 0xFFE8C86A);
+        /* bm-v1.154.0 — 깃털 아크(화이트 아크 + 라임 깃꼬리). 단색으로 그리는 곳은 화이트를 대표색으로. */
+        STENCILS.put("feather", 0xFFF3F7EF);
         STENCILS.put("starcrown", 0xFFEFE6FF);
 
         /* 참 8종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참까지 */
@@ -538,6 +540,7 @@ public final class WallpaperConfig {
     public static final String[][] STENCIL_PRESETS = {
             {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},
             {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"wing", "스피드 윙"},
+            {"feather", "깃털 아크"},
             {"starcrown", "스타 크라운"}
     };
     public static final String[][] EFFECT_PRESETS = {

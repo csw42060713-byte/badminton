@@ -164,7 +164,7 @@
     excludes(store, '.apply();', 'apply 제거');
     var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
     includes(svc, 'public void onVisibilityChanged(boolean v)', '보임 변화');
-    includes(svc, 'reloadConfig();', '다시 읽기');
+    includes(svc, 'reloadConfigSafe();', '다시 읽기(v13 — try/catch 안전 이름)');
     includes(svc, 'frames % 60 == 0', '1초마다 확인');
     var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
     includes(setup, 'protected void onNewIntent(Intent intent)', 'onNewIntent');
@@ -194,14 +194,14 @@
 
   test('v1.117 버전: sw · app · push · TWA · 스타일 캐시가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.153.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.153.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.153.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261207-4', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.154.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.154.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.154.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261208-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.153.0', 'TWA 이름');
-    eq(twa.appVersionCode, 147, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.153.0', 'README');
+    eq(twa.appVersionName, '1.154.0', 'TWA 이름');
+    eq(twa.appVersionCode, 148, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.154.0', 'README');
   });
 
   test('v1.117 금지: 실존 선수 이름이 바탕화면 카드에 없다', function () {
