@@ -173,7 +173,10 @@
 
   test('v1.39.1 안내: 게스트 모집을 고르면 입력칸 안내가 모집용으로 바뀐다', function () {
     var free = BM.views.community.render(stateOf([]));
-    includes(free, 'placeholder="오늘 경기 어땠어요? 한 줄 남겨보세요"', '기본 안내');
+    /* 2026-12-07 저녁 점검 — '자유'는 경기 이야기로 좁히지 않은 기본 문구로 바꿨습니다
+     * (경기 후기와 구분되게). 모집 안내가 기본에 섞이지 않는 것은 그대로입니다. */
+    includes(free, 'data-composer', '작성칸');
+    includes(free, 'placeholder="배드민턴 이야기 아무거나 한 줄"', '기본 안내');
     excludes(free, '비워 두어도 올라가요"', '기본일 때는 모집 안내 없음');
 
     var meet = BM.views.community.render(stateOf([], { ui: { composerTopic: '게스트 모집' } }));
@@ -208,12 +211,12 @@
    * ========================================================= */
   test('버전: sw.js · app.js · twa-manifest.json이 지금 버전으로 맞는다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.154.0'", 'sw.js 캐시 버전');
-    includes(readRoot('app.js'), "version: 'v1.154.0'", 'app.js 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.155.0'", 'sw.js 캐시 버전');
+    includes(readRoot('app.js'), "version: 'v1.155.0'", 'app.js 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.154.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.154.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 148, 'TWA 버전 코드(웹 자산만 바뀌어 유지)');
+    eq(twa.appVersionName, '1.155.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.155.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 149, 'TWA 버전 코드(웹 자산만 바뀌어 유지)');
   });
 
   test('v1.39.1 문서: README·아이디어 노트에 이번 수정이 남는다', function () {

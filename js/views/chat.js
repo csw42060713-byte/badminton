@@ -111,12 +111,15 @@
     var preview = t.last
       ? (t.last.userKey === me ? '나: ' : (isGroup ? (t.last.nick || '') + ': ' : '')) + D.chatTextPreview(t.last.text)
       : '대화를 시작해 보세요';
-    return '<li class="dmroom' + (isGroup ? ' dmroom--group' : '') + '" data-thread="' + U.esc(t.roomId) + '" data-other="' + U.esc(t.other) + '">' +
+    return '<li class="dmroom' + (isGroup ? ' dmroom--group' : '') + (t.unread ? ' is-new' : '') + '" data-thread="' + U.esc(t.roomId) + '" data-other="' + U.esc(t.other) + '"' +
+      (t.unread ? ' aria-label="' + U.esc((isGroup ? (t.title || D.MEET.roomLabel) : (p.nick || '회원')) + ' · 새 메시지 ' + t.unread + '개') + '"' : '') + '>' +
       (isGroup
         ? '<span class="dmgroupav" aria-hidden="true">' + UI.icon('users') + '</span>'
         : UI.avatar(p, 48)) +
       '<div class="dmroom__mid">' +
-      '<div class="dmroom__top"><strong>' + U.esc(isGroup ? (t.title || D.MEET.roomLabel) : (p.nick || '회원')) + '</strong>' +
+      '<div class="dmroom__top">' +
+      (t.unread ? '<i class="room__dot" aria-hidden="true"></i>' : '') +
+      '<strong>' + U.esc(isGroup ? (t.title || D.MEET.roomLabel) : (p.nick || '회원')) + '</strong>' +
       (isGroup ? '<span class="dmroom__n">' + (t.memberCount || 0) + '명</span>' : '') +
       (!isGroup && p.level ? '<span class="pill pill--grade">' + U.esc(p.level) + '</span>' : '') +
       kindPill(t.kind) + '</div>' +

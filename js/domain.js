@@ -159,6 +159,20 @@
   ];
   var PRO_MAX = 120;            /* 한 항목에 적는 글자 수 상한 (시트 한 칸을 지킵니다) */
 
+  /* 선수 모드에서도 함께 체크할 수 있는 '경기 · 체력' (2026-12-07 12시 점검)
+   *  7대 훈련을 켜면 완료 훈련 8종이 사라지면서 연습 경기(게임)와 체력(런닝)을
+   *  체크할 곳이 없어졌습니다. 7대 훈련 목록은 그대로 두고, 이 둘만 '완료 훈련'
+   *  칸에 함께 담아 기록·AI 분석·시트 26칸이 예전과 똑같이 흘러가게 합니다. */
+  var PRO_EXTRA = [
+    { id: 'game', name: '게임', hint: '연습 경기' },
+    { id: 'run', name: '런닝', hint: '체력' }
+  ];
+  function proExtraByName(name) {
+    var s = String(name == null ? '' : name).trim();
+    for (var i = 0; i < PRO_EXTRA.length; i++) if (PRO_EXTRA[i].name === s) return PRO_EXTRA[i];
+    return null;
+  }
+
   function proItemByName(name) {
     var s = String(name == null ? '' : name).trim();
     for (var i = 0; i < PRO_ITEMS.length; i++) if (PRO_ITEMS[i].name === s) return PRO_ITEMS[i];
@@ -642,6 +656,14 @@
     var s = String(v == null ? '' : v).trim();
     if (LEGACY_TOPICS[s]) return LEGACY_TOPICS[s];
     return POST_TOPICS.indexOf(s) >= 0 ? s : '자유';
+  }
+
+  /* 날짜와 본문이 붙은 글을 읽기 좋게 (2026-12-07 저녁 점검)
+   *  옛 버전이 남긴 일지 공유 글은 '12/3컨디션 6/10 · 아픈 곳 무릎'처럼
+   *  날짜·본문 사이가 붙어 저장됐습니다(새 글은 '12/3 · 컨디션 …'로 나갑니다).
+   *  저장된 글자는 건드리지 않고, 화면에 그릴 때만 날짜 뒤에 구분점을 넣습니다. */
+  function tidyDayGap(text) {
+    return String(text == null ? '' : text).replace(/^(\d{1,2}\/\d{1,2})(?=[^\s\d])/, '$1 · ');
   }
 
   /* ---------- 커뮤니티 '체육관 후기' (bm-v1.79.0) ----------
@@ -3828,6 +3850,7 @@
     /* v1.40 — 시작 4유형 선택 · 선수용 7대 훈련 */
     ROLES: ROLES, normalizeRole: normalizeRole, roleById: roleById, roleOf: roleOf, roleGuess: roleGuess, proVisible: proVisible,
     PRO_ITEMS: PRO_ITEMS, PRO_MAX: PRO_MAX, proNames: proNames, proItemByName: proItemByName,
+    PRO_EXTRA: PRO_EXTRA, proExtraByName: proExtraByName,
     normalizePro: normalizePro, proOf: proOf, proPlan: proPlan, proCheckedNames: proCheckedNames, proLine: proLine,
     normalizeAvatar: normalizeAvatar, avatarOf: avatarOf,
     DECO_PRICES: DECO_PRICES, STREAK_UNLOCKS: STREAK_UNLOCKS,
@@ -3890,6 +3913,7 @@
     matchBetween: matchBetween, canChatWith: canChatWith,
     coachRoomId: coachRoomId, coachChatAllowed: coachChatAllowed,
     POST_TOPICS: POST_TOPICS, MEET: MEET, LEGACY_TOPICS: LEGACY_TOPICS, normalizeTopic: normalizeTopic, topicOf: topicOf,
+    tidyDayGap: tidyDayGap,
     /* v1.79 — 커뮤니티 '체육관 후기'(바닥·조명·주차·샤워) */
     GYM_REVIEW: GYM_REVIEW, normalizeGymReview: normalizeGymReview, gymReviewFilled: gymReviewFilled,
     gymReviewOf: gymReviewOf, gymReviewText: gymReviewText, gymReviewBody: gymReviewBody,

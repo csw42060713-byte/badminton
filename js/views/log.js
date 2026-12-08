@@ -144,6 +144,27 @@
     el.textContent = text;
   }
 
+  /* ---------- 오늘 일지로 바로 건너가기 (2026-12-07 12시 점검) ----------
+   * 루틴을 펼치면 `주간 약점 챌린지`·`초보자 용어 사전`까지 세로로 쌓여 일지 입력칸이
+   * 한참 아래로 밀렸습니다. 루틴 안의 버튼 한 번으로 일지 카드를 화면 위로 올리고,
+   * 잠깐 테두리를 밝혀 '여기로 왔다'를 보여 줍니다. */
+  var jumpTimer = null;
+  function jumpToLogForm(root) {
+    var form = root && root.querySelector ? root.querySelector('[data-form="log"]') : null;
+    if (!form) return false;
+    try { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { try { form.scrollIntoView(); } catch (e2) { /* 아주 옛 웹뷰 */ } }
+    form.classList.remove('is-jump');
+    form.classList.add('is-jump');
+    if (jumpTimer) { window.clearTimeout(jumpTimer); jumpTimer = null; }
+    jumpTimer = window.setTimeout(function () {
+      form.classList.remove('is-jump');
+      jumpTimer = null;
+    }, 1400);
+    UI.haptic(8);
+    return true;
+  }
+
   /* ---------- 저장 바가 AI 분석을 가리지 않게 (2026-11-30) ----------
    * '저장하고 AI 분석' 바는 화면 아래에 떠 있어서, 저장 뒤 분석 카드까지 내려오면
    * 접힘 메뉴('심화 · 선수 루틴 더 보기' 등)를 가렸습니다.
@@ -234,6 +255,7 @@
 
   function proBlock(state, d) {
     var pro = D.normalizePro((d && d.pro) || {});
+    var doneList = ((d && d.done) || []);
     return '<div class="field" data-pro-block>' +
       '<div class="field__label"><span>선수 7대 훈련</span><small>체크하면 적는 칸이 열려요</small></div>' +
       '<ul class="prolist">' + D.PRO_ITEMS.map(function (it) {
@@ -249,7 +271,21 @@
           ' aria-label="' + U.esc(it.name) + ' 어떤 걸 했는지"' + (on ? '' : ' hidden') + '>' +
           '</li>';
       }).join('') + '</ul>' +
-      '<p class="pro__foot">체크한 항목은 완료 훈련으로, 적은 내용은 일지에 그대로 쌓여요.</p>' +
+      /* 2026-12-07 12시 점검 — 선수 모드에서도 연습 경기(게임)·체력(런닝)은
+       * 훈련으로 체크할 수 있어야 합니다. 7대 훈련 목록을 늘리지 않고,
+       * 같은 '완료 훈련' 칸에 이름만 넣고 빼므로 시트 26칸은 그대로입니다. */
+      '<div class="pro__extra">' +
+      '<span class="pro__extra-t">경기 · 체력도 함께</span>' +
+      D.PRO_EXTRA.map(function (it) {
+        var exOn = doneList.indexOf(it.name) >= 0;
+        return '<button type="button" class="chip chip--sm pro__extra-chip' + (exOn ? ' is-on' : '') + '"' +
+          ' data-pro-extra="' + U.esc(it.name) + '" aria-pressed="' + (exOn ? 'true' : 'false') + '">' +
+          '<span class="pro__extra-mark" aria-hidden="true">' + (exOn ? '✓' : '') + '</span>' +
+          U.esc(it.name) + '<small>' + U.esc(it.hint) + '</small></button>';
+      }).join('') +
+      '</div>' +
+      '<p class="pro__foot">체크한 항목은 완료 훈련으로, 적은 내용은 일지에 그대로 쌓여요. ' +
+      '경기 · 체력도 함께 체크할 수 있어요.</p>' +
       '</div>';
   }
 
@@ -974,16 +1010,21 @@
     var g = an && an.guard;
     if (!g) return '';
     var blocks = [g.shoulder, g.lower, g.chain, g.arm].filter(function (b) { return b && b.on; });
+    /* bm-v1.153.0 — 최근 일지에서 가져온 통증 카드는 뒤로(rank +40), 오늘 고른 부위·오늘 조건은 앞에 */
+    blocks.sort(function (a, b) {
+      return (a.rank == null ? 99 : a.rank) - (b.rank == null ? 99 : b.rank);
+    });
     var pr = an && an.pronation;
     var prHtml = pronationBlock(pr);
     var akHtml = ankleBlock(an && an.ankle);
     if (!blocks.length && !prHtml && !akHtml) return '';
     var small = [g.label, (pr && pr.on) ? pr.label : '', akHtml ? '발목 균형' : ''].filter(Boolean).join(' · ');
-    /* 발목 균형 카드는 같은 하체 카드 바로 아래에 붙입니다 — 아래쪽 다른 부위 블록에 밀리지 않게 */
+    /* 발목 균형 카드는 같은 하체 카드 바로 아래에 붙입니다 — 오늘 발목 통증이면 맨 위로 */
     var body = blocks.map(guardBlock);
     if (akHtml) {
-      var akAt = g.lower && blocks.indexOf(g.lower);
-      if (akAt >= 0) body.splice(akAt + 1, 0, akHtml);
+      var akAt = blocks.indexOf(g.lower);
+      if (akAt >= 0 && g.lower.on) body.splice(akAt + 1, 0, akHtml);
+      else if (an.ankle && an.ankle.level === 'pain') body.unshift(akHtml);
       else body.push(akHtml);
     }
     return '<details class="fold fold--ai" data-fold="guard">' +
@@ -1386,13 +1427,16 @@
 
   /* 저장 직후에만 폼 맨 위에 남기는 한 줄 (bm-v1.135.0)
    * 칸이 비워진 것이 '저장이 안 됐다'로 보이지 않게, 방금 저장한 요약과 다음 할 일을 알려 줍니다.
-   * 새 값을 하나라도 고르면 setDraft가 lastSavedLog를 지워 이 줄도 함께 사라집니다. */
+   * 새 값을 하나라도 고르면 setDraft가 lastSavedLog를 지워 이 줄도 함께 사라집니다.
+   * bm-v1.153.0 — 요약 끝 항목(예: '스트록')과 다음 안내가 '스트록아래'처럼 붙어 읽히지 않게
+   *   요약을 한 문장으로 닫고(.), 다음 안내는 별도 줄(savednote__next)로 내렸습니다. */
   function savedNote(state) {
     var rec = state && state.ui && state.ui.lastSavedLog;
     if (!rec) return '';
+    var sum = fillSummary(rec);
     return '<div class="savednote" data-log-saved role="status">' + UI.icon('check') +
-      '<span><b>방금 저장했어요.</b> ' + U.esc(fillSummary(rec)) +
-      '<br>아래 칸은 새 일지용으로 비워 뒀어요 — 오늘 한 번 더 쳤다면 이어서 적어 주세요.</span></div>';
+      '<span><b>방금 저장했어요.</b>' + (sum ? ' <span class="savednote__sum">' + U.esc(sum) + '.</span>' : '') +
+      '<span class="savednote__next">아래 칸은 새 일지용으로 비워 뒀어요 — 오늘 한 번 더 쳤다면 이어서 적어 주세요.</span></span></div>';
   }
 
   /* 2026-12-04 — 날이 바뀌어 되살린 초안 안내
@@ -1507,7 +1551,9 @@
         '<span class="rtn__text">' +
         '<span class="rtn__name">' + U.esc(it.name) + '<small>' + it.min + '분</small></span>' +
         '<span class="rtn__how">' + U.esc(it.how) + '</span>' +
-        '<span class="rtn__point"><b>감 잡는 포인트</b>' + U.esc(it.point) + '</span>' +
+        /* 2026-12-07 12시 점검 — 라벨과 본문이 붙어 읽히지 않게 배지로 떼어 둡니다 */
+        '<span class="rtn__point"><b class="rtn__point-t">감 잡는 포인트</b>' +
+        '<span class="rtn__point-b">' + U.esc(it.point) + '</span></span>' +
         '</span></label></li>';
     }).join('');
 
@@ -1532,6 +1578,12 @@
       '</summary>' +
       '<div class="rtn__body">' +
       '<p class="rtn__sub">' + U.esc(R.SUB) + '</p>' +
+      /* 2026-12-07 12시 점검 — 루틴을 펼치면 오늘 일지가 한참 아래로 밀려서
+       *  펼친 첫 화면과 목록 끝에서 바로 일지로 건너갈 수 있게 합니다. */
+      '<div class="rtn__jump">' +
+      '<button type="button" class="rtn__jump-btn" data-act="jump-log">' +
+      UI.icon('arrow', 'rtn__jump-ico') +
+      '<span>오늘 일지 바로 쓰기</span></button></div>' +
       '<div class="rtn__overall">' +
       '<div class="rtn__bar" role="progressbar" aria-label="4주 루틴 전체 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + st.pct + '">' +
       '<i style="width:' + st.pct + '%"></i></div>' +
@@ -1543,6 +1595,8 @@
       '<ul class="rtn__list">' + items + '</ul>' +
       '</div>' +
       nextLine +
+      '<button type="button" class="rtn__jump-btn rtn__jump-btn--wide" data-act="jump-log">' +
+      UI.icon('arrow', 'rtn__jump-ico') + '<span>오늘 일지 쓰러 가기</span></button>' +
       '<div class="rtn__foot">' +
       '<p>' + U.esc(R.GUARD) + '</p>' +
       '<button type="button" class="rtn__reset" data-act="routine-reset">체크 지우기</button></div>' +
@@ -3033,6 +3087,25 @@
           UI.haptic(wasOn ? 4 : 8);
           return;
         }
+        /* 선수 7대 훈련을 켜도 연습 경기(게임)·체력(런닝)은 함께 체크합니다.
+         *  이름만 '완료 훈련' 칸에 넣고 빼므로 시트 26칸·7대 훈련 JSON은 그대로입니다. */
+        var extraBtn = ev.target.closest('[data-pro-extra]');
+        if (extraBtn) {
+          ev.preventDefault();
+          var extraName = extraBtn.getAttribute('data-pro-extra') || '';
+          if (!extraName) return;
+          var curDone = ((ctx.store.state.drafts.log || {}).done || []).slice();
+          var at = curDone.indexOf(extraName);
+          var extraWasOn = at >= 0;
+          if (extraWasOn) curDone.splice(at, 1); else curDone.push(extraName);
+          ctx.actions.setDraft({ done: curDone });
+          extraBtn.classList.toggle('is-on', !extraWasOn);
+          extraBtn.setAttribute('aria-pressed', extraWasOn ? 'false' : 'true');
+          var extraMark = extraBtn.querySelector('.pro__extra-mark');
+          if (extraMark) extraMark.textContent = extraWasOn ? '' : '✓';
+          UI.haptic(extraWasOn ? 4 : 8);
+          return;
+        }
         var chip = ev.target.closest('[data-chip]');
         if (chip) {
           ev.preventDefault();
@@ -3147,6 +3220,11 @@
           return;
         }
         /* 선택 카드 — 시작하기 / 건너뛰기 */
+        if (ev.target.closest('[data-act="jump-log"]')) {
+          ev.preventDefault();
+          jumpToLogForm(root);
+          return;
+        }
         if (ev.target.closest('[data-act="routine-start"]')) {
           ev.preventDefault();
           routineOpen = true;                                  /* 시작했으니 체크리스트를 펼쳐서 */

@@ -1522,6 +1522,8 @@
     var zone = (ctx.load && ctx.load.zone) || '';
 
     var shoulderPain = pains.indexOf('어깨') >= 0;
+    /* 오늘 직접 고른 어깨인지 — 최근 일지에서 가져온 통증이면 '오늘'이라고 쓰지 않습니다 (bm-v1.153.0) */
+    var shoulderToday = shoulderPain && (ctx.todayPains == null || ctx.todayPains.indexOf('어깨') >= 0);
     var word = '';
     for (var i = 0; i < SHOULDER_LOAD.words.length; i++) {
       if (SHOULDER_LOAD.words[i] && noteText.indexOf(SHOULDER_LOAD.words[i]) >= 0) {
@@ -1542,10 +1544,13 @@
       (minutes != null && minutes >= SHOULDER_LOAD.driveMinutes)
     );
     var on = shoulderPain || !!word || !!overheadSkill || driveDay || hardDay || longDay;
-    var level = shoulderPain ? 'pain'
-      : (word ? 'note'
-        : (overheadSkill ? 'overhead'
-          : ((hardDay || longDay) ? 'load' : (driveDay ? 'drive' : ''))));
+    var level = '';
+    if (shoulderToday) level = 'pain';
+    else if (shoulderPain) level = 'past';
+    else if (word) level = 'note';
+    else if (overheadSkill) level = 'overhead';
+    else if (hardDay || longDay) level = 'load';
+    else if (driveDay) level = 'drive';
 
     var tier = brakeTierOf(ctx.level);
     var brake = SHOULDER_BRAKE.tiers[tier];
@@ -1560,7 +1565,8 @@
     }
 
     var why = [];
-    if (shoulderPain) why.push('어깨 통증');
+    if (shoulderToday) why.push('어깨 통증');
+    else if (shoulderPain) why.push('최근 일지 어깨 통증');
     if (word) why.push('메모 ‘' + word + '’');
     if (overheadSkill) why.push(overheadSkill + ' 약점');
     if (driveDay) why.push('드라이브');
@@ -1576,6 +1582,10 @@
     if (level === 'pain') {
       reason = '오늘 어깨를 아픈 부위로 남겼어요. ' + base +
         ' 아래 세 동작은 코트를 마친 뒤에 하세요.';
+    } else if (level === 'past') {
+      /* 최근 일지에서 가져온 어깨 — 위 카드가 이미 날짜를 밝혔으므로 같은 문장을 되풀이하지 않습니다 */
+      reason = '최근에 아팠던 어깨예요. ' + base +
+        ' 오늘은 머리 위로 치는 양을 조금 줄이고, 코트를 마친 뒤 아래 세 동작으로 어깨를 먼저 풀어 주세요.';
     } else if (level === 'note') {
       reason = '오늘 메모에 ‘' + word + '’이라고 적었어요. ' + base +
         ' 묵직함이 남은 날은 이 세 동작을 먼저 하세요.';
@@ -1593,6 +1603,8 @@
     var advice = '';
     if (level === 'pain') {
       advice = '오늘은 스매시·클리어 개수를 절반으로. 통증이 3/10을 넘으면 그 세트에서 끝내고, 다음 날은 전위·풋워크 위주로 돌리세요.';
+    } else if (level === 'past') {
+      advice = '최근에 아팠던 어깨예요 — 오늘 머리 위로 치는 양을 30% 줄이고 전위·풋워크 위주로 돌리세요.';
     } else if (level === 'note') {
       advice = '묵직함이 남아 있으면 오늘 머리 위로 치는 양을 30% 줄이고 전위·풋워크 위주로 바꾸세요.';
     } else if (level === 'overhead') {
@@ -1626,6 +1638,8 @@
     var brief = '';
     if (level === 'pain') {
       brief = '어깨 브레이크 — 오늘은 스매시·클리어를 절반으로 줄이고, 코트 뒤 뒤쪽 어깨 풀기 30초 × 3 + 3초에 걸쳐 천천히 돌아오는 브레이크(' + brake.sets + ')로 마무리하세요.';
+    } else if (level === 'past') {
+      brief = '어깨 브레이크 — 최근 일지에서 어깨를 아팠던 만큼, 머리 위 샷을 줄이고 코트 뒤 뒤쪽 어깨 풀기 30초 × 3 + 3초 천천히 브레이크(' + brake.sets + ')를 넣으세요.';
     } else if (level === 'note') {
       brief = '어깨 브레이크 — 「' + word + '」이 남은 날은 머리 위 샷을 줄이고, 코트 뒤 뒤쪽 어깨 풀기 30초 × 3 + 3초 천천히 브레이크(' + brake.sets + ')를 넣으세요.';
     } else if (level === 'overhead') {
@@ -2023,6 +2037,8 @@
     var list = pains || [];
     var note = String(ctx.note || '');
     var pain = list.indexOf('발목') >= 0 || list.indexOf('발') >= 0;
+    /* 오늘 직접 고른 발목인지 — 최근 일지에서 가져온 통증이면 '오늘'로 적지 않습니다 (bm-v1.153.0) */
+    var painToday = pain && (ctx.todayPains == null || ctx.todayPains.indexOf('발목') >= 0 || ctx.todayPains.indexOf('발') >= 0);
     var word = '';
     if (!pain) {
       for (var i = 0; i < ANKLE.words.length; i++) {
@@ -2037,14 +2053,21 @@
     if (!pain && !word) return out;
 
     out.on = true;
-    out.level = pain ? 'pain' : 'note';
+    out.level = painToday ? 'pain' : (pain ? 'past' : 'note');
     out.steps = ANKLE.steps.map(function (s) { return { name: s.name, how: s.how }; });
-    if (pain) {
+    if (painToday) {
       out.reason = PAIN_RULE.stop + ' 발목·발을 오늘 통증 부위로 남겼어요. 발목을 한 번 접질리면 같은 쪽을 또 접질리기 쉬워요. ' +
         '방향을 바꾸기 직전 발이 버텨 주는 힘(균형 감각)이 약해져 있기 때문입니다. ' +
         '통증이 ' + ANKLE.painSafeMax + '/10 이하로 내려오면 아래 1단계부터 주 ' + ANKLE.perWeek + '번 시작하세요.';
       out.note = '오늘은 붓기·통증부터 보세요. 통증이 ' + ANKLE.painSafeMax + '/10을 넘으면 연습하지 말고 냉찜질 10분만 하고, ' +
         '붓기가 크거나 체중을 못 실으면 진료를 먼저 받으세요.';
+    } else if (pain) {
+      /* 최근 일지에서 가져온 발목 — '오늘'이 아니라 그 날짜로 밝힙니다 */
+      out.reason = painRecentLine(['발목'], ctx.painLast && ctx.painLast['발목']) +
+        ' 오늘 골랐던 부위는 아니지만, 한 번 접질린 발목은 같은 쪽을 또 접질리기 쉬워요. ' +
+        '방향을 바꾸기 직전 발이 버텨 주는 힘(균형 감각)이 약해져 있기 때문입니다. ' +
+        '통증이 ' + ANKLE.painSafeMax + '/10 이하라면 아래 1단계부터 주 ' + ANKLE.perWeek + '번 시작하세요.';
+      out.note = '오늘 발목이 아프면 연습하지 말고 냉찜질 10분만 하세요. 통증이 ' + ANKLE.painSafeMax + '/10을 넘거나 붓기가 크면 진료를 먼저 받으세요.';
     } else {
       out.reason = '메모에 ' + word + ' 말이 있어요. 한 번 접질린 발목은 같은 쪽을 또 접질리기 쉽습니다. ' +
         '방향을 바꾸기 직전 발이 버텨 주는 힘이 약해져 있어서인데, 균형 연습은 그 위험을 30%가량 줄였고 기구 없이 한 발 서기만으로도 효과가 있었어요.';
@@ -2229,11 +2252,26 @@
     };
   }
 
+  /* 최근 일지에서 가져온 통증은 '오늘'이 아니라 그 날짜로 밝힙니다 (bm-v1.153.0)
+   *   2026-12-08 06시 점검 — 오늘 일지에 '발목'만 남겼는데 최근 30일 3회 이상인 '어깨'가
+   *   함께 들어와, 어깨 카드가 맨 위에서 "어깨를 오늘 통증 부위로 남겼어요"라고 적혔습니다. */
+  function painRecentLine(names, date) {
+    var who = (names || []).filter(Boolean).join('·');
+    if (!who) return '';
+    var when = date ? U.shortDay(date) : '';
+    return '최근 일지' + (when ? '(' + when + ')' : '') + '에서 ' + who + ' 통증을 남겼어요.';
+  }
+
   /* jointGuard(painList, weakSkills, ctx)
    *   → { shoulder:{on,level,reason,...}, lower:{on,level,reason,window,...} }
    * 어깨: 통증에 '어깨'가 있거나 스매시·클리어(오버헤드)를 고른 날
    * 하지: 무릎·발목·아킬레스건 통증, 풋워크(런지 많은 날), 강도 8 이상·90분 이상, 주간 부하 급증
-   * 같은 입력이면 항상 같은 결과 (순수 함수) */
+   * 같은 입력이면 항상 같은 결과 (순수 함수)
+   *
+   * bm-v1.153.0 — 오늘 직접 고른 부위(ctx.todayPains)와 최근 일지에서 가져온 부위를 나눕니다.
+   *   · 오늘 고른 부위·오늘 조건은 기본 순서 그대로 앞에 두고,
+   *   · 최근 일지에서만 가져온 부위는 "최근 일지(12/5)에서 어깨 통증을 남겼어요"로 적고 뒤(rank +40)로 밀립니다.
+   *   · ctx.todayPains 를 넘기지 않으면(예전 호출) 모든 통증이 '오늘'로 동작합니다. */
   function jointGuard(painList, weakSkills, ctx) {
     ctx = ctx || {};
     var pains = (painList || []).slice();
@@ -2243,18 +2281,50 @@
     var zone = (ctx.load && ctx.load.zone) || '';
     var heavy = (intensity != null && intensity >= LOWER_RISK.heavyIntensity) ||
       (minutes != null && minutes >= LOWER_RISK.heavyMinutes) || zone === 'spike';
+    /* 오늘 일지에서 직접 고른 통증 부위 (넘기지 않으면 전부 '오늘') */
+    var todayPains = ctx.todayPains == null ? pains.slice() : (ctx.todayPains || []).slice();
+    var pastDates = ctx.painLast || {};
+    function isTodayArea(name) { return todayPains.indexOf(name) >= 0; }
+    /* 한 블록에 섞인 부위를 오늘 / 최근 일지로 가릅니다 */
+    function splitAreas(list) {
+      var today = [], past = [];
+      (list || []).forEach(function (n) { if (isTodayArea(n)) today.push(n); else past.push(n); });
+      return { today: today, past: past };
+    }
+    function pastDateOf(list) {
+      var best = '';
+      (list || []).forEach(function (n) {
+        var d = String(pastDates[n] || '');
+        if (d && d > best) best = d;
+      });
+      return best;
+    }
+    /* 화면 순서 — 기본 순서(어깨 → 무릎·발목 → 연쇄 → 팔꿈치·손목)는 그대로 두고,
+     * 최근 일지에서 가져온 통증만 아래로 밀어 오늘 고른 부위·오늘 조건이 먼저 읽히게 합니다 */
+    function rankOf(b, base) {
+      var today = (b.painToday || []).length;
+      var past = (b.painPast || []).length;
+      return base + ((!today && past) ? 40 : 0);
+    }
 
     /* ---- 어깨 ---- */
     var shoulderPain = pains.indexOf('어깨') >= 0;
+    var shoulderToday = shoulderPain && isTodayArea('어깨');
+    var shoulderPast = shoulderPain && !shoulderToday;
     var overhead = weak.indexOf('스매시') >= 0 || weak.indexOf('클리어') >= 0;
     /* 오늘의 어깨 브레이크 — 메모(결림·묵직)·강도·시간까지 함께 보는 조건 (bm-v1.143.0) */
     var brake = shoulderBrakeGuide(pains, weak, ctx);
     var shoulder = guardShoulder(ctx.level);
     shoulder.on = shoulderPain || overhead || brake.on;
-    shoulder.level = shoulderPain ? 'pain' : (overhead ? 'overhead' : brake.level);
+    shoulder.level = shoulderToday ? 'pain' : (shoulderPast ? 'past' : (overhead ? 'overhead' : brake.level));
     shoulder.brakeToday = brake;
-    if (shoulderPain) {
+    shoulder.painToday = shoulderToday ? ['어깨'] : [];
+    shoulder.painPast = shoulderPast ? ['어깨'] : [];
+    if (shoulderToday) {
       shoulder.reason = PAIN_RULE.stop + ' 어깨를 오늘 통증 부위로 남겼어요. 주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 오늘은 스매시·클리어 개수를 절반으로 줄이고 아래 어깨 브레이크(뒤쪽 풀기 → 3초 버티기)부터 해 보세요.';
+    } else if (shoulderPast) {
+      shoulder.reason = painRecentLine(['어깨'], pastDateOf(['어깨'])) +
+        ' 오늘 골랐던 부위는 아니지만, 최근에 아팠던 어깨라면 스매시·클리어를 몰아치기 전에 아래 어깨 브레이크(뒤쪽 풀기 → 3초 버티기)로 먼저 풀어 주세요. 주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요.';
     } else if (overhead) {
       shoulder.reason = '주로 쓰는 어깨가 반대쪽보다 안으로 덜 돌아가거나, 뒤쪽 버티는 힘이 약하면 스매시·클리어 때 어깨가 찝히기 쉬워요. 머리 위로 치는 날은 코트 전후로 아래 어깨 브레이크 3가지를 넣어 주면 훨씬 편해져요.';
     } else {
@@ -2264,48 +2334,76 @@
 
     /* ---- 무릎·발목 ---- */
     var lowerPain = pains.filter(function (p) { return p === '무릎' || p === '발목' || p === '아킬레스건'; });
+    var lowerSplit = splitAreas(lowerPain);
     var footwork = weak.indexOf('풋워크') >= 0;
     var lower = guardLower(ctx.level);
     lower.on = lowerPain.length > 0 || footwork || heavy;
-    lower.level = lowerPain.length ? 'pain' : (heavy ? 'fatigue' : (footwork ? 'lunge' : ''));
+    lower.level = lowerSplit.today.length ? 'pain' : (lowerSplit.past.length ? 'past' : (heavy ? 'fatigue' : (footwork ? 'lunge' : '')));
     lower.pain = lowerPain.slice();
+    lower.painToday = lowerSplit.today.slice();
+    lower.painPast = lowerSplit.past.slice();
     lower.window = heavy
       ? '오늘은 ' + (minutes != null ? minutes + '분' : '훈련') + ' · 강도 ' + (intensity != null ? intensity : '-') +
         ' — 길거나 센 날은 마지막 30분에 다리 부상이 몰려요. 마지막 세트부터 백핸드 쪽 런지를 절반으로 줄이고, 대각선 뒤로 빠질 때는 발바닥 전체로 착지하세요.'
       : '';
-    if (lowerPain.length) {
-      lower.reason = PAIN_RULE.stop + ' ' + lowerPain.join('·') + '을 오늘 통증 부위로 남겼어요. 배드민턴 다리 부상은 대부분 지친 경기 후반에 몰려요. 오늘은 백핸드 쪽 런지와 깊은 런지를 줄이고 아래 보강을 먼저 하세요.';
+    if (lowerSplit.today.length) {
+      /* 오늘 고른 부위만 '오늘'로 적고, 최근 일지 부위는 따로 한 줄로 붙입니다 */
+      lower.reason = PAIN_RULE.stop + ' ' + lowerSplit.today.join('·') + '을 오늘 통증 부위로 남겼어요.' +
+        (lowerSplit.past.length ? ' ' + painRecentLine(lowerSplit.past, pastDateOf(lowerSplit.past)) : '') +
+        ' 배드민턴 다리 부상은 대부분 지친 경기 후반에 몰려요. 오늘은 백핸드 쪽 런지와 깊은 런지를 줄이고 아래 보강을 먼저 하세요.';
+    } else if (lowerSplit.past.length) {
+      lower.reason = painRecentLine(lowerSplit.past, pastDateOf(lowerSplit.past)) +
+        ' 오늘 골랐던 부위는 아니지만, 최근에 아팠던 다리라면 오늘은 백핸드 쪽 깊은 런지를 줄이고 아래 보강으로 먼저 다져 두세요. 배드민턴 다리 부상은 대부분 지친 경기 후반에 몰려요.';
     } else if (heavy) {
       lower.reason = '배드민턴 다리 부상은 대부분 지친 경기 후반에 몰려요. 피곤할수록 무릎이 덜 굽혀지고 착지가 딱딱해지거든요. 오늘처럼 길거나 센 날은 후반으로 갈수록 런지 질이 먼저 떨어지니 개수보다 착지와 무릎 정렬을 보세요.';
     } else {
       lower.reason = '배드민턴 다리 부상은 대부분 지친 경기 후반에 몰려요. 피곤할수록 무릎이 덜 굽혀지고 착지가 딱딱해지거든요. 풋워크·런지가 많은 오늘은 후반 착지가 흐트러지기 쉬우니 백핸드 쪽으로 깊게 뻗는 런지를 줄이고 발바닥 전체로 착지하세요.';
     }
 
-    var on = [];
-    if (shoulder.on) on.push(shoulder.label);
-    if (lower.on) on.push(lower.label);
-
     /* ---- 무릎·허리 연쇄 (무릎이 아프면 허리까지 이어지는 고리) ---- */
     var chain = guardChain(pains);
-    if (chain.on) on.push(chain.label);
+    var chainSplit = splitAreas(chain.areas || []);
+    chain.painToday = chainSplit.today.slice();
+    chain.painPast = chainSplit.past.slice();
+    if (chain.on && chainSplit.past.length) {
+      /* 최근 일지에서 가져온 부위만 있으면 그 사실을 앞에 밝힙니다 */
+      chain.reason = (chainSplit.today.length ? '' : painRecentLine(chainSplit.past, pastDateOf(chainSplit.past)) + ' ') + chain.reason;
+    }
 
     /* ---- 팔꿈치·손목 (라켓 엘보·손목 과사용) ----
      * 통증이 있을 때, 또는 머리 위 샷·드라이브를 약점으로 골랐는데
      * 강도가 세거나 길게 친 날(과사용이 쌓이기 쉬운 날)에 켜집니다. */
     var armPain = pains.filter(function (p) { return p === '팔꿈치' || p === '손목'; });
+    var armSplit = splitAreas(armPain);
     var armWork = overhead;
     var arm = guardArm();
     arm.on = armPain.length > 0 || (armWork && heavy);
-    arm.level = armPain.length ? 'pain' : (armWork && heavy ? 'load' : '');
+    arm.level = armSplit.today.length ? 'pain' : (armSplit.past.length ? 'past' : (armWork && heavy ? 'load' : ''));
     arm.pain = armPain.slice();
-    if (armPain.length) {
-      arm.reason = PAIN_RULE.stop + ' ' + armPain.join('·') + ' 통증을 오늘 일지에 남겼어요. 배드민턴은 라켓을 계속 쥐고 손목으로 마무리하는 동작이 많아 팔꿈치·손목 힘줄이 먼저 지쳐요. 오늘은 스매시·드라이브 개수를 절반으로 줄이고 그립 힘을 빼면서, 아래 네 가지를 먼저 해 보세요.';
+    arm.painToday = armSplit.today.slice();
+    arm.painPast = armSplit.past.slice();
+    if (armSplit.today.length) {
+      arm.reason = PAIN_RULE.stop + ' ' + armSplit.today.join('·') + ' 통증을 오늘 일지에 남겼어요.' +
+        (armSplit.past.length ? ' ' + painRecentLine(armSplit.past, pastDateOf(armSplit.past)) : '') +
+        ' 배드민턴은 라켓을 계속 쥐고 손목으로 마무리하는 동작이 많아 팔꿈치·손목 힘줄이 먼저 지쳐요. 오늘은 스매시·드라이브 개수를 절반으로 줄이고 그립 힘을 빼면서, 아래 네 가지를 먼저 해 보세요.';
+    } else if (armSplit.past.length) {
+      arm.reason = painRecentLine(armSplit.past, pastDateOf(armSplit.past)) +
+        ' 오늘 골랐던 부위는 아니지만 최근에 아팠던 곳이에요. 스매시·드라이브를 몰아 치기 전에 그립 힘을 빼고 아래 스트레칭을 먼저 넣어 주세요.';
     } else if (armWork && heavy) {
       arm.reason = '오늘은 머리 위 샷이나 드라이브를 많이 치는 날이에요. 스매시를 몰아 치면 팔꿈치·손목에 부담이 쌓여요. 세트 사이에 손목을 풀고, 코트 전후로 아래 스트레칭과 천천히 내리기를 넣어 주세요.';
     } else {
       arm.reason = '';
     }
-    if (arm.on) on.push(arm.label);
+
+    shoulder.rank = rankOf(shoulder, 0);
+    lower.rank = rankOf(lower, 1);
+    chain.rank = rankOf(chain, 2);
+    arm.rank = rankOf(arm, 3);
+
+    var on = [shoulder, lower, chain, arm]
+      .filter(function (b) { return b.on; })
+      .sort(function (a, b) { return a.rank - b.rank; })
+      .map(function (b) { return b.label; });
 
     return {
       title: '관절 보호 체크',
@@ -2316,6 +2414,8 @@
       chain: chain,
       arm: arm,
       heavy: heavy,
+      painToday: todayPains.slice(),
+      painPast: pains.filter(function (p) { return !isTodayArea(p); }),
       painStop: on.length ? PAIN_RULE.stop : ''
     };
   }
@@ -3795,6 +3895,16 @@
     var repeatedPain = painCounts.filter(function (p) { return p.n >= 2; }).map(function (p) { return p.name; });
     /* 통증 묶음 — 오늘 통증 + 최근 30일 3회 이상. 어깨 브레이크와 맞춤처방·드릴이 함께 씁니다 */
     var painList = U.uniq(painToday.concat(painCounts.filter(function (p) { return p.n >= 3; }).map(function (p) { return p.name; })));
+    /* 최근 일지에서 가져온 통증은 어느 날이었는지 함께 넘깁니다 (bm-v1.153.0)
+     * — 오늘 고른 부위와 구분해 "최근 일지(12/5)에서 어깨 통증을 남겼어요"로 적기 위해서입니다. */
+    var painLast = {};
+    window30.forEach(function (r) {
+      var d = String(r.date || '');
+      (r.pain || []).forEach(function (p) {
+        if (!p) return;
+        if (!painLast[p] || d > painLast[p]) painLast[p] = d;
+      });
+    });
 
     /* 승률 */
     var recentGames = U.sortBy(window30.filter(function (r) { return r.score; }), function (r) { return r.date; }, true).slice(0, 5);
@@ -3854,7 +3964,8 @@
     /* 어깨 브레이크 (bm-v1.143.0) — 통증·메모·머리 위 샷·강도/시간으로 그날 어깨 부하를 봅니다.
      * 진단 한 줄·맞춤처방 한 줄·관절 보호 카드가 모두 이 결과를 함께 씁니다. */
     var shoulderBrake = shoulderBrakeGuide(painList, realWeak, {
-      intensity: intensity, minutes: minutes, note: noteText, load: load, level: level
+      intensity: intensity, minutes: minutes, note: noteText, load: load, level: level,
+      todayPains: painToday, painLast: painLast
     });
     /* 스매시 타점·점프 힘 (bm-v1.144.0) — 메모(스매시·타점·점프·네트에 걸림)나 약점(스매시·후위·타점)이
      * 있으면 켜지고, 하체 통증·센 날·긴 날이면 ② 다리 점프 힘을 먼저 보게 합니다. */
@@ -3863,7 +3974,7 @@
     });
     /* 발목 재발 방지 (bm-v1.151.0) — 발목·발 통증이나 메모(접질·삐끗)가 있을 때만 켜집니다.
      * 진단 한 줄과 관절 보호 카드가 같은 결과를 함께 씁니다. */
-    var ankle = ankleGuide(painList, { note: noteText, level: level });
+    var ankle = ankleGuide(painList, { note: noteText, level: level, todayPains: painToday, painLast: painLast });
 
     /* ---------- 점수 ---------- */
     var scoreIdx = 60;
@@ -4056,7 +4167,7 @@
     drills = restSwap.drills;
     /* 통증 부위·종목에 맞춘 예방 워밍업과 종목별 인터벌 기준 (논문 근거) */
     var prevent = preventionWarmup(painList, discipline);
-    var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, note: noteText, load: load, level: level });
+    var guard = jointGuard(painList, weakSkills, { intensity: intensity, minutes: minutes, note: noteText, load: load, level: level, todayPains: painToday, painLast: painLast });
     /* 전완 회내 교정 — 약점: 스매시·클리어 또는 통증: 팔꿈치·손목일 때 켜집니다 (bm-v1.107.0) */
     var pronation = pronationGuide(painList, weakSkills, level);
     guard.pronation = pronation;

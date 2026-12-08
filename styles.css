@@ -2896,6 +2896,8 @@ summary { display: list-item; }
   font-size: 12.5px; line-height: 1.5;
 }
 .savednote b { font-weight: 800; }
+/* bm-v1.153.0 — 요약(…스트록.)과 다음 안내를 줄로 나눠 '스트록아래'처럼 붙어 읽히지 않게 */
+.savednote__next { display: block; margin-top: 2px; }
 .savednote .ico { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; color: var(--good); }
 /* 통증으로 드릴을 바꿨을 때 한 줄 — 드릴 제목 바로 아래 */
 .drill__swap { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 10px;
@@ -3044,8 +3046,16 @@ summary { display: list-item; }
 .rtn__name { display: flex; align-items: baseline; gap: 6px; font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; }
 .rtn__name small { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--muted); }
 .rtn__how { font-size: 12px; line-height: 1.58; color: var(--text-2); }
-.rtn__point { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
-.rtn__point b { margin-right: 5px; font-weight: 800; color: var(--accent-2); }
+/* 2026-12-07 12시 점검 — '감 잡는 포인트' 라벨을 작은 배지로 떼어 본문과 붙지 않게 */
+.rtn__point { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+.rtn__point-t {
+  display: inline-block; margin-right: 6px; padding: 1px 6px 1.5px;
+  border-radius: 5px; background: color-mix(in srgb, var(--accent-2) 13%, transparent);
+  font-size: 10.5px; font-weight: 800; letter-spacing: -0.1px; color: var(--accent-2);
+  vertical-align: 1px; white-space: nowrap;
+}
+.rtn__point-b { display: inline; }
+.rtn__item.is-done .rtn__point-t { opacity: 0.8; }
 .rtn__item.is-done .rtn__name { color: var(--muted); }
 
 .rtn__next {
@@ -3066,6 +3076,35 @@ summary { display: list-item; }
   text-decoration: underline; text-underline-offset: 3px;
 }
 .rtn__save { margin-top: 8px; font-size: 11px; color: var(--muted); }
+
+/* 2026-12-07 12시 점검 — 펼친 루틴에서 오늘 일지로 바로 건너가기 */
+.rtn__jump {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 10px; padding: 4px; border-radius: 999px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 2.5%, transparent);
+}
+.rtn__jump-btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--accent-line); background: var(--accent-soft);
+  font-size: 12px; font-weight: 800; letter-spacing: -0.2px; color: var(--accent);
+  touch-action: manipulation;
+}
+.rtn__jump-btn:active { transform: scale(0.97); }
+.rtn__jump-btn--wide {
+  display: flex; width: 100%; margin-top: 12px; min-height: 40px;
+  justify-content: center; border-radius: var(--r-sm);
+}
+.rtn__jump-ico { flex: 0 0 auto; width: 14px; height: 14px; transform: rotate(90deg); }
+
+/* '오늘 일지 바로 쓰기'로 건너뛰었을 때 어디로 왔는지 한 번만 밝힙니다 */
+.card[data-form="log"] { scroll-margin-top: 64px; }
+.card[data-form="log"].is-jump { animation: logJump 1400ms ease-out; }
+@keyframes logJump {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
 
 /* ============================================================
  * 초보자 4주 루틴 선택 카드 · MY 스위치 (2026-11-19)
@@ -5513,6 +5552,13 @@ body {
 .pro__note:focus { outline: none; background: color-mix(in srgb, var(--accent) 4%, transparent); }
 .pro__note[hidden] { display: none; }
 .pro__foot { margin-top: 8px; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+/* 2026-12-07 12시 점검 — 선수 모드에서도 게임· 런닝을 함께 체크 */
+.pro__extra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.pro__extra-t { font-size: 10.5px; font-weight: 800; letter-spacing: -0.1px; color: var(--muted); }
+.pro__extra-chip { gap: 4px; }
+.pro__extra-chip small { font-size: 10px; font-weight: 700; opacity: 0.7; }
+.pro__extra-mark:empty { display: none; }
+.pro__extra-mark { font-size: 11px; font-weight: 900; }
 
 /* 3) 최근 기록 · 상세 */
 /* 최근 기록 목록은 grid 한 칸입니다 — 칸 폭을 카드 안으로 묶어야
@@ -8195,6 +8241,9 @@ body {
 }
 .sc__vrow { display: flex; gap: 8px; align-items: stretch; margin: 0 0 6px; }
 .sc__vrow .btn { min-height: 40px; font-size: 12px; }
+/* bm-v1.153.0 — 영상 화면 안 일지 고르기 (카드로 돌아가지 않고 바꾼다) */
+.sc__vpick { margin: 0 0 2px; }
+.sc__vpick select { min-height: 40px; font-size: 12.5px; }
 .sc__vhint { margin: 0 2px; }
 .sc__vsum { margin: 0 2px 2px; }
 .sc__videoban { margin-top: 8px; }
@@ -10492,3 +10541,41 @@ html, body {
 .coachnote .ico { width: 13px; height: 13px; flex: none; margin-top: 1px; color: var(--accent); }
 .coachnote b { font-weight: 900; color: var(--text); }
 .coachintro b { font-weight: 900; color: var(--text); }
+
+/* ============================================================
+ * 2026-12-07 저녁 점검 — 1:1 매칭 › 대화 새 메시지 표시
+ *  · 목록 행에서 어느 대화가 새 메시지인지 바로 보이게(점·굵은 미리보기·한 줄 표시)
+ *  · '대화 1'을 안 읽음처럼 읽지 않도록, 새 메시지 수(알림 색)와 대화방 수(옅은 수)를 나눕니다
+ *  · 하단 탭 배지가 '새 메시지'인지 '받은 요청'인지 색으로도 구분
+ * ============================================================ */
+.room.is-new { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+/* 320px 폭에서도 행이 카드 안에 들어오게 — 그리드 칸을 칸 너비로 묶어 둡니다
+ * (예전에는 미리보기 글의 최대 너비만큼 칸이 넓어져 오른쪽 시간·배지가 잘렸습니다) */
+.roomlist { grid-template-columns: minmax(0, 1fr); }
+.room__dot {
+  display: inline-block; width: 6px; height: 6px; margin-right: 5px;
+  border-radius: 50%; background: var(--bad); vertical-align: 1.5px;
+}
+.room__mid p.is-new { color: var(--text); font-weight: 700; }
+.room__new {
+  display: inline-block; margin-top: 2px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; color: var(--bad);
+}
+.card__headnote { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.badge--new { background: var(--bad); }
+
+/* 말머리 탭 숫자 — 새 메시지가 있으면 알림 색, 없으면 '대화 수'로 옅게
+ * (선택된 탭 규칙이 더 세므로 .mtab .mtab__n 모양으로 함께 이깁니다) */
+.mtab .mtab__n.is-new,
+.mtab.is-on .mtab__n.is-new { background: var(--bad); color: #fff; }
+.mtab .mtab__n.is-count,
+.mtab.is-on .mtab__n.is-count {
+  background: transparent; color: var(--muted); font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+}
+.mtab.is-on .mtab__n.is-count { color: var(--text-2); }
+.mtab.has-new { color: var(--text); }
+.mtab.is-on.has-new { color: var(--bad); }
+
+/* 하단 탭 배지 — 새 메시지가 없고 받은 요청만 남았을 때는 색을 달리해 오해를 줄입니다 */
+.nav__badge.is-req { background: var(--accent); color: #fff; }
