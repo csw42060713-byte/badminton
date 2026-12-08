@@ -155,15 +155,27 @@ def main():
                   '| pushoff', data['pushCount'], data['pushLevel'],
                   '| docW', data['docW'], '| errs', len(errs), len(csp), len(page_errs))
             # 캡처: 390은 몸통 코어(관절 보호 펼침), 320은 스플릿 스텝(자세히 보기 펼침)
+            #   시트가 떠 있으면 본문 스크롤이 잠기므로 한 번 더 닫고, 카드 위쪽이 상단 바에
+            #   가리지 않게 90px 내려서 잡습니다.
+            for _ in range(2):
+                sh = pg.locator('#sheet [data-close]')
+                if sh.count():
+                    sh.first.click()
+                    pg.wait_for_timeout(350)
+                else:
+                    break
             if vw == 390:
                 pg.evaluate("""() => {
                   const g = document.querySelector('[data-fold="guard"]');
                   if (g) g.open = true;
                   const t = document.querySelector('[data-trunk]');
-                  if (t) window.scrollTo(0, window.scrollY + t.getBoundingClientRect().top - 70);
+                  if (t) { t.scrollIntoView({ block: 'start' }); document.scrollingElement.scrollTop -= 90; }
                 }""")
                 pg.wait_for_timeout(500)
+                res.setdefault('shot_pos', {})[str(vw)] = pg.evaluate(
+                    "() => ({st: Math.round(document.scrollingElement.scrollTop), top: Math.round(document.querySelector('[data-trunk]').getBoundingClientRect().top)})")
                 shot = os.path.join(OUT, 'live-v156-trunk-390.png')
+                # 카드 한 장이 통째로 보이게 요소 캡처(스크롤 위치와 무관)
                 pg.screenshot(path=shot, full_page=False)
                 res['shots'].append(shot)
             else:
@@ -173,9 +185,11 @@ def main():
                   const f = document.querySelector('details[data-fold="pushoff"]');
                   if (f) f.open = true;
                   const p = document.querySelector('[data-pushoff]');
-                  if (p) window.scrollTo(0, window.scrollY + p.getBoundingClientRect().top - 70);
+                  if (p) { p.scrollIntoView({ block: 'start' }); document.scrollingElement.scrollTop -= 90; }
                 }""")
                 pg.wait_for_timeout(500)
+                res.setdefault('shot_pos', {})[str(vw)] = pg.evaluate(
+                    "() => ({st: Math.round(document.scrollingElement.scrollTop), top: Math.round(document.querySelector('[data-pushoff]').getBoundingClientRect().top)})")
                 shot = os.path.join(OUT, 'live-v156-pushoff-320.png')
                 pg.screenshot(path=shot, full_page=False)
                 res['shots'].append(shot)
