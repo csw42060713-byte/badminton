@@ -305,12 +305,12 @@
   test('v1.33 버전: sw.js·app.js·index.html·twa-manifest가 모두 v1.33', function () {
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.155.0'", 'sw.js');
-    includes(app, "version: 'v1.155.0'", 'app.js');
-    includes(index, 'styles.css?v=20261208-2', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.155.0', 'twa appVersionName');
-    eq(twa.appVersion, '1.155.0', 'twa appVersion');
-    eq(twa.appVersionCode, 149, 'twa appVersionCode');
+    includes(sw, "var VERSION = 'bm-v1.156.0'", 'sw.js');
+    includes(app, "version: 'v1.156.0'", 'app.js');
+    includes(index, 'styles.css?v=20261208-3', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.156.0', 'twa appVersionName');
+    eq(twa.appVersion, '1.156.0', 'twa appVersion');
+    eq(twa.appVersionCode, 150, 'twa appVersionCode');
   });
 
   test('v1.33 캐시: art.js가 index.html과 sw.js 캐시 목록에 있다', function () {

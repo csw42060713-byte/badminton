@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1149.test.js — bm-v1.155.0
+ * test/v1149.test.js — bm-v1.156.0
  *   12-07 아침 아이디어 노트 3순위 (2026-12-07 07:00 · 오전 9시 코드 수정)
  *
  *   ① [1순위] 커스텀 라켓 새 트릭 모션 `플레어 백스핀(flare)` 2❤ 에픽
@@ -465,15 +465,15 @@
 
   test('v1.149 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.155.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.155.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.155.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.155.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261208-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.156.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.156.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.156.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.156.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261208-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.155.0', 'TWA 이름');
-    eq(twa.appVersionCode, 149, 'TWA 코드(직전 142 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.155.0', 'README 이력');
+    eq(twa.appVersionName, '1.156.0', 'TWA 이름');
+    eq(twa.appVersionCode, 150, 'TWA 코드(직전 142 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.156.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1149.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기(그대로)');
   });
