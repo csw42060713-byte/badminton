@@ -637,6 +637,40 @@ public final class WallpaperArt {
             for (int i = -1; i <= 1; i++) {
                 c.drawLine(i * rx * 0.16f, -ry * 0.24f, i * rx * 0.36f, ry * 0.78f, p);
             }
+        } else if ("feather".equals(st)) {
+            /* bm-v1.154.0 — 깃털 아크: 앱 미니 라켓·3D 텍스처와 같은 정규화 좌표 세 겹.
+             *  화이트 아크(col) + 끝마다 라임 깃꼬리 — 셔틀 깃털의 곡선을 그대로 본떴습니다.
+             *  굵기는 헤드 크기에 비례해 작은 미리보기에서도 뭉개지지 않게 합니다. */
+            float fx = k.rx, fy = k.ry;
+            float[][] A = {
+                    {-0.78f, 0.16f, 0.00f, -1.02f, 0.78f, 0.16f, 2.2f},
+                    {-0.62f, 0.50f, 0.00f, -0.48f, 0.62f, 0.50f, 1.6f},
+                    {-0.44f, 0.76f, 0.00f, 0.00f, 0.44f, 0.76f, 1.3f}
+            };
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = 0; i < A.length; i++) {
+                float[] a = A[i];
+                float kk2 = a[6] / 2.2f;
+                p.setStrokeWidth(fx * 0.126f * kk2);
+                p.setColor(withAlpha(col, 232));
+                path.reset();
+                path.moveTo(a[0] * fx, a[1] * fy);
+                path.quadTo(a[2] * fx, a[3] * fy, a[4] * fx, a[5] * fy);
+                c.drawPath(path, p);
+                p.setStrokeWidth(fx * 0.10f * kk2);
+                p.setColor(withAlpha(0xFFC6F24E, 230));
+                for (int e = 0; e < 2; e++) {
+                    float px = e == 0 ? a[0] : a[4], py = e == 0 ? a[1] : a[5];
+                    float dx = px - a[2], dy = py - a[3];
+                    float len = (float) Math.sqrt(dx * dx + dy * dy);
+                    if (!(len > 0f)) continue;
+                    c.drawLine(px * fx, py * fy,
+                            (px + dx / len * 0.16f) * fx, (py + dy / len * 0.16f) * fy, p);
+                }
+            }
+            p.setStrokeCap(Paint.Cap.BUTT);
+            p.setStyle(Paint.Style.FILL);
         } else {   /* X자 셔틀 */
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(9f);

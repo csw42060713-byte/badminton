@@ -3346,28 +3346,54 @@
     return true;
   }
 
-  /* PNG로 저장하거나, 공유 시트가 있으면 그쪽으로 (인스타 스토리로 바로) */
+  /* PNG로 저장하거나, 공유 시트가 있으면 그쪽으로 (인스타 스토리로 바로)
+   *  bm-v1.154.0 (Day 19) — toBlob·canShare·share 가 던지는 예외까지 막습니다.
+   *  · 예전에는 브라우저/웹뷰가 중간에 예외를 던지면 Promise 가 끝나지 않아
+   *    저장 단추가 '처리 중'으로 멈춘 채 아무 안내도 없었습니다.
+   *  · 어느 길로 실패해도 { ok:false, reason:'…' } 로 반드시 끝나고, 화면은 그 값으로
+   *    '잠시 뒤 다시 눌러 주세요'를 띄워 재시도 길을 남깁니다. */
   function saveOrShare(canvas, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
-      if (!canvas || !canvas.toBlob) { resolve({ ok: false, reason: 'no_canvas' }); return; }
-      canvas.toBlob(function (blob) {
-        if (!blob) { resolve({ ok: false, reason: 'no_blob' }); return; }
-        var name = opts.name || filename(opts.mode);
-        var file = null;
-        try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
-        var canShare = !!(file && typeof navigator !== 'undefined' && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
-        if (canShare) {
-          navigator.share({ files: [file], title: opts.title || '배드민턴 공유 카드' })
-            .then(function () { resolve({ ok: true, shared: true }); })
-            .catch(function (err) {
-              if (err && err.name === 'AbortError') { resolve({ ok: true, canceled: true }); return; }
-              resolve({ ok: download(blob, name), shared: false, reason: 'share_failed' });
-            });
-          return;
-        }
-        resolve({ ok: download(blob, name), shared: false });
-      }, 'image/png');
+      var done = false;
+      function finish(res) {
+        if (done) return;
+        done = true;
+        resolve(res || { ok: false, reason: 'error' });
+      }
+      try {
+        if (!canvas || !canvas.toBlob) { finish({ ok: false, reason: 'no_canvas' }); return; }
+        canvas.toBlob(function (blob) {
+          try {
+            if (!blob) { finish({ ok: false, reason: 'no_blob' }); return; }
+            var name = opts.name || filename(opts.mode);
+            var file = null;
+            try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
+            var canShare = false;
+            try {
+              canShare = !!(file && typeof navigator !== 'undefined' && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+            } catch (e2) { canShare = false; }
+            if (canShare) {
+              navigator.share({ files: [file], title: opts.title || '배드민턴 공유 카드' })
+                .then(function () { finish({ ok: true, shared: true }); })
+                .catch(function (err) {
+                  if (err && err.name === 'AbortError') { finish({ ok: true, canceled: true }); return; }
+                  var saved = false;
+                  try { saved = download(blob, name); } catch (e3) { saved = false; }
+                  finish({ ok: saved, shared: false, reason: saved ? '' : 'save_failed' });
+                });
+              return;
+            }
+            var saved2 = false;
+            try { saved2 = download(blob, name); } catch (e4) { saved2 = false; }
+            finish({ ok: saved2, shared: false, reason: saved2 ? '' : 'save_failed' });
+          } catch (e5) {
+            finish({ ok: false, reason: 'error' });
+          }
+        }, 'image/png');
+      } catch (e6) {
+        finish({ ok: false, reason: 'error' });
+      }
     });
   }
 
@@ -4782,7 +4808,10 @@
                   BM.ui.haptic(12);
                   BM.ui.toast(res.shared ? '공유 창을 열었어요' : '카드를 저장했어요');
                 } else if (!(res && res.canceled)) {
-                  BM.ui.toast('카드를 저장하지 못했어요', 'error');
+                  /* bm-v1.154.0 (Day 19) — 조용한 실패 금지: 어떻게 다시 하면 되는지 함께 */
+                  BM.ui.toast(res && res.reason === 'no_canvas'
+                    ? '이 화면에서는 저장이 안 돼요 · 폰 브라우저에서 다시 시도해 주세요'
+                    : '카드를 저장하지 못했어요 · 잠시 뒤 저장을 다시 눌러 주세요', 'error');
                 }
               });
             });

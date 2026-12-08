@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.153.0';
+  var REV = '1.154.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -576,6 +576,48 @@
           });
         });
         g.globalAlpha = 1;
+      } else if (id === 'feather') {
+        /* bm-v1.154.0 — 깃털 아크: 셔틀 깃털의 곡선 세 겹 + 끝마다 라임 깃꼬리.
+         *  미니 라켓(SVG · 캔버스)과 같은 FEATHER_ARCS 정규화 좌표를 256 텍스처로 키웁니다. */
+        var featherLime = '#c6f24e';
+        try {
+          var RF = RC();
+          var fIt = RF && RF.itemOf ? RF.itemOf('stencil', 'feather') : null;
+          if (fIt && fIt.color2) featherLime = fIt.color2;
+        } catch (e) { /* 기본 라임 */ }
+        var fk3 = { cx: 128, cy: 128, wx: 112, wy: 120 };
+        var fpt = function (p) { return [fk3.cx + p[0] * fk3.wx, fk3.cy + p[1] * fk3.wy]; };
+        var ftip = function (f, p) {
+          var dx = p[0] - f.c[0], dy = p[1] - f.c[1];
+          var d = Math.sqrt(dx * dx + dy * dy) || 1;
+          return fpt([p[0] + (dx / d) * 0.16, p[1] + (dy / d) * 0.16]);
+        };
+        var frows = [
+          { a: [-0.78, 0.16], c: [0.00, -1.02], b: [0.78, 0.16], w: 2.2 },
+          { a: [-0.62, 0.50], c: [0.00, -0.48], b: [0.62, 0.50], w: 1.6 },
+          { a: [-0.44, 0.76], c: [0.00, 0.00], b: [0.44, 0.76], w: 1.3 }
+        ];
+        try {
+          var RF2 = RC();
+          if (RF2 && RF2.FEATHER_ARCS) frows = RF2.FEATHER_ARCS;
+        } catch (e2) { /* 기본 좌표 */ }
+        g.lineCap = 'round';
+        frows.forEach(function (f) {
+          var a = fpt(f.a), c1 = fpt(f.c), b = fpt(f.b);
+          g.strokeStyle = color;
+          g.lineWidth = f.w * 4.4;
+          g.beginPath();
+          g.moveTo(a[0], a[1]);
+          g.quadraticCurveTo(c1[0], c1[1], b[0], b[1]);
+          g.stroke();
+          g.strokeStyle = featherLime;
+          g.lineWidth = f.w * 3.6;
+          [f.a, f.b].forEach(function (p) {
+            var t = ftip(f, p);
+            g.beginPath(); g.moveTo(fpt(p)[0], fpt(p)[1]); g.lineTo(t[0], t[1]); g.stroke();
+          });
+        });
+        g.lineWidth = 15;
       }
     });
   }

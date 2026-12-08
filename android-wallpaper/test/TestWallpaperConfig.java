@@ -227,6 +227,12 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.nameOf("charm", "goldshuttle"), "골드 셔틀 참", "참 이름(기존 유지)");
         eqS(WallpaperConfig.nameOf("charm", "comet"), "프리즘 코멧", "코멧 이름");
 
+        /* 9-5b) 스텐실 9종 — bm-v1.154.0 깃털 아크(화이트·라임)까지 */
+        check(WallpaperConfig.STENCIL_PRESETS.length == 9, "스텐실 9종");
+        eqS(WallpaperConfig.nameOf("stencil", "feather"), "깃털 아크", "깃털 아크 이름");
+        eq(WallpaperConfig.parse("{\"stencil\":\"feather\"}").stencilColor, 0xFFF3F7EF, "깃털 아크 대표색 화이트");
+        eqS(WallpaperConfig.nameOf("stencil", "wing"), "스피드 윙", "이전 스텐실 이름 유지");
+
         /* 9-2) 바디 목록 · 바디만 바꿨을 때 이름이 바디 이름으로 */
         check(WallpaperConfig.BODY_PRESETS.length == 4, "바디 4종");
         eqS(WallpaperConfig.parse("{\"body\":\"aero\"}").name, "스피드 에어로", "바디만 바뀌면 바디 이름");

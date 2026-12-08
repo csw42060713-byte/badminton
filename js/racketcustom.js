@@ -135,6 +135,10 @@
          *  · color 는 금빛 깃, color2 는 은빛 깃 — 3D 쇼룸은 두 색을 모두 쓰고,
          *    2D 미니 라켓·공유 카드·바탕화면(단색)은 금빛을 대표색으로 씁니다. */
         { id: 'wing', name: '스피드 윙', color: '#e8c86a', color2: '#dfe7ef', heart: 2, rarity: 'rare', note: '헤드 양옆으로 뻗은 은빛·금빛 날개 마크' },
+        /* bm-v1.154.0 — 깃털 아크: 셔틀 깃털의 곡선을 그대로 본뜬 세 겹 아크.
+         *  · color 는 화이트 깃, color2 는 라임 깃 끝 — 3D 쇼룸·미니 라켓·공유 카드가
+         *    같은 FEATHER_ARCS 좌표를 함께 씁니다(바탕화면은 화이트를 대표색으로). */
+        { id: 'feather', name: '깃털 아크', color: '#f3f7ef', color2: '#c6f24e', heart: 2, rarity: 'rare', note: '셔틀 깃털 곡선을 본뜬 화이트·라임 헤드 마크' },
         /* bm-v1.108.0 — 👑 카테고리 1위 스텐실: 작은 별 다섯으로 만든 왕관 */
         { id: 'starcrown', name: '스타 크라운', color: '#efe6ff', heart: 4, rarity: 'legend', note: '별빛으로 그린 왕관 마크' }
       ]
@@ -1053,6 +1057,25 @@
     return 'M' + b[0].toFixed(2) + ' ' + b[1].toFixed(2) + 'L' + t[0].toFixed(2) + ' ' + t[1].toFixed(2);
   }
 
+  /* ---------- 깃털 아크 (bm-v1.154.0) ----------
+   *  셔틀콕 깃털의 곡선을 본뜬 세 겹 아크 — 헤드 안쪽을 넓게 감싸는 마크입니다.
+   *  좌표는 헤드 중심을 (0,0), 헤드 반지름을 1 로 둔 정규화 값이라
+   *  미니 라켓(SVG·캔버스)·3D 텍스처·바탕화면이 **같은 한 벌**을 함께 씁니다. */
+  var FEATHER_ARCS = [
+    { a: [-0.78, 0.16], c: [0.00, -1.02], b: [0.78, 0.16], w: 2.2 },
+    { a: [-0.62, 0.50], c: [0.00, -0.48], b: [0.62, 0.50], w: 1.6 },
+    { a: [-0.44, 0.76], c: [0.00, 0.00], b: [0.44, 0.76], w: 1.3 }
+  ];
+  /* 정규화 점 → 화면 점 (k: cx·cy·wx·wy) */
+  function featherPt(p, k) { return [k.cx + p[0] * k.wx, k.cy + p[1] * k.wy]; }
+  /* 깃 끝 — 아크가 꺾여 나가는 방향으로 짧게 뽑은 라임 꼬리 */
+  function featherTip(f, p, k, len) {
+    var dx = p[0] - f.c[0], dy = p[1] - f.c[1];
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var tip = [p[0] + (dx / d) * (len || 0.16), p[1] + (dy / d) * (len || 0.16)];
+    return [featherPt(p, k), featherPt(tip, k)];
+  }
+
   function stencilSvg(c) {
     var id = c.stencil;
     if (!id || id === 'none') return '';
@@ -1082,6 +1105,23 @@
       WING_FEATHERS.forEach(function (f) {
         [1, -1].forEach(function (sd) {
           s += '<path d="' + wingEdgeSvg(f, sd, wk) + '" stroke="' + wingSilver + '" stroke-width="0.95" opacity="0.85"/>';
+        });
+      });
+    } else if (id === 'feather') {
+      /* bm-v1.154.0 — 깃털 아크: 화이트 아크 세 겹 + 끝마다 라임 깃꼬리(color2).
+       *  컨트롤 한 점짜리 2차 곡선이라 셔틀 깃털처럼 살짝 휘는 결이 그대로 남습니다. */
+      var featherLime = (itemOf('stencil', 'feather') || {}).color2 || '#c6f24e';
+      var fk = { cx: 32, cy: 27, wx: 17.5, wy: 20.5 };
+      FEATHER_ARCS.forEach(function (f) {
+        var a = featherPt(f.a, fk), c1 = featherPt(f.c, fk), b = featherPt(f.b, fk);
+        s += '<path d="M' + a[0].toFixed(2) + ' ' + a[1].toFixed(2) +
+          'Q' + c1[0].toFixed(2) + ' ' + c1[1].toFixed(2) + ' ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2) + '"' +
+          ' stroke="' + col + '" stroke-width="' + f.w + '" fill="none"/>';
+        [f.a, f.b].forEach(function (p) {
+          var tp = featherTip(f, p, fk);
+          s += '<path d="M' + tp[0][0].toFixed(2) + ' ' + tp[0][1].toFixed(2) +
+            'L' + tp[1][0].toFixed(2) + ' ' + tp[1][1].toFixed(2) + '"' +
+            ' stroke="' + featherLime + '" stroke-width="' + (f.w * 0.85).toFixed(2) + '"/>';
         });
       });
     } else if (id === 'starcrown') {
@@ -1551,6 +1591,32 @@
           });
         });
         g.globalAlpha = 1;
+      } else if (st === 'feather') {
+        /* bm-v1.154.0 — 깃털 아크: SVG 미니 라켓과 같은 FEATHER_ARCS 를 캔버스로
+         *  (공유 카드·라켓 그림·영상 카드가 모두 이 길을 지나갑니다). */
+        var featherLime2 = (itemOf('stencil', 'feather') || {}).color2 || '#c6f24e';
+        var fk2 = { cx: 32, cy: 27, wx: 17.5, wy: 20.5 };
+        if ('lineCap' in g) g.lineCap = 'round';
+        FEATHER_ARCS.forEach(function (f) {
+          var a = featherPt(f.a, fk2), c1 = featherPt(f.c, fk2), b = featherPt(f.b, fk2);
+          g.strokeStyle = colorOf('stencil', st);
+          g.lineWidth = f.w;
+          g.beginPath();
+          g.moveTo(a[0], a[1]);
+          g.quadraticCurveTo(c1[0], c1[1], b[0], b[1]);
+          g.stroke();
+          g.strokeStyle = featherLime2;
+          g.lineWidth = f.w * 0.85;
+          [f.a, f.b].forEach(function (p) {
+            var tp = featherTip(f, p, fk2);
+            g.beginPath();
+            g.moveTo(tp[0][0], tp[0][1]);
+            g.lineTo(tp[1][0], tp[1][1]);
+            g.stroke();
+          });
+        });
+        g.strokeStyle = colorOf('stencil', st);
+        g.lineWidth = 1.6;
       }
     }
 
@@ -2166,6 +2232,22 @@
         [1, -1].forEach(function (sd) {
           seg.push([wingPt(f.b, sd, wkp), wingPt(f.c1, sd, wkp), wingPt(f.t, sd, wkp), wingPt(f.c2, sd, wkp), wingPt(f.b, sd, wkp)]);
         });
+      });
+    } else if (id === 'feather') {
+      /* bm-v1.154.0 — 깃털 아크: 같은 FEATHER_ARCS 를 6점 폴리라인으로 (3D 텍스처가 없는 환경) */
+      var fkp = { cx: 0, cy: 0, wx: 86, wy: 98 };
+      seg = [];
+      FEATHER_ARCS.forEach(function (f) {
+        var a = featherPt(f.a, fkp), c1 = featherPt(f.c, fkp), b = featherPt(f.b, fkp);
+        var line = [];
+        for (var fi = 0; fi <= 6; fi++) {
+          var t2 = fi / 6, u2 = 1 - t2;
+          line.push([
+            u2 * u2 * a[0] + 2 * u2 * t2 * c1[0] + t2 * t2 * b[0],
+            u2 * u2 * a[1] + 2 * u2 * t2 * c1[1] + t2 * t2 * b[1]
+          ]);
+        }
+        seg.push(line);
       });
     }
     return seg.map(function (pts) {
@@ -6863,14 +6945,25 @@
           }
           if (ev.target.closest('[data-rk-card-save]')) {
             ev.preventDefault();
-            if (!bragCanvas || !bragCanvas.toBlob) return;
+            if (!bragCanvas || !bragCanvas.toBlob) {
+              /* bm-v1.154.0 (Day 19) — 그림이 없으면 단추가 아무 반응 없이 끝나지 않게 */
+              if (BM.ui.toast) BM.ui.toast('카드를 아직 만들지 못했어요 · 잠시 뒤 다시 열어 주세요', 'error');
+              return;
+            }
             var name = 'shuttlix-racket-' + (bragRatio === '9x16' ? 'story' : 'feed') + '.png';
-            bragCanvas.toBlob(function (blob) {
-              if (!blob) return;
-              var ok = BM.sharecard && BM.sharecard.download ? BM.sharecard.download(blob, name) : false;
-              if (BM.ui.toast) BM.ui.toast(ok ? '이미지를 저장했어요' : '저장하지 못했어요', ok ? '' : 'error');
-              if (ok && BM.ui.haptic) BM.ui.haptic(10);
-            }, 'image/png');
+            try {
+              bragCanvas.toBlob(function (blob) {
+                if (!blob) {
+                  if (BM.ui.toast) BM.ui.toast('저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+                  return;
+                }
+                var ok = BM.sharecard && BM.sharecard.download ? BM.sharecard.download(blob, name) : false;
+                if (BM.ui.toast) BM.ui.toast(ok ? '이미지를 저장했어요' : '저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', ok ? '' : 'error');
+                if (ok && BM.ui.haptic) BM.ui.haptic(10);
+              }, 'image/png');
+            } catch (e) {
+              if (BM.ui.toast) BM.ui.toast('저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+            }
             return;
           }
         });
@@ -7011,6 +7104,9 @@
     svg: svg, drawRacket: drawRacket, miniHtml: miniHtml, personHtml: personHtml, peekOf: peekOf,
     /* bm-v1.142.0 — 스피드 윙 좌표(2D·3D·바탕화면이 한 벌을 함께 씁니다) */
     WING_FEATHERS: WING_FEATHERS,
+    /* bm-v1.154.0 — 깃털 아크 좌표(정규화 · 2D·3D·바탕화면이 같은 한 벌) */
+    FEATHER_ARCS: FEATHER_ARCS,
+    featherPt: featherPt, featherTip: featherTip,
     /* bm-v1.95.0 — 세트 조합 보너스 (공개 6 · 히든 9) */
     SETS: SETS, HIDDEN_SETS: HIDDEN_SETS, setById: setById, setHit: setHit, setHitRaw: setHitRaw, activeSet: activeSet, activeSetRaw: activeSetRaw,
     nextSet: nextSet, foundOf: foundOf, hiddenFoundCount: hiddenFoundCount, newlyFound: newlyFound,
