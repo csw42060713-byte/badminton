@@ -461,7 +461,7 @@
     legacyLevels: ['초보용', '일반부', '상급', '선수부'],
     disciplines: ['복식', '단식', '혼합복식'],
     done: ['스트록', '벽치기', '런닝', '코어', '풋워크', '스매시', '게임', '웨이트'],
-    gameModes: [21, 25],            /* 게임 점수 입력의 점수제 */
+    gameModes: [11, 15, 21, 25],   /* 게임 점수 입력의 점수제 (2026-12-08 11·15점제 추가) */
     weakness: ['드라이브', '헤어핀', '드롭', '클리어', '스매시', '풋워크', '서브', '리시브', '수비'],
     pain: ['목', '어깨', '허리', '팔꿈치', '무릎', '손목', '아킬레스건', '발목'],
     regions: ['서울', '경기', '인천', '부산', '대구', '광주', '대전', '기타'],
@@ -613,8 +613,18 @@
 
   /* 커뮤니티 말머리(주제 태그) — 시트 칸을 늘리지 않고 '훈련계획' 칸에
    * {"topic":"게스트 모집"} 로 적습니다(예전 글은 주제가 없으므로 아래에서 자동 판별).
-   * 2026-11-21 (bm-v1.37.2): '번개'라는 이름을 사용자가 '게스트 모집'으로 바꿨습니다. */
-  var POST_TOPICS = ['자유', '후기', '체육관 후기', '게스트 모집', '용품', '일지'];
+   * 2026-11-21 (bm-v1.37.2): '번개'라는 이름을 사용자가 '게스트 모집'으로 바꿨습니다.
+   * 2026-12-08 저녁 점검: '⚡ 번개'(당일 가볍게 한 게임 구하기)를 따로 더했습니다.
+   *  · 저장 값은 '번개 모임'입니다 — 예전 '번개'(→ 게스트 모집)와 섞이지 않게 다른 값을 씁니다. */
+  var POST_TOPICS = ['자유', '후기', '체육관 후기', '게스트 모집', '번개 모임', '용품', '일지'];
+
+  /* '⚡ 번개' — 오늘 가볍게 칠 동호인을 구하는 짧은 글. 화면 이름표만 '⚡ 번개'입니다. */
+  var BOLT = {
+    topic: '번개 모임',
+    label: '⚡ 번개',
+    hint: '오늘 가볍게 칠 사람 구하기 · 시간·장소만 한 줄',
+    placeholder: '오늘 저녁 7시 ○○체육관, 한 게임 하실 분?'
+  };
 
   /* 예전에 저장된 말머리·방 이름 — 새 이름('게스트 모집')으로 읽어 줍니다.
    * 이미 시트·Supabase에 '"topic":"번개"'로 들어간 글도 모집 카드·단체방이 그대로 뜨게 합니다. */
@@ -1368,7 +1378,10 @@
    * (칸을 늘리지 않아 기존 시트·브리지와 그대로 호환됩니다.) */
   function parseGames(v) {
     var s = String(v == null ? '' : v);
-    var mode = /25\s*점/.test(s) ? 25 : 21;
+    var mode = 21;
+    if (/25\s*점/.test(s)) mode = 25;
+    else if (/15\s*점/.test(s)) mode = 15;
+    else if (/11\s*점/.test(s)) mode = 11;
     var out = [];
     var re = /(\d{1,2})\s*[:：\-]\s*(\d{1,2})/g;
     var m;
@@ -1411,7 +1424,8 @@
     var list = games || [];
     if (!list.length) return '';
     var body = list.map(function (g) { return g.a + ':' + g.b; }).join(', ');
-    return Number(mode) === 25 ? '25점제 ' + body : body;
+    var m = Number(mode) || 21;
+    return m === 21 ? body : m + '점제 ' + body;   /* 21점제는 예전 기록과 같은 모양 */
   }
 
   function resultFromScore(score, mine) {
@@ -1583,8 +1597,9 @@
        *  · 같은 날짜 일지가 둘이면 작성일시(createdAt)가 늦은 쪽(나중에 쓴 일지)을 씁니다. */
       if (sum.count) {
         var txt = games.map(function (g) { return g.a + ':' + g.b; }).join(', ');
-        var m25 = (r.games && r.games[0] && Number(r.games[0].mode) === 25) || /25\s*점/.test(String(r.scoreRaw || ''));
-        if (m25) txt = '25점제 ' + txt;
+        var gm = (r.games && r.games[0] && Number(r.games[0].mode)) || 0;
+        if (!gm) gm = /25\s*점/.test(String(r.scoreRaw || '')) ? 25 : 21;
+        if (gm !== 21) txt = gm + '점제 ' + txt;
         var key = (day || String(r.date || '')) + '|' + String(r.createdAt || '');
         if (!e.recentKey || key > e.recentKey) { e.recent = txt; e.recentKey = key; }
       }
@@ -1752,7 +1767,8 @@
       ? rec.games.map(function (g) { return { a: g.a == null ? '' : String(g.a), b: g.b == null ? '' : String(g.b) }; })
       : (rec.score ? [{ a: String(rec.score.a), b: String(rec.score.b) }] : [{ a: '', b: '' }]);
     if (!games.length) games = [{ a: '', b: '' }];
-    var mode = (rec.games && rec.games[0] && rec.games[0].mode === 25) ? 25 : 21;
+    var mode = (rec.games && rec.games[0] && [11, 15, 21, 25].indexOf(Number(rec.games[0].mode)) >= 0)
+      ? Number(rec.games[0].mode) : 21;
     var meta = logMeta(rec);
     return {
       date: rec.date || U.ymd(),
@@ -3912,7 +3928,7 @@
     friendCodeParse: friendCodeParse, friendCodeDirectory: friendCodeDirectory, friendCodeFind: friendCodeFind,
     matchBetween: matchBetween, canChatWith: canChatWith,
     coachRoomId: coachRoomId, coachChatAllowed: coachChatAllowed,
-    POST_TOPICS: POST_TOPICS, MEET: MEET, LEGACY_TOPICS: LEGACY_TOPICS, normalizeTopic: normalizeTopic, topicOf: topicOf,
+    POST_TOPICS: POST_TOPICS, MEET: MEET, BOLT: BOLT, LEGACY_TOPICS: LEGACY_TOPICS, normalizeTopic: normalizeTopic, topicOf: topicOf,
     tidyDayGap: tidyDayGap,
     /* v1.79 — 커뮤니티 '체육관 후기'(바닥·조명·주차·샤워) */
     GYM_REVIEW: GYM_REVIEW, normalizeGymReview: normalizeGymReview, gymReviewFilled: gymReviewFilled,

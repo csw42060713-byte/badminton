@@ -235,7 +235,7 @@
     var label = (h && h.label) || '기준 위치';
     return '<section class="gymhome" data-gymhome>' +
       '<span class="gymhome__ic" aria-hidden="true">🏠</span>' +
-      '<div class="gymhome__t"><b>내 집 · ' + U.esc(label) +
+      '<div class="gymhome__t"><b>내 집 · ' + U.esc(label) + ' ' +
       (h && h.demo ? '<span class="gymhome__demo">예시</span>' : '') + '</b>' +
       '<p>이 집 반경 <b>5km</b> · 지도에 원으로 표시</p></div>' +
       '<button type="button" class="btn btn--ghost btn--sm gymhome__b" data-gym-home>내 집 바꾸기</button>' +
@@ -310,7 +310,7 @@
     var lit = pack.inside.filter(function (p) { return p.status.lit; }).length;
     var rows = m.onlyLit ? pack.inside.filter(function (p) { return p.status.lit; }) : pack.inside;
     var head = '<div class="near__head">' +
-      '<h3>반경 5km 동네 동호인<span class="near__demo">예시</span></h3>' +
+      '<h3>반경 5km 동네 동호인 <span class="near__demo">예시</span></h3>' +
       '<button type="button" class="mchip near__only' + (m.onlyLit ? ' is-on' : '') + '" data-gym-onlylit' +
       ' aria-pressed="' + (m.onlyLit ? 'true' : 'false') + '">' + lamp(true) + '불 켜진 사람만</button>' +
       '</div>' +

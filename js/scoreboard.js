@@ -9,6 +9,11 @@
  *   · 25점제: 먼저 25점 + 2점 차  /  24-24부터 2점 차
  *   · 최대 30점: 29-29에서 30점을 먼저 가져간 쪽이 이깁니다(2점 차 없이 끝)
  *
+ * 2026-12-08 저녁 점검 — 동호인 가벼운 연습 경기용 11점제·15점제를 더했습니다.
+ *   · 11점제: 먼저 11점 + 2점 차  /  10-10(듀스)부터는 2점 차가 날 때까지 계속
+ *   · 15점제: 먼저 15점 + 2점 차  /  14-14(듀스)부터는 2점 차가 날 때까지 계속
+ *   · 짧은 연습 경기라 21·25점제의 30점 상한은 두지 않습니다(듀스가 계속 이어짐).
+ *
  * 저장은 기존 일지 칸 그대로입니다(게임점수 한 칸에 "21:18, 19:21",
  * 25점제는 앞에 "25점제"). 새 시트 칸을 만들지 않습니다.
  * ============================================================ */
@@ -16,13 +21,19 @@
   'use strict';
   var BM = root.BM = root.BM || {};
 
-  var MODES = [21, 25];
-  var CAP = 30;
+  var MODES = [11, 15, 21, 25];
+  var CAP = 30;                      /* 21·25점제 상한 (11·15점제는 상한 없음) */
   var TYPES = ['단식', '복식'];
   var MAX_UNDO = 60;
   var NAME_MAX = 20;                 /* 파트너·상대 이름 글자 수 (일지 '팀' 칸과 같은 상한) */
 
-  function normalMode(m) { return Number(m) === 25 ? 25 : 21; }
+  function normalMode(m) {
+    var n = Number(m);
+    return MODES.indexOf(n) >= 0 ? n : 21;
+  }
+
+  /* 이 점수제의 상한 — 21·25점제만 30점에서 끝나고, 짧은 11·15점제는 듀스가 계속됩니다 */
+  function capOf(m) { return normalMode(m) >= 21 ? CAP : 0; }
   function normalType(t) { return String(t) === '단식' ? '단식' : '복식'; }
 
   /* 이름 한 칸 — 줄바꿈·중복 공백은 한 칸으로, 20자까지 */
@@ -92,15 +103,15 @@
   /* 지금 세트의 승자 — 아직 안 끝났으면 '' */
   function winner(st) {
     if (!st) return '';
-    var t = target(st), a = Number(st.a) || 0, b = Number(st.b) || 0;
-    if (a >= CAP && a > b) return 'a';
-    if (b >= CAP && b > a) return 'b';
+    var t = target(st), cap = capOf(t), a = Number(st.a) || 0, b = Number(st.b) || 0;
+    if (cap && a >= cap && a > b) return 'a';
+    if (cap && b >= cap && b > a) return 'b';
     if (a >= t && a - b >= 2) return 'a';
     if (b >= t && b - a >= 2) return 'b';
     return '';
   }
 
-  /* 듀스 — 20-20(25점제는 24-24)부터 2점 차가 필요합니다 */
+  /* 듀스 — 20-20(25점제는 24-24, 11·15점제는 10-10·14-14)부터 2점 차가 필요합니다 */
   function deuce(st) {
     if (!st) return false;
     var t = target(st);
@@ -256,11 +267,12 @@
     if (w) return { kind: 'over', text: '세트 종료 · ' + scoreText(st) + (w === 'a' ? ' 승' : ' 패') };
     if (deuce(st)) return { kind: 'deuce', text: '듀스 · 2점 차로 이겨야 끝나요' };
     if (matchPoint(st)) return { kind: 'point', text: '세트 포인트' };
-    return { kind: 'rule', text: t + '점제 · 2점 차 · 최대 ' + CAP + '점' };
+    var cap = capOf(t);
+    return { kind: 'rule', text: t + '점제 · 2점 차 · ' + (cap ? '최대 ' + cap + '점' : '듀스는 계속') };
   }
 
   BM.scoreboard = {
-    MODES: MODES, TYPES: TYPES, CAP: CAP, NAME_MAX: NAME_MAX,
+    MODES: MODES, TYPES: TYPES, CAP: CAP, NAME_MAX: NAME_MAX, capOf: capOf,
     create: create, copy: copy, cleanName: cleanName, setName: setName, rivalNames: rivalNames, rivalText: rivalText,
     target: target, normalMode: normalMode, normalType: normalType,
     winner: winner, deuce: deuce, matchPoint: matchPoint,

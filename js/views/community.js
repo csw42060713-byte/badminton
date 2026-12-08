@@ -23,6 +23,7 @@
   function composerHint(topic) {
     var t = D.normalizeTopic(topic);
     if (t === D.MEET.topic) return D.MEET.topic + ' 한마디 (비워 두어도 올라가요)';
+    if (D.BOLT && t === D.BOLT.topic) return D.BOLT.placeholder;
     if (t === (D.GYM_REVIEW && D.GYM_REVIEW.topic)) return '바닥·조명·주차는 어땠어요? 한 줄 남겨보세요';
     if (t === '용품') return '써 본 라켓·스트링·그립은 어땠어요?';
     if (t === '후기') return '오늘 친 경기, 점수와 어땠는지 한 줄';
@@ -37,7 +38,8 @@
   var TOPIC_LABEL = {
     '후기': '경기 후기',
     '용품': '용품',
-    '체육관 후기': '🏟️ 체육관 후기'
+    '체육관 후기': '🏟️ 체육관 후기',
+    '번개 모임': '⚡ 번개'
   };
   function topicLabel(t) { return TOPIC_LABEL[t] || t; }
 
@@ -48,6 +50,7 @@
     if (t === '용품') return '써 본 라켓·스트링·그립 이야기 (광고 말고 후기만)';
     if (t === D.GYM_REVIEW.topic) return '바닥·조명·주차 같은 구장 정보';
     if (t === D.MEET.topic) return '같이 칠 사람 모집';
+    if (D.BOLT && t === D.BOLT.topic) return D.BOLT.hint;
     if (t === '일지') return '오늘 훈련 일지 공유';
     return '묻고 싶은 것·나누고 싶은 것 아무거나';
   }

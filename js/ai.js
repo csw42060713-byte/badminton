@@ -3794,11 +3794,11 @@
 
   function gameMode(games, explicit) {
     var m = Number(explicit);
-    if (m === 21 || m === 25) return m;
+    if (m === 11 || m === 15 || m === 21 || m === 25) return m;
     var seen = 0;
     (games || []).forEach(function (g) {
       var mm = Number(g && g.mode);
-      if (!seen && (mm === 21 || mm === 25)) seen = mm;
+      if (!seen && (mm === 11 || mm === 15 || mm === 21 || mm === 25)) seen = mm;
     });
     return seen || 21;
   }

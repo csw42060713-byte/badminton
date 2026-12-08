@@ -142,7 +142,9 @@
       var pendingMatch = (state.data.requests || []).filter(function (r) {
         return r.target === meNow && r.status === '대기';
       }).length;
-      var total = (state.data.unread || 0) + ((state.data.friendRequests || []).length) + pendingMatch;
+      var friendReq = (state.data.friendRequests || []).length;
+      var unreadNow = state.data.unread || 0;
+      var total = unreadNow + friendReq + pendingMatch;
       if (chatBadge) {
         chatBadge.textContent = total > 9 ? '9+' : String(total);
         chatBadge.hidden = !total;
@@ -152,6 +154,15 @@
       chatBtn.classList.toggle('is-open', chatOpen);
       chatBtn.setAttribute('aria-expanded', chatOpen ? 'true' : 'false');
       chatBtn.title = chatOpen ? '채팅 닫기' : '채팅 열기' + (total ? ' · 새 소식 ' + total + '건' : '');
+      /* 2026-12-08 12:00 점검 — 배지는 0인데 aria-label 은 늘 '안 읽은 메시지'로 남아
+       * 화면('새 메시지 없음')과 읽어 주는 이름이 어긋나던 문제. 지금 숫자에 맞춰 함께 씁니다. */
+      var chatWhy = [];
+      if (unreadNow) chatWhy.push('안 읽은 메시지 ' + unreadNow + '개');
+      if (friendReq) chatWhy.push('친구 요청 ' + friendReq + '건');
+      if (pendingMatch) chatWhy.push('받은 매칭 요청 ' + pendingMatch + '개');
+      chatBtn.setAttribute('aria-label', '1:1 채팅' +
+        (chatWhy.length ? ' · ' + chatWhy.join(' · ') : ' · 새 메시지 없음') +
+        (chatOpen ? ' · 닫기' : ' · 열기'));
     }
     /* 코치 탭: 관리자에게만 도착한 멘토 신청 배지 */
     var coachBtn = nav && nav.querySelector('[data-tab="coach"]');
@@ -1350,7 +1361,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.156.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.157.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

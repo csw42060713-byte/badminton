@@ -602,6 +602,9 @@ a { color: var(--accent-2); text-decoration: none; }
   margin-top: 8px;
 }
 .seg--wide { display: grid; grid-template-columns: 1fr 1fr; }
+/* 점수제 네 가지(11·15·21·25점제) — 한 줄에 나란히 */
+.seg--four { display: grid; grid-template-columns: repeat(4, 1fr); }
+.seg--four .seg__btn { padding: 0 4px; }
 .seg__btn {
   flex: 1;
   min-height: 34px;
@@ -4592,7 +4595,7 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 .courttool .courttool__car { margin-left: auto; width: 14px; height: 14px; color: var(--muted); }
 
 .sb { display: grid; gap: 12px; }
-.sb__modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sb__modes { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .sb__modes .seg { margin-top: 0; width: 100%; }
 .sb__board {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -6487,24 +6490,17 @@ body {
 .sbfull__rot[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
 .sbfull__rot:active { transform: scale(0.96); }
 
-/* 코트 점수판 — 상단 설정 접기 (2026-12-06 06시 점검)
- * 가로 보기에서는 21·25점제 · 단식/복식 · 이름 고르기 · 규칙 안내 줄을 접어
- * 점수 숫자와 +1 터치 영역이 화면을 다 씁니다. 접힌 줄을 누르면 다시 펼칩니다. */
-.sbfull__fold {
-  flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; border-radius: 999px; padding: 0;
-  border: 1px solid var(--line-2); background: var(--card); color: var(--text-2);
-  touch-action: manipulation;
+/* 코트 점수판 — 설정 토글 한 줄 (2026-12-08 저녁 점검)
+ *  · 예전에는 헤더의 ⌄ 아이콘과 이 줄이 같은 설정 패널을 여닫아 두 버튼이 겹쳤습니다.
+ *  · 지금은 이 줄 하나가 유일한 설정 토글입니다 — 펼치면 '접기', 접으면 '설정'.
+ *  · 점수제가 11·15·21·25 네 가지라 모드 줄은 한 줄을 다 쓰고(위 .sb__modes),
+ *    종목(복식/단식)이 그 아래에 옵니다. */
+.sbfull__cfg {
+  display: grid; gap: 8px; flex: none;
 }
-.sbfull__fold .ico { width: 15px; height: 15px; transform: rotate(-90deg); transition: transform .16s ease; }
-.sbfull__fold[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
-.sbfull__fold[aria-pressed="true"] .ico { transform: rotate(90deg); }
-.sbfull__fold:active { transform: scale(.96); }
-.sbfull__cfg { display: grid; gap: 8px; flex: none; }
 .sbfull.is-land .sbfull__cfg { gap: 6px; }
 .sb--full.is-fold .sbfull__cfg { display: none; }
-.sbfull__cfgsum { display: none; }
-.sb--full.is-fold .sbfull__cfgsum {
+.sbfull__cfgsum {
   flex: none; display: flex; align-items: center; gap: 8px; text-align: left;
   min-height: 30px; padding: 0 10px; border-radius: 12px;
   border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 4%, transparent);
@@ -6513,7 +6509,9 @@ body {
 }
 .sbfull__cfgsum-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sbfull__cfgsum-b { flex: none; display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-weight: 800; }
-.sbfull__cfgsum-b .ico { width: 13px; height: 13px; transform: rotate(90deg); }
+.sbfull__cfgsum-b .ico { width: 13px; height: 13px; transform: rotate(90deg); transition: transform .16s ease; }
+.sbfull__cfgsum[aria-expanded="true"] { border-color: var(--accent-line); }
+.sbfull__cfgsum[aria-expanded="true"] .sbfull__cfgsum-b .ico { transform: rotate(-90deg); }
 .sbfull__cfgsum:active { transform: scale(.99); }
 /* 접힌 만큼 카드가 커졌으니 숫자도 한 단계 키워 코트에서 멀리서도 읽히게 */
 .sb--full.is-fold .sb__card .sb__num { font-size: clamp(64px, 22vh, 136px); }
@@ -6523,6 +6521,25 @@ body {
 .sbfull.is-land .sb--full { overflow-y: auto; }
 .sbfull.is-land .sb__board { min-height: 148px; }
 .sbfull.is-land .sb--full.is-fold { overflow: hidden; }
+
+/* 짧은 화면(320×568) — 설정을 다시 펼치면 점수제 줄이 두 줄이라 점수 카드가 남지 않습니다.
+ * 숫자·간격을 한 단계 줄이고, 그래도 모자라면 판을 위아래로 넘겨 볼 수 있게 합니다. */
+@media (max-height: 640px) {
+  .sb--full { gap: 6px; overflow-y: auto; }
+  .sbfull__cfg { gap: 5px; }
+  .sb--full .sb__modes { gap: 5px; }
+  .sb--full .sb__modes .seg__btn { min-height: 30px; font-size: 11.5px; }
+  .sb--full .sb__state { font-size: 11.5px; }
+  .sb--full .sb__board { min-height: 214px; }
+  .sb--full .sb__card .sb__num,
+  .sb--full.is-fold .sb__card .sb__num { font-size: clamp(38px, 10.5vh, 68px); }
+  .sb--full .sb__card { gap: 0; }
+  .sb--full .sb__plus { margin-top: 0; }
+  .sb--full .sb__tools { gap: 5px; }
+  .sb--full .sb__tool { min-height: 42px; }
+  .sb--full .sb__foot .btn { min-height: 44px; font-size: 13px; }
+  .sb--full .sb__hint { padding: 2px 0; font-size: 11.5px; }
+}
 
 /* 코트 점수판 — 가로 배치 (내 팀 | 상대 팀 이 좌우로, 위아래 막대는 슬림하게) */
 .sbfull.is-land .sb--full { gap: 6px; }
@@ -10587,3 +10604,92 @@ html, body {
 .planbox[data-pushoff] .bullets { margin-top: 6px; }
 .planbox[data-trunk="pain"] > .planbox__t:first-child,
 .planbox[data-pushoff="knee"] > .planbox__t:first-child { color: var(--warn); }
+
+/* ============================================================
+ * 2026-12-08 12:00 사용성 점검 — 로컬 미리보기 (bm-v1.156.0 기준)
+ *  ① 내 커스텀 라켓 › 잠긴 파츠 '먼저 입어 보기' (미리보기 vs 하트 차감 구분)
+ *  ② 3D 아래 저장·공유·게임 세 버튼을 한 줄 컴팩트 바로 (파츠 고르는 자리를 위로)
+ *  ③ 체육관 지도 '예시' 배지 띄어쓰기 (마크업 공백과 함께)
+ * ============================================================ */
+
+/* ① 잠긴 파츠 칸 — '미리보기'를 먼저 보여 주고, 미리보는 중인 칸은 테두리로 알립니다
+ *   (글자 크기는 기존 9.2px 그대로 두고 색만 살짝 세워 '가격'과 구분) */
+.rkpart__pv { font-style: normal; font-weight: 700; color: var(--muted); }
+.rkpart.is-try {
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--rar));
+  border-style: dashed;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+.rkpart.is-ask .rkpart__pv, .rkpart.is-try .rkpart__pv { color: var(--accent); font-weight: 900; }
+
+/* 탭 안내 한 줄 — 잠긴 칸이 있는 탭에서만
+ *  · 이 안내는 3D 옆의 어두운 선택창(.rkpick) 안에 놓이므로, 카드용 글자색(var(--text))이
+ *    아니라 어두운 바탕 위에서 읽히는 색을 직접 씁니다(.rkage 와 같은 방식). */
+.rkpv-hint {
+  margin: 0 2px 6px; padding: 6px 9px;
+  border-radius: 10px; border: 1px dashed rgba(198,242,78,0.34);
+  background: rgba(198,242,78,0.09);
+  font-size: 10.6px; line-height: 1.35; color: rgba(247,255,223,0.82); word-break: keep-all;
+}
+.rkpv-hint b { font-size: 10.8px; font-weight: 900; color: #f2ffd8; }
+.rkpv-hint span { display: block; margin-top: 1px; font-weight: 700; color: rgba(247,255,223,0.62); }
+
+/* 미리보기 줄 — 3D에는 얹어만 보고, 하트는 여기서 열 때만 빠집니다 */
+.rkpv {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 2px 0 7px; padding: 8px 10px;
+  border-radius: 13px; border: 1px solid color-mix(in srgb, var(--accent) 52%, var(--line));
+  background: color-mix(in srgb, var(--accent) 11%, var(--card));
+}
+.rkpv__txt { flex: 1 1 128px; min-width: 0; display: grid; gap: 1px; }
+.rkpv__txt b { font-size: 11.4px; font-weight: 900; letter-spacing: -0.2px; color: var(--text); }
+.rkpv__txt span { font-size: 10.2px; font-weight: 700; color: var(--muted); }
+.rkpv__buy, .rkpv__no {
+  flex: none; min-height: 32px; padding: 0 11px; border-radius: 999px;
+  font: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.2px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rkpv__buy {
+  border: 0; color: #1a0c11;
+  background: linear-gradient(135deg, #ffb3c0, #ff7a8c);
+}
+.rkpv__no {
+  border: 1px solid var(--line-2); background: transparent; color: var(--text-2);
+}
+.rkpv__buy:active, .rkpv__no:active { transform: scale(0.97); }
+
+/* ② 3D 아래 세 버튼 — 세로로 쌓인 큰 버튼 대신 두 칸 + 한 줄 컴팩트 (저장/공유는 나란히)
+ *   · 무엇을 하는지는 aria-label·한 줄 안내가 그대로 맡고, 칸 안 글자는 한 줄로 줄입니다 */
+.rkbrag {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;
+  margin: 2px 0 4px;
+}
+.rkbrag__go, .rkbrag__share {
+  min-height: 40px; padding: 6px 9px; gap: 6px; border-radius: 12px;
+  justify-content: center;
+}
+.rkbrag__share { margin-top: 0; }
+.rkbrag__ico { font-size: 15px; }
+.rkbrag__lbl { font-size: 11.4px !important; font-weight: 900; line-height: 1.2; word-break: keep-all; }
+.rkbrag__share .rkbrag__lbl { font-size: 11.4px; }
+/* 두 줄 설명은 화면에서 접고(한 줄 안내가 대신), 읽어 주는 이름에는 그대로 남깁니다 */
+.rkbrag__sub {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.rkbrag__hint { grid-column: 1 / -1; margin: 4px 2px 0; font-size: 10.4px; }
+.rkplay { margin: 0 0 8px; }
+.rkplay__go {
+  min-height: 38px; padding: 0 12px; border-radius: 12px;
+  font-size: 12.4px; box-shadow: 0 6px 16px rgba(74,163,255,0.18);
+}
+.rkplay__hint { margin: 3px 2px 0; font-size: 10.4px; }
+
+/* ③ '예시' 배지 — 앞 단어와 붙어 보이지 않게 마크업 공백 + 여백을 함께 */
+.gymhome__demo, .near__demo { margin-left: 5px; }
+
+/* 좁은 화면(320px)에서 미리보기 줄 — 글은 한 줄 폭으로, 두 버튼은 나란히 */
+@media (max-width: 350px) {
+  .rkpv__txt { flex: 1 1 100%; }
+  .rkpv__buy, .rkpv__no { flex: 1 1 0; justify-content: center; display: inline-flex; align-items: center; }
+}

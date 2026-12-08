@@ -352,7 +352,7 @@
     includes(html, 'logrow__pro', '최근 기록 7대 훈련 줄');
     includes(html, '상체 근력운동 풀업 4세트', '적은 내용');
 
-    var detail = BM.views.log.recordDetail(D.fromRow(row));
+    var detail = BM.views.log.recordDetail(D.fromRow(row), st);
     includes(detail, '선수 7대 훈련', '상세 제목');
     includes(detail, '풀업 4세트', '상세 내용');
     excludes(detail, 'undefined', 'undefined 없음');
@@ -398,13 +398,13 @@
    * ========================================================= */
   test('v1.40 버전: sw.js · app.js · twa-manifest.json이 1.40.1으로 맞는다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.156.0'", 'sw.js 캐시 버전');
-    includes(readRoot('app.js'), "version: 'v1.156.0'", 'app.js 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.157.0'", 'sw.js 캐시 버전');
+    includes(readRoot('app.js'), "version: 'v1.157.0'", 'app.js 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.156.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.156.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 150, 'TWA 버전 코드(웹 자산만 바뀌어 유지)');
-    includes(readRoot('index.html'), 'styles.css?v=20261208-3', '스타일 캐시 키');
+    eq(twa.appVersionName, '1.157.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.157.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 151, 'TWA 버전 코드(웹 자산만 바뀌어 유지)');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-1', '스타일 캐시 키');
   });
 
   test('v1.40 문서: README·아이디어 노트에 이번 사이클이 남는다', function () {

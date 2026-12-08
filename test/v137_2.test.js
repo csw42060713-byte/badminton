@@ -206,7 +206,9 @@
     includes(html, 'class="vite"', '예전 글도 모집 카드');
     includes(html, 'data-vite-group="old-guest"', '예전 글도 참여 문의(단체방) 버튼');
     includes(html, '게스트 모집', '새 이름으로 보임');
-    excludes(html, '번개', '옛 이름은 화면에 남지 않음');
+    /* 2026-12-08 — '⚡ 번개'(저장 값 '번개 모임') 말머리를 새로 더해,
+     *  옛 이름 '번개'가 남았는지는 새 말머리를 빼고 봅니다. */
+    excludes(String(html).replace(/⚡ 번개|번개 모임/g, ''), '번개', '옛 이름은 화면에 남지 않음');
   });
 
   test('v1.37.2 말머리: 커뮤니티 화면의 말머리 칩이 새 이름으로 그려진다', function () {
@@ -262,12 +264,13 @@
         /* domain.js에는 예전 이름을 새 이름으로 읽는 표만 남습니다 */
         includes(src, 'LEGACY_TOPICS', '옛 이름 변환표');
         var visible = src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(function (line) {
+          if (line.indexOf('번개 모임') >= 0 || line.indexOf('⚡ 번개') >= 0 || line.indexOf('BOLT') >= 0) return false;   /* 2026-12-08 새 말머리(⚡ 번개)는 예외 */
           return line.indexOf('번개') >= 0 && line.indexOf('LEGACY_TOPICS') < 0 && line.indexOf('//') !== 0;
         });
         eq(visible.length, 0, '설명·변환표 밖에서 옛 이름을 쓰지 않는다: ' + visible[0]);
         return;
       }
-      excludes(src, "'번개", f + ': 옛 이름이 화면 문구에 없음');
+      excludes(src, "'번개'", f + ': 옛 이름이 화면 문구에 없음');
     });
   });
 
@@ -276,15 +279,15 @@
    * ========================================================= */
   test('v1.37.2 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     var sw = readRoot('sw.js');
-    includes(sw, "var VERSION = 'bm-v1.156.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.157.0'", 'sw.js');
     var app = readRoot('app.js');
-    includes(app, "version: 'v1.156.0'", 'app.js');
+    includes(app, "version: 'v1.157.0'", 'app.js');
     var html = readRoot('index.html');
-    includes(html, 'styles.css?v=20261208-3', '스타일 캐시 키');
+    includes(html, 'styles.css?v=20261209-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.156.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.156.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 150, 'appVersionCode는 그대로');
+    eq(twa.appVersionName, '1.157.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.157.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 151, 'appVersionCode는 그대로');
   });
 
   test('v1.37.2 문서: README·아이디어 노트에 이번 사이클이 남는다', function () {

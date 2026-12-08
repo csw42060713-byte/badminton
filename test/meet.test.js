@@ -186,7 +186,9 @@
     var html = BM.views.community.render(stateOf([oldPost]));
     includes(html, 'data-vite-group="old-c"', '예전 글에도 참여 신청 버튼');
     includes(html, 'class="vite__t"', '예전 글에도 모집 카드');
-    excludes(html, '번개', '화면에는 옛 이름이 남지 않는다');
+    /* 2026-12-08 — '⚡ 번개'(저장 값 '번개 모임') 말머리가 새로 생겼습니다.
+     *  옛 이름 '번개'가 그대로 남았는지는 새 말머리를 빼고 봅니다. */
+    excludes(String(html).replace(/⚡ 번개|번개 모임/g, ''), '번개', '화면에는 옛 이름이 남지 않는다');
     /* 말머리 목록에도 새 이름만 있습니다 */
     ok(D.POST_TOPICS.indexOf('게스트 모집') >= 0, '말머리 목록에 새 이름');
     eq(D.POST_TOPICS.indexOf('번개'), -1, '말머리 목록에 옛 이름 없음');
@@ -275,9 +277,9 @@
     var sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
     var app = fs.readFileSync(path.join(rootDir, 'app.js'), 'utf8');
     var index = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-    ok(/var VERSION = 'bm-v1.156.0'/.test(sw), 'sw.js');
-    includes(app, "version: 'v1.156.0'", 'app.js v1.17.0');
-    includes(index, 'styles.css?v=20261208-3', 'styles.css 쿼리 갱신');
+    ok(/var VERSION = 'bm-v1.157.0'/.test(sw), 'sw.js');
+    includes(app, "version: 'v1.157.0'", 'app.js v1.17.0');
+    includes(index, 'styles.css?v=20261209-1', 'styles.css 쿼리 갱신');
     includes(index, 'js/routine.js', '루틴 파일 유지');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

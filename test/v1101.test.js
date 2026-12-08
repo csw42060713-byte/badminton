@@ -258,7 +258,7 @@
     includes(html, '오늘 컨디션 케어', '접기 이름');
     includes(html, 'data-hydration="', '수분 블록');
     includes(html, 'data-mental="', '머리 피로 블록');
-    /* bm-v1.156.0 — 2경기 이상인 날은 같은 접기 안에 '경기 사이 회복·보충'이 함께 섭니다 */
+    /* bm-v1.157.0 — 2경기 이상인 날은 같은 접기 안에 '경기 사이 회복·보충'이 함께 섭니다 */
     includes(html, 'data-between="', '경기 사이 블록');
     includes(html, '11점 60초', '수분 안내 문구');
     includes(html, '스마트폰', '정신 피로 3단계');
@@ -325,15 +325,15 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js');
-    includes(sw, "var VERSION = 'bm-v1.156.0'", 'sw.js');
-    includes(app, "version: 'v1.156.0'", 'app.js');
-    includes(push, "version: 'v1.156.0'", 'push.js');
-    includes(index, 'styles.css?v=20261208-3', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.157.0'", 'sw.js');
+    includes(app, "version: 'v1.157.0'", 'app.js');
+    includes(push, "version: 'v1.157.0'", 'push.js');
+    includes(index, 'styles.css?v=20261209-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.156.0', 'TWA 이름');
-    eq(twa.appVersion, '1.156.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 150, 'TWA 버전 코드 +1');
-    includes(readRoot('README.md'), 'bm-v1.156.0', 'README');
+    eq(twa.appVersionName, '1.157.0', 'TWA 이름');
+    eq(twa.appVersion, '1.157.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 151, 'TWA 버전 코드 +1');
+    includes(readRoot('README.md'), 'bm-v1.157.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1101.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
