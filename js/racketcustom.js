@@ -4591,7 +4591,7 @@
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var gm = geomOf(customOf(ctx.store.state.me));
+      var gm = geomOf(tryOnCustom(customOf(ctx.store.state.me)));
       v.mid = gm.mid;
       /* 바디마다 전체 길이가 달라도 캔버스 안에 꽉 차게 (원근 배율 보정 포함) */
       var persp = (FOCUS + CAM_Z) / FOCUS;
@@ -4603,7 +4603,7 @@
     function paint() {
       if (!alive) return;
       var t0 = nowMs();
-      var c = customOf(ctx.store.state.me);
+      var c = tryOnCustom(customOf(ctx.store.state.me));
       var gm = geomOf(c);
       var lvl = conditionOf(ctx.store.state).level;
       var el = smashOn ? (holdAt != null ? holdAt : nowMs() - smashAt) : 0;
@@ -4937,6 +4937,8 @@
       var key = slot + ':' + it.id;
       var hearts = priceOf(slot, it.id);
       var ask = !open && hearts > 0 && pendingBuy === key;    /* 한 번 더 누르면 하트로 열립니다 */
+      /* 2026-12-08 12:00 점검 — 잠긴 파츠를 3D에 얹어 보는 중인 칸 */
+      var trying = !open && !!tryOn && tryOn.slot === slot && tryOn.id === it.id;
       /* bm-v1.87.0 — 하트가 모자란 파츠는 '몇 개 부족한지'를 칸 안에 적고,
        * 누르면 공용 리워드 광고 충전 시트로 원톡 연결합니다(단순 잠금 안내로 끝내지 않음).
        * bm-v1.112.0 — 거기서 한 걸음 더: '광고 몇 번 보면 바로 해금 · 오늘 N/5회 남음'까지
@@ -4947,22 +4949,31 @@
         ? BM.ads.adShortChip(adState, hearts - bal) : '';
       var shortLine = short && BM.ads && typeof BM.ads.adShortText === 'function'
         ? BM.ads.adShortText(adState, hearts - bal) : '';
+      /* 2026-12-08 12:00 점검 — '하트 N개로 열기'만 적혀 있어 누르면 바로 차감되는지
+       * 미리 입어 보는 건지 망설여지던 칸. 잠긴 칸은 '미리보기'를 앞에 두고 가격은 그 옆에(❤ 2).
+       * 첫 탭은 3D에만 얹어 보고, 하트는 열 때만 빠집니다. */
+      var pvTag = (!open && !short && hearts > 0)
+        ? '<i class="rkpart__pv">' + (ask || trying ? '미리보기 중' : '미리보기') + '</i> '
+        : '';
       var price = !hearts ? '무료' : (open ? '보유'
-        : (short ? '♥ ' + (hearts - bal) + '개 부족' : (ask ? '다시 눌러 열기' : '❤ ' + hearts)));
+        : (short ? '♥ ' + (hearts - bal) + '개 부족' : '❤ ' + hearts));
       var rar = rarityOf(it.rarity);
       return '<button type="button" class="rkpart is-r-' + rar.id + (on ? ' is-on' : '') + (!open ? ' is-lock' : '') +
-        (hearts ? ' is-heart' : '') + (ask ? ' is-ask' : '') + (short ? ' is-short' : '') + '"' +
+        (hearts ? ' is-heart' : '') + (ask ? ' is-ask' : '') + (trying ? ' is-try' : '') + (short ? ' is-short' : '') + '"' +
         ' data-rk-part="' + key + '" data-rk-slot="' + slot + '" data-rk-id="' + it.id + '"' +
         ' data-rk-rarity="' + rar.id + '"' +
         ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
         ' aria-label="' + U.esc(def.label + ' ' + it.name + ' ' + rar.name +
           (open ? (on ? ' · 입고 있음' : ' · 입기')
             : (short ? ' · ' + shortLine
-              : ' · 하트 ' + hearts + '개로 열기'))) + '" title="' + U.esc(short ? shortLine : '') + '">' +
+              : (trying ? ' · 미리보기 중 · 하트는 그대로 · ❤' + hearts + '개로 열기'
+                : (ask ? ' · 미리보기 중 · 한 번 더 누르면 ❤' + hearts + '개로 열기'
+                  : ' · 미리보기 (하트는 그대로) · ❤' + hearts + '개로 열기'))))) +
+        '" title="' + U.esc(short ? shortLine : '') + '">' +
         '<i class="rkpart__sw" style="--c:' + it.color + '"></i>' +
         '<b class="rkpart__n">' + U.esc(it.name) + '</b>' +
         (it.note ? '<em class="rkpart__d">' + U.esc(it.note) + '</em>' : '') +
-        '<span class="rkpart__p' + (!open ? ' is-cost' : '') + (hearts ? ' is-heartp' : '') + '">' + U.esc(price) + '</span>' +
+        '<span class="rkpart__p' + (!open ? ' is-cost' : '') + (hearts ? ' is-heartp' : '') + '">' + pvTag + U.esc(price) + '</span>' +
         '<u class="rkrar">' + U.esc(rar.name) + '</u>' +
         (short ? '<span class="rkpart__ad" aria-hidden="true">⚡ ' + U.esc(shortChip || '광고로 열기') + '</span>' : '') +
         '</button>';
@@ -4971,8 +4982,13 @@
       (slot === activeSlot ? '' : ' hidden') + '>' +
       '<div class="rkhead"><b>' + U.esc(def.label) + '</b><span>' + U.esc(def.note) + '</span>' +
       (slot === activeSlot ? '<i class="rkhead__now">지금 고르는 중</i>' : '') + '</div>' +
-      /* bm-v1.98.0 — 그립 탭에만 붙는 선택 옵션: 이니셜 각인(색 칸 바로 워 — 찾기 쉽게) */
+      /* bm-v1.98.0 — 그립 탭에만 붙는 선택 옵션: 이니셜 각인(색 칸 바로 위 — 찾기 쉽게) */
       (slot === 'grip' ? inkHtml(c) : '') +
+      /* 2026-12-08 12:00 점검 — 하트로 여는 잠긴 칸이 있는 탭에서만, 미리보기 규칙을 한 줄로 */
+      (itemsOf(slot).some(function (it) { return !isUnlocked(c, slot, it.id) && !admin && priceOf(slot, it.id) > 0; })
+        ? '<p class="rkpv-hint" data-rk-pv-hint><b>👀 잠긴 파츠는 먼저 입어 볼 수 있어요</b>' +
+          '<span>첫 탭 = 3D 미리보기(하트 그대로) · ❤N개로 열기는 그다음에</span></p>'
+        : '') +
       '<div class="rkparts">' + cells + '</div></div>';
   }
 
@@ -5006,6 +5022,40 @@
    * 드래그(360° 회전)는 두 모드 모두 그대로입니다. */
   var stageMode = 'smash';
   var pendingBuy = '';      /* 하트로 여는 파츠: 첫 탭은 미리보기, 한 번 더 누르면 구매 */
+
+  /* ---------- 👀 잠긴 파츠 '먼저 입어 보기' (2026-12-08 12:00 점검) ----------
+   *  · 첫 탭 = 3D 화면에만 이 파츠를 얹어 보는 미리보기 (저장·해금·하트 차감 없음)
+   *  · 아래 미리보기 줄의 [❤N개로 열기] 를 눌러야 그때 하트가 빠집니다
+   *  · 화면(2D 캔버스·Three.js)은 tryOnCustom(custom) 을 거쳐 그리므로
+   *    state.me 의 저장값·unlocked 목록은 건드리지 않습니다(기존 해금 로직 그대로). */
+  var tryOn = null, tryOnObj = null;
+  function beginTryOn(slot, id) { tryOn = { slot: slot, id: id }; tryOnObj = null; return tryOn; }
+  function endTryOn() { tryOn = null; tryOnObj = null; }
+  function tryOnCustom(c) {
+    if (!tryOn || !itemOf(tryOn.slot, tryOn.id)) return c;
+    if (!tryOnObj) {
+      tryOnObj = normalizeCustom(c);
+      tryOnObj[tryOn.slot] = tryOn.id;   /* 정리(normalizeCustom) 뒤에 얹어야 기본값으로 돌아가지 않습니다 */
+    }
+    return tryOnObj;
+  }
+
+  function tryBarHtml(state) {
+    if (!tryOn) return '';
+    var it = itemOf(tryOn.slot, tryOn.id) || {};
+    var need = priceOf(tryOn.slot, tryOn.id);
+    var bal = heartNow(state);
+    return '<div class="rkpv" data-rk-try role="status">' +
+      '<span class="rkpv__txt"><b>👀 미리보기 중 · ' + U.esc(it.name || '파츠') + '</b>' +
+        '<span>3D에만 얹어 봤어요 · 하트는 그대로 ❤' + bal + '개</span></span>' +
+      '<button type="button" class="rkpv__buy" data-rk-try-buy="1" aria-label="' +
+        U.esc(it.name || '파츠') + ' 파츠를 하트 ' + need + '개로 열기">❤ ' + need + '개로 열기</button>' +
+      '<button type="button" class="rkpv__no" data-rk-try-cancel="1" aria-label="미리보기 그만 보기">그만 보기</button>' +
+      '</div>';
+  }
+
+  /* 하트로 여는 파츠: 미리보기·구매 상태를 한곳에서 되돌립니다 */
+  function clearPick() { endTryOn(); pendingBuy = ''; }
 
   function tabHtml() {
     return '<div class="rk3d__tabs" role="tablist" aria-label="바꿀 부위">' +
@@ -5234,7 +5284,7 @@
           ' title="' + U.esc(short ? shortLine : '') + '"' +
           ' aria-label="' + U.esc(it.name + (open ? ' 모션 재생'
             : (short ? ' · ' + shortLine
-              : ' · 하트 ' + need + '개로 열기'))) + '">' +
+              : ' · 미리보기 (하트는 그대로) · ❤' + need + '개로 열기'))) + '">' +
           '<span class="rkmotion__e" aria-hidden="true">' + (MOTION_EMOJI[id] || '🌀') + '</span>' +
           '<b>' + U.esc(it.name) + '</b>' +
           (price ? '<i class="rkmotion__p">' + U.esc(price) + '</i>' : '') +
@@ -5505,6 +5555,8 @@
        *  고르는 동안 라켓이 화면 밖으로 사라졌습니다(승우 님 제보). */
       '<div class="rkpick" data-rk-pick>' +
         tabHtml() +
+        /* 2026-12-08 12:00 점검 — 미리보기 중일 때만 나타나는 줄(열기 · 그만 보기) */
+        tryBarHtml(state) +
         swapBarHtml() +
         SLOTS.map(function (slot) { return partHtml(state, slot); }).join('') +
       '</div>' +
@@ -5707,6 +5759,7 @@
     var keepTop = body.scrollTop;
     var tabsEl = body.querySelector('.rk3d__tabs');
     var tabY = tabsEl ? tabsEl.getBoundingClientRect().top : null;
+    tryOnObj = null;   /* 다시 그릴 때는 미리보기 조합도 지금 저장값으로 새로 맞춥니다 */
     body.innerHTML = sheetBody(ctx.store.state);
     body.scrollTop = keepTop;
     if (tabY != null) {
@@ -6074,7 +6127,7 @@
   function openSheet(ctx) {
     if (!hasDom || !BM.ui) return null;
     lastUnlock = null;
-    pendingBuy = '';
+    clearPick();
     activeSlot = 'frame';
     fullOn = false;      /* 시트를 열 때는 항상 원래 크기로 */
     var state = ctx.store.state;
@@ -6095,6 +6148,24 @@
           setTimeout(function () { syncMini(host); }, 60);
         }
         host.addEventListener('click', function (ev) {
+          /* ---- 👀 미리보기 줄: 그만 보기 / 지금 열기 (2026-12-08 12:00 점검) ---- */
+          if (ev.target.closest('[data-rk-try-cancel]')) {
+            ev.preventDefault();
+            clearPick();
+            BM.ui.haptic(6);
+            BM.ui.toast('미리보기를 그만뒀어요 · 하트는 그대로예요');
+            refreshSheet(host, ctx);
+            return;
+          }
+          if (ev.target.closest('[data-rk-try-buy]')) {
+            ev.preventDefault();
+            if (!tryOn) return;
+            var tSlot = tryOn.slot, tId = tryOn.id;
+            var tName = (itemOf(tSlot, tId) || {}).name || '파츠';
+            clearPick();
+            buyPart(host, ctx, tSlot, tId, tName);
+            return;
+          }
           /* ---- 📸 내 라켓 자랑하기 (bm-v1.105.0) ---- */
           if (ev.target.closest('[data-rk-brag]')) {
             ev.preventDefault();
@@ -6128,7 +6199,7 @@
             var want = modeBtn.getAttribute('data-rk-mode');
             if (want !== stageMode) {
               stageMode = want === 'paint' ? 'paint' : 'smash';
-              pendingBuy = '';
+              clearPick();
               BM.ui.haptic(6);
               refreshSheet(host, ctx);
             }
@@ -6229,6 +6300,7 @@
             var jslot = jump.getAttribute('data-rk-hint-slot');
             if (SLOTS.indexOf(jslot) >= 0) {
               activeSlot = jslot;
+              clearPick();
               if (BM.ui) BM.ui.haptic(6);
               refreshSheet(host, ctx);
             }
@@ -6240,6 +6312,7 @@
             var slotPick = tab.getAttribute('data-rk-slot');
             if (SLOTS.indexOf(slotPick) >= 0 && slotPick !== activeSlot) {
               activeSlot = slotPick;
+              clearPick();
               BM.ui.haptic(6);
               refreshSheet(host, ctx);
             }
@@ -6273,6 +6346,7 @@
             var bst = ctx.store.state;
             var bcur = customOf(bst.me);
             if (bcur.body === bid) return;
+            clearPick();
             if (!isUnlocked(bcur, 'body', bid) && !isAdminUser(bst)) {
               buyPart(host, ctx, 'body', bid, BODIES[bid].name + ' 바디');
               return;
@@ -6317,22 +6391,27 @@
               }
               var balH = heartNow(st);
               if (needH > balH) {
-                pendingBuy = '';
+                clearPick();
                 BM.ui.haptic(8);
                 openAdCharge(host, ctx, slot, id, partIt.name, { need: needH, short: needH - balH });
                 return;
               }
               if (pendingBuy !== keyH) {
+                /* 2026-12-08 12:00 점검 — 첫 탭은 3D에만 얹어 보는 미리보기(저장·하트 차감 없음).
+                 * 아래 미리보기 줄의 [❤N개로 열기]나 한 번 더 누르기가 실제 해금입니다. */
+                beginTryOn(slot, id);
                 pendingBuy = keyH;
                 BM.ui.haptic(8);
-                BM.ui.toast(partIt.name + ' · ❤ ' + needH + '개 · 한 번 더 누르면 열려요');
+                BM.ui.toast(partIt.name + ' 미리보기 · 하트는 그대로 · ❤ ' + needH + '개로 열려면 아래 [❤ ' + needH + '개로 열기]');
                 refreshSheet(host, ctx);
                 return;
               }
-              pendingBuy = '';
+              clearPick();
               buyPart(host, ctx, slot, id, partIt.name);
               return;
             }
+            /* 이미 연 파츠를 입을 때는 미리보기·구매 대기를 걷어냅니다 */
+            clearPick();
             var next2 = normalizeCustom(cur);
             /* 관리자는 '열린 것으로' 취급하므로, 고를 때 열림 목록에도 적어야
              * normalizeCustom 이 기본 파츠로 되돌리지 않습니다. */
@@ -6992,7 +7071,7 @@
           '<span class="rkbrag__lbl">기록 + 라켓 공유 카드</span>' +
           '<span class="rkbrag__sub">공유 카드로 만들기 · 오늘 기록·파츠·친구 코드까지 한 장</span>' +
         '</span></button>' +
-      '<p class="rkbrag__hint">둘 다 인스타 피드·스토리로 저장돼요 · 위는 3D 라켓 한 장, 아래는 기록까지 담아요</p>' +
+      '<p class="rkbrag__hint">왼쪽 = 3D 라켓 한 장 · 오른쪽 = 기록까지</p>' +
       '</div>';
   }
 
@@ -7045,7 +7124,7 @@
       '<button type="button" class="rkplay__go" data-rk-play3d="1"' +
         ' aria-label="지금 라켓 그대로 3D 랠리 게임으로 이동하기">' +
         '<span aria-hidden="true">🎮</span> 내 라켓으로 3D 랠리 치기</button>' +
-      '<p class="rkplay__hint">SMASH RALLY 3D 로 지금 입은 파츠·거트·효과를 그대로 가져가요</p>' +
+      '<p class="rkplay__hint">SMASH RALLY 3D로 그대로 가져가요</p>' +
       '</div>';
   }
 
@@ -7131,6 +7210,9 @@
     _paintBrag: paintBrag, _setBragRatio: function (id) { bragRatio = cardRatioOf(id).id; return bragRatio; },
     _bragRatio: function () { return bragRatio; },
     sheetBody: sheetBody, stageHtml: stageHtml, openSheet: openSheet, pickSlot: pickSlot, mount3d: mount3d,
+    /* 2026-12-08 12:00 점검 — 잠긴 파츠 '먼저 입어 보기'(미리보기) 상태·화면 */
+    tryOnCustom: tryOnCustom, tryBarHtml: tryBarHtml,
+    _beginTryOn: beginTryOn, _endTryOn: endTryOn, _tryOn: function () { return tryOn; },
     /* bm-v1.98.0 — 파츠 선택 때 시트를 다시 그리지 않고 카드 표시만 갱신 */
     syncChosen: syncChosen,
     /* Day 14 (bm-v1.139.0) — 보유 하트 칸만 부분 갱신 (전체 다시 그리기 없음) */

@@ -63,13 +63,12 @@
     includes(land, 'is-fold', '가로는 접힘');
     includes(port, 'data-sb-view="port"', '세로 표시');
     includes(land, 'data-sb-view="land"', '가로 표시');
-    /* 접기 버튼 — 헤더 아이콘 + 접힌 줄 두 곳에서 같은 동작 */
-    includes(port, 'class="sbfull__fold" data-sb-fold', '헤더 접기 버튼');
-    includes(port, 'aria-label="설정 접기"', '세로: 접기 안내');
-    includes(land, 'aria-label="설정 펴기"', '가로: 펴기 안내');
-    includes(land, 'aria-pressed="true"', '가로: 접힘 상태 표시');
-    includes(port, 'class="sbfull__cfgsum" data-sb-fold', '접힌 설정 한 줄');
-    includes(port, 'aria-expanded="true"', '펼친 상태에서는 줄이 접혀 있음');
+    /* 설정 토글은 '설정 한 줄' 하나 — 2026-12-08에 헤더 아이콘 버튼을 없앴습니다 */
+    excludes(port, 'class="sbfull__fold"', '헤더 접기 버튼 없음');
+    includes(port, 'aria-label="코트 점수판 설정 접기"', '세로: 접기 안내');
+    includes(land, 'aria-label="코트 점수판 설정 펴기"', '가로: 펴기 안내');
+    includes(land, 'class="sbfull__cfgsum" data-sb-fold aria-expanded="false"', '가로: 접힌 줄이 펴기 토글');
+    includes(port, 'class="sbfull__cfgsum" data-sb-fold aria-expanded="true"', '세로: 펼친 줄이 접기 토글');
   });
 
   test('12-06 점수판: opts.fold 로 접기/펴기를 직접 정할 수 있다', function () {
@@ -77,7 +76,7 @@
     var fold = BM.views.log.scoreboardHtml(SB().create(), { land: false, fold: true });
     excludes(open, 'is-fold', '가로라도 펼 수 있음');
     includes(fold, 'is-fold', '세로라도 접을 수 있음');
-    includes(open, 'aria-label="설정 접기"', '펼친 채 열면 접기 버튼');
+    includes(open, 'aria-label="코트 점수판 설정 접기"', '펼친 채 열면 접기 토글');
   });
 
   test('12-06 점수판: 접힌 줄에 지금 설정(점수제·종목·이름)이 보인다', function () {
@@ -240,10 +239,12 @@
   test('12-06 미리보기: 점수판 접기 CSS 가 스타일시트에 있다', function () {
     if (!hasNode) return;
     var css = readRoot('styles.css');
-    includes(css, '.sbfull__fold', '헤더 접기 버튼');
+    /* 2026-12-08 저녁 점검 — 헤더 접기 아이콘을 없애고 '설정 한 줄'이 유일한 토글이 됩니다 */
+    includes(css, '.sbfull__cfgsum', '설정 한 줄(유일한 토글)');
+    includes(css, '.sbfull__cfgsum[aria-expanded="true"] .sbfull__cfgsum-b .ico', '펼침/접힘 화살표');
     includes(css, '.sb--full.is-fold .sbfull__cfg { display: none; }', '접으면 설정 숨김');
-    includes(css, '.sb--full.is-fold .sbfull__cfgsum', '접힌 줄 표시');
     includes(css, '.sb--full.is-fold .sb__card .sb__num', '접힌 만큼 숫자 크게');
     includes(css, '.fold--smash', '스매시 접기');
+    excludes(css, '.sbfull__fold', '중복되던 헤더 접기 버튼은 없앰');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

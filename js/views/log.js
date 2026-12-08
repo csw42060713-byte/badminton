@@ -217,7 +217,7 @@
     return { text: '저장한 일지에서 ‘영상 보기’로 새 창에 열려요', bad: false };
   }
 
-  /* ---------- 게임 점수 (여러 게임 · 21/25점제) ---------- */
+  /* ---------- 게임 점수 (여러 게임 · 11/15/21/25점제) ---------- */
   function draftGames(d) {
     if (d.games && d.games.length) return d.games;
     if (d.score) return [{ a: d.score.a, b: d.score.b }];
@@ -487,11 +487,13 @@
 
   function gamesField(d, state) {
     var games = draftGames(d);
-    var mode = Number(d.gameMode) === 25 ? 25 : 21;
+    var gm = Number(d.gameMode);
+    var modes = (BM.scoreboard && BM.scoreboard.MODES) ? BM.scoreboard.MODES : [11, 15, 21, 25];
+    var mode = modes.indexOf(gm) >= 0 ? gm : 21;
     return '<div class="field" data-games>' +
       '<div class="field__label"><span>게임 점수</span><small>모르면 비워두세요</small></div>' +
-      '<div class="seg seg--wide seg--mode" data-gamemode>' +
-      [21, 25].map(function (m) {
+      '<div class="seg seg--four seg--mode" data-gamemode>' +
+      modes.map(function (m) {
         return '<button type="button" class="seg__btn' + (mode === m ? ' is-on' : '') + '" data-gamemode-val="' + m + '" aria-pressed="' + (mode === m ? 'true' : 'false') + '">' + m + '점제</button>';
       }).join('') + '</div>' +
       '<div class="gamelist" data-gamelist>' + gamesRows(games) + '</div>' +
@@ -1676,7 +1678,7 @@
     return 'beg|' + (BM.beginner && BM.beginner.isBeginnerGrade(me && me.level) ? '1' : '0');
   }
 
-  function recentRow(r) {
+  function recentRow(r, state) {
     var games = (r.games && r.games.length) ? r.games : (r.score ? [r.score] : []);
     var win = (r.result || (games.length === 1 ? D.resultFromScore(games[0]) : ''));
     var scoreTxt = games.length
@@ -1687,13 +1689,17 @@
     var meta = D.logMeta(r);
     var sub = [meta.partner ? '함께 ' + meta.partner : '', meta.rival ? 'vs ' + meta.rival : '', tagTxt, doneTxt].filter(Boolean).join(' · ');
     var proTxt = D.proLine(D.proOf(r), 2);
+    /* 선수 7대 훈련에서 적은 내용을 최근 기록에서도 한 줄로 (bm-v1.40.0)
+     *  2026-12-08 저녁 점검: 선수 모드가 꺼진 일반 동호인 화면에도 "7대 훈련 스트록"처럼
+     *  선수용 이름표가 그대로 나왔습니다. 동호인에게는 '완료 훈련'으로 보여 줍니다. */
+    var proName = proOn(state) ? '7대 훈련' : '완료 훈련';
     return '<li class="logrow" data-record="' + U.esc(r.id) + '">' +
       '<div class="logrow__date"><strong>' + U.shortDay(r.date) + '</strong><span>' + U.relDay(r.date) + '</span></div>' +
       '<div class="logrow__mid"><p class="logrow__title">' + (r.cond != null ? '컨디션 ' + r.cond : '훈련') +
       (r.minutes ? ' · ' + r.minutes + '분' : '') + '</p>' +
       (sub ? '<p class="logrow__sub">' + U.esc(sub) + '</p>' : '') +
       /* 선수 7대 훈련에서 적은 내용을 최근 기록에서도 한 줄로 (bm-v1.40.0) */
-      (proTxt ? '<p class="logrow__pro"><span>7대 훈련</span> ' + U.esc(proTxt) + '</p>' : '') +
+      (proTxt ? '<p class="logrow__pro"><span>' + U.esc(proName) + '</span> ' + U.esc(proTxt) + '</p>' : '') +
       /* 영상 링크 — 한 번 누르면 새 창에서 바로 (rel="noopener noreferrer") */
       (meta.video.url
         ? '<a class="logrow__vid" data-video href="' + U.esc(meta.video.url) + '" target="_blank" rel="noopener noreferrer" ' +
@@ -2061,8 +2067,10 @@
       '</div>' + (picker ? sbPickerPanel(st, picker, cands) : '');
   }
 
+  /* 점수제·종목 버튼 줄 — 네 칸(11·15·21·25점제)이면 한 줄에, 두 칸이면 반반으로 */
   function sbSeg(attr, values, cur, suffix) {
-    return '<div class="seg seg--wide" data-sb-' + attr + '>' + values.map(function (v) {
+    var cls = 'seg ' + (values.length > 2 ? 'seg--four' : 'seg--wide');
+    return '<div class="' + cls + '" data-sb-' + attr + '>' + values.map(function (v) {
       var on = String(cur) === String(v);
       return '<button type="button" class="seg__btn' + (on ? ' is-on' : '') + '" data-sb-' + attr + '-val="' + U.esc(v) + '"' +
         ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(v) + (suffix || '') + '</button>';
@@ -2083,7 +2091,7 @@
   /* 설정 접기 (2026-12-06 06시 점검)
    *  · ''(아직 고르지 않음) — 가로 보기에서는 자동으로 접고, 세로에서는 펼칩니다
    *  · 'fold' — 접힘 · 'open' — 펼침 (그 방향에서 고른 쪽이 기본값보다 우선)
-   *  · 접으면 21·25점제·단식/복식·이름 고르기·규칙 안내 줄이 한 줄 요약으로 내려가
+   *  · 접으면 점수제·단식/복식·이름 고르기·규칙 안내 줄이 한 줄 요약으로 내려가
    *    점수 카드와 +1 터치 영역이 화면을 다 씁니다. */
   var sbFold = '';
   var sbFoldLand = null;       /* 어느 방향에서 접기/펴기를 골랐는지 (가로=true · 세로=false) */
@@ -2174,15 +2182,19 @@
     return swap ? ['a', 'b'] : ['b', 'a'];
   }
 
-  /* 접힌 설정 한 줄 — 지금 설정을 보여 주고 누르면 다시 폅니다 */
+  /* 설정 한 줄 — 지금 설정을 보여 주고, 누르면 설정 패널을 여닫는 유일한 토글입니다.
+   *  2026-12-08 저녁 점검: 예전에는 헤더의 ⌄ 아이콘(`.sbfull__fold`)과 이 줄이
+   *  같은 패널을 여닫아 두 버튼이 겹쳐 보였습니다. 이제 이 한 줄만 설정 토글이고,
+   *  헤더에는 닫기(×)·가로/세로 보기만 남깁니다. */
   function sbCfgSum(st, fold) {
-    var bits = [st.mode + '점제', st.type];
+    var t = (BM.scoreboard && BM.scoreboard.target) ? BM.scoreboard.target(st) : Number(st.mode) || 21;
+    var bits = [t + '점제', st.type];
     if (st.type !== '단식' && st.partner) bits.push('파트너 ' + st.partner);
     var rt = (BM.scoreboard && BM.scoreboard.rivalText) ? BM.scoreboard.rivalText(st) : String(st.rival || '');
     if (rt) bits.push('상대 ' + rt);
     var label = fold ? '코트 점수판 설정 펴기' : '코트 점수판 설정 접기';
     return '<button type="button" class="sbfull__cfgsum" data-sb-fold aria-expanded="' + (fold ? 'false' : 'true') +
-      '" aria-label="' + U.esc(label) + '">' +
+      '" aria-controls="sbfull-cfg" aria-label="' + U.esc(label) + '">' +
       '<span class="sbfull__cfgsum-t">' + U.esc(bits.join(' · ')) + '</span>' +
       '<span class="sbfull__cfgsum-b">' + (fold ? '설정' : '접기') + UI.icon('arrow') + '</span></button>';
   }
@@ -2225,22 +2237,20 @@
     var order = sbOrder(land, swap);
     var cards = sbCard(st, order[0], land) + sbCard(st, order[1], land);
     var rotLabel = land ? '세로 보기' : '가로 보기';
-    var foldLabel = fold ? '설정 펴기' : '설정 접기';
+    var mode = (SB.target ? SB.target(st) : Number(st.mode) || 21);
     return '<div class="sb sb--full' + (land ? ' is-land' : '') + (fold ? ' is-fold' : '') + '" data-sb data-sb-view="' + (land ? 'land' : 'port') + '">' +
       '<header class="sbfull__hdr">' +
         '<button type="button" class="iconbtn sbfull__x" data-sb-close aria-label="점수판 닫기">' + UI.icon('close') + '</button>' +
         '<div class="sbfull__t"><b>코트 점수판</b>' +
-          '<span data-sb-sub>' + setNo + '세트 · ' + U.esc(st.type) + ' ' + st.mode + '점제</span></div>' +
-        '<button type="button" class="sbfull__fold" data-sb-fold aria-pressed="' + (fold ? 'true' : 'false') + '"' +
-          ' aria-label="' + U.esc(foldLabel) + '" title="' + U.esc(foldLabel) + '">' + UI.icon('arrow') + '</button>' +
+          '<span data-sb-sub>' + setNo + '세트 · ' + U.esc(st.type) + ' ' + mode + '점제</span></div>' +
         '<button type="button" class="sbfull__rot" data-sb-rotate aria-pressed="' + (land ? 'true' : 'false') + '"' +
           ' aria-label="' + U.esc(rotLabel) + '" title="' + U.esc(rotLabel) + '">' +
           UI.icon('rotate') + '<span>' + U.esc(rotLabel) + '</span></button>' +
         '<span class="sbfull__set" data-sb-set aria-label="세트 스코어 ' + U.esc(ss.text) + '">' + U.esc(ss.text) + '</span>' +
       '</header>' +
       sbCfgSum(st, fold) +
-      '<div class="sbfull__cfg" data-sb-cfg>' +
-        '<div class="sb__modes" data-sb-modes>' + sbSeg('mode', [21, 25], st.mode, '점제') + sbSeg('type', ['복식', '단식'], st.type, '') + '</div>' +
+      '<div class="sbfull__cfg" id="sbfull-cfg" data-sb-cfg>' +
+        '<div class="sb__modes" data-sb-modes>' + sbSeg('mode', SB.MODES || [11, 15, 21, 25], mode, '점제') + sbSeg('type', ['복식', '단식'], st.type, '') + '</div>' +
         '<div data-sb-teams>' + sbTeams(st, picker, cands) + '</div>' +
         '<p class="sb__state sb__state--' + U.esc(stt.kind) + '" data-sb-state>' + U.esc(stt.text) + '</p>' +
       '</div>' +
@@ -2315,6 +2325,7 @@
       var box = host && host.querySelector('[data-sb-teams]');
       if (!box) return;
       box.innerHTML = sbTeams(sbState, sbPicker, cands());
+      paintCfgSum(host);                 /* 이름을 적거나 고르면 요약 줄도 함께 */
     }
 
     /* 점수 카드 두 장만 다시 — 가로/세로 전환처럼 카드 모양이 바뀔 때 */
@@ -2337,23 +2348,24 @@
       if (tool) tool.setAttribute('aria-pressed', sbSwap ? 'true' : 'false');
     }
 
-    /* 설정 접기/펴기 — 클래스만 바꿔 위 설정 줄을 감추고 한 줄 요약을 보입니다 */
+    /* 설정 접기/펴기 — 클래스만 바꿔 위 설정 줄을 감추고, 설정 한 줄(토글)의
+     * 이름·화살표·펼침 상태를 그 자리에서 맞춥니다(헤더 아이콘 버튼은 없앴습니다) */
     function paintFold(host, fold) {
       if (!host) return;
       host.classList.toggle('is-fold', fold);
-      var btn = host.querySelector('.sbfull__fold');
-      paintFoldLabel(btn, fold);
       var sum = host.querySelector('.sbfull__cfgsum');
       if (sum) sum.outerHTML = sbCfgSum(sbState, fold);
     }
 
-    /* 헤더 접기 버튼의 이름·표시를 접힘 여부에 맞춥니다 */
-    function paintFoldLabel(btn, fold) {
-      if (!btn) return;
-      var label = fold ? '설정 펴기' : '설정 접기';
-      btn.setAttribute('aria-pressed', fold ? 'true' : 'false');
-      if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
-      if (btn.getAttribute('title') !== label) btn.setAttribute('title', label);
+    /* 설정 줄(유일한 토글)의 요약 글자만 맞춥니다 — 점수제·종목·이름이 바뀔 때
+     *  (2026-12-08 — 예전에는 이 줄이 접힌 때만 그려져, 11점제를 골라도
+     *   '21점제 · 복식'이 그대로 남았습니다) */
+    function paintCfgSum(host) {
+      if (!host) return;
+      var sum = host.querySelector('.sbfull__cfgsum');
+      if (!sum) return;
+      var next = sbCfgSum(sbState, host.classList.contains('is-fold'));
+      if (sum.outerHTML !== next) sum.outerHTML = next;
     }
 
     /* 가로/세로 보기 전환 — 틀 클래스·헤더 글자·카드 배치만 맞춥니다 */
@@ -2414,7 +2426,7 @@
         setEl.setAttribute('aria-label', '세트 스코어 ' + ss.text);
       }
       var subEl = host.querySelector('[data-sb-sub]');
-      if (subEl) subEl.textContent = SB.setNo(st) + '세트 · ' + st.type + ' ' + st.mode + '점제';
+      if (subEl) subEl.textContent = SB.setNo(st) + '세트 · ' + st.type + ' ' + SB.target(st) + '점제';
       var slot = host.querySelector('[data-sb-setslot]');
       if (slot) {
         var sh = sbSetsHtml(st);
@@ -2433,6 +2445,7 @@
           fl.classList.add('is-bump');
         }
       }
+      paintCfgSum(host);            /* 점수제·종목이 바뀌면 설정 줄 요약도 그 자리에서 */
     }
     function save() {
       sync();
@@ -2615,7 +2628,7 @@
       }
       if ((el = ev.target.closest('[data-sb-mode-val]'))) {
         ev.preventDefault();
-        var mode = +el.getAttribute('data-sb-mode-val') === 25 ? 25 : 21;
+        var mode = SB.normalMode(el.getAttribute('data-sb-mode-val'));   /* 11·15·21·25점제 */
         if (mode !== sbState.mode) {
           sbState = SB.copy(sbState);
           sbState.mode = mode;
@@ -2746,7 +2759,7 @@
       '<div class="courttools">' +
       '<button type="button" class="courttool" data-act="open-scoreboard">' +
       UI.icon('plus') +
-      '<span class="courttool__t">코트 점수판<small>21·25점 · 듀스 자동 · 끝나면 일지로</small></span>' +
+      '<span class="courttool__t">코트 점수판<small>11·15·21·25점 · 듀스 자동 · 끝나면 일지로</small></span>' +
       UI.icon('arrow', 'courttool__car') + '</button>' +
       (BM.pose ? BM.pose.entryHtml() : '') +
       '</div>' +
@@ -2853,7 +2866,7 @@
 
         '<section class="card" data-region="recent">' +
         '<header class="card__head"><h2>최근 기록</h2><span class="muted">' + recent.length + '건</span></header>' +
-        (recent.length ? '<ul class="loglist">' + recent.map(recentRow).join('') + '</ul>'
+        (recent.length ? '<ul class="loglist">' + recent.map(function (r) { return recentRow(r, state); }).join('') + '</ul>'
           : UI.emptyState('log', '아직 기록이 없어요', '오늘 일지를 저장하면 여기에 쌓입니다.')) +
         '</section>';
     },
@@ -3053,7 +3066,8 @@
         var modeBtn = ev.target.closest('[data-gamemode-val]');
         if (modeBtn) {
           ev.preventDefault();
-          var mode = +modeBtn.getAttribute('data-gamemode-val') === 25 ? 25 : 21;
+          var mode = +modeBtn.getAttribute('data-gamemode-val');
+          mode = (BM.scoreboard && BM.scoreboard.normalMode) ? BM.scoreboard.normalMode(mode) : (mode === 25 ? 25 : 21);
           ctx.actions.setDraft({ gameMode: mode });
           UI.$$('[data-gamemode-val]', form).forEach(function (b) {
             var on = +b.getAttribute('data-gamemode-val') === mode;
@@ -3216,7 +3230,7 @@
           if (BM.report) BM.report.openFrom(ctx);
           return;
         }
-        /* 코트 점수판 — 21·25점 시트 */
+        /* 코트 점수판 — 11·15·21·25점 시트 */
         if (ev.target.closest('[data-act="open-scoreboard"]')) {
           ev.preventDefault();
           UI.haptic(8);
@@ -3423,7 +3437,7 @@
         if (!rec) return;
         UI.openSheet({
           title: U.dayLabel(rec.date) + ' 기록',
-          body: recordDetail(rec),
+          body: recordDetail(rec, ctx.store.state),
           onMount: function (node) {
             node.addEventListener('click', function (e2) {
               if (e2.target.closest('[data-act="share-card"]')) {
@@ -3589,7 +3603,7 @@
       if (recent) {
         var list = (state.data.records || []).slice(0, 8);
         recent.innerHTML = '<header class="card__head"><h2>최근 기록</h2><span class="muted">' + list.length + '건</span></header>' +
-          (list.length ? '<ul class="loglist">' + list.map(recentRow).join('') + '</ul>'
+          (list.length ? '<ul class="loglist">' + list.map(function (r) { return recentRow(r, state); }).join('') + '</ul>'
             : UI.emptyState('log', '아직 기록이 없어요', '오늘 일지를 저장하면 여기에 쌓입니다.'));
       }
       /* bm-v1.149.0 — 저장·다른 화면에서 돌아온 뒤에도 버튼 잠금 상태를 지금 초안과 맞춥니다 */
@@ -3597,11 +3611,12 @@
     }
   };
 
-  function recordDetail(rec) {
+  function recordDetail(rec, state) {
     var games = (rec.games && rec.games.length) ? rec.games : (rec.score ? [rec.score] : []);
     var meta = D.logMeta(rec);
     var gameText = games.map(function (g, i) {
-      return (games.length > 1 ? (i + 1) + '게임 ' : '') + (g.mode === 25 ? '25점제 ' : '') + g.a + ':' + g.b;
+      var gm = Number(g.mode) || 21;
+      return (games.length > 1 ? (i + 1) + '게임 ' : '') + (gm !== 21 ? gm + '점제 ' : '') + g.a + ':' + g.b;
     }).join(' / ');
     var rows = [
       ['컨디션', rec.cond], ['훈련강도', rec.intensity], ['운동시간', rec.minutes ? rec.minutes + '분' : ''],
@@ -3618,8 +3633,9 @@
     return '<dl class="kv">' + rows.map(function (r) {
       return '<dt>' + U.esc(r[0]) + '</dt><dd>' + U.esc(r[1]) + '</dd>';
     }).join('') + '</dl>' +
-      /* 선수 7대 훈련 상세 — 어떤 걸 했는지 (bm-v1.40.0) */
-      (proRows ? '<h3 class="sec-title">선수 7대 훈련</h3><ul class="bullets prodetail">' + proRows + '</ul>' : '') +
+      /* 선수 7대 훈련 상세 — 어떤 걸 했는지 (bm-v1.40.0)
+       *  · 2026-12-08 — 동호인 모드에서는 '완료 훈련'으로 적습니다(최근 기록과 같은 이름표). */
+      (proRows ? '<h3 class="sec-title">' + (proOn(state) ? '선수 7대 훈련' : '완료 훈련') + '</h3><ul class="bullets prodetail">' + proRows + '</ul>' : '') +
       /* 스윙·경기 영상 — 한 줄 체크 포인트 + 버튼 하나로 새 창 */
       (meta.video.url
         ? '<div class="vidbox" data-video-box>' +

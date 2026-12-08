@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.156.0';
+  var REV = '1.157.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -1105,6 +1105,8 @@
     var R = RC();
     var st = ctx && ctx.store ? ctx.store.state : null;
     var c = R.customOf(st && st.me);
+    /* 2026-12-08 12:00 점검 — 잠긴 파츠를 3D에만 얹어 보는 미리보기(저장값은 그대로) */
+    if (typeof R.tryOnCustom === 'function') c = R.tryOnCustom(c);
     var gm = R.geomOf(c);
     var level = R.conditionOf(st).level;
     var frameIt = R.itemOf('frame', c.frame) || {};
