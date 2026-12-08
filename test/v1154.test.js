@@ -222,6 +222,7 @@
     var ads = readRoot('js/ads.js');
     includes(ads, '잠시 뒤 다시 시도하거나 아래 출석으로 받아 보세요', '광고 실패 → 재시도 + 대체 적립');
     includes(ads, '아래 출석·후기 좋아요로 받아 보세요', '저장소 없음 → 대체 적립');
+    includes(ads, "UI.toast(res.message, 'error');", '서버가 알려 준 이유(오프라인·로그인)는 그대로');
     /* 영상은 미지원·실패 시 PNG 로 (bm-v1.152 그대로) */
     includes(readRoot('js/sharevideo.js'), 'png', '영상 → PNG 폴백 유지');
   });
