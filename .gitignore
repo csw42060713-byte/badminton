@@ -15,3 +15,7 @@ build/
 .gradle/
 local.properties
 node_modules/
+
+# 파이썬 점검 스크립트 캐시(bm-v1.158.0)
+__pycache__/
+*.pyc
