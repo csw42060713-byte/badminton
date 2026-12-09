@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1156.test.js — bm-v1.160.0 AI 코어 고도화 2건
+ * test/v1156.test.js — bm-v1.161.0 AI 코어 고도화 2건
  *
  *   1) 몸통 코어 안정화 · 허리 과신전 보호 (TRUNK_CORE / trunkGuide)
  *      · 발동: 허리 통증(오늘/최근 일지) · 메모(허리·요통·디스크) · 약점(후위·스매시·클리어) ·
@@ -13,7 +13,7 @@
  *      · 급수: 초심~D조 / C~B조 / A~자강
  *      · 화면: '자세히 보기' 안 스매시 타점 카드 뒤(data-pushoff, 접힌 상세)
  *      · 근거: Hsueh 2016 ISBS · Wang 2024 Bioengineering (DOI 10.3390/bioengineering11050501)
- *   3) 버전(bm-v1.160.0 · styles v=20261209-4 · TWA 150) · 실존 선수 이름·비밀값 보호
+ *   3) 버전(bm-v1.161.0 · styles v=20261209-5 · TWA 150) · 실존 선수 이름·비밀값 보호
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -344,17 +344,17 @@
    * ========================================================= */
   test('v1.156 버전: sw·app·push·3D·TWA·스타일 캐시·README 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.160.0'", 'sw 버전');
-    includes(readRoot('sw.js'), 'styles.css 캐시 키 v=20261209-4', 'sw 이력의 스타일 캐시 키');
-    includes(readRoot('app.js'), "version: 'v1.160.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.160.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.160.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261209-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.161.0'", 'sw 버전');
+    includes(readRoot('sw.js'), 'styles.css 캐시 키 v=20261209-5', 'sw 이력의 스타일 캐시 키');
+    includes(readRoot('app.js'), "version: 'v1.161.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.161.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.161.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.160.0', 'TWA 이름');
-    eq(twa.appVersion, '1.160.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 154, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.160.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.161.0', 'TWA 이름');
+    eq(twa.appVersion, '1.161.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 155, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.161.0', 'README 변경 이력');
     includes(readRoot('README.md'), '몸통 코어', 'README ①');
     includes(readRoot('README.md'), '스플릿 스텝', 'README ②');
     /* 새 카드의 출처가 README·코드에 그대로 남아 있습니다 */
