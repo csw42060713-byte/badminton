@@ -105,6 +105,12 @@
  *        서브는 몸쪽 67%(A조)·70%(B조), 직선 22%·20%, 대각 11%·10% → 서브 실점 23%·25%.
  *        리시브 기술은 숏 드라이브 46%·38%, 드라이브 21%·34%, 헤어핀 28%·15%(드롭 0%).
  *        두 조 모두 서브 코스와 리시브 구질의 다양화가 필요하다고 결론.
+ * [ROB20] Roberts J.W., Keen B., Kawycz S., <Anticipation of badminton serves during naturalistic match-play:
+ *        a case for the post-performance analysis of perceptual-cognitive skills>, J Sports Med Phys Fitness, 2020
+ *        (PubMed 31933340 · DOI: 10.23736/s0022-4707.19.09540-9) — 숙련 8명·미숙련 8명의 실제 경기 리턴오브서브
+ *        각 10개를 프레임 단위로 분석. 첫 반응이 시작된 시점(중앙값)이 숙련 184ms(약 0.18초)·미숙련 322ms였고
+ *        (p < 0.01), 첫 반응 선택 정확도도 숙련 10개 중 9개·미숙련 6개로 차이가 났습니다.
+ *        → 리시브 첫발 0.18초 카드의 근거(목표 시점·방향 먼저 읽기)로 씁니다.
  * [GUER23] Guermont H., Mittelheisser G., Reboursière E., Gauthier A., Drigny J., <Shoulder muscle imbalance
  *        as a risk factor for shoulder injury in elite badminton players: A prospective study>,
  *        Phys Ther Sport 61:149-155, 2023 (DOI: 10.1016/j.ptsp.2023.04.002) — 엘리트 19명(19.4±4.8세) 38주 추적,
@@ -249,7 +255,8 @@
  *        racket sports? A systematic review>, BMC Sports Sci Med Rehabil 16:179, 2024
  *        (DOI: 10.1186/s13102-024-00963-w) — 라켓 종목(배드민턴·테니스·탁구·파델) 문헌고찰.
  *        지각-인지 수행(반응시간·정확도)은 정신적 피로에서 떨어졌고, 신체 수행(점프 높이 등)은
- *        연구마다 달랐습니다 → 몸은 멀쩡해도 반응·타이밍이 먼저 무너지는 근거로 씁니다.
+ *        연구마다 달랐습니다. 배드민턴을 포함한 개별 연구에서는 시각-운동 반응이 약 7% 느려졌습니다([CUTSEM19])
+ *        → 몸은 멀쩡해도 반응·타이밍이 먼저 무너지는 근거로 씁니다(리시브 첫발 카드의 정신 피로 루틴).
  * [TOWLER23] Towler H., King M., <Comparing smash performance and technique between elite male and female
  *        international badminton players>, Int J Racket Sports Sci 5(1):47-56, 2023 (DOI 10.30827/ijrss.33248) —
  *        국제대회 남 26·여 26명 3D 분석(400Hz). 타점 높이 남 2.90±0.13m(신장 1.82m의 1.59배)·여 2.46±0.15m
@@ -2459,6 +2466,357 @@
     };
   }
 
+  /* ---------- 리시브 첫발 0.18초 · 방향 먼저 읽기 (bm-v1.162.0) ----------
+   * [ROB20] Roberts J.W., Keen B., Kawycz S. (2020), J Sports Med Phys Fitness
+   *   (DOI: 10.23736/s0022-4707.19.09540-9) — 실제 경기(naturalistic match-play)의 서브 리시브 분석.
+   *   숙련 8명·미숙련 8명이 정규 경기를 치를 때 리턴오브서브 10개씩을 프레임 단위로 떠서
+   *   '첫 반응이 시작된 시점'과 '첫 반응 선택이 맞았는지'를 쟀습니다.
+   *   첫 발이 움직이기 시작한 중앙값은 숙련 184ms(약 0.18초) · 미숙련 322ms로 두 배 가까이 차이났고,
+   *   첫 반응의 정확도도 숙련 10개 중 9개 · 미숙련 6개였습니다.
+   *   → 앱은 '상대 라켓이 셔틀에 닿은 순간부터 0.18초 안에 첫 발'을 목표로 잡고,
+   *     방향을 먼저 읽는 연습(10개 중 9개)과 반대 방향으로 와도 발을 바꿔 딛는 전환을 드릴로 줍니다.
+   *     (원문은 '첫 반응 선택'을 쟀으므로, 앱의 좌우 방향 판독·역동작 전환 문구는 그 측정을
+   *      코트 연습으로 옮긴 코칭 적용값입니다 — 논문 수치와 분리해 적습니다.)
+   * [DING24] Ding C., Soh K.G., Sun H., Roslan S., Cao S., Zhao Y. (2024),
+   *   BMC Sports Sci Med Rehabil 16:179 (DOI: 10.1186/s13102-024-00963-w) — 라켓 종목 정신적 피로 고찰.
+   *   지각-인지 수행(반응시간·정확도)은 정신적 피로에서 먼저 떨어지고, 점프 같은 신체 수행은
+   *   연구마다 달랐습니다. 배드민턴 대상 연구에서는 시각-운동 반응이 약 7% 느려졌습니다([CUTSEM19]).
+   *   → 컨디션·집중이 떨어진 날은 '짧은 호흡 + 방향 미리 정하기'로 반응을 대신 받칩니다.
+   */
+  var SERVE_RETURN = {
+    title: '리시브 첫발 0.18초',
+    label: '실전 드릴 · 약 9분',
+    minutes: 9,
+    skilledMs: 184,        /* [ROB20] 숙련 첫 발 개시(중앙값) */
+    unskilledMs: 322,      /* [ROB20] 미숙련 첫 발 개시(중앙값) */
+    targetMs: 180,         /* 코칭 목표 — 숙련 184ms를 0.18초로 */
+    trials: 10,            /* [ROB20] 선수당 리시브 10개 */
+    skilledHits: 9,        /* [ROB20] 숙련 첫 반응 정확도(10개 중) */
+    unskilledHits: 6,      /* [ROB20] 미숙련 첫 반응 정확도(10개 중) */
+    skilledN: 8, unskilledN: 8,
+    respPct: 7,            /* [CUTSEM19] 정신적 피로 시 시각-운동 반응 지연 */
+    skillWords: ['서브', '리시브'],
+    driveWords: ['드라이브'],
+    noteWords: ['리시브', '서브', '첫발', '첫 발', '방향'],
+    matchGames: 2,         /* 최근 경기 2경기 이상 */
+    matchRate: 50,         /* 그 승률이 50% 미만이면 리시브부터 */
+    source: 'Roberts, Keen & Kawycz, J Sports Med Phys Fitness, 2020 (DOI 10.23736/s0022-4707.19.09540-9) · ' +
+      'Ding et al., BMC Sports Sci Med Rehabil 16:179, 2024 (DOI 10.1186/s13102-024-00963-w) · ' +
+      'Van Cutsem et al., Psychol Sport Exerc 45:101579, 2019 (DOI 10.1016/j.psychsport.2019.101579)',
+    sourceShort: '참고 논문 · Roberts 2020 J Sports Med Phys Fitness (리시브 첫 발 0.18초) · Ding 2024 BMC SSMR',
+    tiers: {
+      low: {
+        label: '초심~D조', drill: '서브 리시브 첫발', sets: '8개 × 2세트',
+        how: '파트너가 서브를 넣고, 라켓이 셔틀에 닿는 순간 첫 발을 딛습니다. 방향을 크게 내딛지 말고 작은 한 발로 방향만 정한 뒤 두 번째 발로 나가세요. 8개씩 2세트.'
+      },
+      mid: {
+        label: 'C~B조', drill: '방향 먼저 읽기 리시브', sets: '10개 × 3세트',
+        how: '파트너가 몸쪽·직선·대각을 섞어 서브합니다. 셔틀을 보고 뛰지 말고 라켓 면을 먼저 보고 첫 발 방향을 정하세요. 10개 중 몇 개를 먼저 읽었는지 세고, 3세트 안에 7개 이상 맞히기.'
+      },
+      high: {
+        label: 'A~자강', drill: '역동작 전환 리시브', sets: '12개 × 3세트',
+        how: '파트너가 반대 방향으로 자주 꺾어 서브합니다. 첫 발을 딛다가 방향이 반대로 와도 발을 바꿔 딛고 나가기. 마지막 세트는 지친 상태에서 10개 중 9개를 넘기는지 확인하세요.'
+      }
+    }
+  };
+  var SERVE_RETURN_STATS = {
+    minutes: SERVE_RETURN.minutes,
+    skilledMs: SERVE_RETURN.skilledMs,
+    unskilledMs: SERVE_RETURN.unskilledMs,
+    targetMs: SERVE_RETURN.targetMs,
+    trials: SERVE_RETURN.trials,
+    skilledHits: SERVE_RETURN.skilledHits,
+    unskilledHits: SERVE_RETURN.unskilledHits,
+    skilledN: SERVE_RETURN.skilledN, unskilledN: SERVE_RETURN.unskilledN,
+    respPct: SERVE_RETURN.respPct
+  };
+  /* 급수 → 리시브 단계 (low 초심~D조 / mid C~B조 / high A조~자강) */
+  function serveTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 4 ? 'high' : 'mid');
+  }
+
+  /* serveReturnGuide(painList, weakSkills, ctx)
+   *   ctx: { games, rate, cond, mental, note, level }
+   *   → { on, level:'skill'|'match'|'note', title, label, minutes, tier, tierLabel,
+   *       cue[], drills[], reason, advice, brief, rehabLine, note, source, sourceShort, stats }
+   * 리시브는 점수가 시작되는 자리라, '서브·리시브·드라이브' 약점이나
+   * 최근 경기 흐름이 좋지 않은 날(경기 분석)에 켜집니다.
+   * 같은 입력이면 항상 같은 결과 (순수 함수). */
+  function serveReturnGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var weak = (weakSkills || []).filter(Boolean);
+    var noteText = String(ctx.note || '');
+    var games = ctx.games == null ? null : Number(ctx.games);
+    var rate = ctx.rate == null ? null : Number(ctx.rate);
+    var mental = !!ctx.mental;
+
+    var skill = '';
+    for (var i = 0; i < weak.length && !skill; i++) {
+      var w = String(weak[i]);
+      for (var a = 0; a < SERVE_RETURN.skillWords.length; a++) {
+        if (w.indexOf(SERVE_RETURN.skillWords[a]) >= 0) { skill = w; break; }
+      }
+    }
+    var drive = false;
+    if (!skill) {
+      for (var j = 0; j < weak.length && !drive; j++) {
+        for (var b = 0; b < SERVE_RETURN.driveWords.length; b++) {
+          if (String(weak[j]).indexOf(SERVE_RETURN.driveWords[b]) >= 0) { drive = true; break; }
+        }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < SERVE_RETURN.noteWords.length; k++) {
+      if (noteText.indexOf(SERVE_RETURN.noteWords[k]) >= 0) { word = SERVE_RETURN.noteWords[k]; break; }
+    }
+    var weakMatch = games != null && games >= SERVE_RETURN.matchGames &&
+      (rate == null || rate < SERVE_RETURN.matchRate);
+
+    var on = !!skill || drive || !!word || weakMatch;
+    var level = '';
+    if (skill) level = 'skill';
+    else if (drive) level = 'drive';
+    else if (word) level = 'note';
+    else if (weakMatch) level = 'match';
+
+    var tier = serveTierOf(ctx.level);
+    var t = SERVE_RETURN.tiers[tier];
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        cue: [], drills: [], reason: '', advice: '', brief: '', rehabLine: '', note: '',
+        source: '', sourceShort: '', stats: SERVE_RETURN_STATS
+      };
+    }
+
+    /* 코트에서 바로 쓰는 포인트 — 셔틀이 아니라 상대 라켓을 봅니다 */
+    var cue = [
+      '셔틀이 아니라 상대 라켓을 봅니다 — 라켓이 셔틀에 닿는 순간이 첫 발의 출발 신호예요. 실제 경기를 프레임으로 뜬 연구에서 숙련 선수는 그 순간부터 0.18초 만에 첫 발이 떨어졌습니다.',
+      '첫 발은 방향만 정하는 작은 한 발 — 크게 내딛으면 두 번째 발이 늦어 리시브가 몸에 붙습니다.',
+      '방향이 반대로 와도 발을 바꿔 딛기 — 이 전환이 되면 상대가 코스를 바꿔도 늦지 않아요.',
+      '잘 친 개수보다 방향을 먼저 읽은 개수를 세세요 — 10개 중 9개까지가 숙련 선수의 기준이었습니다.'
+    ];
+    if (mental) {
+      cue.push('머리가 지친 날은 반응이 먼저 늦어져요 — 서브를 받기 전 60초 눈을 감고 숨을 길게 내쉬며 다음 2~3개 구질만 미리 정해 두세요.');
+    }
+
+    var reason = '';
+    if (level === 'skill') {
+      reason = '오늘 ' + skill + '를 약점으로 골랐어요. 리시브는 발이 느려서 놓치는 게 아니라 방향을 늦게 읽어서 놓치는 경우가 많습니다. ' +
+        '상대 라켓이 셔틀에 닿는 순간을 신호로 삼아 첫 발을 0.18초 안에 떼는 연습을 하면, 셔틀을 보고 나서도 한 걸음 늦는 일이 줄어요.';
+    } else if (level === 'drive') {
+      reason = '오늘 드라이브를 약점으로 골랐어요. 드라이브는 상대 서브·리시브에서 바로 이어지는 샷이라 첫 발이 늦으면 팔로만 받게 됩니다. ' +
+        '방향을 먼저 읽고 첫 발을 떼면 드라이브 자세가 몸 앞에서 만들어져요.';
+    } else if (level === 'note') {
+      reason = '메모에 ‘' + word + '’ 이야기가 있어요. 리시브에서 첫 발이 늦으면 공을 봐 놓고도 손만 뻗게 됩니다. ' +
+        '상대 라켓이 셔틀에 닿는 순간을 신호로 첫 발을 0.18초 안에 떼는 연습부터 하세요.';
+    } else {
+      reason = '최근 경기에서 이긴 경기가 적었어요. 배드민턴 점수는 리시브에서 시작되는데, 리시브가 흔들리면 첫 3점을 내주고 시작합니다. ' +
+        '오늘은 경기 대신 리시브 첫발만 따로 떼어 10개씩 세어 보세요.';
+    }
+
+    var advice = '';
+    if (level === 'skill' || level === 'drive' || level === 'note') {
+      advice = '상대 라켓이 셔틀에 닿는 순간 첫 발 — 0.18초를 목표로 ' + t.drill + ' ' + t.sets + '. 첫 발은 방향만 정하는 작은 한 발.';
+    } else {
+      advice = '경기 전 리시브만 ' + t.drill + ' ' + t.sets + ' — 방향을 먼저 읽은 개수를 세면서 몸을 깨우세요.';
+    }
+    if (mental) advice += ' 머리가 지친 날은 방향을 미리 정해 두면 반응이 느려도 늦지 않아요.';
+
+    var brief = '리시브 — 상대 라켓이 셔틀에 닿는 순간부터 0.18초 안에 첫 발. ' + t.drill + ' ' + t.sets + '.';
+
+    return {
+      on: true,
+      level: level,
+      title: SERVE_RETURN.title,
+      label: SERVE_RETURN.label,
+      minutes: SERVE_RETURN.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      cue: cue,
+      drills: [{ name: t.drill, sets: t.sets, how: t.how }],
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      rehabLine: '리시브 — 상대 라켓이 셔틀에 닿으면 0.18초 안에 첫 발(' + t.drill + ' ' + t.sets + ').',
+      note: '첫 발을 크게 내딛지 말고 방향만 정하는 작은 한 발로 — 그다음 두 번째 발로 나가야 리시브가 몸 앞에서 잡혀요. 방향이 반대로 와도 발을 바꿔 딛는 연습까지 붙이세요.',
+      source: SERVE_RETURN.source,
+      sourceShort: SERVE_RETURN.sourceShort,
+      stats: SERVE_RETURN_STATS
+    };
+  }
+
+  /* ---------- 어깨 안쪽 회전(GIRD) & 감속 보호 — 주 2회 4주 프로그램 (bm-v1.162.0) ----------
+   * [GUER23] Guermont, Mittelheisser, Reboursière, Gauthier & Drigny (2023), Phys Ther Sport 61:149-155
+   *   (DOI 10.1016/j.ptsp.2023.04.002) — 엘리트 19명(19.4±4.8세)을 38주 추적.
+   *   42%가 주로 쓰는 어깨에 주요 부상을 겪었고, 사전 검사에서 두 가지가 예측 인자였습니다.
+   *   ① GIRD(주로 쓰는 쪽 어깨가 반대쪽보다 안으로 덜 돌아가는 각도)가 14°를 넘으면 OR 36.14
+   *   ② 240°/s에서 잰 바깥으로 돌리는 힘의 감속 비율(FR240)이 0.69 미만이면 OR 28.0
+   *   → 이미 '오늘 어깨 브레이크'(bm-v1.143.0)가 통증·강도·머리 위 샷에 반응해 그날 3동작을 주고,
+   *     ARM_RISK(bm-v1.129.0)는 팔꿈치·손목 과사용을 봅니다. 이 카드는 겹치지 않게
+   *     '각도를 재는 법 + 편심(천천히 내리기) 감속을 4주로 올리는 순서 + 다시 재는 시점'만 맡습니다.
+   *     스트레칭은 어깨 브레이크와 같은 동작이므로 '한 번만'이라고 밝혀 두 번 시키지 않습니다.
+   * 화면 문구는 코트 말로, 논문 수치(14°·0.69·OR)는 stats와 참고 논문 한 줄에만 둡니다.
+   */
+  var GIRD_DECEL = {
+    title: '어깨 안쪽 회전 & 감속 프로그램',
+    label: '주 2회 · 4주',
+    minutes: 12,
+    girdDeg: 14,            /* [GUER23] GIRD > 14° */
+    fr240: 0.69,            /* [GUER23] FR240 < 0.69 */
+    recheckWeeks: 2,        /* 각도는 2주마다 재기 */
+    hardIntensity: 8,       /* 강도 10점 중 8 이상 */
+    longMinutes: 90,        /* 90분 이상 */
+    stopPain: 3,            /* 통증 3/10 넘으면 그날은 중단 */
+    overhead: ['스매시', '클리어', '드라이브', '오버헤드'],
+    words: ['어깨', '결림', '묵직', '뻐근'],
+    weeks: [
+      { week: '1~2주', dose: '3초에 걸쳐 천천히 내리기 12회 × 2세트' },
+      { week: '3~4주', dose: '4초에 걸쳐 내리기 10회 × 3세트' },
+      { week: '5~6주', dose: '5초에 걸쳐 내리기 8회 × 3세트 + 옆으로 누워 풀기 매일' }
+    ],
+    source: 'Guermont et al., Phys Ther Sport 61:149-155, 2023 (DOI 10.1016/j.ptsp.2023.04.002)',
+    sourceShort: '참고 논문 · Guermont 2023 Phys Ther Sport (엘리트 38주 추적 · 어깨 안쪽 회전·감속 비율)',
+    tiers: {
+      low: { label: '초심~D조', tool: '가벼운 밴드', dose: '8회 × 2세트' },
+      mid: { label: 'C~B조', tool: '밴드', dose: '12회 × 2세트' },
+      high: { label: 'A~자강', tool: '밴드 또는 1~2kg 아령', dose: '12회 × 3세트' }
+    }
+  };
+  var GIRD_DECEL_STATS = {
+    minutes: GIRD_DECEL.minutes,
+    girdDeg: GIRD_DECEL.girdDeg,
+    girdOR: SHOULDER_RISK.girdOR,
+    fr240: GIRD_DECEL.fr240,
+    fr240OR: SHOULDER_RISK.fr240OR,
+    recheckWeeks: GIRD_DECEL.recheckWeeks,
+    hardIntensity: GIRD_DECEL.hardIntensity,
+    longMinutes: GIRD_DECEL.longMinutes,
+    stopPain: GIRD_DECEL.stopPain,
+    eliteN: SHOULDER_RISK.eliteN,
+    followWeeks: SHOULDER_RISK.followWeeks,
+    eliteInjuryPct: SHOULDER_RISK.eliteInjuryPct,
+    weeks: GIRD_DECEL.weeks.length
+  };
+
+  /* girdDecelGuide(painList, weakSkills, ctx)
+   *   ctx: { intensity, minutes, note, level, todayPains, painLast, brakeOn }
+   *   → { on, level:'pain'|'past'|'load'|'note', title, label, minutes, tier, tierLabel,
+   *       reason, items[], weeks[], measure[], advice, brief, stretchLine, rehabLine, note,
+   *       source, sourceShort, stats } */
+  function girdDecelGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var intensity = ctx.intensity == null ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null ? null : Number(ctx.minutes);
+    var noteText = String(ctx.note || '');
+
+    var shoulderPain = pains.indexOf('어깨') >= 0;
+    var shoulderToday = shoulderPain && (ctx.todayPains == null || ctx.todayPains.indexOf('어깨') >= 0);
+    var overhead = '';
+    for (var i = 0; i < weak.length && !overhead; i++) {
+      for (var a = 0; a < GIRD_DECEL.overhead.length; a++) {
+        if (String(weak[i]).indexOf(GIRD_DECEL.overhead[a]) >= 0) { overhead = String(weak[i]); break; }
+      }
+    }
+    var hardDay = intensity != null && intensity >= GIRD_DECEL.hardIntensity;
+    var longDay = minutes != null && minutes >= GIRD_DECEL.longMinutes;
+    var word = '';
+    for (var k = 0; k < GIRD_DECEL.words.length; k++) {
+      if (noteText.indexOf(GIRD_DECEL.words[k]) >= 0) { word = GIRD_DECEL.words[k]; break; }
+    }
+
+    var on = shoulderPain || !!word || (!!overhead && (hardDay || longDay));
+    var level = '';
+    if (shoulderToday) level = 'pain';
+    else if (shoulderPain) level = 'past';
+    else if (word) level = 'note';
+    else if (overhead) level = 'load';
+
+    var tier = brakeTierOf(ctx.level);
+    var t = GIRD_DECEL.tiers[tier];
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        reason: '', items: [], weeks: [], measure: [], advice: '', brief: '',
+        stretchLine: '', rehabLine: '', note: '', source: '', sourceShort: '', stats: GIRD_DECEL_STATS
+      };
+    }
+
+    var base = '스매시를 친 뒤 라켓이 앞으로 넘어가지 않게 천천히 멈춰 세우는 힘은 어깨 뒤쪽 근육이에요. ' +
+      '뒤쪽이 굳어 팔이 안으로 도는 폭이 줄거나, 그 감속 힘이 약하면 머리 위로 치는 날 어깨 앞·뒤가 뻐근해지고 결국 부상으로 이어집니다.';
+
+    var reason = '';
+    if (level === 'pain') {
+      reason = '오늘 어깨를 아픈 부위로 남겼어요. ' + base + ' 이 카드는 오늘의 어깨 브레이크와 달리 \'각도를 재고 감속 힘을 4주로 올리는 순서\'만 다룹니다.';
+    } else if (level === 'past') {
+      reason = painRecentLine(['어깨'], ctx.painLast && ctx.painLast['어깨']) + ' ' + base;
+    } else if (level === 'note') {
+      reason = '오늘 메모에 ‘' + word + '’이라고 적었어요. ' + base + ' 묵직함이 남은 날은 감속 연습의 무게를 한 단계 낮춰서 하세요.';
+    } else {
+      reason = '오늘 ' + overhead + '처럼 머리 위로 치는 샷을 많이 치는 날이에요. ' + base +
+        ' 스매시를 몰아친 주는 각도를 재고 감속 연습을 주 2회로 올려 두면 다음 주가 편해져요.';
+    }
+
+    /* 오늘·이번 주에 할 세 가지 — 같은 스트레칭은 어깨 브레이크와 "한 번만" */
+    var items = [
+      {
+        name: '어깨 안쪽 회전 각도 재기 (' + GIRD_DECEL.recheckWeeks + '주마다)',
+        how: '바닥에 누워 어깨를 90도로 벌리고 팔꿈치를 90도로 굽힌 뒤, 반대 손으로 손목을 바닥 쪽으로 천천히 눌러 몇 도까지 내려가는지 봅니다. 주로 치는 쪽이 반대보다 눈에 띄게 덜 내려가면(차이 14도 이상) 뒤쪽이 굳은 신호예요. 폰 각도기 앱으로 재면 숫자로 남길 수 있어요.'
+      },
+      {
+        name: '벽 감속 ' + t.dose + ' (' + t.tool + ')',
+        how: t.tool + '를 잡고 팔꿈치를 몸에 붙인 채 어깨 바깥으로 돌렸다가, 3초에 걸쳐 천천히 되돌아오기 — 힘을 쓰는 건 돌아오는 쪽이 아니라 \'버티며 내리는\' 쪽이에요. 아프면 각도를 줄이고 통증 ' + GIRD_DECEL.stopPain + '/10을 넘으면 그날은 멈춥니다.'
+      },
+      {
+        name: '옆으로 누워 뒤쪽 어깨 풀기 (30초 × 3, 주 5일)',
+        how: '옆으로 누워 어깨를 90도로 들고 반대 손으로 손목을 바닥 쪽으로 살짝 눌러 30초 — 굳은 뒤쪽을 풀어 안으로 도는 폭을 되찾는 동작이에요.'
+      }
+    ];
+
+    var advice = '';
+    if (level === 'pain') {
+      advice = '오늘은 스매시·클리어 개수를 절반으로. 감속 연습은 가벼운 밴드로 8회부터, 통증 3/10을 넘으면 그 세트에서 끝내세요.';
+    } else if (level === 'load') {
+      advice = '오늘은 코트 뒤 감속 연습 ' + t.dose + ' 한 번이면 충분해요. 스매시를 많이 친 다음 날은 세트를 하나 줄이세요.';
+    } else {
+      advice = '이번 주 두 번, 코트 뒤에 ' + t.dose + ' — 세트 사이 60초 쉬고, 마지막에도 3초를 세는지 확인하세요.';
+    }
+
+    var brief = '어깨 — 안으로 도는 폭을 재고(2주마다) 감속 내리기 ' + t.dose + '. 스매시를 많이 친 주는 주 2회.';
+
+    return {
+      on: true,
+      level: level,
+      title: GIRD_DECEL.title,
+      label: GIRD_DECEL.label,
+      minutes: GIRD_DECEL.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      reason: reason,
+      items: items,
+      weeks: GIRD_DECEL.weeks.map(function (w) { return { week: w.week, dose: w.dose }; }),
+      measure: [
+        '주로 치는 쪽과 반대쪽을 같은 자세로 재서 차이를 적어 두세요 — 누가 봐도 비교되게 숫자로 남기는 게 핵심이에요.',
+        '스매시를 많이 친 주가 끝나면 다시 재기 — 차이가 줄면 프로그램이 듣고 있다는 뜻이에요.',
+        '체력 측정 때 코치에게 감속 힘(빠르게 돌리는 힘)도 같이 봐 달라고 하세요.'
+      ],
+      advice: advice,
+      brief: brief,
+      stretchLine: '어깨 — 옆으로 누워 뒤쪽 어깨 풀기 30초 × 3(주 5일)로 안으로 도는 폭을 지키고, 감속은 3초에 걸쳐 천천히 내리기 ' + t.dose + '.',
+      rehabLine: '어깨 — 안으로 도는 폭을 ' + GIRD_DECEL.recheckWeeks + '주마다 재고, 감속 내리기를 주 2회(' + t.dose + ')로 4주에 걸쳐 늘리세요.',
+      note: '옆으로 누워 뒤쪽 어깨 풀기는 위 어깨 브레이크 카드와 같은 동작이에요 — 두 카드가 같이 떠도 한 번만 하세요. 감속 연습은 \'천천히 내리는\' 쪽이 운동이고, 내리다 통증이 ' + GIRD_DECEL.stopPain + '/10을 넘으면 그날은 멈춥니다.',
+      source: GIRD_DECEL.source,
+      sourceShort: GIRD_DECEL.sourceShort,
+      stats: GIRD_DECEL_STATS
+    };
+  }
+
   /* ---------- 전완 회내(Pronation) — 스매시·클리어 속도의 핵심 (bm-v1.107.0) ----------
    * [PHOM20P] Phomsoupha·Jeuvrey·Laffaye (2020), Human Sport Medicine 20(2):99-107
    *   (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.
@@ -4364,6 +4722,18 @@
     var pushOff = pushOffGuide(painList, realWeak, {
       note: noteText, level: level, todayPains: painToday, painLast: painLast
     });
+    /* 리시브 첫발 0.18초 (bm-v1.162.0) — 서브·리시브·드라이브 약점이나 최근 경기 흐름이 좋지 않은 날.
+     * 머리가 지친 날(mental)이면 방향 미리 읽기·호흡 루틴을 큐에 더합니다. */
+    var serveReturn = serveReturnGuide(painList, realWeak, {
+      games: gsum.count || ws.total, rate: ws.rate, cond: cond, mental: mental.on,
+      note: noteText, level: level
+    });
+    /* 어깨 안쪽 회전·감속 프로그램 (bm-v1.162.0) — 어깨 통증·메모(어깨)나 머리 위 샷을 센·긴 날에 켜집니다.
+     * 오늘의 어깨 브레이크와 같은 스트레칭은 '한 번만' 하라고 카드 안에서 밝힙니다. */
+    var gird = girdDecelGuide(painList, realWeak, {
+      intensity: intensity, minutes: minutes, note: noteText, level: level,
+      todayPains: painToday, painLast: painLast, brakeOn: shoulderBrake.on
+    });
 
     /* ---------- 점수 ---------- */
     var scoreIdx = 60;
@@ -4539,6 +4909,11 @@
     if (pushOff.on && pushOff.level === 'knee') {
       insights.splice(frontAt++, 0, { icon: 'alert', label: '스플릿 스텝 첫발', detail: pushOff.brief });
     }
+    /* 리시브 첫발 0.18초 (bm-v1.162.0) — 오늘 직접 고른 약점일 때만 앞쪽에.
+     * 경기 흐름·메모로 켜진 날은 카드로만 보여 줘 진단 여섯 줄을 밀어내지 않습니다. */
+    if (serveReturn.on && serveReturn.level === 'skill') {
+      insights.splice(frontAt++, 0, { icon: 'weak', label: '리시브 첫발', detail: serveReturn.brief });
+    }
     if (pace.level === 'brake' && load.zone) {
       /* 부하 조언에도 같은 브레이크 문구를 맨 앞에 둡니다 */
       load.tips = [SELF_PACE.brake].concat(load.tips || []).slice(0, 2);
@@ -4628,6 +5003,18 @@
     if (trunk.on) {
       care.stretch = U.uniq([trunk.stretchLine].concat(care.stretch)).slice(0, 6);
       care.rehab = U.uniq(care.rehab.concat([trunk.rehabLine])).slice(0, 6);
+    }
+    /* 리시브 첫발 · 어깨 감속 프로그램 (bm-v1.162.0)
+     * 기존 여섯 줄(멈춤 기준·부위별 관리·강도 안내)을 밀어내지 않게, 자리가 있을 때만 한 줄 더합니다.
+     * 처방 내용은 카드(일지 화면)가 그대로 보여 주고, 통증·부하가 겹쳐 자리가 없으면 카드만 남깁니다. */
+    var careAdd = [];
+    if (serveReturn.on) careAdd.push(serveReturn.rehabLine);
+    if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
+    if (careAdd.length && care.rehab.length < 6) {
+      care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
+    }
+    if (gird.on && care.stretch.length < 6) {
+      care.stretch = U.uniq(care.stretch.concat([gird.stretchLine])).slice(0, 6);
     }
     care.stop = painToday.length ? PAIN_RULE.stop : '';
     /* 수분 카드가 켜진 날은 '회복' 처방에도 한 줄 — 코트에서 바로 쓸 수 있게 (bm-v1.101.0) */
@@ -4732,6 +5119,9 @@
       /* bm-v1.156.0 — 몸통 코어·허리 보호 · 스플릿 스텝 반대발 밀기 */
       trunk: trunk,
       pushOff: pushOff,
+      /* bm-v1.162.0 — 리시브 첫발 0.18초 · 어깨 안쪽 회전·감속 프로그램 */
+      serveReturn: serveReturn,
+      gird: gird,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -4793,6 +5183,10 @@
     /* bm-v1.156.0 — 몸통 코어 안정화·허리 과신전 보호 · 스플릿 스텝 0.3초 반대발 밀기 */
     trunkGuide: trunkGuide, TRUNK_CORE: TRUNK_CORE, TRUNK_CORE_STATS: TRUNK_CORE_STATS,
     pushOffGuide: pushOffGuide, PUSH_OFF: PUSH_OFF, PUSH_OFF_STATS: PUSH_OFF_STATS, pushTierOf: pushTierOf,
+    /* bm-v1.162.0 — 리시브 첫발 0.18초 · 어깨 안쪽 회전(GIRD)·감속(FR240) 프로그램 */
+    serveReturnGuide: serveReturnGuide, SERVE_RETURN: SERVE_RETURN, SERVE_RETURN_STATS: SERVE_RETURN_STATS,
+    serveTierOf: serveTierOf,
+    girdDecelGuide: girdDecelGuide, GIRD_DECEL: GIRD_DECEL, GIRD_DECEL_STATS: GIRD_DECEL_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

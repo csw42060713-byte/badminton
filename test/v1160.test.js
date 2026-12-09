@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1160.test.js — bm-v1.161.0 (2026-12-09 오후)
+ * test/v1160.test.js — bm-v1.162.0 (2026-12-09 오후)
  *
  *   승우 님 요청: "커뮤니티 그 선택창 복잡하지않게 다듬어봐"
  *
@@ -220,18 +220,18 @@
    * ========================================================= */
 
   test('v1.160 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.161.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.161.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.161.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.161.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261209-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.162.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.162.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.162.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.162.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-6', '스타일 캐시 키');
     var twa = JSON.parse(JSON.parse(JSON.stringify(readRoot('twa-manifest.json'))));
-    eq(twa.appVersionName, '1.161.0', 'TWA 이름');
-    eq(twa.appVersion, '1.161.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 155, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.161.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.162.0', 'TWA 이름');
+    eq(twa.appVersion, '1.162.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 156, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.162.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1160.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), '20261209-5', 'sw 이력의 스타일 캐시 키');
+    includes(readRoot('sw.js'), '20261209-6', 'sw 이력의 스타일 캐시 키');
   });
 
   test('v1.160 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
