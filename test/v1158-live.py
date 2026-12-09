@@ -290,14 +290,17 @@ def run(pg, w, h, tag):
     pg.wait_for_timeout(2600)
     after = pg.evaluate("""() => {
       const b = document.querySelector('#sheet [data-ad-fill]') || document.querySelector('#sheet [data-charge="ad"]');
-      if (!b) return null;
-      return { text: (b.innerText || '').replace(/\\s+/g, ' ').trim(),
+      /* 결과가 오면 시트가 다시 그려질 수 있습니다(그때는 예전 단추가 사라짐) */
+      const anyBusy = !!document.querySelector('#sheet .is-busy');
+      if (!b) return { gone: true, anyBusy: anyBusy, sheet: !!document.querySelector('#sheet') };
+      return { gone: false, text: (b.innerText || '').replace(/\\s+/g, ' ').trim(),
                busy: b.classList.contains('is-busy'), aria: b.getAttribute('aria-busy'),
-               disabled: !!b.disabled };
+               disabled: !!b.disabled, anyBusy: anyBusy };
     }""")
     print('busy after', after, flush=True)
     check('%d 광고 결과가 온 뒤 잠금이 풀리고 원래 문구로 돌아온다' % w,
-          bool(after) and not after['busy'] and '광고 준비 중' not in after['text'], after)
+          bool(after) and not after.get('anyBusy')
+          and (after.get('gone') or (not after.get('busy') and '광고 준비 중' not in after.get('text', ''))), after)
     pg.evaluate("() => { if (BM.ui && BM.ui.closeSheet) BM.ui.closeSheet(); }")
     pg.wait_for_timeout(300)
 
