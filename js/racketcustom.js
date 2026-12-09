@@ -7245,60 +7245,252 @@
     return cv;
   }
 
+  /* 같은 화면 상태에서 '글귀만' 바꾼 사본 — 저장값(state.me)은 건드리지 않습니다.
+   *  · 글귀가 꺼져 있어도 배경은 만들 수 있게, 그림에만 唯我獨尊을 세울 때 씁니다. */
+  function posterStateWith(state, soloId) {
+    var st = state || {};
+    var me = st.me || {};
+    var gear = (BM.gear && BM.gear.gearOf) ? BM.gear.gearOf(me) : ((me.theme && me.theme.gear) || {});
+    gear = gear || {};
+    gear.custom = normalizeCustom(gear.custom);
+    gear.custom.solo = normalizeSolo(soloId);
+    var me2 = {};
+    for (var k in me) if (Object.prototype.hasOwnProperty.call(me, k)) me2[k] = me[k];
+    me2.theme = {};
+    var th = me.theme || {};
+    for (var k2 in th) if (Object.prototype.hasOwnProperty.call(th, k2)) me2.theme[k2] = th[k2];
+    me2.theme.gear = gear;
+    me2.gear = gear;      /* 화면용 사본도 같은 값 — 어느 쪽을 읽어도 같은 배경이 됩니다 */
+    var st2 = {};
+    for (var k3 in st) if (Object.prototype.hasOwnProperty.call(st, k3)) st2[k3] = st[k3];
+    st2.me = me2;
+    return st2;
+  }
+
   function releaseBusy(btn) {
     if (!btn || !btn.removeAttribute) return;
     btn.removeAttribute('aria-busy');
     btn.disabled = false;
   }
 
-  function savePoster(host, ctx, btn) {
-    if (!ctx || !ctx.store) return false;
-    var c = customOf(ctx.store.state.me);
-    if (!soloOf(c)) {
-      if (BM.ui) BM.ui.toast('세로 사자성어를 먼저 골라 주세요 · 唯我獨尊부터', 'error');
-      return false;
-    }
-    var cv;
+  /* ============================================================
+   * 📱 폰 배경화면 저장 — 미리보기 & 3중 저장 (bm-v1.161.0)
+   *
+   *  승우 님 제보: "배경화면 저장 안되는데?"
+   *  · [원인] 예전에는 만들자마자 BM.sharecard.saveOrShare 로 넘겼습니다.
+   *    ① 안드로이드에서 navigator.canShare({files}) 가 true 면 공유창을 띄웠는데, 그 창에는
+   *       '갤러리에 저장'이 없는 경우가 많고 취소하면 내려받기로도 넘어가지 않았습니다.
+   *    ② canShare 가 false 면 <a download="…png"> 에 blob: 을 붙여 눌렀는데,
+   *       안드로이드 WebView·TWA 는 그 클릭을 오류도 없이 조용히 무시합니다.
+   *  · [해결] 만든 그림을 실제 <img> 로 보여 주고 세 길을 함께 엽니다.
+   *    ① 그림을 꾹 눌러 '이미지 저장' — 어느 브라우저에서나 되는 가장 확실한 길
+   *    ② 📥 파일로 저장 — 공유창을 거치지 않고 바로 내려받기(blob: → data: 폴백)
+   *    ③ 📤 다른 앱으로 공유 — 파일 공유가 되는 브라우저면 시스템 공유창
+   *  · 그림 주소는 data:image/png 라, 사진을 꾹 눌렀을 때 '이미지 저장'이 그 자리에서 됩니다.
+   *    (앱 전체의 선택 금지를 이 그림 하나에서만 풀어 둡니다 — styles.css .rkprev__img)
+   *  · 저장값(state)은 건드리지 않습니다. 글귀가 꺼져 있으면 그림에만 唯我獨尊을 세웁니다.
+   * ============================================================ */
+  var posterPrev = null;   /* { canvas, url, name, soloAdded } — 미리보기 시트가 열려 있는 동안만 */
+
+  function posterName() {
+    return 'shuttlix-wallpaper-' + String(U.ymd() || '').replace(/-/g, '') + '.png';
+  }
+
+  /* <a download> 한 번 — 브라우저가 받아 줄 수 있으면 true */
+  function posterAnchor(href, name) {
+    if (!hasDom || !href) return false;
     try {
-      cv = makePosterCanvas(ctx.store.state);
-    } catch (e) {
-      cv = null;
-    }
-    if (!cv) {
-      if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+      var a = document.createElement('a');
+      a.href = href;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) { /* 무시 */ }
+      }, 400);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* 내려받기 — ① blob: ② data: 순서로, 어느 쪽도 못 하면 ''. */
+  function posterDownload(cv, dataUrl, name) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function end(how) {
+        if (done) return;
+        done = true;
+        resolve(how || '');
+      }
+      function fromData() {
+        end(posterAnchor(dataUrl, name) ? 'data' : '');
+      }
+      /* toBlob 이 끝내 콜백을 안 주는 웹뷰에서도 단추가 잠긴 채 남지 않게 */
+      var timer = setTimeout(function () { fromData(); }, 2500);
+      try {
+        if (!cv || typeof cv.toBlob !== 'function') { clearTimeout(timer); fromData(); return; }
+        cv.toBlob(function (blob) {
+          if (done) return;     /* 이미 data: 로 내려받았으면 두 번 받지 않습니다 */
+          clearTimeout(timer);
+          try {
+            var url = '';
+            if (blob) { try { url = URL.createObjectURL(blob); } catch (e) { url = ''; } }
+            if (!url || !posterAnchor(url, name)) { fromData(); return; }
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* 무시 */ } }, 20000);
+            end('blob');
+          } catch (e2) { fromData(); }
+        }, 'image/png');
+      } catch (e3) { clearTimeout(timer); fromData(); }
+    });
+  }
+
+  /* 미리보기 시트의 속 — 그림·안내·두 단추·돌아가기 */
+  function posterSheetBody(m) {
+    var url = (m && m.url) || '';
+    return '<div class="rkprev" data-rk-prev>' +
+      '<div class="rkprev__frame">' +
+        (url
+          ? '<img class="rkprev__img" data-rk-prev-img src="' + url + '" alt="폰 배경화면 미리보기 · 1080×1920" width="1080" height="1920">'
+          : '<p class="rkprev__none">그림을 만들지 못했어요 · 잠시 뒤 이 화면을 다시 열어 주세요</p>') +
+      '</div>' +
+      '<p class="rkprev__tip" data-rk-prev-tip><b>저장이 안 되면</b> 위 그림을 <b>꾹 눌러 \'이미지 저장\'</b>을 골라 주세요</p>' +
+      '<div class="rkprev__btns">' +
+        '<button type="button" class="rkprev__b rkprev__b--save" data-rk-prev-file>📥 파일로 저장</button>' +
+        '<button type="button" class="rkprev__b" data-rk-prev-share>📤 다른 앱으로 공유</button>' +
+      '</div>' +
+      '<p class="rkprev__note">' + (m && m.soloAdded
+        ? '글귀가 꺼져 있어 唯我獨尊으로 담았어요 · 다른 글귀는 라켓 꾸미기에서 고를 수 있어요'
+        : '1080×1920 PNG · 잠금 화면·홈 화면 어디에나') + '</p>' +
+      '<button type="button" class="linkbtn mt8" data-rk-prev-back>🏸 라켓 꾸미기로 돌아가기</button>' +
+      '</div>';
+  }
+
+  /* 📥 파일로 저장 — 공유창을 거치지 않고 바로 내려받기 */
+  function posterFileNow(btn) {
+    var m = posterPrev;
+    if (!m || !m.canvas) {
+      if (BM.ui) BM.ui.toast('그림을 아직 못 만들어요 · 잠시 뒤 이 화면을 다시 열어 주세요', 'error');
       return false;
     }
-    var name = 'shuttlix-wallpaper-' + String(U.ymd() || '').replace(/-/g, '') + '.png';
-    /* Day 12 — 처리하는 동안 버튼을 잠급니다 */
+    if (btn && btn.setAttribute) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+    posterDownload(m.canvas, m.url, m.name).then(function (how) {
+      releaseBusy(btn);
+      if (!BM.ui) return;
+      if (how) {
+        BM.ui.toast('내려받기를 시작했어요 · 저장 폴더에 안 보이면 위 그림을 꾹 눌러 주세요');
+        if (BM.ui.haptic) BM.ui.haptic(10);
+      } else {
+        BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+      }
+    });
+    return true;
+  }
+
+  /* 📤 다른 앱으로 공유 — 공유창이 있는 브라우저에서만(없으면 조용히 끝내지 않고 길을 알려 줍니다) */
+  function posterShareNow(btn) {
+    var cv = posterPrev && posterPrev.canvas;
+    var name = (posterPrev && posterPrev.name) || posterName();
+    if (!cv) {
+      if (BM.ui) BM.ui.toast('그림을 아직 못 만들어요 · 잠시 뒤 이 화면을 다시 열어 주세요', 'error');
+      return false;
+    }
+    var hasShare = false;
+    try { hasShare = (typeof navigator !== 'undefined') && !!navigator.share; } catch (e) { hasShare = false; }
+    if (!hasShare) {
+      if (BM.ui) BM.ui.toast('이 브라우저에는 공유창이 없어요 · 📥 파일로 저장을 눌러 주세요', 'error');
+      return false;
+    }
+    if (!BM.sharecard || !BM.sharecard.saveOrShare) {
+      if (BM.ui) BM.ui.toast('지금은 공유할 수 없어요 · 📥 파일로 저장을 눌러 주세요', 'error');
+      return false;
+    }
     if (btn && btn.setAttribute) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
     try {
-      if (!BM.sharecard || !BM.sharecard.saveOrShare) {
-        releaseBusy(btn);
-        if (BM.ui) BM.ui.toast('지금은 저장할 수 없어요 · 잠시 뒤 다시 시도해 주세요', 'error');
-        return false;
-      }
-      return BM.sharecard.saveOrShare(cv, { name: name, title: '셔틀릭스 · 폰 배경화면' })
+      BM.sharecard.saveOrShare(cv, { name: name, title: '셔틀릭스 · 폰 배경화면' })
         .then(function (r) {
           releaseBusy(btn);
           if (!r || !r.ok) {
             if (BM.ui && !(r && r.canceled)) {
               BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
             }
-            return false;
+            return;
           }
-          if (BM.ui) BM.ui.toast(r.shared ? "공유 창을 열었어요 · '이미지 저장'을 골라 주세요" : '폰 배경화면을 저장했어요');
-          if (BM.ui && BM.ui.haptic) BM.ui.haptic(12);
-          return true;
+          if (BM.ui) {
+            BM.ui.toast(r.shared
+              ? '공유할 앱을 골라 주세요 · 갤러리 저장이 없으면 위 그림을 꾹 눌러 주세요'
+              : '폰 배경화면을 저장했어요');
+            if (BM.ui.haptic) BM.ui.haptic(12);
+          }
         }, function () {
           releaseBusy(btn);
           if (BM.ui) BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
-          return false;
         });
     } catch (e2) {
       releaseBusy(btn);
       if (BM.ui) BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
       return false;
     }
+    return true;
+  }
+
+  /* 단추 → 1080×1920 그림 → 미리보기 시트 */
+  function savePoster(host, ctx, btn) {
+    if (!ctx || !ctx.store) return false;
+    if (!hasDom || !BM.ui || !BM.ui.openSheet) {
+      if (BM.ui && BM.ui.toast) BM.ui.toast('지금은 저장할 수 없어요 · 잠시 뒤 다시 시도해 주세요', 'error');
+      return false;
+    }
+    var state = ctx.store.state;
+    var soloAdded = !soloOf(customOf(state.me));
+    var cv = null;
+    var url = '';
+    /* Day 12 — 그림을 그리는 동안 단추를 잠급니다 */
+    if (btn && btn.setAttribute) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+    try {
+      /* 3D 스냅샷은 이 시트를 닫기 전에 떠야 하므로, 만들기는 여기서 끝냅니다 */
+      cv = makePosterCanvas(soloAdded ? posterStateWith(state, SOLO_DEFAULT) : state);
+    } catch (e) {
+      cv = null;
+    }
+    releaseBusy(btn);
+    if (!cv) {
+      if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+      return false;
+    }
+    try { url = cv.toDataURL('image/png'); } catch (e2) { url = ''; }
+    if (!url) {
+      if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+      return false;
+    }
+    posterPrev = { canvas: cv, url: url, name: posterName(), soloAdded: soloAdded };
+    var wrap = BM.ui.openSheet({
+      title: '📱 폰 배경화면 저장',
+      body: posterSheetBody(posterPrev),
+      onMount: function (w) {
+        /* 시트를 닫으면 큰 그림 문자열을 놓아 둡니다(폰 메모리) */
+        if (BM.ui.onSheetClose) BM.ui.onSheetClose(function () { posterPrev = null; });
+        w.addEventListener('click', function (ev) {
+          if (ev.target.closest('[data-rk-prev-file]')) {
+            ev.preventDefault();
+            posterFileNow(ev.target.closest('[data-rk-prev-file]'));
+            return;
+          }
+          if (ev.target.closest('[data-rk-prev-share]')) {
+            ev.preventDefault();
+            posterShareNow(ev.target.closest('[data-rk-prev-share]'));
+            return;
+          }
+          if (ev.target.closest('[data-rk-prev-back]')) {
+            ev.preventDefault();
+            BM.ui.closeSheet();
+            openSheet(ctx);
+            return;
+          }
+        });
+      }
+    });
+    if (wrap && BM.ui.haptic) BM.ui.haptic(10);
+    return !!wrap;
   }
 
   /* ============================================================
@@ -7849,6 +8041,10 @@
     posterHtml: posterHtml, mottoHtml: mottoHtml, syncPoster: syncPoster, syncMotto: syncMotto,
     POSTER_W: POSTER_W, POSTER_H: POSTER_H, posterLayout: posterLayout, posterModel: posterModel,
     paintPoster: paintPoster, _makePosterCanvas: makePosterCanvas,
+    /* bm-v1.161.0 — 📱 폰 배경화면 저장 미리보기 & 3중 저장 */
+    posterStateWith: posterStateWith, posterSheetBody: posterSheetBody,
+    savePoster: savePoster, posterDownload: posterDownload, posterName: posterName,
+    _posterPrev: function () { return posterPrev; },
     /* bm-v1.105.0 — 📸 내 라켓 자랑 카드 (값·배치·그리기) */
     CARD_RATIOS: CARD_RATIOS, cardRatioOf: cardRatioOf, cardLayout: cardLayout,
     cardModel: cardModel, paintCard: paintCard, bragHtml: bragHtml, openBrag: openBrag,

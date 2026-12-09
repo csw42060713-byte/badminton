@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1159.test.js — bm-v1.160.0 (2026-12-09 오후)
+ * test/v1159.test.js — bm-v1.161.0 (2026-12-09 오후)
  *
  *   승우 님 요청: 세로 唯我獨尊(사자성어) 배경 + 바로 옆 '매일 할 운동' +
  *   폰 배경화면 저장 + 바탕화면 APK 연동.
@@ -253,7 +253,7 @@
   test('v1.159 배경: 저장은 실패해도 화면이 멈추지 않고 안내·재시도 길을 남긴다', function () {
     var js = readRoot('js/racketcustom.js');
     includes(js, 'function savePoster(host, ctx, btn)', '저장 함수');
-    includes(js, "BM.ui.toast('세로 사자성어를 먼저 골라 주세요 · 唯我獨尊부터', 'error')", '꺼짐 안내');
+    includes(js, "BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error')", '꺼짐 안내');
     includes(js, "btn.setAttribute('aria-busy', 'true'); btn.disabled = true;", '처리 중 잠금');
     includes(js, 'releaseBusy(btn)', '풀기');
     includes(js, "BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error')", '실패 안내');
@@ -317,18 +317,18 @@
    * ========================================================= */
 
   test('v1.159 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.160.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.160.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.160.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.160.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261209-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.161.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.161.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.161.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.161.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.160.0', 'TWA 이름');
-    eq(twa.appVersion, '1.160.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 154, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.160.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.161.0', 'TWA 이름');
+    eq(twa.appVersion, '1.161.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 155, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.161.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1159.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), '20261209-4', 'sw 이력의 스타일 캐시 키');
+    includes(readRoot('sw.js'), '20261209-5', 'sw 이력의 스타일 캐시 키');
   });
 
   test('v1.159 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
