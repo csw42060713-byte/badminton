@@ -798,6 +798,9 @@ public class ShuttlixWallpaperService extends WallpaperService {
 
             drawMotes(c, dt);
 
+            /* bm-v1.159.0 — 세로 사자성어 각오 배경 + 매일 할 운동(라켓 뒤에 깔립니다) */
+            try { art.drawPoster(c, w, h, density); } catch (RuntimeException ignored) { }
+
             float padTop = WallpaperArt.topPad(cfg);
             float padBot = WallpaperArt.bottomPad(cfg);
             float padShift = (padTop - padBot) / 2f;

@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.158.0';
+  var REV = '1.159.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -7076,13 +7076,19 @@
        *    캔버스를 잠깐 화면 밖(fixed)으로 옮겨 카드 비율(w:h)로 한 번 더 그립니다.
        *  · 같은 틱 안에서 원래 크기로 되돌리므로 사용자 화면에는 한 프레임도 새지 않습니다.
        *  · WebGL 캔버스는 preserveDrawingBuffer 로 떠 있으므로 drawImage 가 그대로 됩니다. */
-      snap: function (w, h) {
+      snap: function (w, h, opts) {
         var W = Math.max(120, Math.round(Number(w) || 540));
         var H = Math.max(160, Math.round(Number(h) || 675));
         var keep = {
           pos: cv.style.position, left: cv.style.left, top: cv.style.top,
           width: cv.style.width, height: cv.style.height, z: cv.style.zIndex
         };
+        /* bm-v1.159.0 — 폰 배경화면용: 스튜디오 배경판(backdrop)을 잠깐 숨겨
+         *  라켓만 투명하게 뜹니다(내 배경 위에 겹쳐도 사각 경계가 보이지 않게).
+         *  opts 를 안 주는 기존 공유 카드는 지금 그대로입니다. */
+        var hideBack = !!(opts && opts.bg === false) && !!back && back.visible;
+        var haloWas = halo ? halo.visible : false;
+        if (hideBack) { back.visible = false; if (halo) halo.visible = false; }
         try {
           cv.style.position = 'fixed';
           cv.style.left = '-10000px';
@@ -7102,6 +7108,8 @@
         } catch (e) {
           return null;
         } finally {
+          if (hideBack && back) back.visible = true;
+          if (hideBack && halo) halo.visible = haloWas;
           cv.style.position = keep.pos;
           cv.style.left = keep.left;
           cv.style.top = keep.top;

@@ -390,12 +390,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.158.0'", 'sw.js');
-    includes(app, "version: 'v1.158.0'", 'app.js');
-    includes(index, 'styles.css?v=20261209-2', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.158.0', 'TWA 이름');
-    eq(twa.appVersion, '1.158.0', 'TWA 버전');
-    eq(twa.appVersionCode, 152, 'TWA 코드');
+    includes(sw, "var VERSION = 'bm-v1.159.0'", 'sw.js');
+    includes(app, "version: 'v1.159.0'", 'app.js');
+    includes(index, 'styles.css?v=20261209-3', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.159.0', 'TWA 이름');
+    eq(twa.appVersion, '1.159.0', 'TWA 버전');
+    eq(twa.appVersionCode, 153, 'TWA 코드');
   });
 
   test('v1.56 스타일: 5단계 카드·테마 카드 스타일이 있다', function () {
