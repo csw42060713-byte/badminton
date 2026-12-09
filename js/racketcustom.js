@@ -7138,6 +7138,36 @@
   }
 
   /* 9:16 폰 배경화면 한 장 — g: 2D 컨텍스트, shot: 3D 스냅샷(없으면 빈 자리) */
+  /* 스냅 가장자리를 부드럽게 — 위·아래·왼·오른 10% 만 투명하게 깎습니다(가운데 라켓은 그대로) */
+  function featheredShot(shot) {
+    if (!hasDom || !shot || typeof shot.getContext !== 'function' || !shot.width || !shot.height) return shot;
+    try {
+      var w = shot.width, h = shot.height;
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var g = cv.getContext('2d');
+      if (!g) return shot;
+      g.drawImage(shot, 0, 0);
+      var band = Math.max(8, Math.round(Math.min(w, h) * 0.10));
+      g.globalCompositeOperation = 'destination-out';
+      /* [fillRect, gradient 시작점, 끝점] — 가장자리에서 0(완전히 지움) → 안쪽에서 1(그대로) */
+      [
+        [[0, 0, w, band], [0, 0, 0, band]],
+        [[0, h - band, w, band], [0, h, 0, h - band]],
+        [[0, 0, band, h], [0, 0, band, 0]],
+        [[w - band, 0, band, h], [w, 0, w - band, 0]]
+      ].forEach(function (one) {
+        var gr = g.createLinearGradient(one[1][0], one[1][1], one[1][2], one[1][3]);
+        gr.addColorStop(0, 'rgba(0,0,0,1)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(one[0][0], one[0][1], one[0][2], one[0][3]);
+      });
+      g.globalCompositeOperation = 'source-over';
+      return cv;
+    } catch (e) { return shot; }
+  }
+
   function paintPoster(g, model, shot) {
     var L = posterLayout(POSTER_W, POSTER_H);
     var w = L.w, h = L.h, S = L.S;
@@ -7148,6 +7178,9 @@
     /* 라켓 */
     var box = L.racket;
     if (shot && shot.width && shot.height) {
+      /* bm-v1.161.0 — 미리보기에서 라켓 칸의 사각 경계(바닥 빛 띠의 끝)가 어두운 띠로 보이던 것을,
+       *  스냅 가장자리 10%를 부드럽게 지워 배경과 이어지게 했습니다(라켓은 늘 가운데라 그대로). */
+      shot = featheredShot(shot);
       var k = Math.min(box.w / shot.width, box.h / shot.height);
       var dw = shot.width * k, dh = shot.height * k;
       g.save();

@@ -201,6 +201,15 @@
     includes(css, 'body { overscroll-behavior-y: contain; -webkit-user-select: none; user-select: none; }', '전체 규칙 유지');
   });
 
+  test('v1.161 그림: 라켓 스냅 가장자리를 부드럽게 — 배경 위 사각 경계(바닥 빛 띠 끝)가 남지 않는다', function () {
+    var src = readRoot('js/racketcustom.js');
+    includes(src, 'function featheredShot(shot)', '가장자리 부드럽게');
+    includes(src, "g.globalCompositeOperation = 'destination-out';", '가장자리만 지움');
+    includes(src, 'var band = Math.max(8, Math.round(Math.min(w, h) * 0.10));', '가장자리 10%만');
+    includes(src, 'shot = featheredShot(shot);', '배경 위에 그릴 때 적용');
+    includes(src, 'posterModel(state)', '배치·값 함수는 그대로');
+  });
+
   test('v1.161 화면: 1080×1920 그림이 시트 안에 들어오게 최대 높이를 잡는다(390·320)', function () {
     var css = readRoot('styles.css');
     includes(css, 'max-width: 100%; max-height: 50vh;', '390 화면');
