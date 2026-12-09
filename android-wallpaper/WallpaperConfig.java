@@ -64,6 +64,18 @@ public final class WallpaperConfig {
     public String initial = "";
     public boolean autoShow = true;
 
+    /* bm-v1.159.0 — 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동
+     *   · bg    — none · yado(唯我獨尊) · baekjeon(百戰百勝) · ilgyeok(一擊必殺) ·
+     *             jagang(自强不息) · choji(初志一貫). 모르는 값은 none(기본 라켓 그대로).
+     *   · daily — 사용자가 적은 '매일 할 운동'(최대 40자). 줄바꿈은 ' · '로 펴서 받습니다.
+     *   · 예전 APK 는 이 키가 없어도 그대로 동작하고, 이 APK 는 예전 웹의
+     *     설정(키 없음)에서도 기본 none 으로 안전하게 뜹니다. */
+    public String bg = "none";
+    public String daily = "";
+    public static final String[] BG_PRESETS = {
+            "none", "yado", "baekjeon", "ilgyeok", "jagang", "choji"
+    };
+
     /* ---- 바디별 실제 규격(mm) — 웹앱 BODIES 와 같은 값 ---- */
     public float rx = 98f;
     public float ry = 120.5f;
@@ -116,6 +128,8 @@ public final class WallpaperConfig {
         /* bm-v1.128.0 — 모션 · 그립 각인 · 가만히 있어도 움직이기 */
         c.motion = motionOf(m.get("motion"));
         c.initial = initialOf(m.get("initial") != null ? m.get("initial") : m.get("gripInitial"));
+        c.bg = bgOf(m.get("bg"));
+        c.daily = dailyOf(m.get("daily"));
         String auto = m.get("autoShow");
         if (auto != null) c.autoShow = !("0".equals(auto) || "false".equalsIgnoreCase(auto) || "no".equalsIgnoreCase(auto));
 
@@ -143,6 +157,58 @@ public final class WallpaperConfig {
             b.append(ch);
         }
         return b.toString().trim();
+    }
+
+    /* 세로 사자성어 프리셋 — 모르는 값이면 none(꺼짐) */
+    public static String bgOf(String v) {
+        if (v == null) return "none";
+        String s = v.trim().toLowerCase();
+        for (int i = 0; i < BG_PRESETS.length; i++) {
+            if (BG_PRESETS[i].equals(s)) return s;
+        }
+        /* 예전 웹이 보낼 수 있는 이름 */
+        if ("on".equals(s) || "solo".equals(s)) return "yado";
+        return "none";
+    }
+
+    /* 프리셋 id → 네 글자(세로로 세울 차례) — 없으면 빈 글자 */
+    public static String presetHan(String id) {
+        String s = bgOf(id);
+        if ("yado".equals(s)) return "唯我獨尊";
+        if ("baekjeon".equals(s)) return "百戰百勝";
+        if ("ilgyeok".equals(s)) return "一擊必殺";
+        if ("jagang".equals(s)) return "自强不息";
+        if ("choji".equals(s)) return "初志一貫";
+        return "";
+    }
+
+    /* 프리셋 id → 한글 이름(설정 화면 안내용) */
+    public static String presetKo(String id) {
+        String s = bgOf(id);
+        if ("yado".equals(s)) return "유아독존";
+        if ("baekjeon".equals(s)) return "백전백승";
+        if ("ilgyeok".equals(s)) return "일격필살";
+        if ("jagang".equals(s)) return "자강불식";
+        if ("choji".equals(s)) return "초지일관";
+        return "";
+    }
+
+    /* 매일 할 운동 — 꺾쇠·제어문자는 지우고, 줄바꿈은 ' · '로 펀 뒤 최대 40자 */
+    public static String dailyOf(String v) {
+        if (v == null) return "";
+        StringBuilder b = new StringBuilder(48);
+        for (int i = 0; i < v.length(); i++) {
+            char ch = v.charAt(i);
+            if (ch == '\n' || ch == '\r') {
+                if (b.length() > 0 && b.charAt(b.length() - 1) != ' ') b.append(' ');
+                continue;
+            }
+            if (ch < 0x20 || (ch >= 0x7f && ch <= 0x9f)) continue;
+            if (ch == '<' || ch == '>' || ch == '&' || ch == '"' || ch == '\'' || ch == '`') continue;
+            b.append(ch);
+            if (b.length() >= 40) break;
+        }
+        return b.toString().replaceAll("\\s+", " ").trim();
     }
 
     /* 터치 동작 이름 하나로 — 모르는 값이면 스매시 */
@@ -181,6 +247,9 @@ public final class WallpaperConfig {
         b.append(",\"tapAction\":").append(q(tapAction));
         b.append(",\"motion\":").append(q(motionOf(motion)));
         if (initial != null && initial.length() > 0) b.append(",\"initial\":").append(q(initialOf(initial)));
+        /* bm-v1.159.0 — 각오 배경·매일 할 운동도 앱이 저장할 때 함께 보존합니다 */
+        b.append(",\"bg\":").append(q(bgOf(bg)));
+        if (daily != null && daily.length() > 0) b.append(",\"daily\":").append(q(dailyOf(daily)));
         b.append(",\"autoShow\":").append(autoShow ? "1" : "0");
         b.append("}");
         return b.toString();

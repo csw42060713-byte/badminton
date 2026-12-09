@@ -78,9 +78,12 @@
     includes(css, '"Pretendard"', '디자인 기본 글꼴');
     includes(css, 'font-feature-settings: "tnum" 1', '숫자 고정폭 켜기');
     includes(css, 'font-variant-numeric: tabular-nums', '숫자 폭 고정');
-    /* 명조(serif)를 일부러 쓰는 규칙이 없어야 합니다 */
-    excludes(css, 'font-family: serif', '명조 강제 없음');
-    excludes(css, 'Noto Serif', '명조 글꼴 없음');
+    /* 명조(serif)를 일부러 쓰는 규칙이 없어야 합니다 — 단, bm-v1.159.0 의 세로 한자
+     * 각오 배경은 붓글씨 느낌을 위해 명조를 쓰는 것이 의도된 예외입니다(그 아래 구역만). */
+    var body = css.split('bm-v1.159.0 — 🖌️')[0];
+    excludes(body, 'font-family: serif', '명조 강제 없음');
+    excludes(body, 'Noto Serif', '명조 글꼴 없음');
+    includes(css, 'bm-v1.159.0 — 🖌️', '각오 배경 구역은 명조 예외로 분리');
   });
 
   test('v1.120 숫자: 궁합·기록·승률이 고정폭으로 그려진다', function () {
@@ -306,19 +309,19 @@
 
   test('v1.120 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.158.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.158.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.158.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.158.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261209-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.159.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.159.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.159.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.159.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.158.0', 'TWA 이름');
-    eq(twa.appVersion, '1.158.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 152, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.158.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.159.0', 'TWA 이름');
+    eq(twa.appVersion, '1.159.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 153, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.159.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1120.test.js', '테스트 목록');
     /* sw.js 변경 이력에도 이번 판이 남아 있다 */
-    includes(readRoot('sw.js'), 'bm-v1.158.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.159.0', 'sw 변경 이력');
     includes(readRoot('sw.js'), 'v=20261201-5', 'sw 이력의 스타일 캐시 키');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

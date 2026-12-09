@@ -33,6 +33,7 @@ import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
+import android.graphics.Typeface;
 
 public final class WallpaperArt {
 
@@ -1383,6 +1384,111 @@ public final class WallpaperArt {
      * 장면 전체 — 헤드 원점 그대로 그립니다(부르는 쪽이 translate·scale).
      *  미리보기용: 뒤 → 라켓 → 앞
      * ============================================================ */
+
+    /* ============================================================
+     * 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동 (bm-v1.159.0)
+     *
+     *  · 바탕화면 왼쪽 세로축에 네 글자를 세우고, 그 바로 옆 세로줄에
+     *    사용자가 적은 '매일 할 운동'을 놓습니다(얇은 세로 구분선 사이).
+     *  · 라켓보다 **먼저** 그려 글자가 라켓 뒤로 가게 합니다 — 겹쳐도 읽히게.
+     *  · 웹(js/racketcustom.js paintPoster)과 같은 순서·간격을 씁니다.
+     * ============================================================ */
+    public static boolean hasPoster(WallpaperConfig cfg) {
+        if (cfg == null || cfg.bg == null || "none".equals(cfg.bg)) return false;
+        return WallpaperConfig.presetHan(cfg.bg).length() >= 4;
+    }
+
+    public void drawPoster(Canvas c, float w, float h, float density) {
+        if (!hasPoster(k) || w <= 0f || h <= 0f) return;
+        String han = WallpaperConfig.presetHan(k.bg);
+        float s = w / 390f;                       /* 웹 390px 화면 기준 배율 */
+        if (!(s > 0f) || Float.isNaN(s) || Float.isInfinite(s)) return;
+        float size = Math.min(34f * s, h * 0.075f);
+        float left = 24f * s;
+        float top = h * 0.30f;
+        float step = size * 1.20f;
+
+        /* ① 네 글자 — 금빛·백금 그라데이션 */
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        p.setTextSize(size);
+        p.setShader(new LinearGradient(0f, top, 0f, top + step * 4f,
+                new int[]{0xFFFFF8E2, 0xFFF4D891, 0xFFC49A4C, 0xFFFFEEB6},
+                new float[]{0f, 0.34f, 0.64f, 1f}, Shader.TileMode.CLAMP));
+        for (int i = 0; i < 4 && i < han.length(); i++) {
+            c.drawText(String.valueOf(han.charAt(i)), left + size * 0.5f, top + size * 0.5f + step * i + size * 0.36f, p);
+        }
+        p.setShader(null);
+
+        /* ② 얇은 세로 구분선 */
+        float ruleX = left + size * 0.92f;
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, 1.2f * s));
+        p.setColor(WallpaperArt.withAlpha(0xFFF0D696, 110));
+        c.drawLine(ruleX, top + 4f * s, ruleX, top + step * 4f - 4f * s, p);
+
+        /* ③ 매일 할 운동 — 구분선 오른쪽 세로줄(줄바꿈·' · '로 나눠 최대 3열) */
+        String daily = WallpaperConfig.dailyOf(k.daily);
+        if (daily.length() > 0) {
+            String[] cols = daily.split("\\s*[·\\n]\\s*");
+            float dSize = size * 0.34f;
+            int maxChars = 0;
+            for (int i = 0; i < cols.length && i < 3; i++) maxChars = Math.max(maxChars, cols[i].length());
+            if (maxChars > 0) {
+                float room = h * 0.30f;             /* 세로로 쓸 수 있는 높이 */
+                dSize = Math.min(dSize, room / (maxChars * 1.34f));
+            }
+            p.reset();
+            p.setAntiAlias(true);
+            p.setStyle(Paint.Style.FILL);
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTypeface(Typeface.create(Typeface.SERIF, Typeface.NORMAL));
+            p.setTextSize(dSize);
+            p.setColor(0xD9F6EFDB);
+            int shown = 0;
+            for (int i = 0; i < cols.length && shown < 3; i++) {
+                String col = cols[i].trim();
+                if (col.length() == 0) continue;
+                float x = ruleX + 9f * s + shown * dSize * 1.9f;
+                for (int j = 0; j < col.length(); j++) {
+                    char ch = col.charAt(j);
+                    if (ch == ' ') continue;
+                    float y = top + dSize * 0.6f + j * dSize * 1.34f;
+                    c.drawText(String.valueOf(ch), x, y, p);
+                }
+                shown++;
+            }
+        }
+
+        /* ④ 붉은 낙관 */
+        float sealS = size * 0.62f;
+        float sx = left + size * 0.5f;
+        float sy = top + step * 4f + sealS * 0.9f;
+        c.save();
+        c.rotate(-2.5f, sx, sy);
+        p.reset();
+        p.setAntiAlias(true);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(withAlpha(0xFF9E2C24, 42));
+        r.set(sx - sealS * 0.5f, sy - sealS * 0.27f, sx + sealS * 0.5f, sy + sealS * 0.27f);
+        c.drawRoundRect(r, 2f * s, 2f * s, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, 1.4f * s));
+        p.setColor(0xEBBE3E32);
+        c.drawRoundRect(r, 2f * s, 2f * s, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setTextSize(Math.max(3f, sealS * 0.34f));
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setColor(0xE1E26E5E);
+        c.drawText("SHUTTLIX", sx, sy + sealS * 0.10f, p);
+        c.restore();
+    }
+
     public void drawScene(Canvas c, float t) {
         drawBehind(c, t);
         drawRacket(c, t);
