@@ -67,6 +67,66 @@
     }).join('');
   }
 
+  /* bm-v1.160.0 — 글쓰기 '분류'를 한 줄로 접어 둡니다.
+   * 7개 칩이 늘 두 줄로 펼쳐져 있어 글쓰기 카드가 무겁고 답답해 보이던 자리입니다.
+   * 기본은 '분류 · 자유 ▾' 한 줄이고, 누르면 칩이 펼쳐지며 하나를 고르면 다시 접힙니다.
+   * 칩은 접어 둘 때도 화면 구조에 그대로 남아 있어, 펼치면 바로 고를 수 있습니다. */
+  var pickOpen = false;
+
+  function topicToggleHtml(picked) {
+    return '<button type="button" class="topicpick__toggle' + (picked !== '자유' ? ' is-set' : '') + '"' +
+      ' data-topicpick-toggle aria-expanded="' + (pickOpen ? 'true' : 'false') + '">' +
+      '<span class="topicpick__lab">분류</span>' +
+      '<b class="topicpick__now" data-topicpick-now>' + U.esc(topicLabel(picked)) + '</b>' +
+      '<i class="topicpick__car" aria-hidden="true"></i></button>';
+  }
+
+  /* 접힘/펼침을 화면에 바로 반영합니다(다시 그리지 않고 한 줄만 바꿈) */
+  function paintPickOpen(root) {
+    var wrap = root.querySelector('[data-topicpick]');
+    if (wrap) wrap.setAttribute('data-open', pickOpen ? 'true' : 'false');
+    var btn = root.querySelector('[data-topicpick-toggle]');
+    if (btn) btn.setAttribute('aria-expanded', pickOpen ? 'true' : 'false');
+  }
+
+  /* 접힌 한 줄에 지금 고른 분류 이름을 적고, '자유'가 아니면 색으로도 알립니다 */
+  function paintPickNow(root, tag) {
+    var now = root.querySelector('[data-topicpick-now]');
+    if (now) now.textContent = topicLabel(tag);
+    var btn = root.querySelector('[data-topicpick-toggle]');
+    if (btn) btn.classList.toggle('is-set', tag !== '자유');
+  }
+
+  /* 거르기 칩 바 — bm-v1.160.0부터 한 줄 가로 스크롤이라,
+   * 지금 고른 칩이 화면 밖에 있으면 가운데로 데려옵니다(페이지는 움직이지 않음). */
+  function paintFilterEdge(host) {
+    if (!host) return;
+    var max = host.scrollWidth - host.clientWidth;
+    if (max <= 1) host.setAttribute('data-edge', 'none');
+    else if (host.scrollLeft <= 1) host.setAttribute('data-edge', 'start');
+    else if (host.scrollLeft >= max - 2) host.setAttribute('data-edge', 'end');
+    else host.setAttribute('data-edge', 'mid');
+  }
+
+  function revealFilterChip(root, animate) {
+    var host = root && root.querySelector('[data-topicfilterbar]');
+    if (!host) return;
+    if (host.clientWidth > 0 && host.scrollWidth > host.clientWidth + 1) {
+      var chip = null;
+      UI.$$('.chip', host).forEach(function (b) {
+        if (!chip && b.getAttribute('data-topicfilter') === topicFilter) chip = b;
+      });
+      if (chip) {
+        var hr = host.getBoundingClientRect(), cr = chip.getBoundingClientRect();
+        var delta = (cr.left - hr.left) - (host.clientWidth - cr.width) / 2;
+        var to = Math.max(0, Math.min(host.scrollWidth - host.clientWidth, host.scrollLeft + delta));
+        if (animate && host.scrollTo) host.scrollTo({ left: to, behavior: 'smooth' });
+        else host.scrollLeft = to;
+      }
+    }
+    paintFilterEdge(host);
+  }
+
   function visiblePosts(state) {
     var posts = (state.data.posts || []).slice();
     /* bm-v1.43.0 — 정원이 차서 마감된 모집 글은 커뮤니티에서 자동으로 내립니다.
@@ -1005,7 +1065,7 @@
   }
 
   function topicFilterBar() {
-    return '<div class="chips topicbar" data-topicfilterbar data-tag="' + U.esc(topicFilter) + '">' +
+    return '<div class="chips topicbar" data-topicfilterbar data-tag="' + U.esc(topicFilter) + '" data-edge="start">' +
       topicChips(topicFilter, 'data-topicfilter', true) + '</div>';
   }
 
@@ -1017,6 +1077,7 @@
     }
     var region = root.querySelector('[data-region="posts"]');
     if (region) region.innerHTML = postsHtml(state);
+    revealFilterChip(root, true);
   }
 
   var view = {
@@ -1029,9 +1090,10 @@
         '<section class="card card--composer">' +
         '<div class="row">' + UI.avatar({ theme: state.me && state.me.theme }, 34) +
         '<textarea rows="1" data-composer placeholder="' + U.esc(composerHint(picked)) + '" maxlength="300">' + U.esc(state.ui.composer || '') + '</textarea></div>' +
-        '<div class="topicpick-line"><span class="topicpick__lab">분류</span>' +
-        '<div class="chips topicpick" data-topics data-tag="' + U.esc(picked) + '">' + topicChips(picked, 'data-topic', false) + '</div></div>' +
-        '<p class="topicpick__hint" data-topichint>' + U.esc(topicHint(picked)) + '</p>' +
+        '<div class="topicpick-line" data-topicpick data-open="' + (pickOpen ? 'true' : 'false') + '">' +
+        topicToggleHtml(picked) +
+        '<div class="chips topicpick" data-topics data-tag="' + U.esc(picked) + '">' + topicChips(picked, 'data-topic', false) + '</div>' +
+        '<p class="topicpick__hint" data-topichint>' + U.esc(topicHint(picked)) + '</p></div>' +
         meetFields(picked, state, now) +
         gymFields(picked, state) +
         '<div class="row between mt8"><span class="muted sm">욕설·비방은 자제해 주세요</span>' +
@@ -1050,6 +1112,13 @@
     },
 
     mount: function (root, ctx) {
+      /* bm-v1.160.0 — 한 줄 가로 스크롤로 바뀐 거르기 칩 바:
+       * 옆으로 밀면 끝에 닿았는지에 맞춰 오른쪽 흐림을 맞춥니다. */
+      root.addEventListener('scroll', function (ev) {
+        var bar = ev.target && ev.target.closest ? ev.target.closest('[data-topicfilterbar]') : null;
+        if (bar) paintFilterEdge(bar);
+      }, true);
+      revealFilterChip(root, false);
       root.addEventListener('click', function (ev) {
         /* 모집 날짜·시간 고르기 (bm-v1.48.0) — 칩을 누르면 칸이 채워지고 글자 한 줄이 따라옵니다 */
         var dchip = ev.target.closest('[data-viteday-quick]');
@@ -1128,6 +1197,14 @@
           return;
         }
 
+        /* 말머리 접기/펼치기 (bm-v1.160.0) — 기본은 한 줄, 누르면 칩이 펼쳐집니다 */
+        if (ev.target.closest('[data-topicpick-toggle]')) {
+          ev.preventDefault();
+          pickOpen = !pickOpen;
+          paintPickOpen(root);
+          UI.haptic(6);
+          return;
+        }
         var pick = ev.target.closest('[data-topic]');
         if (pick) {
           ev.preventDefault();
@@ -1139,6 +1216,10 @@
             b.classList.toggle('is-on', on);
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
+          /* 하나를 골랐으면 칩을 다시 접어 글쓰기 카드를 가볍게 되돌립니다 */
+          pickOpen = false;
+          paintPickOpen(root);
+          paintPickNow(root, tag);
           /* 게스트 모집일 때만 모집 입력칸을 보여 줍니다 (입력칸 포커스는 건드리지 않음) */
           var vf = root.querySelector('[data-viteform]');
           if (vf) vf.hidden = tag !== D.MEET.topic;
@@ -1620,13 +1701,20 @@
       if (filterHost && filterHost.getAttribute('data-tag') !== topicFilter) {
         filterHost.innerHTML = topicChips(topicFilter, 'data-topicfilter', true);
         filterHost.setAttribute('data-tag', topicFilter);
+        revealFilterChip(root, true);
+      } else if (filterHost) {
+        paintFilterEdge(filterHost);
       }
       var pickTag = state.ui.composerTopic || '자유';
       var pickHost = root.querySelector('[data-topics]');
       if (pickHost && pickHost.getAttribute('data-tag') !== pickTag) {
         pickHost.innerHTML = topicChips(pickTag, 'data-topic', false);
         pickHost.setAttribute('data-tag', pickTag);
+        /* 올린 뒤(자유로 돌아올 때)에는 분류 칩을 다시 접어 둡니다 */
+        pickOpen = false;
+        paintPickOpen(root);
       }
+      paintPickNow(root, pickTag);
       /* 모집 입력칸은 말머리를 따라갑니다 (값은 입력칸이 그대로 들고 있음) */
       var viteHost = root.querySelector('[data-viteform]');
       if (viteHost) viteHost.hidden = pickTag !== D.MEET.topic;

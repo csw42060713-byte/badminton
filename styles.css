@@ -9406,9 +9406,11 @@ button.rkset__chip:active { transform: scale(0.97); }
   #sheet input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
   #sheet select, #sheet textarea { min-height: 44px; }
   /* 완료 훈련·아픈 부위·약점 기술 — 한 줄 가로 스크롤로 마지막 칩이 잘리던 것을
-   * 390px 화면에서 두 줄로 접어 모든 항목이 보이게 (bm-v1.118.0) */
-  #main .chips--scroll,
-  #main .topicbar, #main .topicpick {
+   * 390px 화면에서 두 줄로 접어 모든 항목이 보이게 (bm-v1.118.0)
+   *  · 커뮤니티 거르기 바(.topicbar)는 bm-v1.160.0에서 다시 '한 줄 가로 스크롤'로
+   *    돌아갔습니다(아래 bm-v1.160.0 구역에서 오른쪽 흐림과 함께). 글쓰기 분류
+   *    (.topicpick)는 접어 두었다가 펼칠 때만 스스로 두 줄로 접습니다. */
+  #main .chips--scroll {
     flex-wrap: wrap; overflow-x: visible; padding-right: 0;
     -webkit-mask-image: none; mask-image: none;
   }
@@ -10827,3 +10829,85 @@ html, body {
   .rkmotto__chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rkmotto__save { padding: 0 10px; font-size: 11.4px; }
 }
+
+/* ============================================================
+ * bm-v1.160.0 — 커뮤니티 '그 선택창' 단순화 (2026-12-09 오후)
+ *   승우 님: "커뮤니티 그 선택창 복잡하지않게 다듬어봐"
+ *   · 글쓰기 분류 — 7칩이 늘 두 줄로 펼쳐져 카드가 무거워 보이던 자리.
+ *     기본은 '분류 · 자유 ▾' 한 줄, 누르면 그 자리에서 펼치고 하나를 고르면 다시 접힙니다.
+ *   · 목록 거르기 — 8칩이 두 줄로 접히던 것을 앱의 다른 칩 줄처럼 한 줄 가로 스크롤로.
+ *     지금 고른 칩이 화면 밖이면 가운데로 데려오고, 더 있을 때만 오른쪽을 흐리게 합니다.
+ * ============================================================ */
+
+/* ---------- ① 글쓰기 분류: 한 줄 접기 ---------- */
+.topicpick-line { flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.topicpick__toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 0 12px 0 11px;
+  border: 1px solid var(--line-2); border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  color: var(--text-2);
+  font: inherit; font-size: 12px; font-weight: 700; letter-spacing: -0.2px;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+.topicpick__toggle:active { transform: scale(0.97); }
+.topicpick__toggle .topicpick__lab { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.topicpick__toggle .topicpick__now { font-weight: 800; color: var(--text); }
+.topicpick__toggle.is-set {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.topicpick__toggle.is-set .topicpick__now { color: var(--accent); }
+.topicpick__car {
+  width: 0; height: 0; margin-top: 2px;
+  border: 4px solid transparent; border-top-color: currentColor;
+  opacity: 0.62; transition: transform 160ms ease, margin-top 160ms ease;
+}
+.topicpick-line[data-open="true"] .topicpick__car { transform: rotate(180deg); margin-top: -2px; }
+
+.topicpick-line[data-open="false"] [data-topics],
+.topicpick-line[data-open="false"] [data-topichint] { display: none; }
+.topicpick-line[data-open="true"] [data-topics] {
+  flex: 1 1 100%; margin-top: 0;
+  flex-wrap: wrap; overflow-x: visible;
+}
+.topicpick-line[data-open="true"] [data-topichint] { flex: 1 1 100%; margin: 2px 1px 0; }
+
+/* ---------- ② 목록 거르기: 한 줄 가로 스크롤 ---------- */
+#main .topicbar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scroll-behavior: smooth;
+}
+#main .topicbar .chip { flex: none; }
+#main .topicbar[data-edge="start"] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+}
+#main .topicbar[data-edge="mid"] {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent);
+}
+#main .topicbar[data-edge="end"] {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px);
+}
+#main .topicbar[data-edge="none"] {
+  -webkit-mask-image: none; mask-image: none;
+}
+
+/* ---------- ③ 작은 대비 보완 — 늘 어두운 '각오 배경' 카드 ----------
+ * 카드 바탕이 테마와 상관없이 어둡습니다. 제목·안내가 라이트 테마의 검은 글자를
+ * 그대로 써서 어둡게 묻히던 것을 카드 안에서만 밝은 색으로 고정합니다. */
+.rkmotto__top b { color: #f4f7f2; }
+.rkmotto__top b i { color: #9fb0a6; }
+.rkmotto__state { color: #b9c5bd; }
+.rkmotto__chip--off { color: #d7e0d9; }
+.rkmotto__chip--han i { color: #a3b3a9; }
+.rkmotto__mean { color: #b9c5bd; }
+.rkmotto__count { color: #a3b3a9; }
+.rkmotto__hint { color: #a0afa6; }
+.rkmotto__in::placeholder { color: #9fada5; opacity: 1; }
