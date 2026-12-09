@@ -555,12 +555,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.161.0'", 'sw.js');
-    includes(app, "version: 'v1.161.0'", 'app.js');
-    includes(index, 'styles.css?v=20261209-5', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.161.0', 'TWA 이름');
-    eq(twa.appVersion, '1.161.0', 'TWA 버전');
-    eq(twa.appVersionCode, 155, 'TWA 코드');
+    includes(sw, "var VERSION = 'bm-v1.162.0'", 'sw.js');
+    includes(app, "version: 'v1.162.0'", 'app.js');
+    includes(index, 'styles.css?v=20261209-6', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.162.0', 'TWA 이름');
+    eq(twa.appVersion, '1.162.0', 'TWA 버전');
+    eq(twa.appVersionCode, 156, 'TWA 코드');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
   });
 

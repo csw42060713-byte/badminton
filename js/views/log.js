@@ -638,6 +638,7 @@
     if (an.load && an.load.zone) bits.push('부하 점검');
     if (an.balance && an.balance.on) bits.push('훈련 균형');
     if (an.pushOff && an.pushOff.on) bits.push('스플릿 스텝');
+    if (an.serveReturn && an.serveReturn.on) bits.push('리시브 첫발');
     if (partners && partners.length) bits.push('파트너 승률');
     return '<details class="fold fold--ai" data-fold="ai-detail">' +
       '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
@@ -646,6 +647,7 @@
       ((an.insights || []).length ? '<ul class="insights">' + an.insights.map(insightRow).join('') + '</ul>' : '') +
       smashPointBlock(an && an.smashPoint) +
       pushOffBlock(an && an.pushOff) +
+      serveReturnBlock(an && an.serveReturn) +
       (partners && partners.length
         ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
           partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
@@ -1055,6 +1057,55 @@
       '<p class="planbox__src">' + U.esc(t.sourceShort || t.source) + '</p></div>';
   }
 
+  /* 리시브 첫발 0.18초 (bm-v1.162.0)
+   *   서브·리시브·드라이브 약점이나 최근 경기 흐름이 좋지 않은 날, '자세히 보기' 안에 붙습니다.
+   *   겉면은 제목 + 오늘 한 줄, 코치 포인트·드릴·근거는 한 접기에 담습니다(스매시 카드와 같은 모양). */
+  function serveReturnBlock(s) {
+    if (!s || !s.on) return '';
+    var cue = (s.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (s.drills || []).map(function (d) {
+      return '<li><b>' + U.esc(d.name) + '</b> · ' + U.esc(d.sets) + ' — ' + U.esc(d.how) + '</li>';
+    }).join('');
+    var nDrill = (s.drills || []).length;
+    return '<div class="planbox mt8" data-serve-return="' + U.esc(s.level) + '">' +
+      '<p class="planbox__t">' + U.esc(s.title) + ' · ' + U.esc(s.label) + '</p>' +
+      (s.advice ? '<p class="planbox__v" data-serve-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(s.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="serve-return">' +
+      '<summary class="fold__sum"><span>코치 포인트 · 실전 드릴 <small>라켓 보기 → 첫 발 → 방향 읽기' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (cue ? '<ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(s.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (s.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(s.reason) + '</p>' : '') +
+      (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div></details></div>';
+  }
+
+  /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)
+   *   어깨 통증이나 머리 위 샷을 센·긴 날에 관절 보호 접기 안으로 붙습니다.
+   *   오늘의 어깨 브레이크(3동작)와 달리 '각도 재기 → 감속 힘 4주 순서 → 다시 재기'만 담고,
+   *   같은 스트레칭은 카드 안에서 '한 번만'이라고 밝힙니다. */
+  function girdBlock(g) {
+    if (!g || !g.on) return '';
+    var items = (g.items || []).map(function (it) {
+      return '<li><b>' + U.esc(it.name) + '</b> — ' + U.esc(it.how) + '</li>';
+    }).join('');
+    var weeks = (g.weeks || []).map(function (w) {
+      return '<li><b>' + U.esc(w.week) + '</b> — ' + U.esc(w.dose) + '</li>';
+    }).join('');
+    var measure = (g.measure || []).map(function (m) { return '<li>' + U.esc(m) + '</li>'; }).join('');
+    return '<div class="planbox mt8" data-gird="' + U.esc(g.level) + '">' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      '<p class="planbox__v">' + U.esc(g.reason) + '</p>' +
+      (items ? '<p class="planbox__t mt8">각도 재고 이렇게</p><ul class="bullets">' + items + '</ul>' : '') +
+      (weeks ? '<p class="planbox__t mt8">감속 힘 올리는 순서</p><ul class="bullets">' + weeks + '</ul>' : '') +
+      (measure ? '<p class="planbox__t mt8">다시 재는 법</p><ul class="bullets">' + measure + '</ul>' : '') +
+      (g.advice ? '<p class="planbox__t mt8">오늘 강도</p><p class="planbox__v">' + U.esc(g.advice) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div>';
+  }
+
   function guardFold(an) {
     var g = an && an.guard;
     if (!g) return '';
@@ -1067,8 +1118,9 @@
     var prHtml = pronationBlock(pr);
     var akHtml = ankleBlock(an && an.ankle);
     var trHtml = trunkBlock(an && an.trunk);
-    if (!blocks.length && !prHtml && !akHtml && !trHtml) return '';
-    var small = [g.label, (pr && pr.on) ? pr.label : '', akHtml ? '발목 균형' : '', trHtml ? '몸통 코어' : ''].filter(Boolean).join(' · ');
+    var gdHtml = girdBlock(an && an.gird);
+    if (!blocks.length && !prHtml && !akHtml && !trHtml && !gdHtml) return '';
+    var small = [g.label, (pr && pr.on) ? pr.label : '', akHtml ? '발목 균형' : '', trHtml ? '몸통 코어' : '', gdHtml ? '어깨 프로그램' : ''].filter(Boolean).join(' · ');
     /* 발목 균형 카드는 같은 하체 카드 바로 아래에 붙입니다 — 오늘 발목 통증이면 맨 위로 */
     var body = blocks.map(guardBlock);
     if (akHtml) {
@@ -1078,6 +1130,11 @@
       else body.push(akHtml);
     }
     if (trHtml) body.push(trHtml);
+    /* 어깨 프로그램 — 어깨 통증 날은 맨 위, 그 밖엔 맨 아래 (bm-v1.162.0) */
+    if (gdHtml) {
+      if (an.gird.level === 'pain') body.unshift(gdHtml);
+      else body.push(gdHtml);
+    }
     return '<details class="fold fold--ai" data-fold="guard">' +
       '<summary class="fold__sum"><span>관절 보호 체크 <small>' + U.esc(small || (pr && pr.title) || '') + '</small></span>' +
       '<i class="fold__val">' + (blocks.length ? blocks.length + '부위' : '교정') + '</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
