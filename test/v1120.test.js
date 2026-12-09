@@ -208,7 +208,7 @@
     });
     var html = BM.views.log.render(st);
     includes(html, 'sharebar sharebar--now', '분석 카드 안 한 곳');
-    includes(html, '스매시 임팩트로 공유', '큰 버튼');
+    includes(html, '스매시 임팩트 공유 카드 열기', '큰 버튼');
     includes(html, '커뮤니티에 오늘 운동 공유', '보조 줄(문구 그대로)');
     includes(html, 'sharebar__alt', '조용한 보조 줄 클래스');
     includes(html, '내 3D 라켓 함께 담기', '작은 토글');
@@ -310,19 +310,19 @@
 
   test('v1.120 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.162.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.162.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.162.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.162.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261209-6', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.163.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.163.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.163.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.163.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-7', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.162.0', 'TWA 이름');
-    eq(twa.appVersion, '1.162.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 156, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.162.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.163.0', 'TWA 이름');
+    eq(twa.appVersion, '1.163.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 157, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.163.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1120.test.js', '테스트 목록');
     /* sw.js 변경 이력에도 이번 판이 남아 있다 */
-    includes(readRoot('sw.js'), 'bm-v1.162.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.163.0', 'sw 변경 이력');
     includes(readRoot('sw.js'), 'v=20261201-5', 'sw 이력의 스타일 캐시 키');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

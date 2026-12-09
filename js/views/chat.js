@@ -513,15 +513,21 @@
    *  눌렀을 때만 4칩이 펼쳐집니다(칩은 화면을 다시 그리지 않고 hidden 만 바꿉니다). */
   var mannerOpen = false;
 
-  function mannerHtml(state, other, canChat, kind) {
+  /* 매너 한 줄 — 친구·매칭 대화에서만. 코치 피드백 대화에는 띄우지 않습니다 (12/9 06:00 점검)
+   *  12/9 12:00 점검 — 대화가 오가기 전에는 띄우지 않도록 messages 를 함께 받습니다. */
+  function mannerHtml(state, other, canChat, kind, messages, coachAsk) {
     var me = (state.me && state.me.key) || '';
-    if (!me || !other || !canChat || kind === 'coach') return '';
+    if (!me || !other || !canChat || kind === 'coach' || coachAsk) return '';
     var sent = D.mannerToday(state.data.idx, me, other);
     if (sent) {
       return '<div class="manner manner--done" data-manner>' + UI.icon('check') +
         '<span>오늘 <b>' + U.esc(UI.person(state, other).nick || '상대') + '</b>님에게 남긴 매너 · <b>' +
         U.esc(sent.label || '한 줄') + '</b></span></div>';
     }
+    /* 2026-12-09 12:00 점검 — 받은 요청을 막 수락해 아직 한 마디도 없는 방에서
+     * '같이 친 경기 어땠어요?'가 먼저 뜨면 인사보다 후기를 하라는 말처럼 보입니다.
+     * 대화가 오갔거나 방이 열린 지 반나절(12시간)이 지난 방에서만 띄웁니다. */
+    if (!D.mannerReady(state.data.idx, me, other, messages)) return '';
     return '<div class="manner' + (mannerOpen ? ' is-open' : '') + '" data-manner>' +
       '<button type="button" class="manner__fold" data-manner-toggle aria-expanded="' + (mannerOpen ? 'true' : 'false') + '">' +
       UI.icon('heart') +
@@ -551,17 +557,23 @@
     var coachRoom = !!((room && room.kind === 'coach') ||
       (roomId && other && state.me && state.me.key && String(roomId) === D.coachRoomId(state.me.key, other)));
     var roomKind = (room && room.kind) || (coachRoom ? 'coach' : '');
+    /* 12/9 06:00 점검 — 코치 '피드백 요청'으로 열린 대화가 일반 매칭 대화처럼
+     * '· 매칭 오래전'으로만 보였습니다. 방 ID(coach_…)·요청으로 열린 표시를 모아
+     * 코치 피드백 대화로 표시하고, 매칭 활동 상태('오래전') 대신 코치용 안내를 씁니다. */
+    var coachAsk = !!(coachRoom || (state.ui && state.ui.chatCoach && String(state.ui.chatCoach) === String(other)));
     var p = UI.person(state, other);
     var messages = (room && room.messages) || [];
     var canChat = other ? D.canChatWith(state.data.idx, state.me && state.me.key, other) : false;
+    var lastFromCoach = !!(coachRoom && messages.length && String(messages[messages.length - 1].userKey) !== String(state.me && state.me.key));
     return '' +
-      '<header class="dmhead dmhead--room">' +
+      '<header class="dmhead dmhead--room"' + (coachAsk ? ' data-coach-room="1"' : '') + '>' +
       '<button class="iconbtn" data-dm-back aria-label="대화 목록">' + UI.icon('arrow') + '</button>' +
       '<button class="dmhead__who" data-dm-profile="' + U.esc(other) + '">' +
       UI.avatar(p, 34) +
       '<div><strong>' + U.esc(p.nick || '상대') + '</strong>' +
-      '<span>' + U.esc([p.level, roomKind === 'friend' ? '친구' : (roomKind === 'match' ? '매칭' : (roomKind === 'coach' ? '코치' : ''))].filter(Boolean).join(' · ') || '1:1 대화') + '</span>' +
-      UI.presence(D.presenceOf(state.data.idx, other), { cls: 'presence--head' }) +
+      '<span>' + U.esc([p.level, coachAsk ? '코치 피드백' : (roomKind === 'friend' ? '친구' : (roomKind === 'match' ? '매칭' : (roomKind === 'coach' ? '코치' : '')))].filter(Boolean).join(' · ') || '1:1 대화') + '</span>' +
+      /* 매칭 활동 상태는 코치 피드백 대화에 맞지 않아 코치용 한 줄로 바꿉니다 */
+      (coachAsk ? '' : UI.presence(D.presenceOf(state.data.idx, other), { cls: 'presence--head' })) +
       '</div></button>' +
       /* 2026-11-30 — 코치 방은 '대화 목록 → 채팅 닫기' 두 단계를 거치지 않고 한 번에 닫습니다 */
       (coachRoom
@@ -572,7 +584,15 @@
         ? '<button class="iconbtn dmhead__more" data-dm-safety="' + U.esc(other) + '" aria-label="신고·차단" title="신고·차단">' + UI.icon('more') + '</button>'
         : '') +
       '</header>' +
-      mannerHtml(state, other, canChat, roomKind) +
+      /* 코치 피드백 대화 안내 — '누구와의 매칭 대화인지' 대신 '무엇을 보고 보낸 대화인지'를 먼저 */
+      (coachAsk
+        ? '<div class="dmcoach" data-coach-note>' +
+          '<span class="pill pill--ok dmcoach__pill">코치 피드백</span>' +
+          '<p class="dmcoach__t">' + (lastFromCoach
+            ? '코치가 최근 일지에 한 줄 남겼어요. 여기서 이어서 물어보세요.'
+            : '최근 일지 요약을 담아 보낸 대화예요. 매칭 활동 대신 코치 답변을 기다려요.') + '</p></div>'
+        : '') +
+      mannerHtml(state, other, canChat, roomKind, messages, coachAsk) +
       '<div class="dm__scroll dm__scroll--chat" data-dm-scroll>' +
       (messages.length
         ? '<div class="dm__msgs">' + messagesHtml(messages, state, other) + '</div>'
@@ -585,7 +605,7 @@
           '<button type="button" class="dm__apptbtn" data-dm-appt aria-label="코트 약속 잡기" title="체육관·날짜·시간을 카드로 보내기">📅 <span>약속 잡기</span></button>' +
           '<input type="text" autocomplete="off" enterkeyhint="send" maxlength="300" data-dm-input' +
           ' value="' + U.esc(state.ui.chatDraft || '') + '"' +
-          ' placeholder="메시지를 입력하세요" aria-label="메시지 입력">' +
+          ' placeholder="' + (coachAsk ? '코치에게 보낼 메시지' : '메시지를 입력하세요') + '" aria-label="메시지 입력">' +
           '<button class="btn btn--send" type="submit" aria-label="보내기">' + UI.icon('send') + '</button>' +
           '</form>'
         : '<div class="dm__locked">' + UI.icon('clock') + '친구이거나 매칭이 성사된 상대와 대화할 수 있어요</div>');

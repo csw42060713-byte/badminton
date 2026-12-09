@@ -257,8 +257,15 @@
       var second = store.actions.saveLog();
       ok(second && second.ok, '고쳐서 저장');
       eq(store.state.data.records[0].minutes, 70, '고친 값으로 저장');
-      /* 방금 저장한 오늘 일지는 다시 '지난 운동'으로 잡히지 않습니다 */
-      eq(BM.views.log.quickFillBar(store.state).indexOf('70분'), -1, '오늘 일지는 지난 운동으로 안 쓰인다');
+      /* 방금 저장한 오늘 일지는 다시 '지난 운동'으로 잡히지 않습니다.
+       * 2026-12-09 18:00 — 대신 방금 저장한 기록은 아래 '방금 저장한 오늘 기록 그대로 채우기'
+       *  한 줄로 따로 안내합니다(같은 날 한 번 더 칠 때 이어 쓰는 길). */
+      var todayRec = store.state.data.records[0];
+      var srcRec = BM.views.log.lastFillSource(store.state);
+      ok(srcRec && String(srcRec.id) !== String(todayRec.id), '오늘 일지는 지난 운동으로 안 쓰인다');
+      var again = BM.views.log.quickFillBar(store.state);
+      includes(again, '방금 저장한 오늘 기록 그대로 채우기', '방금 저장한 기록은 따로 한 줄로');
+      includes(again, 'data-act="quick-fill-last"', '누르면 방금 저장한 기록으로 채운다');
       return store.flush();
     });
   });
@@ -425,15 +432,15 @@
 
   test('v1.79 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.162.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.162.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.162.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261209-6', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.163.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.163.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.163.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-7', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.162.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.162.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 156, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.162.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.163.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.163.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 157, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.163.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v179.test.js', '테스트 목록 배선');
     includes(readRoot('styles.css'), '.cheerbtn', '응원 버튼 스타일');
     includes(readRoot('styles.css'), '.quickfill', '채우기 버튼 스타일');

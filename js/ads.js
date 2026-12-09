@@ -627,7 +627,9 @@
     var actions = (ctx && ctx.actions) || store.actions || {};
     var R = rules();
     var need = Math.max(1, Math.round(numVal(opts.need, R.MATCH_COST)));
-    var READY_TEXT = '하트가 모였어요 · 아래 버튼을 누르면 바로 이어져요.';
+    /* 2026-12-09 12:00 점검 — 부른 쪽이 '이어서 무엇을 하는지'를 버튼과 함께 알려 줄 수 있게
+     *  준비 완료 안내도 바꿔 쓸 수 있습니다(라켓 꾸미기 하트 시트 등). 기본 문구는 그대로. */
+    var READY_TEXT = String(opts.readyText || '하트가 모였어요 · 아래 버튼을 누르면 바로 이어져요.');
     var allowMy = opts.allowMy !== false;
     var stopTicker = null;
     var syncOnce = false;   /* 서버 잔액 확인은 시트 한 번 열 때 한 번만 (bm-v1.105.0) */

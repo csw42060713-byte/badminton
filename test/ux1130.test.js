@@ -75,8 +75,9 @@
 
   test('11-30 코치방: 매너 카드 자체도 코치 방이면 그리지 않는다', function () {
     var st = coachChatState();
-    eq(BM.views.chat.mannerHtml(st, 'ux_coach', true, 'coach'), '', '코치 방은 빈 값');
-    ok(BM.views.chat.mannerHtml(st, 'ux_coach', true, 'match').indexOf('같이 친 경기') >= 0, '매칭 방에는 그대로');
+    eq(BM.views.chat.mannerHtml(st, 'ux_coach', true, 'coach', []), '', '코치 방은 빈 값');
+    /* 2026-12-09 12:00 점검 — 매너 카드는 대화가 오간 뒤에만 뜨므로 메시지 한 건을 넘깁니다 */
+    ok(BM.views.chat.mannerHtml(st, 'ux_coach', true, 'match', [{ text: '안녕하세요' }]).indexOf('같이 친 경기') >= 0, '매칭 방에는 그대로');
   });
 
   test('11-30 코치방: 일반 1:1 방에는 ✕ 닫기 버튼을 새로 붙이지 않는다', function () {
@@ -344,16 +345,16 @@
 
   test('v1.116 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.162.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.162.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.162.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.162.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261209-6', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.163.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.163.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.163.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.163.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261209-7', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.162.0', 'TWA 이름');
-    eq(twa.appVersion, '1.162.0', 'TWA 버전');
-    eq(twa.appVersionCode, 156, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.162.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.163.0', 'TWA 이름');
+    eq(twa.appVersion, '1.163.0', 'TWA 버전');
+    eq(twa.appVersionCode, 157, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.163.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1130.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

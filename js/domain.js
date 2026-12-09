@@ -626,6 +626,51 @@
     placeholder: '오늘 저녁 7시 ○○체육관, 한 게임 하실 분?'
   };
 
+  /* 2026-12-09 12:00 점검 — 급히 번개를 올릴 때 시간·체육관을 손으로 치지 않게 하는 빠른 칩.
+   *  · 저장값은 지금처럼 본문 글자 하나입니다(새 시트 칸·Supabase 컬럼 없음).
+   *    칩으로 고른 시간·체육관은 올릴 때 본문 앞머리에 '오늘 19시 · 나래울 배드민턴장 · …'으로 붙습니다.
+   *  · 이미 지난 '오늘' 시간대는 화면에서 흐리게 막습니다(모집 일시 칩과 같은 규칙). */
+  var BOLT_QUICK = {
+    hours: [18, 19, 20, 21],   /* 오늘 이 시간들 */
+    nextHours: [19],           /* 내일 이 시간들 */
+    tail: '한 게임 하실 분?'
+  };
+
+  /* 빠른 선택 칩 목록 — 지금 시각을 받아 '오늘 N시'·'내일 N시'와 지남 여부를 만듭니다 */
+  function boltQuickWhens(nowMs) {
+    var now = (nowMs instanceof Date) ? nowMs : new Date(nowMs == null ? Date.now() : nowMs);
+    if (isNaN(now.getTime())) now = new Date();
+    var out = [];
+    BOLT_QUICK.hours.forEach(function (h) {
+      out.push({ label: '오늘 ' + h + '시', value: '오늘 ' + h + '시', past: h <= now.getHours() });
+    });
+    BOLT_QUICK.nextHours.forEach(function (h) {
+      out.push({ label: '내일 ' + h + '시', value: '내일 ' + h + '시', past: false });
+    });
+    return out;
+  }
+
+  /* 번개 빠른 선택 값 — 비어 있어도 그냥 글이 됩니다 */
+  function normalizeBolt(b) {
+    b = b || {};
+    return { when: tidyText(b.when, 20), place: tidyText(b.place, 30) };
+  }
+
+  function boltFilled(b) {
+    var n = normalizeBolt(b);
+    return !!(n.when || n.place);
+  }
+
+  /* 본문 한 줄 — 고른 시간·체육관이 앞에 서고, 쓴 글이 뒤에 이어집니다.
+   *  · 본문을 비워 두고 칩만 골라도 글이 됩니다(tail 한 줄이 붙습니다). */
+  function boltBody(b, text) {
+    var n = normalizeBolt(b);
+    var head = [n.when, n.place].filter(Boolean).join(' · ');
+    var t = String(text == null ? '' : text).trim();
+    if (!head) return t;
+    return t ? head + ' · ' + t : head + ' · ' + BOLT_QUICK.tail;
+  }
+
   /* 예전에 저장된 말머리·방 이름 — 새 이름('게스트 모집')으로 읽어 줍니다.
    * 이미 시트·Supabase에 '"topic":"번개"'로 들어간 글도 모집 카드·단체방이 그대로 뜨게 합니다. */
   var LEGACY_TOPICS = { '번개': '게스트 모집', '번개모집': '게스트 모집', '번개 모집': '게스트 모집' };
@@ -1214,6 +1259,46 @@
     var last = list[list.length - 1];
     if (!last) return null;
     return { code: String(last.team || ''), label: mannerLabel(last.team), at: last.createdAt || '' };
+  }
+
+  /* ---------- 후기(매너) 카드를 띄울 때 (2026-12-09 12:00 점검) ----------
+   * 매칭 요청을 막 수락해 아직 한 마디도 오가지 않은 방("첫 메시지를 보내 보세요")에서
+   * 대화창 맨 위에 '같이 친 경기 어땠어요?'가 먼저 뜨면, 인사보다 후기를 먼저 하라는
+   * 말처럼 보여 어색했습니다. 그래서 다음 둘 중 하나일 때만 띄웁니다.
+   *  · 대화가 한 건이라도 오갔다(약속 카드도 메시지라 함께 셉니다)
+   *  · 방이 열린 지 일정 시간(기본 12시간)이 지났다 — 연락 없이 오프라인에서 치고 온 경우
+   * 방이 열린 시각은 수락된 매칭신청·친구수락 행의 만든 시각입니다(새 칸을 만들지 않습니다). */
+  var MANNER_QUIET_HOURS = 12;
+
+  function stampMs_(s) {
+    var d = s ? new Date(String(s).replace(' ', 'T')) : null;
+    return d && !isNaN(d.getTime()) ? d.getTime() : 0;
+  }
+
+  function chatOpenedAt(idx, meKey, otherKey) {
+    if (!idx || !meKey || !otherKey) return '';
+    var at = '';
+    var take = function (list, needStatus) {
+      (list || []).forEach(function (r) {
+        if (needStatus && r.status !== '수락') return;
+        var pair = (r.userKey === meKey && r.target === otherKey) ||
+          (r.userKey === otherKey && r.target === meKey);
+        if (!pair) return;
+        var c = String(r.createdAt || '');
+        if (c && (!at || c < at)) at = c;
+      });
+    };
+    take(idx.byType['매칭신청'], true);
+    take(idx.byType['친구수락'], false);
+    return at;
+  }
+
+  function mannerReady(idx, meKey, otherKey, messages, nowMs) {
+    if (messages && messages.length) return true;
+    var opened = stampMs_(chatOpenedAt(idx, meKey, otherKey));
+    if (!opened) return false;
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    return (now - opened) >= MANNER_QUIET_HOURS * 3600000;
   }
 
   /* 받은 매너 태그 집계 — 순수 함수(화면은 이 값만 그립니다).
@@ -3948,6 +4033,9 @@
     matchBetween: matchBetween, canChatWith: canChatWith,
     coachRoomId: coachRoomId, coachChatAllowed: coachChatAllowed,
     POST_TOPICS: POST_TOPICS, MEET: MEET, BOLT: BOLT, LEGACY_TOPICS: LEGACY_TOPICS, normalizeTopic: normalizeTopic, topicOf: topicOf,
+    /* 2026-12-09 12:00 점검 — ⚡ 번개 글쓰기 빠른 선택 (시간·내 체육관) */
+    BOLT_QUICK: BOLT_QUICK, boltQuickWhens: boltQuickWhens, normalizeBolt: normalizeBolt,
+    boltFilled: boltFilled, boltBody: boltBody,
     tidyDayGap: tidyDayGap,
     /* v1.79 — 커뮤니티 '체육관 후기'(바닥·조명·주차·샤워) */
     GYM_REVIEW: GYM_REVIEW, normalizeGymReview: normalizeGymReview, gymReviewFilled: gymReviewFilled,
@@ -3971,6 +4059,8 @@
     MANNER_TYPE: MANNER_TYPE, MANNER_TAGS: MANNER_TAGS, MANNER_MAX_BADGES: MANNER_MAX_BADGES,
     mannerTag: mannerTag, mannerLabel: mannerLabel, mannerRows: mannerRows,
     mannerGivenToday: mannerGivenToday, mannerToday: mannerToday, mannerReceived: mannerReceived,
+    /* 2026-12-09 12:00 점검 — 대화가 오가기 전에는 후기 카드를 띄우지 않는다 */
+    MANNER_QUIET_HOURS: MANNER_QUIET_HOURS, chatOpenedAt: chatOpenedAt, mannerReady: mannerReady,
     /* v1.55 — 신고 · 차단 (구글 Play UGC 심사 요건) */
     BLOCK_TYPE: BLOCK_TYPE, REPORT_TYPE: REPORT_TYPE, REPORT_REASONS: REPORT_REASONS,
     REPORT_KINDS: REPORT_KINDS, REPORT_NOTE_MAX: REPORT_NOTE_MAX, REPORT_TEXT_MAX: REPORT_TEXT_MAX,

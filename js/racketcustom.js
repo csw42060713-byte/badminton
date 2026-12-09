@@ -5584,10 +5584,6 @@
     var spec = BM.gear ? BM.gear.specText(g) : '';
     var racketLine = [g.racket || '내 라켓', spec].filter(Boolean).join(' · ');
     var bodyName = bodyOf(c.body).name;
-    /* bm-v1.124.0 — 바탕화면 단추를 웹에서 하나로 줄이기 위해 환경을 한 번만 읽습니다 */
-    var W = BM.wallpaper;
-    var wpInApp = !!(W && W.appEnv && W.appEnv());
-    var wpAndroid = !!(W && W.isAndroid && W.isAndroid());
     /* bm-v1.135.0 — 상태 배지와 제목이 같은 말이면 한 번만 보여 줍니다.
      *  ('줄 상태 좋아요'가 배지·제목으로 두 줄 연달아 나오던 중복) */
     var heroBadge = cond.level === 'prime' ? '최상 컨디션' : cond.level === 'worn' ? '줄이 느슨해요'
@@ -5610,12 +5606,11 @@
             ? '<b>거트 · 테두리 · 그립</b>을 눌러 바로 바꿔요'
             : '라켓을 <b>톡</b> 치면 스매시!') + '</p>' +
       '</div>' +
-      /* bm-v1.159.0 — 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동 (3D 바로 아래) */
-      mottoHtml(state) +
-      /* bm-v1.105.0 — 📸 내 라켓 자랑하기 (3D 를 보자마자 누를 수 있게 바로 아래) */
-      bragHtml() +
-      /* bm-v1.139.0 — 🎮 내 라켓으로 3D 랠리 치기 (SMASH RALLY 3D 로 ?c= 스킨 연동) */
-      playHtml() +
+      /* bm-v1.159.0 — 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동 (3D 바로 아래)
+       * 2026-12-09 18:00 점검 — 3D 쇼룸 아래가 너무 길어(각오 배경 카드 · 자랑 카드 ·
+       *  3D 랠리 · 폰 바탕화면) 파츠를 고르려면 한참 내려야 했습니다.
+       *  · 각오 배경 · 저장·공유(바탕화면 포함)는 한 줄 요약으로 접고, 누르면 그 자리에서 펼칩니다. */
+      extrasFoldHtml(state) +
       /* bm-v1.98.0 — 거트·그립 선택창을 3D 바로 뒤로 당깁니다.
        *  예전엔 '조합 도감' 카드가 사이에 있어 파츠를 고르려면 1000px 넘게 내려가야 했고,
        *  고르는 동안 라켓이 화면 밖으로 사라졌습니다(승우 님 제보). */
@@ -5651,24 +5646,72 @@
       '<div class="rkactions" hidden>' +
         '<button type="button" class="btn btn--primary grow" data-rk-share="1">공유 카드에 넣기</button>' +
       '</div>' +
-      /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로
-       * bm-v1.117.0 — 터치 동작(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아)과 '잠금·홈 다시 고르기'를
-       *  이 카드 안에서 고릅니다. 예전에는 OS 창으로 바로 넘어가 버려서 이미 켜 둔 경우
-       *  잠금/홈 선택을 바꿀 버튼도, 터치 동작을 고를 곳도 없었습니다(승우 님 제보).
-       * bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ③): 버튼을 세 개씩 늘어놓지 않습니다.
-       *  · 앱(APK·TWA) 안: 전부 그대로(터치 동작·다시 고르기·설정 열기까지).
-       *  · 웹(브라우저): '폰 바탕화면으로 설정하기' 단추 1개 + 안내 1줄, PC·아이폰은 안내 1줄만. */
-      '<div class="rkwp">' +
-        '<div class="rkwp__top">' +
-          '<span class="rkwp__t">📱 폰 바탕화면</span>' +
-          '<button type="button" class="rkwp__re"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-choose="1">잠금·홈 다시 고르기</button>' +
-        '</div>' +
-        '<div class="rkwp__taps" role="group" aria-label="바탕화면을 터치하면"' + (wpInApp ? '' : ' hidden') + '>' + wpChipsHtml() + '</div>' +
-        '<button type="button" class="btn btn--ghost grow"' + (wpInApp || wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
-        '<p class="rkwp__hint">' + U.esc(BM.wallpaper ? BM.wallpaper.hintText() : '안드로이드 셔틀릭스 앱에서 쓸 수 있어요.') + '</p>' +
-        '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
-      '</div>' +
       '<p class="hint">고른 색은 바로 저장되고, 1:1 매칭 카드·프로필·공유 카드에 그대로 보여요. 운동을 3일 넘게 쉬면 줄이 느슨해지고, 7일을 넘기거나 스트링 교체 시기가 지나면 끊어진 모습으로 바뀝니다.</p>' +
+      '</div>';
+  }
+
+  /* ============================================================
+   * 2026-12-09 18:00 점검 — 3D 아래 접힌 두 줄 (각오 배경 · 저장·공유)
+   *
+   *  · 예전에는 3D 쇼룸 아래로 각오 배경 카드 · 자랑/공유 카드 · 3D 랠리 · 폰 바탕화면이
+   *    모두 펼쳐져 있어, 프레임·거트·그립 파츠를 고르려면 한참 내려야 했습니다(점검 항목 ①).
+   *  · 이제 두 줄 요약만 서고, 누르면 그 자리에서 펼칩니다(<details> — 자바스크립트 없이도 열림).
+   *  · 펼친 상태는 시트를 다시 그려도 기억합니다(foldOpen) — 파츠를 고르려고 돌아와도 그대로.
+   *  · 항목의 동작·data 속성은 하나도 바꾸지 않았습니다(감싸는 자리만 옮김).
+   * ============================================================ */
+  var foldOpen = { motto: false, share: false };
+
+  /* 각오 배경 한 줄 요약 — 켜 둔 글귀와 오늘 할 운동이 바로 읽히게 */
+  function mottoSummary(state) {
+    var c = customOf(state && state.me);
+    var solo = soloOf(c);
+    var daily = normalizeDaily(c && c.daily);
+    return (solo ? solo.han + ' ' + solo.ko : '글귀 꺼짐') + ' · ' +
+      (daily ? '매일 할 운동 ' + daily.replace(/\s*\n\s*/g, ' · ') : '매일 할 운동 없음');
+  }
+
+  function foldHtml(id, title, sub, body) {
+    return '<details class="rkfold" data-rk-fold="' + id + '"' + (foldOpen[id] ? ' open' : '') + '>' +
+      '<summary class="rkfold__sum" data-rk-fold-sum="' + id + '">' +
+        '<span class="rkfold__t">' + title + '</span>' +
+        '<span class="rkfold__now" data-rk-fold-now="' + id + '">' + U.esc(sub) + '</span>' +
+        '<span class="rkfold__car" aria-hidden="true">⌄</span>' +
+      '</summary>' +
+      '<div class="rkfold__body">' + body + '</div>' +
+      '</details>';
+  }
+
+  /* 3D 바로 아래 두 줄 — 각오 배경 / 저장·공유(3D 카드 · 공유 카드 · 3D 랠리 · 폰 바탕화면) */
+  function extrasFoldHtml(state) {
+    return foldHtml('motto', '<span aria-hidden="true">🖌️</span> 각오 배경', mottoSummary(state), mottoHtml(state)) +
+      foldHtml('share', '<span aria-hidden="true">📸</span> 저장 · 공유',
+        '3D 카드 · 공유 카드 · 3D 랠리 · 폰 바탕화면',
+        bragHtml() + playHtml() + wallpaperCardHtml(state));
+  }
+
+  /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로
+   * bm-v1.117.0 — 터치 동작(⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아)과 '잠금·홈 다시 고르기'를
+   *  이 카드 안에서 고릅니다. 예전에는 OS 창으로 바로 넘어가 버려서 이미 켜 둔 경우
+   *  잠금/홈 선택을 바꿀 버튼도, 터치 동작을 고를 곳도 없었습니다(승우 님 제보).
+   * bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ③): 버튼을 세 개씩 늘어놓지 않습니다.
+   *  · 앱(APK·TWA) 안: 전부 그대로(터치 동작·다시 고르기·설정 열기까지).
+   *  · 웹(브라우저): '폰 바탕화면으로 설정하기' 단추 1개 + 안내 1줄, PC·아이폰은 안내 1줄만.
+   * 2026-12-09 18:00 — 시트 맨 아래에 따로 떠 있던 이 카드를 '저장·공유' 접힘 안으로 옮겼습니다.
+   *  · 맨 아래 구 안내("폰 바탕화면으로 쓸 수 있어요")가 위 9:16 배경화면 저장과 겹쳐 보이던 자리.
+   *  · 안내 문구도 '사진 저장'과 '움직이는 라이브 바탕화면'을 한 줄에서 구분해 설명합니다. */
+  function wallpaperCardHtml(state) {
+    var W = BM.wallpaper;
+    var wpInApp = !!(W && W.appEnv && W.appEnv());
+    var wpAndroid = !!(W && W.isAndroid && W.isAndroid());
+    return '<div class="rkwp">' +
+      '<div class="rkwp__top">' +
+        '<span class="rkwp__t">📱 폰 바탕화면</span>' +
+        '<button type="button" class="rkwp__re"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-choose="1">잠금·홈 다시 고르기</button>' +
+      '</div>' +
+      '<div class="rkwp__taps" role="group" aria-label="바탕화면을 터치하면"' + (wpInApp ? '' : ' hidden') + '>' + wpChipsHtml() + '</div>' +
+      '<button type="button" class="btn btn--ghost grow"' + (wpInApp || wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
+      '<p class="rkwp__hint">' + U.esc(BM.wallpaper ? BM.wallpaper.hintText() : '안드로이드 셔틀릭스 앱에서 쓸 수 있어요.') + '</p>' +
+      '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
       '</div>';
   }
 
@@ -6216,6 +6259,18 @@
           setTimeout(function () { syncMini(host); }, 60);
         }
         host.addEventListener('click', function (ev) {
+          /* ---- 🗂️ 접힌 두 줄(각오 배경 · 저장·공유) — 펼친 상태만 기억합니다
+           *  (2026-12-09 18:00 · 기본 펼침/접힘은 <details> 가 그대로 처리) ---- */
+          var foldSum = ev.target.closest ? ev.target.closest('[data-rk-fold-sum]') : null;
+          if (foldSum) {
+            var foldEl = foldSum.parentNode;
+            var foldId = foldSum.getAttribute('data-rk-fold-sum');
+            if (foldEl && foldId && Object.prototype.hasOwnProperty.call(foldOpen, foldId)) {
+              var remember = function () { foldOpen[foldId] = !!foldEl.open; };
+              if (root.setTimeout) root.setTimeout(remember, 0); else remember();
+            }
+            return;
+          }
           /* ---- 👀 미리보기 줄: 그만 보기 / 지금 열기 (2026-12-08 12:00 점검) ---- */
           if (ev.target.closest('[data-rk-try-cancel]')) {
             ev.preventDefault();
@@ -6265,6 +6320,8 @@
           if (ev.target.closest('[data-rk-poster-save]')) {
             ev.preventDefault();
             if (BM.ui && BM.ui.haptic) BM.ui.haptic(10);
+            /* 2026-12-09 18:00 점검 — 옆 '저장'을 누르지 않고 바로 9:16 으로 가도
+             *  지금 입력칸에 적어 둔 '매일 할 운동'이 그림에 그대로 담기게 합니다. */
             savePoster(host, ctx, ev.target.closest('[data-rk-poster-save]'));
             return;
           }
@@ -6419,6 +6476,10 @@
                   return '<p class="sheet__text">라켓 파츠는 <b>하트</b>로 열려요. 지금 <b>' + s.balance + '개</b> 있어요.' +
                     (want2 && s.balance < want2 ? ' <span class="warn">' + (want2 - s.balance) + '개 부족</span>' : '') + '</p>';
                 },
+                /* 2026-12-09 12:00 점검 — 시트 밑 '이어서 하기'가 라켓 꾸미기로 돌아가는 건지
+                 *  광고를 하나 더 본다는 건지 알 수 없었습니다. 돌아갈 곳을 버튼에 그대로 적습니다. */
+                continueLabel: '라켓 꾸미기로 돌아가기',
+                readyText: '하트가 모였어요 · 아래 버튼을 누르면 라켓 꾸미기로 돌아가요.',
                 onContinue: function () { refreshSheet(host, ctx); }
               });
             } else if (BM.ui) {
@@ -6848,6 +6909,10 @@
     if (!host || !host.querySelector) return false;
     var el = host.querySelector('.rkmotto');
     if (!el || !el.parentNode) return false;
+    /* 2026-12-09 18:00 — 접힌 한 줄 요약(각오 배경)도 같이 고칩니다.
+     *  접어 둔 채로 글귀·운동을 바꿔도 요약이 예전 값을 들고 있지 않게. */
+    var nowEl = host.querySelector('[data-rk-fold-now="motto"]');
+    if (nowEl) nowEl.textContent = mottoSummary(state);
     var fresh = mottoHtml(state);
     if (el.outerHTML === fresh && keepText == null) return false;
     el.outerHTML = fresh;
@@ -6956,6 +7021,21 @@
     syncPoster(host, ctx.store.state);
     syncMotto(host, ctx.store.state, v);
     return true;
+  }
+
+  /* 2026-12-09 18:00 점검 — 입력칸 글자를 저장값에도 조용히 맞춥니다(자동 동기화).
+   *  · 9:16 배경화면 저장은 옆 '저장'을 누르지 않아도 지금 글자로 그림을 그리므로,
+   *    저장값도 같은 글자로 맞춰 두어야 돌아왔을 때 카드와 입력칸이 서로 다르지 않습니다.
+   *  · 토스트·시트 다시 그리기 없이 값만 바꿉니다(그림을 띄우는 흐름을 방해하지 않게).
+   *  · 잠금 등으로 저장하지 못하면 false — 그림에는 이미 그 글자가 담겨 있습니다. */
+  function syncDailyQuiet(ctx, daily) {
+    if (!ctx || !ctx.actions || !ctx.actions.setGear) return false;
+    try {
+      var next = normalizeCustom(customOf(ctx.store.state.me));
+      next.daily = normalizeDaily(daily);
+      var res = ctx.actions.setGear({ custom: next });
+      return !!(res && res.ok);
+    } catch (e) { return false; }
   }
 
   /* ---------- 9:16 폰 배경화면 (1080×1920) 그리기 ----------
@@ -7280,13 +7360,15 @@
 
   /* 같은 화면 상태에서 '글귀만' 바꾼 사본 — 저장값(state.me)은 건드리지 않습니다.
    *  · 글귀가 꺼져 있어도 배경은 만들 수 있게, 그림에만 唯我獨尊을 세울 때 씁니다. */
-  function posterStateWith(state, soloId) {
+  function posterStateWith(state, soloId, dailyText) {
     var st = state || {};
     var me = st.me || {};
     var gear = (BM.gear && BM.gear.gearOf) ? BM.gear.gearOf(me) : ((me.theme && me.theme.gear) || {});
     gear = gear || {};
     gear.custom = normalizeCustom(gear.custom);
     gear.custom.solo = normalizeSolo(soloId);
+    /* 2026-12-09 18:00 — 그림에만 담을 '매일 할 운동'(입력칸 글자)도 같은 사본으로 */
+    if (dailyText != null) gear.custom.daily = normalizeDaily(dailyText);
     var me2 = {};
     for (var k in me) if (Object.prototype.hasOwnProperty.call(me, k)) me2[k] = me[k];
     me2.theme = {};
@@ -7377,6 +7459,18 @@
     });
   }
 
+  /* 미리보기 시트의 맨 아래 한 줄 — 그림에 무엇이 담겼는지(입력칸 글자·유아독존) */
+  function posterNoteText(m) {
+    var bits = [];
+    if (m && m.autoDaily) {
+      bits.push('입력칸에 적던 ‘' + String(m.autoDaily).replace(/\s*\n\s*/g, ' · ') + '’도 함께 담았어요' +
+        (m.dailySaved ? ' · 저장도 해 두었어요' : ''));
+    }
+    if (m && m.soloAdded) bits.push('글귀가 꺼져 있어 唯我獨尊으로 담았어요 · 다른 글귀는 라켓 꾸미기에서 고를 수 있어요');
+    bits.push('1080×1920 PNG · 잠금 화면·홈 화면 어디에나');
+    return bits.join(' · ');
+  }
+
   /* 미리보기 시트의 속 — 그림·안내·두 단추·돌아가기 */
   function posterSheetBody(m) {
     var url = (m && m.url) || '';
@@ -7391,9 +7485,7 @@
         '<button type="button" class="rkprev__b rkprev__b--save" data-rk-prev-file>📥 파일로 저장</button>' +
         '<button type="button" class="rkprev__b" data-rk-prev-share>📤 다른 앱으로 공유</button>' +
       '</div>' +
-      '<p class="rkprev__note">' + (m && m.soloAdded
-        ? '글귀가 꺼져 있어 唯我獨尊으로 담았어요 · 다른 글귀는 라켓 꾸미기에서 고를 수 있어요'
-        : '1080×1920 PNG · 잠금 화면·홈 화면 어디에나') + '</p>' +
+      '<p class="rkprev__note">' + posterNoteText(m) + '</p>' +
       '<button type="button" class="linkbtn mt8" data-rk-prev-back>🏸 라켓 꾸미기로 돌아가기</button>' +
       '</div>';
   }
@@ -7466,7 +7558,10 @@
     return true;
   }
 
-  /* 단추 → 1080×1920 그림 → 미리보기 시트 */
+  /* 단추 → 1080×1920 그림 → 미리보기 시트
+   *  2026-12-09 18:00 점검 (②) — 옆 '저장'을 누르지 않아도 입력칸에 적던 글자를 그림에 담습니다.
+   *   · 입력칸은 이 시트(host) 안에 있으니 부르는 쪽에서 따로 넘길 필요가 없습니다.
+   *   · 저장값은 그림을 다 뜬 뒤에 조용히 맞춥니다 — 3D 스냅샷을 방해하지 않게. */
   function savePoster(host, ctx, btn) {
     if (!ctx || !ctx.store) return false;
     if (!hasDom || !BM.ui || !BM.ui.openSheet) {
@@ -7475,6 +7570,13 @@
     }
     var state = ctx.store.state;
     var soloAdded = !soloOf(customOf(state.me));
+    var typedIn = host && host.querySelector ? host.querySelector('[data-rk-daily-input]') : null;
+    var typed = typedIn ? normalizeDaily(typedIn.value) : '';
+    var pendingDaily = typed && typed !== normalizeDaily(customOf(state.me).daily) ? typed : '';
+    if (pendingDaily) {
+      /* 그림용 사본에만 먼저 담습니다(저장값은 아래에서 따로) */
+      state = posterStateWith(state, soloOf(customOf(state.me)) ? customOf(state.me).solo : 'none', pendingDaily);
+    }
     var cv = null;
     var url = '';
     /* Day 12 — 그림을 그리는 동안 단추를 잠급니다 */
@@ -7495,7 +7597,10 @@
       if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
       return false;
     }
-    posterPrev = { canvas: cv, url: url, name: posterName(), soloAdded: soloAdded };
+    /* 그림을 다 뜬 뒤 — 입력칸 글자를 저장값에도 맞춰 둡니다(토스트·다시 그리기 없이). */
+    var dailySaved = pendingDaily ? syncDailyQuiet(ctx, pendingDaily) : false;
+    posterPrev = { canvas: cv, url: url, name: posterName(), soloAdded: soloAdded,
+      autoDaily: pendingDaily, dailySaved: dailySaved };
     var wrap = BM.ui.openSheet({
       title: '📱 폰 배경화면 저장',
       body: posterSheetBody(posterPrev),
