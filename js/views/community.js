@@ -751,6 +751,75 @@
     el.textContent = past ? '이미 지난 시간이에요 · 다른 시간이나 내일을 골라 주세요' : '';
   }
 
+  /* ---------- '⚡ 번개' 글쓰기 빠른 선택 (2026-12-09 12:00 점검) ----------
+   * "급히 한 게임 구할 때 시간·장소를 손으로 쳐야 한다"는 점검. 말머리를 '⚡ 번개'로 고르면
+   * 오늘/내일 시간 칩과 내 체육관 칩을 바로 띄웁니다.
+   *  · 누르면 고른 값만 바뀌고(화면 다시 안 그림 → 글자 치던 커서 유지), 같은 칩을 다시 누르면 지움.
+   *  · 고른 값은 한 줄로 미리 보이고, 올리면 본문 앞머리에 그대로 붙습니다(D.boltBody). */
+  function boltWhenChips(cur, now) {
+    return D.boltQuickWhens(now).map(function (q) {
+      var on = String(cur || '') === q.value;
+      return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + (q.past ? ' is-past' : '') + '"' +
+        ' data-boltwhen-val="' + U.esc(q.value) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        (q.past ? ' aria-disabled="true" title="이미 지난 시간이에요"' : '') + '>' +
+        U.esc(q.label) + (q.past ? '<i class="chip__tag">지남</i>' : '') + '</button>';
+    }).join('');
+  }
+
+  /* 내 체육관 칩 — 프로필 '주 체육관'·즐겨찾기를 먼저, 없으면 아무것도 그리지 않습니다 */
+  function boltGymChips(state, cur) {
+    var list = gymQuickPicks(state).slice(0, 4);
+    if (!list.length) return '<span class="muted sm">MY › 내 체육관을 정해 두면 여기서 한 번에 골라요</span>';
+    return list.map(function (q) {
+      var on = q.name === String(cur || '');
+      return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '"' +
+        ' data-boltgym-val="' + U.esc(q.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        U.esc(q.name) + ' <small>' + U.esc(GYM_PICK_LABEL[q.kind] || '') + '</small></button>';
+    }).join('');
+  }
+
+  function boltOutText(b) {
+    var n = D.normalizeBolt(b);
+    var head = [n.when, n.place].filter(Boolean).join(' · ');
+    return head ? '⚡ ' + head : '시간이나 체육관을 고르면 글 앞에 한 줄로 붙어요';
+  }
+
+  function boltFields(picked, state, now) {
+    var on = picked === D.BOLT.topic;
+    var b = D.normalizeBolt((state.ui && state.ui.composerBolt) || {});
+    return '<div class="boltform" data-boltform' + (on ? '' : ' hidden') + '>' +
+      '<p class="boltform__t">' + UI.icon('bolt') + U.esc(D.BOLT.label) +
+      ' <small>시간·체육관만 골라도 올라가요</small></p>' +
+      '<p class="boltform__lab">언제</p>' +
+      '<div class="chips boltform__chips" data-boltwhen>' + boltWhenChips(b.when, now) + '</div>' +
+      '<p class="boltform__lab">어디서</p>' +
+      '<div class="chips boltform__chips" data-boltgyms>' + boltGymChips(state, b.place) + '</div>' +
+      '<p class="boltform__out' + (D.boltFilled(b) ? '' : ' is-empty') + '" data-boltout>' +
+        U.esc(boltOutText(b)) + '</p>' +
+      '</div>';
+  }
+
+  /* 칩의 켜짐과 미리보기 한 줄만 다시 칩니다 (화면을 다시 그리지 않아 글자 치던 커서가 그대로) */
+  function paintBolt(root, b) {
+    if (!root) return;
+    var n = D.normalizeBolt(b || {});
+    UI.$$('[data-boltwhen-val]', root).forEach(function (el) {
+      var on = el.getAttribute('data-boltwhen-val') === n.when;
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    UI.$$('[data-boltgym-val]', root).forEach(function (el) {
+      var on = el.getAttribute('data-boltgym-val') === n.place;
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var out = root.querySelector('[data-boltout]');
+    if (out) {
+      out.textContent = boltOutText(n);
+      out.classList.toggle('is-empty', !D.boltFilled(n));
+    }
+  }
+
   function meetFields(picked, state, now) {
     var nowv = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
     var m = (state.ui && state.ui.composerMeet) || {};
@@ -1095,6 +1164,7 @@
         '<div class="chips topicpick" data-topics data-tag="' + U.esc(picked) + '">' + topicChips(picked, 'data-topic', false) + '</div>' +
         '<p class="topicpick__hint" data-topichint>' + U.esc(topicHint(picked)) + '</p></div>' +
         meetFields(picked, state, now) +
+        boltFields(picked, state, now) +
         gymFields(picked, state) +
         '<div class="row between mt8"><span class="muted sm">욕설·비방은 자제해 주세요</span>' +
         '<button class="btn btn--primary btn--sm" data-act="post">' + UI.icon('send') + '올리기</button></div>' +
@@ -1189,6 +1259,35 @@
           UI.haptic(6);
           return;
         }
+        /* ⚡ 번개 빠른 선택 칩 (2026-12-09 12:00 점검) — 오늘/내일 시간 */
+        var bwc = ev.target.closest('[data-boltwhen-val]');
+        if (bwc) {
+          ev.preventDefault();
+          if (bwc.classList.contains('is-past') || bwc.getAttribute('aria-disabled') === 'true') {
+            UI.toast('이미 지난 시간이에요 · 내일 시간을 골라 주세요', 'error');
+            UI.haptic(4);
+            return;
+          }
+          var bcur = D.normalizeBolt((ctx.store.state.ui && ctx.store.state.ui.composerBolt) || {});
+          var bv = bwc.getAttribute('data-boltwhen-val') || '';
+          var bnext = bcur.when === bv ? '' : bv;
+          ctx.actions.setComposerBolt('when', bnext);
+          paintBolt(root, { when: bnext, place: bcur.place });
+          UI.haptic(6);
+          return;
+        }
+        /* ⚡ 번개 빠른 선택 칩 — 내 체육관 */
+        var bgc = ev.target.closest('[data-boltgym-val]');
+        if (bgc) {
+          ev.preventDefault();
+          var gcur = D.normalizeBolt((ctx.store.state.ui && ctx.store.state.ui.composerBolt) || {});
+          var gv2 = bgc.getAttribute('data-boltgym-val') || '';
+          var gnext2 = gcur.place === gv2 ? '' : gv2;
+          ctx.actions.setComposerBolt('place', gnext2);
+          paintBolt(root, { when: gcur.when, place: gnext2 });
+          UI.haptic(6);
+          return;
+        }
         /* 말머리 고르기 (작성) — 한 개만 켜집니다 */
         /* 게스트 모집의 '어디 체육관' — 지도에서 골라 채웁니다 */
         if (ev.target.closest('[data-act="pick-gym"]')) {
@@ -1226,6 +1325,9 @@
           /* v1.79 — '체육관 후기' 칸도 말머리를 따라 열고 닫습니다 */
           var gf = root.querySelector('[data-gymform]');
           if (gf) gf.hidden = tag !== D.GYM_REVIEW.topic;
+          /* 2026-12-09 12:00 — '⚡ 번개' 빠른 선택 칸도 말머리를 따라 열고 닫습니다 */
+          var bf = root.querySelector('[data-boltform]');
+          if (bf) bf.hidden = tag !== D.BOLT.topic;
           /* 본문 없이 모집 칸만 채워도 올라간다고 입력칸 안내도 같이 바꿉니다 */
           var hintTa = root.querySelector('[data-composer]');
           if (hintTa) hintTa.placeholder = composerHint(tag);
@@ -1586,7 +1688,7 @@
           var ta = root.querySelector('[data-composer]');
           var text = ta ? ta.value : '';
           var st = ctx.store.state;
-          var res = ctx.actions.createPost(text, st.ui.composerTopic, st.ui.composerMeet, st.ui.composerGym);
+          var res = ctx.actions.createPost(text, st.ui.composerTopic, st.ui.composerMeet, st.ui.composerGym, st.ui.composerBolt);
           if (res.ok) {
             lastPostAt = Date.now();
             if (postBtn) {
@@ -1626,12 +1728,16 @@
             });
             var gf = root.querySelector('[data-gymform]');
             if (gf) gf.hidden = true;
+            /* 2026-12-09 12:00 — ⚡ 번개 빠른 선택도 비우고 접습니다 */
+            paintBolt(root, { when: '', place: '' });
+            var bff = root.querySelector('[data-boltform]');
+            if (bff) bff.hidden = true;
             /* 올린 글이 지금 거르는 말머리와 다르면 전체로 돌아가 방금 글을 보여 줍니다 */
             if (topicFilter !== '전체' && topicFilter !== res.topic) {
               topicFilter = '전체';
               paintTopicFilter(root, ctx.store.state);
             }
-            UI.toast(res.gym ? D.GYM_REVIEW.label + '를 올렸어요' : (res.meet ? D.MEET.cardLabel + '을 올렸어요' : '글을 올렸어요')); UI.haptic(10);
+            UI.toast(res.gym ? D.GYM_REVIEW.label + '를 올렸어요' : (res.meet ? D.MEET.cardLabel + '을 올렸어요' : (res.bolt ? D.BOLT.label + '를 올렸어요' : '글을 올렸어요'))); UI.haptic(10);
           }
           else if (res.reason === 'empty') UI.toast('내용을 입력해 주세요');
           /* 2026-12-06 저녁 점검 — 화면에서 막아 둔 지난 시간이 손으로 적혀 들어온 경우 */

@@ -1106,6 +1106,11 @@
       '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div>';
   }
 
+  /* 관절 보호 체크 (12/9 06:00 동호인 점검으로 정리)
+   *  · 예전에는 오늘 '허리'를 남겨도 카드 6장이 모두 펼쳐진 채 몸통 코어가 5번째에 있어
+   *    접기를 펼치면 5,000px 넘게 스크롤해야 했습니다.
+   *  · 이제 오늘 고른 통증 부위 카드를 맨 위에 세우고, 지난 기록·보조 프로그램은
+   *    '지난 기록 · 보조 프로그램 펼쳐 보기' 한 접기에 접어 둡니다(오늘 부위가 없으면 예전 그대로). */
   function guardFold(an) {
     var g = an && an.guard;
     if (!g) return '';
@@ -1116,29 +1121,75 @@
     });
     var pr = an && an.pronation;
     var prHtml = pronationBlock(pr);
-    var akHtml = ankleBlock(an && an.ankle);
+    var ak = an && an.ankle;
+    var gd = an && an.gird;
+    var akHtml = ankleBlock(ak);
     var trHtml = trunkBlock(an && an.trunk);
-    var gdHtml = girdBlock(an && an.gird);
+    var gdHtml = girdBlock(gd);
     if (!blocks.length && !prHtml && !akHtml && !trHtml && !gdHtml) return '';
-    var small = [g.label, (pr && pr.on) ? pr.label : '', akHtml ? '발목 균형' : '', trHtml ? '몸통 코어' : '', gdHtml ? '어깨 프로그램' : ''].filter(Boolean).join(' · ');
-    /* 발목 균형 카드는 같은 하체 카드 바로 아래에 붙입니다 — 오늘 발목 통증이면 맨 위로 */
-    var body = blocks.map(guardBlock);
+
+    /* 카드마다 '오늘 고른 부위로 켜졌는지'를 함께 들고 다닙니다 (today) */
+    var items = blocks.map(function (b) {
+      return {
+        html: guardBlock(b), block: b,
+        short: b.label || (b.areas ? b.areas.join('·') : ''),
+        today: !!(b.painToday && b.painToday.length)
+      };
+    });
     if (akHtml) {
-      var akAt = blocks.indexOf(g.lower);
-      if (akAt >= 0 && g.lower.on) body.splice(akAt + 1, 0, akHtml);
-      else if (an.ankle && an.ankle.level === 'pain') body.unshift(akHtml);
-      else body.push(akHtml);
+      var akItem = { html: akHtml, short: '발목 균형', today: !!(ak && ak.level === 'pain') };
+      var lowerAt = -1;
+      items.forEach(function (it, i) { if (it.block === g.lower) lowerAt = i; });
+      /* 발목 균형 카드는 같은 하체 카드 바로 아래에 붙입니다 — 오늘 발목 통증이면 맨 위로 */
+      if (lowerAt >= 0) items.splice(lowerAt + 1, 0, akItem);
+      else if (akItem.today) items.unshift(akItem);
+      else items.push(akItem);
     }
-    if (trHtml) body.push(trHtml);
+    if (trHtml) items.push({ html: trHtml, short: '몸통 코어', today: !!(an.trunk && an.trunk.level === 'pain') });
     /* 어깨 프로그램 — 어깨 통증 날은 맨 위, 그 밖엔 맨 아래 (bm-v1.162.0) */
     if (gdHtml) {
-      if (an.gird.level === 'pain') body.unshift(gdHtml);
-      else body.push(gdHtml);
+      var gdItem = { html: gdHtml, short: '어깨 프로그램', today: !!(gd && gd.level === 'pain') };
+      if (gdItem.today) items.unshift(gdItem);
+      else items.push(gdItem);
     }
+
+    var todayItems = items.filter(function (it) { return it.today; });
+    var restItems = items.filter(function (it) { return !it.today; });
+    /* 허리 통증 날은 '몸통 코어 · 허리 보호'를 오늘 카드 맨 앞으로 (연쇄 보호보다 먼저) */
+    if (an.trunk && an.trunk.level === 'pain') {
+      for (var ti = 0; ti < todayItems.length; ti++) {
+        if (todayItems[ti].short === '몸통 코어') {
+          if (ti > 0) todayItems.unshift(todayItems.splice(ti, 1)[0]);
+          break;
+        }
+      }
+    }
+    var painNow = (g.painToday || []).filter(Boolean);
+    /* 오늘 고른 부위가 있고 접어 둘 카드도 있으면 — 오늘 카드 먼저, 나머지는 한 접기 */
+    var nested = todayItems.length && restItems.length;
+    var body = '';
+    if (nested) {
+      var restNames = restItems.map(function (it) { return it.short || ''; }).filter(Boolean);
+      if (prHtml) restNames.push('전완 회내');
+      var restLabel = restNames.length > 2
+        ? restNames.slice(0, 2).join(' · ') + ' 외 ' + (restNames.length - 2) + '개'
+        : restNames.join(' · ');
+      body = '<p class="hint guardnow" data-guard-today>' + UI.icon('check') + ' 오늘 고른 <b>' +
+        U.esc(painNow.join('·') || todayItems[0].short || '부위') + '</b>부터 확인하세요.</p>' +
+        todayItems.map(function (it) { return it.html; }).join('') +
+        '<details class="fold fold--ai fold--more" data-fold="guard-more">' +
+        '<summary class="fold__sum"><span>지난 기록 · 보조 프로그램 <small>' + U.esc(restLabel) + '</small></span>' +
+        '<i class="fold__val">' + restNames.length + '개</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+        '<div class="fold__body fold__body--nested">' + restItems.map(function (it) { return it.html; }).join('') + prHtml + '</div></details>';
+    } else {
+      body = items.map(function (it) { return it.html; }).join('');
+    }
+    var small = [(painNow.length ? '오늘 ' + painNow.join('·') : ''), g.label, (pr && pr.on) ? pr.label : '',
+      akHtml ? '발목 균형' : '', trHtml ? '몸통 코어' : '', gdHtml ? '어깨 프로그램' : ''].filter(Boolean).join(' · ');
     return '<details class="fold fold--ai" data-fold="guard">' +
       '<summary class="fold__sum"><span>관절 보호 체크 <small>' + U.esc(small || (pr && pr.title) || '') + '</small></span>' +
       '<i class="fold__val">' + (blocks.length ? blocks.length + '부위' : '교정') + '</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
-      '<div class="fold__body">' + body.join('') + prHtml + '</div></details>';
+      '<div class="fold__body">' + body + (nested ? '' : prHtml) + '</div></details>';
   }
 
   /* 발목 다시 접질리지 않게 — 균형 3단계 (bm-v1.151.0)
@@ -1437,7 +1488,7 @@
         '<button type="button" class="sharebar__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
       '</div>' +
       '<div class="sharebar__acts">' +
-        '<button type="button" class="btn btn--primary grow" data-act="share-card" data-sc-mode="today" data-sc-design="smash">' + UI.icon('camera') + '스매시 임팩트로 공유</button></div>' +
+        '<button type="button" class="btn btn--primary grow" data-act="share-card" data-sc-mode="today" data-sc-design="smash">' + UI.icon('camera') + '스매시 임팩트 공유 카드 열기</button></div>' +
       '<button type="button" class="sharebar__alt" data-act="share-log">' + UI.icon('community') + '커뮤니티에 오늘 운동 공유</button>' +
       /* bm-v1.112.0 — 카드를 열기 전에 '내 3D 라켓'을 넣을지 바로 고릅니다(설정은 기기에 기억) */
       '<button type="button" class="sharebar__rkbtn' + (rkOn ? ' is-on' : '') + '" data-act="toggle-racket"' +
@@ -1445,8 +1496,8 @@
         ' title="내 커스텀 라켓·세트 배지·그립 각인을 공유 카드에 함께 담아요">' +
         '<span aria-hidden="true">🏸</span>내 3D 라켓 함께 담기 <b>' + (rkOn ? '켜짐' : '꺼짐') + '</b></button>' +
       '<p class="sharebar__hint">' + (rkOn
-        ? '내 커스텀 라켓이 터지는 <b>스매시 임팩트</b> 카드로 바로 만들어요'
-        : '라켓 없이 오늘 기록만 담백하게 담은 카드로 만들어요') + '</p></div>';
+        ? '누르면 공유 카드 미리보기가 열려요 · 내 라켓이 터지는 스매시 임팩트 카드'
+        : '누르면 공유 카드 미리보기가 열려요 · 라켓 없이 기록만 담백하게') + '</p></div>';
   }
 
   /* ---------- 인스타 공유 입구 (bm-v1.62.0) ----------
@@ -1520,6 +1571,10 @@
     if (rec.minutes) bits.push(rec.minutes + '분');
     if (rec.cond != null && rec.cond !== '') bits.push('컨디션 ' + D.condRangeText(rec.cond));
     if (rec.intensity != null && rec.intensity !== '') bits.push('강도 ' + rec.intensity);
+    /* 12/9 06:00 점검 — 오늘 고른 아픈 부위가 저장 직후 요약에서 빠져 있었습니다
+     *  ('12/9 일지 · 컨디션 5~6점 · 풋워크.' 만 남음). 이제 '허리 통증'처럼 함께 적습니다. */
+    var pain = U.uniq((rec.pain || []).filter(Boolean));
+    if (pain.length) bits.push(pain.slice(0, 2).join('·') + ' 통증');
     /* bm-v1.132.0 — 훈련도 함께 채우므로 미리보기에도 훈련 이름을 넣습니다 */
     var done = fillDoneOf(rec);
     if (done.length) bits.push(done.slice(0, 2).join('·') + (done.length > 2 ? ' +' + (done.length - 2) : ''));
@@ -1530,7 +1585,11 @@
 
   function quickFillSig(state) {
     var rec = lastFillSource(state);
-    return rec ? String(rec.id || '') + '|' + String(rec.date || '') : '';
+    var last = justSavedFillSource(state);
+    /* 2026-12-09 — 저장 직후 '방금 저장한 오늘 기록' 줄이 그 자리에서 서도록,
+     *  방금 저장한 일지도 서명에 넣습니다(예전엔 지난 운동만 보아 새 줄이 늦게 떴습니다). */
+    return (rec ? String(rec.id || '') + '|' + String(rec.date || '') : '') +
+      '#' + (last ? String(last.id || '') : '');
   }
 
   /* 저장 직후에만 폼 맨 위에 남기는 한 줄 (bm-v1.135.0)
@@ -1572,16 +1631,41 @@
 
   function quickFillBar(state) {
     var rec = lastFillSource(state);
-    if (!rec) return '';
-    var patch = fillPatchOf(rec);
-    if (!Object.keys(patch).length) return '';
-    return '<div class="quickfill" data-quickfill>' +
-      '<button type="button" class="quickfill__btn" data-act="quick-fill"' +
-      ' aria-label="지난 운동 그대로 채우기">' +
-      '<span class="quickfill__ico" aria-hidden="true">⚡</span>' +
-      '<span class="quickfill__t"><b>지난 운동 그대로 채우기</b>' +
-      '<small>' + U.esc(fillSummary(rec)) + '</small></span>' +
-      UI.icon('arrow', 'quickfill__car') + '</button></div>';
+    var patch = rec ? fillPatchOf(rec) : null;
+    var hasPrimary = !!(rec && patch && Object.keys(patch).length);
+    var last = justSavedFillSource(state);
+    if (last && rec && String(last.id) === String(rec.id)) last = null;
+    if (!hasPrimary && !last) return '';
+    var primary = hasPrimary
+      ? '<button type="button" class="quickfill__btn" data-act="quick-fill"' +
+        ' aria-label="지난 운동 그대로 채우기">' +
+        '<span class="quickfill__ico" aria-hidden="true">⚡</span>' +
+        '<span class="quickfill__t"><b>지난 운동 그대로 채우기</b>' +
+        '<small>' + U.esc(fillSummary(rec)) + '</small></span>' +
+        UI.icon('arrow', 'quickfill__car') + '</button>'
+      : '';
+    /* 2026-12-09 18:00 점검 — 방금 저장한 오늘 일지가 있으면 그것도 한 줄로 보입니다.
+     *  · '지난 운동'은 오늘 이전 기록을 가리키므로(같은 날 중복 저장 방지), 어제(12/8) 값만
+     *    남아 방금 쓴 기록이 사라진 것처럼 보였습니다.
+     *  · '한 번 더 칠 때' 쓸 길을 방금 저장한 기록으로 따로 두어 저장 흐름과 이어 줍니다. */
+    var secondary = last
+      ? '<button type="button" class="quickfill__btn quickfill__last" data-act="quick-fill-last"' +
+        ' aria-label="방금 저장한 오늘 기록 그대로 채우기">' +
+        '<span class="quickfill__ico" aria-hidden="true">📝</span>' +
+        '<span class="quickfill__t"><b>방금 저장한 오늘 기록 그대로 채우기</b>' +
+        '<small>' + U.esc(fillSummary(last)) + '</small></span>' +
+        UI.icon('arrow', 'quickfill__car') + '</button>'
+      : '';
+    return '<div class="quickfill' + (primary && secondary ? ' quickfill--pair' : '') + '" data-quickfill>' +
+      primary + secondary + '</div>';
+  }
+
+  /* 방금 저장한 오늘 일지 — 채울 값이 하나라도 있을 때면 "한 번 더" 칠 때 바로 이어 쓸 수 있게.
+   *  · 새 값을 하나라도 고르면 store 가 lastSavedLog 를 지우므로, 이 줄도 함께 사라집니다. */
+  function justSavedFillSource(state) {
+    var rec = state && state.ui && state.ui.lastSavedLog;
+    if (!rec || !rec.id) return null;
+    return Object.keys(fillPatchOf(rec)).length ? rec : null;
   }
 
   function shareRecordOf(state, entry) {
@@ -3259,6 +3343,19 @@
           UI.toast('지난 운동 그대로 채웠어요 · 고치고 저장만 누르면 돼요');
           return;
         }
+        /* 2026-12-09 18:00 점검 — 방금 저장한 오늘 기록 그대로 채우기(같은 날 한 번 더) */
+        if (ev.target.closest('[data-act="quick-fill-last"]')) {
+          ev.preventDefault();
+          var savedRec = justSavedFillSource(ctx.store.state);
+          var savedPatch = fillPatchOf(savedRec);
+          if (!savedRec) { UI.toast('방금 저장한 기록이 없어요'); return; }
+          if (!Object.keys(savedPatch).length) { UI.toast('방금 저장한 기록에 채울 값이 없어요'); return; }
+          ctx.actions.setDraft(savedPatch);
+          if (ctx.repaint) ctx.repaint();
+          UI.haptic(12);
+          UI.toast('방금 저장한 오늘 기록으로 채웠어요 · 고치고 저장만 누르면 돼요');
+          return;
+        }
         if (ev.target.closest('[data-act="save-log"]')) {
           ev.preventDefault();
           ctx.saveLog(ev.target.closest('[data-act="save-log"]'));
@@ -3452,8 +3549,8 @@
           }
           var hintEl = rkBtn && rkBtn.parentNode ? rkBtn.parentNode.querySelector('.sharebar__hint') : null;
           if (hintEl) hintEl.textContent = nextOn
-            ? '내 커스텀 라켓이 터지는 스매시 임팩트 카드로 바로 만들어요'
-            : '라켓 없이 오늘 기록만 담백하게 담은 카드로 만들어요';
+            ? '누르면 공유 카드 미리보기가 열려요 · 내 라켓이 터지는 스매시 임팩트 카드'
+            : '누르면 공유 카드 미리보기가 열려요 · 라켓 없이 기록만 담백하게';
           UI.toast(nextOn ? '내 3D 라켓을 함께 담을게요' : '라켓 없이 기록만 담을게요');
           return;
         }
@@ -3729,6 +3826,7 @@
   view.fillDoneOf = fillDoneOf;
   view.fillSummary = fillSummary;
   view.quickFillBar = quickFillBar;
+  view.justSavedFillSource = justSavedFillSource;   /* 2026-12-09: 방금 저장한 오늘 일지로 채우기 */
   view.quickFillSlot = quickFillSlot;
   view.quickFillSig = quickFillSig;
   view.shareRecordOf = shareRecordOf;           /* v1.62: 입구별로 열 일지 고르기 */

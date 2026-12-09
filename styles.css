@@ -2893,6 +2893,22 @@ summary { display: list-item; }
 .fold--more .fold__body > .fold:first-child { margin-top: 6px; border-top: 0; }
 .fold--more .fold__body > .fold .fold__sum { min-height: 46px; }
 
+/* 12/9 06:00 점검 — 관절 보호 체크: 오늘 고른 부위 카드를 맨 위에, 나머지는 한 접기에 */
+.guardnow { display: flex; align-items: flex-start; gap: 6px; margin: 2px 0 4px; font-size: 11.5px; }
+.guardnow .ico { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; color: var(--good, #2f9e6b); }
+.guardnow b { color: var(--text); }
+.fold__body--nested > .planbox:first-child { margin-top: 4px; }
+
+/* 12/9 06:00 점검 — 코치 피드백 대화 상단 한 줄 (일반 매칭 대화와 구분) */
+.dmcoach {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0; padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card, #fff);
+}
+.dmcoach__pill { flex: 0 0 auto; }
+.dmcoach__t { flex: 1; min-width: 0; font-size: 11px; color: var(--muted); line-height: 1.45; }
+
 /* bm-v1.135.0 — 저장 직후 폼 맨 위 한 줄(방금 저장했어요 · 아래 칸은 비워 뒀어요) */
 .savednote {
   display: flex; align-items: flex-start; gap: 8px;
@@ -3167,6 +3183,44 @@ summary { display: list-item; }
   animation: viewIn 140ms ease-out;
 }
 .viteform[hidden] { display: none; }
+
+/* ============================================================
+ * ⚡ 번개 글쓰기 빠른 선택 (2026-12-09 12:00 점검)
+ *  - 말머리 '⚡ 번개'를 고르면 열리는 시간·내 체육관 칩
+ *  - 모집 칸(viteform)보다 가볍게: 입력칸 없이 칩과 미리보기 한 줄만
+ * ============================================================ */
+.boltform {
+  margin-top: 10px; padding: 10px 12px;
+  border: 1px dashed var(--accent-line); border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  animation: viewIn 140ms ease-out;
+}
+.boltform[hidden] { display: none; }
+.boltform__t {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 800; color: var(--text-2); letter-spacing: -0.1px;
+}
+.boltform__t .ico { flex: 0 0 auto; width: 14px; height: 14px; color: var(--accent); }
+.boltform__t small { font-weight: 700; color: var(--muted); }
+.boltform__lab { margin: 8px 0 0; font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.1px; }
+.boltform__chips { margin-top: 5px; }
+.boltform__chips .chip { flex: 0 1 auto; }
+.boltform__chips .chip small { font-weight: 700; color: var(--muted); }
+/* 이미 지난 '오늘' 시간대 — 모집 일시 칩과 같은 모양으로 흐리게 */
+.boltform__chips .chip.is-past {
+  border-style: dashed; border-color: var(--line-2); background: transparent;
+  color: var(--muted); opacity: 0.72;
+}
+.boltform__chips .chip.is-past .chip__tag {
+  font-style: normal; font-size: 9.5px; font-weight: 800; line-height: 1;
+  padding: 2px 5px; border-radius: 999px;
+  border: 1px solid var(--line-2); color: var(--muted);
+}
+.boltform__out {
+  margin: 9px 0 0; font-size: 11.6px; font-weight: 800; color: var(--text-2);
+  letter-spacing: -0.2px; word-break: keep-all;
+}
+.boltform__out.is-empty { font-weight: 700; color: var(--muted); }
 .viteform__t {
   display: flex; align-items: center; gap: 6px;
   font-size: 11.5px; font-weight: 800; color: var(--text-2); letter-spacing: -0.1px;
@@ -10977,3 +11031,56 @@ html, body {
   .rkprev__b { font-size: 11.6px; gap: 2px; min-height: 46px; }
   .rkprev__tip { font-size: 11.6px; padding: 9px 10px; }
 }
+
+/* ============================================================
+ * 2026-12-09 18:00 점검 — 3D 아래 두 줄 접기 (각오 배경 · 저장·공유)
+ *   · 3D 쇼룸 아래로 각오 배경 카드 · 자랑/공유 카드 · 3D 랠리 · 폰 바탕화면이 모두
+ *     펼쳐져 있어, 프레임/거트/그립 파츠를 고르려면 한참 내려야 했습니다.
+ *   · 이제 파츠 목록 바로 위에 한 줄 요약 두 개만 서고, 누르면 그 자리에서 펼칩니다.
+ *   · 요약 줄은 테마 색을 따르고(--text·--line), 안쪽 카드의 생김새는 그대로 둡니다.
+ * ============================================================ */
+/* .rksheet 가 grid(gap 14px) — 따로 margin 을 주지 않습니다 */
+.rkfold { margin: 0; min-width: 0; }
+/* 접힌 채로도 안쪽 카드가 폭을 밀어내지 않게(320px 가로 넘침 방지) */
+.rkfold:not([open]) > .rkfold__body { display: none; }
+.rkfold__sum {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 46px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text); cursor: pointer;
+  list-style: none;
+  -webkit-appearance: none; appearance: none;
+}
+.rkfold__sum::-webkit-details-marker { display: none; }
+.rkfold__sum::marker { content: ''; }
+.rkfold__sum:active { transform: scale(0.995); }
+.rkfold__t {
+  flex: none; font-size: 12.6px; font-weight: 900;
+  letter-spacing: -0.2px; white-space: nowrap;
+}
+.rkfold__now {
+  flex: 1 1 auto; min-width: 0; text-align: right;
+  font-size: 10.8px; font-weight: 700; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rkfold__car {
+  flex: none; width: 16px; text-align: center;
+  font-size: 12px; font-weight: 900; color: var(--accent);
+  transition: transform 140ms ease;
+}
+.rkfold[open] > .rkfold__sum {
+  border-radius: 14px 14px 0 0;
+  border-bottom-color: transparent;
+}
+.rkfold[open] .rkfold__car { transform: rotate(180deg); }
+.rkfold__body { padding-top: 2px; }
+
+/* ---------- 일지: 방금 저장한 오늘 기록 그대로 채우기 (같은 날 한 번 더) ---------- */
+.quickfill--pair .quickfill__btn + .quickfill__btn { margin-top: 6px; }
+.quickfill__last {
+  border-style: solid;
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.quickfill__last .quickfill__car { color: var(--muted); }

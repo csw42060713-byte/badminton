@@ -236,9 +236,14 @@
         matchSort: 'score',      /* score(궁합순) · recent(최근순) */
         matchFilterOpen: '',     /* 펼친 필터 줄 (level · region · discipline · gender) */
         chatRoom: null, chatOther: '', chatOpen: false, chatDraft: '',
+        /* 12/9 06:00 점검 — 코치 '피드백 요청'으로 열린 대화를 일반 매칭 대화와 구분합니다 */
+        chatCoach: '',
         coachTab: '', coachPlayer: null, composer: '', composerTopic: '자유', composerMeet: { when: '', place: '', cap: '', fee: '', level: '' },
         /* v1.79 — '체육관 후기' 작성 칸(체육관 이름 + 바닥·조명·주차·샤워) */
         composerGym: { name: '', floor: '', light: '', parking: '', shower: '' }, replyTo: null,
+        /* 2026-12-09 12:00 점검 — '⚡ 번개' 글쓰기 빠른 선택(오늘/내일 시간 · 내 체육관).
+         *  고른 값은 올릴 때 본문 앞머리에 붙습니다(새 시트 칸 없음). */
+        composerBolt: { when: '', place: '' },
         routineWeek: 0,          /* 초보자 루틴: 보고 있는 주차 (0이면 아직 덜 끝낸 주차) */
         editLogId: null,         /* 수정 중인 일지 ID (있으면 저장은 새 줄이 아니라 갱신) */
         lastSavedLog: null,      /* 방금 저장한 일지 → 커뮤니티 원탭 공유 */
@@ -1384,6 +1389,7 @@
         state.ui.composerTopic = '일지';
         state.ui.composerMeet = { when: '', place: '', cap: '', fee: '', level: '' };
         state.ui.composerGym = { name: '', floor: '', light: '', parking: '', shower: '' };
+        state.ui.composerBolt = { when: '', place: '' };
         state.ui.shareFill = { logId: String(r.id), text: r.text };
         commit();
         return { ok: true, id: r.id, text: r.text };
@@ -1645,12 +1651,17 @@
        * bm-v1.39.1: 모집 칸(언제·몇 명·어디 체육관)만 채우고 본문 한 줄을 비워도 올라갑니다.
        *  모집 글은 모집 정보만으로도 성립하기 때문입니다(현장에서 급하게 올리는 경우).
        *  본문도 모집 칸도 비어 있으면 지금처럼 empty로 막습니다. */
-      createPost: function (text, topic, meet, gym) {
+      createPost: function (text, topic, meet, gym, bolt) {
         /* 화면 입력칸(maxlength) 밖으로 들어온 아주 긴 글도 여기서 자릅니다 (bm-v1.41.1) */
         text = D.clampText(text, 300).trim();
         var tag = D.normalizeTopic(topic || state.ui.composerTopic);
         var mv = (tag === D.MEET.topic) ? D.normalizeMeet(meet || state.ui.composerMeet) : null;
         var hasMeet = D.meetFilled(mv);
+        /* 2026-12-09 12:00 점검 — '⚡ 번개'는 시간·내 체육관 칩으로 고른 값을 본문 앞머리에 붙입니다.
+         *  본문을 비워 두고 칩만 골라도 글이 됩니다(뒤에 '한 게임 하실 분?' 한 마디). */
+        var bv = (tag === D.BOLT.topic) ? D.normalizeBolt(bolt || state.ui.composerBolt) : null;
+        var hasBolt = D.boltFilled(bv);
+        if (hasBolt) text = D.boltBody(bv, text);
         /* v1.79 — '체육관 후기'는 체육관 이름·네 칸 중 하나만 적어도 올라갑니다.
          * 본문에는 같은 내용을 사람이 읽는 문장으로 넣어 예전 앱에서도 그대로 보입니다. */
         var gv = (tag === D.GYM_REVIEW.topic) ? D.normalizeGymReview(gym || state.ui.composerGym) : null;
@@ -1682,9 +1693,10 @@
         state.ui.composerTopic = '자유';
         state.ui.composerMeet = { when: '', place: '', cap: '', fee: '', level: '' };
         state.ui.composerGym = { name: '', floor: '', light: '', parking: '', shower: '' };
+        state.ui.composerBolt = { when: '', place: '' };
         state.ui.shareFill = null;         /* 2026-12-04 — 채워 둔 공유 글도 올렸으면 비웁니다 */
         commit();
-        return { ok: true, topic: tag, meet: plan.meet || null, gym: plan.gym || null, text: text };
+        return { ok: true, topic: tag, meet: plan.meet || null, gym: plan.gym || null, bolt: hasBolt ? bv : null, text: text };
       },
 
       /* ---------- 커뮤니티 내 글 삭제(취소) (bm-v1.40.1) ----------
@@ -2238,6 +2250,7 @@
         state.ui.chatOpen = true;
         state.ui.chatRoom = null;
         state.ui.chatDraft = '';
+        state.ui.chatCoach = '';
         emit();
       },
 
@@ -2245,6 +2258,7 @@
         state.ui.chatOpen = false;
         state.ui.chatRoom = null;
         state.ui.chatDraft = '';
+        state.ui.chatCoach = '';
         emit();
       },
 
@@ -2257,6 +2271,8 @@
         state.ui.chatOpen = true;
         state.ui.chatRoom = roomId || null;
         state.ui.chatOther = otherKey || '';
+        /* 대화 목록에서 다시 연 코치 방(coach_…)도 코치 피드백 대화로 알아봅니다 */
+        state.ui.chatCoach = (roomId && String(roomId).indexOf('coach_') === 0) ? (otherKey || '') : '';
         state.ui.chatDraft = draft || '';
         emit();
         return { ok: true, roomId: state.ui.chatRoom };
@@ -2274,6 +2290,7 @@
         state.ui.chatOpen = true;
         state.ui.chatRoom = roomId;
         state.ui.chatOther = '';
+        state.ui.chatCoach = '';
         state.ui.chatDraft = draft || '';
         emit();
         return { ok: true, roomId: roomId };
@@ -2292,6 +2309,7 @@
         state.ui.chatOpen = true;
         state.ui.chatRoom = existing ? existing.roomId : D.coachRoomId(me, coachKey);
         state.ui.chatOther = coachKey;
+        state.ui.chatCoach = coachKey;
         state.ui.chatDraft = draft || '';
         emit();
         return { ok: true, roomId: state.ui.chatRoom };
@@ -2300,6 +2318,7 @@
       closeChat: function () {
         state.ui.chatRoom = null;
         state.ui.chatDraft = '';
+        state.ui.chatCoach = '';
         emit();
       },
 
@@ -2851,6 +2870,15 @@
         var next = D.normalizeMeet(cur);
         next[field] = value;
         state.ui.composerMeet = D.normalizeMeet(next);
+      },
+
+      /* 2026-12-09 12:00 점검 — '⚡ 번개' 빠른 선택(시간 · 내 체육관).
+       * 화면은 여기에만 적고, 올릴 때 본문 앞머리로 붙입니다(createPost). */
+      setComposerBolt: function (field, value) {
+        if (field !== 'when' && field !== 'place') return;
+        var cur = D.normalizeBolt(state.ui.composerBolt || {});
+        cur[field] = value;
+        state.ui.composerBolt = D.normalizeBolt(cur);
       },
 
       /* v1.79 — '체육관 후기' 작성 칸(체육관 이름·바닥·조명·주차·샤워).

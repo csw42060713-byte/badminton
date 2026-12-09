@@ -4918,7 +4918,66 @@
       /* 부하 조언에도 같은 브레이크 문구를 맨 앞에 둡니다 */
       load.tips = [SELF_PACE.brake].concat(load.tips || []).slice(0, 2);
     }
-    insights = insights.slice(0, 6);
+    /* 12/9 06:00 동호인 점검 — 진단 여섯 줄 안에서 '오늘 저장한 것'을 앞에 세웁니다.
+     * 예전에는 지난 일지(12/5)의 약점으로 켜진 '스매시 타점·점프 힘'이 방금 고른
+     * '허리(통증) · 풋워크(약점)' 카드보다 앞에 서서, 오늘 적은 내용이 뒤로 밀렸습니다.
+     *   순서: 0 오늘 통증 · 1 강도·부하 안전 · 2 오늘 몸 상태 · 3 오늘 고른 약점 · 4 지난 기록 · 5 그 밖
+     *   여섯 줄에 들어가 있는 카드는 그대로 두고(지금까지의 보장), 오늘 카드가 지난 기록 카드에
+     *   밀려 잘렸을 때만 그 자리를 바꿉니다. */
+    var hasWeakWord = function (list, words) {
+      return (list || []).some(function (w) {
+        return (words || []).some(function (k) { return String(w).indexOf(k) >= 0; });
+      });
+    };
+    var pin = {};
+    var pinAt = function (label, p) {
+      if (!label) return;
+      if (pin[label] == null || p < pin[label]) pin[label] = p;
+    };
+    if (repeatedPain.length) pinAt('반복 통증: ' + repeatedPain.join(', '), 0);
+    if (painToday.length) pinAt('오늘 통증: ' + painToday.join(', '), 0);
+    if (trunk.on) pinAt(trunk.title, trunk.level === 'pain' ? 0 : (trunk.level === 'past' ? 4 : 2));
+    pinAt('어깨 브레이크', (shoulderBrake.level === 'pain' || shoulderBrake.level === 'note') ? 0 : 2);
+    if (pushOff.on) {
+      var pushToday = pushOff.level === 'note' ||
+        hasWeakWord(todayWeak, PUSH_OFF.footworkWords) || hasWeakWord(todayWeak, PUSH_OFF.forecourtWords);
+      pinAt('스플릿 스텝 첫발', pushOff.level === 'knee' ? 0 : (pushOff.level === 'kneePast' ? 4 : (pushToday ? 3 : 5)));
+    }
+    if (serveReturn.on) {
+      var serveToday = hasWeakWord(todayWeak, SERVE_RETURN.skillWords) || hasWeakWord(todayWeak, SERVE_RETURN.driveWords);
+      pinAt('리시브 첫발', serveReturn.level === 'note' ? 3 : (serveToday ? 3 : 4));
+    }
+    if (smashPoint.on) pinAt('스매시 타점·점프 힘', (smashPoint.level === 'note' || hasWeakWord(todayWeak, SMASH_POINT.weakWords)) ? 3 : 4);
+    var insRank = function (it) {
+      var l = String(it.label || '');
+      if (pin[l] != null) return pin[l];
+      if (l.indexOf('강도 조절') === 0) return 1;          /* 오늘 강도·부하 브레이크 */
+      if (l === '피로 점프 주의') return 1;
+      if (l.indexOf('컨디션') === 0 || l.indexOf('운동 ') === 0) return 2;
+      if (l === '수분 보충' || l === '머리 피로' || l === '경기 사이 회복') return 2;
+      if (l.indexOf('오늘 ') === 0) return 2;              /* 오늘 3경기 2승 */
+      if (l.indexOf('접전 ') === 0) return 2;              /* 접전도 오늘 친 경기 */
+      if (l.indexOf('최근 ') === 0) return 4;
+      if (l.indexOf('자주 나온 약점') === 0) return 4;
+      if (l.indexOf('주간 부하') === 0) return 4;
+      if (l.indexOf('연속 기록') > 0) return 5;
+      return 3;
+    };
+    var topIns = insights.slice(0, 6);
+    insights.slice(6).filter(function (it) {
+      /* 오늘 통증·오늘 고른 약점·오늘 강도 브레이크만 자리를 바꿉니다 (컨디션·운동 같은 기본 줄은 그대로) */
+      var r = insRank(it);
+      return r <= 1 || (r === 3 && pin[it.label] != null);
+    }).forEach(function (cand) {
+      var spot = -1;
+      for (var fi = topIns.length - 1; fi >= 0; fi--) {
+        if (insRank(topIns[fi]) >= 4) { spot = fi; break; }
+      }
+      if (spot >= 0) topIns[spot] = cand;
+    });
+    insights = topIns.map(function (it, i) { it.at = i; return it; })
+      .sort(function (a, b) { return (insRank(a) - insRank(b)) || (a.at - b.at); })
+      .map(function (it) { delete it.at; return it; });
 
     /* ---------- 추천드릴 ---------- */
     var drills = takeDrills(weakSkills, level, 3);
