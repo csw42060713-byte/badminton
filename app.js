@@ -104,12 +104,14 @@
          * 2026-12-07 저녁 점검 — 숫자만으로는 '안 읽은 메시지 1'인지 '받은 요청 1'인지
          * 알 수 없어, 읽고 나와도 배지가 남는 것처럼 보였습니다.
          * → 어느 쪽인지 이름을 붙이고(aria-label·title), 메시지가 없고 요청만 남았을 때는
-         *   색을 달리해 '새 메시지' 배지로 오해하지 않게 합니다. */
+         *   색을 달리해 '새 메시지' 배지로 오해하지 않게 합니다.
+         * bm-v1.158.0 — 세는 식은 domain.chromeCounts 한 곳에 모읍니다(헤더 채팅 배지와 같은 숫자). */
+        var counts = D.chromeCounts ? D.chromeCounts(state) : null;
         var meKey = state.me && state.me.key;
-        var pendingReq = (state.data.requests || []).filter(function (r) {
+        var pendingReq = counts ? counts.pending : (state.data.requests || []).filter(function (r) {
           return r.target === meKey && r.status === '대기';
         }).length;
-        var unreadMsg = state.data.unread || 0;
+        var unreadMsg = counts ? counts.unread : (state.data.unread || 0);
         var unread = unreadMsg + pendingReq;
         if (badge) {
           badge.textContent = unread > 9 ? '9+' : String(unread);
@@ -139,11 +141,12 @@
     if (chatBtn) {
       var chatBadge = el('hdrChatBadge');
       var meNow = state.me && state.me.key;
-      var pendingMatch = (state.data.requests || []).filter(function (r) {
+      var cCounts = D.chromeCounts ? D.chromeCounts(state) : null;
+      var pendingMatch = cCounts ? cCounts.pending : (state.data.requests || []).filter(function (r) {
         return r.target === meNow && r.status === '대기';
       }).length;
       var friendReq = (state.data.friendRequests || []).length;
-      var unreadNow = state.data.unread || 0;
+      var unreadNow = cCounts ? cCounts.unread : (state.data.unread || 0);
       var total = unreadNow + friendReq + pendingMatch;
       if (chatBadge) {
         chatBadge.textContent = total > 9 ? '9+' : String(total);
@@ -1361,7 +1364,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.157.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.158.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

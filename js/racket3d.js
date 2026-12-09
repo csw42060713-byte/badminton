@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.157.0';
+  var REV = '1.158.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -742,7 +742,10 @@
     /* bm-v1.139.0 — 티타늄 그레이(finish: 'metal')는 금속 거트로 살짝 번쩍입니다
      *  (금속성 0.4 · 거친 정도 0.34 — 형광 라임 같은 일반 거트와 나란히 보면 구분됩니다). */
     var metal = finish === 'metal' && !loose;
-    return new T.MeshStandardMaterial({
+    /* bm-v1.158.0 — 네온 오렌지(finish: 'neon')는 형광 거트: 발광을 크게 높이고
+     *  금속 반사 대신 줄 스스로 빛나게 합니다(어두운 쇼룸 조명에서도 또렷). */
+    var neon = finish === 'neon' && !loose;
+    var mat = new T.MeshStandardMaterial({
       color: new T.Color(hex || '#c6f24e'),
       metalness: metal ? 0.40 : (loose ? 0.02 : 0.05),
       roughness: metal ? 0.34 : (loose ? 0.68 : 0.50),
@@ -751,6 +754,12 @@
       envMapIntensity: metal ? 1.10 : (loose ? 0.26 : 0.55),
       side: T.DoubleSide
     });
+    if (neon) {
+      mat.roughness = 0.41;
+      mat.emissiveIntensity = 0.78;
+      mat.envMapIntensity = 0.42;
+    }
+    return mat;
   }
 
   function gripMaterial(T, hex, weave) {

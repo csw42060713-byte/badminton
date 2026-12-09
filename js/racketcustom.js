@@ -85,6 +85,10 @@
         /* bm-v1.139.0 — 티타늄 그레이: 메탈릭 은회색 고반발 거트(finish: 'metal')
          *  · 3D 쇼룸에서는 금속 재질로 살짝 번쩍이고, 2D 미니 라켓·공유 카드는 같은 은회색으로 그립니다. */
         { id: 'titanium', name: '티타늄 그레이', color: '#b9c2cc', heart: 2, rarity: 'rare', finish: 'metal', note: '메탈릭 은회색 고반발 거트' },
+        /* bm-v1.158.0 — 네온 오렌지: 다크·메탈 프레임과 대비가 큰 형광 오렌지 고반발 거트(finish: 'neon')
+         *  · 3D 쇼룸에서는 발광을 높인 형광 재질로 또렷하게 빛나고, 2D 미니 라켓·공유 카드·
+         *    폰 바탕화면은 같은 형광 오렌지를 대표색으로 씁니다. */
+        { id: 'orange', name: '네온 오렌지', color: '#ff7a1a', heart: 2, rarity: 'rare', finish: 'neon', note: '형광 오렌지 고반발 스트링' },
         /* bm-v1.108.0 — 👑 카테고리 1위 거트: 별빛이 흐르는 프리즘 화이트 */
         { id: 'starlight', name: '스타라이트 프리즘', color: '#dbe6ff', heart: 4, rarity: 'legend', note: '별빛이 흐르는 프리즘 거트' }
       ]
