@@ -1614,6 +1614,11 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 }
 .charge__row:active { transform: scale(0.985); }
 .charge__row[disabled] { opacity: 0.45; }
+/* bm-v1.158.0 (Day 12) — 광고를 준비하는 동안 줄을 잠근 티가 나게 (연타 방지와 짝을 이루는 표시) */
+.charge__row.is-busy { opacity: 0.62; }
+/* bm-v1.158.0 — 320px 폭에서도 이름·+N 숫자가 찌그러지지 않게, 남은 횟수 안내만 줄바꿈 */
+.charge__t, .charge__n { flex: none; }
+.charge__d { min-width: 0; overflow-wrap: anywhere; }
 .charge__t { font-size: 13.5px; font-weight: 800; color: var(--text); }
 .charge__d { font-size: 11.5px; color: var(--muted); }
 .charge__n { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--accent-2); }

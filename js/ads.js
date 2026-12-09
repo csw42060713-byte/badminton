@@ -828,10 +828,27 @@
       }
 
       if (kind === 'ad' || kind === 'ad-fill') {
+        /* bm-v1.158.0 (Day 12) — 광고 버튼을 누르면 결과가 올 때까지 잠그고 '광고 준비 중…'으로 바꿉니다.
+         *  · is-busy 는 동기로 먼저 붙으므로 연타해도 두 번째 누름은 아래에서 바로 돌아갑니다.
+         *  · 화면이 다시 그려지지 않는 실패(잠금·준비 중)에서도 단추가 잠긴 채 남지 않게
+         *    끝나면 반드시 원래 문구·상태로 되돌립니다. */
         if (b.classList.contains('is-busy')) return;
+        var busyHtml = b.innerHTML;
+        var busySub = b.querySelector('[data-ad-sub]');
+        var busySubHtml = busySub ? busySub.innerHTML : '';
         b.classList.add('is-busy');
-        watchForHeart(ctx, { unit: 'heart_reward', silent: true }).then(function (res) {
+        b.setAttribute('aria-busy', 'true');
+        if (b.hasAttribute('data-ad-fill')) b.textContent = '광고 준비 중…';
+        else if (busySub) busySub.textContent = '광고 준비 중…';
+        var releaseBusy = function () {
           b.classList.remove('is-busy');
+          b.removeAttribute('aria-busy');
+          if (b.isConnected === false) return;   /* 이미 새 시트로 바뀐 경우 그대로 둡니다 */
+          if (b.hasAttribute('data-ad-fill')) b.innerHTML = busyHtml;
+          else if (busySub && busySub.isConnected !== false) busySub.innerHTML = busySubHtml;
+        };
+        watchForHeart(ctx, { unit: 'heart_reward', silent: true }).then(function (res) {
+          releaseBusy();
           if (res && res.ok) {
             UI.toast('하트 +' + res.gained + (res.dailyBoost ? ' (첫 광고 보너스 +' + res.dailyBoost + ' 포함)' : '') +
               ' · 오늘 ' + res.remaining + '회 남음');
@@ -866,6 +883,10 @@
             /* bm-v1.154.0 (Day 19) — 네트워크·알 수 없는 실패도 '다음에 무엇을 하면 되는지'까지 */
             UI.toast('하트를 받지 못했어요 · 잠시 뒤 다시 시도하거나 아래 출석으로 받아 보세요', 'error');
           }
+        }, function () {
+          /* bm-v1.158.0 — 예상 밖 예외가 나도 단추는 풀리고 화면은 멈추지 않습니다 */
+          releaseBusy();
+          UI.toast('하트를 받지 못했어요 · 잠시 뒤 다시 시도해 주세요', 'error');
         });
       }
     }

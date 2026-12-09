@@ -2186,9 +2186,28 @@
     };
   }
 
+  /* bm-v1.158.0 — 알림 배지를 한 곳에서 셉니다.
+   *  · nav  = 안 읽은 메시지 + '나에게 온 대기 중 요청'      (하단 1:1 매칭 탭 배지)
+   *  · chat = 안 읽은 메시지 + 친구 요청 + '나에게 온 대기 중 요청' (상단 채팅 배지)
+   *  · 매칭 신청·취소·수락·거절은 요청 행의 상태만 바꾸므로, 상태가 바뀌면
+   *    여기서 다시 세는 값이 그 자리에서 줄고(늘고) 화면 두 곳이 같은 숫자를 씁니다. */
+  function chromeCounts(state) {
+    var st = state || {};
+    var data = st.data || {};
+    var me = (st.me && st.me.key) || '';
+    var pending = (data.requests || []).filter(function (r) {
+      return r && r.target === me && r.status === '대기';
+    }).length;
+    var unread = Number(data.unread) || 0;
+    var friendReq = (data.friendRequests || []).length;
+    return {
+      pending: pending, unread: unread, friendReq: friendReq,
+      nav: unread + pending, chat: unread + friendReq + pending
+    };
+  }
+
   /* 화면용: 잔액 + 오늘 적립/광고 현황 + 출석 여부 */
-  function heartStatus(idx, userKey, nowMs, theme) {
-    var R = HEART_RULES;
+  function heartStatus(idx, userKey, nowMs, theme) {    var R = HEART_RULES;
     var ledger = heartLedger(idx, userKey);
     var now = nowMs || Date.now();
     var today = U.ymd(new Date(now));
@@ -3982,6 +4001,8 @@
     weekChallenge: weekChallenge, weekStartOf: weekStartOf, dayKey: dayKey,
     challengeShareText: challengeShareText, challengeStreak: challengeStreak,
     challengePartner: challengePartner, challengePartnerTail: challengePartnerTail,
-    cleanTxId: cleanTxId, adTxNote: adTxNote, adTxOf: adTxOf, adTxSeen: adTxSeen
+    cleanTxId: cleanTxId, adTxNote: adTxNote, adTxOf: adTxOf, adTxSeen: adTxSeen,
+    /* bm-v1.158.0 — 상단 채팅·하단 매칭 탭 배지 숫자를 한 곳에서 */
+    chromeCounts: chromeCounts
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -387,6 +387,8 @@ public final class WallpaperConfig {
         STRINGS.put("emerald", 0xFF2FD6A5);
         STRINGS.put("aqua", 0xFF7FF0E6);
         STRINGS.put("copper", 0xFFE08A4A);
+        STRINGS.put("titanium", 0xFFB9C2CC);   /* bm-v1.139.0 — 메탈릭 은회색(빠져 있던 팔레트 보강, bm-v1.158.0) */
+        STRINGS.put("orange", 0xFFFF7A1A);     /* bm-v1.158.0 — 네온 오렌지(형광 오렌지) */
         STRINGS.put("starlight", 0xFFDBE6FF);
 
         /* 그립 18종 */
@@ -520,6 +522,7 @@ public final class WallpaperConfig {
             {"cobalt", "코발트 블루"}, {"pink", "핑크"}, {"crimson", "크림슨"},
             {"black", "미드나잇 블랙"}, {"ice", "아이스 블루"}, {"violet", "바이올렛"},
             {"emerald", "에메랄드"}, {"aqua", "아쿠아"}, {"copper", "코퍼"},
+            {"titanium", "티타늄 그레이"}, {"orange", "네온 오렌지"},
             {"starlight", "스타라이트"}
     };
     public static final String[][] GRIP_PRESETS = {

@@ -229,7 +229,7 @@
 
   test('v1.105 하트: 앱·서버 가격표가 90개 품목으로 같다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.154-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
     var m = sql.match(/create or replace function public\.bm_racket_price[\s\S]*?end;/);
     ok(m, '가격표 본문');
     var db = {};
@@ -242,7 +242,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 92, '앱 92개');
+    eq(Object.keys(app).length, 93, '앱 93개');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
   });
 
@@ -382,13 +382,13 @@
 
   test('v1.105 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.157.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.157.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.157.0'", 'push.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.158.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.158.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.158.0'", 'push.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.157.0', 'TWA 이름');
-    eq(twa.appVersionCode, 151, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.157.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.158.0', 'TWA 이름');
+    eq(twa.appVersionCode, 152, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.158.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1105.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
