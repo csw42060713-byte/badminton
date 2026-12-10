@@ -259,14 +259,14 @@
 
   test('v1.78 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.1'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.167.1'", 'app.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.2'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.167.2'", 'app.js');
     includes(readRoot('index.html'), 'styles.css?v=20261210-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.167.1', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.167.1', 'TWA appVersion');
-    eq(twa.appVersionCode, 162, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.167.1', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.2', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.167.2', 'TWA appVersion');
+    eq(twa.appVersionCode, 163, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.2', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v178.test.js', '테스트 목록 배선');
   });
 

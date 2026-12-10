@@ -5252,14 +5252,12 @@
     } else if (cond.gearState === 'nodate') {
       out.emoji = '📝';
       out.badge = '줄 간 날짜 미등록';
-      out.action = 'restring';
-      out.actionLabel = '오늘 갈았어요';
+      /* bm-v1.167.1 — 바로 아래 줄 상태 줄(rkage)에 '오늘 갈았어요'가 있어
+       *  배지에는 같은 단추를 또 세우지 않습니다(기록 단추 하나). */
       out.tip = '📝 ' + cond.line;
     } else {
       out.emoji = '📝';
       out.badge = '내 라켓 기록 없음';
-      out.action = 'restring';
-      out.actionLabel = '오늘 갈았어요';
       out.tip = '📝 ' + cond.line;
     }
     /* 안내 줄(tip)이 같은 말을 한 번 더 하면 줄을 겹쳐 쓰지 않습니다 */
