@@ -11163,3 +11163,59 @@ html, body {
   .hdr__right .hedracket { width: 34px; height: 34px; border-radius: 10px; }
   .hdr__right .hedracket__art { width: 17px; height: 25px; }
 }
+
+/* ============================================================
+ * 2026-12-10 12:00 점검 (로컬 미리보기 전용)
+ *  ① 게스트 모집 — 명단의 셈('참여자 N명 = 글쓴이 1 + 게스트 G')과 조기 마감 버튼
+ *  ② 체육관 지도 — '그밖 N건'을 그 자리에서 펼쳐 보기
+ *  ③ 내 커스텀 라켓 — 기록 단추 하나로, 그립 등급 칩으로 파츠 빨리 찾기
+ * ============================================================ */
+
+/* ① 명단 시트 — 참여자 셈 풀이 + 모집 마감/다시 열기 */
+.members__sub { margin: -4px 0 2px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.members__sub b { color: var(--text-2); font-weight: 800; }
+.members__foot {
+  display: grid; gap: 6px; justify-items: start;
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.members__foot--full { border-top-style: solid; }
+.members__toggle { min-height: 36px; }
+.members__hint { font-size: 11px; line-height: 1.5; color: var(--muted); }
+.members__foot--full .members__hint { margin: 0; }
+
+/* ② 지도 안 게스트 모집 — 반경 밖 모집 펼치기 */
+.recruit__far { margin-top: 8px; gap: 5px; }
+.recruit__farn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 10px; font-weight: 800; font-style: normal;
+}
+.recruit__farhead { margin-top: 10px; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: -0.2px; }
+.recruit__list--far { margin-top: 7px; }
+.rcard--far { background: color-mix(in srgb, var(--card) 78%, var(--bg-2)); border-style: dashed; }
+.rcard__dist.is-unknown { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--muted); }
+
+/* ③ 내 커스텀 라켓 — 등급 칩 */
+.rkfilter {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 2px 0 4px;
+}
+.rkfilter__c { gap: 4px; font-variant-numeric: tabular-nums; }
+.rkfilter__c i {
+  font-size: 10px; font-weight: 800; font-style: normal;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.rkfilter__c.is-on i { color: inherit; }
+
+@media (max-width: 350px) {
+  .recruit__far { font-size: 11px; }
+  /* 320px 에서는 칩 다섯 개가 두 줄로 접혀 파츠를 아래로 밀지 않게, 한 줄 가로 스크롤로 */
+  .rkfilter {
+    flex-wrap: nowrap; gap: 5px; overflow-x: auto;
+    margin-right: -12px; padding-right: 12px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .rkfilter::-webkit-scrollbar { display: none; }
+  .rkfilter__c { flex: none; padding: 3px 8px; font-size: 11px; }
+}

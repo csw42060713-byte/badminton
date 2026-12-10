@@ -341,7 +341,9 @@
     var joined = (state.data.threads || []).some(function (t) {
       return t.kind === 'group' && String(t.roomId) === String(p.id);
     });
-    /* 정원이 있으면 지금 인원을 함께 (글쓴이는 '참여자 N명'으로) */
+    /* 정원이 있으면 지금 인원을 함께 (글쓴이는 '참여자 N명'으로)
+     * 2026-12-10 12:00 점검: 카드 줄은 좁아 길게 풀어 쓰면 잘리므로 짧게 두고,
+     *  '참여자 1명 = 글쓴이 1명 + 게스트 0명'이라는 풀이는 명단 시트에서 또박또박 합니다. */
     var capLine = st.cap
       ? (mine ? '참여자 ' + st.count + '명' : '참여 ' + st.count + '/' + st.cap + '명')
       : (mine && st.guests ? '참여자 ' + st.count + '명' : '');
@@ -461,13 +463,38 @@
       '<p class="members__t">' + UI.icon('users') + '참여자 <b>' + st.count + '명</b>' +
       (st.cap ? ' · 정원 ' + st.cap + '명' : '') +
       (st.closed ? ' · <b>' + U.esc(D.MEET.closedLabel) + '</b>' : '') + '</p>' +
+      /* 2026-12-10 12:00 점검 — '참여자 1명'이 곧 '글쓴이 한 명'임을 바로 아래에 풀어 씁니다 */
+      '<p class="members__sub">글쓴이 1명 + 수락한 게스트 <b>' + st.guests + '명</b>' +
+      (st.pending.length ? ' · 답 기다리는 신청 ' + st.pending.length + '건' : '') + '</p>' +
       (rows ? '<ul class="members__list">' + rows + '</ul>' : '') +
-      (st.guests ? '' : '<p class="members__empty">아직 참여자가 없어요. 받은 신청을 수락하면 여기에 함께 보여요.</p>') +
+      (st.guests ? '' : '<p class="members__empty">아직 수락한 게스트가 없어요. 받은 신청을 수락하면 여기에 함께 보여요.</p>') +
       '<p class="members__t members__t--sec">' + UI.icon('mail') + '받은 게스트 신청 <b>' + st.pending.length + '건</b></p>' +
       (pending ? '<ul class="members__list members__list--req">' + pending + '</ul>'
         : '<p class="members__empty">아직 받은 신청이 없어요. 정원이 차면 이 글이 커뮤니티에서 내려가고, 한 명이 나가면 다시 올라옵니다.</p>') +
+      closeFootHtml(st) +
       '</div>';
     return body;
+  }
+
+  /* 글쓴이의 모집 끝내기 · 다시 열기 (2026-12-10 12:00 점검)
+   *  · 정원이 차서 자동으로 끝난 글은 다시 열 수 없고(자리만 비면 풀림), 안내만 남깁니다.
+   *  · 글쓴이가 직접 끝낸 글은 '다시 열기'로 바로 되돌립니다(마감은 되돌릴 수 있는 일). */
+  function closeFootHtml(st) {
+    if (!st || !st.mine) return '';
+    if (st.full) {
+      return '<div class="members__foot members__foot--full">' +
+        '<p class="members__hint">정원이 다 차서 마감됐어요. 한 명이 나가면 다시 모집이 열려요.</p></div>';
+    }
+    if (st.manual) {
+      return '<div class="members__foot">' +
+        '<button type="button" class="btn btn--ghost btn--sm members__toggle" data-meet-reopen="1">' +
+        D.MEET.reopenLabel + '</button>' +
+        '<p class="members__hint">지금은 마감 상태예요. 다시 열면 커뮤니티에 다시 올라가요.</p></div>';
+    }
+    return '<div class="members__foot">' +
+      '<button type="button" class="btn btn--ghost btn--sm members__toggle" data-meet-close="1">' +
+      D.MEET.closeLabel + '</button>' +
+      '<p class="members__hint">정원이 차기 전에도 모집을 끝낼 수 있어요. 마감하면 다른 사람 피드에서는 내려가요.</p></div>';
   }
 
   function openMembers(ctx, postId) {
@@ -478,12 +505,28 @@
       body: body,
       onMount: function (wrap) {
         wrap.addEventListener('click', function (ev) {
+          /* 2026-12-10 12:00 점검 — 정원이 차기 전에도 글쓴이가 모집을 끝낼 수 있습니다 */
+          var closeBtn = ev.target.closest('[data-meet-close],[data-meet-reopen]');
+          if (closeBtn) {
+            ev.preventDefault();
+            var wantClosed = !!closeBtn.hasAttribute('data-meet-close');
+            var cres = ctx.actions.setMeetClosed(postId, wantClosed);
+            if (cres && cres.ok) {
+              UI.toast(wantClosed ? '모집을 마감했어요 · 여기서 다시 열 수 있어요'
+                : '모집을 다시 열었어요 · 커뮤니티에 올라가요');
+              UI.haptic(10);
+            } else if (cres && cres.reason === 'locked') UI.toast('잠깐 뒤에 다시 눌러 주세요');
+            else UI.toast(wantClosed ? '마감하지 못했어요' : '다시 열지 못했어요', 'error');
+            openMembers(ctx, postId);
+            return;
+          }
           var okBtn = ev.target.closest('[data-guest-accept]');
           if (okBtn) {
             ev.preventDefault();
             var okRes = ctx.actions.respondGuest(okBtn.getAttribute('data-guest-accept'), true);
             if (okRes && okRes.ok) { UI.toast('수락했어요 · 단체방에서 인사해 보세요'); UI.haptic(12); }
             else if (okRes && okRes.reason === 'full') UI.toast('정원이 다 찼어요. 한 명이 나가면 다시 수락할 수 있어요', 'error');
+            else if (okRes && okRes.reason === 'closed') UI.toast('마감한 모집이에요 · 다시 열면 수락할 수 있어요', 'error');
             else if (okRes && okRes.reason === 'done') UI.toast('이미 답한 신청이에요');
             else UI.toast('수락하지 못했어요', 'error');
             if (okRes && okRes.ok) openMembers(ctx, postId);

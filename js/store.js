@@ -2121,7 +2121,8 @@
           return { ok: false, reason: 'done', status: st.status || '' };
         }
         if (accept && D.meetStatus(state.idx, post, me).closed) {
-          return { ok: false, reason: 'full' };
+          /* 2026-12-10 12:00 점검 — 정원이 차서 막힌 것과 글쓴이가 직접 끝낸 것을 다른 말로 */
+          return { ok: false, reason: D.meetStatus(state.idx, post, me).full ? 'full' : 'closed' };
         }
         if (!tryLock('guestres:' + id, 1200)) return { ok: false, reason: 'locked' };
         pushRow(meEntity({
@@ -2140,6 +2141,42 @@
 
       /* 게스트의 나가기 — 참여/수락 상태를 끝내고 내 대화 목록에서 방을 뺍니다.
        * 자리가 비면 글은 다시 '모집 중'이 되어 커뮤니티에 올라옵니다(계산으로 자동). */
+      /* ---------- 모집 마감 · 다시 열기 (2026-12-10 12:00 점검) ----------
+       * "정원이 다 차기 전에 글쓴이가 모집을 끝낼 수 있게 해도 좋을 것 같아"
+       *  · 새 칸·새 행 없이 글의 모집 정보(훈련계획 JSON 의 meet.closed) 한 값만 바꿉니다.
+       *  · 글쓴이만 바꿉니다(내 글 행이라 서버 RLS 그대로 통과).
+       *  · 마감하면 다른 사람 커뮤니티 피드에서는 내려가고, 글쓴이에게는 '마감' 표시로 남습니다.
+       *  · 다시 열면 값만 지워 지금처럼 모집 중으로 돌아갑니다(신청·수락도 그대로). */
+      setMeetClosed: function (postId, closed) {
+        var me = state.me && state.me.key;
+        if (!me) return { ok: false, reason: 'no_login' };
+        var key = String(postId == null ? '' : postId);
+        var post = state.idx && state.idx.byId ? state.idx.byId[key] : null;
+        if (!post || post.type !== '소셜') return { ok: false, reason: 'notfound' };
+        if (String(post.userKey || '') !== String(me)) return { ok: false, reason: 'not_mine' };
+        var m = D.meetOf(post);
+        if (!m) return { ok: false, reason: 'notfound' };
+        if (!tryLock('meetclose:' + key, 1200)) return { ok: false, reason: 'locked' };
+        var plan = {};
+        Object.keys(post.plan || {}).forEach(function (k) { plan[k] = post.plan[k]; });
+        var meet = {};
+        var raw = (post.plan && post.plan.meet) || {};
+        Object.keys(raw).forEach(function (k) { meet[k] = raw[k]; });
+        if (closed) {
+          meet.closed = true;
+          meet.closedAt = U.stamp();
+        } else {
+          delete meet.closed;
+          delete meet.closedAt;
+        }
+        plan.meet = meet;
+        var cells = { '훈련계획': JSON.stringify(plan) };
+        patchRowById(key, cells);
+        enqueue({ kind: 'update', id: key, cells: cells, clientId: U.clientId() });
+        commit();
+        return { ok: true, postId: key, closed: !!closed, meet: m };
+      },
+
       leaveGuest: function (postId) {
         var me = state.me && state.me.key;
         if (!me) return { ok: false, reason: 'no_login' };
