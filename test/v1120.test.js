@@ -79,7 +79,7 @@
     includes(css, 'font-feature-settings: "tnum" 1', '숫자 고정폭 켜기');
     includes(css, 'font-variant-numeric: tabular-nums', '숫자 폭 고정');
     /* 명조(serif)를 일부러 쓰는 규칙이 없어야 합니다.
-     * bm-v1.167.0 — 세로 한자 각오 배경(명조 예외)이 사라져 스타일시트 전체에 명조가 없습니다. */
+     * bm-v1.167.1 — 세로 한자 각오 배경(명조 예외)이 사라져 스타일시트 전체에 명조가 없습니다. */
     excludes(css, 'font-family: serif', '명조 강제 없음');
     excludes(css, 'Noto Serif', '명조 글꼴 없음');
   });
@@ -307,19 +307,19 @@
 
   test('v1.120 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.167.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.167.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.1'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.167.1'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.167.1'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.167.1'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
-    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 161, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.1', 'TWA 이름');
+    eq(twa.appVersion, '1.167.1', 'TWA appVersion');
+    eq(twa.appVersionCode, 162, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.1', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1120.test.js', '테스트 목록');
     /* sw.js 변경 이력에도 이번 판이 남아 있다 */
-    includes(readRoot('sw.js'), 'bm-v1.167.0', 'sw 변경 이력');
+    includes(readRoot('sw.js'), 'bm-v1.167.1', 'sw 변경 이력');
     includes(readRoot('sw.js'), 'v=20261201-5', 'sw 이력의 스타일 캐시 키');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

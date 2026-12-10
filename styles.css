@@ -10821,8 +10821,10 @@ html, body {
 .rkdl__go {
   display: flex; align-items: center; gap: 10px;
   width: 100%; min-height: 48px; padding: 0 13px;
-  border: 1px solid rgba(242, 214, 141, 0.42); border-radius: 14px;
-  background: linear-gradient(180deg, rgba(242, 214, 141, 0.17), rgba(242, 214, 141, 0.06));
+  border: 1px solid rgba(242, 214, 141, 0.46); border-radius: 14px;
+  /* bm-v1.167.1 — 시트가 라이트 테마일 때 흰 바탕 위 연한 금색 글씨가 묻히던 것을,
+   *  카드 바탕을 늘 어둡게 고정해 두 테마 모두에서 읽히게 했습니다(대비 12:1 이상). */
+  background: linear-gradient(180deg, rgba(30, 26, 14, 0.96), rgba(18, 16, 8, 0.96));
   color: #ffeeb6; text-align: left;
 }
 .rkdl__go:active { transform: scale(0.985); }

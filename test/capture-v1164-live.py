@@ -50,7 +50,7 @@ with sync_playwright() as p:
 
         ver = pg.evaluate("() => ({sw: (window.BM.app.version||''), css: [...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.getAttribute('href')).join(','), body: document.body.innerText.slice(0,40)})")
         step('%d 앱 버전 v1.164.0' % w, ver['sw'] == 'v1.164.0', ver['sw'])
-        step('%d 스타일 캐시 키 20261210-2' % w, 'styles.css?v=20261210-2' in ver['css'], ver['css'])
+        step('%d 스타일 캐시 키 20261210-3' % w, 'styles.css?v=20261210-3' in ver['css'], ver['css'])
 
         # ---- 상단 헤더 (320 세로 깨짐 수정) ----
         hdr = pg.evaluate("""() => {

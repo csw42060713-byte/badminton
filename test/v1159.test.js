@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1159.test.js — bm-v1.167.0 (2026-12-10)
+ * test/v1159.test.js — bm-v1.167.1 (2026-12-10)
  *
  *   1) 각오 배경 제거 — 세로 사자성어 5종 · 붉은 낙관 · '매일 할 운동' 입력이
  *      화면·CSS·3D 쇼룸·9:16 배경화면·바탕화면(Java) 어디에도 없습니다.
@@ -213,16 +213,16 @@
    * ========================================================= */
 
   test('v1.167 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.167.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.167.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.167.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.1'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.167.1'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.167.1'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.167.1'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
-    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 161, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.1', 'TWA 이름');
+    eq(twa.appVersion, '1.167.1', 'TWA appVersion');
+    eq(twa.appVersionCode, 162, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.1', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1159.test.js', '테스트 목록');
   });
 
