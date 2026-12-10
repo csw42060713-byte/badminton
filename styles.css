@@ -4256,9 +4256,12 @@ input[type="date"] {
 .presence--recent .presence__dot,
 .presence--minutes .presence__dot { background: color-mix(in srgb, var(--good) 62%, var(--muted)); }
 .presence--today .presence__dot { background: color-mix(in srgb, var(--accent) 60%, var(--muted)); }
+/* bm-v1.163.0 — 대화방에서 내가 마지막으로 보낸 상태 (방금 보냄) */
+.presence--sent { color: color-mix(in srgb, var(--accent) 72%, var(--text-2)); }
+.presence--sent .presence__dot { background: color-mix(in srgb, var(--accent) 62%, var(--muted)); }
 .presence--days .presence__dot, .presence--old .presence__dot { background: color-mix(in srgb, var(--text) 22%, transparent); }
 .presence--row { margin-top: 3px; font-size: 10.5px; }
-.presence--head { margin-top: 3px; font-size: 10.5px; }
+.presence--head { margin-top: 3px; margin-left: 6px; font-size: 10.5px; }
 .presence--profile { margin-top: 7px; }
 @keyframes presencePulse {
   0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
@@ -8929,11 +8932,40 @@ body {
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--text) 3%, transparent);
 }
-.gblock__h { display: flex; align-items: center; gap: 8px; }
-.gblock__no {
-  flex: 1; min-width: 0;
-  font-size: 11.8px; font-weight: 900; color: var(--accent); letter-spacing: -0.2px;
+/* bm-v1.163.0 — 여러 자루: 접힌 줄은 한 줄 요약만, 펼친 자루는 그대로 입력칸 */
+.gblock.is-closed { gap: 0; padding: 10px 11px; }
+.gblock.is-open { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.gblock__h { display: flex; align-items: center; gap: 7px; }
+.gblock__fold {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px;
+  padding: 2px 0; border: 0; background: transparent; color: inherit;
+  font: inherit; text-align: left;
 }
+.gblock__foldmain { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.gblock__no {
+  font-size: 11.8px; font-weight: 900; color: var(--accent); letter-spacing: -0.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gblock__sum {
+  min-width: 0;
+  font-size: 11.2px; font-weight: 700; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gblock__chev {
+  flex: none; width: 15px; height: 15px; color: var(--muted);
+  transition: transform .16s ease;
+}
+.gblock.is-open .gblock__chev { transform: rotate(90deg); }
+.gblock.is-open .gblock__sum { display: none; }
+.gblock__main {
+  flex: none; min-height: 28px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--accent-line); background: var(--accent-soft);
+  color: var(--accent); font: inherit; font-size: 10.5px; font-weight: 900;
+  letter-spacing: -0.2px; white-space: nowrap;
+}
+.gblock__main:active { transform: scale(0.96); }
+.gblock__body { display: grid; gap: 11px; }
+.gblock__foot { display: flex; justify-content: flex-end; margin-top: 2px; }
 .gblock__del {
   flex: none; min-height: 26px; padding: 0 8px; border-radius: 999px;
   border: 1px solid var(--line-2); background: transparent;
@@ -10618,6 +10650,24 @@ html, body {
 }
 .coachnote .ico { width: 13px; height: 13px; flex: none; margin-top: 1px; color: var(--accent); }
 .coachnote b { font-weight: 900; color: var(--text); }
+/* bm-v1.163.0 — 체험 모드: 코치에게 보내기·답장이 되지 않는다는 것을 누르기 전에 밝힙니다 */
+.coachnote--demo {
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 34%, var(--line));
+  color: color-mix(in srgb, var(--warn) 62%, var(--text));
+}
+/* 대화방 안의 같은 알림 — 코치 방 상단 아래 한 줄 (bm-v1.163.0) */
+.dm__notice {
+  display: flex; align-items: flex-start; gap: 6px;
+  margin: 8px 12px 0; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line));
+  font-size: 11.2px; line-height: 1.5; font-weight: 700;
+  color: color-mix(in srgb, var(--warn) 60%, var(--text));
+  word-break: keep-all;
+}
+.dm__notice .ico { width: 13px; height: 13px; flex: none; margin-top: 1px; }
+.dm__notice b { font-weight: 900; }
 .coachintro b { font-weight: 900; color: var(--text); }
 
 /* ============================================================

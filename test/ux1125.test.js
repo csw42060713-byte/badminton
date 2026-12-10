@@ -490,14 +490,14 @@
 
   test('v1.84 버전: sw · app · push · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.164.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.164.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.164.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.165.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.165.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.165.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.164.0', 'TWA 이름');
-    eq(twa.appVersion, '1.164.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 158, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.164.0', 'README');
+    eq(twa.appVersionName, '1.165.0', 'TWA 이름');
+    eq(twa.appVersion, '1.165.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 159, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.165.0', 'README');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

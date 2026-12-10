@@ -131,6 +131,15 @@
     toastTimer = setTimeout(function () { node.classList.remove('is-on'); }, kind === 'error' ? 3600 : 2400);
   }
 
+  /* 지금 떠 있는 토스트를 곧바로 지움 — 화면이 바뀌어 더는 맞지 않는 안내를 치울 때 씁니다.
+   * (bm-v1.163.0 — 코치 피드백 요청 안내가 메시지를 보낸 뒤에도 남아 있던 자리를 보내는 순간 비웁니다) */
+  function toastClear() {
+    if (!hasDom) return;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    var node = $('#toast');
+    if (node) node.classList.remove('is-on');
+  }
+
   /* ---------- 바텀시트 ---------- */
   /* 시트가 닫힐 때(닫기·배경·뒤로 가기·다른 시트로 교체) 함께 정리할 일을 등록합니다.
    * 1초 카운트다운처럼 시트가 사라진 뒤에도 도는 타이머를 여기서 끕니다. */
@@ -325,7 +334,7 @@
   }
 
   BM.ui = {
-    $: $, $$: $$, icon: icon, toast: toast, haptic: haptic,
+    $: $, $$: $$, icon: icon, toast: toast, toastClear: toastClear, haptic: haptic,
     openSheet: openSheet, closeSheet: closeSheet, confirm: confirmSheet,
     onSheetClose: onSheetClose,
     paint: paint, chips: chips, readChips: readChips, toggleChip: toggleChip,
