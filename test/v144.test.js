@@ -291,13 +291,13 @@
    * ========================================================= */
   test('v1.44 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.166.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 버전 코드 유지');
+    eq(twa.appVersionName, '1.167.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 버전 코드 유지');
     includes(readRoot('index.html'), 'js/scoreboard.js', '점수판 스크립트 유지');
     includes(readRoot('sw.js'), "'./js/gyms.js'", '체육관 모듈 캐시 유지');
     includes(readRoot('index.html'), 'js/vendor/leaflet/leaflet.js', '지도 라이브러리 유지');

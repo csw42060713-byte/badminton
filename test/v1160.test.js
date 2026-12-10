@@ -200,19 +200,16 @@
   });
 
   /* =========================================================
-   * 4. 대비 보완 — 각오 배경 카드
+   * 4. 대비 보완 — 각오 배경 카드는 bm-v1.167.0 에서 없어졌습니다
    * ========================================================= */
 
-  test('v1.160 대비: 늘 어두운 각오 배경 카드의 제목·안내가 밝은 글자', function () {
+  test('v1.167 대비: 9:16 저장 단추가 두 테마 모두에서 읽히는 금색 글자', function () {
     var css = readRoot('styles.css');
-    includes(css, '.rkmotto__top b { color: #f4f7f2; }', '카드 제목은 밝은 글자');
-    includes(css, '.rkmotto__state { color: #b9c5bd; }', '켜짐/꺼짐 이름표');
-    includes(css, '.rkmotto__chip--off { color: #d7e0d9; }', '꺼짐 칩');
-    includes(css, '.rkmotto__mean { color: #b9c5bd; }', '뜻 한 줄');
-    includes(css, '.rkmotto__hin', '카드 안내 줄');
-    includes(css, '.rkmotto__hint { color: #a0afa6; }', '안내 줄은 밝은 회색');
-    /* 카드 바탕은 그대로(테마와 무관하게 어두운 카드) */
-    includes(css, '.rkmotto {\n  margin: 10px 0 0; padding: 11px 12px 12px;', '카드 스타일 그대로');
+    includes(css, '.rkdl__go {', '남은 9:16 저장 단추 스타일');
+    includes(css, 'color: #ffeeb6;', '어두운 바탕 위 밝은 금색 글자');
+    includes(css, '.rkdl__sub { font-size: 10.2px; font-weight: 700; color: rgba(255, 238, 182, 0.72); }', '보조 줄도 읽히게');
+    /* 사라진 카드 규칙은 남기지 않는다 */
+    excludes(css, '.rkmotto', '각오 배경 카드 규칙 없음');
   });
 
   /* =========================================================
@@ -220,16 +217,16 @@
    * ========================================================= */
 
   test('v1.160 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.166.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.167.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시 키');
     var twa = JSON.parse(JSON.parse(JSON.stringify(readRoot('twa-manifest.json'))));
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1160.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261209-6', 'sw 이력의 스타일 캐시 키');
   });

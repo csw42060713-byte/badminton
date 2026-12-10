@@ -228,7 +228,8 @@
     var start = html.indexOf('class="rkhero');
     var end = html.indexOf('class="rkhearts', start);
     var hero = html.slice(start, end);
-    eq((hero.match(/줄이 끊어졌어요/g) || []).length, 1, '끊어진 상태도 한 번만');
+    eq((hero.match(/줄 교체 시기가 지났어요/g) || []).length, 1, '교체 시기도 한 번만');
+    excludes(hero, '일지', '일지로 줄을 살린다는 말 없음');
   });
 
   test('12/03 커스텀 라켓: 상태마다 다른 말이면 배지·제목 둘 다 보여 준다', function () {
@@ -239,7 +240,7 @@
     var start = html.indexOf('class="rkhero');
     var end = html.indexOf('class="rkhearts', start);
     var hero = html.slice(start, end);
-    includes(hero, 'rkhero__badge">줄이 느슨해요', '배지');
-    includes(hero, 'rkhero__t">줄이 슬슬 느슨해요', '제목');
+    includes(hero, 'rkhero__badge">교체 임박', '배지');
+    includes(hero, 'rkhero__t">줄 교체가 다가와요', '제목');
   });
 })(this);

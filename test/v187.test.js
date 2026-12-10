@@ -162,48 +162,59 @@
    * 3. 상태 배지 + 원톡 회복
    * ============================================================ */
 
-  test('v1.87 배지: 🔥 최상 컨디션 / 💧 줄 느슨 · N일 휴식 / ✂️ 줄 끊김 · 교체 필요', function () {
-    var prime = RC.stageState(stateWithLogs(0));
-    eq(prime.level, 'prime', '오늘 운동 → 최상');
+  /* bm-v1.167.0 — 배지는 스트링 사용 기간만 말합니다(일지·휴식 회복 연출 제거) */
+  test('v1.87 배지: 🔥 새 줄 / 🏸 줄 갈고 N일 / ⏳ 교체 임박 / ✂️ 교체 시기', function () {
+    var fresh = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(0), cycleDays: 60 };
+    var prime = RC.stageState(stateWithLogs(0, fresh));
+    eq(prime.level, 'prime', '오늘 갈면 최상');
     eq(prime.emoji, '🔥', '불 이모지');
-    eq(prime.badge, '최상 컨디션', '배지 문구');
-    eq(prime.action, '', '최상에는 회복 버튼 없음');
+    eq(prime.badge, '새 줄', '배지 문구');
+    eq(prime.action, '', '새 줄에는 교체 버튼 없음');
 
-    var worn = RC.stageState(stateWithLogs(4));
-    eq(worn.level, 'worn', '4일 휴식 → 느슨');
-    eq(worn.emoji, '💧', '물방울');
-    includes(worn.badge, '줄 느슨', '느슨 문구');
-    includes(worn.badge, '4일 휴식', '며칠 쉬었는지');
-    eq(worn.action, 'log', '일지로 회복');
-    eq(worn.actionLabel, '오늘 일지 쓰고 라켓 회복하기', '원톡 버튼 문구');
+    var mid = RC.stageState(stateWithLogs(4, { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(14), cycleDays: 60 }));
+    eq(mid.level, 'ok', '주기 한참 남음');
+    eq(mid.emoji, '🏸', '라켓');
+    eq(mid.badge, '줄 갈고 14일', '사용 일수');
+    includes(mid.sub, '교체까지 46일', '남은 날');
+    eq(mid.action, '', '아직 교체 버튼 없음');
+
+    var soon = RC.stageState(stateWithLogs(0, { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(28), cycleDays: 30 }));
+    eq(soon.level, 'worn', '교체 임박 → 임박');
+    eq(soon.emoji, '⏳', '모래시계');
+    includes(soon.badge, '교체 임박', '임박 문구');
+    includes(soon.tip, '교체까지 2일', '남은 날');
 
     var due = RC.stageState(stateWithLogs(0, { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(45), cycleDays: 30 }));
     eq(due.level, 'broken', '교체 시기 지남 → 끊김');
     eq(due.emoji, '✂️', '가위');
-    eq(due.badge, '줄 끊김 · 교체 필요', '끊김 문구');
+    eq(due.badge, '줄 교체 시기', '교체 문구');
     eq(due.action, 'restring', '교체일 기록');
     eq(due.actionLabel, '오늘 새 줄로 갈았어요', '교체 버튼 문구');
 
-    var idleBroken = RC.stageState(stateWithLogs(9));
-    eq(idleBroken.level, 'broken', '9일 휴식 → 끊김');
-    eq(idleBroken.action, 'log', '오래 쉰 끊김은 일지로 회복');
+    /* 일지로는 어떤 상태도 바뀌지 않습니다 — 9일 쉰 라켓도 기록이 없으면 '날짜 미등록' */
+    var idle = RC.stageState(stateWithLogs(9));
+    eq(idle.level, 'ok', '9일 쉬어도 줄이 끊기지 않는다');
+    eq(idle.badge, '내 라켓 기록 없음', '기록 안내');
+    eq(idle.action, 'restring', '기록하는 길만');
   });
 
   test('v1.87 배지: 꾸미기 시트 맨 위에 배지와 원톡 버튼이 함께 그려진다', function () {
-    var html = RC.sheetBody(stateWithLogs(4));
-    includes(html, 'class="rkstate rkstate--worn"', '느슨 배지');
-    includes(html, '💧 줄 느슨', '느슨 문구');
-    includes(html, 'data-rk-recover="log"', '일지 회복 버튼');
-    includes(html, '오늘 일지 쓰고 라켓 회복하기', '버튼 글자');
+    var soon = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(28), cycleDays: 30 };
+    var html = RC.sheetBody(stateWithLogs(4, soon));
+    includes(html, 'class="rkstate rkstate--worn"', '임박 배지');
+    includes(html, '⏳ 교체 임박', '임박 문구');
+    includes(html, 'data-rk-recover="restring"', '교체일 기록 버튼');
+    excludes(html, 'data-rk-recover="log"', '일지 회복 버튼 없음');
+    excludes(html, '오늘 일지 쓰고 라켓 회복하기', '일지 회복 글자 없음');
     ok(html.indexOf('rkstate') < html.indexOf('data-rk-3d'), '배지가 3D 라켓보다 위');
 
     var dueHtml = RC.sheetBody(stateWithLogs(0, { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(45), cycleDays: 30 }));
     includes(dueHtml, 'data-rk-recover="restring"', '교체 버튼');
     includes(dueHtml, '오늘 새 줄로 갈았어요', '교체 글자');
 
-    var primeHtml = RC.sheetBody(stateWithLogs(0));
-    includes(primeHtml, '🔥 최상 컨디션', '최상 배지');
-    excludes(primeHtml, 'data-rk-recover', '최상에는 회복 버튼 없음');
+    var primeHtml = RC.sheetBody(stateWithLogs(0, { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(0), cycleDays: 60 }));
+    includes(primeHtml, '🔥 새 줄', '새 줄 배지');
+    excludes(primeHtml, 'data-rk-recover', '새 줄에는 교체 버튼 없음');
 
     var js = readRoot('js/racketcustom.js');
     includes(js, 'function stageBadgeHtml', '배지 함수');
@@ -442,15 +453,15 @@
 
   test('v1.87 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README');
     includes(readRoot('test/run.js'), 'test/v187.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

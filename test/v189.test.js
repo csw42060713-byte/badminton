@@ -55,9 +55,8 @@
    *   참이 바탕화면에 안 떴습니다 — 앱과 같은 키를 여기서 함께 검사합니다. */
   var KEYS = ['v', 'body', 'name', 'frame', 'frameColor', 'string', 'stringColor', 'grip', 'gripColor',
     'gripColor2', 'stencil', 'stencilColor', 'charm', 'charmColor', 'effect', 'effectColor', 'tapAction',
-    'motion', 'initial',
-    /* bm-v1.162.0 — 세로 사자성어 각오 배경(bg) + 매일 할 운동(daily) */
-    'bg', 'daily'];
+    'motion', 'initial'];
+  /* bm-v1.167.0 — 각오 배경 제거로 bg·daily 키는 넘기지 않습니다. */
 
   /* ============================================================
    * 1. 모듈
@@ -207,18 +206,18 @@
     ok(fileExists('js/wallpaper.js'), '파일');
     includes(readRoot('index.html'), 'js/wallpaper.js', 'index.html');
     includes(readRoot('sw.js'), "'./js/wallpaper.js'", 'sw SHELL');
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", '캐시 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", '캐시 버전');
   });
 
   test('v1.90 버전: 앱·서비스워커·TWA 가 같은 버전(1.94.0 / 코드 88)', function () {
     if (!hasNode) return;
-    includes(readRoot('app.js'), "version: 'v1.166.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", 'push.js');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
   });
 
   test('v1.89 금지: 키스토어·비밀번호 같은 비밀 값이 웹 저장소에 없다', function () {

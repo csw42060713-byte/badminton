@@ -241,22 +241,39 @@
     return st;
   }
 
-  test('v1.80 상태: 오늘 쳤으면 최상, 3일 넘게 쉬면 느슨, 7일 넘으면 끊어짐', function () {
-    eq(RC.conditionOf(stateWithLogs(0)).level, 'prime', '오늘 운동 → 최상');
-    eq(RC.conditionOf(stateWithLogs(1)).level, 'prime', '어제 운동 → 최상');
-    eq(RC.conditionOf(stateWithLogs(4)).level, 'worn', '4일 → 느슨');
-    eq(RC.conditionOf(stateWithLogs(9)).level, 'broken', '9일 → 끊어짐');
-    includes(RC.conditionOf(stateWithLogs(4)).title, '느슨', '문구');
+  /* bm-v1.167.0 — 승우 님: "일지 쓰면 라켓 회복 이건 뭐야? 줄 얼마나 썼는지 보려고 하는 건데
+   * 회복되면 어떡해". 이제 줄 상태는 **실제 스트링 사용 기간(교체일 + 주기)** 으로만 판정합니다.
+   *  · 일지를 며칠 쉬었는지(sinceLog)는 줄 상태에 닿지 않는다
+   *  · 교체일을 안 적었으면 '날짜를 적어 달라'는 안내만 */
+  test('v1.167 상태: 일지·휴식 일수는 줄 상태를 바꾸지 않는다', function () {
+    var noDate = stateWithLogs(0);
+    eq(RC.conditionOf(noDate).gearState, 'empty', '라켓 기록 없음');
+    eq(RC.conditionOf(stateWithLogs(9)).gearState, 'empty', '9일 쉬어도 그대로');
+    eq(RC.conditionOf(stateWithLogs(9)).level, 'ok', '일지로 끊기지 않는다');
+    includes(RC.conditionOf(stateWithLogs(9)).line, '줄 간 날짜', '날짜를 적으라는 안내');
+    /* 교체일만 있고 주기가 남은 라켓 — 며칠을 쉬었든 같은 상태 */
+    var g = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(10), cycleDays: 60 };
+    eq(RC.conditionOf(stateWithLogs(0, g)).level, 'ok', '오늘 쳤어도 줄 나이 기준');
+    eq(RC.conditionOf(stateWithLogs(9, g)).level, 'ok', '9일 쉬어도 같은 상태');
+    eq(RC.conditionOf(stateWithLogs(0, g)).title, RC.conditionOf(stateWithLogs(9, g)).title, '같은 말');
+    includes(RC.conditionOf(stateWithLogs(9, g)).line, '줄 갈고 10일', '실제 사용 일수');
   });
 
-  test('v1.80 상태: 스트링 교체 시기가 지나면 운동을 했어도 끊어진 모습', function () {
+  test('v1.80 상태: 스트링 교체 시기가 지나면 새 줄로 갈라고 안내한다', function () {
     var due = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: '2026-10-01', cycleDays: 30 };
     var st = stateWithLogs(0, due);
-    eq(RC.conditionOf(st).level, 'broken', '교체 시기 지남 → 끊어짐');
+    eq(RC.conditionOf(st).level, 'broken', '교체 시기 지남 → 교체 필요');
+    eq(RC.conditionOf(st).gearState, 'due', '상태는 due');
+    includes(RC.conditionOf(st).title, '교체 시기', '문구');
+    includes(RC.conditionOf(st).line, '새 줄로 갈면', '무엇을 하면 되는지');
     var soon = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(28), cycleDays: 30 };
-    eq(RC.conditionOf(stateWithLogs(0, soon)).level, 'worn', '곧 교체 → 느슨');
+    eq(RC.conditionOf(stateWithLogs(0, soon)).level, 'worn', '곧 교체 → 임박');
+    includes(RC.conditionOf(stateWithLogs(0, soon)).line, '교체까지 2일', '남은 날');
     var okGear = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(2), cycleDays: 60 };
-    eq(RC.conditionOf(stateWithLogs(0, okGear)).level, 'prime', '줄 상태 좋고 오늘 운동 → 최상');
+    eq(RC.conditionOf(stateWithLogs(0, okGear)).level, 'ok', '주기 한참 남음');
+    includes(RC.conditionOf(stateWithLogs(0, okGear)).line, '줄 갈고 2일', '사용 일수');
+    var fresh = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(0), cycleDays: 60 };
+    eq(RC.conditionOf(stateWithLogs(0, fresh)).level, 'prime', '오늘 갈면 D+0 최상');
   });
 
   test('v1.80 상태: 라켓 그림이 상태에 따라 끊어진 줄·느슨한 줄·반짝임으로 바뀐다', function () {
@@ -293,13 +310,19 @@
   });
 
   test('v1.80 헤더: 상태마다 클래스와 안내 문구가 바뀐다', function () {
-    var html = RC.headerHtml(stateWithLogs(0));
-    includes(html, 'rksvg', '라켓 그림');
-    includes(RC.headerHtml(stateWithLogs(0)), 'opacity="0.18"', '오늘 쳤으면 반짝');
-    var sheet = RC.sheetBody(stateWithLogs(9));
-    includes(sheet, 'rkhero--broken', '끊어진 상태 카드');
+    var fresh = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(0), cycleDays: 60 };
+    var due = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(45), cycleDays: 30 };
+    includes(RC.headerHtml(stateWithLogs(0, fresh)), 'rksvg', '라켓 그림');
+    includes(RC.headerHtml(stateWithLogs(0, fresh)), 'opacity="0.18"', '오늘 갈면 반짝');
+    var sheet = RC.sheetBody(stateWithLogs(0, due));
+    includes(sheet, 'rkhero--broken', '교체 시기 지난 상태 카드');
     includes(sheet, '보유 하트', '하트 지갑');
     includes(sheet, 'data-rk-open-gear="1"', '라켓 기록으로');
+    /* 툴팁(미니 라켓 title)도 같은 말 — 일지·휴식 이야기는 없다 */
+    var js = readRoot('js/racketcustom.js');
+    includes(js, 'btn.title = cond.title', '헤더 미니 라켓 툴팁은 줄 상태 문구');
+    excludes(js, "data-rk-recover=\\\"log\\\"", '일지로 보내는 회복 버튼 없음');
+    excludes(js, '오늘 일지 쓰면 라켓이 다시 짱짱해져요', '일지 회복 토스트 없음');
   });
 
   /* ============================================================
@@ -602,16 +625,16 @@
 
   test('v1.80 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시에 라켓 모듈');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시 키');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.166.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v180.test.js', '테스트 목록 배선');
     includes(readRoot('test/run.js'), 'js/racketcustom.js', '테스트 로드');
   });

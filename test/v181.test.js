@@ -356,12 +356,12 @@
     var st = stateOf([], { strungAt: ymdAgo(30), cycleDays: 30 });
     var a = RC.stringAge(st);
     eq(a.state, 'due', '교체 시기');
-    includes(a.sub, '줄이 끊어졌어요', '안내');
+    includes(a.sub, '새 줄로 갈 때예요', '안내');
     eq(RC.conditionOf(st).level, 'broken', '3D·헤더 줄이 끊어짐');
     includes(RC.headerHtml(st), 'stroke="#ff6b5e"', '헤더 미니 라켓 끊어진 표시');
     var late = RC.stringAge(stateOf([], { strungAt: ymdAgo(33), cycleDays: 30 }));
     includes(late.main, '줄 갈고 33일째', '지난 날');
-    includes(late.sub, '끊어졌어요', '3일 지남 안내');
+    includes(late.sub, '3일 지났어요', '3일 지남 안내');
     includes(RC.stringAgeHtml(stateOf([], { strungAt: ymdAgo(33), cycleDays: 30 })), 'rkage--due', '빨간 배지');
   });
 
@@ -394,15 +394,15 @@
 
   test('v1.81 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시 키');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersionCode, 160, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersionCode, 161, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README');
     includes(readRoot('test/run.js'), 'test/v181.test.js', '테스트 목록');
   });
 

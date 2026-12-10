@@ -4,6 +4,15 @@
 웹앱 쪽은 `js/wallpaper.js` + `js/racketcustom.js` 의 `data-rk-wallpaper` · `data-rk-tap` ·
 `data-rk-wallpaper-choose` 가 담당합니다.
 
+> **bm-v1.167.0 · 2026-12-10 — 각오 배경 제거**
+> 세로 사자성어 각오 배경(`bg`)·매일 할 운동(`daily`)을 웹과 함께 걷어냈습니다.
+> · `WallpaperConfig`: `bg`·`daily` 필드, `bgOf`·`presetHan`·`presetKo`·`dailyOf`, `toJson` 의 두 키 제거.
+>   예전 웹·예전 APK 가 그 키를 보내도 `flat()` 이 모르는 키로 조용히 건너뜁니다.
+> · `WallpaperArt`: `drawPoster`·`hasPoster` 제거 — 바탕화면은 3D 라켓과 코트만 그립니다.
+> · 호출 두 곳(`ShuttlixWallpaperService`·`WallpaperSettingsActivity`)의 `art.drawPoster(...)` 도 제거.
+> · 검증: `TestPosterConfig` 9/9(제거·옛 키 무시·왕복), `TestWallpaperConfig` 1,012/1,012,
+>   `TestWallpaperMotion` 47/47, `TestWallpaperRenderGuard` 53/53.
+
 > **APK v13 · 2026-12-07 — 검은 화면 원인 진단 + '무조건 그리기' (versionCode 125 / 1.151.0)**
 > 승우 님 재설치(v7, versionCode 119) 후에도 **"설치는 됐는데 검은 화면·로딩만 뜸"**.
 > **v12 의 "v7 은 실기기에서 정상" 은 사실이 아니었습니다** — 12-04 에 승우 님이 보낸 화면 녹화
