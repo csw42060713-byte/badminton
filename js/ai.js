@@ -2817,6 +2817,185 @@
     };
   }
 
+  /* ---------- 같은 자세, 다른 타구 — 기만(속임수) 읽기·쓰기 (bm-v1.169.0) ----------
+   * [PARK19] Park S.H., Ryu D., Uiga L., Masters R., Abernethy B. & Mann D.L. (2019),
+   *   Perception 48(4):330-337 (DOI: 10.1177/0301006619837874) — 숙련 12명·미숙련 12명이
+   *   실제 선수가 친 기만/비기만 오버헤드 타구 영상을 보고 셔틀 착지 방향을 예측했습니다.
+   *   라켓·손목처럼 움직임 자체가 보이는 정보(저공간주파수)에서는 숙련자가 기만도 잘 갈랐지만,
+   *   얼굴·시선 같은 겉모습 정보가 강조된 조건에서는 기만 방향 맞히기 정확도가 떨어졌습니다
+   *   (p = .050, 정상·저주파 조건과 차이 없음). → 읽는 쪽은 얼굴·시선이 아니라 라켓면·손목을 봅니다.
+   * [RYU18] Ryu D., Abernethy B., Park S.H. & Mann D.L. (2018), Front Psychol 9:1132
+   *   (DOI: 10.3389/fpsyg.2018.01132 · PMC6108161) — 배드민턴 초심 36명(분석 33명)을 3일에 걸쳐
+   *   영상 90개 × 4회(회당 약 30분) 훈련. 흐리게 본 그룹(저공간주파수)이 기만 타구 방향 맞히기에서
+   *   대조군보다 좋아졌고(p = 0.005, d = 1.46), 1주 뒤 유지 검사에서도 차이가 남았습니다(p = 0.020).
+   *   훈련 뒤 시선이 '라켓-셔틀 접점'에 더 오래 머물렀습니다(p = 0.028).
+   *   → 앱의 '눈을 살짝 가늘게 떠 라켓 접점만 보기' 드릴 근거(영상 대신 코트에서 하는 코칭 적용).
+   * [ELG14] El-Gizawy H. & Akl A.-R. (2014), Journal of Sports Research 1(3):49-56
+   *   (DOI: 10.18488/journal.90/2014.1.3/90.3.49.56) — 런던올림픽 결선 6경기(8강 2·4강 2·동메달·결승)
+   *   230개 스매시를 Dartfish로 분석. 상대가 반응을 시작하기까지 걸린 시간이 기만 없는 스매시
+   *   115.16±27.22ms, 팔 기만 174.29±44.15ms, 복합 기만(라켓·팔·몸·손목) 281.16±56.56ms였습니다.
+   *   → 쓰는 쪽은 한 가지가 아니라 라켓·손목·몸·시선을 함께 속이는 복합 기만이 가장 늦게 읽힙니다.
+   * [LIAO14] Liao W.-C., Pan K.-M., Hsueh Y.-C. & Tsai C.-L. (2014), ISBS Proceedings — 엘리트 8명 3D 분석.
+   *   리버스 슬라이스 드롭이 일반 드롭보다 어깨 벌림이 커서 스매시 준비 자세와 비슷했습니다.
+   *   → 스매시와 같은 어깨로 치는 리버스 슬라이스 드롭이 '같은 자세' 기만의 기본형.
+   * 화면 문구는 코트 말로만 쓰고, 반응 시간·p값 같은 수치는 stats와 참고 논문 한 줄에만 둡니다.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var DECEPTION = {
+    title: '같은 자세, 다른 타구 — 기만',
+    label: '실전 드릴 · 약 10분',
+    minutes: 10,
+    skillWords: ['드롭', '클리어'],
+    noteWords: ['기만', '속임', '속이', '페이크', '같은 자세', '눈속임', '가짜'],
+    /* [ELG14] 상대 반응 시작까지 — 기만 없음 / 팔 기만 / 복합 기만 (ms) */
+    noDeceptionMs: 115.16,
+    armMs: 174.29,
+    complexMs: 281.16,
+    smashes: 230,
+    matches: 6,
+    /* [RYU18] 흐린 눈 훈련 — 3일 · 4회 · 영상 90개 · 참가 36명(분석 33명) · 1주 유지 */
+    trainDays: 3,
+    trainSessions: 4,
+    trainClips: 90,
+    trainN: 36,
+    keepDays: 7,
+    /* [PARK19] 숙련 12명 · 미숙련 12명 */
+    skilledN: 12,
+    lessN: 12,
+    source: 'Park et al., Perception 48(4):330-337, 2019 (DOI: 10.1177/0301006619837874) · ' +
+      'Ryu et al., Front Psychol 9:1132, 2018 (DOI: 10.3389/fpsyg.2018.01132) · ' +
+      'El-Gizawy & Akl, Journal of Sports Research 1(3):49-56, 2014 ' +
+      '(DOI: 10.18488/journal.90/2014.1.3/90.3.49.56) · ' +
+      'Liao et al., ISBS Proceedings, 2014',
+    sourceShort: '참고 논문 · Park 2019 Perception (기만은 라켓·손목 움직임으로 읽힘) · ' +
+      'Ryu 2018 Front Psychol (흐린 눈으로 라켓 접점 보기 3일) · El-Gizawy 2014 J Sports Res (복합 기만)',
+    tiers: {
+      low: {
+        label: '초심~D조', drill: '같은 백스윙 3구', sets: '10개 × 2세트',
+        how: '스매시·드롭·클리어를 백스윙 끝까지 똑같이 만들어 10개. 파트너는 라켓면만 보고 어디로 오는지 소리 내어 말해 봅니다. 몇 개를 맞혔는지 세어 두고, 10개씩 2세트.'
+      },
+      mid: {
+        label: 'C~B조', drill: '리버스 슬라이스 드롭 + 라켓면 읽기', sets: '12개 × 3세트',
+        how: '파트너가 스매시와 같은 어깨 벌림으로 드롭과 클리어를 번갈아 칩니다. 읽는 쪽은 눈을 살짝 가늘게 떠 라켓-셔틀 접점만 보고 방향을 먼저 말한 뒤 움직입니다. 12개 중 몇 개를 먼저 갈랐는지 세고, 3세트 안에 9개를 넘기세요.'
+      },
+      high: {
+        label: 'A~자강', drill: '복합 기만 + 끝 세트 읽기', sets: '15개 × 3세트',
+        how: '라켓 방향·손목·몸·시선을 함께 쓰는 복합 기만으로 15개. 읽는 쪽은 마지막 접점만 보고 갈라낸 뒤 첫발까지 이어서. 마지막 세트는 지친 상태에서 하는데, 지친 끝에 기만에 더 잘 속하는지 보세요.'
+      }
+    }
+  };
+  var DECEPTION_STATS = {
+    minutes: DECEPTION.minutes,
+    noDeceptionMs: DECEPTION.noDeceptionMs,
+    armMs: DECEPTION.armMs,
+    complexMs: DECEPTION.complexMs,
+    smashes: DECEPTION.smashes,
+    matches: DECEPTION.matches,
+    trainDays: DECEPTION.trainDays,
+    trainSessions: DECEPTION.trainSessions,
+    trainClips: DECEPTION.trainClips,
+    trainN: DECEPTION.trainN,
+    keepDays: DECEPTION.keepDays,
+    skilledN: DECEPTION.skilledN,
+    lessN: DECEPTION.lessN,
+    tiers: 3
+  };
+  /* 급수 → 기만 단계 (low 초심~D조 / mid C~B조 / high A조~자강) */
+  function deceptionTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 4 ? 'high' : 'mid');
+  }
+
+  /* deceptionGuide(painList, weakSkills, ctx)
+   *   ctx: { note, level, todayPains }
+   *   → { on, level:'skill'|'note', title, label, minutes, tier, tierLabel,
+   *       cue[], drills[], reason, advice, brief, rehabLine, note, source, sourceShort, stats }
+   * 켜지는 조건: 오늘/최근 약점에 드롭·클리어가 있을 때, 메모에 기만·속임 이야기가 있을 때.
+   * 어깨·팔꿈치가 아픈 날은 스매시를 빼고 드롭·클리어만 하도록 문장을 바꿉니다. */
+  function deceptionGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var noteText = String(ctx.note || '');
+
+    var skill = '';
+    for (var i = 0; i < weak.length && !skill; i++) {
+      var w = String(weak[i]);
+      for (var a = 0; a < DECEPTION.skillWords.length; a++) {
+        if (w.indexOf(DECEPTION.skillWords[a]) >= 0) { skill = w; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < DECEPTION.noteWords.length; k++) {
+      if (noteText.indexOf(DECEPTION.noteWords[k]) >= 0) { word = DECEPTION.noteWords[k]; break; }
+    }
+
+    var on = !!skill || !!word;
+    var level = skill ? 'skill' : (word ? 'note' : '');
+
+    var tier = deceptionTierOf(ctx.level);
+    var t = DECEPTION.tiers[tier];
+    var armPain = pains.filter(function (p) { return p === '어깨' || p === '팔꿈치'; });
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        cue: [], drills: [], reason: '', advice: '', brief: '', rehabLine: '', note: '',
+        source: '', sourceShort: '', stats: DECEPTION_STATS
+      };
+    }
+
+    /* 코트에서 바로 쓰는 포인트 — 쓰는 쪽(같은 자세)과 읽는 쪽(라켓면)을 한 카드에 */
+    var cue = [
+      '쓰는 쪽 — 드롭·클리어·스매시를 백스윙 끝까지 똑같이. 라켓면은 마지막 한 순간까지 돌리지 않고 손목은 나중에 씁니다. 상대는 얼굴과 어깨를 먼저 보고 방향을 정하니, 그 둘이 같으면 늦습니다.',
+      '같은 어깨로 치기 — 스매시와 비슷한 어깨 벌림으로 리버스 슬라이스 드롭을 치면, 준비 자세만 보고는 스매시인지 드롭인지 갈라낼 수 없어요.',
+      '한 가지보다 여러 개를 함께 속이기 — 라켓 방향·손목·몸·시선을 같이 쓰는 복합 기만이 가장 늦게 읽힙니다(실제 결선 스매시 분석에서 반응 시간이 가장 길었습니다).',
+      '읽는 쪽 — 상대 얼굴·시선은 보지 말고 라켓면과 셔틀이 라켓에 닿는 그 지점만 보세요. 그 움직임이 보이면 기만도 풀립니다.',
+      '읽기 연습은 눈을 살짝 가늘게 떠서(초점을 조금 풀어서) 라켓 접점만 보기 — 겉모습을 빼고 보는 연습을 사흘만 해도 기만을 덜 속고, 일주일 뒤에도 남습니다.'
+    ];
+    if (armPain.length) {
+      cue.push('어깨·팔꿈치가 아픈 날은 스매시를 빼고 드롭·클리어만 같은 자세로 — 힘은 60%로 줄이고 맞힌 개수만 세세요.');
+    }
+
+    var reason = '';
+    if (level === 'skill') {
+      reason = '오늘 ' + withJosa(skill, '을', '를') + ' 약점으로 골랐어요. ' +
+        (skill.indexOf('드롭') >= 0
+          ? '드롭에 늦는 건 첫발만의 문제가 아니에요. 상대 얼굴·시선을 먼저 보고 방향을 정해 버리면, 정작 라켓면이 늦게 읽혀서 한 걸음 늦습니다.'
+          : '클리어는 드롭·스매시와 백스윙이 거의 같아요. 라켓면을 읽지 못하면 "짧다·길다"를 늦게 정하게 되어 발이 먼저 서지 않습니다.') +
+        ' 드롭과 클리어를 같은 백스윙으로 치게 해 놓고, 라켓면만 보고 갈라내는 연습이 필요해요.';
+    } else {
+      reason = '메모에 ‘' + word + '’ 이야기가 있어요. 기만은 힘으로 이기는 기술이 아니라, 상대가 방향을 먼저 정하게 만드는 기술입니다. ' +
+        '오늘은 스매시·드롭·클리어를 같은 백스윙으로 10개씩 치고, 파트너가 라켓면만 보고 몇 개를 맞히는지 세어 보세요.';
+    }
+
+    var advice = (armPain.length ? '스매시는 빼고 ' : '') +
+      '드롭·클리어·스매시를 백스윙 끝까지 같게, 라켓면은 마지막에. ' + t.drill + ' ' + t.sets +
+      '. 파트너가 라켓면만 보고 몇 개 맞혔는지 세어 두세요.';
+    var brief = '기만 — 같은 백스윙으로 드롭·클리어·스매시, 읽을 땐 얼굴 말고 라켓면. ' +
+      t.drill + ' ' + t.sets + '.';
+
+    return {
+      on: true,
+      level: level,
+      title: DECEPTION.title,
+      label: DECEPTION.label,
+      minutes: DECEPTION.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      cue: cue,
+      drills: [{ name: t.drill, sets: t.sets, how: t.how }],
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      rehabLine: '기만 — 같은 백스윙 3구 + 라켓면 읽기(' + t.drill + ' ' + t.sets + ').',
+      note: '읽는 쪽은 얼굴·시선이 아니라 라켓면과 셔틀-라켓 접점을 봅니다. 눈을 살짝 가늘게 떠 겉모습을 빼고 보는 연습이 기만 간파를 좋게 했고, 일주일 뒤에도 남았습니다.',
+      source: DECEPTION.source,
+      sourceShort: DECEPTION.sourceShort,
+      stats: DECEPTION_STATS
+    };
+  }
+
   /* ---------- 전완 회내(Pronation) — 스매시·클리어 속도의 핵심 (bm-v1.107.0) ----------
    * [PHOM20P] Phomsoupha·Jeuvrey·Laffaye (2020), Human Sport Medicine 20(2):99-107
    *   (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.
@@ -4734,6 +4913,12 @@
       intensity: intensity, minutes: minutes, note: noteText, level: level,
       todayPains: painToday, painLast: painLast, brakeOn: shoulderBrake.on
     });
+    /* 같은 자세, 다른 타구 — 기만 (bm-v1.169.0)
+     * 드롭·클리어 약점이거나 메모에 기만(속임·페이크) 이야기가 있을 때 켜집니다.
+     * 오늘 고른 약점이면 진단 앞쪽에 한 줄, 메모로 켜진 날은 카드로만(진단 여섯 줄을 밀지 않게). */
+    var deception = deceptionGuide(painList, realWeak, {
+      note: noteText, level: level, todayPains: painToday
+    });
 
     /* ---------- 점수 ---------- */
     var scoreIdx = 60;
@@ -4914,6 +5099,13 @@
     if (serveReturn.on && serveReturn.level === 'skill') {
       insights.splice(frontAt++, 0, { icon: 'weak', label: '리시브 첫발', detail: serveReturn.brief });
     }
+    /* 기만 — 같은 자세, 다른 타구 (bm-v1.169.0) — 오늘 직접 고른 약점(드롭·클리어)일 때만 앞쪽에. */
+    if (deception.on && deception.level === 'skill') {
+      insights.splice(frontAt++, 0, { icon: 'weak', label: '기만 — 같은 자세, 다른 타구', detail: deception.brief });
+    }
+    if (deception.on && deception.level !== 'skill') {
+      insights.push({ icon: 'weak', label: '기만 — 같은 자세, 다른 타구', detail: deception.brief });
+    }
     if (pace.level === 'brake' && load.zone) {
       /* 부하 조언에도 같은 브레이크 문구를 맨 앞에 둡니다 */
       load.tips = [SELF_PACE.brake].concat(load.tips || []).slice(0, 2);
@@ -4947,6 +5139,8 @@
       var serveToday = hasWeakWord(todayWeak, SERVE_RETURN.skillWords) || hasWeakWord(todayWeak, SERVE_RETURN.driveWords);
       pinAt('리시브 첫발', serveReturn.level === 'note' ? 3 : (serveToday ? 3 : 4));
     }
+    /* 기만 카드 — 오늘 고른 약점·메모 둘 다 '오늘 적은 것'이라 3번 자리(오늘 고른 약점)로 둡니다 */
+    if (deception.on) pinAt('기만 — 같은 자세, 다른 타구', 3);
     if (smashPoint.on) pinAt('스매시 타점·점프 힘', (smashPoint.level === 'note' || hasWeakWord(todayWeak, SMASH_POINT.weakWords)) ? 3 : 4);
     var insRank = function (it) {
       var l = String(it.label || '');
@@ -5068,6 +5262,7 @@
      * 처방 내용은 카드(일지 화면)가 그대로 보여 주고, 통증·부하가 겹쳐 자리가 없으면 카드만 남깁니다. */
     var careAdd = [];
     if (serveReturn.on) careAdd.push(serveReturn.rehabLine);
+    if (deception.on) careAdd.push(deception.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -5181,6 +5376,8 @@
       /* bm-v1.162.0 — 리시브 첫발 0.18초 · 어깨 안쪽 회전·감속 프로그램 */
       serveReturn: serveReturn,
       gird: gird,
+      /* bm-v1.169.0 — 같은 자세, 다른 타구(기만) 읽기·쓰기 */
+      deception: deception,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -5246,6 +5443,9 @@
     serveReturnGuide: serveReturnGuide, SERVE_RETURN: SERVE_RETURN, SERVE_RETURN_STATS: SERVE_RETURN_STATS,
     serveTierOf: serveTierOf,
     girdDecelGuide: girdDecelGuide, GIRD_DECEL: GIRD_DECEL, GIRD_DECEL_STATS: GIRD_DECEL_STATS,
+    /* bm-v1.169.0 — 같은 자세, 다른 타구(기만) 읽기·쓰기 */
+    deceptionGuide: deceptionGuide, DECEPTION: DECEPTION,
+    DECEPTION_STATS: DECEPTION_STATS, deceptionTierOf: deceptionTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

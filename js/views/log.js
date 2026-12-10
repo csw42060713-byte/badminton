@@ -639,6 +639,7 @@
     if (an.balance && an.balance.on) bits.push('훈련 균형');
     if (an.pushOff && an.pushOff.on) bits.push('스플릿 스텝');
     if (an.serveReturn && an.serveReturn.on) bits.push('리시브 첫발');
+    if (an.deception && an.deception.on) bits.push('기만');
     if (partners && partners.length) bits.push('파트너 승률');
     return '<details class="fold fold--ai" data-fold="ai-detail">' +
       '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
@@ -648,6 +649,7 @@
       smashPointBlock(an && an.smashPoint) +
       pushOffBlock(an && an.pushOff) +
       serveReturnBlock(an && an.serveReturn) +
+      deceptionBlock(an && an.deception) +
       (partners && partners.length
         ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
           partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
@@ -1080,6 +1082,31 @@
       (s.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(s.reason) + '</p>' : '') +
       (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div></details></div>';
+  }
+
+  /* 같은 자세, 다른 타구 — 기만 읽기·쓰기 (bm-v1.169.0)
+   *   드롭·클리어 약점이나 메모(기만·속임)에 켜지고, '자세히 보기' 안 리시브 카드 뒤에 붙습니다.
+   *   겉면은 제목 + 오늘 한 줄, 코치 포인트·드릴·근거는 한 접기에 답습니다(스템시 카드와 같은 모양). */
+  function deceptionBlock(d) {
+    if (!d || !d.on) return '';
+    var cue = (d.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (d.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (d.drills || []).length;
+    return '<div class="planbox mt8" data-deception="' + U.esc(d.level) + '">' +
+      '<p class="planbox__t">' + U.esc(d.title) + ' · ' + U.esc(d.label) + '</p>' +
+      (d.advice ? '<p class="planbox__v" data-deception-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(d.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="deception">' +
+      '<summary class="fold__sum"><span>코치 포인트 · 상대 보기 <small>같은 백스윙 → 라켓면 → 첫발' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (cue ? '<ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(d.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (d.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(d.reason) + '</p>' : '') +
+      (d.note ? '<p class="planbox__v">' + U.esc(d.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(d.sourceShort || d.source) + '</p></div></details></div>';
   }
 
   /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)
