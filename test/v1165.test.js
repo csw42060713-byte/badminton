@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1165.test.js — bm-v1.166.0 (2026-12-10 아침 동호인 사용성 점검 3건 미리보기)
+ * test/v1165.test.js — bm-v1.167.0 (2026-12-10 아침 동호인 사용성 점검 3건 미리보기)
  *
  *   ① 1:1 채팅 대화방 상단 — '매칭 오래전' 고정 & 보낸 뒤 이전 안내 잔존
  *      · chatPresenceOf: 방 안 마지막 말풍선이 내 것/상대 것, 언제인지로 '방금 보냄'·'어제 답장'
@@ -8,7 +8,7 @@
  *   ② 코치 피드백 전송 후 체험 모드 안내
  *      · 코치 탭·코치 대화방에 '체험 모드라 실제 코치에게 가고 답장도 오지 않는다'를 한 줄로
  *   ③ MY › 내 라켓 · 스트링 — 한 번에 한 자루만 펼침 + [↑ 메인으로]로 순서 바꾸기
- *   ④ 버전(bm-v1.166.0 · styles v=20261210-1 · TWA 160)
+ *   ④ 버전(bm-v1.167.0 · styles v=20261210-2 · TWA 160)
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -336,16 +336,16 @@
    * ========================================================= */
 
   test('v1.165 버전: sw · app · push · 3D · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.166.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.167.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA 버전');
-    eq(twa.appVersionCode, 160, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA 버전');
+    eq(twa.appVersionCode, 161, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1165.test.js', '테스트 목록');
     /* 12/9 코치 방 표시(coachAsk)와 이번 1:1 활동 표시(chatPresenceOf)가 함께 서야 합니다 */
     var chat = readRoot('js/views/chat.js');

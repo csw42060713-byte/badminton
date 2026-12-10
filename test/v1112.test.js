@@ -258,29 +258,34 @@
     includes(r3, 'var crossMat = stringMaterial(T, look.string.color, look.level, look.string.finish);', '가로줄에 상태를 넘긴다');
   });
 
-  test('v1.112 상태: worn 은 💧 안내, broken 은 ✂️ 경고 띠 + 더 또렷한 회복 버튼', function () {
-    var worn = RC.stageState(stateWithLogs(4));
-    eq(worn.level, 'worn', '4일 휴식 → 느슨');
-    includes(worn.tip, '💧 줄 느슨 · 오늘 일지 쓰면 회복', '회복 안내 한 줄');
-    eq(worn.action, 'log', '일지로 회복');
-    eq(worn.urgent, false, '느슨은 경고 아님');
+  /* bm-v1.167.0 — 배지는 스트링 사용 기간만: ⏳ 교체 임박 / ✂️ 교체 시기(경고 띠) */
+  test('v1.112 상태: worn 은 ⏳ 안내, broken 은 ✂️ 경고 띠 + 더 또렷한 교체 버튼', function () {
+    var soon = { racket: '아스트록스', string: 'BG80', tension: 26,
+      strungAt: (function () { var d = new Date(); d.setDate(d.getDate() - 28); return U.ymd(d); })(), cycleDays: 30 };
+    var worn = RC.stageState(stateWithLogs(4, soon));
+    eq(worn.level, 'worn', '교체 임박 → worn');
+    includes(worn.tip, '⏳', '임박 안내 표시');
+    includes(worn.tip, '교체까지 2일', '남은 날 한 줄');
+    eq(worn.action, 'restring', '교체일 기록');
+    eq(worn.urgent, false, '임박은 경고 아님');
 
     var due = RC.stageState(stateWithLogs(0, { racket: '아스트록스', string: 'BG80', tension: 26,
       strungAt: (function () { var d = new Date(); d.setDate(d.getDate() - 45); return U.ymd(d); })(), cycleDays: 30 }));
     eq(due.level, 'broken', '교체 시기 지남 → 끊김');
     eq(due.urgent, true, '경고 표시');
-    includes(due.tip, '✂️ 거트 끊김', '끊김 안내');
-    includes(due.tip, '오늘 갈면', '교체로 회복');
+    includes(due.tip, '✂️', '교체 필요 안내');
+    includes(due.tip, '새 줄로 갈면', '교체로 새 출발');
     eq(due.actionLabel, '오늘 새 줄로 갈았어요', '교체 버튼');
 
-    var idleBroken = RC.stageState(stateWithLogs(9));
-    eq(idleBroken.level, 'broken', '9일 휴식 → 끊김');
-    includes(idleBroken.tip, '오늘 일지 쓰면', '일지로 회복');
+    /* 일지로는 줄이 바뀌지 않는다 — 9일 쉰 라켓도 교체일을 안 적었으면 기록 안내 */
+    var idle = RC.stageState(stateWithLogs(9));
+    eq(idle.level, 'ok', '9일 쉬어도 줄이 끊기지 않는다');
+    includes(idle.tip, '줄 간 날짜', '날짜를 적으라는 안내');
 
     /* 시트에 안내 줄과 경고 클래스가 함께 그려진다 */
-    var html = RC.sheetBody(stateWithLogs(4));
-    includes(html, 'rkstate__tip', '느슨 안내 줄');
-    includes(html, '💧 줄 느슨 · 오늘 일지 쓰면 회복', '느슨 안내 글자');
+    var html = RC.sheetBody(stateWithLogs(4, soon));
+    includes(html, 'rkstate__tip', '임박 안내 줄');
+    includes(html, '교체까지 2일', '임박 안내 글자');
     var dueHtml = RC.sheetBody(stateWithLogs(0, { racket: '아스트록스', string: 'BG80', tension: 26,
       strungAt: (function () { var d = new Date(); d.setDate(d.getDate() - 45); return U.ymd(d); })(), cycleDays: 30 }));
     includes(dueHtml, 'rkstate--broken is-urgent', '끊김 경고 클래스');
@@ -418,15 +423,15 @@
 
   test('v1.112 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시 키(CSS 변경)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시 키(CSS 변경)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1112.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

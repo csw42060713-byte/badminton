@@ -156,8 +156,8 @@
     st.data = BM.store.derive(st.rows, BM.seed.ME);
     var worn = RC.stageState(st);
     eq(worn.level, 'worn', 'worn 상태');
-    includes(worn.badge, '줄 느슨', 'worn 배지');
-    eq(worn.action, 'log', 'worn 은 일지로');
+    includes(worn.badge, '교체 임박', 'worn 배지(교체 임박)');
+    eq(worn.action, 'restring', 'worn 은 교체일 기록으로');
     /* 줄 교체 시기가 지난 라켓 → broken + 교체 버튼 */
     var due = { racket: '내 라켓', string: '형광 라임', strungAt: U.ymd(U.addDays(new Date(), -40)), cycleDays: 30 };
     var st2 = { me: { theme: { gear: due } }, rows: [], data: null, idx: null };
@@ -431,16 +431,16 @@
 
   test('v1.119 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.166.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.167.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1119.test.js', '테스트 목록');
   });
 

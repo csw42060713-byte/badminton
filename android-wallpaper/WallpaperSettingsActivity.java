@@ -862,7 +862,6 @@ public class WallpaperSettingsActivity extends Activity {
             bgp.setShader(null);
 
             /* bm-v1.159.0 — 바탕화면과 같은 세로 사자성어 배경(미리보기에도 그대로) */
-            try { art.drawPoster(c, W, H, density); } catch (RuntimeException ignored) { }
 
             float top = WallpaperArt.topPad(k), bot = WallpaperArt.bottomPad(k);
             float padShift = (top - bot) / 2f;

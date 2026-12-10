@@ -50,7 +50,7 @@
     includes(html, 'data-rk-prev', '미리보기 칸');
     includes(html, 'class="rkprev__img" data-rk-prev-img src="' + PNG + '"', '진짜 img + data: 주소');
     includes(html, 'width="1080" height="1920"', '그림 크기');
-    includes(html, '폰 배경화면 미리보기 · 1080×1920', '그림 설명(alt)');
+    includes(html, '폰 배경화면 미리보기 · 내 라켓 · 1080×1920', '그림 설명(alt)');
     excludes(html, 'undefined', 'undefined 없음');
     /* 그림이 없으면 빈 자리 대신 안내 — 조용한 실패 금지 */
     var none = RC.posterSheetBody({ url: '', soloAdded: false });
@@ -72,32 +72,30 @@
     eq((html.match(/<button type="button"/g) || []).length, 3, '단추 3개(저장·공유·돌아가기)');
   });
 
-  test('v1.161 미리보기: 글귀가 꺼져 있었으면 唯我獨尊으로 담았다고 한 줄 알려 준다', function () {
-    var on = RC.posterSheetBody({ url: PNG, soloAdded: true });
-    includes(on, '글귀가 꺼져 있어 唯我獨尊으로 담았어요', '꺼짐 안내');
-    includes(on, '다른 글귀는 라켓 꾸미기에서 고를 수 있어요', '다시 고르는 길');
-    var off = RC.posterSheetBody({ url: PNG, soloAdded: false });
-    excludes(off, '글귀가 꺼져 있어', '켜져 있으면 안내 없음');
+  /* bm-v1.167.0 — 각오 배경 제거: 그림에는 라켓만 담기므로 '글귀' 안내가 없습니다. */
+  test('v1.167 미리보기: 무엇을 담았는지 내 라켓 한 자루라고 한 줄 알려 준다', function () {
+    var html = RC.posterSheetBody({ url: PNG });
+    includes(html, '내 커스텀 3D 라켓만 담았어요', '담긴 것 안내');
+    includes(html, '1080×1920 PNG', '크기 안내');
+    excludes(html, '唯我獨尊', '한자 없음');
+    excludes(html, '글귀', '글귀 안내 없음');
+    excludes(html, '매일 할 운동', '운동 안내 없음');
   });
 
   /* =========================================================
    * 2. 글귀 꺼짐 — 그림만 바꾸고 저장값은 그대로
    * ========================================================= */
 
-  test('v1.161 꺼짐: 그림에만 唯我獨尊 — 저장값은 그대로(한 번도 덮어쓰지 않는다)', function () {
-    var st = stateWith({ solo: 'none', daily: '스매시 100개' });
+  test('v1.167 사본: 그림용 사본은 저장값을 건드리지 않고 글자 칸도 없다', function () {
+    var st = stateWith({ frame: 'matte' });
     var before = JSON.stringify(st);
-    var next = RC.posterStateWith(st, 'yado');
+    var next = RC.posterStateWith(st);
     eq(JSON.stringify(st), before, '원래 상태는 바뀌지 않는다');
-    eq(next.me.theme.gear.custom.solo, 'yado', '그림용 사본만 유아독존');
-    eq(next.me.gear.custom.solo, 'yado', '화면용 사본도 같은 값(어느 쪽을 읽어도)');
-    eq(next.me.theme.gear.custom.daily, '스매시 100개', '매일 할 운동은 그대로');
+    eq(next.me.theme.gear.custom.frame, 'matte', '그림용 사본은 같은 라켓');
+    eq(next.me.gear.custom.frame, 'matte', '화면용 사본도 같은 값');
     var m = RC.posterModel(next);
-    eq(m.solo.han, '唯我獨尊', '그림에 설 글귀');
-    eq(m.solo.chars.join(''), '唯我獨尊', '네 글자');
-    eq(RC.posterModel(st).solo, null, '원래 상태로는 여전히 꺼짐');
-    /* 모르는 id·빈 값은 꺼짐으로 — 이상한 값이 글귀가 되지 않는다 */
-    eq(RC.posterStateWith(st, '없는글귀').me.theme.gear.custom.solo, 'none', '모르는 id 는 꺼짐');
+    eq(m.solo, undefined, '글귀 없음');
+    eq(m.daily, undefined, '운동 없음');
   });
 
   /* =========================================================
@@ -108,7 +106,7 @@
     var src = readRoot('js/racketcustom.js');
     includes(src, 'function savePoster(host, ctx, btn)', '저장 함수');
     includes(src, 'BM.ui.openSheet({\n      title: ' + "'📱 폰 배경화면 저장'", '미리보기 시트');
-    includes(src, 'makePosterCanvas(soloAdded ? posterStateWith(state, SOLO_DEFAULT) : state)', '글귀 꺼짐이면 그림만 유아독존');
+    includes(src, 'makePosterCanvas(state)', '지금 라켓 그대로 그림');
     includes(src, "cv.toDataURL('image/png')", 'data: 그림 주소');
     includes(src, 'posterSheetBody(posterPrev)', '시트 본문');
     /* 예전 실패 원인 두 길을, 저장 단추에서 곧바로 부르지 않는다 */
@@ -222,16 +220,16 @@
    * ========================================================= */
 
   test('v1.161 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.166.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.166.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.166.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.166.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.167.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.167.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.167.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.166.0', 'TWA 이름');
-    eq(twa.appVersion, '1.166.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 160, 'TWA 코드(직전 154 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.166.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.0', 'TWA 이름');
+    eq(twa.appVersion, '1.167.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 161, 'TWA 코드(직전 154 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.167.0', 'README 변경 이력');
     includes(readRoot('README.md'), '배경화면 저장이 안 되던 문제', 'README 제목');
     includes(readRoot('test/run.js'), 'test/v1161.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261209-6', 'sw 이력의 스타일 캐시 키');

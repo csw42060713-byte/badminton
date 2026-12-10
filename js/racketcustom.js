@@ -740,61 +740,18 @@
     return { custom: c, added: added };
   }
 
-  /* ---------- 🖌️ 세로 사자성어 각오 배경 (bm-v1.159.0) ----------
-   *  · 사용자가 고른 4글자 사자성어를 세로 붓글씨로 세우고, 바로 옆에
-   *    '매일 할 운동'을 적어 폰 잠금 화면처럼 쓰는 배경입니다.
-   *  · 저장은 지금처럼 theme.gear.custom 한 칸 — 새 시트 칸·새 DB 컬럼 없이
-   *    solo(프리셋 id) · daily(글자) 두 값만 더합니다.
-   *  · 실존 선수 이름은 쓰지 않습니다(한자·뜻만). */
-  var SOLO = [
-    { id: 'yado', han: '唯我獨尊', ko: '유아독존', mean: '세상에 오직 나만이 존귀하다', chars: ['唯', '我', '獨', '尊'] },
-    { id: 'baekjeon', han: '百戰百勝', ko: '백전백승', mean: '붙는 경기마다 다 이긴다', chars: ['百', '戰', '百', '勝'] },
-    { id: 'ilgyeok', han: '一擊必殺', ko: '일격필살', mean: '한 방 스매시로 끝낸다', chars: ['一', '擊', '必', '殺'] },
-    { id: 'jagang', han: '自强不息', ko: '자강불식', mean: '쉬지 않고 스스로 단련한다', chars: ['自', '强', '不', '息'] },
-    { id: 'choji', han: '初志一貫', ko: '초지일관', mean: '처음 먹은 마음 끝까지 간다', chars: ['初', '志', '一', '貫'] }
-  ];
-  var SOLO_IDS = ['none'];
-  var SOLO_BY_ID = {};
-  SOLO.forEach(function (s) { SOLO_IDS.push(s.id); SOLO_BY_ID[s.id] = s; });
-  var SOLO_OFF = 'none';
-  var SOLO_DEFAULT = 'yado';     /* 켤 때 처음 세우는 글귀 — 唯我獨尊 */
-  var DAILY_MAX = 40;            /* 매일 할 운동 — 폰 배경에서 잘리지 않는 길이 */
-  var DAILY_LINE_MAX = 18;       /* 한 줄(세로 한 열) 최대 글자 */
-  var DAILY_LINES = 3;           /* 세로 열 최대 3개 */
-
-  /* 저장값 정리 — 아는 id 만(모르면 꺼짐), 꺾쇠·제어문자는 지웁니다 */
-  function normalizeSolo(v) {
-    var id = String(v == null ? '' : v).trim().toLowerCase();
-    if (id === 'on' || id === 'solo') id = SOLO_DEFAULT;     /* 예전 이름·불리언 저장값 */
-    if (SOLO_BY_ID[id]) return id;
-    return SOLO_OFF;
-  }
-
-  /* 매일 할 운동 — 줄바꿈 최대 3줄 · 한 줄 18자 · 전체 40자 */
-  function normalizeDaily(v) {
-    var s = String(v == null ? '' : v)
-      .replace(/\r\n?/g, '\n')
-      .replace(/[<>]/g, '')
-      .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '');
-    var lines = s.split('\n').map(function (l) {
-      return l.replace(/\s+/g, ' ').trim().slice(0, DAILY_LINE_MAX);
-    }).filter(function (l) { return l.length > 0; }).slice(0, DAILY_LINES);
-    var out = lines.join('\n');
-    if (out.length > DAILY_MAX) out = out.slice(0, DAILY_MAX);
-    return out;
-  }
-
-  function dailyLines(v) {
-    var s = normalizeDaily(v);
-    return s ? s.split('\n') : [];
-  }
-
-  function soloOf(c) { return SOLO_BY_ID[normalizeSolo(c && c.solo)] || null; }
+  /* ---------- (bm-v1.167.0) 각오 배경 걷어냄 ----------
+   *  승우 님 요청("각오는 없애는 게 나을 듯", "너무 중국풍이야")으로 세로 사자성어 5종 ·
+   *  붉은 낙관 · '매일 할 운동' 입력을 화면에서 모두 없앴습니다.
+   *  예전에 저장한 사용자의 theme.gear.custom.solo · daily 값은 읽지도 쓰지도 않고
+   *  그대로 둡니다 — normalizeCustom 이 그 두 키를 옮기지 않으므로 화면·저장에 다시
+   *  나타나지 않고, 값이 깨져 있어도 열 때 오류가 나지 않습니다(Day 13).
+   *  📱 폰 배경화면(9:16) 저장은 남기되, 라켓만 담은 깔끔한 다크 코트 배경으로 그립니다. */
 
   /* ---------- 저장 모양 ---------- */
 
   function blankCustom() {
-    var o = { unlocked: [], body: DEFAULT_BODY, found: [], initial: '', solo: SOLO_OFF, daily: '' };
+    var o = { unlocked: [], body: DEFAULT_BODY, found: [], initial: '' };
     SLOTS.forEach(function (slot) { o[slot] = freeId(slot); });
     return o;
   }
@@ -806,9 +763,7 @@
     out.body = BODIES[String(o.body == null ? '' : o.body)] ? String(o.body) : DEFAULT_BODY;
     /* bm-v1.98.0 — 그립 이니셜 각인(최대 6자). 예전 저장값에는 없으므로 빈 글자 */
     out.initial = normalizeInitial(o.initial);
-    /* bm-v1.159.0 — 세로 사자성어 각오 배경 + 매일 할 운동(예전 저장값은 꺼짐·빈 글자) */
-    out.solo = normalizeSolo(o.solo);
-    out.daily = normalizeDaily(o.daily);
+    /* bm-v1.167.0 — 예전 각오 배경 저장값(solo·daily)은 옮기지 않습니다(무시·보존) */
     SLOTS.forEach(function (slot) {
       var want = String(o[slot] == null ? '' : o[slot]).trim();
       /* 열지 않은 파츠를 입고 있으면 기본 파츠로 되돌립니다(기록이 깨져도 화면은 안전) */
@@ -869,9 +824,6 @@
     c = normalizeCustom(c);
     /* bm-v1.98.0 — 색은 기본이어도 그립에 각인만 넣은 사람의 기록도 저장됩니다 */
     if (c.initial) return true;
-    /* bm-v1.159.0 — 각오 배경·매일 할 운동만 적어도 기록이 저장됩니다 */
-    if (c.solo && c.solo !== SOLO_OFF) return true;
-    if (c.daily) return true;
     if (c.unlocked.length || c.found.length) return true;
     for (var i = 0; i < SLOTS.length; i++) {
       if (c[SLOTS[i]] !== freeId(SLOTS[i])) return true;
@@ -960,20 +912,17 @@
     return !!(BM.domain && typeof BM.domain.isAdminMe === 'function' && BM.domain.isAdminMe(state && state.me));
   }
 
-  /* ---------- 상태 (운동 빈도 + 스트링 교체 시기) ---------- */
-  var TIRED_DAYS = 3;      /* 이만큼 쉬면 줄이 느슨 */
-  var BROKEN_DAYS = 7;     /* 이만큼 쉬면 줄이 끊어진 느낌 */
-
-  function lastLogDate(state) {
-    var recs = (state && state.data && state.data.records) || [];
-    return recs.length ? (recs[0].date || '') : '';
-  }
-
-  function daysBetween(fromYmd, toYmd) {
-    var a = U.parseYmd(fromYmd), b = U.parseYmd(toYmd);
-    if (!a || !b) return null;
-    return Math.round((b - a) / 86400000);
-  }
+  /* ---------- 상태 (스트링 사용 기간·교체 시기만) ----------
+   *  bm-v1.167.0 — 승우 님 지적("일지 쓰면 라켓 회복 이건 뭐야? 줄 얼마나 썼는지 보려고
+   *  하는 건데 회복되면 어떡해")으로, 마지막 일지 날짜(sinceLog)로 줄이 느슨해지거나
+   *  끊어졌다가 일지를 쓰면 되살아나던 연출을 없앴습니다.
+   *  이제 줄 상태는 오직 실제 스트링 사용 기간(BM.gear.statusOf — strungAt · cycleDays)으로만
+   *  판정합니다.
+   *   · due(교체 주기 지남)   → level broken · '오늘 새 줄로 갈았어요'
+   *   · soon(교체 임박)       → level worn   · '교체까지 N일'
+   *   · ok                    → level prime(D+0) / ok · '줄 갈고 N일 · 교체까지 M일'
+   *   · 날짜 미등록(empty·nodate) → level ok · 줄 간 날짜를 적으라는 안내
+   *  일지·운동 빈도는 이제 줄 상태에 전혀 닿지 않습니다. */
 
   /* 교체일만 적어 둔 사람도 날짜는 세도록 — 라켓 이름 없이 '오늘 갈았어요'만 눌러도 동작 */
   function statusFor(g, now) {
@@ -989,47 +938,36 @@
   function conditionOf(state, now) {
     var g = BM.gear ? BM.gear.gearOf(state && state.me) : {};
     var st = statusFor(g, now);
-    var last = lastLogDate(state);
-    var sinceLog = last ? daysBetween(last, U.ymd(now || undefined)) : null;
-    if (sinceLog != null && sinceLog < 0) sinceLog = 0;
     var out = {
       level: 'ok', gearState: st.state, hasGear: !!st.has,
-      daysSinceLog: sinceLog,
-      title: '줄 상태 좋아요', line: '오늘도 코트에서 만나요'
+      daysSince: st.daysSince || 0, daysLeft: st.daysLeft || 0, cycle: st.cycle || 0,
+      title: '줄 상태 좋아요', line: '줄 간 날짜와 교체 주기로만 봐요'
     };
-    if (st.state === 'ok' && st.has && st.daysSince === 0) {
-      /* 오늘 새 줄로 갈았으면 쉬는 날이 길었어도 새 줄은 팽팽합니다 */
+    if (st.state === 'due') {
+      out.level = 'broken';
+      out.title = '줄 교체 시기가 지났어요';
+      out.line = (st.daysLeft === 0 ? '오늘이 교체일이에요' : '주기보다 ' + Math.abs(st.daysLeft) + '일 지났어요') +
+        ' · 새 줄로 갈면 바로 팽팽해져요';
+    } else if (st.state === 'soon') {
+      out.level = 'worn';
+      out.title = '줄 교체가 다가와요';
+      out.line = '줄 갈고 ' + st.daysSince + '일 · 교체까지 ' + st.daysLeft + '일';
+    } else if (st.state === 'ok' && st.daysSince === 0) {
       out.level = 'prime';
       out.title = '새 줄 · 최상 컨디션이에요';
       out.line = 'D+0 · 교체까지 ' + st.daysLeft + '일';
-    } else if (st.state === 'due') {
-      out.level = 'broken';
-      out.title = '줄이 끊어졌어요';
-      out.line = '스트링 교체 시기가 지났어요 · 오늘 갈면 바로 최상 컨디션';
-    } else if (sinceLog != null && sinceLog >= BROKEN_DAYS) {
-      out.level = 'broken';
-      out.title = sinceLog + '일째 쉬는 중이라 줄이 끊어졌어요';
-      out.line = '가볍게라도 한 게임 치면 라켓이 살아나요';
-    } else if (st.state === 'soon') {
-      out.level = 'worn';
-      out.title = '줄이 슬슬 느슨해요';
-      out.line = '교체까지 ' + st.daysLeft + '일 · 미리 맴 두면 좋아요';
-    } else if (sinceLog != null && sinceLog >= TIRED_DAYS) {
-      out.level = 'worn';
-      out.title = sinceLog + '일째 쉬는 중 · 줄이 조금 느슨해요';
-      out.line = '오늘 일지를 쓰면 라켓이 다시 짱짱해져요';
-    } else if (sinceLog != null && sinceLog <= 1) {
-      out.level = 'prime';
-      out.title = '최상 컨디션 · 줄이 짱짱해요';
-      out.line = sinceLog === 0 ? '오늘 운동 완료 · 이 느낌 그대로' : '어제 운동 완료 · 좋은 흐름이에요';
-    } else if (sinceLog == null && st.state === 'empty') {
-      out.level = 'ok';
-      out.title = '아직 줄 상태를 몰라요';
-      out.line = '일지를 쓰면 라켓이 살아나요';
-    } else {
+    } else if (st.state === 'ok') {
       out.level = 'ok';
       out.title = '줄 상태 좋아요';
-      out.line = '꾸준히 치고 있어요';
+      out.line = '줄 갈고 ' + st.daysSince + '일 · 교체까지 ' + st.daysLeft + '일';
+    } else if (st.state === 'nodate') {
+      out.level = 'ok';
+      out.title = '줄 간 날짜를 아직 몰라요';
+      out.line = '줄 간 날짜를 적으면 교체 주기를 챙겨 드려요';
+    } else {
+      out.level = 'ok';
+      out.title = '내 라켓 기록이 아직 없어요';
+      out.line = '라켓과 줄 간 날짜를 적으면 교체 주기를 챙겨 드려요';
     }
     return out;
   }
@@ -5242,7 +5180,7 @@
       out.state = 'due';
       out.level = 'due';
       out.main = '줄 갈고 ' + st.daysSince + '일째';
-      out.sub = st.daysLeft === 0 ? '오늘이 교체일 · 줄이 끊어졌어요' : '교체 시기가 다 돼서 줄이 끊어졌어요';
+      out.sub = st.daysLeft === 0 ? '오늘이 교체일 · 새 줄로 갈 때예요' : '교체 시기가 ' + Math.abs(st.daysLeft) + '일 지났어요 · 새 줄로 갈 때예요';
       out.label = out.main + ' · ' + out.sub;
     } else if (st.daysSince === 0) {
       out.state = 'new';
@@ -5277,50 +5215,54 @@
       '</div>';
   }
 
-  /* ---------- 3D 시트 맨 위 상태 배지 + 원톡 회복 (bm-v1.87.0) ----------
-   *  · 미니 라켓이 prime/worn/broken 으로 바뀌는 이유와, 지금 바로 무엇을 하면
-   *    회복되는지를 시트를 열자마자 배지 하나로 보여 줍니다.
-   *  · worn  → '오늘 일지 쓰고 라켓 회복하기' (일지 탭으로)
-   *  · broken → 교체 시기가 지났으면 '오늘 새 줄로 갈았어요'(교체일 기록),
-   *             오래 쉬어서 끊겼으면 일지 회복으로 이어집니다.
-   *  · 상태 계산은 기존 conditionOf · statusFor 를 그대로 써서 미니 라켓·헤더와 같은 말을 합니다. */
+  /* ---------- 3D 시트 맨 위 상태 배지 + 원톡 교체 기록 (bm-v1.87.0 → bm-v1.167.0)
+   *  · 줄 상태(교체일 + 주기)를 시트를 열자마자 배지 하나로 보여 줍니다.
+   *  · 교체 시기가 지났으면 '오늘 새 줄로 갈았어요'로 교체일만 기록합니다.
+   *  · bm-v1.167.0 — '오늘 일지 쓰고 라켓 회복하기'(일지 탭 이동)는 없앴습니다.
+   *    줄 상태는 일지를 썼는지와 상관없이 실제 스트링 사용 기간으로만 판정합니다. */
   function stageState(state) {
     var cond = conditionOf(state);
-    var g = BM.gear ? BM.gear.gearOf(state && state.me) : {};
-    var st = statusFor(g);
     var out = {
       level: cond.level, emoji: '🏸', badge: '줄 상태 좋아요',
       sub: cond.line, action: '', actionLabel: '', tip: '', urgent: false
     };
-    if (cond.level === 'prime') {
-      out.emoji = '🔥';
-      out.badge = '최상 컨디션';
-      out.sub = cond.line;
-    } else if (cond.level === 'worn') {
-      out.emoji = '💧';
-      out.badge = '줄 느슨 · ' + (st && st.state === 'soon'
-        ? '교체까지 ' + Math.max(1, st.daysLeft) + '일'
-        : (cond.daysSinceLog != null ? cond.daysSinceLog + '일 휴식' : '교체 시기'));
-      out.action = 'log';
-      out.actionLabel = '오늘 일지 쓰고 라켓 회복하기';
-      /* bm-v1.112.0 — 왜 느슨한지에 그치지 않고 '무엇을 하면 회복되는지'를 한 줄로 */
-      out.tip = '💧 줄 느슨 · 오늘 일지 쓰면 회복';
-    } else if (cond.level === 'broken') {
+    /* bm-v1.167.0 — 오직 스트링 사용 기간(교체일 + 주기)만 봅니다.
+     *  일지 유무로 줄이 느슨해지거나 끊어졌다가 회복되는 길은 없앴습니다. */
+    if (cond.gearState === 'due') {
       out.emoji = '✂️';
-      out.badge = '줄 끊김 · 교체 필요';
+      out.badge = '줄 교체 시기';
       out.urgent = true;
-      if (st && st.state === 'due') {
-        out.action = 'restring';
-        out.actionLabel = '오늘 새 줄로 갈았어요';
-        out.tip = '✂️ 거트 끊김 · 오늘 갈면 바로 최상 컨디션';
-      } else {
-        out.action = 'log';
-        out.actionLabel = '오늘 일지 쓰고 라켓 회복하기';
-        out.tip = '✂️ 거트 끊김 · 오늘 일지 쓰면 다시 팽팽해져요';
-      }
+      out.action = 'restring';
+      out.actionLabel = '오늘 새 줄로 갈았어요';
+      out.tip = '✂️ ' + cond.line;
+    } else if (cond.gearState === 'soon') {
+      out.emoji = '⏳';
+      out.badge = '교체 임박 · D-' + Math.max(0, cond.daysLeft);
+      out.action = 'restring';
+      out.actionLabel = '오늘 새 줄로 갈았어요';
+      out.tip = '⏳ ' + cond.line;
+    } else if (cond.gearState === 'ok' && cond.daysSince === 0) {
+      out.emoji = '🔥';
+      out.badge = '새 줄';
+      out.sub = cond.line;
+    } else if (cond.gearState === 'ok') {
+      out.emoji = '🏸';
+      out.badge = '줄 갈고 ' + cond.daysSince + '일';
+      out.sub = cond.line;
+    } else if (cond.gearState === 'nodate') {
+      out.emoji = '📝';
+      out.badge = '줄 간 날짜 미등록';
+      out.action = 'restring';
+      out.actionLabel = '오늘 갈았어요';
+      out.tip = '📝 ' + cond.line;
+    } else {
+      out.emoji = '📝';
+      out.badge = '내 라켓 기록 없음';
+      out.action = 'restring';
+      out.actionLabel = '오늘 갈았어요';
+      out.tip = '📝 ' + cond.line;
     }
-    /* bm-v1.112.0 — 안내 줄(tip)이 같은 말을 한 번 더 하면 줄을 겹쳐 쓰지 않습니다
-     *  (배지 · 안내 줄 · 회복 버튼 세 줄이 서로 다른 말이 되게) */
+    /* 안내 줄(tip)이 같은 말을 한 번 더 하면 줄을 겹쳐 쓰지 않습니다 */
     if (out.tip) out.sub = '';
     return out;
   }
@@ -5651,9 +5593,14 @@
     var racketLine = [g.racket || '내 라켓', spec].filter(Boolean).join(' · ');
     var bodyName = bodyOf(c.body).name;
     /* bm-v1.135.0 — 상태 배지와 제목이 같은 말이면 한 번만 보여 줍니다.
-     *  ('줄 상태 좋아요'가 배지·제목으로 두 줄 연달아 나오던 중복) */
-    var heroBadge = cond.level === 'prime' ? '최상 컨디션' : cond.level === 'worn' ? '줄이 느슨해요'
-      : cond.level === 'broken' ? '줄이 끊어졌어요' : '줄 상태 좋아요';
+     *  ('줄 상태 좋아요'가 배지·제목으로 두 줄 연달아 나오던 중복)
+     *  bm-v1.167.0 — 줄 상태는 스트링 사용 기간만 보므로 배지도 그 말로: 새 줄 · 줄 갈고 N일 ·
+     *  교체 임박 · 교체 시기 지남. 일지·휴식으로 줄이 변한다는 말은 없앴습니다. */
+    var heroBadge = cond.gearState === 'due' ? '교체 시기 지남'
+      : cond.gearState === 'soon' ? '교체 임박'
+      : cond.gearState === 'ok' && cond.daysSince === 0 ? '새 줄'
+      : cond.gearState === 'ok' ? '줄 갈고 ' + cond.daysSince + '일'
+      : '줄 상태 좋아요';
     if (heroBadge === cond.title) heroBadge = '';
     return '<div class="rksheet">' +
       stageBadgeHtml(state) +
@@ -5661,7 +5608,6 @@
       '<div class="rk3d' + (stageMode === 'paint' ? ' is-paint' : '') + (fullOn ? ' is-full' : '') + '" data-rk-3d>' +
         '<div class="rk3d__view">' +
           '<canvas class="rk3d__cv" width="600" height="760" aria-label="내 라켓 3D 보기 · 끌어서 돌리고 톡 치면 스매시 임팩트"></canvas>' +
-          posterHtml(c) +
         '</div>' +
         soundBtnHtml() +
         fullBtnHtml() +
@@ -5672,10 +5618,9 @@
             ? '<b>거트 · 테두리 · 그립</b>을 눌러 바로 바꿔요'
             : '라켓을 <b>톡</b> 치면 스매시!') + '</p>' +
       '</div>' +
-      /* bm-v1.159.0 — 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동 (3D 바로 아래)
-       * 2026-12-09 18:00 점검 — 3D 쇼룸 아래가 너무 길어(각오 배경 카드 · 자랑 카드 ·
-       *  3D 랠리 · 폰 바탕화면) 파츠를 고르려면 한참 내려야 했습니다.
-       *  · 각오 배경 · 저장·공유(바탕화면 포함)는 한 줄 요약으로 접고, 누르면 그 자리에서 펼칩니다. */
+      /* 2026-12-09 18:00 점검 — 3D 쇼룸 아래가 너무 길어 파츠를 고르려면 한참 내려야 했습니다.
+       *  · 저장·공유(자랑 카드 · 3D 랠리 · 폰 배경화면)는 한 줄 요약으로 접고, 누르면 펼칩니다.
+       *  · bm-v1.167.0 — 각오 배경 줄은 없앴습니다(3D → 파츠 고르기로 바로 이어짐). */
       extrasFoldHtml(state) +
       /* bm-v1.98.0 — 거트·그립 선택창을 3D 바로 뒤로 당깁니다.
        *  예전엔 '조합 도감' 카드가 사이에 있어 파츠를 고르려면 1000px 넘게 내려가야 했고,
@@ -5712,29 +5657,21 @@
       '<div class="rkactions" hidden>' +
         '<button type="button" class="btn btn--primary grow" data-rk-share="1">공유 카드에 넣기</button>' +
       '</div>' +
-      '<p class="hint">고른 색은 바로 저장되고, 1:1 매칭 카드·프로필·공유 카드에 그대로 보여요. 운동을 3일 넘게 쉬면 줄이 느슨해지고, 7일을 넘기거나 스트링 교체 시기가 지나면 끊어진 모습으로 바뀝니다.</p>' +
+      '<p class="hint">고른 색은 바로 저장되고, 1:1 매칭 카드·프로필·공유 카드에 그대로 보여요. 줄 상태는 실제로 줄을 갈고 지난 날짜와 교체 주기로만 보여 줍니다(일지를 썼는지와는 상관없어요).</p>' +
       '</div>';
   }
 
   /* ============================================================
-   * 2026-12-09 18:00 점검 — 3D 아래 접힌 두 줄 (각오 배경 · 저장·공유)
+   * 2026-12-09 18:00 점검 — 3D 아래 접힌 줄 (bm-v1.167.0부터 '저장·공유' 한 줄)
    *
    *  · 예전에는 3D 쇼룸 아래로 각오 배경 카드 · 자랑/공유 카드 · 3D 랠리 · 폰 바탕화면이
    *    모두 펼쳐져 있어, 프레임·거트·그립 파츠를 고르려면 한참 내려야 했습니다(점검 항목 ①).
-   *  · 이제 두 줄 요약만 서고, 누르면 그 자리에서 펼칩니다(<details> — 자바스크립트 없이도 열림).
+   *  · 이제 요약 한 줄만 서고, 누르면 그 자리에서 펼칩니다(<details> — 자바스크립트 없이도 열림).
    *  · 펼친 상태는 시트를 다시 그려도 기억합니다(foldOpen) — 파츠를 고르려고 돌아와도 그대로.
    *  · 항목의 동작·data 속성은 하나도 바꾸지 않았습니다(감싸는 자리만 옮김).
    * ============================================================ */
-  var foldOpen = { motto: false, share: false };
-
-  /* 각오 배경 한 줄 요약 — 켜 둔 글귀와 오늘 할 운동이 바로 읽히게 */
-  function mottoSummary(state) {
-    var c = customOf(state && state.me);
-    var solo = soloOf(c);
-    var daily = normalizeDaily(c && c.daily);
-    return (solo ? solo.han + ' ' + solo.ko : '글귀 꺼짐') + ' · ' +
-      (daily ? '매일 할 운동 ' + daily.replace(/\s*\n\s*/g, ' · ') : '매일 할 운동 없음');
-  }
+  /* bm-v1.167.0 — 접힘은 이제 '📸 저장 · 공유' 한 줄뿐입니다(각오 배경 제거). */
+  var foldOpen = { share: false };
 
   function foldHtml(id, title, sub, body) {
     return '<details class="rkfold" data-rk-fold="' + id + '"' + (foldOpen[id] ? ' open' : '') + '>' +
@@ -5747,12 +5684,12 @@
       '</details>';
   }
 
-  /* 3D 바로 아래 두 줄 — 각오 배경 / 저장·공유(3D 카드 · 공유 카드 · 3D 랠리 · 폰 바탕화면) */
+  /* 3D 바로 아래 한 줄 — 저장·공유(3D 카드 · 공유 카드 · 3D 랠리 · 9:16 배경화면 · 폰 바탕화면)
+   *  bm-v1.167.0 — '🖌️ 각오 배경' 줄을 없애 3D 쇼룸 아래가 바로 파츠 고르기로 이어집니다. */
   function extrasFoldHtml(state) {
-    return foldHtml('motto', '<span aria-hidden="true">🖌️</span> 각오 배경', mottoSummary(state), mottoHtml(state)) +
-      foldHtml('share', '<span aria-hidden="true">📸</span> 저장 · 공유',
-        '3D 카드 · 공유 카드 · 3D 랠리 · 폰 바탕화면',
-        bragHtml() + playHtml() + wallpaperCardHtml(state));
+    return foldHtml('share', '<span aria-hidden="true">📸</span> 저장 · 공유',
+      '3D 카드 · 공유 카드 · 3D 랠리 · 폰 배경화면',
+      bragHtml() + playHtml() + posterSaveHtml() + wallpaperCardHtml(state));
   }
 
   /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로
@@ -6121,7 +6058,7 @@
     var newly = merged.added;
     var res = ctx.actions.setGear ? ctx.actions.setGear({ custom: nx }) : { ok: false };
     if (!res || !res.ok) {
-      /* opts.quietLock — 연달아 고르는 칩(사자성어)은 잠금일 때 조용히 다시 시도합니다 */
+      /* opts.quietLock — 잠금일 때는 토스트 없이 조용히 다시 시도합니다 */
       var quiet = !!(opts && opts.quietLock && res && res.reason === 'locked');
       if (BM.ui && !quiet) BM.ui.toast(res && res.reason === 'locked' ? '잠시만요, 저장 중이에요' : '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'error');
       return false;
@@ -6346,7 +6283,7 @@
           setTimeout(function () { syncMini(host); }, 60);
         }
         host.addEventListener('click', function (ev) {
-          /* ---- 🗂️ 접힌 두 줄(각오 배경 · 저장·공유) — 펼친 상태만 기억합니다
+          /* ---- 🗂️ 접힌 줄(저장·공유) — 펼친 상태만 기억합니다
            *  (2026-12-09 18:00 · 기본 펼침/접힘은 <details> 가 그대로 처리) ---- */
           var foldSum = ev.target.closest ? ev.target.closest('[data-rk-fold-sum]') : null;
           if (foldSum) {
@@ -6390,29 +6327,14 @@
             openPlay3d(ctx);
             return;
           }
-          /* ---- 🖌️ 세로 사자성어 각오 배경 · 매일 할 운동 (bm-v1.159.0) ---- */
-          var soloBtn = ev.target.closest('[data-rk-solo]');
-          if (soloBtn) {
-            ev.preventDefault();
-            if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
-            applySolo(host, ctx, soloBtn.getAttribute('data-rk-solo'));
-            return;
-          }
-          if (ev.target.closest('[data-rk-daily-save]')) {
-            ev.preventDefault();
-            var dailyIn = host.querySelector('[data-rk-daily-input]');
-            applyDaily(host, ctx, dailyIn ? dailyIn.value : '');
-            return;
-          }
+          /* ---- 📱 9:16 폰 배경화면 저장 (bm-v1.167.0 — 각오 배경 없이 라켓만) ---- */
           if (ev.target.closest('[data-rk-poster-save]')) {
             ev.preventDefault();
             if (BM.ui && BM.ui.haptic) BM.ui.haptic(10);
-            /* 2026-12-09 18:00 점검 — 옆 '저장'을 누르지 않고 바로 9:16 으로 가도
-             *  지금 입력칸에 적어 둔 '매일 할 운동'이 그림에 그대로 담기게 합니다. */
             savePoster(host, ctx, ev.target.closest('[data-rk-poster-save]'));
             return;
           }
-          /* ---- ✍️ 그립 이니셜 각인 (bm-v1.98.0) ---- */
+          /* ---- ✍️ 그립 이니셜 각인 (bm-v1.98.0) ---- */          /* ---- ✍️ 그립 이니셜 각인 (bm-v1.98.0) ---- */
           if (ev.target.closest('[data-rk-ink-apply]')) {
             ev.preventDefault();
             var inkIn = host.querySelector('[data-rk-ink-input]');
@@ -6703,15 +6625,9 @@
           if (ev.target.closest('[data-rk-recover]')) {
             ev.preventDefault();
             var how = ev.target.closest('[data-rk-recover]').getAttribute('data-rk-recover');
-            if (how === 'restring') {
-              restringToday(host, ctx);
-              return;
-            }
-            /* 일지 탭으로 — 오늘 기록을 남기면 미니 라켓이 다시 짱짱해집니다 */
-            BM.ui.closeSheet();
-            if (ctx.actions.setTab) ctx.actions.setTab('log');
-            if (ctx.refresh) ctx.refresh();
-            BM.ui.toast('오늘 일지를 쓰면 라켓이 다시 짱짱해져요');
+            /* bm-v1.167.0 — 줄 상태는 스트링 사용 기간만 봅니다. 오직 'restring'(교체일 기록)뿐이고,
+             *  일지 탭으로 보내 회복시키던 길은 없앴습니다. */
+            if (how === 'restring') restringToday(host, ctx);
             return;
           }
           if (ev.target.closest('[data-rk-gear]') || ev.target.closest('[data-rk-open-gear]')) {
@@ -6788,15 +6704,6 @@
 
         /* 이니셜 입력 — 6자 제한·글자 수 표시 (한글 조합 중에는 값을 건드리지 않습니다) */
         host.addEventListener('input', function (ev) {
-          /* 매일 할 운동 — 40자·3줄 제한과 글자 수 표시 (조합 중에는 그대로 둔다) */
-          var dinp = ev.target.closest ? ev.target.closest('[data-rk-daily-input]') : null;
-          if (dinp) {
-            var dv = String(dinp.value || '');
-            if (!ev.isComposing && dv.length > DAILY_MAX) { dv = dv.slice(0, DAILY_MAX); dinp.value = dv; }
-            var dcnt = host.querySelector('[data-rk-daily-count]');
-            if (dcnt) dcnt.textContent = dailyCount(dv) + '/' + DAILY_MAX + ' · 세로 3줄까지';
-            return;
-          }
           var inp = ev.target.closest ? ev.target.closest('[data-rk-ink-input]') : null;
           if (!inp) return;
           var v = String(inp.value || '');
@@ -6913,231 +6820,32 @@
   }
 
   /* ============================================================
-   * 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동 (bm-v1.159.0)
+   * 📱 9:16 폰 배경화면 (bm-v1.159.0 → bm-v1.167.0 정리)
    *
-   *  · 3D 쇼룸 위에 한자 네 글자를 세로 붓글씨로 세우고, 그 바로 옆 세로줄에
-   *    사용자가 적은 '매일 할 운동'을 나란히 놓습니다(얇은 세로 구분선 사이).
-   *  · 폰 배경화면(9:16 · 1080×1920)도 같은 배치를 캔버스에 그려 저장합니다.
-   *  · 글자는 전부 textContent(캔버스 fillText)로만 다룹니다 — 사용자가 적은
-   *    글자가 HTML 로 해석되지 않습니다.
+   *  · bm-v1.167.0 — 승우 님 요청("각오는 없애는 게 나을 듯", "너무 중국풍이야")으로
+   *    세로 사자성어 · 붉은 낙관 · '매일 할 운동'을 배경화면에서도 걷어냈습니다.
+   *    이제 깊은 먹빛 다크 코트 위에 내 커스텀 3D 라켓 한 자루만 담기는 모던한 9:16 그림입니다.
+   *  · 저장은 bm-v1.161.0 그대로 3중(그림 꾹 눌러 '이미지 저장' · 📥 파일로 저장 · 📤 공유)입니다.
    * ============================================================ */
-  var POSTER_SERIF = '"Songti SC","Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif';
   var POSTER_SANS = '"Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif';
 
-  /* 3D 쇼룸 위 오버레이 — 켜져 있을 때만 DOM 을 만듭니다(꺼짐이면 아무것도 없음) */
-  function posterHtml(c) {
-    var solo = soloOf(c);
-    if (!solo) return '';
-    var lines = dailyLines(c && c.daily);
-    var maxLen = lines.reduce(function (n, l) { return Math.max(n, l.length); }, 0);
-    return '<div class="rkposter" data-rk-poster aria-hidden="true">' +
-      '<div class="rkposter__main">' +
-        '<div class="rkposter__han">' + solo.chars.map(function (ch) { return '<i>' + ch + '</i>'; }).join('') + '</div>' +
-        '<span class="rkposter__seal"><b>SHUTTLIX</b></span>' +
-      '</div>' +
-      (lines.length
-        ? '<span class="rkposter__rule"></span>' +
-          '<div class="rkposter__daily' + (maxLen > 12 ? ' is-long' : '') + '">' + lines.map(function (l) {
-            return '<span class="rkposter__line">' + U.esc(l) + '</span>';
-          }).join('') + '</div>'
-        : '') +
+  /* 저장·공유 접힘 안의 9:16 배경화면 단추 (예전 각오 배경 카드에 있던 단추를 옮겨 온 자리) */
+  function posterSaveHtml() {
+    return '<div class="rkdl">' +
+      '<button type="button" class="rkdl__go" data-rk-poster-save="1"' +
+        ' aria-label="내 라켓만 담은 9:16 폰 배경화면 저장하기">' +
+        '<span class="rkdl__ico" aria-hidden="true">📱</span>' +
+        '<span class="rkdl__txt">' +
+          '<span class="rkdl__lbl">폰 배경화면 저장</span>' +
+          '<span class="rkdl__sub">내 라켓만 담은 9:16 · 1080×1920</span>' +
+        '</span></button>' +
+      '<p class="rkdl__hint">이미지로 저장해 잠금 화면에 두는 그림이에요</p>' +
       '</div>';
-  }
-
-  /* 3D 안의 오버레이만 그 자리에서 갱신 — 3D 를 다시 마운트하지 않습니다(Day 14) */
-  function syncPoster(host, state) {
-    if (!host || !host.querySelector) return false;
-    var view = host.querySelector('.rk3d__view');
-    if (!view) return false;
-    var old = view.querySelector('[data-rk-poster]');
-    var html = posterHtml(customOf(state && state.me));
-    if (!html) {
-      if (old && old.parentNode) old.parentNode.removeChild(old);
-      return true;
-    }
-    if (old && old.parentNode) { old.outerHTML = html; return true; }
-    view.insertAdjacentHTML('beforeend', html);
-    return true;
-  }
-
-  function dailyCount(text) { return normalizeDaily(text).replace(/\n/g, '').length; }
-
-  /* 🖌️ 각오 배경 카드 — 3D 바로 아래, 누르기 쉬운 자리 */
-  function mottoHtml(state) {
-    var c = customOf(state && state.me);
-    var solo = soloOf(c);
-    var daily = normalizeDaily(c && c.daily);
-    return '<div class="rkmotto" data-rk-motto>' +
-      '<div class="rkmotto__top">' +
-        '<b><span aria-hidden="true">🖌️</span> 각오 배경</b>' +
-        '<span class="rkmotto__state' + (solo ? ' is-on' : '') + '" data-rk-solo-state>' +
-          (solo ? '켜짐 · ' + U.esc(solo.ko) : '꺼짐') + '</span>' +
-      '</div>' +
-      '<div class="rkmotto__chips" role="group" aria-label="세로 사자성어 고르기">' +
-        '<button type="button" class="rkmotto__chip rkmotto__chip--off' + (solo ? '' : ' is-on') + '"' +
-          ' data-rk-solo="none" aria-pressed="' + (solo ? 'false' : 'true') + '">꺼짐</button>' +
-        SOLO.map(function (s) {
-          var on = !!solo && solo.id === s.id;
-          return '<button type="button" class="rkmotto__chip rkmotto__chip--han' + (on ? ' is-on' : '') + '"' +
-            ' data-rk-solo="' + s.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
-            ' title="' + U.esc(s.han + ' · ' + s.ko + ' · ' + s.mean) + '">' +
-            '<b>' + U.esc(s.han) + '</b><i>' + U.esc(s.ko) + '</i></button>';
-        }).join('') +
-      '</div>' +
-      '<p class="rkmotto__mean" data-rk-solo-mean>' +
-        (solo ? U.esc(solo.han + ' — ' + solo.ko + ' · ' + solo.mean)
-              : '사자성어를 고르면 3D 쇼룸과 폰 배경에 세로로 서요') + '</p>' +
-      '<div class="rkmotto__row">' +
-        '<textarea class="rkmotto__in" data-rk-daily-input rows="2" maxlength="' + DAILY_MAX + '"' +
-          ' autocomplete="off" spellcheck="false" enterkeyhint="done"' +
-          ' placeholder="매일 할 운동 · 예: 스매시 100개 · 스텝 20분"' +
-          ' aria-label="매일 할 운동 · 최대 ' + DAILY_MAX + '자 · 세로 3줄까지">' + U.esc(daily) + '</textarea>' +
-        '<button type="button" class="btn btn--primary btn--sm rkmotto__save" data-rk-daily-save>저장</button>' +
-      '</div>' +
-      '<p class="rkmotto__count" data-rk-daily-count>' + dailyCount(daily) + '/' + DAILY_MAX + ' · 세로 3줄까지</p>' +
-      '<button type="button" class="rkmotto__dl" data-rk-poster-save>' +
-        '<span aria-hidden="true">📱</span> 폰 배경화면 저장 <i>9:16 · 1080×1920</i></button>' +
-      '<p class="rkmotto__hint">한자 바로 옆 세로줄에 내 운동이 함께 서요 · 잠금 화면에서도 글자가 겹치지 않게 자리를 비워 뒀어요</p>' +
-      '</div>';
-  }
-
-  /* 카드만 그 자리에서 갱신 — chip 을 누르는 순간에도 입력 중인 글자를 잃지 않습니다 */
-  function syncMotto(host, state, keepText) {
-    if (!host || !host.querySelector) return false;
-    var el = host.querySelector('.rkmotto');
-    if (!el || !el.parentNode) return false;
-    /* 2026-12-09 18:00 — 접힌 한 줄 요약(각오 배경)도 같이 고칩니다.
-     *  접어 둔 채로 글귀·운동을 바꿔도 요약이 예전 값을 들고 있지 않게. */
-    var nowEl = host.querySelector('[data-rk-fold-now="motto"]');
-    if (nowEl) nowEl.textContent = mottoSummary(state);
-    var fresh = mottoHtml(state);
-    if (el.outerHTML === fresh && keepText == null) return false;
-    el.outerHTML = fresh;
-    if (keepText != null) {
-      var box = host.querySelector('.rkmotto');
-      var ta = box && box.querySelector('[data-rk-daily-input]');
-      if (ta) ta.value = keepText;
-      var cnt = box && box.querySelector('[data-rk-daily-count]');
-      if (cnt) cnt.textContent = dailyCount(keepText) + '/' + DAILY_MAX + ' · 세로 3줄까지';
-    }
-    return true;
-  }
-
-  /* 칩은 연달아 눌리기 쉽습니다(Day 12 잠금 1.2초). 그래서
-   *  ① 누른 그 순간 3D·카드에 먼저 세워 보이고(기다림이 없게),
-   *  ② 저장은 '마지막으로 누른 글귀' 하나만 기다렸다가 잠금이 풀리면 합니다.
-   *  · 매 시도마다 지금 상태에서 다시 계산해 다른 저장(운동 글자)을 덮어쓰지 않습니다.
-   *  · 끝내 저장하지 못하면 화면을 저장된 상태로 되돌립니다(거짓 표시 없음). */
-  var soloWant = null;
-  var soloWait = null;
-
-  function previewSolo(host, ctx, id) {
-    if (!host || !ctx || !host.querySelector) return;
-    var c = normalizeCustom(customOf(ctx.store.state.me));
-    c.solo = normalizeSolo(id);
-    var view = host.querySelector('.rk3d__view');
-    if (view) {
-      var old = view.querySelector('[data-rk-poster]');
-      var html = posterHtml(c);
-      if (old && old.parentNode) old.outerHTML = html;
-      else if (html) view.insertAdjacentHTML('beforeend', html);
-    }
-    var box = host.querySelector('.rkmotto');
-    if (!box) return;
-    var chips = box.querySelectorAll('[data-rk-solo]');
-    for (var i = 0; i < chips.length; i++) {
-      var on = chips[i].getAttribute('data-rk-solo') === c.solo;
-      chips[i].classList.toggle('is-on', on);
-      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    var s = SOLO_BY_ID[c.solo];
-    var st = box.querySelector('[data-rk-solo-state]');
-    if (st) {
-      st.textContent = s ? '켜짐 · ' + s.ko : '꺼짐';
-      st.classList.toggle('is-on', !!s);
-    }
-    var mean = box.querySelector('[data-rk-solo-mean]');
-    if (mean) {
-      mean.textContent = s ? (s.han + ' — ' + s.ko + ' · ' + s.mean)
-        : '사자성어를 고르면 3D 쇼룸과 폰 배경에 세로로 서요';
-    }
-  }
-
-  function applySolo(host, ctx, id) {
-    if (!ctx || !ctx.store) return false;
-    soloWant = normalizeSolo(id);
-    previewSolo(host, ctx, soloWant);       /* 먼저 보여 주고 저장은 뒤따라 */
-    if (soloWait) return false;             /* 이미 기다리는 중 — 마지막 선택만 남깁니다 */
-    return runSolo(host, ctx);
-  }
-
-  function runSolo(host, ctx) {
-    if (soloWant == null) return false;
-    var want = soloWant;
-    var next = normalizeCustom(customOf(ctx.store.state.me));
-    if (want === next.solo) { soloWant = null; return false; }
-    next.solo = want;
-    var s = SOLO_BY_ID[want];
-    var okNow = saveCustom(ctx, next, {
-      quietLock: true,
-      toast: s ? '🖌️ ' + s.han + ' 세로 배경을 켰어요' : '각오 배경을 껐어요'
-    });
-    if (!okNow) {
-      if (root.setTimeout) {
-        soloWait = root.setTimeout(function () { soloWait = null; runSolo(host, ctx); }, 320);
-      } else {
-        soloWant = null;
-      }
-      return false;
-    }
-    var ta = host.querySelector('[data-rk-daily-input]');
-    var savedText = ta ? ta.value : null;
-    var pending = soloWant;
-    soloWant = null;
-    syncPoster(host, ctx.store.state);
-    syncMotto(host, ctx.store.state, savedText);
-    /* 저장하는 사이에 또 눌렀다면 그 선택을 이어서 */
-    if (pending != null) {
-      previewSolo(host, ctx, pending);
-      soloWant = pending;
-      if (root.setTimeout) root.setTimeout(function () { runSolo(host, ctx); }, 60);
-    }
-    return true;
-  }
-
-  function applyDaily(host, ctx, raw) {
-    if (!ctx || !ctx.store) return false;
-    var next = normalizeCustom(customOf(ctx.store.state.me));
-    var v = normalizeDaily(raw);
-    if (v === next.daily) {
-      if (BM.ui) BM.ui.toast(v ? '매일 할 운동이 그대로예요' : '아직 적은 운동이 없어요');
-      return false;
-    }
-    next.daily = v;
-    if (!saveCustom(ctx, next, { toast: v ? '📝 매일 할 운동을 저장했어요' : '매일 할 운동을 지웠어요' })) return false;
-    syncPoster(host, ctx.store.state);
-    syncMotto(host, ctx.store.state, v);
-    return true;
-  }
-
-  /* 2026-12-09 18:00 점검 — 입력칸 글자를 저장값에도 조용히 맞춥니다(자동 동기화).
-   *  · 9:16 배경화면 저장은 옆 '저장'을 누르지 않아도 지금 글자로 그림을 그리므로,
-   *    저장값도 같은 글자로 맞춰 두어야 돌아왔을 때 카드와 입력칸이 서로 다르지 않습니다.
-   *  · 토스트·시트 다시 그리기 없이 값만 바꿉니다(그림을 띄우는 흐름을 방해하지 않게).
-   *  · 잠금 등으로 저장하지 못하면 false — 그림에는 이미 그 글자가 담겨 있습니다. */
-  function syncDailyQuiet(ctx, daily) {
-    if (!ctx || !ctx.actions || !ctx.actions.setGear) return false;
-    try {
-      var next = normalizeCustom(customOf(ctx.store.state.me));
-      next.daily = normalizeDaily(daily);
-      var res = ctx.actions.setGear({ custom: next });
-      return !!(res && res.ok);
-    } catch (e) { return false; }
   }
 
   /* ---------- 9:16 폰 배경화면 (1080×1920) 그리기 ----------
    *  값(posterModel)과 배치(posterLayout)는 순수 함수라 Node 테스트가 그대로 검사합니다.
-   *  왼쪽 = 세로 사자성어 + 낙관, 그 바로 옆 = 매일 할 운동, 오른쪽 = 내 커스텀 라켓. */
+   *  bm-v1.167.0 — 글자(사자성어·낙관·운동)가 빠져 라켓이 화면 가운데를 크게 씁니다. */
   var POSTER_W = 1080, POSTER_H = 1920;
 
   function posterLayout(w, h) {
@@ -7146,16 +6854,8 @@
     var pad = Math.round(84 * S);
     return {
       w: w, h: h, S: S, pad: pad,
-      /* 세로 한자 네 글자 — 왼쪽 세로축 */
-      han: { x: Math.round(196 * S), top: Math.round(604 * S), size: Math.round(140 * S), gap: Math.round(24 * S) },
-      /* 한자 바로 옆 얇은 세로 구분선 */
-      rule: { x: Math.round(336 * S), y1: Math.round(614 * S), y2: Math.round(1256 * S), w: Math.max(1, Math.round(2 * S)) },
-      /* 매일 할 운동 — 구분선 오른쪽 세로줄(첫 줄이 구분선에 가장 가까움) */
-      daily: { x: Math.round(392 * S), top: Math.round(648 * S), size: Math.round(40 * S), lead: Math.round(68 * S), lines: DAILY_LINES },
-      /* 붉은 낙관 */
-      seal: { x: Math.round(196 * S), y: Math.round(1310 * S), s: Math.round(92 * S) },
-      /* 내 커스텀 라켓 — 오른쪽(글자와 겹치지 않게 왼쪽은 비워 둡니다) */
-      racket: { x: Math.round(516 * S), y: Math.round(300 * S), w: Math.round(564 * S), h: Math.round(1500 * S) },
+      /* 내 커스텀 라켓 — 가운데 한 자루(글자가 없어 좌우를 비울 필요가 없습니다) */
+      racket: { x: Math.round(108 * S), y: Math.round(400 * S), w: Math.round(864 * S), h: Math.round(1320 * S) },
       /* 잠금 화면 시계 자리(위)와 맨 아래 안내 줄은 비워 둡니다 */
       clockSafe: Math.round(380 * S),
       footY: Math.round(1836 * S)
@@ -7165,103 +6865,15 @@
   function posterModel(state) {
     var me = (state && state.me) || {};
     var c = normalizeCustom(customOf(me));
-    var solo = soloOf(c);
     var frame = itemOf('frame', c.frame) || {};
     var cur = activeSetRaw(c);
     return {
-      solo: solo ? { id: solo.id, han: solo.han, ko: solo.ko, mean: solo.mean, chars: solo.chars.slice() } : null,
-      daily: dailyLines(c.daily),
       accent: (cur && cur.set && cur.set.color) || frame.color || '#c6f24e',
       nick: String(me.nick || '').trim(),
       level: String(me.level || '').trim(),
       ink: String(c.initial || ''),
       date: U.ymd()
     };
-  }
-
-  /* 한 글자 — 금빛·백금 그라데이션 + 은은한 글로우(붓글씨 느낌은 세리프로) */
-  function paintHanjaChar(g, ch, x, y, size, S) {
-    g.save();
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = '700 ' + Math.round(size) + 'px ' + POSTER_SERIF;
-    var grad = g.createLinearGradient(0, y - size * 0.62, 0, y + size * 0.62);
-    grad.addColorStop(0, '#fff8e2');
-    grad.addColorStop(0.34, '#f4d891');
-    grad.addColorStop(0.64, '#c49a4c');
-    grad.addColorStop(1, '#ffeeb6');
-    /* 은은한 글로우 — blur 필터를 지원하는 브라우저에서만(없으면 그냥 선명한 글자) */
-    try {
-      g.filter = 'blur(' + Math.max(2, size * 0.16) + 'px)';
-      g.fillStyle = 'rgba(244,204,120,0.6)';
-      g.fillText(ch, x, y);
-      g.filter = 'none';
-    } catch (e) { try { g.filter = 'none'; } catch (e2) { /* 무시 */ } }
-    g.fillStyle = grad;
-    g.fillText(ch, x, y);
-    /* 얇은 명암 테두리 — 밝은 배경·라켓 위에서도 획이 살아 있게 */
-    g.lineWidth = Math.max(1, size * 0.012);
-    g.strokeStyle = 'rgba(60,40,16,0.28)';
-    g.strokeText(ch, x, y);
-    g.restore();
-  }
-
-  /* 세로 한 줄 — 한글·한자는 세로로, 영문·숫자는 90° 돌려 조판합니다 */
-  function paintVerticalLine(g, text, x, top, size, S) {
-    var chars = String(text || '').split('');
-    var step = size * 1.3;
-    g.save();
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = '600 ' + Math.round(size) + 'px ' + POSTER_SANS;
-    g.fillStyle = 'rgba(246,239,219,0.82)';
-    /* 어두운 테두리 한 겹 — 밝은 라켓 위에서도 읽히게(그림자 블러 대신) */
-    g.strokeStyle = 'rgba(0,0,0,0.5)';
-    g.lineWidth = Math.max(1, size * 0.14);
-    for (var i = 0; i < chars.length; i++) {
-      var ch = chars[i];
-      if (ch === ' ') continue;
-      var y = top + size * 0.5 + i * step;
-      if (/[A-Za-z0-9]/.test(ch)) {
-        g.save();
-        g.translate(x, y);
-        g.rotate(Math.PI / 2);
-        g.strokeText(ch, 0, 0);
-        g.fillText(ch, 0, 0);
-        g.restore();
-      } else {
-        g.strokeText(ch, x, y);
-        g.fillText(ch, x, y);
-      }
-    }
-    g.restore();
-  }
-
-  /* 붉은 낙관 — 실제 도장처럼 살짝 기울여 찍습니다 */
-  function paintSeal(g, x, y, s, S) {
-    g.save();
-    g.translate(x, y);
-    g.rotate(-0.045);
-    g.fillStyle = 'rgba(158,44,36,0.16)';
-    g.strokeStyle = 'rgba(190,62,50,0.92)';
-    g.lineWidth = Math.max(1.5, 3.4 * S);
-    var r = s / 2;
-    g.beginPath();
-    var rr = Math.max(1, s * 0.12);
-    g.moveTo(-r + rr, -r);
-    g.lineTo(r - rr, -r); g.quadraticCurveTo(r, -r, r, -r + rr);
-    g.lineTo(r, r - rr); g.quadraticCurveTo(r, r, r - rr, r);
-    g.lineTo(-r + rr, r); g.quadraticCurveTo(-r, r, -r, r - rr);
-    g.lineTo(-r, -r + rr); g.quadraticCurveTo(-r, -r, -r + rr, -r);
-    g.closePath();
-    g.fill(); g.stroke();
-    g.rotate(Math.PI / 2);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = '700 ' + Math.round(s * 0.19) + 'px ' + POSTER_SANS;
-    g.fillStyle = 'rgba(226,110,94,0.95)';
-    g.fillText('SHUTTLIX', 0, 0);
-    g.restore();
   }
 
   /* 배경 — 깊은 먹빛 그라데이션 + 미세한 코트 라인 + 그레인 + 비네트 */
@@ -7348,7 +6960,7 @@
   function paintPoster(g, model, shot) {
     var L = posterLayout(POSTER_W, POSTER_H);
     var w = L.w, h = L.h, S = L.S;
-    model = model || { daily: [], solo: null };
+    model = model || {};
     var accent = model.accent || '#c6f24e';
     paintPosterBackdrop(g, L, accent);
 
@@ -7379,36 +6991,7 @@
       g.restore();
     }
 
-    /* 세로 사자성어 + 낙관 */
-    if (model.solo) {
-      var H = L.han;
-      for (var i = 0; i < model.solo.chars.length; i++) {
-        paintHanjaChar(g, model.solo.chars[i], H.x, H.top + H.size * 0.5 + i * (H.size + H.gap), H.size, S);
-      }
-      paintSeal(g, L.seal.x, L.seal.y, L.seal.s, S);
-    }
-
-    /* 매일 할 운동 — 한자 바로 옆 세로줄 */
-    var lines = (model.daily || []).slice(0, DAILY_LINES);
-    if (model.solo && lines.length) {
-      g.save();
-      g.strokeStyle = 'rgba(240,214,150,0.34)';
-      g.lineWidth = L.rule.w;
-      g.beginPath();
-      g.moveTo(L.rule.x, L.rule.y1);
-      g.lineTo(L.rule.x, L.rule.y2);
-      g.stroke();
-      g.restore();
-      /* 긴 줄은 세로로 화면을 넘지 않게 글자 크기를 줄여 조판합니다 */
-      var bottomLimit = L.seal.y - L.daily.size * 0.6;
-      var maxLen = lines.reduce(function (n, l) { return Math.max(n, String(l).length); }, 0);
-      var size = L.daily.size;
-      if (maxLen > 0) size = Math.min(size, (bottomLimit - L.daily.top) / (maxLen * 1.32));
-      size = Math.max(L.daily.size * 0.62, size);
-      lines.forEach(function (line, idx) {
-        paintVerticalLine(g, line, L.daily.x + idx * L.daily.lead, L.daily.top, size, S);
-      });
-    }
+    /* bm-v1.167.0 — 사자성어·낙관·매일 할 운동은 그리지 않습니다(라켓 한 자루만) */
 
     /* 맨 아래 — 브랜드 · 오늘 날짜(작게) */
     g.save();
@@ -7416,7 +6999,7 @@
     g.textBaseline = 'alphabetic';
     g.font = '700 ' + Math.round(22 * S) + 'px ' + POSTER_SANS;
     g.fillStyle = 'rgba(240,236,220,0.42)';
-    g.fillText('SHUTTLIX · 매일의 각오', L.pad, L.footY);
+    g.fillText('SHUTTLIX', L.pad, L.footY);
     g.textAlign = 'right';
     g.fillStyle = 'rgba(240,236,220,0.36)';
     var who = [model.nick ? '@' + model.nick : '', String(model.date || '').replace(/-/g, '.')].filter(Boolean).join(' · ');
@@ -7455,17 +7038,13 @@
     return cv;
   }
 
-  /* 같은 화면 상태에서 '글귀만' 바꾼 사본 — 저장값(state.me)은 건드리지 않습니다.
-   *  · 글귀가 꺼져 있어도 배경은 만들 수 있게, 그림에만 唯我獨尊을 세울 때 씁니다. */
-  function posterStateWith(state, soloId, dailyText) {
+  /* 같은 화면 상태의 사본 — 저장값(state.me)은 건드리지 않고 그림에만 씁니다(bm-v1.167.0). */
+  function posterStateWith(state) {
     var st = state || {};
     var me = st.me || {};
     var gear = (BM.gear && BM.gear.gearOf) ? BM.gear.gearOf(me) : ((me.theme && me.theme.gear) || {});
     gear = gear || {};
     gear.custom = normalizeCustom(gear.custom);
-    gear.custom.solo = normalizeSolo(soloId);
-    /* 2026-12-09 18:00 — 그림에만 담을 '매일 할 운동'(입력칸 글자)도 같은 사본으로 */
-    if (dailyText != null) gear.custom.daily = normalizeDaily(dailyText);
     var me2 = {};
     for (var k in me) if (Object.prototype.hasOwnProperty.call(me, k)) me2[k] = me[k];
     me2.theme = {};
@@ -7500,9 +7079,9 @@
    *    ③ 📤 다른 앱으로 공유 — 파일 공유가 되는 브라우저면 시스템 공유창
    *  · 그림 주소는 data:image/png 라, 사진을 꾹 눌렀을 때 '이미지 저장'이 그 자리에서 됩니다.
    *    (앱 전체의 선택 금지를 이 그림 하나에서만 풀어 둡니다 — styles.css .rkprev__img)
-   *  · 저장값(state)은 건드리지 않습니다. 글귀가 꺼져 있으면 그림에만 唯我獨尊을 세웁니다.
+   *  · 저장값(state)은 건드리지 않습니다. 그림에는 지금 입은 라켓만 담깁니다.
    * ============================================================ */
-  var posterPrev = null;   /* { canvas, url, name, soloAdded } — 미리보기 시트가 열려 있는 동안만 */
+  var posterPrev = null;   /* { canvas, url, name } — 미리보기 시트가 열려 있는 동안만 */
 
   function posterName() {
     return 'shuttlix-wallpaper-' + String(U.ymd() || '').replace(/-/g, '') + '.png';
@@ -7556,16 +7135,10 @@
     });
   }
 
-  /* 미리보기 시트의 맨 아래 한 줄 — 그림에 무엇이 담겼는지(입력칸 글자·유아독존) */
+  /* 미리보기 시트의 맨 아래 한 줄 — 그림에 무엇이 담겼는지
+   *  bm-v1.167.0 — 각오 배경이 사라져 '내 라켓 한 자루'만 담깁니다. */
   function posterNoteText(m) {
-    var bits = [];
-    if (m && m.autoDaily) {
-      bits.push('입력칸에 적던 ‘' + String(m.autoDaily).replace(/\s*\n\s*/g, ' · ') + '’도 함께 담았어요' +
-        (m.dailySaved ? ' · 저장도 해 두었어요' : ''));
-    }
-    if (m && m.soloAdded) bits.push('글귀가 꺼져 있어 唯我獨尊으로 담았어요 · 다른 글귀는 라켓 꾸미기에서 고를 수 있어요');
-    bits.push('1080×1920 PNG · 잠금 화면·홈 화면 어디에나');
-    return bits.join(' · ');
+    return '내 커스텀 3D 라켓만 담았어요 · 1080×1920 PNG · 잠금 화면·홈 화면 어디에나';
   }
 
   /* 미리보기 시트의 속 — 그림·안내·두 단추·돌아가기 */
@@ -7574,7 +7147,7 @@
     return '<div class="rkprev" data-rk-prev>' +
       '<div class="rkprev__frame">' +
         (url
-          ? '<img class="rkprev__img" data-rk-prev-img src="' + url + '" alt="폰 배경화면 미리보기 · 1080×1920" width="1080" height="1920">'
+          ? '<img class="rkprev__img" data-rk-prev-img src="' + url + '" alt="폰 배경화면 미리보기 · 내 라켓 · 1080×1920" width="1080" height="1920">'
           : '<p class="rkprev__none">그림을 만들지 못했어요 · 잠시 뒤 이 화면을 다시 열어 주세요</p>') +
       '</div>' +
       '<p class="rkprev__tip" data-rk-prev-tip><b>저장이 안 되면</b> 위 그림을 <b>꾹 눌러 \'이미지 저장\'</b>을 골라 주세요</p>' +
@@ -7656,9 +7229,7 @@
   }
 
   /* 단추 → 1080×1920 그림 → 미리보기 시트
-   *  2026-12-09 18:00 점검 (②) — 옆 '저장'을 누르지 않아도 입력칸에 적던 글자를 그림에 담습니다.
-   *   · 입력칸은 이 시트(host) 안에 있으니 부르는 쪽에서 따로 넘길 필요가 없습니다.
-   *   · 저장값은 그림을 다 뜬 뒤에 조용히 맞춥니다 — 3D 스냅샷을 방해하지 않게. */
+   *   · bm-v1.167.0 — 각오 배경이 사라져 그림에는 지금 입은 3D 라켓만 담깁니다(저장값은 건드리지 않음). */
   function savePoster(host, ctx, btn) {
     if (!ctx || !ctx.store) return false;
     if (!hasDom || !BM.ui || !BM.ui.openSheet) {
@@ -7666,21 +7237,13 @@
       return false;
     }
     var state = ctx.store.state;
-    var soloAdded = !soloOf(customOf(state.me));
-    var typedIn = host && host.querySelector ? host.querySelector('[data-rk-daily-input]') : null;
-    var typed = typedIn ? normalizeDaily(typedIn.value) : '';
-    var pendingDaily = typed && typed !== normalizeDaily(customOf(state.me).daily) ? typed : '';
-    if (pendingDaily) {
-      /* 그림용 사본에만 먼저 담습니다(저장값은 아래에서 따로) */
-      state = posterStateWith(state, soloOf(customOf(state.me)) ? customOf(state.me).solo : 'none', pendingDaily);
-    }
     var cv = null;
     var url = '';
     /* Day 12 — 그림을 그리는 동안 단추를 잠급니다 */
     if (btn && btn.setAttribute) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
     try {
       /* 3D 스냅샷은 이 시트를 닫기 전에 떠야 하므로, 만들기는 여기서 끝냅니다 */
-      cv = makePosterCanvas(soloAdded ? posterStateWith(state, SOLO_DEFAULT) : state);
+      cv = makePosterCanvas(state);
     } catch (e) {
       cv = null;
     }
@@ -7694,10 +7257,7 @@
       if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
       return false;
     }
-    /* 그림을 다 뜬 뒤 — 입력칸 글자를 저장값에도 맞춰 둡니다(토스트·다시 그리기 없이). */
-    var dailySaved = pendingDaily ? syncDailyQuiet(ctx, pendingDaily) : false;
-    posterPrev = { canvas: cv, url: url, name: posterName(), soloAdded: soloAdded,
-      autoDaily: pendingDaily, dailySaved: dailySaved };
+    posterPrev = { canvas: cv, url: url, name: posterName() };
     var wrap = BM.ui.openSheet({
       title: '📱 폰 배경화면 저장',
       body: posterSheetBody(posterPrev),
@@ -8231,7 +7791,7 @@
     topRarity: topRarity, rarityNameOf: rarityNameOf,
     BODIES: BODIES, BODY_IDS: BODY_IDS, DEFAULT_BODY: DEFAULT_BODY, bodyOf: bodyOf, geomOf: geomOf,
     bodyHtml: bodyHtml, headLoop: headLoop,
-    TIRED_DAYS: TIRED_DAYS, BROKEN_DAYS: BROKEN_DAYS, BURST_MS: BURST_MS,
+    BURST_MS: BURST_MS,
     itemsOf: itemsOf, itemOf: itemOf, freeId: freeId, colorOf: colorOf, costOf: costOf,
     heartCostOf: heartCostOf, isHeartItem: isHeartItem, smashLabel: smashLabel, smashPalette: smashPalette,
     SMASH_MS: SMASH_MS, drawSmash: drawSmash,
@@ -8250,7 +7810,7 @@
     hasCustom: hasCustom, customOf: customOf, customFor: customFor, specText: specText, specLabel: specLabel,
     priceOf: priceOf, heartNow: heartNow, ownedCount: ownedCount, isAdminUser: isAdminUser,
     pointsToday: pointsToday,
-    lastLogDate: lastLogDate, conditionOf: conditionOf,
+    conditionOf: conditionOf,
     svg: svg, drawRacket: drawRacket, miniHtml: miniHtml, personHtml: personHtml, peekOf: peekOf,
     /* bm-v1.142.0 — 스피드 윙 좌표(2D·3D·바탕화면이 한 벌을 함께 씁니다) */
     WING_FEATHERS: WING_FEATHERS,
@@ -8269,11 +7829,8 @@
       shaft: addShaft, grip: addGrip, charm: addCharm, paint: paintPrims, fxBack: fxBack,
       fxFront: fxFront, draw: draw3d },
     headerHtml: headerHtml, paintHeader: paintHeader, ownRacketName: ownRacketName, selfStatusText: selfStatusText,
-    /* bm-v1.159.0 — 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동 + 9:16 폰 배경화면 */
-    SOLO: SOLO, SOLO_IDS: SOLO_IDS, SOLO_OFF: SOLO_OFF, SOLO_DEFAULT: SOLO_DEFAULT,
-    DAILY_MAX: DAILY_MAX, DAILY_LINE_MAX: DAILY_LINE_MAX, DAILY_LINES: DAILY_LINES,
-    normalizeSolo: normalizeSolo, normalizeDaily: normalizeDaily, dailyLines: dailyLines, soloOf: soloOf,
-    posterHtml: posterHtml, mottoHtml: mottoHtml, syncPoster: syncPoster, syncMotto: syncMotto,
+    /* bm-v1.167.0 — 각오 배경 제거 · 📱 9:16 폰 배경화면(라켓만) */
+    posterSaveHtml: posterSaveHtml,
     POSTER_W: POSTER_W, POSTER_H: POSTER_H, posterLayout: posterLayout, posterModel: posterModel,
     paintPoster: paintPoster, _makePosterCanvas: makePosterCanvas,
     /* bm-v1.161.0 — 📱 폰 배경화면 저장 미리보기 & 3중 저장 */

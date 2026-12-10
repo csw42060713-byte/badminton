@@ -10806,133 +10806,32 @@ html, body {
 }
 
 /* ============================================================
- * bm-v1.159.0 — 🖌️ 세로 사자성어 각오 배경 + 매일 할 운동
- *  · 3D 쇼룸 왼쪽에 한자 네 글자를 세로로 세우고, 그 바로 옆 세로줄에
- *    사용자가 적은 운동을 나란히 놓습니다(얇은 세로 구분선 사이).
- *  · 글자는 캔버스 안이 아니라 DOM 이라 폰트가 선명하고, 터치는 통과합니다.
+ * bm-v1.167.0 — 🧹 각오 배경(세로 사자성어 · 낙관 · 매일 할 운동) 제거
+ *  · 승우 님: "각오는 없애는 게 나을 듯", "너무 중국풍이야"
+ *  · 3D 위 세로 한자·낙관·운동 오버레이와 각오 배경 카드 규칙을 모두 걷어냈습니다.
+ *  · 9:16 폰 배경화면 저장 단추는 📸 저장·공유 접힘 안의 .rkdl 한 줄로 남습니다.
  * ============================================================ */
 .rk3d__view { position: relative; }
-.rkposter {
-  position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;
-  width: min(54%, 216px);
-  display: flex; align-items: center; gap: 7px;
-  padding: 6px 0 6px 11px;
-  pointer-events: none; overflow: hidden;
-  background: linear-gradient(90deg, rgba(3,7,6,0.66) 0%, rgba(3,7,6,0.32) 56%, rgba(3,7,6,0) 100%);
-}
-.rkposter__main { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; }
-.rkposter__han { display: flex; flex-direction: column; align-items: center; }
-.rkposter__han i {
-  font-family: "Songti SC", "Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif;
-  font-style: normal; font-weight: 700;
-  font-size: clamp(20px, 5.9vw, 29px);
-  line-height: 1.16; letter-spacing: 0.02em;
-  color: #f2d68d;
-}
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .rkposter__han i {
-    background: linear-gradient(180deg, #fff8e2 0%, #f3d78f 34%, #c59a4b 64%, #ffeeb6 100%);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; color: transparent;
-    filter: drop-shadow(0 0 5px rgba(244, 204, 120, 0.30));
-  }
-}
-.rkposter__seal {
-  display: grid; place-items: center;
-  width: 34px; height: 15px; border-radius: 3px;
-  border: 1px solid rgba(196, 68, 54, 0.78); background: rgba(158, 44, 36, 0.16);
-  transform: rotate(-2.5deg);
-}
-.rkposter__seal b {
-  font-size: 5.6px; font-weight: 800; letter-spacing: 0.5px;
-  color: rgba(235, 128, 110, 0.95); line-height: 1;
-}
-.rkposter__rule {
-  flex: 0 0 auto; width: 1px; align-self: stretch; margin: 12px 0;
-  background: linear-gradient(180deg, rgba(240,214,150,0) 0%, rgba(240,214,150,0.5) 16%,
-    rgba(240,214,150,0.5) 84%, rgba(240,214,150,0) 100%);
-}
-.rkposter__daily { display: flex; gap: 4px; align-items: flex-start; min-width: 0; }
-.rkposter__line {
-  writing-mode: vertical-rl; text-orientation: mixed;
-  font-size: clamp(9.4px, 2.5vw, 11.2px); font-weight: 600;
-  letter-spacing: 0.09em; line-height: 1.2;
-  color: rgba(246, 239, 219, 0.84);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
-  white-space: nowrap;
-}
-.rkposter__daily.is-long .rkposter__line { font-size: clamp(7.8px, 2.1vw, 9.6px); }
-/* 전체화면 — 3D 칸이 화면을 채우므로 감싸는 칸도 같이 늘어납니다 */
+/* 전체화면 — 3D 칸이 화면을 채우므로 감싸는 칸도 같이 늘어납니다(그대로 유지) */
 .rk3d.is-full .rk3d__view { flex: 1 1 auto; min-height: 0; display: flex; }
 .rk3d.is-full .rk3d__view .rk3d__cv { flex: 1 1 auto; height: auto; min-height: 0; margin-bottom: 0; }
-/* 전체화면에서는 크게 — 멀리서 봐도 세로 글귀가 서게 */
-.rk3d.is-full .rkposter { width: min(44%, 320px); padding-left: 18px; gap: 11px; }
-.rk3d.is-full .rkposter__han i { font-size: clamp(30px, 6.4vh, 58px); }
-.rk3d.is-full .rkposter__line { font-size: clamp(10px, 2.1vh, 17px); }
-.rk3d.is-full .rkposter__seal { width: 46px; height: 20px; }
-.rk3d.is-full .rkposter__seal b { font-size: 7.4px; }
 
-/* 🖌️ 각오 배경 카드 — 3D 바로 아래 */
-.rkmotto {
-  margin: 10px 0 0; padding: 11px 12px 12px;
-  border: 1px solid var(--line); border-radius: 16px;
-  background: linear-gradient(180deg, rgba(20, 28, 23, 0.92), rgba(10, 16, 13, 0.94));
-}
-.rkmotto__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.rkmotto__top b { font-size: 12.6px; font-weight: 900; letter-spacing: -0.2px; color: var(--text); }
-.rkmotto__top b i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); margin-left: 4px; }
-.rkmotto__state {
-  flex: none; font-size: 10.2px; font-weight: 800; color: var(--muted);
-  border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px;
-}
-.rkmotto__state.is-on { color: #ffe6a4; border-color: rgba(242, 214, 141, 0.5); background: rgba(242, 214, 141, 0.10); }
-.rkmotto__chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 8px 0 0; }
-.rkmotto__chip {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  min-height: 42px; padding: 5px 2px; border-radius: 10px;
-  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
-  color: var(--text-2); -webkit-appearance: none; appearance: none;
-}
-.rkmotto__chip--han b {
-  font-family: "Songti SC", "Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif;
-  font-size: 13px; font-weight: 700; letter-spacing: 0.10em; color: #e9cf94; line-height: 1.1;
-}
-.rkmotto__chip--han i { font-style: normal; font-size: 8.6px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
-.rkmotto__chip--off { font-size: 10.6px; font-weight: 800; }
-.rkmotto__chip.is-on {
-  border-color: rgba(242, 214, 141, 0.6); background: rgba(242, 214, 141, 0.11);
-  box-shadow: inset 0 0 0 1px rgba(242, 214, 141, 0.14);
-}
-.rkmotto__chip.is-on b { color: #ffeeb6; }
-.rkmotto__mean { margin: 7px 1px 0; font-size: 10.2px; font-weight: 700; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
-.rkmotto__row { display: flex; gap: 6px; align-items: stretch; margin-top: 8px; }
-.rkmotto__in {
-  flex: 1 1 auto; min-width: 0; resize: none; min-height: 52px; padding: 8px 10px;
-  border-radius: 11px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.26);
-  /* 어두운 카드 위라 테마와 상관없이 밝은 글자(라이트 테마의 검은 글자 방지) */
-  color: #eef4ef; caret-color: #c6f24e;
-  font: inherit; font-size: 12.6px; font-weight: 700; line-height: 1.38;
-  -webkit-appearance: none; appearance: none;
-}
-.rkmotto__in::placeholder { font-size: 11px; font-weight: 600; color: var(--muted); opacity: 0.85; }
-.rkmotto__in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent); }
-.rkmotto__save { flex: 0 0 auto; align-self: stretch; padding: 0 13px; font-size: 12px; }
-.rkmotto__count { margin: 4px 2px 0; font-size: 9.8px; font-weight: 700; color: var(--muted); text-align: right; }
-.rkmotto__dl {
-  display: flex; align-items: center; justify-content: center; gap: 5px;
-  width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px;
-  border: 1px solid rgba(242, 214, 141, 0.42);
+/* 9:16 폰 배경화면 저장 — 저장·공유 접힘 안, 390·320 모두 한 줄 */
+.rkdl { margin: 10px 0 0; }
+.rkdl__go {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 48px; padding: 0 13px;
+  border: 1px solid rgba(242, 214, 141, 0.42); border-radius: 14px;
   background: linear-gradient(180deg, rgba(242, 214, 141, 0.17), rgba(242, 214, 141, 0.06));
-  color: #ffeeb6; font-size: 12.6px; font-weight: 900; letter-spacing: -0.1px;
+  color: #ffeeb6; text-align: left;
 }
-.rkmotto__dl i { font-style: normal; font-size: 9.6px; font-weight: 700; color: rgba(255, 238, 182, 0.66); }
-.rkmotto__dl:active { transform: scale(0.985); }
-.rkmotto__dl[aria-busy="true"], .rkmotto__dl[disabled] { opacity: 0.62; }
-.rkmotto__hint { margin: 6px 1px 0; font-size: 9.8px; font-weight: 600; line-height: 1.42; color: var(--muted); word-break: keep-all; }
-@media (max-width: 350px) {
-  .rkmotto__chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rkmotto__save { padding: 0 10px; font-size: 11.4px; }
-}
+.rkdl__go:active { transform: scale(0.985); }
+.rkdl__go[aria-busy="true"], .rkdl__go[disabled] { opacity: 0.62; }
+.rkdl__ico { font-size: 18px; line-height: 1; flex: 0 0 auto; }
+.rkdl__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rkdl__lbl { font-size: 12.8px; font-weight: 900; letter-spacing: -0.1px; }
+.rkdl__sub { font-size: 10.2px; font-weight: 700; color: rgba(255, 238, 182, 0.72); }
+.rkdl__hint { margin: 6px 2px 0; font-size: 9.8px; font-weight: 600; line-height: 1.42; color: var(--muted); word-break: keep-all; }
 
 /* ============================================================
  * bm-v1.160.0 — 커뮤니티 '그 선택창' 단순화 (2026-12-09 오후)
@@ -11003,19 +10902,6 @@ html, body {
   -webkit-mask-image: none; mask-image: none;
 }
 
-/* ---------- ③ 작은 대비 보완 — 늘 어두운 '각오 배경' 카드 ----------
- * 카드 바탕이 테마와 상관없이 어둡습니다. 제목·안내가 라이트 테마의 검은 글자를
- * 그대로 써서 어둡게 묻히던 것을 카드 안에서만 밝은 색으로 고정합니다. */
-.rkmotto__top b { color: #f4f7f2; }
-.rkmotto__top b i { color: #9fb0a6; }
-.rkmotto__state { color: #b9c5bd; }
-.rkmotto__chip--off { color: #d7e0d9; }
-.rkmotto__chip--han i { color: #a3b3a9; }
-.rkmotto__mean { color: #b9c5bd; }
-.rkmotto__count { color: #a3b3a9; }
-.rkmotto__hint { color: #a0afa6; }
-.rkmotto__in::placeholder { color: #9fada5; opacity: 1; }
-
 /* ============================================================
  * bm-v1.161.0 — 📱 폰 배경화면 저장 미리보기 (2026-12-09 저녁)
  *   승우 님: "배경화면 저장 안되는데?"
@@ -11083,7 +10969,7 @@ html, body {
 }
 
 /* ============================================================
- * 2026-12-09 18:00 점검 — 3D 아래 두 줄 접기 (각오 배경 · 저장·공유)
+ * 2026-12-09 18:00 점검 — 3D 아래 접기 (bm-v1.167.0부터 '저장·공유' 한 줄)
  *   · 3D 쇼룸 아래로 각오 배경 카드 · 자랑/공유 카드 · 3D 랠리 · 폰 바탕화면이 모두
  *     펼쳐져 있어, 프레임/거트/그립 파츠를 고르려면 한참 내려야 했습니다.
  *   · 이제 파츠 목록 바로 위에 한 줄 요약 두 개만 서고, 누르면 그 자리에서 펼칩니다.

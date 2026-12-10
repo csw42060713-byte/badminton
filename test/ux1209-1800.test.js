@@ -63,67 +63,62 @@
    * ① 3D 아래 두 줄 접기 — 파츠 탭이 바로 보인다
    * ========================================================= */
 
-  test('12-09 라켓: 각오 배경과 저장·공유는 기본 접힘 한 줄(누르면 펼침)이다', function () {
-    var html = RC().sheetBody(stateOf({ solo: 'jagang', daily: '스텝 20분' }));
-    includes(html, '<details class="rkfold" data-rk-fold="motto">', '각오 배경 접힘');
+  test('12-09 라켓: 저장·공유는 기본 접힘 한 줄(누르면 펼침) — bm-v1.167.0 각오 배경 줄은 없앰', function () {
+    var html = RC().sheetBody(stateOf({}));
     includes(html, '<details class="rkfold" data-rk-fold="share">', '저장·공유 접힘');
-    excludes(html, 'data-rk-fold="motto" open', '기본은 접힘(각오 배경)');
-    excludes(html, 'data-rk-fold="share" open', '기본은 접힘(저장·공유)');
-    includes(html, '<summary class="rkfold__sum" data-rk-fold-sum="motto">', '한 줄 요약(각오 배경)');
+    excludes(html, 'data-rk-fold="motto"', '각오 배경 접힘 없음');
+    excludes(html, 'data-rk-fold="share" open', '기본은 접힘');
     includes(html, '<summary class="rkfold__sum" data-rk-fold-sum="share">', '한 줄 요약(저장·공유)');
-    eq(countOf(html, 'data-rk-fold='), 2, '접힌 줄은 두 개뿐');
+    eq(countOf(html, 'data-rk-fold='), 1, '접힌 줄은 하나뿐');
+    includes(html, '저장 · 공유', '제목');
+    includes(html, '3D 카드 · 공유 카드 · 3D 랠리 · 폰 배경화면', '요약 한 줄');
   });
 
   test('12-09 라켓: 접힌 줄 안에 기존 항목이 그대로 살아 있다(동작·id 보존)', function () {
-    var html = RC().sheetBody(stateOf({ solo: 'jagang', daily: '스텝 20분' }));
+    var html = RC().sheetBody(stateOf({}));
     var iShare = html.indexOf('data-rk-fold="share"');
     var iPick = html.indexOf('data-rk-pick');
-    var iMotto = html.indexOf('data-rk-fold="motto"');
-    var iMottoCard = html.indexOf('data-rk-motto');
     var iBrag = html.indexOf('class="rkbrag"');
     var iPlay = html.indexOf('class="rkplay"');
     var iWall = html.indexOf('class="rkwp"');
-    ok(iMotto >= 0 && iMottoCard > iMotto && iMottoCard < iShare, '각오 배경 카드는 각오 배경 접힘 안');
+    var iDl = html.indexOf('class="rkdl"');
+    excludes(html, 'data-rk-motto', '각오 배경 카드 없음');
     ok(iBrag > iShare && iBrag < iPick, '자랑 카드는 저장·공유 접힘 안');
     ok(iPlay > iShare && iPlay < iPick, '3D 랠리도 저장·공유 접힘 안');
-    ok(iWall > iShare && iWall < iPick, '폰 바탕화면 카드도 저장·공유 접힘 안(맨 아래 중복 자리에서 옮김)');
+    ok(iDl > iShare && iDl < iPick, '9:16 배경화면 단추도 저장·공유 접힘 안');
+    ok(iWall > iShare && iWall < iPick, '폰 바탕화면 카드도 저장·공유 접힘 안');
     includes(html, 'data-rk-brag="1"', '3D 라켓만 저장');
     includes(html, 'data-rk-share="1"', '기록 + 라켓 공유 카드');
     includes(html, 'data-rk-play3d="1"', '3D 랠리 치기');
     includes(html, 'data-rk-wallpaper="1"', '폰 바탕화면 단추');
-    includes(html, 'data-rk-poster-save', '9:16 배경화면 저장 단추');
+    includes(html, 'data-rk-poster-save="1"', '9:16 배경화면 저장 단추');
     eq(countOf(html, 'class="rkwp"'), 1, '폰 바탕화면 카드는 한 곳에만');
   });
 
-  test('12-09 라켓: 파츠 목록(탭)이 접힌 두 줄 바로 뒤에 온다', function () {
-    var html = RC().sheetBody(stateOf({ solo: 'none' }));
+  test('12-09 라켓: 파츠 목록(탭)이 접힌 줄 바로 뒤에 온다', function () {
+    var html = RC().sheetBody(stateOf({}));
     var i3d = html.indexOf('data-rk-3d');
-    var iMotto = html.indexOf('data-rk-fold="motto"');
     var iShare = html.indexOf('data-rk-fold="share"');
     var iPick = html.indexOf('data-rk-pick');
-    ok(i3d >= 0 && iMotto > i3d, '3D 다음에 각오 배경 줄');
-    ok(iShare > iMotto, '그 다음 저장·공유 줄');
+    ok(i3d >= 0 && iShare > i3d, '3D 다음에 저장·공유 줄');
     ok(iPick > iShare, '바로 뒤에 파츠 탭');
-    /* 두 접힘을 닫은 자리에서 바로 파츠 탭이 이어진다(사이에 펼친 카드가 없다) */
-    includes(html, '</details><div class="rkpick" data-rk-pick>', '두 번째 접힘이 끝나면 곷 파츠 탭');
+    /* 접힘을 닫은 자리에서 바로 파츠 탭이 이어진다(사이에 펼친 카드가 없다) */
+    includes(html, '</details><div class="rkpick" data-rk-pick>', '접힘이 끝나면 곧 파츠 탭');
   });
 
-  test('12-09 라켓: 한 줄 요약에 지금 글귀·매일 할 운동이 읽힌다', function () {
-    var html = RC().sheetBody(stateOf({ solo: 'jagang', daily: '스매시 100개\n스텝 20분' }));
-    var iNow = html.indexOf('data-rk-fold-now="motto"');
-    var seg = html.slice(iNow, iNow + 200);
-    includes(seg, '自强不息', '켜 둔 글귀');
-    includes(seg, '매일 할 운동 스매시 100개 · 스텝 20분', '적어 둔 운동(줄바꿈은 ·)');
-    var off = RC().sheetBody(stateOf({ solo: 'none' }));
-    var iOff = off.indexOf('data-rk-fold-now="motto"');
-    includes(off.slice(iOff, iOff + 200), '글귀 꺼짐', '꺼져 있으면 꺼짐');
-    includes(off.slice(iOff, iOff + 200), '매일 할 운동 없음', '비어 있으면 없음');
+  test('12-09 라켓: 한 줄 요약에 무엇이 들었는지 읽힌다', function () {
+    var html = RC().sheetBody(stateOf({}));
+    var iNow = html.indexOf('data-rk-fold-now="share"');
+    ok(iNow > 0, '저장·공유 요약 줄');
+    var seg = html.slice(iNow, iNow + 160);
+    includes(seg, '3D 카드 · 공유 카드 · 3D 랠리 · 폰 배경화면', '무엇이 들었는지');
+    excludes(seg, '글귀', '글귀 이야기 없음');
   });
 
   test('12-09 라켓: 펼친 상태를 기억하는 코드와 접힘 스타일이 있다', function () {
     if (!hasNode) return;
     var js = readRoot('js/racketcustom.js');
-    includes(js, 'var foldOpen = { motto: false, share: false };', '접힘 상태 기억');
+    includes(js, 'var foldOpen = { share: false };', '접힘 상태 기억(저장·공유 한 줄)');
     includes(js, "closest('[data-rk-fold-sum]')", '요약 줄 누름 처리');
     includes(js, 'foldOpen[foldId] = !!foldEl.open;', '펼침/접힘을 그대로 적음');
     var css = readRoot('styles.css');
@@ -131,7 +126,7 @@
     includes(css, 'list-style: none;', '기본 삼각형 표식 없음');
     includes(css, '.rkfold__sum::-webkit-details-marker { display: none; }', '사파리 표식 없음');
     includes(css, '.rkfold__sum {\n  display: flex; align-items: center; gap: 8px;\n  min-height: 46px;', '누르기 쉬운 46px 줄');
-    includes(css, '.rkfold[open] .rkfold__car { transform: rotate(180deg); }', '펼치면 화살표가 돌아감');
+    includes(css, '.rkfold[open] .rkfold__car { transform: rotate(180deg); }', '펼치면 화살표가 돌아간다');
     /* 320px에서 접힌 줄 안쪽 카드가 폭을 밀어내지 않게(가로 넘침 0) */
     includes(css, '.rkfold { margin: 0; min-width: 0; }', '폭을 밀어내지 않게');
     includes(css, '.rkfold:not([open]) > .rkfold__body { display: none; }', '접힌 본문은 자리도 차지하지 않음');
@@ -141,45 +136,40 @@
    * ② 각오 배경 — 9:16 저장이 입력칸 글자를 그대로 담는다
    * ========================================================= */
 
-  test('12-09 배경: 입력칸에 적던 운동을 저장 단추 없이 그림에 담는다(자동 동기화)', function () {
-    var st = stateOf({ solo: 'jagang', daily: '스텝 20분' });
+  test('12-09 배경(bm-v1.167.0): 9:16 그림에는 라켓만 — 글자·운동을 담지 않는다', function () {
+    var st = stateOf({ body: 'power77' });
     var before = JSON.stringify(st);
-    var next = RC().posterStateWith(st, 'jagang', '스매시 100개');
+    var next = RC().posterStateWith(st);
     eq(JSON.stringify(st), before, '원래 상태는 바뀌지 않는다(그림용 사본)');
-    eq(next.me.theme.gear.custom.daily, '스매시 100개', '그림 사본에 지금 입력칸 글자');
-    eq(next.me.gear.custom.daily, '스매시 100개', '화면용 사본도 같은 값');
-    eq(RC().posterModel(next).daily.join(' '), '스매시 100개', '그림에 설 글자');
-    eq(RC().posterModel(st).daily.join(' '), '스텝 20분', '저장값은 그대로');
-    /* 오래된 값과 같으면 사본을 만들지 않고, 긴 글자도 40자·3줄 규칙 그대로 */
-    eq(RC().posterStateWith(st, 'jagang', null).me.gear.custom.daily, '스텝 20분', '넘기지 않으면 저장값');
-    ok(RC().posterStateWith(st, 'jagang', '가'.repeat(80)).me.gear.custom.daily.length <= RC().DAILY_MAX, '40자 제한');
+    var m = RC().posterModel(next);
+    eq(m.solo, undefined, '한자 없음');
+    eq(m.daily, undefined, '매일 할 운동 없음');
+    eq(m.nick, '나래', '별명은 그대로 담긴다');
+    var L = RC().posterLayout(1080, 1920);
+    eq(L.han, undefined, '한자 자리 없음');
+    eq(L.rule, undefined, '세로 구분선 없음');
+    eq(L.seal, undefined, '낙관 자리 없음');
+    ok(L.racket.x + L.racket.w < 1080 && L.racket.w > 700, '라켓이 가운데를 크게');
   });
 
-  test('12-09 배경: 9:16 저장은 시트의 입력칸 글자를 읽고, 저장값도 조용히 맞춘다', function () {
+  test('12-09 배경(bm-v1.167.0): 9:16 저장은 저장값을 건드리지 않는다', function () {
     if (!hasNode) return;
     var js = readRoot('js/racketcustom.js');
     var at = js.indexOf('function savePoster(host, ctx, btn)');
     ok(at > 0, '저장 함수');
-    var body = js.slice(at, at + 3000);
-    includes(body, "host.querySelector('[data-rk-daily-input]')", '입력칸 글자를 읽는다');
-    includes(body, 'posterStateWith(state,', '그림에 그 글자를 담는다');
-    includes(body, 'syncDailyQuiet(ctx, pendingDaily)', '저장값도 맞춘다(그림을 뜬 뒤)');
-    includes(body, 'makePosterCanvas(soloAdded ? posterStateWith(state, SOLO_DEFAULT) : state)', '글귀 꺼짐 처리 그대로');
+    var body = js.slice(at, at + 2000);
+    excludes(body, 'data-rk-daily-input', '입력칸을 읽지 않는다');
+    excludes(body, 'syncDailyQuiet', '저장값 동기화 없음');
     excludes(body, 'saveCustom', '토스트·다시 그리기를 부르지 않는다');
-    var quiet = js.slice(js.indexOf('function syncDailyQuiet(ctx, daily)'), js.indexOf('function syncDailyQuiet(ctx, daily)') + 900);
-    includes(quiet, 'next.daily = normalizeDaily(daily);', '바꾸는 값은 매일 할 운동 하나');
-    includes(quiet, 'ctx.actions.setGear({ custom: next })', '값만 조용히 저장');
+    includes(body, 'makePosterCanvas(state)', '지금 라켓으로 그림');
   });
 
-  test('12-09 배경: 미리보기 시트가 무엇을 담았는지 한 줄로 알려 준다', function () {
-    var html = RC().posterSheetBody({ url: 'data:image/png;base64,x', autoDaily: '스텝 20분', dailySaved: true });
-    includes(html, '입력칸에 적던 ‘스텝 20분’도 함께 담았어요', '담은 글자');
-    includes(html, '저장도 해 두었어요', '저장도 함께');
+  test('12-09 배경(bm-v1.167.0): 미리보기 시트가 무엇을 담았는지 한 줄로 알려 준다', function () {
+    var html = RC().posterSheetBody({ url: 'data:image/png;base64,x' });
+    includes(html, '내 커스텀 3D 라켓만 담았어요', '담긴 것 안내');
     includes(html, '1080×1920 PNG', '크기 안내 그대로');
-    var notSaved = RC().posterSheetBody({ url: 'data:image/png;base64,x', autoDaily: '스텝 20분', dailySaved: false });
-    excludes(notSaved, '저장도 해 두었어요', '저장이 잠겼으면 저장 안내는 뺀다');
-    var plain = RC().posterSheetBody({ url: 'data:image/png;base64,x' });
-    excludes(plain, '입력칸에 적던', '적은 글자가 없으면 안내 없음');
+    excludes(html, '입력칸에 적던', '입력칸 안내 없음');
+    excludes(html, '唯我獨尊', '한자 없음');
   });
 
   test('12-09 바탕화면: 웹 안내가 9:16 사진 저장과 라이브 바탕화면을 구분한다', function () {

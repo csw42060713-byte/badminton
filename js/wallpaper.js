@@ -163,12 +163,9 @@
       tapAction: (tap === 'spin' || tap === 'both' || tap === 'smash') ? tap : tapOf(),
       /* bm-v1.133.0 — 앱 그대로(2): 앱에서 고른 모션과 그립 각인까지 넘깁니다 */
       motion: motionOf(),
-      initial: String(c.initial || ''),
-      /* bm-v1.159.0 — 세로 사자성어 각오 배경(bg) + 매일 할 운동(daily).
-       *  앱(WallpaperConfig)은 모르는 키를 조용히 건너뜨리므로,
-       *  예전 APK 에서도 바탕화면이 깨지지 않습니다. */
-      bg: String(c.solo || 'none'),
-      daily: String(c.daily || '')
+      initial: String(c.initial || '')
+      /* bm-v1.167.0 — 각오 배경 제거로 bg(사자성어)·daily(매일 할 운동)는 보내지 않습니다.
+       *  앱(WallpaperConfig)은 키가 없으면 기본값을 쓰므로 예전 APK 에서도 바탕화면이 깨지지 않습니다. */
     };
   }
 
@@ -189,10 +186,8 @@
       var v = cfg[k];
       if (v === '' || v === null || v === undefined) continue;
       var s = String(v);
-      /* bm-v1.159.0 — 매일 할 운동(daily)은 24자에서 자르지 않고 40자까지 보냅니다
-       *  (줄바꿈은 한 줄로 합쳐 주소가 지나치게 길어지지 않게 합니다). */
-      var cap = (k === 'daily') ? 40 : 24;
-      if (k === 'daily') s = s.replace(/\s*\n\s*/g, ' · ');
+      /* bm-v1.167.0 — 각오 배경 제거로 daily 40자 예외도 없앴습니다 */
+      var cap = 24;
       out[k] = s.length > cap ? s.slice(0, cap) : s;
     }
     return out;
