@@ -19,6 +19,13 @@
     return (state.data.threads || []).filter(function (t) { return String(t.roomId) === String(roomId); })[0] || null;
   }
 
+  /* 체험(둘러보기) 모드인지 — 체험 모드의 코치 방은 실제 코치에게 가지 않습니다 (bm-v1.163.0) */
+  function guestNow() {
+    var s = null;
+    try { s = (BM.auth && BM.auth.session) ? BM.auth.session() : null; } catch (e) { s = null; }
+    return !s || s.kind === 'guest';
+  }
+
   /* 대화 목록에 있으면 그대로, 아직 목록에 없으면(막 들어온 방) 글에서 바로 그립니다 */
   function groupThreadOf(state, roomId) {
     var hit = (state.data.threads || []).filter(function (t) {
@@ -103,7 +110,7 @@
     var me = (state.me && state.me.key) || '';
     var isGroup = t.kind === 'group';
     var p = isGroup ? null : UI.person(state, t.other);
-    var pres = isGroup ? null : D.presenceOf(state.data.idx, t.other);
+    var pres = isGroup ? null : D.chatPresenceOf(state.data.idx, t.other, t.messages, me);
     var gpost = isGroup ? postOf(state, t.postId || t.roomId) : null;
     /* 내가 만든 단체방(모집 글 글쓴이)만 목록에서 바로 지울 수 있습니다 (bm-v1.48.0) */
     var mineGroup = !!(isGroup && gpost && String(gpost.userKey || '') === String(me));
@@ -572,8 +579,9 @@
       UI.avatar(p, 34) +
       '<div><strong>' + U.esc(p.nick || '상대') + '</strong>' +
       '<span>' + U.esc([p.level, coachAsk ? '코치 피드백' : (roomKind === 'friend' ? '친구' : (roomKind === 'match' ? '매칭' : (roomKind === 'coach' ? '코치' : '')))].filter(Boolean).join(' · ') || '1:1 대화') + '</span>' +
-      /* 매칭 활동 상태는 코치 피드백 대화에 맞지 않아 코치용 한 줄로 바꿉니다 */
-      (coachAsk ? '' : UI.presence(D.presenceOf(state.data.idx, other), { cls: 'presence--head' })) +
+      /* 매칭 활동 상태는 코치 피드백 대화에 맞지 않아 코치용 한 줄로 바꿉니다(12/9 점검).
+       * bm-v1.165.0 — 1:1 방은 방 안 마지막 말풍선까지 보고 '방금 보냄'·'어제 답장'으로 적습니다. */
+      (coachAsk ? '' : UI.presence(D.chatPresenceOf(state.data.idx, other, messages, state.me && state.me.key), { cls: 'presence--head' })) +
       '</div></button>' +
       /* 2026-11-30 — 코치 방은 '대화 목록 → 채팅 닫기' 두 단계를 거치지 않고 한 번에 닫습니다 */
       (coachRoom
@@ -591,6 +599,13 @@
           '<p class="dmcoach__t">' + (lastFromCoach
             ? '코치가 최근 일지에 한 줄 남겼어요. 여기서 이어서 물어보세요.'
             : '최근 일지 요약을 담아 보낸 대화예요. 매칭 활동 대신 코치 답변을 기다려요.') + '</p></div>'
+        : '') +
+      /* bm-v1.165.0 — 체험 모드의 코치 방: 보내도 실제 코치에게 가지 않고 답장도 오지 않음을 먼저 밝혀 둡니다.
+       * 12-10 06:00 점검 — 일지 요약을 보낸 동호인이 답장을 기다리기만 하던 자리입니다. */
+      (coachRoom && guestNow()
+        ? '<div class="dm__notice" data-dm-demo-note="coach">' + UI.icon('spark') +
+          '<span><b>체험 모드예요</b> · 이 방의 메시지는 실제 코치에게 가지 않고 답장도 오지 않아요.<br>' +
+          '<b>로그인</b>하면 진짜 코치에게 보내고 한 줄 피드백을 받을 수 있어요.</span></div>'
         : '') +
       mannerHtml(state, other, canChat, roomKind, messages, coachAsk) +
       '<div class="dm__scroll dm__scroll--chat" data-dm-scroll>' +
@@ -983,6 +998,14 @@
       var res = ctx.actions.sendChat(state.ui.chatRoom, other, text);
       if (res.ok) {
         UI.haptic(8);
+        /* bm-v1.163.0 — 12-10 06:00 점검: '피드백 요청'이 채워 둔 "메시지를 고친 뒤 보내 주세요"
+         * 안내(토스트)가 전송 뒤에도 하단에 그대로 남아 방금 보낸 말과 어긋났습니다.
+         * 보낸 순간 이전 안내를 지우고, 코치 방·체험 모드면 지금 사실에 맞는 한 줄로 바꿉니다. */
+        if (typeof UI.toastClear === 'function') UI.toastClear();
+        var isCoachRoom = !!((room && room.kind === 'coach') || String(state.ui.chatRoom || '').indexOf('coach_') === 0);
+        if (isCoachRoom && guestNow()) {
+          UI.toast('보냈어요 · 체험 모드라 실제 코치 답장은 오지 않아요');
+        }
       } else if (res.reason === 'locked') {
         input.value = text;
         UI.toast('잠시만요, 보내는 중이에요');

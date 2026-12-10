@@ -295,17 +295,47 @@
     }).join('') + '</div>';
   }
 
-  /* 라켓 한 자루의 입력 묶음 — 자루마다 같은 칸이 하나씩 (bm-v1.84.0) */
-  function gearBlock(g, i, total) {
+  /* 라켓 한 자루의 입력 묶음 — 자루마다 같은 칸이 하나씩 (bm-v1.84.0)
+   * bm-v1.163.0 — 12-10 06:00 점검: 여러 자루를 더하면 모든 입력칸이 한꺼번에 펼쳐져
+   * 스크롤이 길어졌습니다. 이제 한 번에 한 자루만 펼치고(접힌 줄에는 한 줄 요약),
+   * 서브 자루는 [메인으로] 한 번으로 순서를 바꿉니다.
+   *  · 접혀 있어도 입력칸은 그대로 DOM에 있어(readForm) 저장 값이 사라지지 않습니다. */
+  function summaryOf(g) {
+    g = normalizeGear(g);
+    if (!hasGear(g)) return '비어 있어요 · 눌러서 적기';
+    var st = statusOf(g, null);
+    var parts = [];
+    if (g.racket) parts.push(g.racket);
+    if (specText(g)) parts.push(specText(g));
+    if (st.state === 'due') parts.push('줄 교체 시기');
+    else if (st.state === 'soon') parts.push('곧 교체 D-' + st.daysLeft);
+    else if (st.label) parts.push(st.label);
+    return parts.join(' · ');
+  }
+
+  function gearBlock(g, i, total, isOpen) {
     var cycle = g.cycleDays || DEFAULT_CYCLE;
     var today = U.ymd();
-    return '<section class="gblock" data-gear-item data-gear-at="' + i + '">' +
+    var open = isOpen === undefined ? i === 0 : !!isOpen;
+    var name = '라켓 ' + (i + 1) + (i === 0 ? ' · 메인' : ' · 서브');
+    return '<section class="gblock' + (open ? ' is-open' : ' is-closed') + '" data-gear-item data-gear-at="' + i + '"' +
+      ' data-gear-open="' + (open ? '1' : '0') + '">' +
       '<div class="gblock__h">' +
-      '<span class="gblock__no">라켓 ' + (i + 1) + (i === 0 ? ' · 메인' : ' · 서브') + '</span>' +
-      (total > 1
-        ? '<button type="button" class="gblock__del" data-gear-del="' + i + '">이 자루 지우기</button>'
+      '<button type="button" class="gblock__fold" data-gear-fold="' + i + '" aria-expanded="' + (open ? 'true' : 'false') + '"' +
+      ' aria-label="' + U.esc(name + ' 입력칸 ' + (open ? '접기' : '펼치기')) + '">' +
+      '<span class="gblock__foldmain">' +
+      '<span class="gblock__no">' + U.esc(name) + '</span>' +
+      '<span class="gblock__sum" data-gear-sum>' + U.esc(summaryOf(g)) + '</span>' +
+      '</span>' +
+      '<svg class="ico gblock__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' +
+      '</button>' +
+      /* 서브 → 메인: 한 번 누르면 라켓 1과 자리를 바꿉니다 (저장은 아래 [저장]) */
+      (i > 0
+        ? '<button type="button" class="gblock__main" data-gear-main="' + i + '"' +
+          ' aria-label="' + U.esc((g.racket || name) + ' 메인 라켓으로 올리기') + '" title="메인 라켓으로 올리기">↑ 메인으로</button>'
         : '') +
       '</div>' +
+      '<div class="gblock__body" data-gear-body' + (open ? '' : ' hidden') + '>' +
 
       '<label class="gfield"><span class="gfield__l">라켓 모델</span>' +
       '<input type="text" maxlength="24" data-gear="racket" value="' + U.esc(g.racket) + '" placeholder="예: 아스트록스 88D 프로" enterkeyhint="next"></label>' +
@@ -329,12 +359,19 @@
 
       '<label class="gfield"><span class="gfield__l">한 줄 메모<small>선택</small></span>' +
       '<input type="text" maxlength="40" data-gear="memo" value="' + U.esc(g.memo) + '" placeholder="예: 26은 조금 팽팽, 25가 편함"></label>' +
-      '</section>';
+      (total > 1
+        ? '<div class="gblock__foot"><button type="button" class="gblock__del" data-gear-del="' + i + '">이 자루 지우기</button></div>'
+        : '') +
+      '</div></section>';
   }
 
-  function blocksHtml(list) {
+  function blocksHtml(list, openIdx) {
     var arr = (list && list.length) ? list : [blank()];
-    return arr.map(function (g, i) { return gearBlock(g, i, arr.length); }).join('');
+    var open = (openIdx === undefined || openIdx === null) ? 0 : Number(openIdx);
+    if (isNaN(open)) open = 0;
+    if (open < 0) open = -1;                                  /* 전부 접힌 상태 */
+    if (open > arr.length - 1) open = arr.length - 1;
+    return arr.map(function (g, i) { return gearBlock(g, i, arr.length, i === open); }).join('');
   }
 
   /* 서브 칸 이름 — 한 자루만 있는 상태면 '서브 라켓 추가하기'로 무엇이 펼쳐지는지 밝힙니다 */
@@ -342,14 +379,20 @@
     return n <= 1 ? '+ 서브 라켓 추가하기' : '+ 라켓 한 자루 더';
   }
 
-  function sheetBody(me, extra) {
+  function sheetBody(me, extra, opts) {
+    opts = opts || {};
     var list = listOf(me);
     var arr = list.length ? list.slice() : [blank()];
     /* '+ 라켓 한 자루 더'로 열면 빈 자루가 붙은 채로 시작합니다 (bm-v1.84.0)
      * bm-v1.135.0 — 이미 빈 자루가 하나뿐이면(기록 없음) 두 칸을 미리 펼치지 않습니다.
      *  처음엔 '라켓 1 · 메인' 한 칸만 보여 주고, 서브는 직접 눌러 펼치게 합니다. */
     var lastHas = arr.length ? hasGear(arr[arr.length - 1]) : false;
-    if (extra && arr.length < MAX_RACKETS && lastHas) arr.push(blank());
+    var added = false;
+    if (extra && arr.length < MAX_RACKETS && lastHas) { arr.push(blank()); added = true; }
+    /* 펼친 자루는 한 번에 하나 — 새로 더한 자루가 있으면 그 자루, 아니면 메인. */
+    var open = (opts.open === undefined || opts.open === null) ? (added ? arr.length - 1 : 0) : Number(opts.open);
+    if (isNaN(open)) open = 0;
+    if (open > arr.length - 1) open = arr.length - 1;
     /* 서브 칸 이름 — 한 자루만 적힌 상태면 '서브 라켓 추가하기'로 무엇이 펼쳐지는지 밝힙니다 */
     var addLabel = addLabelOf(arr.length);
     return '' +
@@ -357,9 +400,9 @@
       '<p class="gblock__hint">' +
       (arr.length <= 1
         ? '메인 라켓부터 적어 두세요. 서브 라켓은 아래 단추를 눌러 한 자루씩 더할 수 있어요(최대 ' + MAX_RACKETS + '자루).'
-        : '메인 라켓을 첫 줄에, 서브 라켓은 아래에 한 자루씩 적어 두세요. 최대 ' + MAX_RACKETS + '자루까지 기억해 둬요.') +
+        : '라켓 이름을 누르면 그 자루만 펼쳐 고칠 수 있어요. 서브 라켓은 [↑ 메인으로]를 누르면 라켓 1과 순서가 바뀝니다(최대 ' + MAX_RACKETS + '자루).') +
       '</p>' +
-      '<div class="gblocks" data-gear-list>' + blocksHtml(arr) + '</div>' +
+      '<div class="gblocks" data-gear-list>' + blocksHtml(arr, open) + '</div>' +
       '<button type="button" class="btn btn--ghost gadd" data-gear-add="1"' +
       (arr.length >= MAX_RACKETS ? ' disabled' : '') + '>' + addLabel + '</button>' +
       '<div class="row gap8 mt16">' +
@@ -412,16 +455,34 @@
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
         }
-        /* 자루 목록을 다시 그립니다 — 지금 적힌 값은 먼저 읽어 두었다가 그대로 살립니다 */
-        function paintList(list) {
+        /* 접힌 줄의 한 줄 요약 — 지금 입력값으로 다시 씁니다 (bm-v1.163.0) */
+        function paintSum(el) {
+          if (!el) return;
+          var sum = el.querySelector('[data-gear-sum]');
+          if (sum) sum.textContent = summaryOf(readBlock(el));
+        }
+        /* 자루 목록을 다시 그립니다 — 지금 적힌 값은 먼저 읽어 두었다가 그대로 살립니다.
+         * open: 펼칠 자루 번호 (한 번에 한 자루만 · -1 이면 모두 접힘) */
+        function paintList(list, open) {
           if (!listHost) return;
-          listHost.innerHTML = blocksHtml(list);
+          listHost.innerHTML = blocksHtml(list, open);
           var add = form.querySelector('[data-gear-add]');
           if (add) {
             add.disabled = list.length >= MAX_RACKETS;
             /* 자루 수에 맞춰 단추 이름도 같이 바뀝니다 (서브 → 한 자루 더) */
             add.textContent = addLabelOf(list.length);
           }
+          /* 펼친 자루가 화면 밖이면 그 자리로 내려 줍니다(더한 자루가 바로 보이게) */
+          if (open >= 0) {
+            var boxes = listHost.querySelectorAll('[data-gear-item]');
+            var target = boxes[open];
+            if (target && target.scrollIntoView) {
+              try { target.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 무시 */ }
+            }
+          }
+        }
+        function openIdxOf(item) {
+          return Number(item && item.getAttribute('data-gear-at')) || 0;
         }
         form.addEventListener('click', function (ev) {
           var item = ev.target.closest('[data-gear-item]');
@@ -437,13 +498,40 @@
               input.value = wasOn ? '' : val;
             }
             markPick(item, kind, input ? input.value : '');
+            paintSum(item);
             BM.ui.haptic(6);
+            return;
+          }
+          /* 라켓 이름 줄 — 그 자루만 펼치고, 다시 누르면 접습니다 (bm-v1.163.0) */
+          var fold = ev.target.closest('[data-gear-fold]');
+          if (fold && item) {
+            ev.preventDefault();
+            var wasOpen = item.getAttribute('data-gear-open') === '1';
+            var cur0 = readForm(form);
+            paintList(cur0, wasOpen ? -1 : openIdxOf(item));
+            BM.ui.haptic(6);
+            return;
+          }
+          /* 서브 → 메인: 라켓 1과 자리를 바꿉니다 (저장은 아래 [저장]) */
+          var mainBtn = ev.target.closest('[data-gear-main]');
+          if (mainBtn && item) {
+            ev.preventDefault();
+            var at2 = openIdxOf(item);
+            var list2 = readForm(form);
+            if (at2 > 0 && at2 < list2.length) {
+              var moved = list2.splice(at2, 1)[0];
+              list2.unshift(moved);
+              paintList(list2, 0);
+              BM.ui.haptic(10);
+              BM.ui.toast((moved.racket || '라켓 ' + (at2 + 1)) + '을 메인으로 올렸어요 · 저장을 눌러 주세요');
+            }
             return;
           }
           if (ev.target.closest('[data-gear-today]') && item) {
             ev.preventDefault();
             var d = item.querySelector('[data-gear="strungAt"]');
             if (d) d.value = U.ymd();
+            paintSum(item);
             BM.ui.haptic(6);
             return;
           }
@@ -455,7 +543,7 @@
               return;
             }
             list.push(blank());
-            paintList(list);
+            paintList(list, list.length - 1);
             BM.ui.haptic(8);
             return;
           }
@@ -465,7 +553,8 @@
             var at = Math.max(0, Number(del.getAttribute('data-gear-del')) || 0);
             var cur = readForm(form);
             cur.splice(at, 1);
-            paintList(cur.length ? cur : [blank()]);
+            var left = cur.length ? cur : [blank()];
+            paintList(left, Math.min(at, left.length - 1));
             BM.ui.haptic(6);
             return;
           }
@@ -505,6 +594,8 @@
           if (!name) return;
           var item = el.closest('[data-gear-item]');
           if (item && (name === 'string' || name === 'tension' || name === 'cycleDays')) markPick(item, name, el.value);
+          /* 접힌 줄의 한 줄 요약도 입력하는 대로 따라오게 (bm-v1.163.0) */
+          if (item) paintSum(item);
         });
       }
     });
@@ -586,8 +677,8 @@
     DEFAULT_CYCLE: DEFAULT_CYCLE, SOON_DAYS: SOON_DAYS, NOTIFY_KEY: NOTIFY_KEY,
     blank: blank, normalizeGear: normalizeGear, hasGear: hasGear, gearOf: gearOf,
     normalizeGearList: normalizeGearList, listOf: listOf, worstOf: worstOf,
-    statusOf: statusOf, specText: specText, gearBlock: gearBlock,
-    cardHtml: cardHtml, bannerHtml: bannerHtml, sheetBody: sheetBody,
+    statusOf: statusOf, specText: specText, gearBlock: gearBlock, summaryOf: summaryOf,
+    cardHtml: cardHtml, bannerHtml: bannerHtml, sheetBody: sheetBody, blocksHtml: blocksHtml,
     openSheet: openSheet, restung: restung, readForm: readForm, readBlock: readBlock,
     notifyText: notifyText, notifyIfDue: notifyIfDue
   };

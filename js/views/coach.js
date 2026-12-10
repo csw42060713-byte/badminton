@@ -18,6 +18,13 @@
   var rating = 4;
   var picked = [];
 
+  /* 체험(둘러보기) 모드 — 이 모드의 코치 방은 실제 코치에게 가지 않습니다 (bm-v1.163.0) */
+  function guestNow() {
+    var s = null;
+    try { s = (BM.auth && BM.auth.session) ? BM.auth.session() : null; } catch (e) { s = null; }
+    return !s || s.kind === 'guest';
+  }
+
   function isAdmin(state) {
     return !!(state.data && state.data.isAdmin) || D.isAdminMe(state.me);
   }
@@ -631,6 +638,10 @@
         : '일지를 남긴 뒤 아래 코치 카드의 <b>피드백 요청</b>을 누르면, 최근 일지 요약이 담긴 1:1 채팅이 열립니다.') + '</p>' +
       '<p class="coachflow">일지 남기기 <i>→</i> 피드백 요청 <i>→</i> 코치 1:1 채팅</p>' +
       '<p class="coachnote">' + UI.icon('spark') + '<span><b>[피드백 요청]</b> 최근 일지 요약을 채운 채 1:1 채팅을 열어요 · <b>[1:1 채팅]</b> 그 대화를 이어서 봐요</span></p>' +
+      /* bm-v1.163.0 — 체험 모드에서는 실제 코치에게 전달·답장이 없다는 걸 누르기 전에 밝혀 둡니다 */
+      (guestNow()
+        ? '<p class="coachnote coachnote--demo" data-coach-demo-note>체험 모드에서는 코치에게 보내기·답장 받기가 되지 않아요. 로그인하면 일지 요약을 보내고 한 줄 피드백을 받을 수 있어요.</p>'
+        : '') +
       '<button class="btn btn--primary btn--big mt16" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>' +
       (coaches.length
         ? '<ul class="coachcards mt16">' + coaches.slice(0, 6).map(function (c) { return coachCard(c, state); }).join('') + '</ul>'
@@ -672,7 +683,9 @@
   /* 코치와 대화를 열며 요청 문구를 입력칸에 채웁니다(보내기는 사람이) */
   function sendAsk(coachKey, text, ctx) {
     var r = ctx.actions.openCoachChat(coachKey, text);
-    if (r && r.ok) { UI.toast('메시지를 고친 뒤 보내 주세요'); UI.haptic(10); }
+    /* bm-v1.163.0 — 12-10 06:00 점검: '메시지를 고친 뒤 보내 주세요'만 남아 보내야 하는지 머쨍했고,
+     * 보낸 뒤에도 하단에 그대로 남았습니다. 무엇을 해 둔 것인지 먼저 밝힙니다(보내기는 사람이). */
+    if (r && r.ok) { UI.toast('일지 요약을 채웠어요 · 확인하고 보내기'); UI.haptic(10); }
     else UI.toast('대화를 열지 못했어요', 'error');
     return r;
   }
@@ -1051,6 +1064,7 @@
 
   BM.views.coach = view;
   view.feedbackAskText = feedbackAskText;   /* 테스트·점검용 (피드백 요청 한 줄 요약) */
+  view.playerCoachView = playerCoachView;   /* 테스트·점검용 (동호인이 보는 코치 찾기 화면) */
   view.askFeedback = askFeedback;           /* 테스트·점검용 (영상 동봉 확인 시트) */
   view.videoAskLine = videoAskLine;
   view.affVenues = affVenues;               /* 테스트·점검용 (활동 소속 → 등록 체육관) */

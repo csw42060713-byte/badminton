@@ -603,12 +603,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.164.0'", 'sw.js');
-    includes(app, "version: 'v1.164.0'", 'app.js');
+    includes(sw, "var VERSION = 'bm-v1.165.0'", 'sw.js');
+    includes(app, "version: 'v1.165.0'", 'app.js');
     includes(index, 'styles.css?v=20261210-1', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.164.0', 'TWA 이름');
-    eq(twa.appVersion, '1.164.0', 'TWA 버전');
-    eq(twa.appVersionCode, 158, 'TWA 코드');
+    eq(twa.appVersionName, '1.165.0', 'TWA 이름');
+    eq(twa.appVersion, '1.165.0', 'TWA 버전');
+    eq(twa.appVersionCode, 159, 'TWA 코드');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
     includes(sw, '인스타 카드 색·디자인', 'sw 변경 이력 내용');
     var run = readRoot('test/run.js');

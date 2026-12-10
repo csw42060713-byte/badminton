@@ -3514,6 +3514,47 @@
     return presenceFromAt(lastActiveAt(idx, userKey), nowMs);
   }
 
+  /* ---------- 2) 대화방 상태 — 대화 목록·대화방 상단 (bm-v1.163.0) ----------
+   * 12-10 06:00 점검 — 대화방 상단의 '매칭 오래전'은 그 사람이 남긴 기록·출석·프로필 갱신만
+   * 보는 값이라, 방금 코트 약속 카드와 메시지를 주고받은 방에서도 '오래전'으로 굳어 있었습니다.
+   * 방 안의 마지막 말풍선이 누구 것이고 언제인지를 함께 봐서, 지금 이 대화가 어디쯤인지
+   * ('방금 보냄' · '어제 답장') 를 먼저 보여 줍니다. 상대가 지금 활동 중이면 그대로 활동 상태.
+   *  · 답장을 약속하지 않습니다 — 보낸 쪽이면 '보냄', 받은 쪽이면 '답장'이라고만 적습니다.
+   *    (체험 모드에서는 답장이 오지 않으므로 '기다리는 중' 같은 말은 쓰지 않습니다) */
+  function chatPresenceOf(idx, otherKey, messages, meKey, nowMs) {
+    var base = presenceOf(idx, otherKey, nowMs);
+    /* 상대가 지금 활동 중이면 그대로 — 방 안 말풍선과 같은 사실을 두 번 말하지 않습니다 */
+    if (base.state === 'on' || base.state === 'recent') return base;
+    var last = null;
+    (messages || []).forEach(function (m) {
+      if (!m || !m.createdAt) return;
+      if (!last || String(m.createdAt) > String(last.createdAt)) last = m;
+    });
+    var d = last ? timeOf(last.createdAt) : null;
+    if (!d) return base;
+    var now = nowMs ? new Date(nowMs) : new Date();
+    var mins = Math.floor((now.getTime() - d.getTime()) / 60000);
+    if (mins < 0) mins = 0;
+    var mine = String(last.userKey || '') === String(meKey || '');
+    var out = { state: mine ? 'sent' : 'recent', label: '', at: last.createdAt, minutes: mins, dot: false, mine: mine };
+    var verb = mine ? '보냄' : '답장';
+    if (mins <= PRESENCE.ACTIVE_MIN) out.label = '방금 ' + verb;
+    else if (mins <= PRESENCE.HOUR_MIN) out.label = mins + '분 전 ' + verb;
+    else if (sameDay(d, now)) out.label = '오늘 ' + verb;
+    else if (sameDay(d, U.addDays(now, -1))) out.label = '어제 ' + verb;
+    else if (mins <= PRESENCE.DAY_MIN * PRESENCE.OLD_DAYS) out.label = Math.max(1, Math.floor(mins / PRESENCE.DAY_MIN)) + '일 전 ' + verb;
+    else out.label = '오래된 대화';
+    /* 보낸 말풍선의 상태(점) — 방금 보낸 말은 살아 있는 점, 지난 말은 옅은 점 */
+    if (!mine) {
+      out.state = mins <= PRESENCE.ACTIVE_MIN ? 'recent'
+        : mins <= PRESENCE.HOUR_MIN ? 'minutes'
+          : sameDay(d, now) ? 'today'
+            : sameDay(d, U.addDays(now, -1)) ? 'yesterday'
+              : mins <= PRESENCE.DAY_MIN * PRESENCE.OLD_DAYS ? 'days' : 'old';
+    }
+    return out;
+  }
+
   /* ---------- 2-b) 14일 미접속 계정 숨김 (bm-v1.59.0) ----------
    * 매칭 추천·탐색 목록(매칭 탭 · 동네 동호인)에는 최근 14일 안에 활동한 사람만 보여 줍니다.
    * 활동 시각 = 그 사람이 남긴 기록·채팅·출석·프로필 갱신·매칭프로필 lastActiveAt 중 가장 늦은 값.
@@ -4080,6 +4121,7 @@
     apptReplyParse: apptReplyParse, apptAnswer: apptAnswer, apptWhen: apptWhen,
     apptStatusLabel: apptStatusLabel, chatTextPreview: chatTextPreview,
     presenceFromAt: presenceFromAt, lastActiveAt: lastActiveAt, presenceOf: presenceOf,
+    chatPresenceOf: chatPresenceOf,
     INACTIVE_HIDE_DAYS: INACTIVE_HIDE_DAYS, INACTIVE_HIDE_MS: INACTIVE_HIDE_MS,
     activityAtOf: activityAtOf, isInactiveProfile: isInactiveProfile, activityTimes: activityTimes,
     keepsInTouch: keepsInTouch, withoutInactive: withoutInactive,
