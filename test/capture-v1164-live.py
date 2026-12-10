@@ -66,6 +66,7 @@ with sync_playwright() as p:
         }""")
         step('%d 헤더 제목이 한 줄' % w, hdr['lines'] == 1 and hdr['h1w'] >= 40, hdr)
         step('%d 헤더 가로 넘침 0' % w, hdr['ov'] == 0, hdr['ov'])
+        pg.screenshot(path='%s/live-v164-header-%d.png' % (OUT, w))
 
         # 하트 3자리에서도 한 줄 유지 (표시만 바꿔 확인)
         pg.evaluate("() => { const h=document.getElementById('hdrHearts'); if (h) h.innerHTML = h.innerHTML.replace(/<span>.*<\\/span>/, '<span>999</span>'); }")
@@ -73,7 +74,7 @@ with sync_playwright() as p:
         big = pg.evaluate("""() => { const h1=document.querySelector('.hdr h1'); const r=h1.getBoundingClientRect();
           return {w: Math.round(r.width), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth}; }""")
         step('%d 하트 999 에서도 넘침 0' % w, big['ov'] == 0, big)
-        pg.screenshot(path='%s/live-v164-header-%d.png' % (OUT, w))
+        pg.screenshot(path='%s/live-v164-header-999-%d.png' % (OUT, w))
         pg.reload(wait_until='load')
         pg.wait_for_function('() => window.BM && BM.app && BM.app.ctx', timeout=30000)
         pg.wait_for_timeout(1400)
