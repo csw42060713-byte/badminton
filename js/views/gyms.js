@@ -60,6 +60,7 @@
     scope: 'guest', onlyFav: false, query: '', region: 'all', club: '', geo: null, geoState: 'idle', focus: '',
     home: null, posts: [], profiles: [], now: null,
     onlyLit: false, recruitOpen: false, draft: null, pickHome: false, person: '',
+    farOpen: false,          /* '그 밖 N건'을 펼쳤는지 (2026-12-10 12:00 점검) */
     radiusAll: false,       /* 목록에 전국을 다 펼쳤는지 (2026-12-06 점심 점검 ①) */
     suggestOpen: false      /* 검색 후보 목록이 열려 있는지 (bm-v1.82.0) */
   };
@@ -350,7 +351,7 @@
     return list;
   }
 
-  function recruitCardHtml(r, m) {
+  function recruitCardHtml(r, m, far) {
     var p = r.post, mt = r.meet;
     var meKey = m.scope || '';
     var mine = !!(p.userKey && meKey && String(p.userKey) === String(meKey));
@@ -361,10 +362,12 @@
       st && st.cap ? st.count + '/' + st.cap : '',
       D.meetFeeText(mt)
     ].filter(Boolean).join(' · ');
-    return '<article class="rcard" data-gym-recruit-card="' + U.esc(p.id) + '">' +
+    return '<article class="rcard' + (far ? ' rcard--far' : '') + '" data-gym-recruit-card="' + U.esc(p.id) + '">' +
       '<div class="rcard__top">' +
       '<b>' + U.esc((r.venue && r.venue.name) || mt.place || '체육관 미정') + '</b>' +
       (r.dist != null ? '<span class="rcard__dist">' + U.esc(G().distLabel(r.dist)) + '</span>' : '') +
+      /* 2026-12-10 12:00 점검 — 반경 밖(또는 등록 체육관과 이어지지 않는) 모집 글은 한 눈에 구분되게 */
+      (far && r.dist == null ? '<span class="rcard__dist is-unknown">위치 미등록</span>' : '') +
       (closed ? '<span class="pill pill--closed">마감</span>' : (mine ? '<span class="pill">내 글</span>' : '')) +
       '</div>' +
       '<p class="rcard__row">' + UI.icon('clock') + '<span>' + U.esc(mt.when || '일시는 문의해서 정해요') + '</span></p>' +
@@ -410,10 +413,25 @@
   function recruitHtml(m) {
     var all = recruitsOf(m);
     var inside = all.filter(function (r) { return r.venue && r.dist != null && r.dist <= N().RADIUS_KM; });
-    var far = all.length - inside.length;
+    var outside = all.filter(function (r) { return inside.indexOf(r) < 0; });
+    var far = outside.length;
     var body = inside.length
       ? '<div class="recruit__list">' + inside.map(function (r) { return recruitCardHtml(r, m); }).join('') + '</div>'
       : '<p class="recruit__empty">' + UI.icon('bolt') + '<span>반경 5km 안에 올라온 모집 글이 아직 없어요. 첫 모집 글을 올려 보세요.</span></p>';
+    /* 2026-12-10 12:00 점검 — '그 밖 N건'을 숫자로만 두지 않고, 그 자리에서 펼쳐 봅니다.
+     *  (커뮤니티 탭으로 나가지 않아도 반경 밖 모집을 확인하고 그 글의 방으로 바로 들어감) */
+    var farHtml = '';
+    if (far) {
+      farHtml = '<button type="button" class="mchip recruit__far' + (m.farOpen ? ' is-on' : '') + '"' +
+        ' data-gym-far aria-pressed="' + (m.farOpen ? 'true' : 'false') + '">' +
+        (m.farOpen ? '그 밖 접기' : '그 밖 ' + far + '건 보기') +
+        '<i class="recruit__farn">' + far + '</i></button>' +
+        (m.farOpen
+          ? '<p class="recruit__farhead">반경 5km 밖 모집 · 가까운 곳부터 보여요</p>' +
+            '<div class="recruit__list recruit__list--far" data-recruit-far>' +
+            outside.map(function (r) { return recruitCardHtml(r, m, true); }).join('') + '</div>'
+          : '');
+    }
     return '<section class="recruit" data-gymrecruit>' +
       '<div class="recruit__head"><h3>' + UI.icon('bolt') + '지도 안 게스트 모집</h3>' +
       '<button type="button" class="btn btn--primary btn--sm recruit__new" data-gym-recruit-new>' +
@@ -421,7 +439,8 @@
       '<p class="recruit__sum" data-recruit-sum>반경 5km 안 모집 <b>' + inside.length + '건</b>' +
       (far ? ' · 그 밖 ' + far + '건' : '') + '</p>' +
       (m.recruitOpen ? recruitFormHtml(m) : '') +
-      body + '</section>';
+      body +
+      farHtml + '</section>';
   }
 
   function segHtml(m) {
@@ -1035,6 +1054,7 @@
       profiles: (m && m.profiles) || [], idx: (m && m.idx) || null,
       now: (m && m.now) || null, onlyLit: !!(m && m.onlyLit),
       recruitOpen: !!(m && m.recruitOpen),
+      farOpen: !!(m && m.farOpen),
       draft: (m && m.draft) || null,
       person: (m && m.person) || '',
       radiusAll: !!(m && m.radiusAll),
@@ -1718,6 +1738,7 @@
       idx: (st && st.data && st.data.idx) || null,
       now: optsRef.now || null,
       onlyLit: false, recruitOpen: !!optsRef.recruitOpen,
+      farOpen: false,
       draft: { place: focusVenue ? focusVenue.name : '', when: '', cap: '', fee: '' },
       pickHome: false, person: '', reviewName: reviewInit, suggestOpen: false
     };
@@ -1961,6 +1982,13 @@
       if (profBtn) { ev.preventDefault(); matchPerson(profBtn.getAttribute('data-gym-profile'), ctx, 'profile'); return; }
 
       /* ---- 지도 안 게스트 모집 ---- */
+      if (ev.target.closest('[data-gym-far]')) {
+        ev.preventDefault();
+        model.farOpen = !model.farOpen;
+        UI.haptic(6);
+        refresh();
+        return;
+      }
       if (ev.target.closest('[data-gym-recruit-new]')) {
         ev.preventDefault();
         if (model.recruitOpen) { model.recruitOpen = false; refresh(); }

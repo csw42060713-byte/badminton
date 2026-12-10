@@ -704,7 +704,10 @@
     pendingLabel: '신청 대기 중',
     /* bm-v1.48.0 — 글쓴이가 단체방을 통째로 지웁니다(글도 함께 내려감) */
     deleteLabel: '방 삭제',
-    deleteNoLabel: '그대로 두기'
+    deleteNoLabel: '그대로 두기',
+    /* 2026-12-10 12:00 점검 — 정원이 차기 전에도 글쓴이가 모집을 끝낼 수 있게(조기 마감) */
+    closeLabel: '모집 마감하기',
+    reopenLabel: '모집 다시 열기'
   };
 
   function normalizeTopic(v) {
@@ -811,6 +814,13 @@
     var rawCap = (m.cap == null || m.cap === '') ? m.max : m.cap;
     var cap = String(rawCap == null ? '' : rawCap).replace(/[^0-9]/g, '').slice(0, 3);
     if (cap) out.cap = String(U.clamp(parseInt(cap, 10), 1, 99));
+    /* 2026-12-10 12:00 점검 — 글쓴이가 정원이 차기 전에 모집을 끝낸 '조기 마감'입니다.
+     *  · 마감은 글의 모집 정보(meet.closed) 한 값으로만 남깁니다(새 칸·새 행 없음).
+     *  · 다시 열면 이 값을 지워 예전 글이 하나도 바뀌지 않게 합니다(없으면 그대로). */
+    if (m.closed) {
+      out.closed = true;
+      if (m.closedAt) out.closedAt = meetLine(m.closedAt, 20);
+    }
     return out;
   }
 
@@ -1143,10 +1153,14 @@
     return !!st && st !== GUEST.accept;
   }
 
-  /* 정원이 차서 커뮤니티에서 내려간 글인가 (정원이 없으면 내려가지 않음) */
+  /* 정원이 차서 커뮤니티에서 내려간 글인가 (정원이 없으면 내려가지 않음)
+   * 2026-12-10 12:00 점검 — 글쓴이가 직접 끝낸 조기 마감은 남에게만 내립니다.
+   *  (글쓴이 화면에는 '마감' 표시로 남겨 두어야 명단에서 다시 열 수 있습니다) */
   function meetHidden(idx, post, meKey) {
     var st = meetStatus(idx, post, meKey);
-    return !!(st.cap > 0 && st.closed);
+    if (!st.closed) return false;
+    if (st.full) return true;
+    return !st.mine;
   }
 
   /* 글쓴이의 신청함 — 아직 답하지 않은 게스트 신청 (최근 것부터) */
@@ -1198,7 +1212,10 @@
       /* 내 신청 상태 — ''(없음) · 대기 · 수락 · 거절 · 나가기 */
       me: { status: st.status || '', at: st.at || '', note: st.note || '', applyId: st.applyId || '' },
       /* 정원이 있고 그 수만큼 모이면 자동 마감 (커뮤니티 피드에서는 내려갑니다) */
-      closed: cap > 0 && count >= cap
+      full: cap > 0 && count >= cap,
+      /* 2026-12-10 12:00 점검 — 글쓴이가 정원 전에 직접 끝낸 조기 마감 */
+      manual: !!(m && m.closed),
+      closed: (cap > 0 && count >= cap) || !!(m && m.closed)
     };
   }
 

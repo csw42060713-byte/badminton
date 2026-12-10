@@ -4992,12 +4992,62 @@
   }
 
   /* ---------- 꾸미기 시트 ---------- */
-  function partHtml(state, slot) {
+  /* 2026-12-10 12:00 점검 — 그립처럼 파츠가 스무 종 넘는 탭에서 원하는 파츠·신상 파츠를
+   *  스크롤로 찾지 않도록 등급 칩(전체·일반·레어·에픽·레전드)으로 거릅니다.
+   *  · 고른 칩은 탭마다 기억하고(기본 '전체'), 파츠가 적은 탭에는 줄을 달지 않습니다.
+   *  · 보유/미보유는 지금처럼 카드 안 표시(보유 · ❤N · 미리보기)로 읽습니다. */
+  var RARITY_FILTERS = [
+    { id: 'all', label: '전체' },
+    { id: 'common', label: '일반' },
+    { id: 'rare', label: '레어' },
+    { id: 'epic', label: '에픽' },
+    { id: 'legend', label: '레전드' }
+  ];
+  var PART_FILTER_MIN = 20;        /* 스무 종 넘는 탭(그립)에만 칩 줄 — 점검에서 지목된 그립 기준 */
+  var partFilters = {};            /* slot → 'all' | 'common' | 'rare' | 'epic' | 'legend' */
+
+  function rarityFilterOf(slot) {
+    var f = partFilters[slot];
+    return f && f !== 'all' ? f : 'all';
+  }
+
+  function rarityCounts(slot) {
+    var out = { all: 0 };
+    itemsOf(slot).forEach(function (it) {
+      var id = rarityOf(it.rarity).id;
+      out.all += 1;
+      out[id] = (out[id] || 0) + 1;
+    });
+    return out;
+  }
+
+  function filteredItems(slot) {
+    var f = rarityFilterOf(slot);
+    var list = itemsOf(slot);
+    if (f === 'all') return list;
+    return list.filter(function (it) { return rarityOf(it.rarity).id === f; });
+  }
+
+  function partsChipsHtml(slot) {
+    var list = itemsOf(slot);
+    if (list.length < PART_FILTER_MIN) return '';
+    var counts = rarityCounts(slot);
+    var cur = rarityFilterOf(slot);
+    var chips = RARITY_FILTERS.filter(function (f) { return f.id === 'all' || counts[f.id]; }).map(function (f) {
+      var on = cur === f.id;
+      return '<button type="button" class="mchip rkfilter__c' + (on ? ' is-on' : '') + '"' +
+        ' data-rk-rarity-filter="' + f.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        U.esc(f.label) + '<i>' + (counts[f.id] || 0) + '</i></button>';
+    }).join('');
+    return '<div class="rkfilter" role="group" aria-label="등급으로 거르기" data-rk-filter="' + slot + '">' + chips + '</div>';
+  }
+
+  function partCells(state, slot) {
     var c = customOf(state.me);
     var def = PARTS[slot];
     var admin = isAdminUser(state);
     var bal = heartNow(state);
-    var cells = itemsOf(slot).map(function (it) {
+    var cells = filteredItems(slot).map(function (it) {
       var on = c[slot] === it.id;
       var open = isUnlocked(c, slot, it.id) || admin;
       var key = slot + ':' + it.id;
@@ -5044,18 +5094,27 @@
         (short ? '<span class="rkpart__ad" aria-hidden="true">⚡ ' + U.esc(shortChip || '광고로 열기') + '</span>' : '') +
         '</button>';
     }).join('');
+    return cells;
+  }
+
+  function partHtml(state, slot) {
+    var c = customOf(state.me);
+    var def = PARTS[slot];
+    var admin = isAdminUser(state);
     return '<div class="rkgroup' + (slot === activeSlot ? ' is-active' : '') + '" data-rk-group="' + slot + '"' +
       (slot === activeSlot ? '' : ' hidden') + '>' +
       '<div class="rkhead"><b>' + U.esc(def.label) + '</b><span>' + U.esc(def.note) + '</span>' +
       (slot === activeSlot ? '<i class="rkhead__now">지금 고르는 중</i>' : '') + '</div>' +
       /* bm-v1.98.0 — 그립 탭에만 붙는 선택 옵션: 이니셜 각인(색 칸 바로 위 — 찾기 쉽게) */
       (slot === 'grip' ? inkHtml(c) : '') +
+      /* 2026-12-10 12:00 점검 — 파츠가 많은 탭의 등급 칩 (그립 26종 등) */
+      partsChipsHtml(slot) +
       /* 2026-12-08 12:00 점검 — 하트로 여는 잠긴 칸이 있는 탭에서만, 미리보기 규칙을 한 줄로 */
       (itemsOf(slot).some(function (it) { return !isUnlocked(c, slot, it.id) && !admin && priceOf(slot, it.id) > 0; })
         ? '<p class="rkpv-hint" data-rk-pv-hint><b>👀 잠긴 파츠는 먼저 입어 볼 수 있어요</b>' +
           '<span>첫 탭 = 3D 미리보기(하트 그대로) · ❤N개로 열기는 그다음에</span></p>'
         : '') +
-      '<div class="rkparts">' + cells + '</div></div>';
+      '<div class="rkparts">' + partCells(state, slot) + '</div></div>';
   }
 
   /* ---------- ✍️ 그립 이니셜 각인 입력줄 (bm-v1.98.0) ----------
@@ -5205,6 +5264,8 @@
     var a = stringAge(state);
     var fixable = a.state === 'due' || a.state === 'nodate';
     return '<div class="rkage rkage--' + a.level + '">' +
+      /* 2026-12-10 12:00 점검 — 아래에 '🏸 라켓 기록' 버튼을 따로 두었으므로,
+       *  줄 상태 줄은 '오늘 갈았어요'가 필요할 때만 버튼을 붙입니다(기록 단추 중복 제거). */
       '<button type="button" class="rkage__main" data-rk-gear="1" aria-label="' + U.esc(a.label) + '">' +
         '<i class="rkage__dot" aria-hidden="true"></i>' +
         '<b class="rkage__t">' + U.esc(a.main) + '</b>' +
@@ -5212,7 +5273,7 @@
       '</button>' +
       (fixable
         ? '<button type="button" class="rkage__fix" data-rk-restring="1">오늘 갈았어요</button>'
-        : '<button type="button" class="rkage__fix is-ghost" data-rk-gear="1">기록</button>') +
+        : '') +
       '</div>';
   }
 
@@ -5891,6 +5952,26 @@
     firePendingBurst();
   }
 
+  /* 2026-12-10 12:00 점검 — 등급 칩을 눌렀을 때 그 탭의 파츠 칸만 다시 그립니다.
+   *  (시트 전체·3D를 다시 그리지 않아 스크롤이 튀지 않습니다) */
+  function syncParts(host, ctx, slot) {
+    if (!host || !ctx) return false;
+    var body = host.querySelector('.sheet__body');
+    if (!body) return false;
+    var group = body.querySelector('[data-rk-group="' + slot + '"]');
+    if (!group) return false;
+    var grid = group.querySelector('.rkparts');
+    if (grid) grid.innerHTML = partCells(ctx.store.state, slot);
+    var chipRow = group.querySelector('.rkfilter');
+    if (chipRow) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = partsChipsHtml(slot);
+      var fresh = tmp.firstChild;
+      if (fresh && chipRow.parentNode) chipRow.parentNode.replaceChild(fresh, chipRow);
+    }
+    return true;
+  }
+
   /* bm-v1.98.0 — 파츠 색을 골랐을 때의 가벼운 갱신
    *  · 시트를 통째로 다시 그리지 않고(3D 재마운트·스크롤 튐 없이) 고른 카드 표시만 바꿉니다.
    *  · 3D 는 저장값을 매 프레임 읽어 스스로 다시 그리므로 여기서 손대지 않습니다. */
@@ -6245,6 +6326,7 @@
     lastUnlock = null;
     clearPick();
     activeSlot = 'frame';
+    partFilters = {};      /* 2026-12-10 12:00 점검 — 시트를 열 때는 등급 거르기 '전체'부터 */
     fullOn = false;      /* 시트를 열 때는 항상 원래 크기로 */
     var state = ctx.store.state;
     if (state && state.me && state.me.key) {
@@ -6523,6 +6605,16 @@
               noteSwap(bprev, BODIES[bid].name, '바디');
               refreshSheet(host, ctx);
             }
+            return;
+          }
+          var rarChip = ev.target.closest('[data-rk-rarity-filter]');
+          if (rarChip) {
+            ev.preventDefault();
+            var rslot = rarChip.closest('[data-rk-group]') ? rarChip.closest('[data-rk-group]').getAttribute('data-rk-group') : activeSlot;
+            partFilters[rslot] = rarChip.getAttribute('data-rk-rarity-filter') || 'all';
+            clearPick();
+            if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
+            if (!syncParts(host, ctx, rslot)) refreshSheet(host, ctx);
             return;
           }
           var part = ev.target.closest('[data-rk-part]');
@@ -8205,6 +8297,13 @@
     _beginTryOn: beginTryOn, _endTryOn: endTryOn, _tryOn: function () { return tryOn; },
     /* bm-v1.98.0 — 파츠 선택 때 시트를 다시 그리지 않고 카드 표시만 갱신 */
     syncChosen: syncChosen,
+    /* 2026-12-10 12:00 점검 — 파츠가 많은 탭의 등급 칩(테스트·화면 공용) */
+    partCells: partCells, partsChipsHtml: partsChipsHtml, syncParts: syncParts,
+    _partFilter: function (slot, id) {
+      if (id == null) return rarityFilterOf(slot);
+      partFilters[slot] = id || 'all';
+      return rarityFilterOf(slot);
+    },
     /* Day 14 (bm-v1.139.0) — 보유 하트 칸만 부분 갱신 (전체 다시 그리기 없음) */
     syncHearts: syncHearts, syncHeartsIfOpen: syncHeartsIfOpen,
     /* bm-v1.88.0 — 3D 뷰가 '지금 스매시/꾸미기 모드인지' 물어볼 수 있게 */
