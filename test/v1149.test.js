@@ -7,7 +7,7 @@
  *        마지막 반 바퀴로 정면(4π = 2바퀴)에 안착 — 2D·3D·소리·진동이 같은 시각.
  *      · 모션 5종(twist·showcase·flip·prismspin·flare) · 3D 쇼룸 아래 칩 · 잠금/가격.
  *      · 바탕화면(APK v7 · WallpaperConfig/WallpaperMotion)도 같은 모션을 받습니다.
- *      · 서버 가격표 supabase/heart-rpc-v1.158-all.sql(92품목)과 1:1.
+ *      · 서버 가격표 supabase/heart-rpc-v1.164-all.sql(92품목)과 1:1.
  *   ② [2순위] Day 18 입력값 사전 검증 — 일지 · 1:1 매칭
  *      · 경계값 4종: 빈칸 · 0/음수 운동 시간 · 오늘 이후(지나가지 않은) 날짜 · 너무 긴 글
  *      · 막히면 그 칸/버튼 아래 한 줄 + 저장·보내기 버튼 disabled(화면·저장소 둘 다).
@@ -183,8 +183,8 @@
 
   test('v1.149 SQL: heart-rpc-v1.154-all.sql — 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
-    includes(sql, 'heart-rpc-v1.158-all.sql — bm-v1.158.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
+    includes(sql, 'heart-rpc-v1.164-all.sql — bm-v1.164.0', '파일 머리');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -205,7 +205,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 93, '앱 93품목');
+    eq(Object.keys(app).length, 94, '앱 94품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -482,12 +482,12 @@
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/views/log.js', 'js/views/matching.js',
       'js/ads.js', 'js/store.js', 'android-wallpaper/WallpaperConfig.java',
-      'android-wallpaper/WallpaperMotion.java', 'supabase/heart-rpc-v1.158-all.sql'].forEach(function (f) {
+      'android-wallpaper/WallpaperMotion.java', 'supabase/heart-rpc-v1.164-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });
     });
     /* 공개 저장소에 시트 ID·비밀키가 섞이지 않았다 */
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
     excludes(sql, 'service_role', '서비스 키 없음');
     excludes(sql, 'AIza', 'API 키 없음');
   });

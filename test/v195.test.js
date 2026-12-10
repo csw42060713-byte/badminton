@@ -226,9 +226,9 @@
    * 3. 파츠 라인업 — 그립 8색 · 임팩트 6종
    * ============================================================ */
 
-  test('v1.95 파츠: 그립에 세트 색 8종이 더해지고 최상위 1종까지 19종이다', function () {
+  test('v1.95 파츠: 그립에 세트 색 8종이 더해지고 최상위 1종까지 20종이다', function () {
     var grips = RC.itemsOf('grip');
-    eq(grips.length, 19, '그립 19종');
+    eq(grips.length, 20, '그립 20종');
     ['gold', 'crimson', 'ice', 'emerald', 'violet', 'rose', 'white', 'sunset'].forEach(function (id) {
       var it = RC.itemOf('grip', id);
       ok(!!it, '그립 ' + id);
@@ -353,7 +353,7 @@
 
   test('v1.95 SQL: 최신 가격표(heart-rpc-v1.146-all.sql)에 90개 품목이 모두 있다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
     includes(sql, 'bm_racket_price', '가격표');
     includes(sql, 'grant execute on function public.heart_balance', '잔액 함수 권한');
     includes(readRoot('supabase/heart-rpc-v1.95-all.sql'), 'grant execute on function public.heart_spend', '구매 함수 권한(v1.95)');
@@ -375,7 +375,7 @@
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
     /* bm-v1.162.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 + v1.119 2종 + 티타늄 1종 = 88개 */
-    eq(Object.keys(app).length, 93, '앱 93개 품목');
+    eq(Object.keys(app).length, 94, '앱 94개 품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격 일치'); });
     ['grip:gold', 'grip:violet', 'effect:aurora', 'effect:snow', 'frame:gold'].forEach(function (k) {
       ok(db[k] != null, 'SQL 에 ' + k);

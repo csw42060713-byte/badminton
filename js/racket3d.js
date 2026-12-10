@@ -160,6 +160,9 @@
     if (weave === 'diag') return diagTexture();
     return ribTexture();
   }
+  /* bm-v1.164.0 — 새 그립 '민트 쿠션(mintcushion)' 은 말랑한 쿠션 결(weave: 'towel')을 씁니다.
+   *  파츠 정의(js/racketcustom.js)의 색·결을 그대로 받아 그리므로 이 파일에 따로 목록을 두지 않고,
+   *  타월 결 가지(보풀 범프 · 거친 정도 0.96)로 3D 쇼룸에 그려집니다. */
 
   /* bm-v1.119.0 — 네온 투톤(대각선) 래핑의 비스듬한 결
    *  · 가로 주름(rib) 대신 45°로 기울어진 흰·검 줄을 새겨, 한 칸마다 색이 바뀌는

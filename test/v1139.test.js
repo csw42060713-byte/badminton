@@ -110,7 +110,7 @@
 
   test('v1.139 SQL: heart-rpc-v1.146-all.sql 이 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -134,7 +134,7 @@
     Object.keys(RC.BODIES).forEach(function (id) {
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
-    eq(Object.keys(app).length, 93, '앱 93품목');
+    eq(Object.keys(app).length, 94, '앱 94품목');
     Object.keys(app).forEach(function (key) {
       eq(db[key], app[key], key + ' 가격');
     });
@@ -322,7 +322,7 @@
   test('v1.139 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     var rc = readRoot('js/racketcustom.js');
     var r3 = readRoot('js/racket3d.js');
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
     ['김원호', '안세영', '서승재'].forEach(function (n) {
       excludes(rc, n, 'racketcustom 에 ' + n + ' 없음');
       excludes(r3, n, 'racket3d 에 ' + n + ' 없음');

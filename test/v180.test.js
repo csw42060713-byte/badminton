@@ -120,7 +120,7 @@
     /* v1.81에서 '효과'(연출) 칸이 더해져 여섯 칸입니다 */
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '여섯 칸');
     /* bm-v1.162.0 — 깃털 아크까지 더해져 프레임 15 · 스트링 14 · 그립 19 · 효과 17 · 스텐실 9 · 참 9 */
-    var counts = { frame: 15, string: 15, grip: 19, effect: 17, stencil: 9, charm: 9 };
+    var counts = { frame: 15, string: 15, grip: 20, effect: 17, stencil: 9, charm: 9 };
     RC.SLOTS.forEach(function (slot) {
       /* bm-v1.96.0 — '효과' 칸에 하트로 여는 스페셜 스매시 3종(불꽃·얼음·번개)이 더해져 8종입니다 */
       eq(RC.itemsOf(slot).length, counts[slot] || 5, slot + ' ' + (counts[slot] || 5) + '종');

@@ -319,7 +319,7 @@
     includes(r3, "kit.kind === 'water'", '물결 정타 애니메이션');
     includes(r3, "kit.kind === 'lava'", '용암 정타 애니메이션');
     /* 서버 가격표 */
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
     ["effect:riptide", "effect:ember", "frame:teal", "frame:copper", "string:aqua", "grip:aqua", "charm:pearl"].forEach(function (k) {
       includes(sql, "when '" + k + "'", 'SQL ' + k);
     });

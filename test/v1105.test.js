@@ -229,7 +229,7 @@
 
   test('v1.105 하트: 앱·서버 가격표가 90개 품목으로 같다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
     var m = sql.match(/create or replace function public\.bm_racket_price[\s\S]*?end;/);
     ok(m, '가격표 본문');
     var db = {};
@@ -242,7 +242,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 93, '앱 93개');
+    eq(Object.keys(app).length, 94, '앱 94개');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
   });
 

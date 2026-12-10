@@ -159,7 +159,7 @@
     eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 89, '파츠 89종(네온 오렌지까지)');
+    eq(total, 90, '파츠 90종(민트 쿠션까지)');
     var c = wearSet(RC.setById('celestialCrown'));
     var act = RC.activeSet(c);
     ok(act && act.set.id === 'celestialCrown', '세트 발동 유지');

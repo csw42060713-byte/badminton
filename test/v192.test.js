@@ -358,7 +358,7 @@
   test('v1.92 SQL: 가격표가 앱(js/racketcustom.js)의 하트 가격 전부와 일치한다', function () {
     if (!hasNode()) return;
     /* bm-v1.138.0 — 새 파츠·임팩트가 들어간 통합 SQL(v1.108)이 최신 가격표입니다 */
-    var sql = readRoot('supabase/heart-rpc-v1.158-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
     var m = sql.match(/create or replace function public\.bm_racket_price[\s\S]*?end;/);
     ok(m, 'bm_racket_price 본문');
     var db = {};
