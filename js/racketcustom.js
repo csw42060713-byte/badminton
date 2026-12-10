@@ -5609,6 +5609,9 @@
         '</div>' +
         soundBtnHtml() +
         fullBtnHtml() +
+        /* bm-v1.168.0 — 🎮 3D 배드민턴 치기: 라켓 바로 밑(파츠 칩보다 위)에 큰 한 줄로 꺼냈습니다.
+         *  예전에는 아래 '📸 저장 · 공유' 접힘 안에 숨어 있어 밖에서는 보이지 않았습니다. */
+        playHtml() +
         bodyHtml(state) +
         stageHtml(state) +
         '<p class="rk3d__hint"><span aria-hidden="true">↔</span> 끌어서 360° 돌려보기 · ' +
@@ -5617,7 +5620,7 @@
             : '라켓을 <b>톡</b> 치면 스매시!') + '</p>' +
       '</div>' +
       /* 2026-12-09 18:00 점검 — 3D 쇼룸 아래가 너무 길어 파츠를 고르려면 한참 내려야 했습니다.
-       *  · 저장·공유(자랑 카드 · 3D 랠리 · 폰 배경화면)는 한 줄 요약으로 접고, 누르면 펼칩니다.
+       *  · 자랑 카드 · 인스타 공유 카드 · 폰 배경화면은 한 줄 요약으로 접고, 누르면 펼칩니다.
        *  · bm-v1.167.0 — 각오 배경 줄은 없앴습니다(3D → 파츠 고르기로 바로 이어짐). */
       extrasFoldHtml(state) +
       /* bm-v1.98.0 — 거트·그립 선택창을 3D 바로 뒤로 당깁니다.
@@ -5682,12 +5685,14 @@
       '</details>';
   }
 
-  /* 3D 바로 아래 한 줄 — 저장·공유(3D 카드 · 공유 카드 · 3D 랠리 · 9:16 배경화면 · 폰 바탕화면)
-   *  bm-v1.167.0 — '🖌️ 각오 배경' 줄을 없애 3D 쇼룸 아래가 바로 파츠 고르기로 이어집니다. */
+  /* 3D 바로 아래 — 🎮 3D 배드민턴 치기 (bm-v1.168.0)
+   *  승우 님: "배드민턴 치는거 들어가는칸도 안보여" · "눈에 바로보이게"
+   *   → 저장·공유 접힘 안에 숨어 있던 게임 입구를 **3D 쇼룸 바로 아래**로 꺼냈습니다.
+   *   3D에서 방금 돌려 본 그 라켓으로 바로 치러 갈 수 있습니다(?c= 스킨 그대로). */
   function extrasFoldHtml(state) {
-    return foldHtml('share', '<span aria-hidden="true">📸</span> 저장 · 공유',
-      '3D 카드 · 공유 카드 · 3D 랠리 · 폰 배경화면',
-      bragHtml() + playHtml() + posterSaveHtml() + wallpaperCardHtml(state));
+    return foldHtml('share', '<span aria-hidden="true">📸</span> 자랑 카드 · 공유',
+      '자랑 카드 · 인스타 공유 카드 · 폰 배경화면',
+      bragHtml() + posterSaveHtml() + wallpaperCardHtml(state));
   }
 
   /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로
@@ -7748,12 +7753,19 @@
     return GAME3D_URL + '?c=' + b64urlEnc(play3dCode(custom));
   }
 
+  /* bm-v1.168.0 — 3D 쇼룸 바로 아래 '게임으로 가는 문' 한 줄.
+   *  예전 '접힌 저장·공유' 안의 작은 버튼에서 꺼내, 라켓을 보던 그 자리에서 바로 누를 수 있게 키웠습니다.
+   *  · 스크린샷·미리보기에서도 눈에 띄도록 게임 칩모양(진초록)으로 한 줄 전체를 쓸니다. */
   function playHtml() {
     return '<div class="rkplay">' +
       '<button type="button" class="rkplay__go" data-rk-play3d="1"' +
         ' aria-label="지금 라켓 그대로 3D 랠리 게임으로 이동하기">' +
-        '<span aria-hidden="true">🎮</span> 내 라켓으로 3D 랠리 치기</button>' +
-      '<p class="rkplay__hint">SMASH RALLY 3D로 그대로 가져가요</p>' +
+        '<span class="rkplay__ico" aria-hidden="true">🎮</span>' +
+        '<span class="rkplay__txt">' +
+          '<span class="rkplay__lbl">내 라켓으로 3D 랠리 치기</span>' +
+          '<span class="rkplay__sub">3D 배드민턴 치기 · SMASH RALLY 3D</span>' +
+        '</span>' +
+        '<span class="rkplay__car" aria-hidden="true">›</span></button>' +
       '</div>';
   }
 

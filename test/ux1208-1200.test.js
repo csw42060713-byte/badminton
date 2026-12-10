@@ -158,7 +158,7 @@
     includes(css, '.rkbrag {\n  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;',
       '저장/공유는 나란히 두 칸');
     includes(css, '.rkbrag__go, .rkbrag__share {\n  min-height: 40px;', '큰 버튼(52px)에서 40px로');
-    includes(css, '.rkplay__go {\n  min-height: 38px;', '게임 버튼도 한 줄로');
+    includes(css, '.rkplay__go {\n  min-height: 46px;', '게임 버튼도 한 줄로(짧은 화면 46px)');
     /* 두 줄 설명은 화면에서만 접고 읽어 주는 이름에 남깁니다 */
     includes(css, '.rkbrag__sub {\n  position: absolute; width: 1px; height: 1px;', '설명은 화면에서 접음');
     includes(css, '.rkbrag__hint { grid-column: 1 / -1;', '안내는 두 칸 아래 한 줄로');

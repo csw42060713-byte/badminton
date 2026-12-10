@@ -241,7 +241,7 @@
     return st;
   }
 
-  /* bm-v1.167.2 — 승우 님: "일지 쓰면 라켓 회복 이건 뭐야? 줄 얼마나 썼는지 보려고 하는 건데
+  /* bm-v1.168.0 — 승우 님: "일지 쓰면 라켓 회복 이건 뭐야? 줄 얼마나 썼는지 보려고 하는 건데
    * 회복되면 어떡해". 이제 줄 상태는 **실제 스트링 사용 기간(교체일 + 주기)** 으로만 판정합니다.
    *  · 일지를 며칠 쉬었는지(sinceLog)는 줄 상태에 닿지 않는다
    *  · 교체일을 안 적었으면 '날짜를 적어 달라'는 안내만 */
@@ -625,16 +625,16 @@
 
   test('v1.80 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.2'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.168.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시에 라켓 모듈');
-    includes(readRoot('app.js'), "version: 'v1.167.2'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.167.2'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-3', '스타일 캐시 키');
+    includes(readRoot('app.js'), "version: 'v1.168.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.168.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.167.2', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.167.2', 'TWA appVersion');
-    eq(twa.appVersionCode, 163, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.167.2', 'README 변경 이력');
+    eq(twa.appVersionName, '1.168.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.168.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 164, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v180.test.js', '테스트 목록 배선');
     includes(readRoot('test/run.js'), 'js/racketcustom.js', '테스트 로드');
   });

@@ -1,10 +1,13 @@
 /* ============================================================
- * sharevideo.js — 🎬 인스타 라켓 버스트 영상 (bm-v1.152.0)
+ * sharevideo.js — 🎬 인스타 라켓 버스트 영상 (bm-v1.152.0 → bm-v1.168.0)
  *
  *  승우 님 요청
  *   · "인스타 올리는거 내 라켓이 터지면서 오늘 운동이 나오게 영상 느낌으로 구현하자"
  *   · "라켓 셔틀을. 정중앙에 치면서 하던가 지금 디자인 그대로"
  *   · "셔틀이 박히게"
+ *   · bm-v1.168.0 "인스타 공유도 라켓이 치는게 내 라켓 그대로 공치는 모션 그대로
+ *     가져오면 되는데 저게 뭐야" → 그리는 라켓(2D) 대신 **쇼룸의 진짜 3D 라켓**이
+ *     실제 스매시 모션(백스윙 → 채찍 → 정타 → 효과 폭발)으로 셔틀을 칩니다.
  *
  *  연출 (9:16 세로 · 4.0초 · 소리 없음 — 인스타 스토리/릴스에 그대로)
  *   ① 차징 & 회전 (0.00~0.58s)
@@ -561,17 +564,21 @@
   }
 
   /* ---------- 임팩트 — 박힘 · 히트스톱 · 섬광 ---------- */
-  function paintImpact(g, w, h, t, model, st) {
-    var cx = w / 2, cy = h * 0.46;
+  /* hit — 3D 라켓이 돌려준 타점(px). 있으면 섬광·링·빛줄기를 그 자리에 맞추고
+   *  라켓·셔틀은 3D가 그린 그대로 둡니다(bm-v1.168.0). */
+  function paintImpact(g, w, h, t, model, st, hit) {
+    var cx = hit ? hit.x : w / 2, cy = hit ? hit.y : h * 0.46;
     var el = t - T.hit;
     var acc = model.accent || LIME;
 
     /* 라켓은 임팩트 자세로 완전히 멈춰 있습니다(정지 임팩트 프레임) */
-    racketHalo(g, cx, cy, 680, acc, 1.2);
-    paintRacketAt(g, model, cx, cy, 680, -0.62, 1, true);
+    if (!hit) {
+      racketHalo(g, cx, cy, 680, acc, 1.2);
+      paintRacketAt(g, model, cx, cy, 680, -0.62, 1, true);
 
-    /* 스트링에 박힌 셔틀 — 납작하게 눌리고 깃이 사방으로 벌어짐 */
-    paintShuttle(g, cx, cy - 2, 3.0, 0.04, shuttleSquash(t), 1, 0.35 + 0.5 * st.p);
+      /* 스트링에 박힌 셔틀 — 납작하게 눌리고 깃이 사방으로 벌어짐 */
+      paintShuttle(g, cx, cy - 2, 3.0, 0.04, shuttleSquash(t), 1, 0.35 + 0.5 * st.p);
+    }
     /* 박힌 자리의 하얀 열점 — '꽉' 박힌 느낌의 핵심 */
     g.save();
     g.globalAlpha = 0.85 * (1 - clamp01(el / (T.stick * 1.4)));
@@ -628,15 +635,18 @@
   }
 
   /* ---------- 버스트 — 팡! ---------- */
-  function paintBurst(g, w, h, t, model, st) {
-    var cx = w / 2, cy = h * 0.46;
+  function paintBurst(g, w, h, t, model, st, hit) {
+    var cx = hit ? hit.x : w / 2, cy = hit ? hit.y : h * 0.46;
     var p = clamp01((t - T.hit - T.stick) / (T.burst1 - T.hit - T.stick));
     var cols = (model.colors && model.colors.length) ? model.colors : [LIME, GOLD];
     var acc = model.accent || LIME;
+    /* bm-v1.168.0 — 3D 가 진짜 폭발(불꽃·충격파·파편)을 이미 터뜨리므로,
+     * 2D 링·빛줄기는 자리만 잡아 주게 조금만 그립니다(라켓이 링에 묻히지 않게). */
+    var k3 = hit ? 0.56 : 1;
 
-    /* 라켓 — 휘둘러 내려가며 빠르게 빠짐 */
+    /* 라켓 — 휘둘러 내려가며 빠르게 빠짐 (3D가 그러면 그 라켓을 그대로 둡니다) */
     var fp = easeOut(Math.min(1, p * 1.6));
-    if (p < 0.62) {
+    if (!hit && p < 0.62) {
       paintRacketAt(g, model, cx - 90 * fp, cy + 130 * fp, 680, lerp(-0.62, -0.12, fp),
         Math.max(0, 0.9 - p * 1.9), p < 0.3);
     }
@@ -644,7 +654,7 @@
     /* 중심 열기 — 하얀 코어가 금세 식으며 라임 빛으로 */
     var heat = Math.max(0, 1 - p * 1.15);
     g.save();
-    g.globalAlpha = 0.95 * heat;
+    g.globalAlpha = 0.95 * heat * (hit ? 0.8 : 1);
     var cg = g.createRadialGradient(cx, cy, 6, cx, cy, 300 + 320 * p);
     cg.addColorStop(0, 'rgba(255,255,255,1)');
     cg.addColorStop(0.30, rgba(acc, 0.85));
@@ -655,11 +665,11 @@
     g.fill();
     g.restore();
 
-    /* 초반 0.12초 — 화면을 덮는 흰 돔(번쩍) */
-    var dome = clamp01(1 - p / 0.40);
+    /* 초반 0.12초 — 화면을 덮는 흰 돔(번쩍) — 3D 폭발이 있으면 아주 짧게만 */
+    var dome = clamp01(1 - p / (hit ? 0.26 : 0.40));
     if (dome > 0) {
       g.save();
-      g.globalAlpha = 0.78 * Math.pow(dome, 1.15);
+      g.globalAlpha = (hit ? 0.46 : 0.78) * Math.pow(dome, 1.15);
       var dg = g.createRadialGradient(cx, cy, 40, cx, cy, 900);
       dg.addColorStop(0, 'rgba(255,255,255,0.95)');
       dg.addColorStop(0.45, 'rgba(247,255,223,0.45)');
@@ -673,7 +683,7 @@
     for (var i = 0; i < 2; i++) {
       var qi = clamp01((p - i * 0.10) / (1 - i * 0.10));
       if (qi <= 0) continue;
-      var r = 90 + easeOut(qi) * (700 - i * 160);
+      var r = (90 + easeOut(qi) * (700 - i * 160)) * k3;
       g.save();
       g.globalAlpha = Math.pow(1 - qi, 1.5) * (i === 0 ? 0.95 : 0.55);
       g.strokeStyle = i === 1 ? GOLD : acc;
@@ -688,7 +698,7 @@
     /* 빛줄기 — 사방으로 뻗는 가는 선(긴 것 몇 개 + 짧은 것 여럿) */
     for (var k = 0; k < 28; k++) {
       var a = k * TAU / 28 + 0.16;
-      var len = (200 + rand(k * 3.1) * 520) * easeOut(clamp01(p / 0.62));
+      var len = (200 + rand(k * 3.1) * 520) * easeOut(clamp01(p / 0.62)) * k3;
       var al = Math.pow(1 - p, 1.3) * (k % 4 === 0 ? 0.9 : 0.5);
       g.save();
       g.globalAlpha = al;
@@ -696,7 +706,7 @@
       g.lineWidth = k % 4 === 0 ? 5 : 3;
       g.beginPath();
       g.moveTo(cx + Math.cos(a) * (100 + len * 0.24), cy + Math.sin(a) * (100 + len * 0.24));
-      g.lineTo(cx + Math.cos(a) * (120 + len), cy + Math.sin(a) * (120 + len));
+      g.lineTo(cx + Math.cos(a) * (120 * k3 + len), cy + Math.sin(a) * (120 * k3 + len));
       g.stroke();
       g.restore();
     }
@@ -704,7 +714,7 @@
     /* 날카로운 파편 — 내 라켓 파츠 색 */
     for (var s2 = 0; s2 < 24; s2++) {
       var sa = s2 * TAU / 24 + rand(s2) * 0.22;
-      var dist = 110 + easeOut(clamp01(p * 1.15)) * (360 + rand(s2 * 2.7) * 620);
+      var dist = (110 + easeOut(clamp01(p * 1.15)) * (360 + rand(s2 * 2.7) * 620)) * (hit ? 0.78 : 1);
       var px = cx + Math.cos(sa) * dist;
       var py = cy + Math.sin(sa) * dist * 0.94;
       var wdt = 7 + rand(s2 * 5.3) * 11;
@@ -727,7 +737,7 @@
     /* 불티 */
     for (var d = 0; d < 44; d++) {
       var da = d * TAU / 44 + rand(d * 4.7) * 0.5;
-      var dd = easeOut(clamp01(p * 1.2)) * (180 + rand(d * 6.1) * 760);
+      var dd = easeOut(clamp01(p * 1.2)) * (180 + rand(d * 6.1) * 760) * (hit ? 0.8 : 1);
       var tSize = 2.6 + rand(d * 3.3) * 7;
       g.save();
       g.globalAlpha = Math.max(0, 0.92 - p) * (0.5 + rand(d) * 0.5);
@@ -915,7 +925,7 @@
   }
 
   /* ---------- 한 장 ---------- */
-  function paintFrame(g, w, h, t, model) {
+  function paintFrame(g, w, h, t, model, opts) {
     if (!g) return;
     var m = clampN(Number(t) || 0, 0, T.end);
     var st = stageOf(m);
@@ -928,13 +938,23 @@
     }
     paintBackdrop(g, w, h, m, mo, st.id);
 
+    /* bm-v1.168.0 — 진짜 3D 라켓이 이기는 구간(charge~burst).
+     *  그렸으면 hit(타점 px)을 받아 2D 섬광·충격파도 그 자리에 놓고,
+     *  2D 그림 라켓·셔틀은 그리지 않습니다. 3D가 없으면(폴백) 예전 그대로. */
+    var stageRes = (st.id === 'card') ? null : paintStage3D(g, w, h, m, opts);
+    var hit = stageRes && stageRes.hit ? stageRes.hit : null;
+    if (hit && sh > 0.5 && g.translate) {
+      /* 화면 흔들림은 위에서 이미 캔버스를 옮겨 두었습니다 — 타점도 같이 흔들립니다 */
+      hit = { x: hit.x + Math.sin(m * 260) * sh, y: hit.y + Math.cos(m * 197) * sh * 0.8, alpha: hit.alpha };
+    }
+
     if (st.id === 'charge' || st.id === 'swing') {
       paintCharge(g, w, h, m, mo, st);
-      paintSwing(g, w, h, m, mo);
+      if (!stageRes) paintSwing(g, w, h, m, mo);   /* 3D 없음 → 예전 2D 라켓 */
     } else if (st.id === 'impact') {
-      paintImpact(g, w, h, m, mo, st);
+      paintImpact(g, w, h, m, mo, st, stageRes ? hit : null);
     } else if (st.id === 'burst') {
-      paintBurst(g, w, h, m, mo, st);
+      paintBurst(g, w, h, m, mo, st, stageRes ? hit : null);
     } else {
       paintBurstTail(g, w, h, m, mo);
       paintCard(g, w, h, m, mo);
@@ -1128,9 +1148,139 @@
     return Date.now();
   }
 
+  /* ============================================================
+   * 내 라켓 3D 무대 (bm-v1.168.0)
+   *
+   *  승우 님: "인스타 공유도 라켓이 치는게 내 라켓 그대로 공치는 모션 그대로 가져오면 되는데"
+   *
+   *  · js/racket3d.js 의 진짜 3D 라켓(프레임·거트·그립·스텐실·참·장착 이벡트 그대로)을
+   *    화면 밖 9:16 캔버스에 만들고(배경 투명 · 화면 루프 없음), 영상 한 장마다
+   *    api.frame() 으로 그 나이의 스매시 자세를 그려 영상 캔버스에 그대로 얹습니다.
+   *    → 3D 쇼룸에서 셔틀을 "톡" 칠 때 보는 그 모션·이벡트가 인스타 영상에도 나옵니다.
+   *  · 타점은 3D 가 돌려주는 화면 좌표(hitScreen)를 써서, 2D 섬광·충격파도 그 자리에 맞춥니다.
+   *  · WebGL 이 없는 곳(노드 테스트·구형 기기)이나 3D 를 못 열면 stage 가 null 이 되어
+   *    기존 2D 라켓 그림이 그대로 나옵니다(화면이 비지 않게).
+   * ============================================================ */
+  var STAGE = {
+    cssW: 360, cssH: 640,         /* 화면 밖 캔버스(9:16) — dpr 2면 720×1280 으로 구워집니다 */
+    fade0: 1.08, fade1: 1.42,     /* 카드로 넘기기 전에 라켓을 부드럽게 걷어 내는 구간(초) */
+    gap: 26,                      /* 미리보기는 최대 30fps 로만 3D를 다시 그림(폰 발열·끊김 방지) */
+    drawn: 0,                     /* 점검용 — 3D 라켓이 실제로 그려진 장 수 */
+    hits: 0                       /* 점검용 — 타점을 받아 2D 섬광을 맞춘 장 수 */
+  };
+  var stage = null;               /* { host, cv, api } */
+  var stageTick = { at: 0, hit: null, t: -1 };
+
+  /* 3D 스매시 시작 시각 — 임팩트가 영상의 T.hit(0.90초)에 딱 오도록 역산합니다 */
+  function stageArmAt() {
+    var RC = BM.racketcustom;
+    var hitAt = (RC && RC.HIT_AT) ? Number(RC.HIT_AT) : 346;
+    return T.hit - hitAt / 1000;
+  }
+
+  /* 영상 스펙의 내 라켓을 3D 쪽 상태로 — sharecard 가 넘기는 spec.racket 그대로 */
+  function stageCtx(spec) {
+    var custom = (spec && spec.racket) || null;
+    if (!custom && BM.racketcustom && BM.app && BM.app.ctx && BM.app.ctx.store) {
+      custom = BM.racketcustom.customOf(BM.app.ctx.store.state.me);
+    }
+    return { store: { state: { me: { theme: { gear: { custom: custom } } } } } };
+  }
+
+  function stageUsable() {
+    if (typeof document === 'undefined' || !document.createElement || !document.body) return false;
+    var R3 = BM.racket3d;
+    return !!(R3 && typeof R3.create === 'function' && typeof R3.available === 'function' && R3.available());
+  }
+
+  function stageClose() {
+    var s = stage;
+    stage = null;
+    stageTick = { at: 0, hit: null, t: -1 };
+    if (!s) return;
+    try { if (s.api && typeof s.api.dispose === 'function') s.api.dispose(); } catch (e) { /* 무시 */ }
+    try { if (s.host && s.host.parentNode) s.host.parentNode.removeChild(s.host); } catch (e2) { /* 무시 */ }
+  }
+
+  function stageOpen(spec) {
+    if (stage) return stage;
+    if (!stageUsable()) return null;
+    var host = null;
+    try {
+      host = document.createElement('div');
+      host.className = 'sc__stage3d';
+      host.setAttribute('aria-hidden', 'true');
+      /* 화면 밖에 두되 display:none 은 쓰지 않습니다 — 그러면 캔버스 크기가 0 이 되어
+       *  카메라 맞춤(fitCamera)이 깨집니다. */
+      host.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + STAGE.cssW + 'px;height:' +
+        STAGE.cssH + 'px;pointer-events:none;opacity:0;z-index:-1;';
+      var cv = document.createElement('canvas');
+      cv.className = 'rk3d__cv';
+      cv.width = STAGE.cssW;
+      cv.height = STAGE.cssH;
+      /* 시트 규칙(.rk3d__cv{height:240px})을 그대로 받으면 세로가 줄어 9:16이 깨집니다 */
+      cv.style.cssText = 'display:block;width:100%;height:100%;';
+      host.appendChild(cv);
+      document.body.appendChild(host);
+      var api = BM.racket3d.create(host, stageCtx(spec), { transparent: true, manual: true, dpr: 2 });
+      if (!api) throw new Error('no 3d');
+      api.fit();
+      stage = { host: host, cv: cv, api: api };
+      return stage;
+    } catch (e) {
+      try { if (host && host.parentNode) host.parentNode.removeChild(host); } catch (e2) { /* 무시 */ }
+      stage = null;
+      return null;
+    }
+  }
+
+  /* 한 프레임 — 3D 무대를 그려 영상 캔버스에 얹고, 타점(px)을 돌려줍니다.
+   *  그리지 않았으면 null (2D 그림이 대신 나갑니다). */
+  function paintStage3D(g, w, h, t, opts) {
+    if (!stage || !g || !g.drawImage) return null;
+    if (t >= STAGE.fade1) return null;
+    var live = !(opts && opts.recording === false);   /* 미리보기일 때만 30fps 상한 */
+    var now = nowMs();
+    var stale = !live && t >= stageTick.t && (now - stageTick.at) < STAGE.gap;
+    var res = null;
+    try {
+      if (!stale) {
+        var arm = stageArmAt();
+        if (t < arm) {
+          /* 차징 — 스매시 없이 준비 자세로 살짝 돌며 기다립니다 */
+          res = stage.api.frame({
+            idle: true,
+            yaw: -0.46 + Math.sin(t * 2.1) * 0.22,
+            pitch: 0.10 + Math.cos(t * 1.6) * 0.04
+          });
+        } else {
+          res = stage.api.frame({ at: (t - arm) * 1000, kind: 'air' });
+        }
+        stageTick.at = now;
+        stageTick.t = t;
+        stageTick.hit = (res && res.hit) ? res.hit : null;
+      }
+    } catch (e) {
+      return null;
+    }
+    var cv = stage.cv;
+    if (!cv || !cv.width || !cv.height) return null;
+    var alpha = 1;
+    if (t > STAGE.fade0) alpha = clamp01(1 - (t - STAGE.fade0) / (STAGE.fade1 - STAGE.fade0));
+    if (alpha <= 0) return null;
+    g.save();
+    g.globalAlpha = alpha;
+    g.drawImage(cv, 0, 0, w, h);
+    g.restore();
+    STAGE.drawn += 1;
+    var hit = stageTick.hit ? { x: stageTick.hit.x * w, y: stageTick.hit.y * h, alpha: alpha } : null;
+    if (hit) STAGE.hits += 1;
+    return { hit: hit, alpha: alpha };
+  }
+
   function paintView(t) {
     if (!view || !view.g) return;
-    paintFrame(view.g, W, H, t, view.model);
+    paintFrame(view.g, W, H, t, view.model, { recording: false });
   }
 
   function stopLoop() {
@@ -1158,7 +1308,7 @@
     g.save();
     if (g.setTransform) g.setTransform(k, 0, 0, k, 0, 0);
     else if (g.scale) g.scale(k, k);
-    paintFrame(g, W, H, t, view.model);
+    paintFrame(g, W, H, t, view.model, { recording: true });
     g.restore();
   }
 
@@ -1228,6 +1378,13 @@
     };
     paintView(0);
     if (root.requestAnimationFrame) view.raf = root.requestAnimationFrame(tick);
+    /* bm-v1.168.0 — 무대가 먼저 그려지고 나서 3D를 엽니다(첫 화면이 멈추지 않게). */
+    if (typeof root.setTimeout === 'function') {
+      root.setTimeout(function () {
+        if (!view || view.canvas !== canvas) return;
+        stageOpen(view.spec);
+      }, 120);
+    }
     /* 기본 배경 사진이 늦게 도착하면 카드 한 장을 다시 그립니다(폴백 아트가 찍히지 않게) */
     if (BM.sharecard && typeof BM.sharecard.preloadBgs === 'function') BM.sharecard.preloadBgs();
     if (typeof root.setTimeout === 'function') {
@@ -1253,6 +1410,7 @@
     stopLoop();
     if (view.recStop) { try { view.recStop(); } catch (e) { /* 무시 */ } }
     view = null;
+    stageClose();          /* bm-v1.168.0 — 3D 무대(WebGL)도 함께 닫습니다 */
   }
 
   function isOn() { return !!view; }
@@ -1279,6 +1437,8 @@
         mount(canvas, spec, { node: node });
       }
       if (!view) { resolve({ ok: false, reason: 'no_view' }); return; }
+      /* bm-v1.168.0 — 녹화 직전에 3D 무대를 한 번 확인합니다(패널을 연 직후 바로 저장해도 3D가 나오게) */
+      if (!stage) stageOpen(spec || view.spec);
 
       var fresh = cardCanvas(spec);
       if (fresh) view.model.card = fresh;
@@ -1389,6 +1549,9 @@
     recordPass: recordPass, shareBlob: shareBlob,
     panelHtml: panelHtml, summaryText: summaryText,
     mount: mount, replay: replay, stop: stop, isOn: isOn,
+    /* bm-v1.168.0 — 3D 무대(진짜 라켓 스매시) 점검·테스트용 */
+    STAGE: STAGE, stageOpen: stageOpen, stageClose: stageClose, stageArmAt: stageArmAt,
+    _stage: function () { return stage; },
     saveVideo: saveVideo,
     _view: function () { return view; }
   };

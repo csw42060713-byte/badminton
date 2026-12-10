@@ -8222,18 +8222,39 @@ body {
 .rkbrag__go:active { transform: scale(0.98); }
 .rkbrag__hint { margin: 6px 2px 0; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
 
-/* 🎮 내 라켓으로 3D 랠리 치기 (bm-v1.139.0) — 자랑 버튼 바로 아래, 한 줄 원탭.
- *  · 터치 영역 46px 이상 · 가로 넘침 0(시트 폭 안에서 100%) · 자랑 버튼과 색을 갈라 놓음 */
-.rkplay { margin: 0 0 10px; }
+/* 🎮 3D 배드민턴 치기 (bm-v1.168.0) — 3D 쇼룸 바로 아래 한 줄.
+ *  · 예전 '접힌 저장·공유' 속 작은 버튼 → 라켓을 보던 자리에서 바로 누르는 큰 버튼으로.
+ *  · 390·320 모두 한 줄 · 터치 46px 이상 · 가로 넘침 0 */
+.rkplay { margin: 4px 0 10px; }
 .rkplay__go {
-  width: 100%; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px;
-  font: inherit; font-size: 14px; font-weight: 900; color: #061021; letter-spacing: -0.2px;
-  background: linear-gradient(135deg, #7fd8ff, #4aa3ff);
-  box-shadow: 0 8px 20px rgba(74,163,255,0.22);
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 13px;
+  border: 0; border-radius: 14px; text-align: left;
+  font: inherit; color: #04220f; letter-spacing: -0.2px;
+  background: linear-gradient(135deg, #7ff0b0, #35d07a);
+  box-shadow: 0 8px 20px rgba(53,208,122,0.24);
 }
-.rkplay__go span { margin-right: 6px; }
+.rkplay__ico { flex: none; font-size: 20px; line-height: 1; }
+.rkplay__txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.rkplay__lbl { font-size: 14.5px; font-weight: 900; }
+.rkplay__sub { font-size: 11.5px; font-weight: 700; color: rgba(4,34,15,0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkplay__car { flex: none; font-size: 20px; font-weight: 900; color: rgba(4,34,15,0.55); }
 .rkplay__go:active { transform: scale(0.98); }
 .rkplay__hint { margin: 6px 2px 0; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
+
+/* 🎮 MY › 라켓 카드 아래 3D 배드민턴 치기 (bm-v1.168.0) — 시트를 열지 않아도 보이는 한 줄 */
+.gameentry {
+  display: flex; align-items: center; gap: 11px; width: 100%; min-height: 54px;
+  margin: 10px 0 0; padding: 9px 14px; border-radius: 16px; text-align: left;
+  border: 1px solid color-mix(in srgb, #35d07a 46%, var(--line));
+  background: color-mix(in srgb, #35d07a 12%, var(--card));
+  color: var(--text); font: inherit;
+}
+.gameentry__ico { flex: none; font-size: 22px; line-height: 1; }
+.gameentry__txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.gameentry__t { font-size: 14.5px; font-weight: 900; letter-spacing: -0.2px; }
+.gameentry__s { font-size: 11.5px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gameentry__car { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.gameentry:active { transform: scale(0.99); }
 
 .rkcard { display: flex; flex-direction: column; gap: 10px; }
 .rkcard__frame {
@@ -10791,9 +10812,12 @@ html, body {
 .rkbrag__hint { grid-column: 1 / -1; margin: 4px 2px 0; font-size: 10.4px; }
 .rkplay { margin: 0 0 8px; }
 .rkplay__go {
-  min-height: 38px; padding: 0 12px; border-radius: 12px;
-  font-size: 12.4px; box-shadow: 0 6px 16px rgba(74,163,255,0.18);
+  min-height: 46px; padding: 5px 11px; border-radius: 12px; gap: 8px;
+  box-shadow: 0 6px 16px rgba(53,208,122,0.18);
 }
+.rkplay__ico { font-size: 17px; }
+.rkplay__lbl { font-size: 13px; }
+.rkplay__sub { font-size: 10.4px; }
 .rkplay__hint { margin: 3px 2px 0; font-size: 10.4px; }
 
 /* ③ '예시' 배지 — 앞 단어와 붙어 보이지 않게 마크업 공백 + 여백을 함께 */
