@@ -468,12 +468,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.163.0'", 'sw.js');
-    includes(app, "version: 'v1.163.0'", 'app.js');
-    includes(index, 'styles.css?v=20261209-7', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.163.0', 'TWA 이름');
-    eq(twa.appVersion, '1.163.0', 'TWA 버전');
-    eq(twa.appVersionCode, 157, 'TWA 코드');
+    includes(sw, "var VERSION = 'bm-v1.164.0'", 'sw.js');
+    includes(app, "version: 'v1.164.0'", 'app.js');
+    includes(index, 'styles.css?v=20261210-1', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.164.0', 'TWA 이름');
+    eq(twa.appVersion, '1.164.0', 'TWA 버전');
+    eq(twa.appVersionCode, 158, 'TWA 코드');
   });
 
   test('v1.55 스타일: 신고·차단·세부 기록 접기 스타일이 있다', function () {
