@@ -258,7 +258,7 @@
     includes(r3, 'var crossMat = stringMaterial(T, look.string.color, look.level, look.string.finish);', '가로줄에 상태를 넘긴다');
   });
 
-  /* bm-v1.167.1 — 배지는 스트링 사용 기간만: ⏳ 교체 임박 / ✂️ 교체 시기(경고 띠) */
+  /* bm-v1.167.2 — 배지는 스트링 사용 기간만: ⏳ 교체 임박 / ✂️ 교체 시기(경고 띠) */
   test('v1.112 상태: worn 은 ⏳ 안내, broken 은 ✂️ 경고 띠 + 더 또렷한 교체 버튼', function () {
     var soon = { racket: '아스트록스', string: 'BG80', tension: 26,
       strungAt: (function () { var d = new Date(); d.setDate(d.getDate() - 28); return U.ymd(d); })(), cycleDays: 30 };
@@ -423,15 +423,15 @@
 
   test('v1.112 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.1';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.167.1'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.167.1'", 'push.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.2';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.167.2'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.167.2'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261210-3', '스타일 캐시 키(CSS 변경)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.167.1', 'TWA 이름');
-    eq(twa.appVersion, '1.167.1', 'TWA appVersion');
-    eq(twa.appVersionCode, 162, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.167.1', 'README 변경 이력');
+    eq(twa.appVersionName, '1.167.2', 'TWA 이름');
+    eq(twa.appVersion, '1.167.2', 'TWA appVersion');
+    eq(twa.appVersionCode, 163, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.2', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1112.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

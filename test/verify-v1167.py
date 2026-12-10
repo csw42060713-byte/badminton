@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bm-v1.167.1 검증 — 각오 배경 제거 + 라켓 줄 상태(실제 스트링 나이) 로컬 실브라우저 점검.
+"""bm-v1.167.2 검증 — 각오 배경 제거 + 라켓 줄 상태(실제 스트링 나이) 로컬 실브라우저 점검.
 
   390×844 · 320×568 각각에서
    ① 라켓 꾸미기 시트: 각오 배경(접힘 카드·사자성어 칩·입력칸·3D 세로 한자·낙관)이 하나도 없다
@@ -191,7 +191,18 @@ def main():
               const js = S.stageState(st);
               return { level: c.level, title: c.title, line: c.line, action: js.action, badge: js.badge };
             }""")
-            check('④ 날짜 없으면 📝 날짜를 적으라는 안내', '줄 간 날짜' in noGear['line'] and noGear['action'] == 'restring', noGear)
+            check('④ 날짜 없으면 📝 날짜를 적으라는 안내', '줄 간 날짜' in noGear['line'] and noGear['action'] == '', noGear)
+            dup = pg.evaluate("""() => {
+              const st = BM.racketcustom, s = BM.app.ctx.store.state;
+              s.me.theme.gear = Object.assign({}, s.me.theme.gear, { strungAt: '' });
+              s.me.gear = s.me.theme.gear;
+              st.openSheet(BM.app.ctx);
+              return null;
+            }""")
+            pg.wait_for_timeout(1500)
+            btns = pg.evaluate("""() => Array.from(document.querySelectorAll('[data-rk-recover],[data-rk-restring]'))
+                .map(e => (e.getAttribute('data-rk-recover') || 'fix') + ':' + e.innerText.trim())""")
+            check('④ 날짜 없을 때 교체 기록 단추는 하나', len(btns) == 1 and '오늘 갈았어요' in btns[0], btns)
 
             # 탭 5개 가로 넘침
             for tab in ['log', 'match', 'community', 'coach', 'my']:

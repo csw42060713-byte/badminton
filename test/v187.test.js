@@ -162,7 +162,7 @@
    * 3. 상태 배지 + 원톡 회복
    * ============================================================ */
 
-  /* bm-v1.167.1 — 배지는 스트링 사용 기간만 말합니다(일지·휴식 회복 연출 제거) */
+  /* bm-v1.167.2 — 배지는 스트링 사용 기간만 말합니다(일지·휴식 회복 연출 제거) */
   test('v1.87 배지: 🔥 새 줄 / 🏸 줄 갈고 N일 / ⏳ 교체 임박 / ✂️ 교체 시기', function () {
     var fresh = { racket: '아스트록스', string: 'BG80', tension: 26, strungAt: ymdAgo(0), cycleDays: 60 };
     var prime = RC.stageState(stateWithLogs(0, fresh));
@@ -195,7 +195,8 @@
     var idle = RC.stageState(stateWithLogs(9));
     eq(idle.level, 'ok', '9일 쉬어도 줄이 끊기지 않는다');
     eq(idle.badge, '내 라켓 기록 없음', '기록 안내');
-    eq(idle.action, 'restring', '기록하는 길만');
+    eq(idle.action, '', '배지에는 단추를 또 세우지 않는다(아래 줄 상태 줄에 하나)');
+    includes(readRoot('js/racketcustom.js'), "class=\"rkage__fix\" data-rk-restring=\"1\"", '줄 상태 줄의 기록 단추는 그대로');
   });
 
   test('v1.87 배지: 꾸미기 시트 맨 위에 배지와 원톡 버튼이 함께 그려진다', function () {
@@ -453,15 +454,15 @@
 
   test('v1.87 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.1'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.167.1'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.167.1'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.2'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.167.2'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.167.2'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261210-3', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.167.1', 'TWA 이름');
-    eq(twa.appVersion, '1.167.1', 'TWA appVersion');
-    eq(twa.appVersionCode, 162, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.167.1', 'README');
+    eq(twa.appVersionName, '1.167.2', 'TWA 이름');
+    eq(twa.appVersion, '1.167.2', 'TWA appVersion');
+    eq(twa.appVersionCode, 163, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.167.2', 'README');
     includes(readRoot('test/run.js'), 'test/v187.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -63,7 +63,7 @@
    * ① 3D 아래 두 줄 접기 — 파츠 탭이 바로 보인다
    * ========================================================= */
 
-  test('12-09 라켓: 저장·공유는 기본 접힘 한 줄(누르면 펼침) — bm-v1.167.1 각오 배경 줄은 없앰', function () {
+  test('12-09 라켓: 저장·공유는 기본 접힘 한 줄(누르면 펼침) — bm-v1.167.2 각오 배경 줄은 없앰', function () {
     var html = RC().sheetBody(stateOf({}));
     includes(html, '<details class="rkfold" data-rk-fold="share">', '저장·공유 접힘');
     excludes(html, 'data-rk-fold="motto"', '각오 배경 접힘 없음');
@@ -136,7 +136,7 @@
    * ② 각오 배경 — 9:16 저장이 입력칸 글자를 그대로 담는다
    * ========================================================= */
 
-  test('12-09 배경(bm-v1.167.1): 9:16 그림에는 라켓만 — 글자·운동을 담지 않는다', function () {
+  test('12-09 배경(bm-v1.167.2): 9:16 그림에는 라켓만 — 글자·운동을 담지 않는다', function () {
     var st = stateOf({ body: 'power77' });
     var before = JSON.stringify(st);
     var next = RC().posterStateWith(st);
@@ -152,7 +152,7 @@
     ok(L.racket.x + L.racket.w < 1080 && L.racket.w > 700, '라켓이 가운데를 크게');
   });
 
-  test('12-09 배경(bm-v1.167.1): 9:16 저장은 저장값을 건드리지 않는다', function () {
+  test('12-09 배경(bm-v1.167.2): 9:16 저장은 저장값을 건드리지 않는다', function () {
     if (!hasNode) return;
     var js = readRoot('js/racketcustom.js');
     var at = js.indexOf('function savePoster(host, ctx, btn)');
@@ -164,7 +164,7 @@
     includes(body, 'makePosterCanvas(state)', '지금 라켓으로 그림');
   });
 
-  test('12-09 배경(bm-v1.167.1): 미리보기 시트가 무엇을 담았는지 한 줄로 알려 준다', function () {
+  test('12-09 배경(bm-v1.167.2): 미리보기 시트가 무엇을 담았는지 한 줄로 알려 준다', function () {
     var html = RC().posterSheetBody({ url: 'data:image/png;base64,x' });
     includes(html, '내 커스텀 3D 라켓만 담았어요', '담긴 것 안내');
     includes(html, '1080×1920 PNG', '크기 안내 그대로');
