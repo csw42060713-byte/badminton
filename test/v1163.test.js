@@ -29,6 +29,21 @@
 
   var ME_KEY = BM.seed.ME;
 
+  function clearStorage() {
+    ['bm_rows_v1', 'bm_queue_v1', 'bm_queue_dead_v1', 'bm_dedupe_v1', 'bm_cache_v1', 'bm_seen_v1', 'bm_me_v1', 'bm_draft_v1', 'bm_mode_v1']
+      .forEach(function (k) { U.storage.removeItem(k); });
+  }
+
+  function freshStore(extra) {
+    clearStorage();
+    var rows = BM.fixtures.demo();
+    (extra || []).forEach(function (e) { rows.push(Array.isArray(e) ? e : D.toRow(e)); });
+    U.writeJSON('bm_rows_v1', rows);
+    var api = BM.api.createLocal({ latency: 0 });
+    var store = BM.store.createStore({ api: api });
+    return store.actions.init().then(function () { return store; });
+  }
+
   /* =========================================================
    * 1. 신규 그립 — 민트 쿠션
    * ========================================================= */
@@ -147,6 +162,130 @@
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
     ok(readRoot('supabase/heart-rpc-v1.158-all.sql').indexOf('bm_racket_price') > 0, '지난 가격표 파일 유지');
+  });
+
+  /* =========================================================
+   * 2. 320px 상단 헤더 — 한 줄 유지
+   * ========================================================= */
+
+  test('v1.164 320px: 상단 헤더가 한 줄을 지키고, 좁은 화면에서는 액션을 한 단계 줄인다', function () {
+    var css = readRoot('styles.css');
+    /* 왼쪽이 남는 폭을 먼저 가져가고, 넘칠 때만 제목이 말줄임 */
+    includes(css, '.hdr__left { flex: 1 1 auto; }', '왼쪽이 유연한 폭');
+    includes(css, '.hdr__titles { flex: 1 1 auto; }', '제목 칸도 유연하게');
+    includes(css, '.hdr__left { display: flex; align-items: center; gap: 10px; min-width: 0; }', 'min-width: 0 유지(말줄임 전제)');
+    includes(css, 'white-space: nowrap; overflow: hidden; text-overflow: ellipsis;', '제목 한 줄 + 말줄임 유지');
+    /* 350px 이하 — 헤더 여백·간격과 오른쪽 네 액션을 줄여 제목 자리를 만든다 */
+    var narrow = css.slice(css.indexOf('@media (max-width: 350px) {\n  .hdr {'));
+    ok(narrow.indexOf('.hdr') >= 0, '좁은 화면 규칙');
+    includes(narrow.slice(0, 1200), '.hdr { padding-left: 12px; padding-right: 12px; gap: 6px; }', '좌우 여백·간격 축소');
+    includes(narrow.slice(0, 1200), '.hdr .matchpill { height: 26px;', '상태 배지 축소');
+    includes(narrow.slice(0, 1200), '.hdr .iconbtn, .hdr .hdr__chat.iconbtn { width: 34px; height: 34px;', '채팅 버튼 축소(누를 수는 그대로)');
+    includes(narrow.slice(0, 1200), '.hdr .heartchip { height: 30px;', '하트 칩 축소');
+    includes(narrow.slice(0, 1200), '.hdr__right .hedracket { width: 34px; height: 34px;', '미니 라켓 축소');
+    /* 고정 바 자리·다른 규칙은 그대로 */
+    includes(css, 'height: calc(var(--hdr-h) + var(--safe-t));', '헤더 높이 그대로');
+    includes(css, '.hdr__right { display: flex; align-items: center; gap: 10px; flex: none; }', '오른쪽 액션 줄은 그대로');
+  });
+
+  /* =========================================================
+   * 3. 하트 부족 → 충전 → 바로 이어지기 (전환 점검)
+   * ========================================================= */
+
+  test('v1.164 하트: 충전 시트가 결과 전까지 단추를 잠그고, 닫히면 카운트다운을 멈춘다', function () {
+    var ads = readRoot('js/ads.js');
+    /* 연타 두 번째는 즉시 무시 · 예외에도 반드시 풀림 (v1.158 그대로) */
+    includes(ads, "if (b.classList.contains('is-busy')) return;", '연타 차단');
+    includes(ads, 'var releaseBusy = function () {', '풀기 한 곳');
+    /* 쿨타임 카운트다운 — 1초마다 다시 쓰고, 닫히면 반드시 멈춘다 */
+    includes(ads, 'if (s.nextAdInSec > 0) startTicker(w);', '쿨타임이 있을 때만 1초 타이머');
+    includes(ads, 'if (sub) sub.textContent = adMeterText(s);', '남은 횟수·쿨타임 초를 1초마다');
+    includes(ads, "if (wrap && typeof UI.onSheetClose === 'function') UI.onSheetClose(stop);", '닫히면 타이머 정지');
+    /* 광고로 모자란 만큼 채워지면 그 시트에서 바로 이어서 할 버튼 */
+    includes(ads, 'reopen(live().balance >= need);', '채워지면 이어서 버튼이 있는 시트로');
+    includes(ads, 'escText(opts.continueLabel ||', '이어서 할 버튼 이름은 부른 쪽이 정한다');
+    includes(ads, 'data-charge="continue"', '이어서 버튼');
+    /* 서버 잔액과 화면 잔액이 다를 때만 한 번 맞춰 본다 */
+    includes(ads, 'syncOnce = true;', '서버 잔액 확인은 시트 한 번에 한 번');
+  });
+
+  test('v1.164 하트: 파츠 해금에서 모자라면 그 파츠를 이어서 열도록 시트를 부른다', function () {
+    var rc = readRoot('js/racketcustom.js');
+    includes(rc, "continueLabel: name ? name + ' 바로 열기' : '바로 열기',", '이어서 할 버튼 = 그 파츠 열기');
+    includes(rc, 'onContinue: function () {', '충전 뒤 원래 하던 일을 이어서');
+    includes(rc, 'if (slot && id) buyPart(host, ctx, slot, id, name);', '충전 뒤 그 파츠를 이어서 연다');
+    includes(rc, 'openAdCharge(host, ctx, slot, id, partIt.name, { need: needH, short: needH - balH });', '모자란 만큼을 그대로 전달');
+    includes(rc, "BM.ui.toast('하트가 ' + short + '개 부족해요 · MY에서 충전해 주세요', 'error');", '광고 모듈이 없어도 안내만 하고 멈추지 않는다');
+    /* 해금·입기 뒤에는 상단 하트·시트 보유 하트만 다시 그립니다(Day 14 부분 갱신) */
+    includes(rc, 'paintHeader(ctx.store.state);', '상단 하트 잔액 갱신');
+    includes(rc, 'syncHeartsIfOpen(host, ctx);', '시트 보유 하트만 부분 갱신');
+  });
+
+  test('v1.164 하트: 매칭·응원도 충전 뒤 원래 하던 일을 그 자리에서 다시 한다', function () {
+    var m = readRoot('js/views/matching.js');
+    includes(m, "continueLabel: '요청 다시 보내기',", '매칭 요청 이어 보내기');
+    includes(m, 'onContinue: function () { releaseRequest(ctx, p, note, opts); }', '같은 요청을 이어서');
+    includes(m, "continueLabel: p.nick + '님에게 응원 보내기',", '응원 이어 보내기');
+    includes(m, 'onContinue: function () { cheerSend(ctx, p, opts); }', '같은 응원을 이어서');
+    /* 하트 차감은 수락 때 — 보내는 것 자체는 돈이 들지 않는다는 안내 유지 */
+    includes(m, '상대가 수락할 때 차감돼요.', '수락 때 차감 안내');
+  });
+
+  test('v1.164 하트: 파츠는 한 번만 차감되고, 모자라면 사지 않고 이유를 돌려준다', function () {
+    return freshStore().then(function (store) {
+      var bal0 = store.state.data.hearts.balance;
+      /* 셀레스티얼 7❤ — 모자라면 하트를 건드리지 않고 이유만 돌려준다 */
+      var short = store.actions.buyRacketPart('frame', 'celestia');
+      return Promise.resolve(short).then(function (r) {
+        if (bal0 < 7) {
+          eq(r.reason, 'hearts', '모자라면 hearts');
+          eq(store.state.data.hearts.balance, bal0, '하트 그대로(사지 않음)');
+        }
+        var bal = store.state.data.hearts.balance;
+        ok(bal >= 1, '아크 화이트 그립(1❤)을 살 잔액: ' + bal);
+        /* 1❤ 그립 — 로컬 모드는 하트를 먼저 빼고 프로필 저장을 시도합니다.
+         * 저장이 잠깐 잠겨 있으면 paid_retry 로 돌려주고 같은 값으로 다시 적습니다(추가 차감 없음). */
+        var first = store.actions.buyRacketPart('grip', 'white');
+        return Promise.resolve(first).then(function (b) {
+          ok(b && (b.ok || b.reason === 'paid_retry'), '첫 시도: ' + JSON.stringify(b));
+          if (b.ok) { eq(b.purchased, true, '실제 구매'); eq(b.price, 1, '1❤'); }
+          eq(store.state.data.hearts.balance, bal - 1, '잔액은 딱 1❤ 만 줄어든다');
+          var afterFirst = store.state.data.hearts.balance;
+          /* 두 번째 — 다시 차감하지 않는다(이미 열림: purchased false / 바로 잠김: locked) */
+          var again = store.actions.buyRacketPart('grip', 'white');
+          return Promise.resolve(again).then(function (a2) {
+            ok(a2 && (a2.ok || a2.reason === 'locked'), '두 번째 시도: ' + JSON.stringify(a2));
+            eq(store.state.data.hearts.balance, afterFirst, '잔액 그대로(중복 차감 없음)');
+            if (a2.ok) { eq(a2.purchased, false, '두 번째는 구매 아님'); eq(a2.price, 0, '0❤'); }
+            var list = (store.state.me.gear.custom || {}).unlocked || [];
+            var held = list.filter(function (k) { return k === 'grip:white'; }).length;
+            /* 저장이 잠겨 paid_retry 로 돌아온 경우에는 잠금이 풀린 뒤 같은 값으로 다시 적습니다 */
+            eq(held, b.ok ? 1 : 0, '해금 목록에는 한 번만(' + (b.ok ? '저장됨' : '뒤에 저장') + ')');
+          });
+        });
+      });
+    });
+  });
+
+  test('v1.164 하트: 같은 광고(txId)는 두 번 적립되지 않고, 횟수·쿨타임도 그대로', function () {
+    return freshStore().then(function (store) {
+      var r1 = store.actions.watchAd({ verified: true, adUnit: 'heart_reward', txId: 'tx-v1164-a' });
+      ok(r1 && r1.ok, '첫 적립: ' + JSON.stringify(r1));
+      var used1 = store.state.data.hearts.adUsedToday;
+      var bal1 = store.state.data.hearts.balance;
+      var r2 = store.actions.watchAd({ verified: true, adUnit: 'heart_reward', txId: 'tx-v1164-a' });
+      eq(r2.reason, 'duplicate', '같은 ID 두 번째는 duplicate');
+      eq(store.state.data.hearts.balance, bal1, '잔액 그대로');
+      eq(store.state.data.hearts.adUsedToday, used1, '오늘 본 횟수 그대로');
+      /* 잠금에 걸리지 않고 중복을 먼저 알려 준다(연타로 잠금 → 한도 소모 방지) */
+      var r3 = store.actions.watchAd({ verified: true, adUnit: 'heart_reward', txId: 'tx-v1164-a' });
+      eq(r3.reason, 'duplicate', '잠금이 아니라 중복으로 답한다');
+      /* 새 ID는 쿨타임 안내 */
+      var r4 = store.actions.watchAd({ verified: true, adUnit: 'heart_reward', txId: 'tx-v1164-b' });
+      /* 방금 적립한 잠금(1.2초) 또는 쿨타임(30초) — 어느 쪽이든 두 번째 적립은 막힌다 */
+      ok(r4.reason === 'locked' || r4.reason === 'cooldown', '다른 ID도 바로는 두 번째 적립 없음: ' + r4.reason);
+      eq(store.state.data.hearts.balance, bal1, '잔액은 그대로');
+    });
   });
 
   /* =========================================================
