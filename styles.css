@@ -11084,3 +11084,32 @@ html, body {
   background: color-mix(in srgb, var(--text) 3%, transparent);
 }
 .quickfill__last .quickfill__car { color: var(--muted); }
+
+/* ============================================================
+ * bm-v1.164.0 — 320px 작은 화면 공통 상단 헤더(.hdr__left) 세로 깨짐 수정
+ *   (2026-12-09 bm-v1.162.0 라이브 검증에서 발견)
+ *
+ *   증상: 320×568 에서 오른쪽 액션(상태 배지 · 채팅 · 하트 · 미니 라켓)이 223px 을
+ *         먼저 가져가, 왼쪽(.hdr__left)에 49px 만 남았습니다. 로고(30) + 간격(11)을 빼면
+ *         제목 칸이 8px 로 찌그러져 '커뮤니티' 같은 제목이 세로로 한 글자씩 깨졌습니다.
+ *   고침: ① 남는 폭은 왼쪽이 먼저 가져가고( flex ), 넘칠 때만 제목이 말줄임되게 하고
+ *         ② 350px 이하에서는 헤더 좌우 여백·간격과 오른쪽 액션 네 개의 크기를 한 단계 줄여
+ *            제목이 한 줄로 서게 합니다. (버튼은 모두 그대로 눌리고, 고정 바 자리도 그대로)
+ * ============================================================ */
+.hdr__left { flex: 1 1 auto; }
+.hdr__titles { flex: 1 1 auto; }
+
+@media (max-width: 350px) {
+  .hdr { padding-left: 12px; padding-right: 12px; gap: 6px; }
+  .hdr__left { gap: 8px; }
+  .hdr__titles { gap: 0; }
+  .hdr__brand { font-size: 7.4px; letter-spacing: 1.5px; }
+  .hdr h1 { font-size: 14.6px; letter-spacing: -0.3px; }
+  .hdr__right { gap: 4px; }
+  .hdr .matchpill { height: 26px; padding: 0 7px 0 6px; font-size: 10px; gap: 3px; }
+  .hdr .iconbtn, .hdr .hdr__chat.iconbtn { width: 34px; height: 34px; border-radius: 10px; }
+  .hdr .iconbtn svg, .hdr__chat svg { width: 17px; height: 17px; }
+  .hdr .heartchip { height: 30px; padding: 0 8px 0 7px; font-size: 12px; gap: 3px; }
+  .hdr__right .hedracket { width: 34px; height: 34px; border-radius: 10px; }
+  .hdr__right .hedracket__art { width: 17px; height: 25px; }
+}

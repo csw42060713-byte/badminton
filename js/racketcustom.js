@@ -122,7 +122,12 @@
         /* bm-v1.119.0 — 네온 투톤: 네온 라임과 차콜이 대각선으로 엇갈려 감기는 랩핑(weave: 'diag')
          *  · 기존 투톤 네온(weave: 'twotone')은 위아래로 색이 나뉘고,
          *    이쪽은 한 바퀴마다 색이 바뀌어 비스듬한 사선 줄무늬로 보입니다. */
-        { id: 'neon2tone', name: '네온 투톤', color: '#c6f24e', color2: '#20252b', heart: 2, rarity: 'rare', weave: 'diag', note: '대각선으로 엇갈린 네온 랩핑' }
+        { id: 'neon2tone', name: '네온 투톤', color: '#c6f24e', color2: '#20252b', heart: 2, rarity: 'rare', weave: 'diag', note: '대각선으로 엇갈린 네온 랩핑' },
+        /* bm-v1.164.0 — 민트 쿠션: 화이트·블랙·네이비 프레임과 두루 어울리는 산뜻한 민트 오버그립
+         *  · 말랑한 쿠션 결(weave: 'towel')이라 손에 감기는 느낌이 부드럽고, 미끄럼을 잡아 줍니다.
+         *    결이 보송한 기존 타월 계열과 같은 질감을 써서 2D 미니 라켓·3D 쇼룸·폰 바탕화면이
+         *    모두 같은 결로 그려집니다. (id 는 이미 있는 '파스텔 민트(mint)' 와 겹치지 않게 mintcushion) */
+        { id: 'mintcushion', name: '민트 쿠션', color: '#7fe3c4', heart: 2, rarity: 'rare', weave: 'towel', note: '말랑한 민트 논슬립 오버그립' }
       ]
     },
     stencil: {
