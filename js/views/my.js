@@ -609,6 +609,27 @@
     equip(want);
   }
 
+  /* ============================================================
+   * 🎮 3D 배드민턴 치기 입구 (bm-v1.168.0)
+   *
+   *  승우 님: "배드민턴 치는거 들어가는칸도 안보여" · "눈에 바로보이게"
+   *   · 예전에는 내 커스텀 라켓 시트 → '저장 · 공유' 접힘 안에만 있어서 밖에서는 보이지 않았습니다.
+   *   · MY 의 라켓 카드 바로 아래에 한 줄로 꺼내, 시트를 열지 않아도 눌러 갈 수 있게 했습니다.
+   *   · 지금 입은 라켓 그대로 — racketcustom.openPlay3d 가 ?c= 스킨을 붙여 게임으로 넘깁니다.
+   * ============================================================ */
+  function gameEntryHtml(state) {
+    var RC = BM.racketcustom;
+    if (!RC || typeof RC.openPlay3d !== 'function') return '';
+    return '<button type="button" class="gameentry" data-act="play3d"' +
+      ' aria-label="지금 입은 내 라켓으로 3D 배드민턴 게임 치러 가기">' +
+      '<span class="gameentry__ico" aria-hidden="true">🎮</span>' +
+      '<span class="gameentry__txt">' +
+        '<span class="gameentry__t">3D 배드민턴 치기</span>' +
+        '<span class="gameentry__s">내 라켓 그대로 · SMASH RALLY 3D</span>' +
+      '</span>' +
+      UI.icon('arrow', 'gameentry__car') + '</button>';
+  }
+
   function heartCard(hearts) {
     var live = liveHearts(hearts);
     var adPct = hearts.adLimit ? Math.round((hearts.adUsedToday / hearts.adLimit) * 100) : 0;
@@ -1325,6 +1346,11 @@
         '<span class="share-entry__h">매거진 · 필름 · 스티커 디자인</span>' +
         '</span>' + UI.icon('arrow', 'share-entry__car') + '</button>' +
 
+        /* bm-v1.168.0 — 🎮 3D 배드민턴 치기 (승우 님 "배드민턴 치는거 들어가는친도 안보여")
+         *  MY 첫 화면에서 바로 보이게, 공유 카드 입구 바로 아래 한 줄로 두었습니다.
+         *  시트를 열지 않아도 한 번만 누르면 지금 입은 라켓(?c= 스킨) 그대로 게임으로 갑니다. */
+        gameEntryHtml(state) +
+
         /* v1.41 — 통계 카드 아래 주간·월간 상세 리포트 입구 */
         (BM.report ? BM.report.entryHtml() : '') +
 
@@ -1399,6 +1425,13 @@
           ev.preventDefault();
           if (BM.racketcustom) BM.racketcustom.openSheet(ctx);
           UI.haptic(8);
+          return;
+        }
+        /* bm-v1.168.0 — 🎮 MY 라켓 카드 아래 '3D 배드민턴 치기' (시트 없이 바로 게임으로) */
+        if (ev.target.closest('[data-act="play3d"]')) {
+          ev.preventDefault();
+          if (BM.racketcustom && BM.racketcustom.openPlay3d) BM.racketcustom.openPlay3d(ctx);
+          UI.haptic(10);
           return;
         }
         var sw = ev.target.closest('.theme[data-theme]');   /* html[data-theme]까지 올라가지 않게 */

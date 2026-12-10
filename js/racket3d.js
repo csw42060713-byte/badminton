@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.167.2';
+  var REV = '1.168.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -4753,7 +4753,13 @@
     } catch (e) { /* 무시 */ }
   }
 
-  function create(host, ctx) {
+  /* bm-v1.168.0 — opts (인스타 버스트 영상용, 모두 생략 가능)
+   *   · transparent : 스튜디오 배경판·헤일로·바닥 그림자·바닥 빛을 숨깁니다(라켓·셔틀·연출만 남김)
+   *   · manual      : 화면 루프(rAF)를 돌리지 않습니다 — 부르는 쪽이 프레임마다 api.frame 으로 그립니다
+   *   · dpr         : 픽셀 비율 상한(기본 2). 9:16 스테이지를 720×1280 으로 굽고 싶을 때 2.
+   *  기존 3D 쇼룸(시트·전체화면·카드 스냅샷)은 opts 없이 부르므로 지금 그대로입니다. */
+  function create(host, ctx, opts) {
+    opts = opts || {};
     var T = engine();
     if (!T || !hasDom || !host || !available()) return null;
     setupColor(T);
@@ -4812,13 +4818,20 @@
     strip.position.set(-260, 980, 700);
     scene.add(strip);
 
+    /* bm-v1.168.0 — 배경판·헤일로·바닥 그림자·바닥 빛은 한 묶음으로 둡니다.
+     *  인스타 버스트 영상은 어두운 코트 위에 라켓만 얹어야 해서 이 묶음만 숨깁니다. */
+    var stageG = new T.Group();
+    stageG.name = 'stage';
+    stageG.visible = !opts.transparent;
+    scene.add(stageG);
+
     /* --- 배경 · 바닥 스포트라이트 · 접지 그림자 --- */
     var back = new T.Mesh(
       new T.PlaneGeometry(5200, 4200),
       new T.MeshBasicMaterial({ map: backdropTexture(), depthWrite: false })
     );
     back.position.set(0, 200, -1500);
-    scene.add(back);
+    stageG.add(back);
 
     /* 라켓 뒤 은은한 헤일로 — 검은 프레임의 실루엣이 배경에 묻히지 않게 */
     var halo = new T.Mesh(
@@ -4829,7 +4842,7 @@
       })
     );
     halo.position.set(0, 40, -700);
-    scene.add(halo);
+    stageG.add(halo);
 
     var rootG = new T.Group();
     scene.add(rootG);
@@ -4844,6 +4857,8 @@
 
     var spec = { span: 675, headCY: 500, rx: 98, ry: 120 };
     var looksig = '', parts = null;
+    /* bm-v1.168.0 — 9:16 버스트 영상 스테이지는 720×1280 으로 굽습니다(기본은 지금처럼 2) */
+    var dprCap = (opts.dpr == null) ? 2 : Math.max(1, Math.min(3, Number(opts.dpr) || 2));
     var fitPad = 1;                  /* bm-v1.109.0 — 셀레스티얼 크라운을 입으면 왕관·날개가 화면 위로 잘리지 않게 여유를 둡니다 */
     var fitShiftY = 0;               /* 셀레스티얼은 시선을 살짝 위로 올려 왕관이 화면 가운데 오게 */
     var opalTmpC = null;             /* bm-v1.109.0 — 오팔 프레임 발광 색 계산용(매 프레임 새 객체 금지) */
@@ -4857,7 +4872,7 @@
     );
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.set(0, -352, 0);
-    scene.add(shadow);
+    stageG.add(shadow);
 
     var pool = new T.Mesh(
       new T.PlaneGeometry(1000, 1000),
@@ -4868,7 +4883,7 @@
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(0, -350, 0);
-    scene.add(pool);
+    stageG.add(pool);
 
     var poolRing = new T.Mesh(
       new T.RingGeometry(196, 208, 80),
@@ -4879,7 +4894,7 @@
     );
     poolRing.rotation.x = -Math.PI / 2;
     poolRing.position.set(0, -349, 0);
-    scene.add(poolRing);
+    stageG.add(poolRing);
 
     /* --- 셔틀콕 · 궤적 · 파티클 (스매시 연출) --- */
     var shuttle = buildShuttle(T);
@@ -5057,6 +5072,8 @@
 
     /* --- 스매시·모션 상태 --- */
     var smashOn = false, smashAt = 0, smashFx = '', smashKind = 'air';
+    /* bm-v1.168.0 — 버스트 영상 프레임 API 용: 연출을 이미 준비해 두었는지 · 마지막으로 그린 나이(ms) */
+    var stageArmed = false, stageArmedAt = 0;
     var impactOn = false;      /* 이번 스매시의 정타 연출이 이미 터졌는지 */
     var motionKind = '', motionAt = 0, motionOn = false;
     var holdAt = null;
@@ -6066,7 +6083,7 @@
     function fitCamera() {
       var w = Math.max(120, cv.clientWidth || 340);
       var h = Math.max(160, cv.clientHeight || 322);
-      renderer.setPixelRatio(Math.min(2, root.devicePixelRatio || 1));
+      renderer.setPixelRatio(Math.min(dprCap, root.devicePixelRatio || 1));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       var vfov = camera.fov * Math.PI / 180;
@@ -6159,6 +6176,21 @@
       var p = new T.Vector3(0, spec.headCY, 0);
       p.applyMatrix4(parts.model.matrixWorld);
       return p;
+    }
+
+    /* bm-v1.168.0 — 정타 지점(hitPos)을 지금 카메라 화면 좌표로 (0~1 비율)
+     *  버스트 영상이 2D 섬광·충격파를 3D 타점에 맞춰 놓을 때 씁니다. */
+    var _hitNdc = null;
+    function hitScreen() {
+      if (!hitPos || !camera) return null;
+      try {
+        if (!_hitNdc) _hitNdc = new T.Vector3();
+        _hitNdc.copy(hitPos).project(camera);
+        if (!isFinite(_hitNdc.x) || !isFinite(_hitNdc.y)) return null;
+        return { x: clampN((_hitNdc.x + 1) / 2, -2, 3), y: clampN((1 - _hitNdc.y) / 2, -2, 3) };
+      } catch (e) {
+        return null;
+      }
     }
 
     function resetPose() {
@@ -7227,6 +7259,48 @@
         renderFrame(nowMs());
         return true;
       },
+      /* bm-v1.168.0 — 🎬 인스타 버스트 영상용 프레임 한 장 (소리·진동 없음)
+       *  · frame({ idle:true, yaw, pitch })  → 스매시 없이 그 각도로 한 장 (차징 동안의 준비 자세)
+       *  · frame({ at:ms, fx, kind })        → 그 나이(ms)의 스매시 자세로 한 장
+       *  · 타점이 화면 어디에 찍혔는지({x,y} 0~1)를 돌려줍니다 — 2D 섬광·충격파를
+       *    그 자리에 맞춥니다. 스매시 전이면 null.
+       *  · 영상은 매 프레임 시간 순서로 부르므로, 연출은 처음(또는 되감길 때)만 새로 준비하고
+       *    그 뒤로는 파티클을 한 프레임씩 이어 갑니다(updateBurst 등의 누적 계산이 그대로 맞음).
+       *  · WebGL 이 없는 곳에서는 이 API 자체가 없으니(create가 null) sharevideo 가 2D 로 돌아갑니다. */
+      frame: function (opt) {
+        opt = opt || {};
+        if (opt.fx != null) smashFx = String(opt.fx);
+        var kind = opt.kind === 'slam' ? 'slam' : 'air';
+        if (opt.idle) {
+          smashOn = false; holdAt = null; motionOn = false; stageArmed = false;
+          resetPose();
+          shuttle.visible = false;
+          if (trail) trail.visible = false;
+          if (trailCore) trailCore.visible = false;
+          if (opt.yaw != null) viewMem.yaw = Number(opt.yaw) || 0;
+          if (opt.pitch != null) viewMem.pitch = Number(opt.pitch) || 0;
+          renderFrame(nowMs());
+          return { armed: false, hit: null };
+        }
+        var age = Math.max(0, Number(opt.at) || 0);
+        if (!stageArmed || age < stageArmedAt - 1) {
+          shatterRestore();
+          smashKind = kind;
+          motionOn = false; smashOn = true; smashAt = nowMs();
+          holdAt = 0;
+          vel.yaw = 0; vel.pitch = 0;
+          /* 첫 프레임은 0ms 자세로 한 번 그리고(연출 준비), 곧바로 원하는 나이로 그립니다 */
+          prepareSmash(smashKind);
+          stageArmed = true; stageArmedAt = 0;
+        }
+        smashKind = kind;
+        holdAt = age; smashOn = true; smashAt = nowMs();
+        stageArmedAt = age;
+        renderFrame(nowMs());
+        return { armed: true, hit: hitScreen() };
+      },
+      /* 타점(정타 지점)이 지금 화면에서 어디인지 — 0~1 비율(x 오른쪽 · y 아래) */
+      hitScreen: function () { return hitScreen(); },
       resume: function () {
         shatterRestore();
         holdAt = null;
@@ -7842,7 +7916,8 @@
     /* 시작 */
     rebuild();
     renderFrame(nowMs());
-    raf = root.requestAnimationFrame(loop);
+    /* bm-v1.168.0 — manual 이면 화면 루프를 돌리지 않습니다(부르는 쪽이 프레임을 지정해 그립니다) */
+    if (!opts.manual) raf = root.requestAnimationFrame(loop);
 
     if (BM.racketcustom) BM.racketcustom._last3d = api;
     return api;

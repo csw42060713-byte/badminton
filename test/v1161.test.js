@@ -72,7 +72,7 @@
     eq((html.match(/<button type="button"/g) || []).length, 3, '단추 3개(저장·공유·돌아가기)');
   });
 
-  /* bm-v1.167.2 — 각오 배경 제거: 그림에는 라켓만 담기므로 '글귀' 안내가 없습니다. */
+  /* bm-v1.168.0 — 각오 배경 제거: 그림에는 라켓만 담기므로 '글귀' 안내가 없습니다. */
   test('v1.167 미리보기: 무엇을 담았는지 내 라켓 한 자루라고 한 줄 알려 준다', function () {
     var html = RC.posterSheetBody({ url: PNG });
     includes(html, '내 커스텀 3D 라켓만 담았어요', '담긴 것 안내');
@@ -220,16 +220,16 @@
    * ========================================================= */
 
   test('v1.161 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.167.2'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.167.2'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.167.2'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.167.2'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.168.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.168.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.168.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.168.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261210-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.167.2', 'TWA 이름');
-    eq(twa.appVersion, '1.167.2', 'TWA appVersion');
-    eq(twa.appVersionCode, 163, 'TWA 코드(직전 154 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.167.2', 'README 변경 이력');
+    eq(twa.appVersionName, '1.168.0', 'TWA 이름');
+    eq(twa.appVersion, '1.168.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 164, 'TWA 코드(직전 154 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('README.md'), '배경화면 저장이 안 되던 문제', 'README 제목');
     includes(readRoot('test/run.js'), 'test/v1161.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261209-6', 'sw 이력의 스타일 캐시 키');
