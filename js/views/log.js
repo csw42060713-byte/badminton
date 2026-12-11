@@ -637,6 +637,7 @@
     if (an.flow && an.flow.count) bits.push('경기 흐름');
     if (an.load && an.load.zone) bits.push('부하 점검');
     if (an.balance && an.balance.on) bits.push('훈련 균형');
+    if (an.landing && an.landing.on) bits.push('착지 발끝');
     if (an.pushOff && an.pushOff.on) bits.push('스플릿 스텝');
     if (an.serveReturn && an.serveReturn.on) bits.push('리시브 첫발');
     if (an.deception && an.deception.on) bits.push('기만');
@@ -647,6 +648,7 @@
       '<div class="fold__body">' +
       ((an.insights || []).length ? '<ul class="insights">' + an.insights.map(insightRow).join('') + '</ul>' : '') +
       smashPointBlock(an && an.smashPoint) +
+      landingBlock(an && an.landing) +
       pushOffBlock(an && an.pushOff) +
       serveReturnBlock(an && an.serveReturn) +
       deceptionBlock(an && an.deception) +
@@ -1018,6 +1020,34 @@
    *   급수·약점(풋워크/수비/헤어핀/드롭)·무릎 통증에 따라 코치 포인트와 실전 드릴을 줍니다.
    *   '자세히 보기' 안, 스매시 타점 카드 바로 뒤에 붙어 기술 문제 → 출발 순서로 읽힙니다.
    *   겉면은 제목 + 오늘 한 줄, 코치 포인트·드릴·근거는 한 접기에 담습니다(스매시 카드와 같은 모양). */
+  /* 점프 착지 발 각도 · 아킬레스건 보호 (bm-v1.171.0)
+   *   점프/스매시 훈련·아킬레스건/발목/종아리 통증·스매시/풋워크 약점·메모(점프·착지·시저스)에 켜지고,
+   *   '자세히 보기' 안 스매시 카드 바로 뒤(타점 → 착지 → 첫발)에 붙습니다.
+   *   겉면은 제목 + 오늘 이렇게, 3단계 드릴·코치 포인트·근거는 한 접기(스매시 카드와 같은 모양).
+   *   논문 수치(N/kg·p값·DOI)는 화면 본문에 없고 맨 아래 참고 논문 한 줄에만 둡니다. */
+  function landingBlock(l) {
+    if (!l || !l.on) return '';
+    var steps = (l.steps || []).map(function (s) {
+      return '<li><b>' + U.esc(s.name) + '</b>' +
+        (s.sets ? ' · ' + U.esc(s.sets) : '') + ' — ' + U.esc(s.how) + '</li>';
+    }).join('');
+    var cue = (l.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    return '<div class="planbox mt8" data-landing="' + U.esc(l.level) + '">' +
+      '<p class="planbox__t">' + U.esc(l.title) + ' · ' + U.esc(l.label) + '</p>' +
+      (l.advice ? '<p class="planbox__v" data-landing-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(l.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="landing">' +
+      '<summary class="fold__sum"><span>3단계 착지 교정 <small>제자리 착지 → 토스 착지 → 실전 연결' +
+      (steps ? ' · ' + (l.steps || []).length + '단계' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (l.reason ? '<p class="planbox__v">' + U.esc(l.reason) + '</p>' : '') +
+      (steps ? '<p class="planbox__t mt8">' + U.esc(l.tierLabel || '') + ' 순서</p><ul class="bullets">' + steps + '</ul>' : '') +
+      (l.line ? '<p class="planbox__v">' + U.esc(l.line) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (l.note ? '<p class="planbox__v mt8">' + U.esc(l.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(l.sourceShort || l.source) + '</p></div></details></div>';
+  }
+
   function pushOffBlock(p) {
     if (!p || !p.on) return '';
     var cue = (p.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');

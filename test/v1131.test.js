@@ -257,14 +257,14 @@
    * ============================================================ */
   test('v1.131 버전: sw.js · app.js · js/push.js · twa-manifest.json · README가 맞는다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.170.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.170.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.170.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.170.0'", 'racket3d.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.171.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.171.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.171.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.171.0'", 'racket3d.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.170.0', 'TWA 이름');
-    eq(twa.appVersion, '1.170.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 166, 'TWA 코드');
+    eq(twa.appVersionName, '1.171.0', 'TWA 이름');
+    eq(twa.appVersion, '1.171.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 167, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('sw.js'), 'bm-v1.168.0', 'sw.js 변경 이력');
   });

@@ -101,6 +101,7 @@ const files = [
   'test/v1168.test.js',
   'test/v1169.test.js',
   'test/v1170.test.js',
+  'test/v1171.test.js',
   'test/ux1210-1200.test.js'
 ];
 
