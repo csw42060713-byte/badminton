@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1171.test.js — bm-v1.172.0 AI 고도화 (2026-12-11 저녁)
+ * test/v1171.test.js — bm-v1.173.0 AI 고도화 (2026-12-11 저녁)
  *
  *   점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (LANDING_ACHILLES / landingGuide)
  *     · 근거 [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022).
@@ -12,7 +12,7 @@
  *     · 발동: 점프/스매시 훈련(done 스매시·풋워크) · 아킬레스건·발목·종아리 통증 · 스매시·풋워크 약점 ·
  *             메모(점프·착지·시저스·아킬레스·발끝·랜딩) · 점프/스매시 고강도(강도 8+·90분+)
  *     · 화면: '자세히 보기' 안 스매시 카드 뒤(data-landing, 접힌 3단계)
- *   버전(bm-v1.172.0 · styles v=20261211-2 · TWA 167) · 실존 선수 이름·비밀값 보호
+ *   버전(bm-v1.173.0 · styles v=20261211-3 · TWA 167) · 실존 선수 이름·비밀값 보호
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -217,10 +217,19 @@
     var an = analyze({ cond: 6, intensity: 8, minutes: 80, weakness: [], pain: ['아킬레스건'], note: '' });
     ok(an.landing && an.landing.on, '분석 결과에 착지 카드');
     eq(an.landing.level, 'pain', '통증 단계');
+    /* 2026-12-11 18:00 점검 — 아킬레스건 통증이면 3단계 착지 교정(8개×2세트) 같은 하체 드릴은 쉬고,
+     *  '자세히 보기' 맨 위 진단 줄을 차지하지 않습니다(위 추천 드릴과 충돌).
+     *  무엇을 왜 쉬는지는 한 장(an.pause)이 대신합니다. */
+    ok(an.landing.paused, '착지 드릴은 쉼');
+    ok(an.pause && an.pause.on, '하체 드릴 쉼 안내');
+    eq(an.pause.landing, true, '재개 순서(제자리 착지부터)를 함께 적는다');
     var labels = an.insights.map(function (i) { return i.label; });
     var painAt = labels.indexOf('오늘 통증: 아킬레스건');
     ok(painAt >= 0, '오늘 통증 줄: ' + labels.join(' | '));
-    eq(labels[painAt + 1], '점프 착지 발 각도 · 아킬레스건 보호', '통증 바로 뒤');
+    eq(labels.indexOf('점프 착지 발 각도 · 아킬레스건 보호'), -1, '쉬는 드릴은 진단 줄에 없음');
+    /* 통증 중단 기준 문장은 한 번만 — 바로 뒤 '강도 조절' 줄이 같은 문장을 반복하지 않습니다. */
+    eq(an.insights[painAt + 1].label.indexOf('강도 조절'), 0, '바로 뒤는 강도 조절');
+    excludes(an.insights[painAt + 1].detail, BM.ai.PAIN_RULE.stop, '중단 기준 문장 중복 없음');
     ok(an.insights.length <= 6, '진단 여섯 줄 안');
   });
 
@@ -282,7 +291,11 @@
     eq((html.match(/data-ankle=/g) || []).length, 1, '발목 카드 1장');
     eq((html.match(/data-smash-point=/g) || []).length, 1, '스매시 카드 1장');
     eq((html.match(/data-deception=/g) || []).length, 1, '기만 카드 1장');
-    eq((html.match(/data-landing=/g) || []).length, 1, '착지 카드 1장');
+    /* 2026-12-11 18:00 점검 — 발목 통증도 하체 드릴을 쉬게 하므로, 착지·스플릿·리시브 카드 대신
+     *  '하체 드릴 쉼' 한 장이 섭니다. 발목·스매시·기만 카드는 그대로입니다. */
+    eq((html.match(/data-landing=/g) || []).length, 0, '쉬는 날 착지 드릴은 없음');
+    eq((html.match(/data-pause=/g) || []).length, 1, '하체 드릴 쉼 1장');
+    includes(html, '오늘은 하체 드릴을 쉬어요', '쉼 안내 문구');
     ok(an.insights.length <= 6, '진단 여섯 줄 안');
   });
 
@@ -300,18 +313,18 @@
    * ========================================================= */
 
   test('v1.171 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.172.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.172.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.172.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.172.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.173.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.173.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.173.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.173.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261211-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.172.0', 'TWA 이름');
-    eq(twa.appVersion, '1.172.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 168, 'TWA 코드(직전 166 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.172.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.173.0', 'TWA 이름');
+    eq(twa.appVersion, '1.173.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 169, 'TWA 코드(직전 166 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.173.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1171.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261211-2', 'sw 이력의 스타일 캐시 키');
+    includes(readRoot('sw.js'), 'v=20261211-3', 'sw 이력의 스타일 캐시 키');
   });
 
   test('v1.171 보호: 새 코드·문구에 실존 선수 이름이 없고, 근거 목록에 새 논문이 있다', function () {

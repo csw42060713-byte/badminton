@@ -5387,6 +5387,54 @@
       '</div>';
   }
 
+  /* 2026-12-11 18:00 점검 — 붙박이(작은) 미리보기에서도 바디·스매시·모션을 그대로 쓰게
+   *  · 예전에는 is-mini 일 때 .rkbody · .rkstage · .rkmotions 를 모두 display:none 으로 감춰,
+   *    잠긴 파츠(포레스트 카본)를 미리보기한 채 바디나 스매시 모션을 같이 시험해 볼 수 없었습니다.
+   *  · 작은 카드 아래 두 줄 조작(바디·스매시 / 모션)을 두어 그 자리에서 고르고 재생합니다.
+   *    좁은 화면에서는 줄이 옆으로 스크롤되어 320px에서도 잘리지 않습니다. */
+  function miniStripHtml(state) {
+    var c = customOf(state && state.me);
+    var admin = isAdminUser(state);
+    var playing = BM.racketcustom && BM.racketcustom._last3d && BM.racketcustom._last3d.motioning &&
+      BM.racketcustom._last3d.motionKind ? BM.racketcustom._last3d.motionKind() : '';
+    /* 바디 이름 줄임 — '스매시 맥스'가 스매시 단추와 헷갈리지 않게 '맥스'로 */
+    function bodyShort(name) {
+      var words = String(name || '').split(' ').filter(Boolean);
+      if (words.length > 1 && words[0] === '스매시') return words[1];
+      return words[0] || '';
+    }
+    var body = BODY_IDS.map(function (id) {
+      var b = BODIES[id];
+      var on = (c.body || DEFAULT_BODY) === id;
+      var open = isUnlocked(c, 'body', id) || admin;
+      var need = priceOf('body', id);
+      return '<button type="button" class="rkbar__chip rkbar__b' + (on ? ' is-on' : '') + (open ? '' : ' is-lock') + '"' +
+        ' data-rk-mini-body="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        ' aria-label="' + U.esc(b.name + ' 바디로 바꾸기' + (open ? '' : ' · 하트 ' + need + '개로 열기')) + '">' +
+        '<i class="rkbar__sw" style="--c:' + b.accent + '" aria-hidden="true"></i>' +
+        '<b>' + U.esc(bodyShort(b.name)) + '</b></button>';
+    }).join('');
+    var motion = MOTIONS.map(function (id) {
+      var it = itemOf('motion', id) || { name: id };
+      var open = isUnlocked(c, 'motion', id) || admin;
+      var need = priceOf('motion', id);
+      return '<button type="button" class="rkbar__chip rkbar__m' + (open ? '' : ' is-lock') + (playing === id ? ' is-on' : '') + '"' +
+        ' data-rk-mini-motion="' + id + '" aria-pressed="' + (playing === id ? 'true' : 'false') + '"' +
+        ' aria-label="' + U.esc(it.name + (open ? ' 모션 재생' : ' · 하트 ' + need + '개로 열기')) + '">' +
+        '<span aria-hidden="true">' + (MOTION_EMOJI[id] || '🌀') + '</span></button>';
+    }).join('');
+    return '<div class="rkbar" data-rk-mini-bar>' +
+      '<div class="rkbar__row">' +
+        '<button type="button" class="rkbar__go" data-rk-smash="1" aria-label="스매시 연출을 쳐 보기"><span aria-hidden="true">⚡</span> 스매시</button>' +
+        body +
+      '</div>' +
+      '<div class="rkbar__row">' +
+        '<span class="rkbar__lbl">모션</span>' +
+        motion +
+      '</div>' +
+      '</div>';
+  }
+
   /* 하트 지갑 줄 — '라켓 포인트' 박스를 대신합니다 (bm-v1.84.0)
    *  · 보유 하트와 이번 라켓 꾸미기에 쓴 하트를 함께 보여 주고,
    *  · 모자라면 바로 하트 충전(출석·광고) 시트로 이어 줍니다.
@@ -5646,6 +5694,8 @@
         playHtml() +
         bodyHtml(state) +
         stageHtml(state) +
+        /* 2026-12-11 18:00 — 붙박이 미리보기에서만 보이는 두 줄 조작(바디·스매시 / 모션) */
+        miniStripHtml(state) +
         '<p class="rk3d__hint"><span aria-hidden="true">↔</span> 끌어서 360° 돌려보기 · ' +
           (stageMode === 'paint'
             ? '<b>거트 · 테두리 · 그립</b>을 눌러 바로 바꿔요'
@@ -6434,10 +6484,10 @@
             return;
           }
           /* ---- 라켓 모션 칩 (bm-v1.86.0) ---- */
-          var moBtn = ev.target.closest('[data-rk-motion]');
+          var moBtn = ev.target.closest('[data-rk-motion],[data-rk-mini-motion]');
           if (moBtn) {
             ev.preventDefault();
-            var mid = moBtn.getAttribute('data-rk-motion');
+            var mid = moBtn.getAttribute('data-rk-motion') || moBtn.getAttribute('data-rk-mini-motion');
             var mst = ctx.store.state;
             var mcur = customOf(mst.me);
             var mitem = itemOf('motion', mid) || { name: '모션' };
@@ -6532,10 +6582,10 @@
             return;
           }
 
-          var bodyBtn = ev.target.closest('[data-rk-body]');
+          var bodyBtn = ev.target.closest('[data-rk-body],[data-rk-mini-body]');
           if (bodyBtn) {
             ev.preventDefault();
-            var bid = bodyBtn.getAttribute('data-rk-body');
+            var bid = bodyBtn.getAttribute('data-rk-body') || bodyBtn.getAttribute('data-rk-mini-body');
             var bst = ctx.store.state;
             var bcur = customOf(bst.me);
             if (bcur.body === bid) return;
@@ -6568,8 +6618,12 @@
               buyPart(host, ctx, 'body', bid, bname + ' 바디');
               return;
             }
-            /* 이미 연 바디를 입을 때는 미리보기·구매 대기를 걷어냅니다 */
-            clearPick();
+            /* 이미 연 바디를 입을 때는 미리보기·구매 대기를 걷어냅니다.
+             *  2026-12-11 18:00 점검 — 잠긴 파츠(예: 포레스트 카본 프레임)를 미리보는 중에
+             *  바디를 바꾸면 clearPick 이 그 미리보기까지 풀어, 입어본 색 그대로 바디를
+             *  시험할 수 없었습니다. 미리보기 중인 부위가 '바디' 자체일 때만 되돌립니다. */
+            if (tryOn && tryOn.slot === 'body') clearPick();
+            else pendingBuy = '';
             var bprev = normalizeCustom(bcur);   /* v1.132 — 바로 되돌릴 수 있게 */
             var bnext = normalizeCustom(bcur);
             if (bnext.unlocked.indexOf('body:' + bid) < 0) bnext.unlocked.push('body:' + bid);
@@ -7907,6 +7961,8 @@
     MOTION_FX: MOTION_FX, motionDur: motionDur, motionEvents: motionEvents, motionLandAt: motionLandAt,
     motionSpins: motionSpins, motionHit: motionHit,
     MOTION_EMOJI: MOTION_EMOJI, motionChipsHtml: motionChipsHtml,
+    /* 2026-12-11 18:00 — 붙박이 미리보기의 두 줄 조작(바디·스매시 / 모션) */
+    miniStripHtml: miniStripHtml,
     SHUTTLE_MM: { L: SHUT_L, W: SHUT_W, R: SHUT_R },
     isPartSlot: isPartSlot, tex: tex, _tex: tex,
     blankCustom: blankCustom, normalizeCustom: normalizeCustom, isUnlocked: isUnlocked,

@@ -277,8 +277,11 @@
     var css = readRoot('styles.css');
     includes(css, '.rk3d.is-mini', '붙박이 카드 스타일');
     includes(css, 'position: sticky', '붙박이');
-    includes(css, 'clip-path: inset(0 0 calc(100% - 176px) 0 round 20px)', '보이는 부분만 카드로');
-    includes(css, '.rk3d.is-mini .rk3d__cv { height: 176px;', '작은 미리보기');
+    includes(css, 'clip-path: inset(0 0 calc(100% - 240px) 0 round 20px)', '보이는 부분만 카드로');
+    /* 2026-12-11 18:00 점검 — 작은 카드 안에 바디·스매시·모션 한 줄(.rkmini)을 넣느라
+     * 캔버스 높이를 176 → 148px 로 줄이고, 보이는 높이는 176 → 240px 로 조금 늘렸습니다. */
+    includes(css, '.rk3d.is-mini .rk3d__cv { height: 148px;', '작은 미리보기');
+    includes(css, '.rk3d.is-mini .rkbar {', '붙박이 카드의 바디·스매시·모션 한 줄');
     includes(css, 'pointer-events: none;', '빈 자리는 터치를 막지 않음');
     includes(css, '.rk3d.is-full {', '전체화면 예외');
     /* 폰에서 3D 아래 탭 줄이 첫 화면에 들어오는 높이 */
@@ -308,14 +311,14 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js');
-    includes(sw, "var VERSION = 'bm-v1.172.0'", 'sw.js');
-    includes(app, "version: 'v1.172.0'", 'app.js');
-    includes(push, "version: 'v1.172.0'", 'push.js');
-    includes(index, 'styles.css?v=20261211-2', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.173.0'", 'sw.js');
+    includes(app, "version: 'v1.173.0'", 'app.js');
+    includes(push, "version: 'v1.173.0'", 'push.js');
+    includes(index, 'styles.css?v=20261211-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.172.0', 'TWA 이름');
-    eq(twa.appVersion, '1.172.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 168, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.173.0', 'TWA 이름');
+    eq(twa.appVersion, '1.173.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 169, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v198.test.js', '테스트 목록');
   });

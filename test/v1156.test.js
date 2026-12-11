@@ -281,11 +281,17 @@
     var an = analyze({ cond: 6, intensity: 6, minutes: 50, weakness: ['헤어핀'], pain: ['무릎'], note: '' });
     ok(an.pushOff && an.pushOff.on, '분석 결과에 스플릿 스텝');
     eq(an.pushOff.level, 'knee', '무릎 단계');
+    /* 2026-12-11 18:00 점검 — 오늘 무릎 통증이면 하체 스텝 드릴은 쉬고,
+     *  카드마다 같은 말을 반복하지 않고 '하체 드릴 쉼' 한 장(an.pause)으로 모읍니다. */
+    ok(an.pushOff.paused, '카드는 켜지되 드릴은 쉼');
+    ok(an.pause && an.pause.on, '하체 드릴 쉼 안내');
+    ok(an.pause.cards.indexOf('스플릿 스텝·첫발') >= 0, '무엇을 쉬는지: ' + an.pause.cards.join(' | '));
     var labels = an.insights.map(function (i) { return i.label; });
-    ok(labels.indexOf('스플릿 스텝 첫발') >= 0, '진단에 한 줄: ' + labels.join(' | '));
-    /* 풋워크만 고른 날도 켜지지만 진단 앞을 밀어내지 않습니다 */
+    eq(labels.indexOf('스플릿 스텝 첫발'), -1, '쉬는 드릴은 진단 줄을 차지하지 않음: ' + labels.join(' | '));
+    /* 풋워크만 고른 날(통증 없음)도 켜지지만 진단 앞을 밀어내지 않습니다 */
     var foot = analyze({ cond: 6, intensity: 6, minutes: 50, weakness: ['풋워크'], pain: [], note: '' });
     eq(foot.pushOff.level, 'footwork', '풋워크 단계');
+    eq(!!foot.pushOff.paused, false, '통증 없는 날은 그대로');
     eq(foot.insights[0].label.indexOf('스플릿'), -1, '진단 맨 앞은 스플릿이 아님');
   });
 
@@ -344,16 +350,16 @@
    * ========================================================= */
   test('v1.156 버전: sw·app·push·3D·TWA·스타일 캐시·README 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.172.0'", 'sw 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.173.0'", 'sw 버전');
     includes(readRoot('sw.js'), 'styles.css 캐시 키 v=20261209-6', 'sw 이력의 스타일 캐시 키');
-    includes(readRoot('app.js'), "version: 'v1.172.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.172.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.172.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-2', '스타일 캐시 키');
+    includes(readRoot('app.js'), "version: 'v1.173.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.173.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.173.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261211-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.172.0', 'TWA 이름');
-    eq(twa.appVersion, '1.172.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 168, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.173.0', 'TWA 이름');
+    eq(twa.appVersion, '1.173.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 169, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('README.md'), '몸통 코어', 'README ①');
     includes(readRoot('README.md'), '스플릿 스텝', 'README ②');
