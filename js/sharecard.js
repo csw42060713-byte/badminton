@@ -4807,26 +4807,56 @@
           if (ev.target.closest('[data-sc-save]')) {
             ev.preventDefault();
             var btn = ev.target.closest('[data-sc-save]');
-            if (btn.dataset.busy === '1') return;
+            if (btn.dataset.busy === '1' || btn.disabled) return;
             btn.dataset.busy = '1';
             var canvas = node.querySelector('.sc__canvas');
+            /* bm-v1.170.0 (Day 22) — 누르자마자 잠그고 '저장 중…'을 먼저 그립니다.
+             *  · canvas.toBlob·공유창은 1초 넘게 걸릴 수 있어, 그동안 먹통으로 보이지 않게 합니다.
+             *  · 성공·실패·예외 어느 쪽이든 finally(release)에서 단추와 원래 문구를 되돌립니다.
+             *  · 웹뷰가 toBlob 콜백을 끝내 주지 않아도 15초 뒤 단추만 풀리는 안전장치를 둡니다. */
+            var saveLabelEl = btn.querySelector('span');
+            var saveLabel0 = saveLabelEl ? saveLabelEl.textContent : '';
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            if (saveLabelEl) saveLabelEl.textContent = '저장 중…';
+            var released = false;
+            var watchdog = null;
+            var release = function () {
+              if (released) return;
+              released = true;
+              if (watchdog && typeof clearTimeout === 'function') clearTimeout(watchdog);
+              btn.dataset.busy = '0';
+              if (btn.isConnected === false) return;   /* 이미 다른 시트로 바뀌었으면 그대로 */
+              btn.disabled = false;
+              btn.removeAttribute('aria-busy');
+              if (saveLabelEl && saveLabelEl.isConnected !== false) saveLabelEl.textContent = saveLabel0;
+            };
+            if (typeof setTimeout === 'function') watchdog = setTimeout(release, 15000);
             paintPreview(node, ctx);
             /* 배경 사진이 아직 안 왔으면 저장 직전에 잠깐 기다립니다(PNG에 fallback이
              * 찍히지 않게). 오프라인·실패면 기다리지 않고 그대로 저장합니다. */
             whenBgsReady(function () {
               paintPreview(node, ctx);
-              saveOrShare(canvas, { name: filename(ui.mode, U.ymd().replace(/-/g, '')), mode: ui.mode }).then(function (res) {
-                btn.dataset.busy = '0';
-                if (res && res.ok) {
-                  BM.ui.haptic(12);
-                  BM.ui.toast(res.shared ? '공유 창을 열었어요' : '카드를 저장했어요');
-                } else if (!(res && res.canceled)) {
-                  /* bm-v1.154.0 (Day 19) — 조용한 실패 금지: 어떻게 다시 하면 되는지 함께 */
-                  BM.ui.toast(res && res.reason === 'no_canvas'
-                    ? '이 화면에서는 저장이 안 돼요 · 폰 브라우저에서 다시 시도해 주세요'
-                    : '카드를 저장하지 못했어요 · 잠시 뒤 저장을 다시 눌러 주세요', 'error');
-                }
-              });
+              Promise.resolve()
+                .then(function () {
+                  return saveOrShare(canvas, { name: filename(ui.mode, U.ymd().replace(/-/g, '')), mode: ui.mode });
+                })
+                .then(function (res) {
+                  if (res && res.ok) {
+                    BM.ui.haptic(12);
+                    BM.ui.toast(res.shared ? '공유 창을 열었어요' : '카드를 저장했어요');
+                  } else if (!(res && res.canceled)) {
+                    /* bm-v1.154.0 (Day 19) — 조용한 실패 금지: 어떻게 다시 하면 되는지 함께 */
+                    BM.ui.toast(res && res.reason === 'no_canvas'
+                      ? '이 화면에서는 저장이 안 돼요 · 폰 브라우저에서 다시 시도해 주세요'
+                      : '카드를 저장하지 못했어요 · 잠시 뒤 저장을 다시 눌러 주세요', 'error');
+                  }
+                })
+                .catch(function () {
+                  /* bm-v1.170.0 (Day 22) — 예상 밖 예외에도 단추는 반드시 풀립니다 */
+                  BM.ui.toast('카드를 저장하지 못했어요 · 잠시 뒤 저장을 다시 눌러 주세요', 'error');
+                })
+                .then(release, release);
             });
             return;
           }

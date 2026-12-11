@@ -613,6 +613,34 @@
     return res;
   }
 
+  /* ---------- 충전 시트 공용 잠금 (bm-v1.170.0 · Day 22) ----------
+   *  · 누르자마자 disabled + 진행 문구('확인 중…')로 바꿔 연타 중복 요청을 막고,
+   *    성공·실패·예외 어느 쪽이든 돌려받은 release() 가 한 번만 원래 상태로 되돌립니다.
+   *  · DOM 이 없는 단위 테스트에서도 같은 규칙을 돌려볼 수 있게 BM.ads.pressRow 로 엽니다. */
+  function pressRow(btn, label, subSel) {
+    if (!btn) return function () {};
+    var wasDisabled = !!btn.disabled;
+    var sub = (subSel && btn.querySelector) ? btn.querySelector(subSel) : null;
+    var prevHtml = btn.innerHTML;
+    var prevSub = sub ? sub.innerHTML : '';
+    if (btn.classList && btn.classList.add) btn.classList.add('is-busy');
+    if (btn.setAttribute) btn.setAttribute('aria-busy', 'true');
+    btn.disabled = true;
+    if (sub) sub.textContent = label;
+    else if (btn.textContent != null) btn.textContent = label;
+    var released = false;
+    return function () {
+      if (released) return;
+      released = true;
+      if (btn.classList && btn.classList.remove) btn.classList.remove('is-busy');
+      if (btn.removeAttribute) btn.removeAttribute('aria-busy');
+      if (btn.isConnected === false) return;   /* 이미 새 시트로 바뀐 경우 그대로 둡니다 */
+      btn.disabled = wasDisabled;
+      if (sub) { if (sub.isConnected !== false) sub.innerHTML = prevSub; }
+      else if (btn.textContent != null) btn.innerHTML = prevHtml;
+    };
+  }
+
   /* ---------- 공용 하트 충전 시트 ----------
    * openHeartSheet(ctx, { need, intro, continueLabel, onContinue, allowMy, title })
    *  · ctx.store.state.data.hearts 로 지금 상태를 읽고, 1초마다 쿨타임을 다시 계산합니다.
@@ -749,7 +777,8 @@
         var hintRow = wrap.querySelector('[data-hint]');
         if (hintRow) hintRow.textContent = filledNow ? READY_TEXT : hintText(s);
         var row = wrap.querySelector('[data-ad-row]');
-        if (row) row.disabled = !s.canWatchAd;
+        /* bm-v1.170.0 — 광고를 보는 중(is-busy)에는 1초 타이머가 단추를 다시 열지 않습니다 */
+        if (row && !row.classList.contains('is-busy')) row.disabled = !s.canWatchAd;
         var free = wrap.querySelector('[data-free]');
         if (free) free.textContent = freeText(s);
         var fd = wrap.querySelector('[data-free-d]');
@@ -758,7 +787,7 @@
         if (dl) dl.textContent = dailyBoostText(s);
         var af = wrap.querySelector('[data-ad-fill]');
         if (af) {
-          af.disabled = !s.canWatchAd;
+          if (!af.classList.contains('is-busy')) af.disabled = !s.canWatchAd;
           af.textContent = '광고 보고 +' + (numVal(s.adReward, 1) + numVal(s.dailyBoostLeft, 0)) + ' 받기';
         }
         /* bm-v1.146.0 — 마지막 광고를 보고 한도가 차면, 다시 열지 않아도 그 자리에서 대체 경로 블록이 나타납니다 */
@@ -806,26 +835,35 @@
       }
 
       if (kind === 'checkin') {
-        /* bm-v1.75.0 — Supabase 모드에서는 출석 결과가 서버 응답(Promise)으로 옵니다 */
-        Promise.resolve(actions.checkIn ? actions.checkIn() : null).then(function (ci) {
-          ci = ci || { ok: false, reason: 'error' };
-          if (ci.ok) {
-            UI.toast(ci.bonus
-              ? ci.streak + '일 연속 출석! 하트 +' + ci.gained + ' (보너스 +' + ci.bonus + ')'
-              : '출석 체크 완료 · 하트 +' + ci.gained);
-            UI.haptic(12);
-            reopen();
-          } else if (ci.reason === 'done') {
-            UI.toast('오늘은 이미 출석했어요');
-            reopen();
-          } else if (ci.reason === 'locked') {
-            UI.toast('잠시만요, 처리 중이에요');
-          } else if (ci.reason === 'offline' || ci.reason === 'login') {
-            UI.toast(ci.message || '인터넷에 연결되면 출석할 수 있어요', 'error');
-          } else {
-            UI.toast('출석 체크를 하지 못했어요', 'error');
-          }
-        });
+        /* bm-v1.75.0 — Supabase 모드에서는 출석 결과가 서버 응답(Promise)으로 옵니다
+         * bm-v1.170.0 (Day 22) — 누르자마자 '확인 중…'으로 잠그고, 성공·실패·예외
+         *  어느 쪽이든 finally 자리에서 단추와 원래 문구를 되돌립니다(연타 중복 요청도 막힘). */
+        if (b.classList.contains('is-busy')) return;
+        var crelease = pressRow(b, '확인 중…', '[data-checkin-sub]');
+        Promise.resolve(actions.checkIn ? actions.checkIn() : null)
+          .then(function (ci) {
+            ci = ci || { ok: false, reason: 'error' };
+            if (ci.ok) {
+              UI.toast(ci.bonus
+                ? ci.streak + '일 연속 출석! 하트 +' + ci.gained + ' (보너스 +' + ci.bonus + ')'
+                : '출석 체크 완료 · 하트 +' + ci.gained);
+              UI.haptic(12);
+              reopen();
+            } else if (ci.reason === 'done') {
+              UI.toast('오늘은 이미 출석했어요');
+              reopen();
+            } else if (ci.reason === 'locked') {
+              UI.toast('잠시만요, 처리 중이에요');
+            } else if (ci.reason === 'offline' || ci.reason === 'login') {
+              UI.toast(ci.message || '인터넷에 연결되면 출석할 수 있어요', 'error');
+            } else {
+              UI.toast('출석 체크를 하지 못했어요', 'error');
+            }
+          })
+          .catch(function () {
+            UI.toast('출석 체크를 하지 못했어요 · 잠시 뒤 다시 시도해 주세요', 'error');
+          })
+          .then(crelease, crelease);
         return;
       }
 
@@ -838,14 +876,17 @@
         var busyHtml = b.innerHTML;
         var busySub = b.querySelector('[data-ad-sub]');
         var busySubHtml = busySub ? busySub.innerHTML : '';
+        var busyWasDisabled = b.disabled;   /* bm-v1.170.0 — 쿨타임으로 잠겨 있던 상태까지 그대로 되돌립니다 */
         b.classList.add('is-busy');
         b.setAttribute('aria-busy', 'true');
+        b.disabled = true;
         if (b.hasAttribute('data-ad-fill')) b.textContent = '광고 준비 중…';
         else if (busySub) busySub.textContent = '광고 준비 중…';
         var releaseBusy = function () {
           b.classList.remove('is-busy');
           b.removeAttribute('aria-busy');
           if (b.isConnected === false) return;   /* 이미 새 시트로 바뀐 경우 그대로 둡니다 */
+          b.disabled = busyWasDisabled;
           if (b.hasAttribute('data-ad-fill')) b.innerHTML = busyHtml;
           else if (busySub && busySub.isConnected !== false) busySub.innerHTML = busySubHtml;
         };
@@ -948,6 +989,7 @@
     newTxId: newTxId,
     busy: busy,
     getStatus: getStatus,
+    pressRow: pressRow,
     adText: adText,
     adMeterText: adMeterText,
     adLeftText: adLeftText,

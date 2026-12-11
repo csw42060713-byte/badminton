@@ -80,7 +80,7 @@
     var open = stateOf();
     var all = ['frame:carbon', 'frame:white', 'frame:navy', 'frame:red', 'frame:onyx', 'frame:gold',
       'frame:ice', 'frame:emerald', 'frame:violet', 'frame:rose', 'frame:teal', 'frame:copper',
-      'frame:silver', 'frame:celestia'];
+      'frame:silver', 'frame:forest', 'frame:celestia'];
     open.me.theme.gear.custom.unlocked = all;
     var html2 = RC.sheetBody(open);
     /* 프레임 말고 다른 탭(거트)도 전부 연 상태로 만들어야 하므로 여기선 프레임만 확인 */

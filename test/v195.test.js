@@ -257,7 +257,7 @@
       includes(readRoot('js/racketcustom.js'), "'" + id + "'", id + ' 팔레트 연결');
     });
     /* 프레임·거트도 세트 색이 늘었다 */
-    eq(RC.itemsOf('frame').length, 15, '프레임 15종');
+    eq(RC.itemsOf('frame').length, 16, '프레임 16종');
     eq(RC.itemsOf('string').length, 15, '거트 15종');
   });
 
@@ -353,7 +353,7 @@
 
   test('v1.95 SQL: 최신 가격표(heart-rpc-v1.146-all.sql)에 90개 품목이 모두 있다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.170-all.sql');
     includes(sql, 'bm_racket_price', '가격표');
     includes(sql, 'grant execute on function public.heart_balance', '잔액 함수 권한');
     includes(readRoot('supabase/heart-rpc-v1.95-all.sql'), 'grant execute on function public.heart_spend', '구매 함수 권한(v1.95)');
@@ -375,7 +375,7 @@
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
     /* bm-v1.162.0 — 물결·용암 9종 + 최상위 7종 + 매트 실버 1종 + v1.119 2종 + 티타늄 1종 = 88개 */
-    eq(Object.keys(app).length, 94, '앱 94개 품목');
+    eq(Object.keys(app).length, 95, '앱 95개 품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격 일치'); });
     ['grip:gold', 'grip:violet', 'effect:aurora', 'effect:snow', 'frame:gold'].forEach(function (k) {
       ok(db[k] != null, 'SQL 에 ' + k);
@@ -414,14 +414,14 @@
 
   test('v1.95 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.169.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.169.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.169.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.170.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.170.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.170.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261210-5', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.169.0', 'TWA 이름');
-    eq(twa.appVersion, '1.169.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 165, 'TWA 코드');
+    eq(twa.appVersionName, '1.170.0', 'TWA 이름');
+    eq(twa.appVersion, '1.170.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 166, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v195.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'bm-v1.168.0', 'sw 이력');

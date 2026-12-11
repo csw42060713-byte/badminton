@@ -59,6 +59,10 @@
          *  · 금속(metal)처럼 거울 반사를 내지 않고, 거친 정도를 높여 은은한 무광 질감으로 그립니다.
          *  · 실제 라켓의 무광 실버 프레임 감성 — 사진에서도 튀지 않아 매일 쓰기 좋습니다. */
         { id: 'silver', name: '매트 실버', color: '#b7bec6', heart: 3, rarity: 'epic', finish: 'matte', shine: '#eef3f8', note: '광택을 눌러 둔 실버' },
+        /* bm-v1.170.0 — 포레스트 카본: 짙은 숲빛 무광 카본(finish: 'matte')
+         *  · 유광 카본(carbon)보다 어둡고 초록이 도는 무광 결이라 민트 쿠션 그립·골드/형광 라임 거트와
+         *    차분하게 짝을 이룹니다. 3D 는 매트 실버와 같은 무광 재질(거친 정도↑·코트 반사↓)로 그립니다. */
+        { id: 'forest', name: '포레스트 카본', color: '#1e4d3b', heart: 2, rarity: 'rare', finish: 'matte', shine: '#a8e6cf', note: '짙은 숲빛 무광 카본' },
         /* bm-v1.108.0 — 👑 카테고리 1위 최상위 레전드 프레임
          *  짙은 미드나잇 오팔 금속에 각도마다 무지갯빛이 도는 프리즘 코팅(irid).
          *  3D 는 실제 박막 간섭(iridescence) 재질로 그려, 돌릴 때마다 색이 흐릅니다. */
@@ -7067,6 +7071,31 @@
     btn.disabled = false;
   }
 
+  /* bm-v1.170.0 (Day 22) — 누르자마자 단추를 잠그고 진행 문구('저장 중…'·'준비 중…')를
+   *  화면에 먼저 그린 뒤 무거운 작업을 시작합니다. 돌려받은 함수는 성공·실패 어느 쪽이든
+   *  finally 자리에서 불러 단추와 원래 글자를 되돌립니다(두 번 불러도 한 번만).
+   *  · 9:16 단추처럼 .rkdl__lbl 이 있으면 그 줄만 바꿔 아이콘·부제를 그대로 지킵니다. */
+  function pressBusy(btn, label) {
+    if (!btn || !btn.setAttribute) return function () {};
+    var html = btn.innerHTML;
+    var lblEl = btn.querySelector ? btn.querySelector('.rkdl__lbl') : null;
+    var lbl0 = lblEl ? lblEl.textContent : '';
+    btn.setAttribute('aria-busy', 'true');
+    btn.disabled = true;
+    if (lblEl) lblEl.textContent = label;
+    else btn.textContent = label;
+    var done = false;
+    return function () {
+      if (done) return;
+      done = true;
+      if (btn.isConnected === false) return;   /* 이미 다른 화면으로 바뀌었으면 그대로 */
+      btn.removeAttribute('aria-busy');
+      btn.disabled = false;
+      if (lblEl && lblEl.isConnected !== false) lblEl.textContent = lbl0;
+      else if (!lblEl) btn.innerHTML = html;
+    };
+  }
+
   /* ============================================================
    * 📱 폰 배경화면 저장 — 미리보기 & 3중 저장 (bm-v1.161.0)
    *
@@ -7170,17 +7199,23 @@
       if (BM.ui) BM.ui.toast('그림을 아직 못 만들어요 · 잠시 뒤 이 화면을 다시 열어 주세요', 'error');
       return false;
     }
-    if (btn && btn.setAttribute) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
-    posterDownload(m.canvas, m.url, m.name).then(function (how) {
-      releaseBusy(btn);
-      if (!BM.ui) return;
-      if (how) {
-        BM.ui.toast('내려받기를 시작했어요 · 저장 폴더에 안 보이면 위 그림을 꾹 눌러 주세요');
-        if (BM.ui.haptic) BM.ui.haptic(10);
-      } else {
-        BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
-      }
-    });
+    /* bm-v1.170.0 (Day 22) — 누르자마자 '저장 중…'으로 잠그고, 끝나면 반드시 되돌립니다 */
+    var done = pressBusy(btn, '저장 중…');
+    Promise.resolve()
+      .then(function () { return posterDownload(m.canvas, m.url, m.name); })
+      .then(function (how) {
+        if (!BM.ui) return;
+        if (how) {
+          BM.ui.toast('내려받기를 시작했어요 · 저장 폴더에 안 보이면 위 그림을 꾹 눌러 주세요');
+          if (BM.ui.haptic) BM.ui.haptic(10);
+        } else {
+          BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+        }
+      })
+      .catch(function () {
+        if (BM.ui) BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+      })
+      .then(done, done);
     return true;
   }
 
@@ -7202,11 +7237,11 @@
       if (BM.ui) BM.ui.toast('지금은 공유할 수 없어요 · 📥 파일로 저장을 눌러 주세요', 'error');
       return false;
     }
-    if (btn && btn.setAttribute) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+    /* bm-v1.170.0 (Day 22) — 공유창을 준비하는 동안 '준비 중…'으로 잠그고, 끝나면 되돌립니다 */
+    var done = pressBusy(btn, '준비 중…');
     try {
       BM.sharecard.saveOrShare(cv, { name: name, title: '셔틀릭스 · 폰 배경화면' })
         .then(function (r) {
-          releaseBusy(btn);
           if (!r || !r.ok) {
             if (BM.ui && !(r && r.canceled)) {
               BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
@@ -7220,11 +7255,11 @@
             if (BM.ui.haptic) BM.ui.haptic(12);
           }
         }, function () {
-          releaseBusy(btn);
           if (BM.ui) BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
-        });
+        })
+        .then(done, done);
     } catch (e2) {
-      releaseBusy(btn);
+      done();
       if (BM.ui) BM.ui.toast('배경화면을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
       return false;
     }
@@ -7240,44 +7275,47 @@
       return false;
     }
     var state = ctx.store.state;
-    var cv = null;
-    var url = '';
-    /* Day 12 — 그림을 그리는 동안 단추를 잠급니다 */
-    if (btn && btn.setAttribute) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
-    try {
-      /* 3D 스냅샷은 이 시트를 닫기 전에 떠야 하므로, 만들기는 여기서 끝냅니다 */
-      cv = makePosterCanvas(state);
-    } catch (e) {
-      cv = null;
-    }
-    releaseBusy(btn);
-    if (!cv) {
-      if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
-      return false;
-    }
-    try { url = cv.toDataURL('image/png'); } catch (e2) { url = ''; }
-    if (!url) {
-      if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
-      return false;
-    }
-    posterPrev = { canvas: cv, url: url, name: posterName() };
-    var wrap = BM.ui.openSheet({
-      title: '📱 폰 배경화면 저장',
-      body: posterSheetBody(posterPrev),
-      onMount: function (w) {
-        /* 시트를 닫으면 큰 그림 문자열을 놓아 둡니다(폰 메모리) */
-        if (BM.ui.onSheetClose) BM.ui.onSheetClose(function () { posterPrev = null; });
-        w.addEventListener('click', function (ev) {
-          if (ev.target.closest('[data-rk-prev-file]')) {
-            ev.preventDefault();
-            posterFileNow(ev.target.closest('[data-rk-prev-file]'));
-            return;
-          }
-          if (ev.target.closest('[data-rk-prev-share]')) {
-            ev.preventDefault();
-            posterShareNow(ev.target.closest('[data-rk-prev-share]'));
-            return;
-          }
+    /* bm-v1.170.0 (Day 22) — 무거운 3D 스냅샷·그림 만들기 전에 '준비 중…'을 먼저 그리고
+     *  (setTimeout 16ms로 한 번 베이기를 넘김) 끝나면 finally 자리에서 단추를 되돌립니다. */
+    var done = pressBusy(btn, '준비 중…');
+    var build = function () {
+      var cv = null;
+      var url = '';
+      try {
+        /* 3D 스냅샷은 이 시트를 닫기 전에 떠야 하므로, 만들기는 여기서 끝냅니다 */
+        cv = makePosterCanvas(state);
+      } catch (e) {
+        cv = null;
+      }
+      if (!cv) {
+        done();
+        if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+        return;
+      }
+      try { url = cv.toDataURL('image/png'); } catch (e2) { url = ''; }
+      if (!url) {
+        done();
+        if (BM.ui) BM.ui.toast('배경화면을 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요', 'error');
+        return;
+      }
+      posterPrev = { canvas: cv, url: url, name: posterName() };
+      var wrap = BM.ui.openSheet({
+        title: '📱 폰 배경화면 저장',
+        body: posterSheetBody(posterPrev),
+        onMount: function (w) {
+          /* 시트를 닫으면 큰 그림 문자열을 놓아 둡니다(폰 메모리) */
+          if (BM.ui.onSheetClose) BM.ui.onSheetClose(function () { posterPrev = null; });
+          w.addEventListener('click', function (ev) {
+            if (ev.target.closest('[data-rk-prev-file]')) {
+              ev.preventDefault();
+              posterFileNow(ev.target.closest('[data-rk-prev-file]'));
+              return;
+            }
+            if (ev.target.closest('[data-rk-prev-share]')) {
+              ev.preventDefault();
+              posterShareNow(ev.target.closest('[data-rk-prev-share]'));
+              return;
+            }
           if (ev.target.closest('[data-rk-prev-back]')) {
             ev.preventDefault();
             BM.ui.closeSheet();
@@ -7286,9 +7324,13 @@
           }
         });
       }
-    });
-    if (wrap && BM.ui.haptic) BM.ui.haptic(10);
-    return !!wrap;
+      });
+      if (wrap && BM.ui.haptic) BM.ui.haptic(10);
+      done();
+    };
+    /* 진행 문구가 화면에 먼저 그려진 뒤 무거운 3D 스냅샷·그림 만들기를 시작합니다 (Day 22) */
+    if (typeof setTimeout === 'function') setTimeout(build, 16); else build();
+    return true;
   }
 
   /* ============================================================

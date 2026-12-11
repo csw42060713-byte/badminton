@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.169.0';
+  var REV = '1.170.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -654,7 +654,9 @@
     var c = new T.Color(look.frame.color);
     var metal = look.frame.finish === 'metal';
     /* bm-v1.112.0 — 매트 실버(finish: 'matte')는 금속처럼 번쩍이지 않게
-     *  거친 정도(roughness)를 올리고 선명한 코트를 눌러 두었습니다. */
+     *  거친 정도(roughness)를 올리고 선명한 코트를 눌러 두었습니다.
+     *  bm-v1.170.0 — 포레스트 카본(forest)도 같은 무광(finish: 'matte') 계열이라
+     *  짙은 숲빛이 번쩍이지 않고 카본 결(bumpMap)만 은은하게 남습니다. */
     var matte = !metal && look.frame.finish === 'matte';
     var mat = new T.MeshPhysicalMaterial({
       color: c,
