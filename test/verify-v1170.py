@@ -381,6 +381,16 @@ def main():
             shot = os.path.join(OUT, '%s-forest-%d.png' % (PREFIX, vw))
             pg.screenshot(path=shot)
             res['shots'].append(shot)
+            # 전체화면 3D — 숲빛 무광 프레임이 크게 보이는 증거
+            full = pg.locator('[data-rk-full]')
+            if full.count():
+                full.first.click()
+                pg.wait_for_timeout(1400)
+                shotf = os.path.join(OUT, '%s-3d-full-%d.png' % (PREFIX, vw))
+                pg.screenshot(path=shotf)
+                res['shots'].append(shotf)
+                pg.locator('[data-rk-full]').first.click()
+                pg.wait_for_timeout(800)
             check('%d 3D 쇼룸이 살아 있다' % vw, r2['three'] is True, r2['three'])
             check('%d 라켓 시트 콘솔 오류 0 · CSP 0 · 예외 0' % vw,
                   not real_console(errs) and not csp and not page_errs,
