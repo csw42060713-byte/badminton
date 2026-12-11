@@ -591,9 +591,13 @@
     return v ? gymChip(v, s, { area: false }) : U.esc(s);
   }
 
-  /* 코치 카드 — 누르면 바로 피드백 요청(DM 미리 채움) 또는 1:1 채팅으로 이어집니다 */
+  /* 코치 카드 — 누르면 바로 피드백 요청(DM 미리 채움) 또는 1:1 채팅으로 이어집니다
+   *  2026-12-11 12:00 점검 — 체험 모드(로그인 전)에서는 위 안내와 달리 두 단추가 활성으로 보여
+   *   눌러 보게 됩니다. 이 모드에서는 단추를 잠금 모양(점선·자물쇠·'로그인 필요')으로 그려
+   *   안내와 화면이 같은 말을 하게 했습니다. 실제 전달은 로그인 뒤에만 일어납니다. */
   function coachCard(c, state) {
     var key = U.esc(c.key);
+    var demo = guestNow();
     /* 프로필의 지역·클럽 줄 — 클럽이 등록 체육관이면 '경기 나래울'에서 이름을 눌러 지도 (bm-v1.52.2) */
     var place = [];
     if (c.region) place.push(U.esc(c.region));
@@ -612,15 +616,26 @@
       '<div class="coachcard__id"><strong>' + U.esc(c.nick) +
       (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</strong>' +
       '<p class="coachcard__type">' + typePill(c.mentorType) +
-      (c.proofed ? '<span class="coachcard__aff">' + UI.icon('shield') + '활동 증명됨</span>' : '') + '</p>' +
+      (c.proofed ? '<span class="coachcard__aff">' + UI.icon('shield') + '활동 증명됨</span>' : '') +
+      (demo ? '<span class="coachlock__tag">' + UI.icon('lock') + '로그인 필요</span>' : '') + '</p>' +
       affRow(c.affiliation) +
       (meta ? '<p class="coachcard__meta">' + meta + '</p>' : '') + '</div></div>' +
-      '<div class="coachcard__act">' +
-      '<button type="button" class="btn btn--primary btn--sm" data-coach-ask="' + key + '" title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다">' + UI.icon('spark') + '피드백 요청</button>' +
-      (canChat
-        ? '<button type="button" class="btn btn--ghost btn--sm" data-coach-chat="' + key + '" title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('community') + '1:1 채팅' +
-          (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>'
-        : '<span class="coachcard__note">채팅은 승인된 코치와만 열립니다</span>') +
+      '<div class="coachcard__act' + (demo ? ' coachcard__act--lock' : '') + '">' +
+      (demo
+        ? '<button type="button" class="btn btn--ghost btn--sm coachlock" data-coach-ask="' + key + '" disabled aria-disabled="true"' +
+          ' title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다">' +
+          UI.icon('lock') + '피드백 요청</button>' +
+          (canChat
+            ? '<button type="button" class="btn btn--ghost btn--sm coachlock" data-coach-chat="' + key + '" disabled aria-disabled="true"' +
+              ' title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('lock') + '1:1 채팅' +
+              (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>'
+            : '<span class="coachcard__note">채팅은 승인된 코치와만 열립니다</span>') +
+          '<span class="coachcard__note coachcard__note--lock">MY › 계정에서 로그인하면 열려요</span>'
+        : '<button type="button" class="btn btn--primary btn--sm" data-coach-ask="' + key + '" title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다">' + UI.icon('spark') + '피드백 요청</button>' +
+          (canChat
+            ? '<button type="button" class="btn btn--ghost btn--sm" data-coach-chat="' + key + '" title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('community') + '1:1 채팅' +
+              (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>'
+            : '<span class="coachcard__note">채팅은 승인된 코치와만 열립니다</span>')) +
       '</div></li>';
   }
 
@@ -640,7 +655,7 @@
       '<p class="coachnote">' + UI.icon('spark') + '<span><b>[피드백 요청]</b> 최근 일지 요약을 채운 채 1:1 채팅을 열어요 · <b>[1:1 채팅]</b> 그 대화를 이어서 봐요</span></p>' +
       /* bm-v1.163.0 — 체험 모드에서는 실제 코치에게 전달·답장이 없다는 걸 누르기 전에 밝혀 둡니다 */
       (guestNow()
-        ? '<p class="coachnote coachnote--demo" data-coach-demo-note>체험 모드에서는 코치에게 보내기·답장 받기가 되지 않아요. 로그인하면 일지 요약을 보내고 한 줄 피드백을 받을 수 있어요.</p>'
+        ? '<p class="coachnote coachnote--demo" data-coach-demo-note>체험 모드에서는 코치에게 보내기·답장 받기가 되지 않아요. 아래 단추는 로그인하면 열려요. 로그인하면 일지 요약을 보내고 한 줄 피드백을 받을 수 있어요.</p>'
         : '') +
       '<button class="btn btn--primary btn--big mt16" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>' +
       (coaches.length
@@ -843,6 +858,8 @@
         var ask = ev.target.closest('[data-coach-ask]');
         if (ask) {
           ev.preventDefault();
+          /* 2026-12-11 12:00 점검 — 체험 모드에서는 안내와 단추가 같이 잠깁니다 */
+          if (guestNow()) { UI.toast('체험 모드에서는 코치에게 보낼 수 없어요 · MY › 계정에서 로그인해 주세요', 'error'); return; }
           askFeedback(ask.getAttribute('data-coach-ask'), ctx);
           return;
         }

@@ -80,7 +80,7 @@
     return D.toRow({
       id: id || 'post-bolt-1', type: '소셜', createdAt: U.stamp(), date: U.ymd(),
       nick: nick || '콕집사', text: '이번 주 금요일 저녁에 게스트 모집합니다!', userKey: userKey || 'demo_chi',
-      plan: { topic: '게스트 모집', meet: { when: '11/21(금) 19:00', place: '올림픽체육관', cap: '6' } }
+      plan: { topic: '게스트 모집', meet: { when: '12/31(목) 19:00', place: '올림픽체육관', cap: '6' } }
     });
   }
 
@@ -428,7 +428,7 @@
     var sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
     var css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
     includes(app, 'pendingMatch', '상단 채팅 배지에 매칭 요청 포함');
-    ok(/var VERSION = 'bm-v1.171.0'/.test(sw), 'sw.js');
+    ok(/var VERSION = 'bm-v1.172.0'/.test(sw), 'sw.js');
     includes(css, '.letter {', '편지지 스타일');
     includes(css, '.dmgroupav', '단체방 아이콘 스타일');
   });

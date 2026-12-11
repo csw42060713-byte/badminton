@@ -2275,6 +2275,30 @@
     }).join('') + '</div>';
   }
 
+  /* 끝내는 방식 — 2점 차(듀스) / 선취(듀스 없음) (2026-12-11 아침 점검)
+   *  · 동호인 연습 경기는 '먼저 11점'으로 끝내는 경우가 많은데, 예전에는 11점제도
+   *    10-10부터 2점 차가 날 때까지 계속돼 선취로 끝낼 수 없었습니다.
+   *  · 점수제(11·15·21·25)와 따로 고르고, 고른 값은 일지 메모에도 '선취'로 남깁니다. */
+  function sbRuleSeg(st) {
+    var SB = BM.scoreboard;
+    var sudden = !!(SB && SB.isSudden && SB.isSudden(st));
+    var opts = [{ v: 'deuce', t: '듀스 · 2점 차' }, { v: 'sudden', t: '선취 · 듀스 없음' }];
+    return '<div class="seg seg--wide sb__rule" data-sb-rule role="group" aria-label="세트 끝내는 방식">' +
+      opts.map(function (o) {
+        var on = (o.v === 'sudden') === sudden;
+        return '<button type="button" class="seg__btn' + (on ? ' is-on' : '') + '" data-sb-rule-val="' + o.v + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(o.t) + '</button>';
+      }).join('') + '</div>';
+  }
+
+  /* 헤더 아랫줄 — 몇 세트째 · 종목 · 점수제 (+ 선취면 '선취') */
+  function sbSubText(st) {
+    var SB = BM.scoreboard;
+    var t = (SB && SB.target) ? SB.target(st) : Number(st.mode) || 21;
+    return SB.setNo(st) + '세트 · ' + st.type + ' ' + t + '점제' +
+      (SB.isSudden && SB.isSudden(st) ? ' · 선취' : '');
+  }
+
   /* ============================================================
    * 코트 점수판 — 화면 전체를 쓰는 오버레이 (bm-v1.44.0)
    *  · 코트 옆에 폰을 세워 두고 한 손으로 바로 누르도록 상단(상대)·하단(내 팀)
@@ -2386,7 +2410,8 @@
    *  헤더에는 닫기(×)·가로/세로 보기만 남깁니다. */
   function sbCfgSum(st, fold) {
     var t = (BM.scoreboard && BM.scoreboard.target) ? BM.scoreboard.target(st) : Number(st.mode) || 21;
-    var bits = [t + '점제', st.type];
+    var sudden = !!(BM.scoreboard && BM.scoreboard.isSudden && BM.scoreboard.isSudden(st));
+    var bits = [t + '점제' + (sudden ? ' 선취' : ''), st.type];
     if (st.type !== '단식' && st.partner) bits.push('파트너 ' + st.partner);
     var rt = (BM.scoreboard && BM.scoreboard.rivalText) ? BM.scoreboard.rivalText(st) : String(st.rival || '');
     if (rt) bits.push('상대 ' + rt);
@@ -2425,7 +2450,6 @@
     st.over = SB.winner(st);            /* 끝났는지는 점수에서 바로 나옵니다 */
     var stt = SB.stateText(st);
     var swap = typeof opts.swap === 'boolean' ? opts.swap : sbSwap;
-    var setNo = SB.setNo(st);
     var ss = SB.setScore(st);
     var land = typeof opts.land === 'boolean' ? opts.land : sbIsLand();
     var picker = typeof opts.picker === 'string' ? opts.picker : sbPicker;
@@ -2440,7 +2464,7 @@
       '<header class="sbfull__hdr">' +
         '<button type="button" class="iconbtn sbfull__x" data-sb-close aria-label="점수판 닫기">' + UI.icon('close') + '</button>' +
         '<div class="sbfull__t"><b>코트 점수판</b>' +
-          '<span data-sb-sub>' + setNo + '세트 · ' + U.esc(st.type) + ' ' + mode + '점제</span></div>' +
+          '<span data-sb-sub>' + U.esc(sbSubText(st)) + '</span></div>' +
         '<button type="button" class="sbfull__rot" data-sb-rotate aria-pressed="' + (land ? 'true' : 'false') + '"' +
           ' aria-label="' + U.esc(rotLabel) + '" title="' + U.esc(rotLabel) + '">' +
           UI.icon('rotate') + '<span>' + U.esc(rotLabel) + '</span></button>' +
@@ -2448,7 +2472,7 @@
       '</header>' +
       sbCfgSum(st, fold) +
       '<div class="sbfull__cfg" id="sbfull-cfg" data-sb-cfg>' +
-        '<div class="sb__modes" data-sb-modes>' + sbSeg('mode', SB.MODES || [11, 15, 21, 25], mode, '점제') + sbSeg('type', ['복식', '단식'], st.type, '') + '</div>' +
+        '<div class="sb__modes" data-sb-modes>' + sbSeg('mode', SB.MODES || [11, 15, 21, 25], mode, '점제') + sbSeg('type', ['복식', '단식'], st.type, '') + sbRuleSeg(st) + '</div>' +
         '<div data-sb-teams>' + sbTeams(st, picker, cands) + '</div>' +
         '<p class="sb__state sb__state--' + U.esc(stt.kind) + '" data-sb-state>' + U.esc(stt.text) + '</p>' +
       '</div>' +
@@ -2507,7 +2531,7 @@
     /* 점수제·종목 버튼의 켜짐 표시만 — 노드를 갈아끼우지 않아 타격 위치·포커스가 유지됩니다 */
     function paintSegs(host) {
       if (!host) return;
-      [['mode', sbState.mode], ['type', sbState.type]].forEach(function (pair) {
+      [['mode', sbState.mode], ['type', sbState.type], ['rule', (BM.scoreboard.isSudden && BM.scoreboard.isSudden(sbState)) ? 'sudden' : 'deuce']].forEach(function (pair) {
         var btns = host.querySelectorAll('[data-sb-' + pair[0] + '-val]');
         Array.prototype.forEach.call(btns, function (b) {
           var on = String(b.getAttribute('data-sb-' + pair[0] + '-val')) === String(pair[1]);
@@ -2624,7 +2648,7 @@
         setEl.setAttribute('aria-label', '세트 스코어 ' + ss.text);
       }
       var subEl = host.querySelector('[data-sb-sub]');
-      if (subEl) subEl.textContent = SB.setNo(st) + '세트 · ' + st.type + ' ' + SB.target(st) + '점제';
+      if (subEl) subEl.textContent = sbSubText(st);
       var slot = host.querySelector('[data-sb-setslot]');
       if (slot) {
         var sh = sbSetsHtml(st);
@@ -2835,6 +2859,19 @@
           var modeHost = node.querySelector('[data-sb]');
           paintSegs(modeHost);              /* 버튼 켜짐 표시만 바꾸고 전체를 다시 그리지 않습니다 */
           paintScores('');
+        }
+        return;
+      }
+      if ((el = ev.target.closest('[data-sb-rule-val]'))) {
+        ev.preventDefault();
+        var sudden = el.getAttribute('data-sb-rule-val') === 'sudden';
+        if (sudden !== !!(SB.isSudden && SB.isSudden(sbState))) {
+          sbState = SB.setSudden(sbState, sudden);   /* 점수는 그대로, 규칙만 바뀜 */
+          sync();
+          UI.haptic(6);
+          var ruleHost = node.querySelector('[data-sb]');
+          paintSegs(ruleHost);
+          paintScores('');              /* 규칙 줄·헤더 아랫줄·설정 요약·세트 종료 판정까지 그 자리에서 */
         }
         return;
       }

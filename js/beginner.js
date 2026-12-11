@@ -275,33 +275,46 @@
       '<p class="bgp__count" data-beg-count>' + found.length + '개 용어 표시 중</p>';
   }
 
-  function guideCard(g) {
+  /* 2026-12-11 12:00 점검 — "기술 가이드 5종과 초보자 맞춤 연습 5종이 같은 기술을
+   *  다른 횟수·시간으로 두 번 나열해 헷갈린다"는 지적.
+   *  · 같은 기술의 '① 처음 연습'(쉬운 방법·횟수·포인트)과 '② 기본 가이드'(원문)를
+   *    한 카드 안에 ①→② 순서로 합쳤습니다. 목록은 다섯 기술 한 번씩만 나옵니다.
+   *  · 카드 제목 옆에는 처음 시작할 때 볼 횟수(①)만 적어, 두 기준이 한눈에 겹쳐 보이지 않게 했습니다.
+   *  · 두 단계의 숫자가 다른 이유는 '쉬운 연습으로 몸을 만든 뒤 기본 기준으로 넘어가는 순서'라서이고,
+   *    그 안내를 목록 위에 한 줄로 밝힙니다. */
+  function guideTier(d, g) {
+    return '<div class="bgtier bgtier--start">' +
+      '<p class="bgtier__h"><b>① 처음 연습</b><small>방법 · 횟수 · 포인트</small></p>' +
+      '<dl class="bgd">' +
+      '<dt>방법</dt><dd>' + esc(d.method) + '</dd>' +
+      '<dt>횟수</dt><dd>' + esc(d.sets) + '</dd>' +
+      '<dt>포인트</dt><dd>' + esc(d.point) + '</dd>' +
+      '</dl></div>' +
+      '<div class="bgtier bgtier--next">' +
+      '<p class="bgtier__h"><b>② 기본 가이드</b><small>익숙해지면 이 기준으로</small>' +
+      (g.sets ? '<span class="bgtier__sets">' + esc(g.sets) + '</span>' : '') + '</p>';
+  }
+
+  /* 카드 하나 = 기술 하나 (① 처음 연습 + ② 기본 가이드) */
+  function guideCardMerged(g) {
+    var d = drillForSkill(g.skill);
+    var startSets = (d && d.sets) || g.sets || '';
     var paras = g.paragraphs.map(function (p) {
       return '<p class="bgt__p">' + (p.label ? '<b>' + esc(p.label) + '</b> ' : '') + esc(p.text) + '</p>';
     }).join('');
     return '<details class="bgt bgt--guide" data-beg-guide="' + esc(g.skill) + '">' +
       '<summary class="bgt__sum"><span class="bgt__name">' + esc(g.name) + '</span>' +
-      (g.sets ? '<i class="pill pill--ghost">' + esc(g.sets) + '</i>' : '<i class="bgt__plus" aria-hidden="true">＋</i>') +
-      '</summary><div class="bgt__body">' + paras + '</div></details>';
-  }
-
-  function drillCard(d) {
-    return '<details class="bgt bgt--drill">' +
-      '<summary class="bgt__sum"><span class="bgt__name">' + esc(d.name + ' 연습') + '</span>' +
-      '<i class="pill pill--ghost">' + esc(d.sets) + '</i></summary>' +
-      '<div class="bgt__body"><dl class="bgd">' +
-      '<dt>방법</dt><dd>' + esc(d.method) + '</dd>' +
-      '<dt>횟수</dt><dd>' + esc(d.sets) + '</dd>' +
-      '<dt>포인트</dt><dd>' + esc(d.point) + '</dd>' +
-      '</dl></div></details>';
+      (startSets ? '<i class="pill pill--ghost">처음 ' + esc(startSets) + '</i>' : '<i class="bgt__plus" aria-hidden="true">＋</i>') +
+      '</summary><div class="bgt__body">' +
+      (d ? guideTier(d, g) : '<div class="bgtier bgtier--next">') +
+      paras + '</div></div></details>';
   }
 
   function guideBody() {
     return '' +
       '<p class="bgx__p">' + esc(TUTORIAL.guideIntro) + '</p>' +
-      '<div class="bgp__list">' + SKILL_GUIDE.map(guideCard).join('') + '</div>' +
-      '<h3 class="bgp__h">초보자 맞춤 연습 <small>방법 · 횟수 · 포인트</small></h3>' +
-      '<div class="bgp__list">' + DRILLS.map(drillCard).join('') + '</div>';
+      '<p class="bgx__tiers">다섯 기술 모두 <b>① 처음 연습 → ② 기본 가이드</b> 순서로 한 카드에 모았어요. 횟수가 다르면 ①을 먼저 채우고 ②로 넘어가면 됩니다.</p>' +
+      '<div class="bgp__list">' + SKILL_GUIDE.map(guideCardMerged).join('') + '</div>';
   }
 
   function bodyHtml(tab, query) {

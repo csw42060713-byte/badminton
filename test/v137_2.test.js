@@ -198,7 +198,7 @@
     var old = D.fromRow(D.toRow({
       id: 'old-guest', type: '소셜', createdAt: U.stamp(), date: U.ymd(),
       nick: '코트지기', text: '예전에 올린 글', userKey: 'u_other',
-      plan: { topic: '번개', meet: { when: '11/21(금) 19:00', place: '올림픽체육관', cap: '6' } }
+      plan: { topic: '번개', meet: { when: '12/31(목) 19:00', place: '올림픽체육관', cap: '6' } }
     }));
     eq(D.meetOf(old).place, '올림픽체육관', '예전 글 모집 정보');
     eq(D.groupTitle(old), '게스트 모집 단체방', '예전 글 단체방 이름');
@@ -279,15 +279,15 @@
    * ========================================================= */
   test('v1.37.2 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     var sw = readRoot('sw.js');
-    includes(sw, "var VERSION = 'bm-v1.171.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.172.0'", 'sw.js');
     var app = readRoot('app.js');
-    includes(app, "version: 'v1.171.0'", 'app.js');
+    includes(app, "version: 'v1.172.0'", 'app.js');
     var html = readRoot('index.html');
-    includes(html, 'styles.css?v=20261211-1', '스타일 캐시 키');
+    includes(html, 'styles.css?v=20261211-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.171.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.171.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 167, 'appVersionCode는 그대로');
+    eq(twa.appVersionName, '1.172.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.172.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 168, 'appVersionCode는 그대로');
   });
 
   test('v1.37.2 문서: README·아이디어 노트에 이번 사이클이 남는다', function () {

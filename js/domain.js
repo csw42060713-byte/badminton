@@ -633,6 +633,10 @@
   var BOLT_QUICK = {
     hours: [18, 19, 20, 21],   /* 오늘 이 시간들 */
     nextHours: [19],           /* 내일 이 시간들 */
+    /* 2026-12-11 12:00 점검 — "번개 글쓰기에 시간·체육관 칩은 있는데 몇 명·어느 급수인지 고르는 칩이 없다"
+     *  · 게스트 모집과 같은 값 이름(cap·level)을 썼지만 저장은 지금처럼 본문 글자 앞머리입니다
+     *    (새 시트 칸·Supabase 컬럼 없음). */
+    caps: ['2', '4', '6'],
     tail: '한 게임 하실 분?'
   };
 
@@ -653,19 +657,31 @@
   /* 번개 빠른 선택 값 — 비어 있어도 그냥 글이 됩니다 */
   function normalizeBolt(b) {
     b = b || {};
-    return { when: tidyText(b.when, 20), place: tidyText(b.place, 30) };
+    var out = { when: tidyText(b.when, 20), place: tidyText(b.place, 30), cap: '', level: '' };
+    /* 몇 명 — 게스트 모집과 같은 규칙(1~99) */
+    var cap = String(b.cap == null ? '' : b.cap).replace(/[^0-9]/g, '').slice(0, 3);
+    if (cap) out.cap = String(U.clamp(parseInt(cap, 10), 1, 99));
+    /* 급수 — 정해 둔 칩 중 하나만, '무관'은 빈 값(=적지 않음) */
+    var lv = tidyText(b.level, 10);
+    out.level = (lv && lv !== '무관' && MEET.levelChips.indexOf(lv) >= 0) ? lv : '';
+    return out;
   }
 
   function boltFilled(b) {
     var n = normalizeBolt(b);
-    return !!(n.when || n.place);
+    return !!(n.when || n.place || n.cap || n.level);
   }
 
-  /* 본문 한 줄 — 고른 시간·체육관이 앞에 서고, 쓴 글이 뒤에 이어집니다.
+  /* 고른 칩을 글 앞머리 한 줄로 — '오늘 19시 · 나래울 배드민턴장 · 4명 · 급수 C조' */
+  function boltHead(b) {
+    var n = normalizeBolt(b);
+    return [n.when, n.place, n.cap ? n.cap + '명' : '', n.level ? '급수 ' + n.level : ''].filter(Boolean).join(' · ');
+  }
+
+  /* 본문 한 줄 — 고른 시간·체육관·인원·급수가 앞에 서고, 쓴 글이 뒤에 이어집니다.
    *  · 본문을 비워 두고 칩만 골라도 글이 됩니다(tail 한 줄이 붙습니다). */
   function boltBody(b, text) {
-    var n = normalizeBolt(b);
-    var head = [n.when, n.place].filter(Boolean).join(' · ');
+    var head = boltHead(b);
     var t = String(text == null ? '' : text).trim();
     if (!head) return t;
     return t ? head + ' · ' + t : head + ' · ' + BOLT_QUICK.tail;
@@ -707,7 +723,9 @@
     deleteNoLabel: '그대로 두기',
     /* 2026-12-10 12:00 점검 — 정원이 차기 전에도 글쓴이가 모집을 끝낼 수 있게(조기 마감) */
     closeLabel: '모집 마감하기',
-    reopenLabel: '모집 다시 열기'
+    reopenLabel: '모집 다시 열기',
+    /* 2026-12-11 12:00 점검 — 이미 지난 일시의 모집 글(참여 신청을 받지 않음) */
+    endedLabel: '종료'
   };
 
   function normalizeTopic(v) {
@@ -934,6 +952,23 @@
     var hm = s.split(':');
     var at = new Date(base.getFullYear(), base.getMonth(), base.getDate(), +hm[0], +hm[1]).getTime();
     return at <= base.getTime();
+  }
+
+  /* 모집 일시가 이미 지나 끝났는지 (2026-12-11 12:00 점검)
+   *  "12/10(목) 19:00~21:00 처럼 이미 지난 글도 진행 중인 글처럼 보인다"
+   *  · 적힌 한 줄(meet.when)을 그대로 읽어 마지막 시각(끝 시간 → 없으면 시작 시간 → 없으면 그날 23:59)과 견줍니다.
+   *  · 날짜를 읽지 못한 글('일시는 문의해서 정해요' 등)은 false — 지났다고 단정하지 않습니다.
+   *  · 마감(정원·직접 마감)과는 다른 값입니다. 지난 글은 피드에 남기고 '종료'로 흐리게 보여 줍니다. */
+  function meetEnded(m, now) {
+    var when = m && m.when ? String(m.when) : '';
+    if (!when) return false;
+    var base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+    var p = whenParse(when, base);
+    var d = U.parseYmd(p.date);
+    if (!d || U.ymd(d) !== p.date) return false;
+    var hm = String(p.end || p.start || '23:59').split(':');
+    var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hm[0], +hm[1]).getTime();
+    return at < base.getTime();
   }
 
   /* 적힌 글자에서 날짜·시간을 다시 꺼냅니다 (예전 자유 입력도 칸에 채워 고칠 수 있게)
@@ -1215,7 +1250,9 @@
       full: cap > 0 && count >= cap,
       /* 2026-12-10 12:00 점검 — 글쓴이가 정원 전에 직접 끝낸 조기 마감 */
       manual: !!(m && m.closed),
-      closed: (cap > 0 && count >= cap) || !!(m && m.closed)
+      closed: (cap > 0 && count >= cap) || !!(m && m.closed),
+      /* 2026-12-11 12:00 점검 — 일시가 이미 지난 모집(참여 신청 대신 '종료') */
+      ended: meetEnded(m)
     };
   }
 
@@ -4093,13 +4130,13 @@
     POST_TOPICS: POST_TOPICS, MEET: MEET, BOLT: BOLT, LEGACY_TOPICS: LEGACY_TOPICS, normalizeTopic: normalizeTopic, topicOf: topicOf,
     /* 2026-12-09 12:00 점검 — ⚡ 번개 글쓰기 빠른 선택 (시간·내 체육관) */
     BOLT_QUICK: BOLT_QUICK, boltQuickWhens: boltQuickWhens, normalizeBolt: normalizeBolt,
-    boltFilled: boltFilled, boltBody: boltBody,
+    boltFilled: boltFilled, boltHead: boltHead, boltBody: boltBody,
     tidyDayGap: tidyDayGap,
     /* v1.79 — 커뮤니티 '체육관 후기'(바닥·조명·주차·샤워) */
     GYM_REVIEW: GYM_REVIEW, normalizeGymReview: normalizeGymReview, gymReviewFilled: gymReviewFilled,
     gymReviewOf: gymReviewOf, gymReviewText: gymReviewText, gymReviewBody: gymReviewBody,
     normalizeMeet: normalizeMeet, meetFilled: meetFilled, meetOf: meetOf, meetText: meetText, meetFeeText: meetFeeText,
-    meetCap: meetCap, meetMembers: meetMembers, meetStatus: meetStatus,
+    meetCap: meetCap, meetMembers: meetMembers, meetStatus: meetStatus, meetEnded: meetEnded,
     /* 모집 일시 고르기 (bm-v1.48.0) */
     meetWhen: {
       parse: whenParse, compose: whenCompose, dateLabel: whenDateLabel,

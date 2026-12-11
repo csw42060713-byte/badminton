@@ -156,7 +156,9 @@
     includes(html, 'data-boltwhen-val="오늘 20시"', '오늘 20시 칩');
     includes(html, 'data-boltwhen-val="내일 19시"', '내일 19시 칩');
     includes(html, 'data-boltgym-val="나래울 배드민턴장"', '내 체육관 칩');
-    includes(html, '시간이나 체육관을 고르면', '미리보기 안내');
+    includes(html, '시간·체육관·인원·급수를 고르면', '미리보기 안내');
+    includes(html, 'data-boltcap-val="4"', '몇 명 칩');
+    includes(html, 'data-boltlevel-val="C조"', '급수 칩');
     /* 번개가 아닌 말머리에서는 접혀 있습니다 */
     st.ui.composerTopic = '자유';
     includes(COM.render(st, { now: new Date(2026, 11, 9, 18, 40) }), 'data-boltform hidden', '다른 말머리에서는 접힘');
