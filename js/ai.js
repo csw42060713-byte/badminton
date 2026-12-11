@@ -265,6 +265,19 @@
  *        → 스매시가 뜨거나 네트에 걸릴 때 '타점이 몸 뒤/낮은 쪽으로 밀렸는지'를 먼저 보는 근거.
  * [WANG98] Wang H-S.(王鶴森) 등, ISBS 1998 (대만 엘리트 7명) — 타점이 신장의 145%(스매시)·159%(점프 스매시).
  *        같은 방향의 값이라 앱은 '타점은 키의 1.4~1.6배'로만 화면에 씁니다(js/pose.js 와 같은 기준).
+ * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J., <Adjusted Landing Technique Reduces the
+ *        Load on the Achilles Tendon in Badminton Players>, Journal of Sports Science and Medicine 21(2):224-232,
+ *        2022 (DOI: 10.52082/jssm.2022.224 · PMC9157523) — 덴마크 남자 20명(동호인 10 · 엘리트 10), 3D 동작분석·힘판.
+ *        포핸드 점프 스트로크(후위) 뒤 라켓 반대발로 내려앉는 착지를 두 가지로 비교했습니다.
+ *        · 습관 착지(발 정면, 중립): 착지 다리 바깥 회전 22±21°, 아킬레스건 최대 부하 67.7±18.9 N/kg.
+ *        · 시저스 킥 착지(발을 바깥으로 열기): 78±10° (p < 0.001, d = 2.34),
+ *          아킬레스건 최대 부하 50±14 N/kg (p = 0.005, d = 1.17) → 약 25% 감소.
+ *        · 엘리트 10명의 시저스 킥: 발 82±4°, 부하 55.3±10.7 N/kg — 동호인이 자세만 바꿔도 엘리트와 비슷해졌습니다.
+ *        · 절대 부하 5,278±1,227 N → 3,960±1,181 N(p = 0.003). 점프 높이·앞으로 나가는 속도는 그대로였습니다.
+ *        · 이 연구는 통증·부상 이력이 없는 선수들이 라켓·셔틀 없이 실험실에서 점프 동작만 한 실험이고,
+ *          저자들도 '부상 위험이 실제로 줄었다'까지는 아직 확인이 필요하다고 적었습니다.
+ *        → 앱은 '점프 스매시 착지에서 라켓 반대발을 70~80° 바깥으로 열고 1초 버티기'로만 안내하고,
+ *          N/kg·p값·DOI는 stats와 맨 아래 참고 논문 한 줄에만 둡니다. 실존 선수 이름은 쓰지 않습니다.
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -2463,6 +2476,270 @@
       source: PUSH_OFF.source,
       sourceShort: PUSH_OFF.sourceShort,
       stats: PUSH_OFF_STATS
+    };
+  }
+
+  /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
+   * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
+   *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
+   *   21(2):224-232 (DOI: 10.52082/jssm.2022.224 · PMC9157523) — 덴마크 남자 20명(동호인 10 · 엘리트 10),
+   *   3D 동작분석·힘판으로 포핸드 점프 스트로크(후위) 뒤 라켓 반대발 착지를 비교했습니다.
+   *     · 습관 착지(발 정면·중립) — 다리 바깥 회전 22±21°, 아킬레스건 최대 부하 67.7±18.9 N/kg
+   *     · 시저스 킥 착지(발 바깥으로 열기) — 78±10° (p < 0.001, d = 2.34),
+   *       부하 50±14 N/kg (p = 0.005, d = 1.17) → 약 25% 감소. 점프 높이·앞으로 나가는 속도는 그대로.
+   *     · 엘리트 10명 시저스 킥 — 발 82±4°, 부하 55.3±10.7 N/kg (동호인이 자세만 바꿔도 엘리트와 비슷해짐)
+   *     · 절대 부하 5,278±1,227 N → 3,960±1,181 N (p = 0.003)
+   *   → 코트에서는 '라켓 반대발 발끝을 70~80° 바깥으로 열고 1초 버티기'로만 안내하고,
+   *     N/kg·p값·DOI는 stats와 맨 아래 참고 논문 한 줄에만 둡니다.
+   *   주의 ① 이 각도는 '점프 스매시 뒤 착지(라켓 반대발)' 이야기입니다. 앞으로 딛는 런지 발은
+   *     기존 관절 보호([WEN25] toe-out 20° 안팎) 그대로 — 카드 안에서 둘을 구분해 적습니다.
+   *   주의 ② 연구는 통증·부상 이력이 없는 선수가 라켓·셔틀 없이 실험실에서 점프 동작만 한 실험이고,
+   *     저자들도 '부상 위험이 실제로 줄었다'까지는 아직 확인이 필요하다고 적었습니다.
+   * 발동: 점프/스매시 훈련(done 스매시·풋워크) · 아킬레스건·발목·종아리 통증(오늘/최근 일지) ·
+   *       스매시·풋워크 약점 · 메모(점프·착지·시저스·아킬레스·발끝·랜딩) · 점프/스매시 고강도(강도 8+·90분+).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var LANDING_ACHILLES = {
+    title: '점프 착지 발 각도 · 아킬레스건 보호',
+    label: '착지 교정 · 약 10분',
+    minutes: 10,
+    footOutDeg: [70, 80],       /* 코트에서 쓰는 발끝 바깥 각도 */
+    holdSec: 1,                 /* 착지 후 버티기 */
+    painSafeMax: 3,             /* 통증 3/10 이하에서만 연습 */
+    trainDone: ['스매시', '풋워크'],
+    weakWords: ['스매시', '풋워크'],
+    noteWords: ['점프', '착지', '착륙', '시저스', '아킬레스', '발끝', '랜딩'],
+    painAreas: ['아킬레스건', '발목', '종아리'],
+    hardIntensity: 8,
+    longMinutes: 90,
+    /* [KALD22] 원문 수치 — 화면에는 25%·70~80°만, 나머지는 stats */
+    neutralDeg: 22, neutralSd: 21,
+    scissorDeg: 78, scissorSd: 10,
+    eliteDeg: 82, eliteSd: 4,
+    forceNeutral: 67.7, forceNeutralSd: 18.9,
+    forceScissor: 50, forceScissorSd: 14,
+    eliteForce: 55.3, eliteForceSd: 10.7,
+    reducePct: 25,
+    pValue: 0.005,
+    effectD: 1.17,
+    absNeutralN: 5278, absScissorN: 3960,
+    recN: 10, eliteN: 10,
+    source: 'Kaldau, Nedergaard, Hölmich & Bencke, Journal of Sports Science and Medicine 21(2):224-232, 2022 ' +
+      '(DOI: 10.52082/jssm.2022.224)',
+    sourceShort: '참고 논문 · Kaldau 2022 J Sports Sci Med (점프 스매시 착지 발 각도 — 아킬레스건 부하 25%↓)',
+    tiers: {
+      low: {
+        label: '초심·D조·C조',
+        step1: '8회 × 2세트', step2: '8개 × 2세트', step3: '6개 × 2세트',
+        line: '초심·D조·C조는 점프 없이 제자리에서 발끝만 열어 착지하는 1단계부터 — 1초 멈춰 설 때 발이 안쪽으로 돌아오지 않는 것만 보세요.'
+      },
+      mid: {
+        label: 'B조·A조',
+        step1: '10회 × 3세트', step2: '10개 × 3세트', step3: '8개 × 3세트',
+        line: 'B조·A조는 낮은 토스로 2단계까지 3세트 — 10개 중 몇 개에서 발이 안쪽으로 돌아왔는지 세어 두세요.'
+      },
+      high: {
+        label: '선수부·자강',
+        step1: '12회 × 3세트', step2: '12개 × 3세트', step3: '10개 × 3세트',
+        line: '선수부·자강은 후위 점프 스매시로 3단계까지 — 마지막 세트는 지친 상태에서 착지 발이 정면으로 돌아오는지 보세요.'
+      }
+    }
+  };
+  var LANDING_ACHILLES_STATS = {
+    minutes: LANDING_ACHILLES.minutes,
+    footOutDeg: LANDING_ACHILLES.footOutDeg,
+    holdSec: LANDING_ACHILLES.holdSec,
+    painSafeMax: LANDING_ACHILLES.painSafeMax,
+    neutralDeg: LANDING_ACHILLES.neutralDeg, neutralSd: LANDING_ACHILLES.neutralSd,
+    scissorDeg: LANDING_ACHILLES.scissorDeg, scissorSd: LANDING_ACHILLES.scissorSd,
+    eliteDeg: LANDING_ACHILLES.eliteDeg, eliteSd: LANDING_ACHILLES.eliteSd,
+    forceNeutral: LANDING_ACHILLES.forceNeutral, forceNeutralSd: LANDING_ACHILLES.forceNeutralSd,
+    forceScissor: LANDING_ACHILLES.forceScissor, forceScissorSd: LANDING_ACHILLES.forceScissorSd,
+    eliteForce: LANDING_ACHILLES.eliteForce, eliteForceSd: LANDING_ACHILLES.eliteForceSd,
+    reducePct: LANDING_ACHILLES.reducePct,
+    pValue: LANDING_ACHILLES.pValue, effectD: LANDING_ACHILLES.effectD,
+    absNeutralN: LANDING_ACHILLES.absNeutralN, absScissorN: LANDING_ACHILLES.absScissorN,
+    recN: LANDING_ACHILLES.recN, eliteN: LANDING_ACHILLES.eliteN,
+    tiers: 3
+  };
+  /* 급수 → 착지 교정 단계 (low 초심·D조·C조 / mid B조·A조 / high 선수부·자강) */
+  function landingTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 2 ? 'low' : (tier >= 5 ? 'high' : 'mid');
+  }
+
+  /* landingGuide(painList, weakSkills, ctx)
+   *   ctx: { intensity, minutes, done, note, level, todayPains, painLast }
+   *   → { on, level:'pain'|'past'|'note'|'weak'|'hard'|'train', title, label, minutes, tier, tierLabel,
+   *       why[], reason, steps[], cue[], advice, brief, short, rehabLine, line, note, source, sourceShort, stats }
+   * 통증(아킬레스건·발목·종아리) 또는 점프/스매시 고강도면 '브레이크' 단계로,
+   * 그 밖(훈련·약점·메모)은 착지 교정만 안내합니다. 조건이 없으면 꺼집니다. */
+  function landingGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var done = (ctx.done || []).filter(Boolean).map(String);
+    var noteText = String(ctx.note || '');
+    var intensity = ctx.intensity == null ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null ? null : Number(ctx.minutes);
+
+    var hot = pains.filter(function (p) { return LANDING_ACHILLES.painAreas.indexOf(p) >= 0; });
+    /* 오늘 직접 고른 부위인지 — 최근 일지에서 가져온 통증이면 '오늘'로 적지 않습니다 */
+    var hotToday = hot.filter(function (p) {
+      return ctx.todayPains == null || ctx.todayPains.indexOf(p) >= 0;
+    });
+    var word = '';
+    for (var i = 0; i < LANDING_ACHILLES.noteWords.length; i++) {
+      if (noteText.indexOf(LANDING_ACHILLES.noteWords[i]) >= 0) { word = LANDING_ACHILLES.noteWords[i]; break; }
+    }
+    var weakSkill = '';
+    for (var j = 0; j < weak.length && !weakSkill; j++) {
+      var w = String(weak[j]);
+      for (var k = 0; k < LANDING_ACHILLES.weakWords.length; k++) {
+        if (w.indexOf(LANDING_ACHILLES.weakWords[k]) >= 0) { weakSkill = w; break; }
+      }
+    }
+    var trainWord = '';
+    for (var d = 0; d < done.length && !trainWord; d++) {
+      for (var e = 0; e < LANDING_ACHILLES.trainDone.length; e++) {
+        if (done[d].indexOf(LANDING_ACHILLES.trainDone[e]) >= 0) { trainWord = LANDING_ACHILLES.trainDone[e]; break; }
+      }
+    }
+    var hardDay = intensity != null && intensity >= LANDING_ACHILLES.hardIntensity;
+    var longDay = minutes != null && minutes >= LANDING_ACHILLES.longMinutes;
+    var hardJump = !!trainWord && (hardDay || longDay);
+
+    var on = !!hot.length || !!word || !!weakSkill || !!hardJump || !!trainWord;
+    var level = '';
+    if (hotToday.length) level = 'pain';
+    else if (hot.length) level = 'past';
+    else if (word) level = 'note';
+    else if (weakSkill) level = 'weak';
+    else if (hardJump) level = 'hard';
+    else if (trainWord) level = 'train';
+
+    var tier = landingTierOf(ctx.level);
+    var t = LANDING_ACHILLES.tiers[tier];
+    var deg = LANDING_ACHILLES.footOutDeg[0] + '~' + LANDING_ACHILLES.footOutDeg[1] + '도';
+
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        why: [], reason: '', steps: [], cue: [], advice: '', brief: '', short: '', rehabLine: '', line: '',
+        note: '', source: '', sourceShort: '', stats: LANDING_ACHILLES_STATS
+      };
+    }
+
+    var why = [];
+    if (hotToday.length) why.push('오늘 ' + hotToday.join('·') + ' 통증');
+    else if (hot.length) why.push('최근 일지 ' + hot.join('·') + ' 통증');
+    if (word) why.push('메모 ‘' + word + '’');
+    if (weakSkill) why.push(weakSkill + ' 약점');
+    if (trainWord) why.push('점프·' + trainWord + ' 훈련');
+    if (hardJump && longDay) why.push(minutes + '분');
+    else if (hardJump && hardDay) why.push('강도 ' + intensity);
+
+    /* 왜 발끝인지 — 코트 말로 (논문 용어·N/kg 없음) */
+    var base = '포핸드 점프 스트로크 뒤 발을 정면으로 딛으면 아킬레스건에 걸리는 힘이 커져요. ' +
+      '같은 점프라도 라켓 반대발을 바깥으로 열어 딛는 시저스 킥 착지로 바꾸면 아킬레스건에 걸리는 힘이 25%쯤 줄고, 점프 높이와 앞으로 나가는 속도는 그대로였습니다(동호인 10명 실측).';
+
+    var reason = '';
+    if (level === 'pain') {
+      reason = '오늘 ' + hotToday.join('·') + '을 아픈 부위로 남겼어요. ' + PAIN_RULE.stop + ' ' + base +
+        ' 통증이 ' + LANDING_ACHILLES.painSafeMax + '/10 이하로 내려온 뒤에 아래 착지 연습을 시작하세요.';
+    } else if (level === 'past') {
+      reason = painRecentLine(hot, ctx.painLast && ctx.painLast[hot[0]]) + ' ' + base +
+        ' 오늘 그 부위가 ' + LANDING_ACHILLES.painSafeMax + '/10 이하로 괜찮다면 착지 연습으로 확인하세요.';
+    } else if (level === 'note') {
+      reason = '오늘 메모에 ‘' + word + '’라고 적었어요. ' + base +
+        ' 오늘은 점프 뒤에 발끝이 어디를 향하는지 한 번만 확인해 보세요.';
+    } else if (level === 'weak') {
+      reason = '오늘 ' + withJosa(weakSkill, '을', '를') + ' 약점으로 골랐어요. ' + base +
+        (weakSkill.indexOf('풋워크') >= 0
+          ? ' 착지에서 발이 바깥으로 열려야 다음 발이 바로 나가서, 풋워크가 늦는 것도 여기서 갈리는 경우가 많아요.'
+          : ' 스매시를 더 세게 치기 전에, 착지에서 발이 열려 다음 동작으로 바로 이어지는 게 먼저예요.');
+    } else if (level === 'hard') {
+      reason = '오늘 점프·' + trainWord + '를 ' +
+        (hardDay ? '강도 ' + intensity + '로' : minutes + '분 하면서') + ' 지친 상태까지 몰아붙였어요. ' + base +
+        ' 지친 끝에 착지가 정면으로 돌아오면 아킬레스건에 그만큼 부담이 몰리니, 마지막 세트일수록 발끝을 보세요.';
+    } else {
+      reason = '오늘 ' + trainWord + ' 훈련을 했어요. ' + base +
+        (trainWord === '풋워크'
+          ? ' 코트 마치기 전 10분만 착지 연습을 넣어 두면 다음 발이 더 빨리 나갑니다.'
+          : ' 코트 마치기 전 10분만 착지 연습을 넣어 두면 다음 점프 스매시 날이 편해집니다.');
+    }
+
+    /* 코트에서 바로 쓰는 포인트 — 켜진 이유와 상관없이 같은 3가지를 짚습니다 */
+    var cue = [
+      '점프 스매시 뒤 내려올 때 라켓 반대발 발끝을 몸이 가는 방향에서 바깥으로 ' + deg + ' 열어 딛으세요. 발바닥 전체로 소리를 죽이며 내려앉고, 무릎은 발끝과 같은 방향으로.',
+      '공을 치면서 상체를 한 번 돌려 주면 착지 발이 저절로 바깥으로 열립니다 — 연구에서도 이 상체 회전이 착지 발 각도를 만들어 준다고 짚었어요. 몸을 뒤로 젖히며 버티면 발이 정면으로 돌아옵니다.',
+      '착지한 자리에서 ' + LANDING_ACHILLES.holdSec + '초 멈춰 서 보세요. 발이 안쪽으로 돌아오거나 발목이 안으로 꺾이면 지금 습관이 그대로 나온 것이에요.',
+      '이 ' + deg + '는 점프 스매시 뒤 착지(라켓 반대발) 이야기예요. 앞으로 딛는 런지 발은 관절 보호 카드처럼 몸이 가는 방향~조금 바깥(20도 안팎)으로 — 런지 발을 ' + deg + ' 열라는 뜻은 아닙니다.',
+      '아킬레스건·발목이 아픈 날은 점프 스매시를 빼고 맨몸 1단계(제자리 착지)만, 통증 ' +
+        LANDING_ACHILLES.painSafeMax + '/10 이하에서 하세요.'
+    ];
+
+    var steps = [
+      {
+        name: '① 맨몸 제자리 시저스 킥 착지 — 발끝 바깥 ' + deg,
+        sets: t.step1,
+        how: '공 없이 제자리에서 점프 스매시처럼 팔을 휘두르며 가볍게 뛰었다가 라켓 반대발로 착지합니다. 내려오기 전에 발끝을 ' + deg +
+          ' 열어 두고 발바닥 전체로 내려앉아 ' + LANDING_ACHILLES.holdSec + '초 멈춰 서기. 발이 안쪽으로 돌아오면 그 동작은 세지 말고 다시 — ' + t.step1 + '.'
+      },
+      {
+        name: '② 낮은 셔틀 토스 후 시저스 킥 착지 + ' + LANDING_ACHILLES.holdSec + '초 정지',
+        sets: t.step2,
+        how: '파트너가 낮게 올려 주는 공을 후위에서 점프 스매시로 치고, ①과 같은 방법으로 착지해 ' + LANDING_ACHILLES.holdSec +
+          '초 정지합니다. 정지가 흔들리면 그 공은 다시 — ' + t.step2 + '.'
+      },
+      {
+        name: '③ 후위 클리어·스매시로 이어 붙이기',
+        sets: t.step3,
+        how: '착지 후 ' + LANDING_ACHILLES.holdSec + '초 정지에서 바로 스플릿 스텝 → 첫발까지 붙입니다. 마지막 5개는 지친 상태에서 — 피곤할수록 착지 발이 정면으로 돌아오는지 보세요. ' + t.step3 + '.'
+      }
+    ];
+
+    var brake = level === 'pain' || level === 'past' || level === 'hard';
+    var advice = brake
+      ? '오늘은 점프 스매시 개수를 절반으로 줄이고, 착지는 발바닥 전체로 소리를 죽여 내려앉으세요. 착지에서 발목이 안쪽으로 꺾이거나 아프면 그 세트에서 끝내세요. ' + t.step2 + '부터.'
+      : '점프 스매시 개수는 그대로 두고, 착지에서 ' + deg + ' 열기 → ' + LANDING_ACHILLES.holdSec +
+        '초 정지 하나만 확인하세요. 단계별로 ' + t.step1 + ' → ' + t.step2 + ' → ' + t.step3 + '.';
+
+    var brief = '';
+    if (brake) {
+      brief = '점프 착지 — 라켓 반대발 발끝을 ' + deg + ' 열고 ' + LANDING_ACHILLES.holdSec + '초 정지하면 아킬레스건 부하가 25% 줄어요. 오늘은 점프 스매시 절반으로.';
+    } else if (level === 'note') {
+      brief = '점프 착지 — 「' + withJosa(word, '」이', '」가') + ' 남은 날은 착지 발끝 ' + deg + ' → ' + LANDING_ACHILLES.holdSec + '초 정지로 확인하세요.';
+    } else {
+      brief = '점프 착지 — 착지 발끝을 ' + deg + ' 열고 ' + LANDING_ACHILLES.holdSec + '초 정지(' + t.label + ' ' + t.step1 + ').';
+    }
+
+    return {
+      on: true,
+      level: level,
+      title: LANDING_ACHILLES.title,
+      label: LANDING_ACHILLES.label,
+      minutes: LANDING_ACHILLES.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      brake: brake,
+      why: why,
+      reason: reason,
+      steps: steps,
+      cue: cue,
+      advice: advice,
+      brief: brief,
+      short: '착지에서 라켓 반대발 발끝을 ' + deg + ' 바깥으로 열고 ' + LANDING_ACHILLES.holdSec + '초 정지 — 아킬레스건 부하를 25% 줄이는 방법이에요.',
+      line: t.line,
+      /* 맞춤처방(회복)에 한 줄로 들어가는 문장 */
+      rehabLine: '점프 착지 — 라켓 반대발 발끝 ' + deg + ' 열고 ' + LANDING_ACHILLES.holdSec + '초 정지(' + t.label + ' ' + t.step2 + ').',
+      note: '이 연구는 통증·부상 이력이 없는 동호인·엘리트 20명이 실험실에서 라켓 없이 점프 동작만 한 실험이에요. ' +
+        '자세를 바꾸면 부하가 줄어드는 것까지 확인됐고, 부상이 실제로 줄어드는지는 더 확인이 필요합니다. ' +
+        '통증이 3일 넘게 이어지거나 아침에 발뒤꿈치가 뻣뻣하면 진료를 먼저 받으세요.',
+      source: LANDING_ACHILLES.source,
+      sourceShort: LANDING_ACHILLES.sourceShort,
+      stats: LANDING_ACHILLES_STATS
     };
   }
 
@@ -4901,6 +5178,12 @@
     var pushOff = pushOffGuide(painList, realWeak, {
       note: noteText, level: level, todayPains: painToday, painLast: painLast
     });
+    /* 점프 착지 발 각도·아킬레스건 보호 (bm-v1.171.0) — 점프/스매시 훈련·아킬레스건/발목/종아리 통증·
+     * 스매시/풋워크 약점·점프/착지 메모·점프/스매시 고강도(강도 8+·90분+)에 켜집니다. */
+    var landing = landingGuide(painList, realWeak, {
+      intensity: intensity, minutes: minutes, done: done, note: noteText, level: level,
+      todayPains: painToday, painLast: painLast
+    });
     /* 리시브 첫발 0.18초 (bm-v1.162.0) — 서브·리시브·드라이브 약점이나 최근 경기 흐름이 좋지 않은 날.
      * 머리가 지친 날(mental)이면 방향 미리 읽기·호흡 루틴을 큐에 더합니다. */
     var serveReturn = serveReturnGuide(painList, realWeak, {
@@ -5106,6 +5389,29 @@
     if (deception.on && deception.level !== 'skill') {
       insights.push({ icon: 'weak', label: '기만 — 같은 자세, 다른 타구', detail: deception.brief });
     }
+    /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
+     * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
+     * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
+    if (landing.on && landing.level === 'weak') {
+      insights.splice(frontAt++, 0, { icon: 'weak', label: LANDING_ACHILLES.title, detail: landing.brief });
+    }
+    if (landing.on && (landing.level === 'pain' || landing.level === 'past')) {
+      /* 오늘/최근 통증 줄 바로 뒤에 붙입니다 — 통증 문장을 밀어내지 않고 다음 줄로 읽히게 */
+      var painLine = { icon: 'alert', label: LANDING_ACHILLES.title, detail: landing.brief };
+      var painAt = -1;
+      for (var pi = 0; pi < insights.length; pi++) {
+        var pl = String(insights[pi].label || '');
+        if (pl.indexOf('오늘 통증') === 0 || pl.indexOf('반복 통증') === 0) painAt = pi;
+      }
+      if (painAt >= 0) insights.splice(painAt + 1, 0, painLine);
+      else insights.push(painLine);
+    }
+    if (landing.on && landing.level === 'hard') {
+      insights.push({ icon: 'alert', label: LANDING_ACHILLES.title, detail: landing.brief });
+    }
+    if (landing.on && landing.level === 'note') {
+      insights.push({ icon: 'gauge', label: LANDING_ACHILLES.title, detail: landing.brief });
+    }
     if (pace.level === 'brake' && load.zone) {
       /* 부하 조언에도 같은 브레이크 문구를 맨 앞에 둡니다 */
       load.tips = [SELF_PACE.brake].concat(load.tips || []).slice(0, 2);
@@ -5141,6 +5447,11 @@
     }
     /* 기만 카드 — 오늘 고른 약점·메모 둘 다 '오늘 적은 것'이라 3번 자리(오늘 고른 약점)로 둡니다 */
     if (deception.on) pinAt('기만 — 같은 자세, 다른 타구', 3);
+    /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
+    if (landing.on) {
+      pinAt(LANDING_ACHILLES.title,
+        (landing.level === 'pain' || landing.level === 'past') ? 0 : (landing.level === 'hard' ? 2 : 3));
+    }
     if (smashPoint.on) pinAt('스매시 타점·점프 힘', (smashPoint.level === 'note' || hasWeakWord(todayWeak, SMASH_POINT.weakWords)) ? 3 : 4);
     var insRank = function (it) {
       var l = String(it.label || '');
@@ -5261,6 +5572,7 @@
      * 기존 여섯 줄(멈춤 기준·부위별 관리·강도 안내)을 밀어내지 않게, 자리가 있을 때만 한 줄 더합니다.
      * 처방 내용은 카드(일지 화면)가 그대로 보여 주고, 통증·부하가 겹쳐 자리가 없으면 카드만 남깁니다. */
     var careAdd = [];
+    if (landing.on) careAdd.push(landing.rehabLine);
     if (serveReturn.on) careAdd.push(serveReturn.rehabLine);
     if (deception.on) careAdd.push(deception.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
@@ -5373,6 +5685,8 @@
       /* bm-v1.156.0 — 몸통 코어·허리 보호 · 스플릿 스텝 반대발 밀기 */
       trunk: trunk,
       pushOff: pushOff,
+      /* bm-v1.171.0 — 점프 착지 발 각도·아킬레스건 보호 */
+      landing: landing,
       /* bm-v1.162.0 — 리시브 첫발 0.18초 · 어깨 안쪽 회전·감속 프로그램 */
       serveReturn: serveReturn,
       gird: gird,
@@ -5439,6 +5753,9 @@
     /* bm-v1.156.0 — 몸통 코어 안정화·허리 과신전 보호 · 스플릿 스텝 0.3초 반대발 밀기 */
     trunkGuide: trunkGuide, TRUNK_CORE: TRUNK_CORE, TRUNK_CORE_STATS: TRUNK_CORE_STATS,
     pushOffGuide: pushOffGuide, PUSH_OFF: PUSH_OFF, PUSH_OFF_STATS: PUSH_OFF_STATS, pushTierOf: pushTierOf,
+    /* bm-v1.171.0 — 점프 착지 발 각도·아킬레스건 보호 */
+    landingGuide: landingGuide, LANDING_ACHILLES: LANDING_ACHILLES,
+    LANDING_ACHILLES_STATS: LANDING_ACHILLES_STATS, landingTierOf: landingTierOf,
     /* bm-v1.162.0 — 리시브 첫발 0.18초 · 어깨 안쪽 회전(GIRD)·감속(FR240) 프로그램 */
     serveReturnGuide: serveReturnGuide, SERVE_RETURN: SERVE_RETURN, SERVE_RETURN_STATS: SERVE_RETURN_STATS,
     serveTierOf: serveTierOf,

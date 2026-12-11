@@ -105,7 +105,7 @@
   test('v1.161 저장: savePoster 는 미리보기 시트를 연다(예전처럼 공유창/다운로드로 바로 넘기지 않음)', function () {
     var src = readRoot('js/racketcustom.js');
     includes(src, 'function savePoster(host, ctx, btn)', '저장 함수');
-    /* bm-v1.170.0 — 그림 만들기를 setTimeout 한 번 건너뛰며 들여쓰기가 깊어져 제목 줄만 확인합니다 */
+    /* bm-v1.171.0 — 그림 만들기를 setTimeout 한 번 건너뛰며 들여쓰기가 깊어져 제목 줄만 확인합니다 */
     includes(src, 'BM.ui.openSheet({', '미리보기 시트');
     includes(src, "title: '📱 폰 배경화면 저장'", '미리보기 시트 제목');
     includes(src, 'makePosterCanvas(state)', '지금 라켓 그대로 그림');
@@ -125,7 +125,7 @@
 
   test('v1.161 저장: 그림을 그리는 동안 단추를 잠그고(aria-busy) 끝나면 푼다', function () {
     var src = readRoot('js/racketcustom.js');
-    /* bm-v1.170.0 (Day 22) — 잠금·진행 문구·되돌리기를 pressBusy 한 곳으로 모읍니다 */
+    /* bm-v1.171.0 (Day 22) — 잠금·진행 문구·되돌리기를 pressBusy 한 곳으로 모읍니다 */
     includes(src, 'function pressBusy(btn, label)', '처리 중 잠금 도우미');
     includes(src, "btn.setAttribute('aria-busy', 'true');", '처리 중 잠금');
     includes(src, 'btn.disabled = true;', '잠금');
@@ -228,15 +228,15 @@
    * ========================================================= */
 
   test('v1.161 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.170.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.170.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.170.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.170.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261210-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.171.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.171.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.171.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.171.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261211-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.170.0', 'TWA 이름');
-    eq(twa.appVersion, '1.170.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 166, 'TWA 코드(직전 154 + 1)');
+    eq(twa.appVersionName, '1.171.0', 'TWA 이름');
+    eq(twa.appVersion, '1.171.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 167, 'TWA 코드(직전 154 + 1)');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('README.md'), '배경화면 저장이 안 되던 문제', 'README 제목');
     includes(readRoot('test/run.js'), 'test/v1161.test.js', '테스트 목록');
