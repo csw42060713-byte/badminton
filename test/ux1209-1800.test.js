@@ -196,6 +196,8 @@
     includes(html, 'data-sc-design="smash"', '디자인은 그대로');
   });
 
+  /* 2026-12-11 18:00 점검 — 저장 직후 큰 단추 두 개가 나란히 서던 자리를 한 카드로 정리했습니다.
+   *  · 큰 단추 = 방금 저장한 오늘 기록, 지난 운동 = 같은 카드 아래 작은 한 줄. */
   test('12-09 일지: 방금 저장한 오늘 기록을 그대로 채우는 줄이 함께 선다', function () {
     var todayRec = rec(U.ymd(), { cond: 6, minutes: 40, done: ['상체 스트록'] });
     var st = stateOf({}, {
@@ -203,15 +205,18 @@
       ui: { tab: 'log', lastSavedLog: todayRec }
     });
     var bar = BM.views.log.quickFillBar(st);
-    includes(bar, '지난 운동 그대로 채우기', '어제 기록은 그대로');
+    includes(bar, '지난 운동 그대로 채우기', '지난 운동은 작은 줄로 남는다');
     includes(bar, '방금 저장한 오늘 기록 그대로 채우기', '방금 저장한 기록 줄');
     includes(bar, 'data-act="quick-fill-last"', '누르면 방금 저장한 기록으로');
-    includes(bar, 'quickfill--pair', '두 줄임을 알리는 클래스');
-    ok(bar.indexOf('지난 운동 그대로 채우기') < bar.indexOf('방금 저장한 오늘 기록 그대로 채우기'), '어제 → 방금 순서');
-    /* 12/8(어제) 요약과 오늘 요약이 서로 다른 줄에 */
-    var iLast = bar.indexOf('quickfill__last');
-    includes(bar.slice(iLast), '40분', '방금 저장한 40분');
-    includes(bar.slice(0, iLast), '70분', '어제 70분');
+    includes(bar, 'data-act="quick-fill"', '지난 운동 채우기도 그대로');
+    includes(bar, 'quickfill--saved', '한 카드로 묶인 줄');
+    includes(bar, 'quickfill__alt', '지난 운동은 작은 줄(보조)');
+    excludes(bar, 'quickfill--pair', '큰 단추 두 개를 나란히 세우지 않는다');
+    eq((bar.match(/class="quickfill__btn/g) || []).length, 1, '큰 단추는 한 개');
+    ok(bar.indexOf('방금 저장한 오늘 기록 그대로 채우기') < bar.indexOf('지난 운동 그대로 채우기'), '방금 저장한 기록이 위');
+    var iAlt = bar.indexOf('quickfill__alt');
+    includes(bar.slice(0, iAlt), '40분', '방금 저장한 40분');
+    includes(bar.slice(iAlt), '70분', '지난 운동 70분(작은 줄)');
   });
 
   test('12-09 일지: 저장 직후가 아니면 방금 저장 줄은 없다(기존 동작 그대로)', function () {
@@ -247,7 +252,9 @@
     includes(src, "UI.toast('방금 저장한 오늘 기록으로 채웠어요", '무엇을 했는지 안내');
     var css = readRoot('styles.css');
     includes(css, '.quickfill__last {', '조용한 보조 줄 스타일');
-    includes(css, '.quickfill--pair .quickfill__btn + .quickfill__btn { margin-top: 6px; }', '두 줄 사이 간격');
+    /* 2026-12-11 18:00 — 큰 단추 두 개 사이 간격 규칙 대신, 같은 카드 안 작은 줄 스타일 */
+    includes(css, '.quickfill__alt {', '지난 운동은 작은 줄');
+    excludes(css, '.quickfill--pair .quickfill__btn + .quickfill__btn', '큰 단추 두 개짜리 규칙은 없앰');
   });
 
   /* =========================================================

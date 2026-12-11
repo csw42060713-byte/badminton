@@ -242,9 +242,11 @@
   });
 
   test('v1.162 화면: 리시브 카드는 자세히 보기 안, 스플릿 스텝 카드 뒤에 접혀 있다', function () {
-    var an = analyze({ cond: 6, intensity: 6, minutes: 60, weakness: ['리시브', '풋워크'], pain: ['무릎'], note: '' });
+    /* 2026-12-11 18:00 점검 — 오늘 무릎 통증이면 리시브 첫발 같은 하체 드릴은 쉬어(카드가 서지 않음).
+     *  이 테스트는 카드의 '자리'를 보는 것이므로 통증 없는 날로 확인합니다. */
+    var an = analyze({ cond: 6, intensity: 6, minutes: 60, weakness: ['리시브', '풋워크'], pain: [], note: '' });
     var html = BM.views.log.render(logState(an, {
-      date: U.ymd(), cond: 6, intensity: 6, minutes: 60, done: [], pain: ['무릎'],
+      date: U.ymd(), cond: 6, intensity: 6, minutes: 60, done: [], pain: [],
       weakness: ['리시브', '풋워크'], note: ''
     }));
     eq((html.match(/data-serve-return=/g) || []).length, 1, '카드 1장');
@@ -326,15 +328,15 @@
    * ========================================================= */
 
   test('v1.162 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.172.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.172.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.172.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.172.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.173.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.173.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.173.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.173.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261211-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.172.0', 'TWA 이름');
-    eq(twa.appVersion, '1.172.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 168, 'TWA 코드(직전 155 + 1)');
+    eq(twa.appVersionName, '1.173.0', 'TWA 이름');
+    eq(twa.appVersion, '1.173.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 169, 'TWA 코드(직전 155 + 1)');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1162.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261209-6', 'sw 이력의 스타일 캐시 키');

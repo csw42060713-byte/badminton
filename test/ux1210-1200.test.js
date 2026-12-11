@@ -120,8 +120,12 @@
 
   test('12-10 게스트 모집: 글쓴이만 마감·다시 열기를 할 수 있고 새 칸은 늘지 않는다', function () {
     return freshStore().then(function (store) {
+      /* 2026-12-11 18:00 점검 — 글의 일시를 고정 날짜('12/11(금) 19:00')로 두면 그날 19시가 지난 뒤에는
+       * '지난 모집은 올리지 않는다'(bm-v1.172.0)에 걸려 저장부터 실패합니다. 앞날(일주일 뒤)로 잡습니다. */
+      var whenKey = U.ymd(U.addDays(new Date(), 7));
+      var whenText = BM.domain.meetWhen.compose(whenKey, '19:00');
       store.actions.setComposerTopic('게스트 모집');
-      store.actions.setComposerMeet('when', '12/11(금) 19:00');
+      store.actions.setComposerMeet('when', whenText);
       store.actions.setComposerMeet('place', '마포구민체육센터');
       store.actions.setComposerMeet('cap', '4');
       var made = store.actions.createPost('금요일 저녁 게스트 모집!', '게스트 모집', store.state.ui.composerMeet);
@@ -138,7 +142,7 @@
       var plan = JSON.parse(row[D.COL['훈련계획']]);
       eq(plan.meet.closed, true, '훈련계획 JSON 한 값');
       eq(plan.topic, '게스트 모집', '말머리는 그대로');
-      eq(plan.meet.when, '12/11(금) 19:00', '모집 정보는 그대로');
+      eq(plan.meet.when, whenText, '모집 정보는 그대로');
       ok(store.state.queue.some(function (q) { return q.kind === 'update' && String(q.id) === String(id); }), '서버에는 update 한 건');
 
       /* 다시 열기 — 값만 지운다 */

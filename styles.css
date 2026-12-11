@@ -9398,19 +9398,67 @@ button.rkset__chip:active { transform: scale(0.97); }
 .rk3d.is-mini {
   position: sticky; top: -16px; z-index: 7;
   /* 보이는 부분만카드로 남기고 나머지는 완전히 투명하게 (배경·테두리까지 잘림) */
-  -webkit-clip-path: inset(0 0 calc(100% - 176px) 0 round 20px);
-  clip-path: inset(0 0 calc(100% - 176px) 0 round 20px);
+  -webkit-clip-path: inset(0 0 calc(100% - 240px) 0 round 20px);
+  clip-path: inset(0 0 calc(100% - 240px) 0 round 20px);
   pointer-events: none;
   /* 캔버스가 계속 움직여 CSS 애니메이션이 느리게 풀리는 기기에서 카드가 반투명하게 남는
    * 문제가 있어 페이드 없이 바로 붙습니다(3D 자체가 부드럽게 움직여 어색하지 않습니다). */
 }
-.rk3d.is-mini .rk3d__cv { height: 176px; pointer-events: auto; }
+.rk3d.is-mini .rk3d__cv { height: 148px; pointer-events: auto; }
 .rk3d.is-mini .rk3d__full,
 .rk3d.is-mini .rk3d__sound { pointer-events: auto; }
 .rk3d.is-mini .rkbody,
+.rk3d.is-mini .rkpv-hint,
 .rk3d.is-mini .rkstage,
 .rk3d.is-mini .rkmotions,
+.rk3d.is-mini .rkplay,
 .rk3d.is-mini .rk3d__hint { display: none; }
+/* 2026-12-11 18:00 점검 — 붙박이 미리보기에서도 바디·스매시·모션을 그대로 쓰게 두 줄 조작
+ *  · 작은 카드는 높이가 잘려 큰 바디 칩·스매시 줄·모션 칩을 다 펼칠 수 없습니다.
+ *    대신 같은 조작을 작은 칩 두 줄(.rkbar)로 모아 캔버스 148 + 조작 83 안에 담았습니다.
+ *  · 줄은 320px 좁은 화면에서도 옆으로 스크롤되어 잘리지 않습니다. */
+.rkbar { display: none; }
+.rk3d.is-mini .rkbar {
+  display: flex; flex-direction: column; gap: 5px;
+  position: relative; z-index: 2;
+  padding: 6px 10px 8px;
+  pointer-events: auto;
+}
+.rkbar__row {
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.rkbar__row::-webkit-scrollbar { display: none; }
+.rkbar__lbl {
+  flex: none; font-size: 10px; font-weight: 900; letter-spacing: -0.1px;
+  color: rgba(231,242,236,0.62);
+}
+.rkbar__go, .rkbar__chip {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  min-height: 32px; padding: 0 9px; border-radius: 999px;
+  font-size: 10.8px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: #e7f2ec;
+}
+.rkbar__go {
+  padding: 0 11px;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  font-size: 11.2px; font-weight: 900; color: #f2fff9;
+}
+.rkbar__go:active, .rkbar__chip:active { transform: scale(0.97); }
+.rkbar__chip.is-on {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: #fff;
+}
+.rkbar__chip.is-lock { opacity: 0.72; }
+.rkbar__chip b { font-weight: 800; }
+.rkbar__sw { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.rkbar__m { padding: 0 8px; font-size: 13px; }
 /* 전체화면일 때는 붙박이 규칙을 모두 무시 */
 .rk3d.is-full {
   position: relative; top: auto;
@@ -9420,8 +9468,8 @@ button.rkset__chip:active { transform: scale(0.97); }
 /* bm-v1.98.0 — 큰 화면(태블릿·PC)에서는 3D 를 다시 넉넉하게 */
 @media (min-width: 520px) {
   .rk3d__cv { height: 336px; }
-  .rk3d.is-mini { -webkit-clip-path: inset(0 0 calc(100% - 216px) 0 round 20px); clip-path: inset(0 0 calc(100% - 216px) 0 round 20px); }
-  .rk3d.is-mini .rk3d__cv { height: 216px; }
+  .rk3d.is-mini { -webkit-clip-path: inset(0 0 calc(100% - 284px) 0 round 20px); clip-path: inset(0 0 calc(100% - 284px) 0 round 20px); }
+  .rk3d.is-mini .rk3d__cv { height: 192px; }
 }
 
 /* ============================================================
@@ -11038,14 +11086,28 @@ html, body {
 .rkfold[open] .rkfold__car { transform: rotate(180deg); }
 .rkfold__body { padding-top: 2px; }
 
-/* ---------- 일지: 방금 저장한 오늘 기록 그대로 채우기 (같은 날 한 번 더) ---------- */
-.quickfill--pair .quickfill__btn + .quickfill__btn { margin-top: 6px; }
+/* ---------- 일지: 방금 저장한 오늘 기록 그대로 채우기 (같은 날 한 번 더) ----------
+ * 2026-12-11 18:00 점검 — 저장 직후 큰 단추 두 개가 나란히 서던 자리를 한 카드로 정리했습니다.
+ *  · 큰 단추는 '방금 저장한 오늘 기록' 하나, 지난 운동은 그 아래 작은 글씨 한 줄입니다.
+ *  · 작은 줄도 손가락으로 누를 수 있게 최소 32px 높이를 두고, 줄바꿈 없이 말줄임합니다. */
 .quickfill__last {
   border-style: solid;
   border-color: var(--line);
   background: color-mix(in srgb, var(--text) 3%, transparent);
 }
 .quickfill__last .quickfill__car { color: var(--muted); }
+.quickfill__alt {
+  display: flex; align-items: center; gap: 4px;
+  margin: 2px 2px 0; min-height: 32px;
+  font-size: 11.2px; font-weight: 700; letter-spacing: -0.2px; color: var(--muted);
+  word-break: keep-all;
+}
+.quickfill__alti { flex: none; font-size: 10px; opacity: 0.75; }
+.quickfill__alt .linkbtn {
+  flex: 0 1 auto; min-width: 0; min-height: 32px; padding: 0 2px;
+  font-size: 11.4px; font-weight: 800; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
 
 /* ============================================================
  * bm-v1.164.0 — 320px 작은 화면 공통 상단 헤더(.hdr__left) 세로 깨짐 수정

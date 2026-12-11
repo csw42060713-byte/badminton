@@ -5099,6 +5099,12 @@
         if (!painLast[p] || d > painLast[p]) painLast[p] = d;
       });
     });
+    /* 2026-12-11 18:00 점검 — 오늘 다리·발목 통증을 남긴 날은 '자세히 보기'의 하체 점프·스텝
+     * 드릴(3단계 착지 교정 · 스플릿 스텝 · 리시브 첫발)을 쉬게 합니다.
+     *  · 위 '추천 드릴'은 이미 상체·스트레칭·회복으로 바뀌어 있는데(PAIN_SAFE_DRILLS),
+     *    아래 상세 카드에는 8개×2세트·10개×3세트 같은 하체 드릴이 그대로 펼쳐져 서로 부딪혔습니다.
+     *  · 오늘 고른 통증만 봅니다(지난 일지의 통증은 '지난 통증' 단계로 두고 그대로 안내). */
+    var legPauseToday = painToday.some(function (p) { return PAIN_LOWER_AREAS.indexOf(p) >= 0; });
 
     /* 승률 */
     var recentGames = U.sortBy(window30.filter(function (r) { return r.score; }), function (r) { return r.date; }, true).slice(0, 5);
@@ -5190,6 +5196,20 @@
       games: gsum.count || ws.total, rate: ws.rate, cond: cond, mental: mental.on,
       note: noteText, level: level
     });
+    /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
+     *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
+     *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
+     *  · 통증이 3/10 이하로 내려오면 다시 시작할 순서(제자리 착지 → 스플릿 스텝 → 리시브)도 함께 적습니다. */
+    var pause = { on: false, areas: [], cards: [], landing: false };
+    if (legPauseToday) {
+      var pausedCards = [];
+      if (landing.on) { landing.paused = true; pausedCards.push('점프 착지 교정'); }
+      if (pushOff.on) { pushOff.paused = true; pausedCards.push('스플릿 스텝·첫발'); }
+      if (serveReturn.on) { serveReturn.paused = true; pausedCards.push('리시브 첫발'); }
+      if (pausedCards.length) {
+        pause = { on: true, areas: painToday.slice(0, 2), cards: pausedCards, landing: !!landing.paused };
+      }
+    }
     /* 어깨 안쪽 회전·감속 프로그램 (bm-v1.162.0) — 어깨 통증·메모(어깨)나 머리 위 샷을 센·긴 날에 켜집니다.
      * 오늘의 어깨 브레이크와 같은 스트레칭은 '한 번만' 하라고 카드 안에서 밝힙니다. */
     var gird = girdDecelGuide(painList, realWeak, {
@@ -5321,7 +5341,7 @@
     if (trunk.on && trunk.level !== 'pain' && trunk.level !== 'past') {
       insights.push({ icon: 'gauge', label: trunk.title, detail: trunk.brief });
     }
-    if (pushOff.on && pushOff.level !== 'knee') {
+    if (pushOff.on && !pushOff.paused && pushOff.level !== 'knee') {
       insights.push({ icon: 'weak', label: '스플릿 스텝 첫발', detail: pushOff.brief });
     }
     if (streakDays >= 3) {
@@ -5346,10 +5366,20 @@
       });
     }
     if (pace.level === 'brake') {
+      /* 2026-12-11 18:00 점검 — 바로 위 '오늘 통증' 줄과 같은 문장·같은 부위가 두 번 나오던 자리.
+       *  · 중단 기준 문장(PAIN_RULE.stop)은 통증 줄이 이미 말하므로 강도 줄에서는 덜어 냅니다.
+       *  · 라벨의 '· 통증 아킬레스건'도 통증 줄과 겹쳐, 다른 이유(부하 급증·연속 훈련)만 남깁니다. */
+      var paceDetail = pace.text;
+      if ((painToday.length || repeatedPain.length) && paceDetail.indexOf(PAIN_RULE.stop) === 0) {
+        paceDetail = paceDetail.slice(PAIN_RULE.stop.length).replace(/^\s+/, '');
+      }
+      var paceReasons = pace.reasons.filter(function (r) {
+        return !((painToday.length || repeatedPain.length) && String(r).indexOf('통증') === 0);
+      });
       insights.unshift({
         icon: 'gauge',
-        label: '강도 조절' + (pace.reasons.length ? ' · ' + pace.reasons[0] : ''),
-        detail: pace.text
+        label: '강도 조절' + (paceReasons.length ? ' · ' + paceReasons[0] : ''),
+        detail: paceDetail
       });
     }
     /* 피로 점프 경고는 '강도 조절' 바로 뒤에 — 둘 다 있으면 맨 앞은 브레이크 문구가 지킵니다 */
@@ -5374,12 +5404,12 @@
     if (trunk.on && (trunk.level === 'pain' || trunk.level === 'past')) {
       insights.splice(frontAt++, 0, { icon: 'alert', label: trunk.title, detail: trunk.brief });
     }
-    if (pushOff.on && pushOff.level === 'knee') {
+    if (pushOff.on && !pushOff.paused && pushOff.level === 'knee') {
       insights.splice(frontAt++, 0, { icon: 'alert', label: '스플릿 스텝 첫발', detail: pushOff.brief });
     }
     /* 리시브 첫발 0.18초 (bm-v1.162.0) — 오늘 직접 고른 약점일 때만 앞쪽에.
      * 경기 흐름·메모로 켜진 날은 카드로만 보여 줘 진단 여섯 줄을 밀어내지 않습니다. */
-    if (serveReturn.on && serveReturn.level === 'skill') {
+    if (serveReturn.on && !serveReturn.paused && serveReturn.level === 'skill') {
       insights.splice(frontAt++, 0, { icon: 'weak', label: '리시브 첫발', detail: serveReturn.brief });
     }
     /* 기만 — 같은 자세, 다른 타구 (bm-v1.169.0) — 오늘 직접 고른 약점(드롭·클리어)일 때만 앞쪽에. */
@@ -5392,10 +5422,10 @@
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
-    if (landing.on && landing.level === 'weak') {
+    if (landing.on && !landing.paused && landing.level === 'weak') {
       insights.splice(frontAt++, 0, { icon: 'weak', label: LANDING_ACHILLES.title, detail: landing.brief });
     }
-    if (landing.on && (landing.level === 'pain' || landing.level === 'past')) {
+    if (landing.on && !landing.paused && (landing.level === 'pain' || landing.level === 'past')) {
       /* 오늘/최근 통증 줄 바로 뒤에 붙입니다 — 통증 문장을 밀어내지 않고 다음 줄로 읽히게 */
       var painLine = { icon: 'alert', label: LANDING_ACHILLES.title, detail: landing.brief };
       var painAt = -1;
@@ -5406,10 +5436,10 @@
       if (painAt >= 0) insights.splice(painAt + 1, 0, painLine);
       else insights.push(painLine);
     }
-    if (landing.on && landing.level === 'hard') {
+    if (landing.on && !landing.paused && landing.level === 'hard') {
       insights.push({ icon: 'alert', label: LANDING_ACHILLES.title, detail: landing.brief });
     }
-    if (landing.on && landing.level === 'note') {
+    if (landing.on && !landing.paused && landing.level === 'note') {
       insights.push({ icon: 'gauge', label: LANDING_ACHILLES.title, detail: landing.brief });
     }
     if (pace.level === 'brake' && load.zone) {
@@ -5448,7 +5478,7 @@
     /* 기만 카드 — 오늘 고른 약점·메모 둘 다 '오늘 적은 것'이라 3번 자리(오늘 고른 약점)로 둡니다 */
     if (deception.on) pinAt('기만 — 같은 자세, 다른 타구', 3);
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
-    if (landing.on) {
+    if (landing.on && !landing.paused) {
       pinAt(LANDING_ACHILLES.title,
         (landing.level === 'pain' || landing.level === 'past') ? 0 : (landing.level === 'hard' ? 2 : 3));
     }
@@ -5572,8 +5602,8 @@
      * 기존 여섯 줄(멈춤 기준·부위별 관리·강도 안내)을 밀어내지 않게, 자리가 있을 때만 한 줄 더합니다.
      * 처방 내용은 카드(일지 화면)가 그대로 보여 주고, 통증·부하가 겹쳐 자리가 없으면 카드만 남깁니다. */
     var careAdd = [];
-    if (landing.on) careAdd.push(landing.rehabLine);
-    if (serveReturn.on) careAdd.push(serveReturn.rehabLine);
+    if (landing.on && !landing.paused) careAdd.push(landing.rehabLine);
+    if (serveReturn.on && !serveReturn.paused) careAdd.push(serveReturn.rehabLine);
     if (deception.on) careAdd.push(deception.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
@@ -5648,6 +5678,17 @@
     /* 피로 점프 경고는 맨 앞 경고를 가리지 않게 뒤에 붙입니다(통증·강도 조절이 우선) */
     if (jump.on) risk.push({ level: 'warn', text: jump.reason });
     if (!risk.length) risk.push({ level: 'ok', text: '무리한 신호는 없어요. 지금 리듬을 유지하세요.' });
+    /* 2026-12-11 18:00 점검 — '점검' 목록에서도 같은 중단 기준 문장이 두 번 나오던 자리.
+     *  (강도 조절 + 통증 줄이 둘 다 같은 문장으로 시작) 첫 줄에만 두고 뒤 줄은 덜어 냅니다. */
+    var stopSeen = false;
+    risk = risk.map(function (r) {
+      var text = String((r && r.text) || '');
+      if (text.indexOf(PAIN_RULE.stop) === 0) {
+        if (stopSeen) return { level: r.level, text: text.slice(PAIN_RULE.stop.length).replace(/^\s+/, '') };
+        stopSeen = true;
+      }
+      return r;
+    });
 
     var headline;
     if (score >= 80) headline = '아주 좋은 하루예요, ' + nick + '님';
@@ -5689,6 +5730,8 @@
       landing: landing,
       /* bm-v1.162.0 — 리시브 첫발 0.18초 · 어깨 안쪽 회전·감속 프로그램 */
       serveReturn: serveReturn,
+      /* 2026-12-11 18:00 — 다리 통증 날 하체 드릴 쉼 (카드 대신 한 장으로 안내) */
+      pause: pause,
       gird: gird,
       /* bm-v1.169.0 — 같은 자세, 다른 타구(기만) 읽기·쓰기 */
       deception: deception,
