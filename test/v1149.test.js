@@ -7,7 +7,7 @@
  *        마지막 반 바퀴로 정면(4π = 2바퀴)에 안착 — 2D·3D·소리·진동이 같은 시각.
  *      · 모션 5종(twist·showcase·flip·prismspin·flare) · 3D 쇼룸 아래 칩 · 잠금/가격.
  *      · 바탕화면(APK v7 · WallpaperConfig/WallpaperMotion)도 같은 모션을 받습니다.
- *      · 서버 가격표 supabase/heart-rpc-v1.164-all.sql(92품목)과 1:1.
+ *      · 서버 가격표 supabase/heart-rpc-v1.170-all.sql(92품목)과 1:1.
  *   ② [2순위] Day 18 입력값 사전 검증 — 일지 · 1:1 매칭
  *      · 경계값 4종: 빈칸 · 0/음수 운동 시간 · 오늘 이후(지나가지 않은) 날짜 · 너무 긴 글
  *      · 막히면 그 칸/버튼 아래 한 줄 + 저장·보내기 버튼 disabled(화면·저장소 둘 다).
@@ -183,8 +183,8 @@
 
   test('v1.149 SQL: heart-rpc-v1.154-all.sql — 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
-    includes(sql, 'heart-rpc-v1.164-all.sql — bm-v1.164.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.170-all.sql');
+    includes(sql, 'heart-rpc-v1.170-all.sql — bm-v1.170.0', '파일 머리');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -205,7 +205,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 94, '앱 94품목');
+    eq(Object.keys(app).length, 95, '앱 95품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -465,14 +465,14 @@
 
   test('v1.149 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.169.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.169.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.169.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.169.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.170.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.170.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.170.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.170.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261210-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.169.0', 'TWA 이름');
-    eq(twa.appVersionCode, 165, 'TWA 코드(직전 142 + 1)');
+    eq(twa.appVersionName, '1.170.0', 'TWA 이름');
+    eq(twa.appVersionCode, 166, 'TWA 코드(직전 142 + 1)');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1149.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기(그대로)');
@@ -482,12 +482,12 @@
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/views/log.js', 'js/views/matching.js',
       'js/ads.js', 'js/store.js', 'android-wallpaper/WallpaperConfig.java',
-      'android-wallpaper/WallpaperMotion.java', 'supabase/heart-rpc-v1.164-all.sql'].forEach(function (f) {
+      'android-wallpaper/WallpaperMotion.java', 'supabase/heart-rpc-v1.170-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });
     });
     /* 공개 저장소에 시트 ID·비밀키가 섞이지 않았다 */
-    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.170-all.sql');
     excludes(sql, 'service_role', '서비스 키 없음');
     excludes(sql, 'AIza', 'API 키 없음');
   });

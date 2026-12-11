@@ -5,7 +5,7 @@
  *      · 금빛 메탈 태그 + 라임 번개, 손잡이 끝에서 흔들리는 참(참 9종 · 전체 90품목)
  *      · 2D 미니 라켓(SVG) · 3D 쇼룸 · 3D 텍스처 없는 라켓 그림 · 공유 카드(캔버스)
  *        · 안드로이드 바탕화면(WallpaperConfig 팔레트·목록, WallpaperArt 고리→태그→번개)
- *      · 서버 가격표 supabase/heart-rpc-v1.164-all.sql(90품목)과 1:1
+ *      · 서버 가격표 supabase/heart-rpc-v1.170-all.sql(90품목)과 1:1
  *   ② 하트 충전 시트 — 오늘 광고 5회를 다 봤을 때의 대체 적립 경로
  *      · 실제로 하트가 들어오는 길만: 출석 체크 · 내 체육관 후기 ❤ 좋아요(하루 3개) · 연속 출석 보너스
  *      · 지인 코드는 친구만 추가되고 하트가 지급되지 않아 적지 않는다(사실대로)
@@ -164,8 +164,8 @@
 
   test('v1.145 SQL: heart-rpc-v1.146-all.sql 이 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.164-all.sql');
-    includes(sql, 'heart-rpc-v1.164-all.sql — bm-v1.164.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.170-all.sql');
+    includes(sql, 'heart-rpc-v1.170-all.sql — bm-v1.170.0', '파일 머리');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -187,7 +187,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 94, '앱 94품목');
+    eq(Object.keys(app).length, 95, '앱 95품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -288,14 +288,14 @@
 
   test('v1.145 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.169.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.169.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.169.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.169.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.170.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.170.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.170.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.170.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261210-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.169.0', 'TWA 이름');
-    eq(twa.appVersionCode, 165, 'TWA 코드');
+    eq(twa.appVersionName, '1.170.0', 'TWA 이름');
+    eq(twa.appVersionCode, 166, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1147.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기(그대로)');
@@ -305,7 +305,7 @@
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/views/my.js', 'styles.css',
       'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/WallpaperArt.java',
-      'supabase/heart-rpc-v1.164-all.sql'].forEach(function (f) {
+      'supabase/heart-rpc-v1.170-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });
     });

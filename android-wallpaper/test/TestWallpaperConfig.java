@@ -104,6 +104,10 @@ public class TestWallpaperConfig {
         /* 6-2) 색 없이 이름만 와도 최신 파츠 팔레트가 맞는다(웹→앱 색 누락 대비) */
         eq(WallpaperConfig.parse("{\"frame\":\"silver\"}").frameColor, 0xFFB7BEC6, "매트 실버 팔레트");
         eq(WallpaperConfig.parse("{\"frame\":\"celestia\"}").frameColor, 0xFF3C3F8E, "셀레스티얼 팔레트");
+        /* bm-v1.170.0 — 포레스트 카본(짙은 숲빛 무광) */
+        eq(WallpaperConfig.parse("{\"frame\":\"forest\"}").frameColor, 0xFF1E4D3B, "포레스트 카본 팔레트");
+        eqS(WallpaperConfig.frameFinish("forest"), "matte", "포레스트 카본 무광 마감");
+        eqS(WallpaperConfig.nameOf("frame", "forest"), "포레스트 카본", "포레스트 카본 설정창 이름");
         eq(WallpaperConfig.parse("{\"string\":\"starlight\"}").stringColor, 0xFFDBE6FF, "스타라이트 팔레트");
         eq(WallpaperConfig.parse("{\"string\":\"aqua\"}").stringColor, 0xFF7FF0E6, "아쿠아 거트 팔레트");
         eq(WallpaperConfig.parse("{\"grip\":\"royalaurora\"}").gripColor, 0xFF4B45B5, "로열 오로라 팔레트");

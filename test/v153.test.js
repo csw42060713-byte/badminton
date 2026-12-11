@@ -222,10 +222,14 @@
     var sh = AI.analyze({ draft: { cond: 7, intensity: 6, minutes: 50, pain: ['어깨'] }, records: [], level: 'B조' });
     includes(sh.guard.shoulder.reason, '바로 코트를 멈추고', '어깨 보호 체크');
 
+    /* Day 11 — 날짜를 글자로 박지 않고 오늘 기준 상대 날짜로 (30일 창 안에 두 번) */
+    var U = BM.util;
+    var d1 = U.ymd(U.addDays(new Date(), -20));
+    var d2 = U.ymd(U.addDays(new Date(), -13));
     var rp = AI.analyze({
       draft: { cond: 6, intensity: 7, minutes: 60, pain: [], weakness: [] },
-      records: [{ date: '2026-11-10', pain: ['무릎'], cond: 6, intensity: 6, minutes: 50 },
-        { date: '2026-11-16', pain: ['무릎'], cond: 6, intensity: 6, minutes: 50 }],
+      records: [{ date: d1, pain: ['무릎'], cond: 6, intensity: 6, minutes: 50 },
+        { date: d2, pain: ['무릎'], cond: 6, intensity: 6, minutes: 50 }],
       level: 'B조'
     });
     includes(rp.insights.map(function (i) { return i.detail; }).join(' '), '바로 코트를 멈추고', '반복 통증 진단');
@@ -249,12 +253,12 @@
 
   test('v1.53 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.169.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.169.0'", '앱 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.170.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.170.0'", '앱 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.169.0', 'TWA 이름');
-    eq(twa.appVersionCode, 165, 'TWA 코드');
-    eq(twa.appVersion, '1.169.0', 'TWA 버전');
+    eq(twa.appVersionName, '1.170.0', 'TWA 이름');
+    eq(twa.appVersionCode, 166, 'TWA 코드');
+    eq(twa.appVersion, '1.170.0', 'TWA 버전');
     var index = readRoot('index.html');
     includes(index, 'styles.css?v=20261210-5', 'styles.css 캐시 주소');
     includes(readRoot('test/run.js'), 'test/v153.test.js', '테스트 목록');
