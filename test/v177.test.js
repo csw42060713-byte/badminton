@@ -231,7 +231,7 @@
     ok(bridge, '브리지 생성');
     ok(root.ShuttlixPush, 'window.ShuttlixPush');
     eq(typeof root.ShuttlixPush.register, 'function', 'register');
-    eq(root.ShuttlixPush.version, 'v1.171.0', '버전');
+    eq(root.ShuttlixPush.version, 'v1.172.0', '버전');
     return root.ShuttlixPush.register('native-token-12345678', 'android').then(function (res) {
       ok(res.ok, '등록');
       eq((BM.push.token() || {}).token, 'native-token-12345678', '기기에 남음');
@@ -547,13 +547,13 @@
 
   test('v1.77 버전: sw · app · 스타일 캐시 · TWA · README 가 함께', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.171.0'", 'sw 캐시 이름');
-    includes(readRoot('app.js'), "version: 'v1.171.0'", 'app 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.172.0'", 'sw 캐시 이름');
+    includes(readRoot('app.js'), "version: 'v1.172.0'", 'app 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261211-2', '스타일 캐시');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.171.0', 'TWA 이름');
-    eq(twa.appVersion, '1.171.0', 'TWA 버전');
-    eq(twa.appVersionCode, 167, 'TWA 코드');
+    eq(twa.appVersionName, '1.172.0', 'TWA 이름');
+    eq(twa.appVersion, '1.172.0', 'TWA 버전');
+    eq(twa.appVersionCode, 168, 'TWA 코드');
     var readme = readRoot('README.md');
     includes(readme, 'bm-v1.168.0', 'README 버전 절');
     includes(readme, 'FCM 연동 가이드', 'README FCM 안내');

@@ -5134,11 +5134,21 @@
       }).join('') + '</div>';
   }
 
-  /* 라켓 바디(모델) 4종 — 고르면 3D 실루엣·프레임 두께·데칼이 바로 바뀝니다 */
+  /* 라켓 바디(모델) 4종 — 고르면 3D 실루엣·프레임 두께·데칼이 바로 바뀝니다
+   *  2026-12-11 아침 점검 — 아래 프레임·거트·그립 탭은 잠긴 칸에 '미리보기 ❤ 2'라고 적혀 있는데
+   *  이 바디 칩에는 '❤ 2'만 있어, 누르면 바로 하트가 빠지는지 3D로 얹어 보기만 되는지 알 수 없었습니다.
+   *  파츠와 같은 규칙으로 맞췄습니다: 첫 탭 = 3D 미리보기(하트 그대로) · 한 번 더 누르면 열기. */
   function bodyHtml(state) {
     var c = customOf(state && state.me);
     var admin = isAdminUser(state);
-    return '<div class="rkbody" role="radiogroup" aria-label="라켓 바디 종류">' +
+    var lockedBody = BODY_IDS.some(function (id) {
+      return !isUnlocked(c, 'body', id) && !admin && priceOf('body', id) > 0;
+    });
+    return (lockedBody
+      ? '<p class="rkpv-hint" data-rk-pv-hint><b>👀 잠긴 바디도 먼저 입어 볼 수 있어요</b>' +
+        '<span>첫 탭 = 3D 미리보기(하트 그대로) · ❤N개로 열기는 그다음에</span></p>'
+      : '') +
+      '<div class="rkbody" role="radiogroup" aria-label="라켓 바디 종류">' +
       BODY_IDS.map(function (id) {
         var b = BODIES[id];
         var on = (c.body || DEFAULT_BODY) === id;
@@ -5146,17 +5156,26 @@
         var hearts = priceOf('body', id);
         var bal = heartNow(state);
         var short = !open && hearts > bal;
+        var ask = !open && hearts > 0 && pendingBuy === 'body:' + id;      /* 한 번 더 누르면 열림 */
+        var trying = !open && !!tryOn && tryOn.slot === 'body' && tryOn.id === id;
         var adState = statusNow(state);
         var shortLine = short && BM.ads && typeof BM.ads.adShortText === 'function'
           ? BM.ads.adShortText(adState, hearts - bal) : '';
+        var pvTag = (!open && !short && hearts > 0)
+          ? '<i class="rkpart__pv">' + (ask || trying ? '미리보기 중' : '미리보기') + '</i> '
+          : '';
         var rar = rarityOf(b.rarity);
         return '<button type="button" class="rkbody__chip is-r-' + rar.id + (on ? ' is-on' : '') + (!open ? ' is-lock' : '') +
-          (short ? ' is-short' : '') + '"' +
+          (short ? ' is-short' : '') + (ask ? ' is-ask' : '') + (trying ? ' is-try' : '') + '"' +
           ' data-rk-body="' + id + '" data-rk-rarity="' + rar.id + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"' +
-          ' title="' + U.esc(short ? shortLine : '') + '"' +
-          ' aria-label="' + U.esc(b.name + ' 바디 · ' + b.note + ' · ' + rar.name + (open ? '' : ' · ' + (shortLine || ('하트 ' + hearts + '개로 열기')))) + '">' +
+          ' title="' + U.esc(short ? shortLine : (open ? '' : '미리보기 (하트는 그대로) · ❤' + hearts + '개로 열기')) + '"' +
+          ' aria-label="' + U.esc(b.name + ' 바디 · ' + b.note + ' · ' + rar.name +
+            (open ? '' : ' · ' + (short ? (shortLine || ('하트 ' + hearts + '개로 열기'))
+              : (trying || ask ? '미리보기 중 · 하트는 그대로 · ❤' + hearts + '개로 열기'
+                : '미리보기 (하트는 그대로) · ❤' + hearts + '개로 열기')))) + '">' +
           '<i class="rkbody__sw" style="--c:' + b.accent + '" aria-hidden="true"></i>' +
-          '<b>' + U.esc(b.name) + '</b><span>' + U.esc(open ? b.note : (short ? '♥ ' + (hearts - bal) + '개 부족' : '❤ ' + hearts)) + '</span>' +
+          '<b>' + U.esc(b.name) + '</b><span>' + pvTag +
+            U.esc(open ? b.note : (short ? '♥ ' + (hearts - bal) + '개 부족' : '❤ ' + hearts)) + '</span>' +
           '<u class="rkrar">' + U.esc(rar.name) + '</u>' +
           (!open ? '<span class="rkpart__lock" aria-hidden="true">🔒</span>' : '') +
           '</button>';
@@ -5252,7 +5271,10 @@
     } else if (cond.gearState === 'ok') {
       out.emoji = '🏸';
       out.badge = '줄 갈고 ' + cond.daysSince + '일';
-      out.sub = cond.line;
+      /* 2026-12-11 아침 점검 — 예전에는 여기에 cond.line('줄 갈고 1일 · 교체까지 59일')을 그대로
+       *  넣어 배지 '줄 갈고 1일'과 같은 말이 한 줄에 두 번 나왔습니다. 배지가 일수를
+       *  이미 말하니, 아랫줄은 남은 날만 적습니다. */
+      out.sub = '교체까지 ' + cond.daysLeft + '일';
     } else if (cond.gearState === 'nodate') {
       out.emoji = '📝';
       out.badge = '줄 간 날짜 미등록';
@@ -5597,12 +5619,18 @@
     /* bm-v1.135.0 — 상태 배지와 제목이 같은 말이면 한 번만 보여 줍니다.
      *  ('줄 상태 좋아요'가 배지·제목으로 두 줄 연달아 나오던 중복)
      *  bm-v1.167.0 — 줄 상태는 스트링 사용 기간만 보므로 배지도 그 말로: 새 줄 · 줄 갈고 N일 ·
-     *  교체 임박 · 교체 시기 지남. 일지·휴식으로 줄이 변한다는 말은 없앴습니다. */
-    var heroBadge = cond.gearState === 'due' ? '교체 시기 지남'
-      : cond.gearState === 'soon' ? '교체 임박'
-      : cond.gearState === 'ok' && cond.daysSince === 0 ? '새 줄'
-      : cond.gearState === 'ok' ? '줄 갈고 ' + cond.daysSince + '일'
-      : '줄 상태 좋아요';
+     *  교체 임박 · 교체 시기 지남. 일지·휴식으로 줄이 변한다는 말은 없앴습니다.
+     *  2026-12-11 아침 점검 — 바로 위 줄 상태 줄(stringAgeHtml)이 '줄 갈고 1일째 · 교체까지 59일'을
+     *  이미 보여 주는데 이 카드가 배지('줄 갈고 1일')와 본문('줄 갈고 1일 · 교체까지 59일')으로
+     *  같은 말을 또 세 번 반복해 모달 아래가 어수선했습니다. 일수·남은 날은 위 줄 한 곳에만
+     *  두고, 이 카드는 '지금 어떤 상태인지' 한 줄과 라켓·바디 정보만 남깁니다. */
+    var heroLine = cond.gearState === 'due' ? '새 줄로 갈면 바로 팽팽해져요'
+      : cond.gearState === 'soon' ? '이번 주에 새 줄로 갈아 주세요'
+      : cond.gearState === 'ok' && cond.daysSince === 0 ? '가장 팽팽할 때예요'
+      : cond.gearState === 'ok' ? '아직 줄이 팽팽해요'
+      : cond.line;
+    /* 교체 임박일 때만 짧은 배지를 남깁니다(제목과 다른 말이고, 일수를 되풀이하지 않음) */
+    var heroBadge = cond.gearState === 'soon' ? '교체 임박' : '';
     if (heroBadge === cond.title) heroBadge = '';
     return '<div class="rksheet">' +
       stageBadgeHtml(state) +
@@ -5645,7 +5673,7 @@
         '<div class="rkhero__txt">' +
           (heroBadge ? '<p class="rkhero__badge">' + U.esc(heroBadge) + '</p>' : '') +
           '<p class="rkhero__t">' + U.esc(cond.title) + '</p>' +
-          '<p class="rkhero__s">' + U.esc(cond.line) + '</p>' +
+          '<p class="rkhero__s">' + U.esc(heroLine) + '</p>' +
           '<p class="rkhero__r">' + U.esc(racketLine) + (specText(c) ? ' · ' + U.esc(specText(c)) : '') + '</p>' +
           '<p class="rkhero__b">' + U.esc(bodyName) + ' 바디 · ' + U.esc(bodyOf(c.body).note) +
             ' <i class="rkrar rkrar--' + topRarity(c).id + '">' + topRarity(c).name + ' 등급</i></p>' +
@@ -6511,15 +6539,41 @@
             var bst = ctx.store.state;
             var bcur = customOf(bst.me);
             if (bcur.body === bid) return;
-            clearPick();
             if (!isUnlocked(bcur, 'body', bid) && !isAdminUser(bst)) {
-              buyPart(host, ctx, 'body', bid, BODIES[bid].name + ' 바디');
+              /* 2026-12-11 아침 점검 — 바디도 파츠와 같은 규칙: 첫 탭은 3D 미리보기(하트 그대로),
+               *  한 번 더 누르거나 아래 [❤N개로 열기]를 눌러야 실제로 엽니다.
+               *  (미리보기 대기값 pendingBuy 는 여기서 지우면 안 됩니다 — 지우면 두 번째 탭도
+               *   첫 탭처럼 되어 영영 열리지 않습니다) */
+              var bneed = priceOf('body', bid);
+              var bkey = 'body:' + bid;
+              var bname = BODIES[bid].name;
+              BM.racketcustom._lastNeed = bneed;
+              var bbal = heartNow(bst);
+              if (bneed > bbal) {
+                clearPick();
+                BM.ui.haptic(8);
+                openAdCharge(host, ctx, 'body', bid, bname, { need: bneed, short: bneed - bbal });
+                return;
+              }
+              if (pendingBuy !== bkey) {
+                clearPick();                     /* 다른 파츠 미리보기가 얹혀 있으면 걷어냅니다 */
+                beginTryOn('body', bid);
+                pendingBuy = bkey;
+                BM.ui.haptic(8);
+                BM.ui.toast(bname + ' 바디 미리보기 · 하트는 그대로 · ❤ ' + bneed + '개로 열려면 아래 [❤ ' + bneed + '개로 열기]');
+                refreshSheet(host, ctx);
+                return;
+              }
+              clearPick();
+              buyPart(host, ctx, 'body', bid, bname + ' 바디');
               return;
             }
-            /* 관리자 해금: 하트 없이 열어 두고 입습니다 */
+            /* 이미 연 바디를 입을 때는 미리보기·구매 대기를 걷어냅니다 */
+            clearPick();
             var bprev = normalizeCustom(bcur);   /* v1.132 — 바로 되돌릴 수 있게 */
             var bnext = normalizeCustom(bcur);
             if (bnext.unlocked.indexOf('body:' + bid) < 0) bnext.unlocked.push('body:' + bid);
+            /* 관리자 해금: 하트 없이 열어 두고 입습니다 */
             if (isAdminUser(bst) && !isUnlocked(bcur, 'body', bid)) {
               bnext.body = bid;
               if (saveCustom(ctx, bnext, { body: BODIES[bid].name })) {

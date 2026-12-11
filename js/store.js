@@ -1693,7 +1693,7 @@
         state.ui.composerTopic = '자유';
         state.ui.composerMeet = { when: '', place: '', cap: '', fee: '', level: '' };
         state.ui.composerGym = { name: '', floor: '', light: '', parking: '', shower: '' };
-        state.ui.composerBolt = { when: '', place: '' };
+        state.ui.composerBolt = { when: '', place: '', cap: '', level: '' };
         state.ui.shareFill = null;         /* 2026-12-04 — 채워 둔 공유 글도 올렸으면 비웁니다 */
         commit();
         return { ok: true, topic: tag, meet: plan.meet || null, gym: plan.gym || null, bolt: hasBolt ? bv : null, text: text };
@@ -2912,7 +2912,7 @@
       /* 2026-12-09 12:00 점검 — '⚡ 번개' 빠른 선택(시간 · 내 체육관).
        * 화면은 여기에만 적고, 올릴 때 본문 앞머리로 붙입니다(createPost). */
       setComposerBolt: function (field, value) {
-        if (field !== 'when' && field !== 'place') return;
+        if (field !== 'when' && field !== 'place' && field !== 'cap' && field !== 'level') return;
         var cur = D.normalizeBolt(state.ui.composerBolt || {});
         cur[field] = value;
         state.ui.composerBolt = D.normalizeBolt(cur);

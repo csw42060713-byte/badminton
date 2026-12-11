@@ -336,15 +336,15 @@
    * ========================================================= */
 
   test('v1.165 버전: sw · app · push · 3D · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.171.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.171.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.171.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.171.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.172.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.172.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.172.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.172.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261211-2', '스타일 캐시');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.171.0', 'TWA 이름');
-    eq(twa.appVersion, '1.171.0', 'TWA 버전');
-    eq(twa.appVersionCode, 167, 'TWA 코드');
+    eq(twa.appVersionName, '1.172.0', 'TWA 이름');
+    eq(twa.appVersion, '1.172.0', 'TWA 버전');
+    eq(twa.appVersionCode, 168, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1165.test.js', '테스트 목록');
     /* 12/9 코치 방 표시(coachAsk)와 이번 1:1 활동 표시(chatPresenceOf)가 함께 서야 합니다 */

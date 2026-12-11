@@ -220,13 +220,13 @@
 
   /* bm-v1.43.0 — 남의 모집 글 버튼은 '참여 신청'(신청 편지지)이고, 수락 전에는 방에 들어가지 않습니다 */
   test('게스트 모집 화면: 글 카드에 일시·장소·인원과 참여 신청이 보인다', function () {
-    var rows = [meetRow({ topic: '게스트 모집', meet: { when: '11/21(금) 19:00', place: '올림픽체육관', cap: '6' } })];
+    var rows = [meetRow({ topic: '게스트 모집', meet: { when: '12/31(목) 19:00', place: '올림픽체육관', cap: '6' } })];
     var html = BM.views.community.render(stateOf(rows));
     checkHtml(html, '게스트 모집 글');
     includes(html, 'class="vite"', '모집 카드');
     includes(html, 'class="vite__t"', '모집 카드 제목');
     includes(html, '게스트 모집', '카드 이름');
-    includes(html, '11/21(금) 19:00', '일시');
+    includes(html, '12/31(목) 19:00', '일시');
     includes(html, '올림픽체육관', '장소');
     includes(html, '6명', '인원');
     includes(html, 'data-vite-group="bolt-1"', '어느 글인지 함께');
@@ -277,9 +277,9 @@
     var sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
     var app = fs.readFileSync(path.join(rootDir, 'app.js'), 'utf8');
     var index = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-    ok(/var VERSION = 'bm-v1.171.0'/.test(sw), 'sw.js');
-    includes(app, "version: 'v1.171.0'", 'app.js v1.17.0');
-    includes(index, 'styles.css?v=20261211-1', 'styles.css 쿼리 갱신');
+    ok(/var VERSION = 'bm-v1.172.0'/.test(sw), 'sw.js');
+    includes(app, "version: 'v1.172.0'", 'app.js v1.17.0');
+    includes(index, 'styles.css?v=20261211-2', 'styles.css 쿼리 갱신');
     includes(index, 'js/routine.js', '루틴 파일 유지');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

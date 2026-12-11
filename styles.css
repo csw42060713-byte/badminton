@@ -11131,3 +11131,100 @@ html, body {
   .rkfilter::-webkit-scrollbar { display: none; }
   .rkfilter__c { flex: none; padding: 3px 8px; font-size: 11px; }
 }
+
+/* ============================================================
+ * 2026-12-11 아침 동호인 점검 (bm-v1.172.0 반영)
+ *  ① 내 커스텀 라켓 › 줄 상태 중복 표기 정리 + 줄 상태 줄 글자색(밝은 테마에서 안 보이던 것)
+ *  ② 내 커스텀 라켓 › 라켓 바디 칩 '미리보기' 표시·첫 탭 미리보기
+ *  ③ 코트 점수판 › 듀스 · 선취(듀스 없음) 선택 줄
+ * ============================================================ */
+
+/* ① 줄 상태 줄(.rkage)은 어두운 3D 옆 선택창이 아니라 밝은 시트 위에 놓입니다.
+ *   그래서 카드용 글자색(var(--text))으로 바꿔, 밝은 테마에서도 '줄 갈고 1일째'가
+ *   거의 보이지 않던 문제를 함께 고칩니다. (어두운 테마는 지금 색 그대로) */
+[data-theme="th_def"] .rkage__main,
+[data-theme="th_sakura"] .rkage__main {
+  color: var(--text);
+  border-color: var(--line-2);
+  background: var(--card);
+}
+[data-theme="th_def"] .rkage__s,
+[data-theme="th_sakura"] .rkage__s { color: var(--muted); }
+
+/* ② 잠긴 바디 칩도 파츠 칩과 같은 '미리보기' 표시를 씁니다 */
+.rkbody__chip .rkpart__pv { color: rgba(247,255,223,0.62); }
+.rkbody__chip.is-ask .rkpart__pv,
+.rkbody__chip.is-try .rkpart__pv { color: var(--accent); font-weight: 900; }
+.rkbody__chip.is-try {
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--rar));
+  border-style: dashed;
+  background: color-mix(in srgb, var(--accent) 8%, rgba(255,255,255,0.045));
+}
+/* 바디 그룹 바로 위 안내 줄 — 3D 카드 안쪽 여백에 맞춥니다 */
+.rk3d .rkpv-hint { margin: 0 10px 6px; }
+
+/* ③ 코트 점수판 설정 — 점수제·종목 아래에 '듀스 / 선취' 한 줄 */
+.sb--full .sb__rule .seg__btn { min-height: 34px; font-size: 12px; }
+@media (max-width: 350px) {
+  .sb--full .sb__rule .seg__btn { min-height: 30px; font-size: 11px; }
+}
+
+/* ============================================================
+ * 2026-12-11 12:00 점검 (bm-v1.172.0 반영)
+ *  ① 기술 가이드 5종 — '① 처음 연습 → ② 기본 가이드'를 한 카드로
+ *  ② 지난 게스트 모집 — '종료' 배지 + 흐림 / ⚡ 번개 인원·급수 칩
+ *  ③ 코치 탭 체험 모드 — 잠긴 단추(점선·자물쇠·로그인 필요)
+ * ============================================================ */
+
+/* ① 기술 가이드 — 카드 안 두 단계 안내 */
+.bgx__tiers {
+  margin: 0 2px 10px; padding: 9px 11px;
+  border: 1px dashed var(--line-2); border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--card-2));
+  font-size: 11.5px; line-height: 1.55; color: var(--text-2); word-break: keep-all;
+}
+.bgx__tiers b { color: var(--text); font-weight: 800; }
+.bgtier { padding-top: 10px; margin-top: 10px; border-top: 1px dashed var(--line); }
+.bgtier:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+.bgtier__h {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 0 0 5px; font-size: 11.5px; letter-spacing: -0.2px;
+}
+.bgtier__h b { font-weight: 800; color: var(--text); }
+.bgtier__h small { font-size: 10px; font-weight: 700; color: var(--muted); }
+.bgtier__sets {
+  margin-left: auto; font-size: 10px; font-weight: 800; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.bgtier--next .bgt__p { font-size: 12px; }
+
+/* ② 지난 모집 — 종료 배지와 흐림 */
+.pill--ended {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--muted); font-weight: 800;
+}
+.vite--ended { opacity: 0.62; }
+.vite--ended .vite__t b { color: var(--text-2); }
+
+/* ② ⚡ 번개 인원·급수 칩 — 줄바꿈 없이 한 줄에서 시작하고 넘치면 접힘 */
+.boltform__chips[data-boltcaps] .chip,
+.boltform__chips[data-boltlevels] .chip { flex: 0 0 auto; }
+.boltform__chips[data-boltlevels] { row-gap: 5px; }
+
+/* ③ 체험 모드 잠긴 단추 */
+.coachcard__act--lock { align-items: stretch; }
+.btn.coachlock {
+  border-style: dashed; border-color: var(--line-2);
+  background: transparent; color: var(--muted);
+  cursor: default; opacity: 0.9;
+  gap: 4px; white-space: nowrap; padding-left: 8px; padding-right: 8px;
+}
+.btn.coachlock .ico { width: 13px; height: 13px; opacity: 0.9; }
+.coachcard__type .coachlock__tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 6px 1px 5px; border-radius: 999px;
+  border: 1px dashed var(--line-2); background: transparent;
+  font-size: 9.5px; font-weight: 800; line-height: 1.4; color: var(--muted);
+}
+.coachcard__type .coachlock__tag .ico { width: 10px; height: 10px; }
+.coachcard__note--lock { flex: 1 1 100%; margin-top: 2px; line-height: 1.45; }

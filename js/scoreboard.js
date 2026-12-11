@@ -14,6 +14,12 @@
  *   · 15점제: 먼저 15점 + 2점 차  /  14-14(듀스)부터는 2점 차가 날 때까지 계속
  *   · 짧은 연습 경기라 21·25점제의 30점 상한은 두지 않습니다(듀스가 계속 이어짐).
  *
+ * 2026-12-11 아침 점검 — 동호인 연습 경기용 '선취(듀스 없음)'를 고를 수 있게 했습니다.
+ *   · sudden: true — 목표 점수(11·15·21·25)에 먼저 닿는 쪽이 세트를 가져갑니다.
+ *     2점 차도, 듀스도 없습니다(11-10에서 11점을 먼저 가져가면 그대로 세트 종료).
+ *   · sudden: false(기본) — 지금까지 그대로 2점 차(듀스). 공식 규칙도 이쪽입니다.
+ *   · 점수제와 따로 고를 수 있어 11점제 선취·15점제 선취 모두 됩니다.
+ *
  * 저장은 기존 일지 칸 그대로입니다(게임점수 한 칸에 "21:18, 19:21",
  * 25점제는 앞에 "25점제"). 새 시트 칸을 만들지 않습니다.
  * ============================================================ */
@@ -54,6 +60,7 @@
       partner: cleanName(opts.partner),
       rival: cleanName(opts.rival),
       rival2: cleanName(opts.rival2),
+      sudden: opts.sudden === true,   /* true = 선취(듀스 없음) · false = 2점 차(듀스) */
       a: 0,
       b: 0,
       over: '',        /* '' | 'a' | 'b' — 지금 세트가 끝났는지 */
@@ -70,6 +77,7 @@
       partner: cleanName(st.partner),
       rival: cleanName(st.rival),
       rival2: cleanName(st.rival2),
+      sudden: !!st.sudden,
       a: Number(st.a) || 0,
       b: Number(st.b) || 0,
       over: st.over === 'a' || st.over === 'b' ? st.over : '',
@@ -100,22 +108,38 @@
 
   function target(st) { return normalMode(st && st.mode); }
 
+  /* 선취(듀스 없음)인지 — sudden 이 켜져 있으면 2점 차 없이 목표 점수에서 끝납니다 */
+  function isSudden(st) { return !!(st && st.sudden); }
+
+  /* 이 세트에 걸린 상한 — 선취는 목표 점수에서 바로 끝나므로 상한이 없습니다 */
+  function capFor(st) { return isSudden(st) ? 0 : capOf(target(st)); }
+
   /* 지금 세트의 승자 — 아직 안 끝났으면 '' */
   function winner(st) {
     if (!st) return '';
-    var t = target(st), cap = capOf(t), a = Number(st.a) || 0, b = Number(st.b) || 0;
+    var t = target(st), cap = capFor(st), a = Number(st.a) || 0, b = Number(st.b) || 0;
+    var gap = isSudden(st) ? 1 : 2;      /* 선취는 1점 차로도 끝납니다 */
     if (cap && a >= cap && a > b) return 'a';
     if (cap && b >= cap && b > a) return 'b';
-    if (a >= t && a - b >= 2) return 'a';
-    if (b >= t && b - a >= 2) return 'b';
+    if (a >= t && a - b >= gap) return 'a';
+    if (b >= t && b - a >= gap) return 'b';
     return '';
   }
 
-  /* 듀스 — 20-20(25점제는 24-24, 11·15점제는 10-10·14-14)부터 2점 차가 필요합니다 */
+  /* 듀스 — 20-20(25점제는 24-24, 11·15점제는 10-10·14-14)부터 2점 차가 필요합니다
+   *  · 선취(듀스 없음)는 듀스가 없으므로 언제나 false */
   function deuce(st) {
-    if (!st) return false;
+    if (!st || isSudden(st)) return false;
     var t = target(st);
     return (Number(st.a) || 0) >= t - 1 && (Number(st.b) || 0) >= t - 1;
+  }
+
+  /* 선취로 바꾸기/되돌리기 — 점수는 그대로 두고 규칙만 바꿉니다(그 자리에서 끝났는지 다시 판정) */
+  function setSudden(st, on) {
+    var next = copy(st);
+    next.sudden = !!on;
+    next.over = winner(next);
+    return next;
   }
 
   /* 세트 포인트 — 한 점이면 세트가 끝나는 쪽이 있는지 */
@@ -232,7 +256,8 @@
     if (st.type !== '단식' && cleanName(st.partner)) who += ' · 함께 ' + cleanName(st.partner);
     var rv = rivalText(st);
     if (rv) who += ' · 상대 ' + rv + (rivalNames(st).length > 1 ? ' 팀' : '');
-    return '코트 점수판 · ' + normalType(st.type) + ' ' + target(st) + '점제 ' + sum.text +
+    return '코트 점수판 · ' + normalType(st.type) + ' ' + target(st) + '점제' + (isSudden(st) ? ' 선취' : '') +
+      ' ' + sum.text +
       ' (' + sum.wins + '승 ' + sum.losses + '패' + (sum.draws ? ' ' + sum.draws + '무' : '') + ')' + who;
   }
 
@@ -267,6 +292,12 @@
     if (w) return { kind: 'over', text: '세트 종료 · ' + scoreText(st) + (w === 'a' ? ' 승' : ' 패') };
     if (deuce(st)) return { kind: 'deuce', text: '듀스 · 2점 차로 이겨야 끝나요' };
     if (matchPoint(st)) return { kind: 'point', text: '세트 포인트' };
+    if (isSudden(st)) {
+      var sa = Number(st.a) || 0, sb = Number(st.b) || 0;
+      /* 10-10(선취)처럼 둘 다 한 점 남은 때는 어느 쪽이든 다음 한 점이 세트 */
+      if (sa >= t - 1 && sb >= t - 1) return { kind: 'point', text: sa + ':' + sb + ' · 다음 한 점이 세트' };
+      return { kind: 'rule', text: t + '점제 · 선취(듀스 없음) · ' + t + '점 먼저' };
+    }
     var cap = capOf(t);
     return { kind: 'rule', text: t + '점제 · 2점 차 · ' + (cap ? '최대 ' + cap + '점' : '듀스는 계속') };
   }
@@ -275,6 +306,7 @@
     MODES: MODES, TYPES: TYPES, CAP: CAP, NAME_MAX: NAME_MAX, capOf: capOf,
     create: create, copy: copy, cleanName: cleanName, setName: setName, rivalNames: rivalNames, rivalText: rivalText,
     target: target, normalMode: normalMode, normalType: normalType,
+    isSudden: isSudden, setSudden: setSudden, capFor: capFor,
     winner: winner, deuce: deuce, matchPoint: matchPoint,
     point: point, undo: undo, nextSet: nextSet, resetSet: resetSet,
     setNo: setNo, setScore: setScore,

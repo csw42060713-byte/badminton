@@ -338,6 +338,9 @@
     var st = D.meetStatus(state.data.idx, p, me);
     var mine = st.mine;
     var myGuest = st.me.status || '';
+    /* 2026-12-11 12:00 점검 — 일시가 이미 지난 모집은 '종료' 배지 + 흐림으로 진행 중인 글과 나눕니다.
+     *  정원 마감·직접 마감(마감 배지)이 이미 있으면 그 표시를 그대로 둡니다. */
+    var ended = !!st.ended && !st.closed;
     var joined = (state.data.threads || []).some(function (t) {
       return t.kind === 'group' && String(t.roomId) === String(p.id);
     });
@@ -347,11 +350,12 @@
     var capLine = st.cap
       ? (mine ? '참여자 ' + st.count + '명' : '참여 ' + st.count + '/' + st.cap + '명')
       : (mine && st.guests ? '참여자 ' + st.count + '명' : '');
-    return '<div class="vite' + (st.closed ? ' vite--closed' : '') + '">' +
+    return '<div class="vite' + (st.closed ? ' vite--closed' : '') + (ended ? ' vite--ended' : '') + '">' +
       '<div class="vite__info">' +
       '<p class="vite__t">' + UI.icon('bolt') + U.esc(D.MEET.cardLabel) +
       (m.cap ? '<b>' + U.esc(m.cap) + '명</b>' : '') +
       (st.closed ? '<span class="pill pill--closed">' + U.esc(D.MEET.closedLabel) + '</span>' : '') +
+      (ended ? '<span class="pill pill--ended">' + U.esc(D.MEET.endedLabel) + '</span>' : '') +
       '</p>' +
       '<p class="vite__row">' + UI.icon('clock') + '<span>' + U.esc(m.when || '일시는 문의해서 정해요') + '</span></p>' +
       /* 2026-11-30 — 모집 급수를 카드에도 또박또박 (없으면 그 줄은 숨김) */
@@ -387,6 +391,12 @@
       return '<button type="button" class="btn btn--primary btn--sm vite__btn" data-vite-group="' + id + '" data-vite-go="room"' +
         ' aria-label="' + who + '님 글의 ' + U.esc(D.MEET.roomLabel) + ' 열기">' +
         UI.icon('users') + '<span>' + U.esc(D.MEET.openLabel) + '</span>' + dot + '</button>';
+    }
+    /* 2026-12-11 12:00 점검 — 이미 지난 일시의 모집은 누를 수 없는 '종료'로 둡니다 */
+    if (st.ended && !st.closed) {
+      return '<button type="button" class="btn btn--ghost btn--sm vite__btn vite__btn--wait" data-vite-group="' + id + '"' +
+        ' data-vite-go="ended" disabled aria-disabled="true" title="일시가 지난 모집이에요 · 참여 신청을 받지 않아요">' +
+        UI.icon('clock') + '<span>' + U.esc(D.MEET.endedLabel) + '</span></button>';
     }
     if (myGuest === D.GUEST.pending) {
       return '<button type="button" class="btn btn--ghost btn--sm vite__btn vite__btn--wait" data-vite-group="' + id + '"' +
@@ -821,10 +831,31 @@
     }).join('');
   }
 
+  /* 2026-12-11 12:00 점검 — 번개 글쓰기에 '몇 명'·'급수' 원터치 칩.
+   *  · 급히 올릴 때 "복식 4명, C조면 충분해요"를 손으로 치지 않게 하는 것이 목적입니다.
+   *  · 고른 값은 올릴 때 본문 앞머리에 '4명 · 급수 C조'로 붙습니다(새 칸 없음). */
+  function boltCapChips(cur) {
+    var v = String(cur == null ? '' : cur).replace(/[^0-9]/g, '');
+    return D.BOLT_QUICK.caps.map(function (n) {
+      var on = v === n;
+      return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '"' +
+        ' data-boltcap-val="' + n + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + n + '명</button>';
+    }).join('');
+  }
+
+  function boltLevelChips(cur) {
+    var v = String(cur || '');
+    return LEVEL_CHIPS.map(function (lv) {
+      var val = lv === '무관' ? '' : lv;
+      var on = val === v;
+      return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '"' +
+        ' data-boltlevel-val="' + U.esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(lv) + '</button>';
+    }).join('');
+  }
+
   function boltOutText(b) {
-    var n = D.normalizeBolt(b);
-    var head = [n.when, n.place].filter(Boolean).join(' · ');
-    return head ? '⚡ ' + head : '시간이나 체육관을 고르면 글 앞에 한 줄로 붙어요';
+    var head = D.boltHead(b);
+    return head ? '⚡ ' + head : '시간·체육관·인원·급수를 고르면 글 앞에 한 줄로 붙어요';
   }
 
   function boltFields(picked, state, now) {
@@ -832,11 +863,16 @@
     var b = D.normalizeBolt((state.ui && state.ui.composerBolt) || {});
     return '<div class="boltform" data-boltform' + (on ? '' : ' hidden') + '>' +
       '<p class="boltform__t">' + UI.icon('bolt') + U.esc(D.BOLT.label) +
-      ' <small>시간·체육관만 골라도 올라가요</small></p>' +
+      ' <small>시간·장소·인원만 골라도 올라가요</small></p>' +
       '<p class="boltform__lab">언제</p>' +
       '<div class="chips boltform__chips" data-boltwhen>' + boltWhenChips(b.when, now) + '</div>' +
       '<p class="boltform__lab">어디서</p>' +
       '<div class="chips boltform__chips" data-boltgyms>' + boltGymChips(state, b.place) + '</div>' +
+      /* 2026-12-11 12:00 점검 — 인원·급수 원터치 칩 */
+      '<p class="boltform__lab">몇 명</p>' +
+      '<div class="chips boltform__chips" data-boltcaps>' + boltCapChips(b.cap) + '</div>' +
+      '<p class="boltform__lab">급수</p>' +
+      '<div class="chips boltform__chips" data-boltlevels>' + boltLevelChips(b.level) + '</div>' +
       '<p class="boltform__out' + (D.boltFilled(b) ? '' : ' is-empty') + '" data-boltout>' +
         U.esc(boltOutText(b)) + '</p>' +
       '</div>';
@@ -853,6 +889,16 @@
     });
     UI.$$('[data-boltgym-val]', root).forEach(function (el) {
       var on = el.getAttribute('data-boltgym-val') === n.place;
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    UI.$$('[data-boltcap-val]', root).forEach(function (el) {
+      var on = el.getAttribute('data-boltcap-val') === n.cap;
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    UI.$$('[data-boltlevel-val]', root).forEach(function (el) {
+      var on = el.getAttribute('data-boltlevel-val') === n.level;
       el.classList.toggle('is-on', on);
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -1315,7 +1361,7 @@
           var bv = bwc.getAttribute('data-boltwhen-val') || '';
           var bnext = bcur.when === bv ? '' : bv;
           ctx.actions.setComposerBolt('when', bnext);
-          paintBolt(root, { when: bnext, place: bcur.place });
+          paintBolt(root, { when: bnext, place: bcur.place, cap: bcur.cap, level: bcur.level });
           UI.haptic(6);
           return;
         }
@@ -1327,7 +1373,31 @@
           var gv2 = bgc.getAttribute('data-boltgym-val') || '';
           var gnext2 = gcur.place === gv2 ? '' : gv2;
           ctx.actions.setComposerBolt('place', gnext2);
-          paintBolt(root, { when: gcur.when, place: gnext2 });
+          paintBolt(root, { when: gcur.when, place: gnext2, cap: gcur.cap, level: gcur.level });
+          UI.haptic(6);
+          return;
+        }
+        /* 2026-12-11 12:00 점검 — ⚡ 번개 '몇 명' 칩 (다시 누르면 지움) */
+        var bcc = ev.target.closest('[data-boltcap-val]');
+        if (bcc) {
+          ev.preventDefault();
+          var ccur = D.normalizeBolt((ctx.store.state.ui && ctx.store.state.ui.composerBolt) || {});
+          var cv = bcc.getAttribute('data-boltcap-val') || '';
+          var cnext2 = String(ccur.cap || '') === cv ? '' : cv;
+          ctx.actions.setComposerBolt('cap', cnext2);
+          paintBolt(root, { when: ccur.when, place: ccur.place, cap: cnext2, level: ccur.level });
+          UI.haptic(6);
+          return;
+        }
+        /* 2026-12-11 12:00 점검 — ⚡ 번개 '급수' 칩 (하나만 켜짐, 다시 누르면 지움) */
+        var blc = ev.target.closest('[data-boltlevel-val]');
+        if (blc) {
+          ev.preventDefault();
+          var lcur = D.normalizeBolt((ctx.store.state.ui && ctx.store.state.ui.composerBolt) || {});
+          var lv2 = blc.getAttribute('data-boltlevel-val') || '';
+          var lnext = String(lcur.level || '') === lv2 ? '' : lv2;
+          ctx.actions.setComposerBolt('level', lnext);
+          paintBolt(root, { when: lcur.when, place: lcur.place, cap: lcur.cap, level: lnext });
           UI.haptic(6);
           return;
         }
@@ -1550,6 +1620,7 @@
           if (go === 'pending') { UI.toast('신청했어요 · 글쓴이가 수락하면 단체방이 열려요'); return; }
           if (go === 'rejected') { UI.toast('이 글의 신청이 거절됐어요'); return; }
           if (go === 'closed') { UI.toast('정원이 다 찼어요 · 자리가 나면 다시 올라옵니다'); return; }
+          if (go === 'ended') { UI.toast('일시가 지난 모집이에요 · 참여 신청을 받지 않아요'); return; }
           var gpost = (vst.data.posts || []).filter(function (x) { return String(x.id) === String(gid); })[0] || null;
           var res = ctx.actions.openGroupChat(gid, '');
           if (!res || !res.ok) {
@@ -1772,7 +1843,7 @@
             var gf = root.querySelector('[data-gymform]');
             if (gf) gf.hidden = true;
             /* 2026-12-09 12:00 — ⚡ 번개 빠른 선택도 비우고 접습니다 */
-            paintBolt(root, { when: '', place: '' });
+            paintBolt(root, { when: '', place: '', cap: '', level: '' });
             var bff = root.querySelector('[data-boltform]');
             if (bff) bff.hidden = true;
             /* 올린 글이 지금 거르는 말머리와 다르면 전체로 돌아가 방금 글을 보여 줍니다 */

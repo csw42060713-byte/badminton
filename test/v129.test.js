@@ -425,7 +425,7 @@
 
   test('v1.29 화면: 자리가 남은 글은 참여 신청', function () {
     var rows = [
-      meetRow({ topic: '번개', meet: { when: '11/21(금) 19:00', place: '올림픽체육관', cap: '6' } }, 'demo_chi', 'bolt-7'),
+      meetRow({ topic: '번개', meet: { when: '12/31(목) 19:00', place: '올림픽체육관', cap: '6' } }, 'demo_chi', 'bolt-7'),
       groupMsgRow('bolt-7', 'demo_suttle', '셔틀버스', '참여하고 싶어요!')
     ];
     var html = BM.views.community.render(stateOf(rows));
@@ -517,14 +517,14 @@
 
   test('v1.29 버전: sw · app · index · README · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.171.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.171.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-1', 'index.html 스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.172.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.172.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261211-2', 'index.html 스타일 캐시');
     includes(readRoot('README.md'), 'v1.31.0', 'README 변경 이력');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.171.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.171.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 167, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.172.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.172.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 168, 'TWA 버전 코드');
     includes(readRoot('index.html'), 'js/views/chat.js', '채팅 화면 파일 유지');
     includes(readRoot('sw.js'), "'./js/views/profile.js'", '서비스워커 캐시 목록 유지');
   });

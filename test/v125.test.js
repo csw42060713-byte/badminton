@@ -220,14 +220,21 @@
     includes(none, '0개 용어 표시 중');
   });
 
+  /* 2026-12-11 12:00 점검 — 같은 다섯 기술을 '① 처음 연습 → ② 기본 가이드'로
+   * 한 카드에 합쳤습니다(두 번 나열·다른 횟수 혼동 해소). */
   test('v1.25 패널: 기술 가이드 화면에 5종 + 연습 5종', function () {
     var guide = B.bodyHtml('guide', '');
     eq(countOf(guide, 'bgt--guide'), 5, '기술 가이드 카드');
-    eq(countOf(guide, 'bgt--drill'), 5, '맞춤 연습 카드');
+    eq(countOf(guide, 'data-beg-guide'), 5, '기술은 다섯 번만 나온다(중복 없음)');
+    eq(countOf(guide, 'bgt--drill'), 0, '따로 나열하던 연습 카드는 없다');
+    eq(countOf(guide, 'bgtier--start'), 5, '① 처음 연습 단계');
+    eq(countOf(guide, 'bgtier--next'), 5, '② 기본 가이드 단계');
     includes(guide, '처음에는 정확도와 안정성을 우선하고, 익숙해지면 속도와 위치를 조절해 보세요.');
     includes(guide, '20개씩 3세트');
-    includes(guide, '드라이브 연습');
+    includes(guide, '① 처음 연습');
+    includes(guide, '② 기본 가이드');
     includes(guide, '<dt>포인트</dt>');
+    excludes(guide, '<h3 class="bgp__h">초보자 맞춤 연습', '두 번째 목록 없음');
     excludes(guide, 'undefined');
   });
 
@@ -270,15 +277,15 @@
     var index = readRoot('index.html');
     var readme = readRoot('README.md');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.171.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.172.0'", 'sw.js');
     includes(sw, "./js/beginner.js", '서비스워커 캐시 목록');
-    includes(app, "version: 'v1.171.0'", 'app.js');
-    includes(index, 'styles.css?v=20261211-1', '스타일 캐시 키');
+    includes(app, "version: 'v1.172.0'", 'app.js');
+    includes(index, 'styles.css?v=20261211-2', '스타일 캐시 키');
     includes(index, 'js/beginner.js', '스크립트 로드');
     includes(readme, 'v1.31.0', 'README 변경 이력');
-    eq(twa.appVersionName, '1.171.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.171.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 167, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.172.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.172.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 168, 'TWA 버전 코드');
   });
 
   test('v1.25 스타일: 패널·용어 카드가 테마 변수로 그려진다', function () {
