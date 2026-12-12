@@ -294,11 +294,11 @@
 
   test('v1.49 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.174.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.174.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261212-1', '스타일 캐시');
-    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.174.0"', 'TWA 버전');
-    includes(readRoot('twa-manifest.json'), '"appVersionCode": 170', '앱 버전 코드 +1');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.175.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.175.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261212-2', '스타일 캐시');
+    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.175.0"', 'TWA 버전');
+    includes(readRoot('twa-manifest.json'), '"appVersionCode": 171', '앱 버전 코드 +1');
   });
 
   test('v1.49 배선: 새 파일 없이 기존 파일만 바뀐다 (테스트 목록·서비스워커)', function () {

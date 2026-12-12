@@ -3273,6 +3273,288 @@
     };
   }
 
+  /* ---------- 백핸드 하이클리어 — 어깨 회전 · 짧은 끊어치기 (bm-v1.175.0) ----------
+   * [KIM14] 김호묵·우상연 (2014), 「배드민턴 백핸드 클리어 타구유형에 따른 운동학적 변인 및
+   *   근육활동 분석」, 한국운동역학회지 24(1):11-18 (DOI: 10.5103/kjsb.2014.24.1.011)
+   *   — 대학 남자 엘리트 7명, 디지털 카메라 4대(3D) + Noraxon Telemyo 2400(EMG 1000Hz).
+   *   언더핸드·사이드암·오버헤드(하이클리어) 세 가지를 비교했습니다.
+   *   · 팔로스루 구간(P3)에서 요측수근굴근·신전근·이두·삼두·승모근 활성도가 오버헤드에서 가장 컸습니다
+   *     → 가속 뒤에 팔로스루로 속도를 줄여 '짧게 끊는' 동작.
+   *   · 임팩트 구간(P2) 손목 굴곡근·삼두·승모근 활성도도 오버헤드가 컸고,
+   *     근위(삼두·승모) → 원위(손목 신전근·굴곡근) 순서로 최대 활성 시점이 늦어졌습니다
+   *     → 몸통·어깨에서 손목으로 넘기는 순차 가속.
+   *   · 백스윙에서 오버헤드가 어깨 회전각·골반 회전각·어깨 굴곡각이 가장 컸습니다.
+   *   · 최대 팔꿈치 신전 각속도도 오버헤드가 가장 컸습니다(814.25±174.04°/s).
+   *   · 논문 결론: "백스윙 시 어깨 회전을 더 크게 한 후 전완 각속도를 최대로 빠르게 하면서
+   *     짧게 끊어 치는 동작이 필요하다" + "팔로스루를 가능하면 짧게 하는 것이 필요하다".
+   * [HUANG02] Huang K-S., Huang C., Chang S-S. & Tsai C-L. (2002), 「Kinematic Analysis of Three
+   *   Different Badminton Backhand Overhead Strokes」, ISBS Proceedings (DOI: 10.13140/2.1.4284.2881)
+   *   — 남자 8명, 250Hz 3D. 백핸드 오버헤드 클리어·스매시는 손목 각속도가 셔틀 속도와
+   *   유의하게 이어졌고(r = -.80 / -.72, p<.05), 드롭만 타구 전 어깨 각도가 컸습니다(r = .75).
+   *   클리어 타점은 세 타구 중 가장 높았습니다.
+   * 화면에는 '등이 살짝 보일 만큼 어깨·골반을 먼저 돌린다 → 팔꿈치 → 전완·손목 순서로 짧게 끊는다 →
+   * 팔로스루는 어깨 앞에서 멈춘다'는 코트 말만 두고, 각도·각속도·p값·DOI는 stats와 참고 한 줄에만 둡니다.
+   * 실존 선수 이름은 쓰지 않습니다.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var BACKHAND_CLEAR = {
+    title: '백핸드 하이클리어',
+    label: '어깨 회전 · 짧은 끊어치기 · 약 10분',
+    minutes: 10,
+    /* 약점 목록에서 잡는 말 — '하이클리어'도 '클리어'로 걸립니다 */
+    weakWords: ['클리어', '백핸드', '하이클리어', '드롭', '수비'],
+    /* 메모에 이 말이 있을 때만 켜집니다 */
+    noteWords: ['백핸드', '백클리어', '하이클리어', '백핸드 드롭'],
+    /* 상지 관절 — 이 부위가 아픈 날은 강한 끊어치기 드릴을 뺍니다 */
+    painAreas: ['손목', '팔꿈치', '어깨'],
+    painSafeMax: 3,
+    /* [KIM14] 원문 수치 — 화면 본문에는 없고 stats·참고 한 줄에만 */
+    shoulderRotDeg: 145.9, underShoulderDeg: 73.8, sideShoulderDeg: 75.5,
+    pelvisRotDeg: 155.0, underPelvisDeg: 68.0, sidePelvisDeg: 67.0,
+    shoulderFlexDeg: 99.2,
+    elbowExtVel: 814.25, elbowExtSd: 174.04,
+    /* [HUANG02] 손목 각속도 ↔ 셔틀 속도 상관(클리어·스매시) / 드롭의 어깨 각도 상관 */
+    wristClearR: -0.80, wristSmashR: -0.72, dropShoulderR: 0.75,
+    eliteN: 7, hueN: 8,
+    tiers: {
+      low: {
+        label: '초심',
+        line: '초심은 공 없이 등이 보일 만큼 어깨를 돌리는 폼과 어깨 앞에서 멈추는 팔로스루부터 — 파트너 토스는 8개씩 두 세트만 하세요.',
+        drills: [
+          {
+            name: '그림자 백핸드 백스윙', sets: '10회 × 2세트',
+            how: '공 없이 라켓만 들고, 라켓 반대발(오른손이면 왼발)을 타구 방향으로 디디며 등을 상대 쪽으로 살짝 보여줄 만큼 어깨·골반을 함께 돌립니다. 그 자세에서 팔꿈치를 먼저 올리고 전완·손목을 짧게 끊어 보세요. 거울이나 폰으로 등이 돌아간 각도만 확인하면 됩니다.'
+          },
+          {
+            name: '파트너 토스 백핸드 클리어', sets: '8개 × 2세트',
+            how: '파트너가 머리 위로 낮게 올려 주는 공을, 공이 오기 전에 어깨를 돌려 둔 채 머리 앞·위에서 맞힙니다. 치고 나서 라켓은 어깨 앞에서 멈추기 — 8개 중 몇 개가 코트 뒤까지 갔는지 세어 보세요.'
+          }
+        ]
+      },
+      mid: {
+        label: 'C·D조',
+        line: 'C·D조는 어깨·골반 회전을 몸에 익힌 뒤 파트너 토스로 10개씩 세 세트 — 팔로스루가 길어지는 공만 따로 세어 보세요.',
+        drills: [
+          {
+            name: '어깨·골반 회전 백스윙', sets: '12회 × 2세트',
+            how: '발을 어깨너비로 서고 라켓 반대발을 반보 내디디며 등을 상대에게 살짝 보여 줍니다. 등이 보인 채로 1초 멈췄다가 팔꿈치 → 전완 → 손목 순서로 짧게. 어깨만 돌리고 골반이 따라오지 않으면 팔로 치는 느낌이 남습니다.'
+          },
+          {
+            name: '파트너 토스 백핸드 하이클리어', sets: '10개 × 3세트',
+            how: '파트너가 후위로 올려 주면 백핸드로 코트 뒤까지 보냅니다. 타점은 머리 위·살짝 앞 — 공이 몸 뒤로 밀리면 어깨 회전을 못 쓰고 팔로만 치게 됩니다. 세트마다 코트 뒤까지 간 개수를 세세요.'
+          },
+          {
+            name: '짧은 팔로스루 체크', sets: '10개 × 2세트',
+            how: '클리어와 백핸드 드롭을 번갈아 10개. 어느 쪽이든 치고 난 라켓이 어깨 앞에서 멈추는지 봅니다. 팔로스루가 크게 돌면 다음 첫발이 늦어지고, 드롭과 클리어의 준비 자세도 갈라집니다.'
+          }
+        ]
+      },
+      upper: {
+        label: 'A·B조',
+        line: 'A·B조는 뒤로 물러난 자리에서 12개씩 세 세트 — 같은 백스윙으로 드롭까지 섞어 팔로스루가 짧은지 확인하세요.',
+        drills: [
+          {
+            name: '회전 백스윙 + 스텝', sets: '12회 × 3세트',
+            how: '뒤로 물러나는 스텝과 어깨 회전을 붙입니다. 마지막 발이 닿는 순간 등이 상대 쪽으로 살짝 보여야 하고, 그 자세에서 팔꿈치가 먼저 올라옵니다. 스텝이 늦으면 어깨가 안 돌아 팔로 치게 됩니다.'
+          },
+          {
+            name: '뒤로 물러난 자리 백핸드 클리어', sets: '12개 × 3세트',
+            how: '파트너가 깊게 올려 주면 베이스라인 근처에서 백핸드 하이클리어로 코트 뒤까지. 타점이 높을수록 클리어가 멀리 가니, 공이 오기 전에 어깨를 돌려 두고 머리 위에서 맞히세요.'
+          },
+          {
+            name: '같은 백스윙 백핸드 드롭', sets: '8개 × 2세트',
+            how: '백스윙 끝 자세와 팔로스루 정지 지점을 클리어와 똑같이 두고, 마지막 손목 각도만 바꿔 드롭을 섞습니다. 상대가 준비 자세만 보고 갈라내지 못하면 성공 — 몇 개나 속았는지 파트너에게 물어보세요.'
+          }
+        ]
+      },
+      high: {
+        label: '선수부·자강',
+        line: '선수부·자강은 베이스라인 뒤 딥 백핸드 클리어 15개씩 세 세트 — 지친 마지막 세트에서도 어깨 회전과 짧은 팔로스루가 남는지 보세요.',
+        drills: [
+          {
+            name: '딥 백핸드 하이클리어', sets: '15개 × 3세트',
+            how: '베이스라인 뒤로 물러난 자리에서 백핸드 하이클리어로 코트 뒤까지 보냅니다. 어깨 회전이 작아지면 같은 힘으로도 공이 짧아지니, 세트마다 코트 뒤에 떨어지는 개수를 세세요.'
+          },
+          {
+            name: '클리어 ↔ 드롭 같은 백스윙', sets: '12개 × 3세트',
+            how: '백스윙·팔로스루를 똑같이 두고 클리어와 드롭을 번갈아 12개. 마지막 손목만 다르게 쓰고, 치고 난 라켓은 어깨 앞에서 멈춥니다. 파트너가 방향을 먼저 말하는지로 확인하세요.'
+          },
+          {
+            name: '3구 전개 — 클리어 → 드롭 → 클리어', sets: '10회 × 2세트',
+            how: '백핸드 클리어로 뒤로 보내고, 짧게 돌아온 공을 백핸드 드롭, 다시 올라온 공을 클리어로 마무리합니다. 세 번 모두 어깨를 먼저 돌리고 팔로스루를 끊는 게 목표 — 지친 끝에 팔로스루가 커지는지 보세요.'
+          }
+        ]
+      }
+    },
+    /* 상지 통증 날 — 강한 끊어치기 대신 가벼운 폼·감각만 */
+    guardDrills: [
+      {
+        name: '라켓 없이 어깨 회전 폼', sets: '10회 × 2세트',
+        how: '라켓을 들지 않고 등을 살짝 보여줄 만큼 어깨·골반만 돌렸다 돌아옵니다. 힘은 30%로, 통증이 올라오면 바로 멈추세요. 몸통이 먼저 돌아가는 순서만 확인하면 됩니다.'
+      },
+      {
+        name: '사이드암·언더핸드 감각', sets: '8개 × 2세트',
+        how: '아래에서 올려 주는 공을 사이드암·언더핸드로 50~60% 힘으로만 보냅니다. 손목을 튕기지 말고 어깨가 돌아가는 감각만 확인 — 아프면 그 공은 세지 말고 쉬세요.'
+      }
+    ],
+    source: '김호묵·우상연, 한국운동역학회지 24(1):11-18, 2014 (DOI: 10.5103/kjsb.2014.24.1.011) · ' +
+      'Huang et al., ISBS Proceedings, 2002 (DOI: 10.13140/2.1.4284.2881)',
+    sourceShort: '참고 논문 · 김호묵·우상연 2014 한국운동역학회지 (백핸드 하이클리어 어깨 회전·짧은 팔로스루) · ' +
+      'Huang 2002 ISBS (클리어는 손목 각속도)'
+  };
+  var BACKHAND_CLEAR_STATS = {
+    minutes: BACKHAND_CLEAR.minutes,
+    painSafeMax: BACKHAND_CLEAR.painSafeMax,
+    shoulderRotDeg: BACKHAND_CLEAR.shoulderRotDeg,
+    underShoulderDeg: BACKHAND_CLEAR.underShoulderDeg,
+    sideShoulderDeg: BACKHAND_CLEAR.sideShoulderDeg,
+    pelvisRotDeg: BACKHAND_CLEAR.pelvisRotDeg,
+    underPelvisDeg: BACKHAND_CLEAR.underPelvisDeg,
+    sidePelvisDeg: BACKHAND_CLEAR.sidePelvisDeg,
+    shoulderFlexDeg: BACKHAND_CLEAR.shoulderFlexDeg,
+    elbowExtVel: BACKHAND_CLEAR.elbowExtVel,
+    elbowExtSd: BACKHAND_CLEAR.elbowExtSd,
+    wristClearR: BACKHAND_CLEAR.wristClearR,
+    wristSmashR: BACKHAND_CLEAR.wristSmashR,
+    dropShoulderR: BACKHAND_CLEAR.dropShoulderR,
+    eliteN: BACKHAND_CLEAR.eliteN, hueN: BACKHAND_CLEAR.hueN,
+    tiers: 4
+  };
+  /* 급수 → 백핸드 단계 (초심 / C·D조 / A·B조 / 선수부·자강) */
+  function backhandTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 0) return 'low';
+    if (tier <= 2) return 'mid';
+    return tier <= 4 ? 'upper' : 'high';
+  }
+
+  /* backhandGuide(painList, weakSkills, ctx)
+   *   ctx: { note, level, todayPains, painLast }
+   *   → { on, level:'weak'|'note', title, label, minutes, tier, tierLabel, guarded,
+   *       why[], cue[], drills[], reason, advice, brief, guardLine, rehabLine, note, source, sourceShort, stats }
+   * 켜지는 조건: 약점에 클리어·백핸드·하이클리어·드롭·수비, 메모에 백핸드·백클리어·하이클리어·백핸드 드롭.
+   * 오늘 손목·팔꿈치·어깨가 아픈 날은 강한 끊어치기 드릴을 빼고 가벼운 폼·감각만 안내합니다(guarded). */
+  function backhandGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var noteText = String(ctx.note || '');
+
+    var skill = '';
+    for (var i = 0; i < weak.length && !skill; i++) {
+      var w = String(weak[i]);
+      for (var a = 0; a < BACKHAND_CLEAR.weakWords.length; a++) {
+        if (w.indexOf(BACKHAND_CLEAR.weakWords[a]) >= 0) { skill = w; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < BACKHAND_CLEAR.noteWords.length; k++) {
+      if (noteText.indexOf(BACKHAND_CLEAR.noteWords[k]) >= 0) { word = BACKHAND_CLEAR.noteWords[k]; break; }
+    }
+    /* 메모에 '백핸드 드롭'이 있으면 더 긴 말을 잡습니다(짧은 '백핸드'로 먼저 걸리지 않게) */
+    if (noteText.indexOf('백핸드 드롭') >= 0) word = '백핸드 드롭';
+
+    var on = !!skill || !!word;
+    var level = skill ? 'weak' : (word ? 'note' : '');
+
+    var tier = backhandTierOf(ctx.level);
+    var t = BACKHAND_CLEAR.tiers[tier];
+    var hot = pains.filter(function (p) { return BACKHAND_CLEAR.painAreas.indexOf(p) >= 0; });
+    var hotToday = hot.filter(function (p) {
+      return ctx.todayPains == null || ctx.todayPains.indexOf(p) >= 0;
+    });
+    var guarded = hot.length > 0;
+
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label, guarded: false,
+        why: [], cue: [], drills: [], reason: '', advice: '', brief: '', guardLine: '', rehabLine: '',
+        note: '', source: '', sourceShort: '', stats: BACKHAND_CLEAR_STATS
+      };
+    }
+
+    var why = [];
+    if (word) why.push('메모 ‘' + word + '’');
+    if (skill) why.push(skill + ' 약점');
+    if (hotToday.length) why.push('오늘 ' + hotToday.join('·') + ' 통증');
+    else if (hot.length) why.push('최근 일지 ' + hot.join('·') + ' 통증');
+
+    /* 왜 이 순서인지 — 코트 말로 (각도·각속도·p값 없음) */
+    var base = '백핸드 하이클리어가 짧게 안 나가는 건 손목 힘이 아니라 순서 문제인 경우가 많아요. ' +
+      '몸을 옆으로만 돌리고 팔로 치면 어깨가 돌아갈 자리가 없어서, 아무리 세게 쳐도 공이 코트 뒤까지 가지 않습니다.';
+
+    var reason = '';
+    if (level === 'note') {
+      reason = '오늘 메모에 ‘' + word + '’라고 적었어요. ' + base +
+        ' 팔로스루까지 크게 돌리면 다음 자리로 돌아오는 첫발도 늦어집니다. 오늘은 어깨 회전 → 전완·손목 → 짧은 팔로스루 이 세 가지만 확인해 보세요.';
+    } else {
+      reason = '오늘 ' + withJosa(skill, '을', '를') + ' 약점으로 골랐어요. ' + base +
+        (skill.indexOf('수비') >= 0
+          ? ' 백핸드로 밀어내는 클리어가 짧으면 상대 공격 자리를 계속 내주게 됩니다 — 수비가 밀리는 것도 여기서 갈리는 경우가 많아요.'
+          : (skill.indexOf('드롭') >= 0
+            ? ' 클리어와 드롭은 백스윙이 거의 같아요. 클리어가 짧으면 드롭도 같이 짧아지고, 팔로스루가 길면 둘이 갈라져 상대에게 읽힙니다.'
+            : ' 백핸드 클리어가 코트 뒤까지 가면 그 자리에서 드롭·스매시까지 같은 자세로 갈 수 있습니다.'));
+    }
+
+    /* 코트에서 바로 쓰는 포인트 — 순서 3가지 + 급수 안내 */
+    var cue = [
+      '① 등이 살짝 보일 만큼 어깨·골반 먼저 회전 — 라켓 반대발을 타구 방향으로 디디면서 등을 상대 쪽으로 살짝 보여 줄 만큼 어깨와 골반을 함께 돌려 두세요. 어깨만 돌리고 골반이 안 따라오면 팔로 치는 느낌이 남습니다.',
+      '② 팔꿈치를 먼저 올리고 전완·손목 순서로 — 팔을 뻗어 치지 말고 몸통 회전에 팔꿈치가 따라 올라간 뒤, 마지막에 전완과 손목이 짧게 채찍처럼 나갑니다. 손목은 처음부터 힘을 주지 말고 마지막 순간에 대각선 위로만.',
+      '③ 치고 난 뒤 팔로스루는 짧게 끊기 — 공을 보낸 뒤 라켓을 크게 돌리지 말고 어깨 앞에서 바로 멈추세요. 이렇게 끊어야 다음 첫발이 빠르고, 같은 백스윙으로 드롭까지 쓸 수 있습니다.',
+      '타점은 머리 위·살짝 앞 — 공이 몸 뒤로 밀리면 어깨 회전을 못 써서 팔로만 치게 됩니다. 백핸드 클리어는 세 타구 중 타점이 가장 높았어요.'
+    ];
+    if (guarded) {
+      cue.push('오늘 ' + hot.join('·') + '이 아프다고 남겼으니, 강하게 끊는 드릴은 빼고 아래 가벼운 폼·감각만 하세요. 통증이 ' +
+        BACKHAND_CLEAR.painSafeMax + '/10 이하일 때만, 조금이라도 아프면 바로 멈춥니다.');
+    }
+
+    var drills = guarded ? BACKHAND_CLEAR.guardDrills.slice() : t.drills.slice();
+    var firstSets = drills.length ? drills[1] ? drills[1].sets : drills[0].sets : '';
+
+    var advice = guarded
+      ? hot.join('·') + ' 통증이 있어 오늘은 강한 끊어치기를 빼요. 라켓 없이 어깨 회전 폼 10회 × 2세트와 50~60% 힘의 사이드암·언더핸드 8개 × 2세트로 순서만 확인하세요.'
+      : '등을 살짝 보여 줄 만큼 어깨·골반을 먼저 돌린 뒤, 팔꿈치 → 전완·손목 순서로 짧게 끊어 치세요. ' +
+        (drills[1] ? drills[1].name : drills[0].name) + ' ' + firstSets + '부터.';
+
+    var brief = guarded
+      ? '백핸드 하이클리어 — 오늘은 ' + hot.join('·') + ' 통증이라 강한 끊어치기 대신 어깨 회전 폼·사이드암 감각만.'
+      : '백핸드 하이클리어 — 어깨·골반을 먼저 돌리고 팔꿈치 → 전완·손목 순서로 짧게 끊어 치고, 팔로스루는 어깨 앞에서 멈추기.';
+
+    var guardLine = guarded
+      ? (hotToday.length ? '오늘 ' : '최근 일지에서 ') + hot.join('·') + '을 아픈 부위로 남겼어요. ' + PAIN_RULE.stop +
+        ' 통증이 ' + BACKHAND_CLEAR.painSafeMax + '/10 이하로 내려오면 아래 가벼운 폼·감각부터, 그 뒤에 파트너 토스 클리어를 넣으세요.'
+      : '';
+
+    return {
+      on: true,
+      level: level,
+      title: BACKHAND_CLEAR.title,
+      label: BACKHAND_CLEAR.label,
+      minutes: BACKHAND_CLEAR.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: t.line,
+      guardLine: guardLine,
+      rehabLine: guarded
+        ? '백핸드 — ' + hot.join('·') + ' 통증이라 어깨 회전 폼 10회 × 2세트 + 50~60% 사이드암·언더핸드 8개 × 2세트.'
+        : '백핸드 하이클리어 — ' + drills[0].name + ' ' + drills[0].sets +
+          (drills[1] ? ' + ' + drills[1].name + ' ' + drills[1].sets : '') + '. 팔로스루는 어깨 앞에서 끊기.',
+      note: '백핸드 클리어는 손목 힘보다 순서예요 — 엘리트 선수는 백스윙에서 어깨·골반을 크게 돌린 뒤 팔꿈치가 먼저 빨라지고 손목이 마지막에 따라왔습니다. 가속이 끝나면 팔로스루로 속도를 줄여 짧게 끊었고, 그래서 다음 동작이 빨랐습니다.',
+      source: BACKHAND_CLEAR.source,
+      sourceShort: BACKHAND_CLEAR.sourceShort,
+      stats: BACKHAND_CLEAR_STATS
+    };
+  }
+
   /* ---------- 전완 회내(Pronation) — 스매시·클리어 속도의 핵심 (bm-v1.107.0) ----------
    * [PHOM20P] Phomsoupha·Jeuvrey·Laffaye (2020), Human Sport Medicine 20(2):99-107
    *   (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.
@@ -5222,6 +5504,12 @@
     var deception = deceptionGuide(painList, realWeak, {
       note: noteText, level: level, todayPains: painToday
     });
+    /* 백핸드 하이클리어 — 어깨 회전 · 짧은 끊어치기 (bm-v1.175.0)
+     * 약점(클리어·백핸드·하이클리어·드롭·수비)이나 메모(백핸드·백클리어·하이클리어)에 켜지고,
+     * 오늘 손목·팔꿈치·어깨가 아픈 날은 강한 끊어치기 대신 가벼운 폼·감각만 안내합니다(guarded). */
+    var backhand = backhandGuide(painList, realWeak, {
+      note: noteText, level: level, todayPains: painToday
+    });
 
     /* ---------- 점수 ---------- */
     var scoreIdx = 60;
@@ -5419,6 +5707,14 @@
     if (deception.on && deception.level !== 'skill') {
       insights.push({ icon: 'weak', label: '기만 — 같은 자세, 다른 타구', detail: deception.brief });
     }
+    /* 백핸드 하이클리어 (bm-v1.175.0) — 오늘 고른 약점이면 앞쪽에 한 줄, 메모로 켜진 날은 뒤에.
+     * 같은 클리어·드롭 약점에 기만 카드도 함께 켜질 수 있어 두 줄이 겹치지 않게 짧게 적습니다. */
+    if (backhand.on && backhand.level === 'weak' && !backhand.guarded) {
+      insights.splice(frontAt++, 0, { icon: 'weak', label: BACKHAND_CLEAR.title, detail: backhand.brief });
+    }
+    if (backhand.on && (backhand.level !== 'weak' || backhand.guarded)) {
+      insights.push({ icon: backhand.guarded ? 'alert' : 'weak', label: BACKHAND_CLEAR.title, detail: backhand.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -5477,6 +5773,8 @@
     }
     /* 기만 카드 — 오늘 고른 약점·메모 둘 다 '오늘 적은 것'이라 3번 자리(오늘 고른 약점)로 둡니다 */
     if (deception.on) pinAt('기만 — 같은 자세, 다른 타구', 3);
+    /* 백핸드 카드 — 오늘 고른 약점·메모·통증 모두 '오늘 적은 것'이라 3번 자리 */
+    if (backhand.on) pinAt(BACKHAND_CLEAR.title, backhand.guarded ? 0 : 3);
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
       pinAt(LANDING_ACHILLES.title,
@@ -5605,6 +5903,7 @@
     if (landing.on && !landing.paused) careAdd.push(landing.rehabLine);
     if (serveReturn.on && !serveReturn.paused) careAdd.push(serveReturn.rehabLine);
     if (deception.on) careAdd.push(deception.rehabLine);
+    if (backhand.on) careAdd.push(backhand.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -5735,6 +6034,8 @@
       gird: gird,
       /* bm-v1.169.0 — 같은 자세, 다른 타구(기만) 읽기·쓰기 */
       deception: deception,
+      /* bm-v1.175.0 — 백핸드 하이클리어 어깨 회전·짧은 끊어치기 */
+      backhand: backhand,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -5806,6 +6107,9 @@
     /* bm-v1.169.0 — 같은 자세, 다른 타구(기만) 읽기·쓰기 */
     deceptionGuide: deceptionGuide, DECEPTION: DECEPTION,
     DECEPTION_STATS: DECEPTION_STATS, deceptionTierOf: deceptionTierOf,
+    /* bm-v1.175.0 — 백핸드 하이클리어 어깨 회전·짧은 끊어치기 */
+    backhandGuide: backhandGuide, BACKHAND_CLEAR: BACKHAND_CLEAR,
+    BACKHAND_CLEAR_STATS: BACKHAND_CLEAR_STATS, backhandTierOf: backhandTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

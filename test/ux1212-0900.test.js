@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1212-0900.test.js — bm-v1.174.0 · 2026-12-12 오전 9시 정기 수정
+ * test/ux1212-0900.test.js — bm-v1.175.0 · 2026-12-12 오전 9시 정기 수정
  *
  *   ① 커스텀 라켓 — 신규 참 `에메랄드 윙(wing_tag)` 2❤ 레어
  *      · 짙은 에메랄드 메탈 태그 + 화이트 깃털 날개 세 장씩(참 10종 · 전체 96품목)
@@ -333,14 +333,14 @@
 
   test('v1.174 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.174.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.174.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.174.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.174.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261212-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.175.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.175.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.175.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.175.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261212-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.174.0', 'TWA 이름');
-    eq(twa.appVersionCode, 170, 'TWA 코드');
+    eq(twa.appVersionName, '1.175.0', 'TWA 이름');
+    eq(twa.appVersionCode, 171, 'TWA 코드');
     includes(readRoot('test/run.js'), 'test/ux1212-0900.test.js', '테스트 목록');
   });
 
