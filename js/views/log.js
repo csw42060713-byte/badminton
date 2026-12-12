@@ -2962,9 +2962,26 @@
       if (ev.target.closest('[data-sb-reset]')) {
         ev.preventDefault();
         sync();
+        /* bm-v1.174.0 — Day 23(실수 방지): 지우기 직전 점수·세트 스코어를 잠시 들고 있다가
+         *  토스트의 '되돌리기' 한 번으로 그대로 돌립니다(경기 중이라 확인창 대신 토스트). */
+        var prevSet = SB.copy(sbState);
+        var hadSet = !!(prevSet.a || prevSet.b || prevSet.over);
         sbState = SB.resetSet(sbState);
         UI.haptic(10);
         paintScores('');
+        if (hadSet) {
+          UI.toast('세트를 초기화했어요', 'info', {
+            action: {
+              label: '되돌리기',
+              onAct: function () {
+                sbState = SB.copy(prevSet);
+                paintScores('');
+                UI.haptic(8);
+                UI.toast('세트 점수를 되돌렸어요');
+              }
+            }
+          });
+        }
         return;
       }
       if (ev.target.closest('[data-sb-next]')) {
@@ -3623,9 +3640,24 @@
           ev.preventDefault();
           UI.confirm('체크한 내용을 모두 지울까요?', '지우기').then(function (yes) {
             if (!yes) return;
+            /* bm-v1.174.0 — Day 23: 지우기 직전 체크·주차를 들고 있다가 '되돌리기'로 되돌립니다. */
+            var st = ctx.store.state;
+            var prevMap = st.routine ? JSON.parse(JSON.stringify(st.routine)) : {};
+            var prevWeek = st.ui ? st.ui.routineWeek : 0;
             ctx.actions.resetRoutine();
             ctx.actions.setRoutineWeek(1);
-            UI.toast('체크를 지웠어요. 1주차부터 다시 시작해요');
+            UI.toast('체크를 지웠어요', 'info', {
+              action: {
+                label: '되돌리기',
+                onAct: function () {
+                  if (typeof ctx.actions.restoreRoutine === 'function') ctx.actions.restoreRoutine(prevMap, prevWeek);
+                  else { ctx.actions.resetRoutine(); }
+                  if (ctx.repaint) ctx.repaint();
+                  UI.haptic(8);
+                  UI.toast('체크를 되돌렸어요');
+                }
+              }
+            });
           });
           return;
         }

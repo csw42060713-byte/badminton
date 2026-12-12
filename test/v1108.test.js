@@ -102,7 +102,7 @@
   test('v1.108 최상위 파츠: 파츠 88종 · 모션 4종 · 기본 파츠는 그대로 무료', function () {
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 91, '파츠 91종(포레스트 카본까지)');
+    eq(total, 92, '파츠 92종(에메랄드 윙 참까지)');
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '파츠 6칸 그대로');
     eq(RC.MOTIONS.join(','), 'twist,showcase,flip,prismspin,flare', '모션 5종');
     ok(RC.MOTIONS.indexOf('prismspin') >= 0, '프리즘 크라운 스핀');
@@ -331,7 +331,7 @@
 
   test('v1.108 SQL: heart-rpc-v1.119-all.sql 이 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.170-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.174-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -348,7 +348,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 95, '앱 95품목');
+    eq(Object.keys(app).length, 96, '앱 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 이번에 추가된 7종이 정확한 값으로 */
@@ -365,14 +365,14 @@
 
   test('v1.108 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.173.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.173.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.173.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-3', '스타일 캐시 키(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.174.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.174.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.174.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261212-1', '스타일 캐시 키(CSS 변경 없음)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.173.0', 'TWA 이름');
-    eq(twa.appVersion, '1.173.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 169, 'TWA 코드');
+    eq(twa.appVersionName, '1.174.0', 'TWA 이름');
+    eq(twa.appVersion, '1.174.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 170, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1108.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'bm-v1.168.0', 'sw 캐시 설명');

@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.173.0';
+  var REV = '1.174.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -1594,6 +1594,34 @@
           seg.position.set(b.x, b.y, 0.62);
           seg.rotation.z = b.rot;
           ch.add(seg);
+        });
+      } else if (look.charm.id === 'wing_tag') {
+        /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 메탈 태그 위에 화이트 깃털 날개가 좌우로 뻗은 참.
+         *  · 세로로 긴 금속 태그 + 고리 + 흰 깃 여섯 장(위·가운데·아래로 부챗살처럼 벌어짐).
+         *  · 깃은 끝으로 갈수록 벌어지되 태그에 가까운 쪽은 겹치지 않게 떠 있습니다. */
+        ch = new T.Group();
+        var wingWhite3 = look.charm.color2 || '#e9fff6';
+        var wtag = new T.Mesh(new T.BoxGeometry(6.2, 8.4, 0.9), cmat);
+        wtag.position.y = -0.4;
+        ch.add(wtag);
+        var wtagRim = new T.Mesh(new T.TorusGeometry(3.1, 0.26, 8, 20), cmat);
+        wtagRim.position.y = -0.4;
+        ch.add(wtagRim);
+        var wring = new T.Mesh(new T.TorusGeometry(1.25, 0.34, 8, 18), cmat);
+        wring.position.y = 4.4;
+        ch.add(wring);
+        var wingMat = new T.MeshPhysicalMaterial({
+          color: new T.Color(wingWhite3), metalness: 0.22, roughness: 0.34,
+          clearcoat: 0.7, clearcoatRoughness: 0.18, emissive: new T.Color(wingWhite3),
+          emissiveIntensity: 0.30, envMapIntensity: 1.5, side: T.DoubleSide
+        });
+        [[2.2, 0.36], [-0.1, 0.0], [-2.4, -0.34]].forEach(function (pr) {
+          [1, -1].forEach(function (side) {
+            var feather = new T.Mesh(new T.BoxGeometry(5.6, 0.9, 0.36), wingMat);
+            feather.position.set(side * 4.6, pr[0], 0.12);
+            feather.rotation.z = side * pr[1];
+            ch.add(feather);
+          });
         });
       } else if (look.charm.id === 'goldshuttle') {
         /* bm-v1.119.0 — 골드 셔틀 참: 손잡이 끝에서 흔들리는 금빛 미니 셔틀콕.

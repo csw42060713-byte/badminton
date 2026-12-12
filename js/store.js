@@ -1022,6 +1022,18 @@
         return { ok: true };
       },
 
+      /* bm-v1.174.0 — Day 23: 실수로 '체크 지우기'를 눌렀을 때 되돌리기.
+       *  지우기 직전 체크 상태와 주차를 그대로 돌려놓습니다(아는 항목만 저장). */
+      restoreRoutine: function (map, week) {
+        if (!BM.routine) return { ok: false };
+        state.routine = BM.routine.normalize(map);
+        BM.routine.save(routineScope(), state.routine);
+        var n = Number(week);
+        if (n >= 1 && n <= 4) state.ui.routineWeek = n;
+        emit();
+        return { ok: true, routine: state.routine };
+      },
+
       setRoutineWeek: function (no) {
         var n = Number(no);
         state.ui.routineWeek = n >= 1 && n <= 4 ? n : 0;

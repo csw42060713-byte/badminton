@@ -824,6 +824,39 @@ public final class WallpaperArt {
             p.setColor(withAlpha(0xFFFFF3C4, 150));
             r.set(-4.2f, -3.8f, -3.5f, 6.0f);
             c.drawRoundRect(r, 0.6f, 0.6f, p);
+        } else if ("wing_tag".equals(id)) {
+            /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 메탈 태그 위에 화이트 깃털 세 장씩.
+             *  · 고리 → 태그(세로로 긴 카드) → 흰 깃 여섯 장. 미니 라켓(js/racketcustom.js)과 같은 비율입니다. */
+            int feather = 0xFFE9FFF6;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.1f);
+            p.setColor(col);
+            c.drawCircle(0f, -6.2f, 1.4f, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(withAlpha(0xFF0E4534, 235));
+            r.set(-4.3f, -5.6f, 4.3f, 6.6f);
+            c.drawRoundRect(r, 2.4f, 2.4f, p);
+            r.set(-3.8f, -5.1f, 3.8f, 6.1f);
+            p.setColor(withAlpha(col, 235));
+            c.drawRoundRect(r, 2.0f, 2.0f, p);
+            p.setColor(withAlpha(0xFFFFFFFF, 110));
+            r.set(-2.6f, -4.6f, -2.0f, 5.4f);
+            c.drawRoundRect(r, 0.5f, 0.5f, p);
+            /* 깃 여섯 장 — 왼쪽 세 장 · 오른쪽 세 장(끝이 바깥·위아래로 벌어짐) */
+            p.setColor(withAlpha(feather, 245));
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(2.2f);
+            path.reset();
+            path.moveTo(-3.4f, -2.6f); path.lineTo(-9.0f, -6.4f);
+            path.moveTo(-3.6f, -0.4f); path.lineTo(-9.8f, -1.0f);
+            path.moveTo(-3.4f, 1.9f); path.lineTo(-8.8f, 4.4f);
+            path.moveTo(3.4f, -2.6f); path.lineTo(9.0f, -6.4f);
+            path.moveTo(3.6f, -0.4f); path.lineTo(9.8f, -1.0f);
+            path.moveTo(3.4f, 1.9f); path.lineTo(8.8f, 4.4f);
+            c.drawPath(path, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(withAlpha(feather, 235));
+            c.drawCircle(0f, 0f, 1.6f, p);
         } else {   /* goldshuttle — 손잡이 끝의 금빛 미니 셔틀콕 */
             p.setStyle(Paint.Style.FILL);
             p.setColor(withAlpha(col, 235));

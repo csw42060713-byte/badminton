@@ -159,7 +159,7 @@
     eq(RC.HIDDEN_SETS.length, 10, '히든 10종');
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 91, '파츠 91종(포레스트 카본까지)');
+    eq(total, 92, '파츠 92종(에메랄드 윙 참까지)');
     var c = wearSet(RC.setById('celestialCrown'));
     var act = RC.activeSet(c);
     ok(act && act.set.id === 'celestialCrown', '세트 발동 유지');
@@ -191,14 +191,14 @@
 
   test('v1.109 버전: sw · app · push · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.173.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.173.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.173.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-3', '스타일 캐시 키(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.174.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.174.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.174.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261212-1', '스타일 캐시 키(CSS 변경 없음)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.173.0', 'TWA 이름');
-    eq(twa.appVersion, '1.173.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 169, 'TWA 코드');
+    eq(twa.appVersionName, '1.174.0', 'TWA 이름');
+    eq(twa.appVersion, '1.174.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 170, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('README.md'), '셀레스티얼 크라운 외형·임팩트 대폭 업그레이드', 'README 제목');
     includes(readRoot('test/run.js'), 'test/v1109.test.js', '테스트 목록');
