@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1169.test.js — bm-v1.174.0 AI 고도화 (2026-12-10 저녁)
+ * test/v1169.test.js — bm-v1.175.0 AI 고도화 (2026-12-10 저녁)
  *
  *   같은 자세, 다른 타구 — 기만(속임수) 읽기·쓰기 (DECEPTION / deceptionGuide)
  *     · 근거 [PARK19] Park et al., Perception 48(4):330-337, 2019
@@ -16,7 +16,7 @@
  *       어깨 벌림이 스매시 준비 자세와 비슷합니다.
  *     · 발동: 약점 드롭·클리어 · 메모(기만·속임·페이크·같은 자세·눈속임·가짜)
  *     · 화면: '자세히 보기' 안 리시브 카드 뒤(data-deception, 접힌 상세)
- *   버전(bm-v1.174.0 · styles v=20261212-1 · TWA 167) · 실존 선수 이름·비밀값 보호
+ *   버전(bm-v1.175.0 · styles v=20261212-1 · TWA 167) · 실존 선수 이름·비밀값 보호
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -233,16 +233,16 @@
    * ========================================================= */
 
   test('v1.169 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.174.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.174.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.174.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.174.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261212-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.175.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.175.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.175.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.175.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261212-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.174.0', 'TWA 이름');
-    eq(twa.appVersion, '1.174.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 170, 'TWA 코드(직전 164 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.174.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.175.0', 'TWA 이름');
+    eq(twa.appVersion, '1.175.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 171, 'TWA 코드(직전 164 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.175.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1169.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261212-1', 'sw 이력의 스타일 캐시 키');
   });

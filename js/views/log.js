@@ -642,6 +642,7 @@
     if (an.pushOff && an.pushOff.on && !an.pushOff.paused) bits.push('스플릿 스텝');
     if (an.serveReturn && an.serveReturn.on && !an.serveReturn.paused) bits.push('리시브 첫발');
     if (an.deception && an.deception.on) bits.push('기만');
+    if (an.backhand && an.backhand.on) bits.push('백핸드');
     if (partners && partners.length) bits.push('파트너 승률');
     return '<details class="fold fold--ai" data-fold="ai-detail">' +
       '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
@@ -654,6 +655,7 @@
       pushOffBlock(an && an.pushOff) +
       serveReturnBlock(an && an.serveReturn) +
       deceptionBlock(an && an.deception) +
+      backhandBlock(an && an.backhand) +
       (partners && partners.length
         ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
           partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
@@ -1159,6 +1161,37 @@
       (d.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(d.reason) + '</p>' : '') +
       (d.note ? '<p class="planbox__v">' + U.esc(d.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(d.sourceShort || d.source) + '</p></div></details></div>';
+  }
+
+  /* 백핸드 하이클리어 — 어깨 회전 · 짧은 끊어치기 (bm-v1.175.0)
+   *   약점(클리어·백핸드·하이클리어·드롭·수비)이나 메모(백핸드·백클리어·하이클리어)에 켜지고,
+   *   '자세히 보기' 안 기만 카드 바로 뒤에 붙습니다.
+   *   겉면은 제목 + 오늘 이렇게, 코치 포인트 3개(① 어깨 회전 → ② 전완·손목 → ③ 짧은 팔로스루)·
+   *   급수별 드릴·근거는 한 접기(스매시 카드와 같은 모양)에 담습니다.
+   *   손목·팔꿈치·어깨가 아픈 날은 강한 드릴 대신 가벼운 폼·감각 안내(guardLine)가 접기 맨 위에 섭니다. */
+  function backhandBlock(b) {
+    if (!b || !b.on) return '';
+    var cue = (b.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (b.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (b.drills || []).length;
+    return '<div class="planbox mt8" data-backhand="' + U.esc(b.level) + '"' +
+      (b.guarded ? ' data-backhand-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(b.title) + ' · ' + U.esc(b.label) + '</p>' +
+      (b.advice ? '<p class="planbox__v" data-backhand-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(b.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="backhand">' +
+      '<summary class="fold__sum"><span>어깨 회전 · 짧은 끊어치기 <small>어깨·골반 → 팔꿈치 → 전완·손목 → 짧은 팔로스루' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (b.guardLine ? '<p class="planbox__v" data-backhand-guard-line>' + U.esc(b.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(b.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (b.line ? '<p class="planbox__v">' + U.esc(b.line) + '</p>' : '') +
+      (b.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(b.reason) + '</p>' : '') +
+      (b.note ? '<p class="planbox__v">' + U.esc(b.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(b.sourceShort || b.source) + '</p></div></details></div>';
   }
 
   /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)
