@@ -11290,3 +11290,27 @@ html, body {
 }
 .coachcard__type .coachlock__tag .ico { width: 10px; height: 10px; }
 .coachcard__note--lock { flex: 1 1 100%; margin-top: 2px; line-height: 1.45; }
+
+/* ---------- bm-v1.174.0 — Day 23 되돌리기 토스트 ----------
+ *  점수판 '세트 초기화'·루틴 '체크 지우기'를 실수로 눌렀을 때 한 번에 복구하는 단추.
+ *  · 글자는 왼쪽, 단추는 오른쪽 · 좁은 폭(320)에서는 글자가 줄바꿈되고 단추는 그대로 44px.
+ *  · 단추가 붙은 토스트만 누를 수 있습니다(pointer-events) — 예전 토스트는 그대로 통과. */
+.toast { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 92vw; text-align: center; }
+.toast .toast__msg { min-width: 0; flex: 1 1 auto; text-align: center; padding: 0 1px; }
+.toast.has-act { pointer-events: auto; }
+.toast .toast__act {
+  flex: 0 0 auto;
+  min-height: 44px; min-width: 44px;
+  margin: -9px -10px -9px 0;
+  padding: 0 11px;
+  border: 0; border-radius: 11px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font: inherit; font-weight: 800; font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.toast .toast__act:active { background: rgba(255, 255, 255, 0.3); }
+/* 밝은 테마 시트 위에서도(토스트는 늘 어두운 띠) 되돌리기가 또렷하게 — 밑줄 없이 굵은 글씨 */
+.toast .toast__act:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }

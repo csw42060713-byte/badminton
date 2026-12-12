@@ -116,8 +116,15 @@
 
   /* ---------- 토스트 ---------- */
   var toastTimer = null;
-  function toast(msg, kind) {
+  /* bm-v1.174.0 — Day 23(삭제·초기화 확인 & 되돌리기): 토스트에 한 개짜리 단추를 달 수 있게 넓혔습니다.
+   *  · toast('세트를 초기화했어요', 'info', { action: { label: '되돌리기', onAct: fn }, ms: 5200 })
+   *  · 단추가 없으면 예전과 똑같이 글자만 뜨고, 단추가 있는 동안만 누를 수 있습니다(pointer-events).
+   *  · 단추를 누르거나 시간이 지나면 토스트는 사라지고, 같은 일을 두 번 되돌리지 못합니다. */
+  function toast(msg, kind, opts) {
     if (!hasDom) return;
+    if (kind && typeof kind === 'object') { opts = kind; kind = ''; }
+    opts = opts || {};
+    var act = opts.action && opts.action.label ? opts.action : null;
     var node = $('#toast');
     if (!node) {
       node = document.createElement('div');
@@ -126,11 +133,31 @@
       node.setAttribute('role', 'status');
       document.body.appendChild(node);
     }
-    node.textContent = msg;
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var msgEl = document.createElement('span');
+    msgEl.className = 'toast__msg';
+    msgEl.textContent = msg;
+    node.appendChild(msgEl);
+    if (act) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast__act';
+      btn.setAttribute('data-toast-act', '1');
+      btn.textContent = act.label;
+      btn.addEventListener('click', function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        toastClear();
+        if (typeof act.onAct === 'function') { try { act.onAct(); } catch (e) { /* 무시 */ } }
+      });
+      node.appendChild(btn);
+    }
     node.dataset.kind = kind || 'info';
+    node.classList.toggle('has-act', !!act);
     node.classList.add('is-on');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { node.classList.remove('is-on'); }, kind === 'error' ? 3600 : 2400);
+    var ms = opts.ms || (act ? 5200 : kind === 'error' ? 3600 : 2400);
+    toastTimer = setTimeout(function () { node.classList.remove('is-on'); }, ms);
   }
 
   /* 지금 떠 있는 토스트를 곧바로 지움 — 화면이 바뀌어 더는 맞지 않는 안내를 치울 때 씁니다.
@@ -139,7 +166,7 @@
     if (!hasDom) return;
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
     var node = $('#toast');
-    if (node) node.classList.remove('is-on');
+    if (node) { node.classList.remove('is-on'); node.classList.remove('has-act'); }
   }
 
   /* ---------- 바텀시트 ---------- */

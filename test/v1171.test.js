@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1171.test.js — bm-v1.173.0 AI 고도화 (2026-12-11 저녁)
+ * test/v1171.test.js — bm-v1.174.0 AI 고도화 (2026-12-11 저녁)
  *
  *   점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (LANDING_ACHILLES / landingGuide)
  *     · 근거 [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022).
@@ -12,7 +12,7 @@
  *     · 발동: 점프/스매시 훈련(done 스매시·풋워크) · 아킬레스건·발목·종아리 통증 · 스매시·풋워크 약점 ·
  *             메모(점프·착지·시저스·아킬레스·발끝·랜딩) · 점프/스매시 고강도(강도 8+·90분+)
  *     · 화면: '자세히 보기' 안 스매시 카드 뒤(data-landing, 접힌 3단계)
- *   버전(bm-v1.173.0 · styles v=20261211-3 · TWA 167) · 실존 선수 이름·비밀값 보호
+ *   버전(bm-v1.174.0 · styles v=20261212-1 · TWA 167) · 실존 선수 이름·비밀값 보호
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -313,18 +313,18 @@
    * ========================================================= */
 
   test('v1.171 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.173.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.173.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.173.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.173.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261211-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.174.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.174.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.174.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.174.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261212-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.173.0', 'TWA 이름');
-    eq(twa.appVersion, '1.173.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 169, 'TWA 코드(직전 166 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.173.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.174.0', 'TWA 이름');
+    eq(twa.appVersion, '1.174.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 170, 'TWA 코드(직전 166 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.174.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1171.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261211-3', 'sw 이력의 스타일 캐시 키');
+    includes(readRoot('sw.js'), 'v=20261212-1', 'sw 이력의 스타일 캐시 키');
   });
 
   test('v1.171 보호: 새 코드·문구에 실존 선수 이름이 없고, 근거 목록에 새 논문이 있다', function () {

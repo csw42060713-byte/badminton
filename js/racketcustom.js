@@ -174,7 +174,11 @@
         /* bm-v1.145.0 — 번개 태그: 금빛 메탈 태그 위에 라임 번개가 새겨진 참(레어 2❤)
          *  · color 는 금빛 태그, color2 는 라임 번개 — 3D 쇼룸은 두 색을 모두 쓰고,
          *    2D 미니 라켓·공유 카드·바탕화면(단색 태그)은 금빛을 대표색으로 씁니다. */
-        { id: 'bolt_tag', name: '번개 태그', color: '#f2c14e', color2: '#c6f24e', heart: 2, rarity: 'rare', note: '골드 메탈 태그에 라임 번개' }
+        { id: 'bolt_tag', name: '번개 태그', color: '#f2c14e', color2: '#c6f24e', heart: 2, rarity: 'rare', note: '골드 메탈 태그에 라임 번개' },
+        /* bm-v1.174.0 — 에메랄드 윙: 짙은 에메랄드 메탈 태그에 화이트 깃털 날개가 좌우로 뻗은 참(레어 2❤)
+         *  · color 는 에메랄드 태그, color2 는 화이트 깃털 — 3D 쇼룸은 두 색을 모두 쓰고,
+         *    2D 미니 라켓·공유 카드·바탕화면(단색 태그)은 에메랄드를 대표색으로 씁니다. */
+        { id: 'wing_tag', name: '에메랄드 윙', color: '#1e7f5c', color2: '#e9fff6', heart: 2, rarity: 'rare', note: '에메랄드 메탈 태그에 화이트 깃털 날개' }
       ]
     },
     /* 색이 아니라 '연출' — 3D 라켓 캔버스에서 움직입니다 */
@@ -1140,6 +1144,14 @@
     return s + '</g>';
   }
 
+  /* bm-v1.174.0 — 에메랄드 윙의 화이트 깃털 여섯 장 — 태그 중심(41, 67.4)에서 잰 상대 좌표.
+   *  · [시작x, 시작y, 끝x, 끝y] — 미니 라켓(SVG)·공유 카드(캔버스)·
+   *    3D 텍스처 없는 라켓 그림이 같은 도형을 씁니다(좌우 세 장씩). */
+  var WING_TAG_FEATHERS = [
+    [-3.2, -1.8, -7.0, -4.8], [-3.3, -0.2, -7.4, -0.8], [-3.2, 1.4, -6.8, 3.2],
+    [3.2, -1.8, 7.0, -4.8], [3.3, -0.2, 7.4, -0.8], [3.2, 1.4, 6.8, 3.2]
+  ];
+
   function charmSvg(c) {
     var id = c.charm;
     if (!id || id === 'none') return '';
@@ -1173,6 +1185,19 @@
         '<rect x="36.1" y="62.2" width="7.8" height="9" rx="2.1" fill="' + col + '" fill-opacity="0.92" stroke="#8a5a12" stroke-width="0.7"/>' +
         '<path d="M41.6 63.3L38.1 67.3H40.2L38.7 70.5L42.4 66.4H40.3Z" fill="' + boltLime + '" stroke="none"/>' +
         '<path d="M37.4 63.4L37.4 70" stroke="#fff3c4" stroke-width="0.8" opacity="0.55"/>';
+    } else if (id === 'wing_tag') {
+      /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 메탈 태그 + 좌우로 뻗은 화이트 깃털 세 장씩 + 고리.
+       *  · 태그는 오른쪽(40~44)으로 조금 비켜 세워 왼쪽 깃털이 그립(28.6~35.4)을 덮지 않게 합니다.
+       *  · 깃털 좌표는 캔버스(drawRacket)·3D 텍스처 없는 라켓 그림과 같은 도형입니다. */
+      var wingWhite = (itemOf('charm', 'wing_tag') || {}).color2 || '#e9fff6';
+      s += '<circle cx="41" cy="62.4" r="1.15" fill="none" stroke="' + col + '" stroke-width="1.1"/>' +
+        '<rect x="37.6" y="63.1" width="6.8" height="8.6" rx="2" fill="' + col + '" fill-opacity="0.95" stroke="#0e4534" stroke-width="0.7"/>' +
+        '<path d="M39.2 64.2L39.2 70.6" stroke="#ffffff" stroke-width="0.8" opacity="0.4"/>' +
+        '<g stroke="' + wingWhite + '" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M37.8 65.6L34 62.6"/><path d="M37.7 67.2L33.6 66.6"/><path d="M37.8 68.8L34.2 70.6"/>' +
+        '<path d="M44.2 65.6L48 62.6"/><path d="M44.3 67.2L48.4 66.6"/><path d="M44.2 68.8L47.8 70.6"/>' +
+        '</g>' +
+        '<circle cx="41" cy="67.4" r="1.15" fill="' + wingWhite + '" stroke="none" opacity="0.92"/>';
     }
     return s + '</g>';
   }
@@ -1653,6 +1678,24 @@
         g.moveTo(41.6, 63.3); g.lineTo(38.1, 67.3); g.lineTo(40.2, 67.3);
         g.lineTo(38.7, 70.5); g.lineTo(42.4, 66.4); g.lineTo(40.3, 66.4);
         g.closePath(); g.fill();
+      } else if (ch === 'wing_tag') {
+        /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 태그 + 화이트 깃털 세 장씩 (미니 라켓 SVG 와 같은 좌표) */
+        var wingC = (itemOf('charm', 'wing_tag') || {}).color2 || '#e9fff6';
+        g.beginPath(); g.arc(41, 62.4, 1.15, 0, Math.PI * 2); g.stroke();
+        roundRectPath(g, 37.6, 63.1, 6.8, 8.6, 2);
+        g.fill();
+        g.strokeStyle = '#0e4534'; g.lineWidth = 0.7;
+        g.beginPath(); roundRectPath(g, 37.6, 63.1, 6.8, 8.6, 2); g.stroke();
+        g.strokeStyle = wingC; g.lineWidth = 1.15;
+        if ('lineCap' in g) g.lineCap = 'round';
+        WING_TAG_FEATHERS.forEach(function (fe) {
+          g.beginPath();
+          g.moveTo(41 + fe[0], 67.4 + fe[1]);
+          g.lineTo(41 + fe[2], 67.4 + fe[3]);
+          g.stroke();
+        });
+        g.fillStyle = wingC;
+        g.beginPath(); g.arc(41, 67.4, 1.15, 0, Math.PI * 2); g.fill();
       } else {
         g.beginPath(); g.arc(40, 66, 4.1, 0, Math.PI * 2); g.fill();
       }
@@ -2539,6 +2582,15 @@
       T.forEach(function (p) { out.push({ x: cx + p[0], y: cy + p[1], z: z }); });
       return out;
     }
+    if (kind === 'wing_tag') {
+      /* bm-v1.174.0 — 에메랄드 윙: 번개 태그보다 폭이 조금 좁은 메탈 태그(세로가 긴 카드 모양) */
+      var wCorner = r * 0.42, wHalf = r * 0.79, wHg = r;
+      [
+        [-wHalf + wCorner, -wHg], [wHalf - wCorner, -wHg], [wHalf, -wHg + wCorner], [wHalf, wHg - wCorner],
+        [wHalf - wCorner, wHg], [-wHalf + wCorner, wHg], [-wHalf, wHg - wCorner], [-wHalf, -wHg + wCorner]
+      ].forEach(function (p) { out.push({ x: cx + p[0], y: cy + p[1], z: z }); });
+      return out;
+    }
     if (kind === 'ace') {
       for (i = 0; i < 10; i++) {
         var ang = -Math.PI / 2 + i * Math.PI / 5;
@@ -2582,7 +2634,7 @@
     prims.push({
       z: endZ + 1,
       pts: charmPts(c.charm, end.x, end.y, endZ + 1, Math.max(2.6, 4.2)).map(function (p) { return project3(p, v); }),
-      fill: c.charm === 'bolt_tag' ? '#8a5a12' : shade(col, 0.45), alpha: 0.85
+      fill: c.charm === 'bolt_tag' ? '#8a5a12' : c.charm === 'wing_tag' ? '#0e4534' : shade(col, 0.45), alpha: 0.85
     });
     if (c.charm === 'bolt_tag') {
       /* bm-v1.145.0 — 태그 위 라임 번개 (3D 텍스처가 없는 환경의 라켓 그림) */
@@ -2591,6 +2643,29 @@
         z: endZ + 1.2,
         pts: boltTagBoltPts(end.x, end.y, endZ + 1.2, Math.max(5, 8.6)).map(function (p) { return project3(p, v); }),
         fill: boltCol, alpha: 0.95
+      });
+    }
+    if (c.charm === 'wing_tag') {
+      /* bm-v1.174.0 — 태그 좌우로 뻗은 화이트 깃털 세 장씩 (미니 라켓과 같은 비율) */
+      var wingCol = (itemOf('charm', 'wing_tag') || {}).color2 || '#e9fff6';
+      var wr = Math.max(5, 8.6);          /* 태그 반높이 */
+      var ws = wr / 4.3;                  /* 미니 라켓 좌표(반높이 4.3) → 이 그림 좌표 */
+      WING_TAG_FEATHERS.forEach(function (fe) {
+        var x0 = end.x + fe[0] * ws, y0 = end.y + fe[1] * ws;
+        var x1 = end.x + fe[2] * ws, y1 = end.y + fe[3] * ws;
+        /* 깃 한 장 = 밑동 두 점 + 끝 한 점(살짝 두팀한 삼각형) */
+        var nx = (y1 - y0), ny = -(x1 - x0);
+        var len = Math.sqrt(nx * nx + ny * ny) || 1;
+        nx = nx / len * ws * 0.42; ny = ny / len * ws * 0.42;
+        prims.push({
+          z: endZ + 1.15,
+          pts: [
+            { x: x0 + nx, y: y0 + ny, z: endZ + 1.15 },
+            { x: x0 - nx, y: y0 - ny, z: endZ + 1.15 },
+            { x: x1, y: y1, z: endZ + 1.15 }
+          ].map(function (p) { return project3(p, v); }),
+          fill: wingCol, alpha: 0.95
+        });
       });
     }
   }

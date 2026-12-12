@@ -224,9 +224,11 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.frameFinish("silver"), "matte", "매트 실버 무광");
         eqS(WallpaperConfig.frameFinish("matte"), "matte", "매트 블랙");
 
-        /* 9-5) 참 목록 9종 — 설정창에서 이름으로 보인다 (bm-v1.145.0 번개 태그까지) */
-        check(WallpaperConfig.CHARM_PRESETS.length == 9, "참 9종");
+        /* 9-5) 참 목록 10종 — 설정창에서 이름으로 보인다 (bm-v1.174.0 에메랄드 윙까지) */
+        check(WallpaperConfig.CHARM_PRESETS.length == 10, "참 10종");
         eqS(WallpaperConfig.nameOf("charm", "bolt_tag"), "번개 태그", "번개 태그 이름");
+        eqS(WallpaperConfig.nameOf("charm", "wing_tag"), "에메랄드 윙", "에메랄드 윙 이름");
+        eq(WallpaperConfig.parse("{\"charm\":\"wing_tag\"}").charmColor, 0xFF1E7F5C, "에메랄드 윙 대표색");
         eq(WallpaperConfig.parse("{\"charm\":\"bolt_tag\"}").charmColor, 0xFFF2C14E, "번개 태그 대표색 금빛");
         eqS(WallpaperConfig.nameOf("charm", "goldshuttle"), "골드 셔틀 참", "참 이름(기존 유지)");
         eqS(WallpaperConfig.nameOf("charm", "comet"), "프리즘 코멧", "코멧 이름");

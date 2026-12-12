@@ -83,10 +83,10 @@
     var RC = BM.racketcustom;
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 91, '파츠 91종(모션 포함)');
+    eq(total, 92, '파츠 92종(모션 포함)');
     eq(Object.keys(RC.BODIES).length, 4, '바디 4종');
     eq(RC.MOTIONS.length, 5, '모션 5종');
-    eq(total + Object.keys(RC.BODIES).length, 95, '앱 95품목');
+    eq(total + Object.keys(RC.BODIES).length, 96, '앱 96품목');
   });
 
   test('v1.164 2D: 미니 라켓(SVG)이 민트 쿠션 그립을 민트 결로 그린다', function () {
@@ -132,9 +132,9 @@
   test('v1.164 SQL: heart-rpc-v1.164-all.sql — 앱 가격표 94품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.170-all.sql');
-    includes(sql, 'heart-rpc-v1.170-all.sql — bm-v1.170.0', '파일 머리');
-    includes(sql, '95품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.174-all.sql');
+    includes(sql, 'heart-rpc-v1.174-all.sql — bm-v1.174.0', '파일 머리');
+    includes(sql, '96품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -156,8 +156,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 95, '앱 95품목');
-    eq(Object.keys(db).length, 95, '서버 95품목');
+    eq(Object.keys(app).length, 96, '앱 96품목');
+    eq(Object.keys(db).length, 96, '서버 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -293,7 +293,7 @@
    * ========================================================= */
 
   test('v1.164 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
-    var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/domain.js', 'supabase/heart-rpc-v1.170-all.sql',
+    var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/domain.js', 'supabase/heart-rpc-v1.174-all.sql',
       'android-wallpaper/WallpaperConfig.java', 'app.js'];
     files.forEach(function (f) {
       var src = readRoot(f);
