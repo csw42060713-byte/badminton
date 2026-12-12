@@ -1407,6 +1407,24 @@
         return { ok: true, id: r.id, text: r.text };
       },
 
+      /* 2026-12-12 아침 점검 ③ — 커뮤니티 '일지' 글쓰기에서 최근 일지를 한 번에 불러옵니다.
+       * 글을 올리지 않고 입력칸에만 채웁니다(확인 뒤 '올리기').
+       *  · 이미 공유한 일지라도 새 글을 쓰며 다시 불러올 수 있어야 하므로 '이미 공유' 검사는 하지 않습니다.
+       *  · 글이 없으면 reason 'no_log', 로그인 전이면 'no_login'입니다. */
+      fillRecentLogComposer: function () {
+        var me = state.me || {};
+        if (!me.key) return { ok: false, reason: 'no_login' };
+        var rec = ((state.data && state.data.records) || [])[0];
+        if (!rec || !rec.id) return { ok: false, reason: 'no_log' };
+        var r = logShareTextOf(rec.id);
+        if (!r.ok) return r;
+        state.ui.composer = r.text;
+        state.ui.composerTopic = '일지';
+        state.ui.shareFill = null;
+        commit();
+        return { ok: true, id: r.id, text: r.text, date: rec.date || '' };
+      },
+
       /* ---------- 꾸미기 해금 (하트 소모처) ----------
        * 프레임·배지는 한 번 사 두면 계속 씁니다. 무료·연속 출석 해금은 하트를 쓰지 않습니다.
        * 해금 기록은 기존 '꾸미기구매' 행(대상=frame:gold · badge:star)을 그대로 씁니다. */

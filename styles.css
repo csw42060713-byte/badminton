@@ -11314,3 +11314,63 @@ html, body {
 .toast .toast__act:active { background: rgba(255, 255, 255, 0.3); }
 /* 밝은 테마 시트 위에서도(토스트는 늘 어두운 띠) 되돌리기가 또렷하게 — 밑줄 없이 굵은 글씨 */
 .toast .toast__act:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+/* ============================================================
+ * 2026-12-12 06:00 동호인 사용성 점검 3건 (bm-v1.176.0 반영)
+ *   ① 체육관 지도 — 예시 동호인 카드: 헛걸음하던 [매칭 요청] 대신 한 단추
+ *   ② 내 집(기준 위치) 정하기 — 전국 지역·동네·체육관 이름 찾기
+ *   ③ 커뮤니티 '일지' 글쓰기 — 최근 일지 불러오기
+ * ============================================================ */
+
+/* ---------- ② 기준 위치 찾기 ---------- */
+.homefind__box { margin-top: 8px; }
+.homefind__box .gymsearch__x { display: none; }
+.homefind__box.has-q .gymsearch__x { display: inline-flex; }
+.homefind__hint {
+  margin: 6px 1px 0; font-size: 10.5px; font-weight: 700;
+  color: var(--muted); letter-spacing: -0.1px; line-height: 1.5;
+}
+.homefind__list { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+.homehit {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  min-height: 48px; padding: 7px 10px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card-2);
+  text-align: left; color: var(--text);
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+.homehit:active { transform: scale(0.99); }
+.homehit__k {
+  flex: none; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--line-2); color: var(--muted);
+  font-size: 9.5px; font-weight: 800; letter-spacing: -0.2px;
+}
+.homehit__k--gym { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+.homehit__t { flex: 1; min-width: 0; }
+.homehit__t b {
+  display: block; font-size: 13px; font-weight: 800; letter-spacing: -0.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.homehit__t small {
+  display: block; margin-top: 1px; font-size: 10.5px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.homehit__go { flex: none; width: 15px; height: 15px; color: var(--muted); }
+.homefind__no { margin: 9px 1px 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
+/* ---------- ③ 최근 일지 불러오기 ---------- */
+.logfill { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 9px 0 2px; }
+.logfill[hidden] { display: none; }
+.logfill__b {
+  min-height: 32px; padding: 0 11px; font-size: 11px;
+  border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent);
+}
+.logfill__b .ico { width: 13px; height: 13px; }
+.logfill__hint { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: -0.1px; }
+.logfill__ask {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%;
+  padding: 7px 9px; border-radius: 12px;
+  border: 1px solid var(--accent-line); background: var(--accent-soft);
+}
+.logfill__ask > span { flex: 1 1 100%; font-size: 11px; font-weight: 700; color: var(--text-2); line-height: 1.5; }
+.logfill__ask > span b { color: var(--text); }
+.logfill__ask .btn { min-height: 32px; }

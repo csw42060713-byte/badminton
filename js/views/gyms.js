@@ -271,8 +271,12 @@
   /* 고른 동호인 — 이 자리에서 바로 매칭 요청·1:1 대화·프로필로 이어집니다 (2026-11-23)
    *  · 매칭 탭의 함수(js/views/matching.js)를 그대로 씁니다: 매칭 요청은 프로필 시트(하트·편지지),
    *    대화는 이미 대화할 수 있는 사이일 때만 보입니다.
-   *  · 지도에 보이는 예시 동호인은 실제 계정이 없으므로 없는 요청을 보내지 않고,
-   *    그 사실을 카드에 밝힌 뒤 '매칭에서 동호인 찾기'로 보냅니다. */
+   *  · 지도에 보이는 예시 동호인은 실제 계정이 없으므로 없는 요청을 보내지 않습니다.
+   *    2026-12-12 아침 점검 ① — 카드 아래에 이미 '예시 동호인'이라 적혀 있는데도
+   *    [매칭 요청]이 활성으로 떠 있어, 눌러 보면 '예시 동호인이에요' 안내 모달만 한 번 더
+   *    열렸다 닫혔습니다. 이제 예시 프로필에는 [매칭 요청] 대신 그 사실을 밝힌
+   *    [예시 프로필 · 실제 동호인 찾기] 한 단추만 두고, 누르면 1:1 매칭 찾기로 보냅니다.
+   *    실제 프로필이 있는 동호인의 [매칭 요청]은 예전 그대로입니다. */
   function personActHtml(p, m) {
     var st = p.status || N().statusOf(p, nowOf(m));
     var real = !!p.userKey;
@@ -281,15 +285,18 @@
     var canChat = !!(real && ctx && M && M.canChatWith && M.canChatWith(ctx, p.userKey));
     var meta = [p.level || '동호인', p.gym || p.area, p.dist != null ? G().distLabel(p.dist) : '']
       .filter(Boolean).join(' · ');
-    var acts = '<button type="button" class="btn btn--primary btn--sm grow" data-gym-match="' + U.esc(p.id) + '">' +
+    var acts = !real
+      ? '<button type="button" class="btn btn--primary btn--sm grow" data-gym-find-mates="' + U.esc(p.id) + '">' +
+        UI.icon('search') + '예시 프로필 · 실제 동호인 찾기</button>'
+      : '<button type="button" class="btn btn--primary btn--sm grow" data-gym-match="' + U.esc(p.id) + '">' +
         UI.icon('heart') + '매칭 요청</button>' +
-      (canChat
-        ? '<button type="button" class="btn btn--ghost btn--sm grow" data-gym-chat="' + U.esc(p.id) + '">' +
-          UI.icon('community') + '1:1 채팅</button>'
-        : '<button type="button" class="btn btn--ghost btn--sm grow" data-gym-profile="' + U.esc(p.id) + '">' +
-          UI.icon('search') + '프로필 보기</button>');
+        (canChat
+          ? '<button type="button" class="btn btn--ghost btn--sm grow" data-gym-chat="' + U.esc(p.id) + '">' +
+            UI.icon('community') + '1:1 채팅</button>'
+          : '<button type="button" class="btn btn--ghost btn--sm grow" data-gym-profile="' + U.esc(p.id) + '">' +
+            UI.icon('search') + '프로필 보기</button>');
     var hint = !real
-      ? '지도에 보이는 <b>예시 동호인</b>이에요 · 실제 프로필이 있는 동호인에게 바로 요청할 수 있어요'
+      ? '실제 동호인이 프로필을 올리면 이 자리에서 <b>매칭 요청</b>이 열려요'
       : (canChat ? '바로 1:1 대화를 할 수 있는 사이예요'
         : '매칭이 성사되면 1:1 대화가 열려요 · 수락 시 하트 ' + D.HEART_RULES.MATCH_COST + '개 차감');
     return '<div class="nearact" data-gymact="' + U.esc(p.id) + '">' +
@@ -1370,6 +1377,16 @@
     return peopleOf(model).inside.filter(function (p) { return p.id === id; })[0] || null;
   }
 
+  /* 1:1 매칭에서 실제 동호인 찾기 — 예시 프로필 단추와 '동네 동호인' 시트가 같이 씁니다.
+   * 지도 시트를 닫고 매칭 탭을 열어, 하트·편지지 흐름이 있는 진짜 동호인 목록으로 보냅니다. */
+  function findRealMates(ctx) {
+    UI.closeSheet();
+    close();
+    var c = ctx || ctxRef;
+    if (c && c.actions && c.actions.setTab) c.actions.setTab('matching');
+    UI.toast('매칭에서 실제 동호인을 찾아보세요');
+  }
+
   /* 매칭 요청 — 실제 프로필이면 매칭 탭의 프로필 시트(하트·편지지 흐름)를 그대로,
    * 예시 동호인이면 그 사실을 밝히는 카드를 띄웁니다(없는 요청을 보내지 않음). */
   function matchPerson(id, ctx, intent) {
@@ -1424,10 +1441,7 @@
     wrap.addEventListener('click', function (ev) {
       if (!ev.target.closest('[data-gym-find-mates]')) return;
       ev.preventDefault();
-      UI.closeSheet();
-      close();
-      if (ctx && ctx.actions && ctx.actions.setTab) ctx.actions.setTab('matching');
-      UI.toast('매칭에서 실제 동호인을 찾아보세요');
+      findRealMates(ctx);
     });
   }
 
@@ -1469,12 +1483,46 @@
     if (BM.app && BM.app.paintChrome) BM.app.paintChrome();
   }
 
-  /* '내 집 정하기' 시트 — 현재 위치 · 동네 프리셋 · 지도에서 찍기 */
+  /* '내 집 정하기' 시트 — 지역·동네·체육관 이름 찾기 · 현재 위치 · 서울 동네 프리셋 · 지도에서 찍기
+   *  2026-12-12 아침 점검 ② — 서울 9개 동네 칩만 있어 서울 밖(화성 동탄·수원·부산 등)
+   *  동호인은 동네 이름으로 기준점을 바꿀 수 없었습니다. 앱에 이미 담긴 전국 체육관
+   *  120곳(이름·지역·주소·좌표)과 서울 동네를 함께 찾는 검색창을 넣어,
+   *  고른 곳을 바로 '내 집' 기준점으로 씁니다(기존 칩·현재 위치·지도에서 찍기도 그대로). */
+  function homeHitHtml(r) {
+    return '<button type="button" class="homehit" data-home-hit="' + U.esc(r.id) + '">' +
+      '<span class="homehit__k homehit__k--' + (r.kind === '동네' ? 'dong' : 'gym') + '">' +
+        U.esc(r.kind) + '</span>' +
+      '<span class="homehit__t"><b>' + U.esc(r.name) + '</b>' +
+        '<small>' + U.esc(r.sub) + '</small></span>' +
+      UI.icon('arrow', 'homehit__go') + '</button>';
+  }
+
+  function homeResultsHtml(query, hits) {
+    var q = String(query || '').trim();
+    if (!q) return '';
+    var list = hits || [];
+    if (!list.length) {
+      return '<p class="homefind__no">‘' + U.esc(q) + '’로 찾은 동네·체육관이 없어요. ' +
+        '지역 이름(동탄·수원·부산)이나 체육관 이름으로 다시 찾아보세요.</p>';
+    }
+    return '<div class="homefind__list" data-home-list>' + list.map(homeHitHtml).join('') + '</div>';
+  }
+
   function openHomeSheet() {
     var h = homeOf(model);
     var body = '<p class="sheet__text">지도에 그릴 기준점이에요. 이 집에서 <b>반경 5km</b> 안의 동호인을 보여 드려요.' +
-      (h && h.demo ? ' 지금은 예시 기준점(<b>망원동</b>)이에요.' : '') + '</p>' +
-      '<p class="sheet__lab">동네로 고르기</p>' +
+      (h && h.demo ? ' 지금은 예시 기준점(<b>' + U.esc(h.label || '망원동') + '</b>)이에요.' : '') + '</p>' +
+      '<p class="sheet__lab">지역·동네 찾기</p>' +
+      '<div class="gymsearch homefind__box">' + UI.icon('search') +
+        '<input type="search" data-home-search autocomplete="off" enterkeyhint="search"' +
+        ' placeholder="동네·지역·체육관 (예: 동탄, 수원, 부산)" aria-label="동네·지역·체육관 이름으로 기준 위치 찾기">' +
+        '<button type="button" class="gymsearch__x" data-home-search-x aria-label="찾은 글자 지우기">' +
+          UI.icon('close') + '</button>' +
+      '</div>' +
+      '<p class="homefind__hint">서울 밖도 찾아요 · 앱에 담긴 전국 ' + (G() && G().count ? G().count() : 120) +
+        '곳 체육관 이름·지역으로 찾을 수 있어요</p>' +
+      '<div data-home-results></div>' +
+      '<p class="sheet__lab">서울 자주 가는 동네</p>' +
       '<div class="chips homepick">' + N().PLACES.map(function (pl) {
         var on = h && h.label === pl.label;
         return '<button type="button" class="mchip' + (on ? ' is-on' : '') + '" data-home-place="' + U.esc(pl.label) +
@@ -1486,7 +1534,48 @@
       '</div>';
     var wrap = UI.openSheet({ title: '내 집(기준 위치) 정하기', body: body });
     if (!wrap) return;
+    /* 찾은 후보 — 이 시트를 닫을 때까지 같은 목록을 씁니다 */
+    var hits = {};
+    var input = wrap.querySelector('[data-home-search]');
+    var resHost = wrap.querySelector('[data-home-results]');
+    var box = wrap.querySelector('.homefind__box');
+    function paintResults() {
+      var q = input ? input.value : '';
+      var list = N().searchPlaces(q, 8);
+      hits = {};
+      list.forEach(function (r) { hits[r.id] = r; });
+      if (resHost) resHost.innerHTML = homeResultsHtml(q, list);
+      if (box) box.classList.toggle('has-q', !!(q && String(q).trim()));
+      if (resHost) resHost.hidden = !String(q || '').trim();
+    }
+    function takeHit(id) {
+      var r = hits[id];
+      if (!r) return;
+      UI.closeSheet();
+      var msg = r.kind === '동네'
+        ? '내 집을 ‘' + r.label + '’로 바꿨어요'
+        : '내 집을 ‘' + r.label + '’(' + r.name + ')으로 바꿨어요';
+      applyHome({ lat: r.lat, lng: r.lng, label: r.label || r.name }, msg);
+    }
+    wrap.addEventListener('input', function (ev) {
+      if (!ev.target.closest('[data-home-search]')) return;
+      paintResults();
+    });
+    wrap.addEventListener('keydown', function (ev) {
+      if (!ev.target.closest('[data-home-search]') || ev.key !== 'Enter') return;
+      ev.preventDefault();
+      var first = resHost && resHost.querySelector('[data-home-hit]');
+      if (first) takeHit(first.getAttribute('data-home-hit'));
+    });
     wrap.addEventListener('click', function (ev) {
+      var hit = ev.target.closest('[data-home-hit]');
+      if (hit) { ev.preventDefault(); takeHit(hit.getAttribute('data-home-hit')); return; }
+      if (ev.target.closest('[data-home-search-x]')) {
+        ev.preventDefault();
+        if (input) { input.value = ''; input.focus(); }
+        paintResults();
+        return;
+      }
       var chip = ev.target.closest('[data-home-place]');
       if (chip) {
         var label = chip.getAttribute('data-home-place');
@@ -1980,6 +2069,8 @@
       if (chatBtn) { ev.preventDefault(); chatPerson(chatBtn.getAttribute('data-gym-chat'), ctx); return; }
       var profBtn = ev.target.closest('[data-gym-profile]');
       if (profBtn) { ev.preventDefault(); matchPerson(profBtn.getAttribute('data-gym-profile'), ctx, 'profile'); return; }
+      var findMates = ev.target.closest('[data-gym-find-mates]');
+      if (findMates) { ev.preventDefault(); findRealMates(ctx); return; }
 
       /* ---- 지도 안 게스트 모집 ---- */
       if (ev.target.closest('[data-gym-far]')) {
