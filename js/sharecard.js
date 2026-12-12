@@ -3410,10 +3410,14 @@
     var mp = ((state.data && state.data.matchProfiles) || []).filter(function (m) { return m.userKey === me.key; })[0] || {};
     var meta = rec && dom().logMeta ? dom().logMeta(rec) : {};
     var prefs = readPrefs();
+    var mode0 = opts.mode === 'comp' ? 'comp' : 'today';
+    var design0 = presetDesignId(opts.design || prefs.design);
+    /* 12/12 12:00 점검 — 대회 인증 카드는 '오늘 운동' 카드가 아니므로 스매시 카드로 열지 않습니다 */
+    if (mode0 === 'comp' && design0 === SMASH_DESIGN) design0 = 'magazine';
     return {
-      mode: opts.mode === 'comp' ? 'comp' : 'today',
+      mode: mode0,
       /* bm-v1.80.0 — 저장 직후 '스매시 임팩트'로 바로 열 수 있습니다 */
-      design: presetDesignId(opts.design || prefs.design),
+      design: design0,
       ratio: ratioById(prefs.ratio).id,
       shade: shadeById(prefs.shade).id,
       /* 사진 필터 — 사진을 넣으면 '자동 감성'이 기본 (bm-v1.67.0) */
@@ -3436,6 +3440,8 @@
       ink: inkById(prefs.ink).id,
       phrase: phraseText(prefs.phrase) || DEFAULT_PHRASE,
       phraseComp: phraseText(prefs.phraseComp) || DEFAULT_PHRASE,
+      /* 12/12 12:00 점검 — [직접 쓰기]를 눌렀을 때만 직접 입력칸을 엽니다 */
+      phraseEdit: false,
       /* 글씨 위치는 마지막에 고른 값을 기억합니다 (기본 '아래' = 예전과 같음) */
       textPos: textPosById(prefs.textPos).id,
       recordId: rec ? rec.id : '',
@@ -3691,7 +3697,10 @@
       (opts.hint ? '<small class="hint">' + U.esc(opts.hint) + '</small>' : '') + '</label>';
   }
 
-  /* 카드 문구 — 1탭 프리셋 5종 + '직접 쓰기'(입력칸으로) — bm-v1.61.0 */
+  /* 카드 문구 — 1탭 프리셋 5종 + '직접 쓰기'(입력칸으로) — bm-v1.61.0
+   *  12/12 12:00 점검 — 프리셋을 골라 둔 상태에서도 아래 '카드 문구 직접 입력' 칸과
+   *  [직접 쓰기] 칩이 같이 있어 어느 쪽을 고쳐야 할지 헷갈렸습니다.
+   *  → 프리셋이 걸려 있으면 칸을 접어 두고, [직접 쓰기]를 눌렀거나 이미 직접 쓴 문구일 때만 엽니다. */
   function phraseBlock(mode) {
     var comp = mode === 'comp';
     var cur = phraseText(comp ? ui.phraseComp : ui.phrase) || DEFAULT_PHRASE;
@@ -3703,13 +3712,14 @@
     var customOn = !isPresetPhrase(cur);
     chips += '<button type="button" class="chip sc__phrasechip' + (customOn ? ' is-on' : '') + '" data-sc-phrase="custom" ' +
       'aria-pressed="' + (customOn ? 'true' : 'false') + '">직접 쓰기</button>';
+    var openInput = customOn || !!ui.phraseEdit;
     return '<div class="field sc__phrase">' +
       '<div class="field__label"><span>' + (comp ? '카드 제목' : '카드 문구') + '</span>' +
       '<small data-sc-phrase-count>' + cur.length + '/' + PHRASE_MAX + '</small></div>' +
       '<div class="chips chips--wrap sc__phrases" role="group" aria-label="카드 문구">' + chips + '</div>' +
       '<input type="text" class="sc__phraseinput" data-sc-field="' + (comp ? 'phraseComp' : 'phrase') + '" ' +
       'maxlength="' + PHRASE_MAX + '" placeholder="카드에 넣을 문구 (24자까지)" ' +
-      'aria-label="카드 문구 직접 입력" value="' + U.esc(cur) + '">' +
+      'aria-label="카드 문구 직접 입력" value="' + U.esc(cur) + '"' + (openInput ? '' : ' hidden') + '>' +
       '</div>';
   }
 
@@ -4020,16 +4030,20 @@
       '<canvas class="sc__canvas" width="' + dims.w + '" height="' + dims.h + '" aria-label="공유 카드 미리보기"></canvas></div>' +
       '<p class="sc__summary" data-sc-summary></p>';
 
-    /* bm-v1.80.0 — 스매시 임팩트(내 라켓이 터지며 오늘 운동이 퍼지는 카드) */
-    var smashPick = '<button type="button" class="sc__smashban' + (smash ? ' is-on' : '') + '" data-sc-smash="1" aria-pressed="' + (smash ? 'true' : 'false') + '">' +
+    /* bm-v1.80.0 — 스매시 임팩트(내 라켓이 터지며 오늘 운동이 퍼지는 카드)
+     *  12/12 12:00 점검 — 대회 인증 탭에서도 이 두 입구가 '오늘 운동' 문구 그대로 떠서
+     *  탭 맥락과 어긋났습니다. 둘 다 오늘 일지 기록으로 만드는 카드·영상이라
+     *  '오늘 운동' 탭에서만 보이고, 대회 인증 탭에서는 대회 입력칸만 남깁니다. */
+    var smashPick = ui.mode !== 'today' ? '' : '<button type="button" class="sc__smashban' + (smash ? ' is-on' : '') + '" data-sc-smash="1" aria-pressed="' + (smash ? 'true' : 'false') + '">' +
       '<span class="sc__smashart" aria-hidden="true">' +
       (BM.racketcustom ? BM.racketcustom.svg(BM.racketcustom.customOf(state.me), { level: 'prime' }) : '') + '</span>' +
       '<span class="sc__smashtx"><b>스매시 임팩트 <i>NEW</i></b>' +
       '<small>내 라켓이 터지며 오늘 운동이 사방으로 · 친구 코드까지</small></span>' +
       '<span class="sc__smashsw" aria-hidden="true">' + (smash ? '켜짐' : '켜기') + '</span></button>';
 
-    /* bm-v1.152.0 — 🎬 버스트 영상 (내 라켓이 셔틀을 때리는 순간 → 오늘 운동, 4초 9:16) */
-    var videoPick = '<button type="button" class="sc__smashban sc__videoban" data-sc-video="1">' +
+    /* bm-v1.152.0 — 🎬 버스트 영상 (내 라켓이 셔틀을 때리는 순간 → 오늘 운동, 4초 9:16)
+     *  대회 인증 탭에서는 띄우지 않습니다 (12/12 12:00 점검 — '오늘 운동이 떠요' 문구 불일치) */
+    var videoPick = ui.mode !== 'today' ? '' : '<button type="button" class="sc__smashban sc__videoban" data-sc-video="1">' +
       '<span class="sc__smashart sc__videoart" aria-hidden="true">🎬</span>' +
       '<span class="sc__smashtx"><b>버스트 영상 <i>NEW</i></b>' +
       '<small>내 라켓이 정중앙 셔틀을 때리면 팡! 오늘 운동이 떠요 · 4초 9:16</small></span>' +
@@ -4334,6 +4348,22 @@
     });
   }
 
+  /* 직접 입력칸을 여닫습니다 — [직접 쓰기]를 눌렀을 때만 칸을 열고, 프리셋을 고르면 접습니다
+   *  (12/12 12:00 점검). 타이핑 중에는 건드리지 않습니다 — 프리셋과 같은 글자가 되어도
+   *  쓰던 칸이 사라지지 않게 하기 위해서입니다. */
+  function syncPhraseInput(node, open) {
+    var pin = node ? node.querySelector('.sc__phraseinput') : null;
+    if (!pin) return null;
+    pin.hidden = !open;
+    return pin;
+  }
+
+  /* 도발 · 자랑 · 태그 칩이 문구를 채웠을 때 — 바로 고쳐 쓸 수 있게 입력칸을 엽니다 */
+  function openPhraseInput(node) {
+    ui.phraseEdit = true;
+    return syncPhraseInput(node, true);
+  }
+
   /* 문구 칩·글자 수 표시를 현재 상태에 맞춥니다 (입력 중에는 입력값을 건드리지 않음) */
   function syncPhraseChips(node, ctx) {
     if (!node) return;
@@ -4556,10 +4586,15 @@
             var preset = phraseById(pid);
             if (preset) {
               ui[key] = preset.text;
+              ui.phraseEdit = false;
               if (input) input.value = preset.text;
               writePrefs(key === 'phraseComp' ? { phraseComp: ui.phraseComp } : { phrase: ui.phrase });
+              syncPhraseInput(node, false);
             } else if (input) {
-              /* 직접 쓰기 — 입력칸으로 커서를 옮기고 바로 고쳐 쓸 수 있게 합니다 */
+              /* 직접 쓰기 — 입력칸을 이 자리에서 열고 커서를 옮깁니다 (시트를 다시 그리지 않아
+               * 펼쳐 둔 '세부 옵션'이 접히지 않습니다) */
+              ui.phraseEdit = true;
+              input.hidden = false;
               input.focus();
               try { input.setSelectionRange(0, input.value.length); } catch (e) { /* 무시 */ }
             }
@@ -4590,8 +4625,10 @@
             }
             if (ttext) {
               ui[tkey] = ttext;
+              ui.phraseEdit = true;
               if (tin) tin.value = ttext;
               writePrefs(tkey === 'phraseComp' ? { phraseComp: ui.phraseComp } : { phrase: ui.phrase });
+              openPhraseInput(node);
             }
             BM.ui.haptic(8);
             syncPhraseChips(node, ctx);
@@ -4656,6 +4693,10 @@
             ev.preventDefault();
             if (ui.mode === mode.getAttribute('data-sc-mode')) return;
             ui.mode = mode.getAttribute('data-sc-mode');
+            /* 12/12 12:00 점검 — 오늘 운동 탭에서 켠 '스매시 임팩트'를 그대로 둔 채 대회 인증으로
+             * 오면 대회 입력칸이 가려진 채 스매시 카드가 그려졌습니다. 탭을 옮기면 되돌립니다. */
+            if (ui.design === SMASH_DESIGN) ui.design = 'magazine';
+            ui.phraseEdit = false;
             /* bm-v1.152.0 — 모드를 바꾸면 카드 화면으로 돌아갑니다(영상 재생 정지) */
             if (ui.video) {
               ui.video = false;

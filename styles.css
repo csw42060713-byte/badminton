@@ -5832,6 +5832,18 @@ body {
   transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .gympage.is-on { opacity: 1; transform: none; }
+/* 약속 잡기 시트에서 '지도에서 고르기'로 들어오면 시트는 잠시 내려 두고 지도 한 겹만 보입니다
+   (12/12 12:00 점검 — 약속 모달 위에 지도가 겹쳐 보이던 자리). 고르거나 닫으면 시트가 다시 올라옵니다. */
+.sheet.is-behind { display: none; }
+/* 체육관을 고르는 화면에서는 고르는 데 필요 없는 카드(내 상태·내 집·동네 동호인·모집)를 접어
+   검색·권역·지도·목록이 바로 보이게 합니다 */
+.gympage--picking [data-gymmystat],
+.gympage--picking [data-gymhome],
+.gympage--picking [data-gymnear],
+.gympage--picking [data-gymacthost],
+.gympage--picking [data-gymfavs],
+.gympage--picking [data-gymrecruit],
+.gympage--picking [data-gym-recruit-gym] { display: none; }
 .gympage__hdr {
   display: flex; align-items: center; gap: 10px;
   padding: calc(var(--safe-t) + 10px) 12px 10px;

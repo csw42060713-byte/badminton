@@ -107,6 +107,23 @@
     return st;
   }
 
+  /* 12/12 12:00 점검 — 코치 프로필(데모의 네트앞여우)과 매칭으로 열린 대화방에도
+   * '같이 친 경기 어땠어요?'가 떠서, 코치와의 방에는 평가 카드를 두지 않게 바꿨습니다.
+   * 매너 한 줄 자체는 코치가 아닌 동호인과의 매칭 방에서 그대로 확인합니다. */
+  function matchRoomWith(rows, other) {
+    var room = 'mr_' + other;
+    var list = (rows || BM.fixtures.demo()).concat([
+      D.toRow({ id: room, type: '매칭신청', createdAt: U.stamp(), date: U.ymd(), nick: '나래',
+        userKey: BM.seed.ME, target: other, status: '수락', payload: { note: '같이 쳐요' } }),
+      D.toRow({ id: 'cm_' + other, type: '매칭채팅', createdAt: U.stamp(), date: U.ymd(),
+        nick: other, userKey: other, target: BM.seed.ME, team: room, text: '안녕하세요, 잘 부탁해요' })
+    ]);
+    var st = stateOf(list);
+    st.ui.chatRoom = room;
+    st.ui.chatOther = other;
+    return st;
+  }
+
   /* =========================================================
    * 1. 매너 태그 — 정해진 네 가지
    * ========================================================= */
@@ -252,7 +269,7 @@
    * 3. 매너 태그 — 대화방 상단 · 프로필 시트
    * ========================================================= */
   test('v1.29 화면: 매칭 대화방 상단에 매너 태그 4칩이 있다', function () {
-    var st = matchRoomState();
+    var st = matchRoomWith(null, 'demo_suttle');
     ok(st.ui.chatRoom, '매칭 대화방을 찾음');
     var html = BM.views.chat.roomHtml(st);
     checkHtml(html, '매칭 대화방');
@@ -268,16 +285,31 @@
 
   test('v1.29 화면: 오늘 남긴 태그가 있으면 조용한 한 줄로 바뀐다', function () {
     var rows = BM.fixtures.demo().concat([
-      mannerRow({ from: BM.seed.ME, to: 'demo_net', code: 'care', at: U.stamp(), date: U.ymd() })
+      mannerRow({ from: BM.seed.ME, to: 'demo_suttle', code: 'care', at: U.stamp(), date: U.ymd() })
     ]);
-    var st = matchRoomState(rows);
+    var st = matchRoomWith(rows, 'demo_suttle');
     var html = BM.views.chat.roomHtml(st);
     checkHtml(html, '매너 남긴 뒤');
     includes(html, 'manner manner--done', '남긴 상태');
     includes(html, '오늘', '오늘');
     includes(html, '배려 넘침', '남긴 태그');
-    includes(html, '네트앞여우', '상대 이름');
+    includes(html, '셔틀버스', '상대 이름');
     excludes(html, 'data-manner-tag', '다시 고르는 칩은 숨김');
+  });
+
+  /* 12/12 12:00 점검 — 코치 프로필과 매칭으로 열린 대화방(kind match)에도 평가 카드가 떴습니다 */
+  test('v1.29 화면: 코치 프로필과의 대화방에는 경기 평가 카드를 두지 않는다', function () {
+    var st = matchRoomState();
+    ok(st.ui.chatRoom, '코치와 매칭된 방');
+    var html = BM.views.chat.roomHtml(st);
+    checkHtml(html, '코치 대화방');
+    excludes(html, '같이 친 경기 어땠어요?', '코치 방에는 평가 카드 없음');
+    excludes(html, 'data-manner-tag', '매너 칩도 없음');
+    /* 승인된 코치가 아니면 같은 방 종류라도 그대로 */
+    eq(BM.views.chat.mannerHtml(st, 'demo_net', true, 'match', [], false, true), '', '코치 프로필이면 없음');
+    var st2 = matchRoomWith(null, 'demo_suttle');
+    var th2 = st2.data.threads.filter(function (x) { return x.kind === 'match' && x.other === 'demo_suttle'; })[0];
+    ok(BM.views.chat.mannerHtml(st2, 'demo_suttle', true, 'match', (th2 && th2.messages) || [], false, false) !== '', '일반 동호인이면 있음');
   });
 
   test('v1.29 화면: 단체방·코치방에는 매너 태그를 두지 않는다', function () {
@@ -517,14 +549,14 @@
 
   test('v1.29 버전: sw · app · index · README · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.176.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.176.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261212-3', 'index.html 스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.177.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.177.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261212-4', 'index.html 스타일 캐시');
     includes(readRoot('README.md'), 'v1.31.0', 'README 변경 이력');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.176.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.176.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 172, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.177.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.177.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 173, 'TWA 버전 코드');
     includes(readRoot('index.html'), 'js/views/chat.js', '채팅 화면 파일 유지');
     includes(readRoot('sw.js'), "'./js/views/profile.js'", '서비스워커 캐시 목록 유지');
   });

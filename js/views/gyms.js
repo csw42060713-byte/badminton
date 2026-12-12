@@ -19,6 +19,10 @@
  *   · open(ctx, { focus: id }) / openVenue(ctx, id)는 그 체육관을 지도 가운데 두고
  *     이름·동네·주소·코트 수를 맨 위에 띄웁니다. 커뮤니티 모집글·MY·매칭 프로필의
  *     체육관 이름(data-gym-open)을 눌렀을 때 이 화면으로 이어집니다.
+ *   · open(ctx, { onPick })은 '체육관 고르기'입니다 — 고른 곳을 onPick(v)로 돌려주고,
+ *     고르는 화면에서는 검색·권역 → 목록 → 지도 순으로 올리고 관계없는 카드를 접습니다.
+ *     닫힐 때(고르기·취소·뒤로 가기)는 onClose()로 알려 약속 잡기 시트가 돌아옵니다
+ *     (12/12 12:00 점검).
  *
  *  내 집 반경 5km · 동네 동호인 · 운동 상태 (2026-11-21 추가, js/nearby.js)
  *   · '내 집'을 기준으로 반경 5km 원을 지도에 그리고, 그 안의 동호인을 사람 아이콘으로 찍습니다.
@@ -982,8 +986,10 @@
 
   function bodyHtml(m) {
     /* 내 상태·내 집·동네 동호인 → 즐겨찾기 → 검색·권역 → 내 위치 → 지도 → 모집 → 목록
-     * (반경 5km 기능과 권역 칩·검색을 함께 살린 순서) */
-    return '<div data-gymfocus>' + focusHtml(m) + '</div>' +
+     * (반경 5km 기능과 권역 칩·검색을 함께 살린 순서)
+     *  12/12 12:00 점검 — 약속 잡기의 '지도에서 고르기'로 열었을 때는 지도를 고르는 화면이라
+     *  검색·권역 → 목록 → 지도 순으로 올리고, 관계없는 카드는 CSS(.gympage--picking)로 접습니다. */
+    var intro = '<div data-gymfocus>' + focusHtml(m) + '</div>' +
       '<div data-gymmystat>' + myStatHtml(m) + '</div>' +
       '<div data-gymhome>' + homeRowHtml(m) + '</div>' +
       '<div data-gymnear>' + nearHtml(m) + '</div>' +
@@ -995,8 +1001,8 @@
       '<div data-gymsuggest>' + suggestHtml(m) + '</div>' +
       '<div data-gymreviewhost>' + reviewPanelHtml(m) + '</div>' +
       '<div data-gymreghost>' + regionChipsHtml(m) + '</div></div>' +
-      '<div data-gymgeohost>' + geoHtml(m) + '</div>' +
-      '<div class="gymmapwrap">' +
+      '<div data-gymgeohost>' + geoHtml(m) + '</div>';
+    var mapBox = '<div class="gymmapwrap">' +
       /* 지도 상자(data-gymmap)는 다시 그려도 그대로 둡니다 — Leaflet 인스턴스가 그 안에 살아 있습니다 */
       '<div class="gymmap' + (m.focus ? ' has-route' : '') + '" data-gymmap>' +
       '<div class="gymmap__fallback" data-gympins aria-hidden="true">' + pinsHtml(m) + '</div>' +
@@ -1006,12 +1012,14 @@
       '</div>' +
       '<p class="gymmap__note" data-gymnote>' + mapNoteInner(m) + '</p>' +
       '<p class="gymmap__legend" data-gymlegend>' + legendHtml() + '</p>' +
-      '</div>' +
-      '<div data-gymrouthost>' + routeCardHtml(m) + '</div>' +
-      '<div data-gymrecruit>' + recruitHtml(m) + '</div>' +
-      '<div data-gymlist>' + listHtml(m) + '</div>' +
-      '<p class="hint gympage__hint">체육관 정보는 공개 자료를 정리한 것이고, 운영 시간·요금은 바뀔 수 있어요. ' +
+      '</div>';
+    var tail = '<div data-gymrouthost>' + routeCardHtml(m) + '</div>' +
+      '<div data-gymrecruit>' + recruitHtml(m) + '</div>';
+    var listBox = '<div data-gymlist>' + listHtml(m) + '</div>';
+    var hint = '<p class="hint gympage__hint">체육관 정보는 공개 자료를 정리한 것이고, 운영 시간·요금은 바뀔 수 있어요. ' +
       '가기 전에 전화로 한 번 확인하는 게 좋아요.</p>';
+    if (optsRef.onPick) return intro + listBox + mapBox + tail + hint;
+    return intro + mapBox + tail + listBox + hint;
   }
 
   function headHtml(m) {
@@ -1725,7 +1733,12 @@
     tileBroken = false;
     if (page && page.parentNode) page.parentNode.removeChild(page);
     page = null;
+    /* 지도를 연 쪽(약속 잡기 시트 등)이 돌아올 준비를 할 수 있게 한 번 알려 줍니다 */
+    var doneClose = optsRef.onClose;
     optsRef = {};
+    if (typeof doneClose === 'function') {
+      try { doneClose(); } catch (e) { /* 무시 */ }
+    }
     /* 시트 위에 올려 열었을 때는 시트가 아직 스크롤을 잡고 있으므로 그대로 둡니다 */
     if (typeof document !== 'undefined' && !document.getElementById('sheet')) {
       document.body.classList.remove('no-scroll');
@@ -1834,7 +1847,7 @@
 
     page = document.createElement('div');
     page.id = 'gympage';
-    page.className = 'gympage';
+    page.className = 'gympage' + (optsRef.onPick ? ' gympage--picking' : '');
     /* 시트(모집글 작성·프로필 꾸미기) 위에서 연 경우 시트보다 위에 띄웁니다 */
     if (document.getElementById('sheet')) page.style.zIndex = '96';
     page.setAttribute('role', 'dialog');

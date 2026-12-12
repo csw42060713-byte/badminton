@@ -460,7 +460,9 @@
             UI.haptic(6);
             return;
           }
-          /* 지도에서 고르기 — 시트 위에 지도가 열리고, 고른 체육관 이름이 칸에 들어갑니다 */
+          /* 지도에서 고르기 — 시트 위에 지도가 겹쳐 뜨지 않도록, 고르는 동안 시트는 잠시
+           * 내려 두고(sheet.is-behind) 지도에서 고른 체육관을 들고 약속 입력으로 돌아옵니다.
+           * (12/12 12:00 점검 — 체육관을 고를 때 약속 모달·지도가 겹쳐 보이던 자리) */
           if (ev.target.closest('[data-apt-gym-map]')) {
             ev.preventDefault();
             if (!BM.views || !BM.views.gyms || !BM.views.gyms.open) {
@@ -468,20 +470,52 @@
               return;
             }
             var hadGym = wrap.querySelector('[data-apt-field="gym"]');
-            BM.views.gyms.open(ctx, {
-              onPick: function (gv) {
-                if (!gv) return;
-                if (hadGym) hadGym.value = gv.name;
-                var hint = wrap.querySelector('[data-apt-hint]');
-                if (hint) hint.textContent = '‘' + gv.name + '’을 넣었어요. 날짜·시간을 확인하고 보내 주세요.';
-                UI.$$('[data-apt-gym-pick]', wrap).forEach(function (b) {
-                  var on = b.getAttribute('data-apt-gym-pick') === gv.name;
-                  b.classList.toggle('is-on', on);
-                  b.setAttribute('aria-pressed', on ? 'true' : 'false');
-                });
-                UI.haptic(8);
-              }
-            });
+            var sheetRoot = (typeof document !== 'undefined') ? document.getElementById('sheet') : null;
+            function stepBack() {
+              if (!sheetRoot) return;
+              sheetRoot.classList.remove('is-behind');
+              sheetRoot.removeAttribute('aria-hidden');
+            }
+            if (sheetRoot) {
+              sheetRoot.classList.add('is-behind');
+              sheetRoot.setAttribute('aria-hidden', 'true');
+            }
+            var picked = null;
+            var page = null;
+            try {
+              page = BM.views.gyms.open(ctx, {
+                onPick: function (gv) {
+                  if (!gv) return;
+                  picked = gv;
+                  if (hadGym) hadGym.value = gv.name;
+                  var hint = wrap.querySelector('[data-apt-hint]');
+                  if (hint) hint.textContent = '‘' + gv.name + '’을 넣었어요. 날짜·시간을 확인하고 보내 주세요.';
+                  UI.$$('[data-apt-gym-pick]', wrap).forEach(function (b) {
+                    var on = b.getAttribute('data-apt-gym-pick') === gv.name;
+                    b.classList.toggle('is-on', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                  });
+                  UI.haptic(10);
+                },
+                /* 지도를 닫으면(고르기·취소·뒤로 가기) 약속 입력으로 돌아옵니다 */
+                onClose: function () {
+                  stepBack();
+                  if (!picked) return;
+                  if (hadGym && hadGym.scrollIntoView) {
+                    try { hadGym.scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ }
+                  }
+                }
+              });
+            } catch (e) {
+              /* 지도가 열리다 멈춰도 약속 입력은 다시 보이게 (시트가 숨은 채 남지 않게) */
+              page = null;
+            }
+            if (!page) {
+              stepBack();
+              UI.toast('지금은 지도를 열 수 없어요', 'error');
+              return;
+            }
+            UI.haptic(8);
             return;
           }
           var send = ev.target.closest('[data-apt-send]');
@@ -521,10 +555,13 @@
   var mannerOpen = false;
 
   /* 매너 한 줄 — 친구·매칭 대화에서만. 코치 피드백 대화에는 띄우지 않습니다 (12/9 06:00 점검)
-   *  12/9 12:00 점검 — 대화가 오가기 전에는 띄우지 않도록 messages 를 함께 받습니다. */
-  function mannerHtml(state, other, canChat, kind, messages, coachAsk) {
+   *  12/9 12:00 점검 — 대화가 오가기 전에는 띄우지 않도록 messages 를 함께 받습니다.
+   *  12/12 12:00 점검 — 코치 프로필과는 매칭으로 성사돼 일반 대화방(kind 'match')이 된
+   *   방도 있어, 방 종류만 보면 '같이 친 경기 어땠어요?' 평가 카드가 다시 떴습니다.
+   *   상대가 승인된 코치·멘토면 방 종류와 상관없이 평가 카드를 두지 않습니다. */
+  function mannerHtml(state, other, canChat, kind, messages, coachAsk, coachPerson) {
     var me = (state.me && state.me.key) || '';
-    if (!me || !other || !canChat || kind === 'coach' || coachAsk) return '';
+    if (!me || !other || !canChat || kind === 'coach' || coachAsk || coachPerson) return '';
     var sent = D.mannerToday(state.data.idx, me, other);
     if (sent) {
       return '<div class="manner manner--done" data-manner>' + UI.icon('check') +
@@ -568,6 +605,9 @@
      * '· 매칭 오래전'으로만 보였습니다. 방 ID(coach_…)·요청으로 열린 표시를 모아
      * 코치 피드백 대화로 표시하고, 매칭 활동 상태('오래전') 대신 코치용 안내를 씁니다. */
     var coachAsk = !!(coachRoom || (state.ui && state.ui.chatCoach && String(state.ui.chatCoach) === String(other)));
+    /* 상대가 승인된 코치·멘토인가 — 매칭으로 열린 대화방이라도 코치와의 방에는
+     * 경기 평가 카드를 두지 않습니다 (12/12 12:00 점검) */
+    var coachPerson = !!(other && D.approvedMentorOf && D.approvedMentorOf(state.data.idx, other));
     var p = UI.person(state, other);
     var messages = (room && room.messages) || [];
     var canChat = other ? D.canChatWith(state.data.idx, state.me && state.me.key, other) : false;
@@ -607,7 +647,7 @@
           '<span><b>체험 모드예요</b> · 이 방의 메시지는 실제 코치에게 가지 않고 답장도 오지 않아요.<br>' +
           '<b>로그인</b>하면 진짜 코치에게 보내고 한 줄 피드백을 받을 수 있어요.</span></div>'
         : '') +
-      mannerHtml(state, other, canChat, roomKind, messages, coachAsk) +
+      mannerHtml(state, other, canChat, roomKind, messages, coachAsk, coachPerson) +
       '<div class="dm__scroll dm__scroll--chat" data-dm-scroll>' +
       (messages.length
         ? '<div class="dm__msgs">' + messagesHtml(messages, state, other) + '</div>'
