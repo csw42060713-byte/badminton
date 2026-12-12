@@ -70,12 +70,13 @@
     clearNear();
     var html = BM.views.gyms.render(mapModel({ person: 'nd5' }));
     includes(html, 'data-gymact="nd5"', '선택한 동호인 카드');
-    includes(html, 'data-gym-match="nd5"', '매칭 요청 버튼');
-    includes(html, '매칭 요청', '버튼 이름');
-    includes(html, 'data-gym-profile="nd5"', '프로필 보기 버튼');
-    includes(html, '프로필 보기', '버튼 이름');
+    /* 2026-12-12 아침 점검 ① — 예시 동호인에게는 없는 요청을 보내는 [매칭 요청] 대신,
+     * 그 사실을 밝힌 [예시 프로필 · 실제 동호인 찾기] 한 단추만 둡니다. */
+    includes(html, 'data-gym-find-mates="nd5"', '실제 동호인 찾기 단추');
+    includes(html, '예시 프로필 · 실제 동호인 찾기', '단추 이름');
+    excludes(html, 'data-gym-match="nd5"', '예시 동호인에게 헛걸음 매칭 요청 없음');
     includes(html, '정하늘', '고른 사람 이름');
-    includes(html, '예시 동호인', '예시라는 안내');
+    includes(html, '예시 프로필', '예시라는 안내');
     /* 고른 카드는 '펼쳐짐' 표시가 되고, 지도 위 아이콘도 표시됩니다 */
     includes(html, 'aria-expanded="true"', '펼친 카드');
     /* 계정이 없는 예시 동호인에게 1:1 채팅을 열어 두지 않습니다 */

@@ -31,6 +31,42 @@
     return '배드민턴 이야기 아무거나 한 줄';
   }
 
+  /* 2026-12-12 아침 점검 ③ — 분류가 '일지'일 때, 저장해 둔 최근 일지를
+   * 한 번에 불러오는 단추를 글쓰기 카드에 둡니다.
+   *  · 글이 아직 없는 날에도 '오늘 훈련 어땠어요?' 안내만 보고 손으로 옮겨 적어야 했습니다.
+   *  · 저장한 일지가 없으면 단추를 띄우지 않고, 있으면 날짜를 붙여 알려 줍니다. */
+  function recentLog(state) {
+    var recs = (state && state.data && state.data.records) || [];
+    return recs[0] || null;
+  }
+
+  function logFillHtml(state, picked) {
+    if (D.normalizeTopic(picked) !== '일지') { logFillAsk = false; return ''; }
+    var rec = recentLog(state);
+    if (!rec) { logFillAsk = false; return ''; }
+    var day = U.esc(U.shortDay(rec.date));
+    /* 이미 적어 둔 글이 있으면 지우기 전에 한 번 묻습니다(앱의 다른 확인 줄과 같은 방식). */
+    if (logFillAsk) {
+      return '<div class="logfill__ask" data-logfill-ask>' +
+        '<span>적어 둔 글을 <b>' + day + ' 일지</b>로 바꿀까요?</span>' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="fill-recent-log-yes">바꾸기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="fill-recent-log-no">그대로 두기</button>' +
+        '</div>';
+    }
+    return '<button type="button" class="mchip logfill__b" data-act="fill-recent-log">' +
+      UI.icon('log') + '최근 일지 불러오기 · ' + day + '</button>' +
+      '<span class="logfill__hint">누르면 그 일지 요약이 입력칸에 채워져요</span>';
+  }
+
+  /* 분류를 바꿀 때 · 글을 올린 뒤 화면을 다시 그릴 때 단추만 바로 맞춥니다(입력칸 글자는 그대로) */
+  function paintLogFill(root, state, tag) {
+    var host = root && root.querySelector('[data-logfill]');
+    if (!host) return;
+    var html = logFillHtml(state, tag);
+    host.innerHTML = html;
+    host.hidden = !html;
+  }
+
   /* 말머리 이름표 — 저장 값(후기·용품·체육관 후기)은 그대로 두고 화면 글자만 뚜렷하게
    *  · 2026-11-30: '후기'를 '경기·용품 후기'로 바꿨더니 옆의 '용품'과 겹쳐 더 헷갈렸습니다.
    *  · 2026-12-02: '경기 후기' / '용품' / '🏟️ 체육관 후기'로 나눠, 글을 쓸 때 무엇을
@@ -72,6 +108,9 @@
    * 기본은 '분류 · 자유 ▾' 한 줄이고, 누르면 칩이 펼쳐지며 하나를 고르면 다시 접힙니다.
    * 칩은 접어 둘 때도 화면 구조에 그대로 남아 있어, 펼치면 바로 고를 수 있습니다. */
   var pickOpen = false;
+  /* 2026-12-12 아침 점검 ③ — '일지' 글쓰기에서 입력한 글이 있을 때
+   * 최근 일지로 바꾸기 전에 한 번 더 묻는 줄 */
+  var logFillAsk = false;
 
   function topicToggleHtml(picked) {
     return '<button type="button" class="topicpick__toggle' + (picked !== '자유' ? ' is-set' : '') + '"' +
@@ -1244,6 +1283,7 @@
     render: function (state, opts) {
       var picked = state.ui.composerTopic || '자유';
       var now = (opts && opts.now) || null;
+      var logFill = logFillHtml(state, picked);
       return '' +
         '<section class="card card--composer">' +
         '<div class="row">' + UI.avatar({ theme: state.me && state.me.theme }, 34) +
@@ -1252,6 +1292,7 @@
         topicToggleHtml(picked) +
         '<div class="chips topicpick" data-topics data-tag="' + U.esc(picked) + '">' + topicChips(picked, 'data-topic', false) + '</div>' +
         '<p class="topicpick__hint" data-topichint>' + U.esc(topicHint(picked)) + '</p></div>' +
+        '<div class="logfill" data-logfill' + (logFill ? '' : ' hidden') + '>' + logFill + '</div>' +
         meetFields(picked, state, now) +
         boltFields(picked, state, now) +
         gymFields(picked, state) +
@@ -1447,6 +1488,8 @@
           /* 말머리 아래 한 줄도 함께 (경기 후기 / 용품 구분) */
           var hintLine = root.querySelector('[data-topichint]');
           if (hintLine) hintLine.textContent = topicHint(tag);
+          /* '일지'를 고르면 최근 일지 불러오기 단추를 바로 띄우고, 다른 말머리면 숨깁니다 */
+          paintLogFill(root, ctx.store.state, tag);
           /* 말머리를 바꾸면 체육관 이름 추천 줄은 접습니다 */
           var sugHost = root.querySelector('[data-gymsug]');
           if (sugHost) sugHost.hidden = true;
@@ -1704,6 +1747,61 @@
           ctx.refresh();
           return;
         }
+        /* 2026-12-12 아침 점검 ③ — 분류 '일지'에서 최근 일지를 입력칸에 불러오기
+         *  바로 올리지 않고 작성 칸에만 채워, 띄어쓰기·문장을 고쳐 올릴 수 있게 합니다.
+         *  이미 적어 둔 글이 있으면 지우기 전에 한 번 묻습니다(브라우저 confirm 대신 앱 안 확인 줄). */
+        if (ev.target.closest('[data-act="fill-recent-log"]') || ev.target.closest('[data-act="fill-recent-log-yes"]')) {
+          ev.preventDefault();
+          var st0 = ctx.store.state;
+          var rec0 = recentLog(st0);
+          if (!rec0) { UI.toast('불러올 일지가 없어요', 'error'); return; }
+          var typed = String((st0.ui && st0.ui.composer) || '').trim();
+          /* 이미 같은 일지를 불러와 둔 상태면 확인 줄을 또 띄우지 않습니다 */
+          var same = ctx.actions.logShareText && ctx.actions.logShareText(rec0.id);
+          if (typed && same && same.ok && String(same.text) === typed && !ev.target.closest('[data-act="fill-recent-log-yes"]')) {
+            UI.toast('이미 최근 일지를 불러와 있어요');
+            return;
+          }
+          if (typed && !ev.target.closest('[data-act="fill-recent-log-yes"]')) {
+            logFillAsk = true;
+            paintLogFill(root, st0, '일지');
+            UI.haptic(6);
+            return;
+          }
+          logFillAsk = false;
+          var filledLog = ctx.actions.fillRecentLogComposer();
+          if (!filledLog || !filledLog.ok) {
+            paintLogFill(root, ctx.store.state, '일지');
+            if (filledLog && filledLog.reason === 'no_login') UI.toast('로그인하면 최근 일지를 불러올 수 있어요', 'error');
+            else UI.toast('최근 일지를 불러오지 못했어요', 'error');
+            return;
+          }
+          UI.toast('최근 일지(' + U.shortDay(filledLog.date) + ')를 입력칸에 채웠어요 · 확인하고 올리기를 눌러 주세요');
+          UI.haptic(10);
+          if (ctx.repaint) ctx.repaint();
+          var putFill = function () {
+            var card2 = document.querySelector('[data-view="community"] .card--composer');
+            var ta2 = document.querySelector('[data-view="community"] [data-composer]');
+            if (ta2) ta2.value = filledLog.text;
+            if (card2 && card2.scrollIntoView) card2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (ta2 && ta2.focus) {
+              try {
+                ta2.style.height = 'auto';
+                ta2.style.height = Math.max(52, Math.min(ta2.scrollHeight + 14, 184)) + 'px';
+              } catch (e4) { /* 높이 계산이 안 되는 브라우저는 그대로 */ }
+              try { ta2.focus({ preventScroll: true }); } catch (e5) { ta2.focus(); }
+            }
+          };
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(putFill);
+          else putFill();
+          return;
+        }
+        if (ev.target.closest('[data-act="fill-recent-log-no"]')) {
+          ev.preventDefault();
+          logFillAsk = false;
+          paintLogFill(root, ctx.store.state, '일지');
+          return;
+        }
         /* 빈 화면 — 지난 기록을 작성 칸에 채워 확인 뒤 올리기 (2026-12-04)
          *  예전에는 누르는 즉시 글이 올라가 띄어쓰기를 고칠 수도, 잘못 올린 걸 막을 수도 없었습니다. */
         if (ev.target.closest('[data-act="share-last"]')) {
@@ -1944,6 +2042,7 @@
       if (hint) hint.placeholder = composerHint(pickTag);
       var hintLine2 = root.querySelector('[data-topichint]');
       if (hintLine2) hintLine2.textContent = topicHint(pickTag);
+      paintLogFill(root, state, pickTag);
       region.innerHTML = postsHtml(state);
       if (keep) {
         var again = region.querySelector('[data-reply-input="' + keep.pid + '"]');

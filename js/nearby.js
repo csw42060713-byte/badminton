@@ -274,6 +274,61 @@
     return home(scope);
   }
 
+  /* ---------- 기준 위치 찾기 (2026-12-12 아침 점검 ②) ----------
+   * '내 집(기준 위치) 정하기'에 서울 9개 동네 칩만 있어, 화성 동탄·수원처럼 서울 밖에
+   * 사는 동호인은 동네 이름으로 기준점을 바꿀 수 없었습니다.
+   * 앱에 이미 담긴 전국 체육관(VENUES)의 이름·지역·주소까지 함께 찾아,
+   * 고른 곳을 그대로 '내 집' 기준점으로 씁니다(좌표는 체육관 실제 값).
+   * 화면은 이 결과만 그리고, 찾는 규칙·차례는 여기서 시험합니다. */
+  function normPlaceQuery(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase();
+  }
+
+  /* '경기 화성 동탄'처럼 지역 이름을 붙인 그대로를 씁니다 —
+   * '해운대구'만 남기면 서울 '강서구'와 헷갈리기 때문입니다. */
+  function placeLabel(v) {
+    return String((v && (v.area || v.region)) || '').trim();
+  }
+
+  /* 글자로 동네·체육관 찾기 — 결과: {id, kind, name, label, sub, lat, lng}
+   *  차례: 이름이 그 글자로 시작(서울 동네 > 체육관 이름 > 체육관 동네) → 이름·지역·주소에 포함 */
+  function searchPlaces(query, limit) {
+    var key = normPlaceQuery(query);
+    if (!key) return [];
+    var out = [];
+    PLACES.forEach(function (pl) {
+      var label = normPlaceQuery(pl.label);
+      if (label.indexOf(key) < 0) return;
+      out.push({
+        id: 'dong:' + pl.label, kind: '동네', name: pl.label, label: pl.label,
+        area: '서울 동네', sub: '서울 동네 · 이 동네를 기준으로',
+        lat: pl.lat, lng: pl.lng, score: label.indexOf(key) === 0 ? (label === key ? 0 : 1) : 3
+      });
+    });
+    var G = BM.gyms;
+    (G && G.all ? G.all() : []).forEach(function (v) {
+      var name = normPlaceQuery(v.name);
+      var area = normPlaceQuery(v.area);
+      var rest = normPlaceQuery([v.region, v.addr, v.dong].filter(Boolean).join(' '));
+      var at = name.indexOf(key) >= 0 ? name.indexOf(key) : area.indexOf(key);
+      if (at < 0 && rest.indexOf(key) < 0) return;
+      out.push({
+        id: 'gym:' + v.id, kind: '체육관', name: v.name,
+        label: placeLabel(v),
+        area: v.area, region: v.region,
+        sub: [v.area, v.region].filter(Boolean).join(' · ') + ' 체육관',
+        lat: v.lat, lng: v.lng,
+        score: name.indexOf(key) === 0 ? 1 : (area.indexOf(key) === 0 ? 2 : (at >= 0 ? 3 : 4))
+      });
+    });
+    out.sort(function (a, b) {
+      if (a.score !== b.score) return a.score - b.score;
+      if (a.kind !== b.kind) return a.kind === '동네' ? -1 : 1;
+      return String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    return out.slice(0, limit || 8);
+  }
+
   /* ---------- 사람 목록 ----------
    * 예시 동호인 + 이미 앱에 프로필이 있는 사람(주 체육관 위치).
    * 나 자신은 목록에서 뺍니다. */
@@ -367,6 +422,7 @@
     home: home, saveHome: saveHome, resetHome: resetHome,
     myStatus: myStatus, saveMyStatus: saveMyStatus, meAsPerson: meAsPerson,
     statusOf: statusOf, availableAt: availableAt, rangeLabel: rangeLabel, rangeOf: rangeOf, sameDays: sameDays, toMin: toMin,
+    searchPlaces: searchPlaces, normPlaceQuery: normPlaceQuery, placeLabel: placeLabel,
     all: all, near: near, outside: outside, summary: summary
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
