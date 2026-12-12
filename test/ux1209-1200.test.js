@@ -40,18 +40,21 @@
   }
 
   /* 방금 받은 요청을 수락한 상태 — 대화 메시지는 아직 없음 */
-  function justAcceptedRows(extraChat, at) {
+  function justAcceptedRows(extraChat, at, atTime) {
     return rowsOf([
-      { type: '프로필', id: 'p_me', userKey: ME, nick: '나래', level: 'C조', theme: { avatar: '🦋' }, createdAt: at + ' 08:00:00' },
-      { type: '프로필', id: 'p_net', userKey: 'ux_net', nick: '네트앞여우', level: '선수부', theme: { avatar: '🦉' }, createdAt: at + ' 08:00:00' },
+      { type: '프로필', id: 'p_me', userKey: ME, nick: '나래', level: 'C조', theme: { avatar: '🦋' }, createdAt: atTime || (at + ' 08:00:00') },
+      { type: '프로필', id: 'p_net', userKey: 'ux_net', nick: '네트앞여우', level: '선수부', theme: { avatar: '🦉' }, createdAt: atTime || (at + ' 08:00:00') },
       { type: '매칭신청', id: 'mr1', userKey: 'ux_net', target: ME, status: '수락', nick: '네트앞여우',
-        createdAt: at + ' 09:00:00', date: at, payload: { heartCost: 2 } }
+        createdAt: atTime || (at + ' 09:00:00'), date: at, payload: { heartCost: 2 } }
     ].concat(extraChat || []));
   }
 
-  /* 막 수락한 순간 — 만든 시각이 지금이라 '방금'인 방 */
+  /* 막 수락한 순간 — 만든 시각이 지금이라 '방금'인 방.
+   * 2026-12-12 점심 반영 — 예전에는 오늘 09:00 으로 박아 두어, 밤 9시가 지난 뒤에 테스트를
+   * 돌리면 '방금 수락한 방'이 12시간 넘게 지난 방으로 계산돼 후기 배너가 떠 실패했습니다.
+   * 방을 만든 시각을 실제 현재 시각으로 두어 시간대와 상관없이 '방금'이 되게 합니다. */
   function justNowRows(extraChat) {
-    return justAcceptedRows(extraChat, U.ymd());
+    return justAcceptedRows(extraChat, U.ymd(), U.stamp());
   }
 
   /* =========================================================
