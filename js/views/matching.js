@@ -1772,7 +1772,8 @@
           ctx.actions.setMatchQuery(search.value);
         });
       }
-      syncFbar(root);
+      /* bm-v1.182.0 — 필터 줄의 '더 있음' 흐림은 폭을 읽어 정하는 일이라, 첫 화면이 그려진 뒤로 미룹니다 */
+      U.afterPaint(function () { syncFbar(root); });
       /* 친구 코드 복사 칩 — 화면 어디서든 한 번으로 (js/views/friends.js) */
       if (BM.views && BM.views.friends && BM.views.friends.bindCopy) BM.views.friends.bindCopy(root);
     },
