@@ -305,7 +305,28 @@
     reactionSec: [0.24, 0.25],        // 상대 타구 → 첫 발이 땅에서 떨어질 때까지
     stanceHeightRatio: [0.51, 0.52],  // 스탠스 폭 ÷ 신장
     baseRadiusCm: [42, 55],           // 베이스 중앙에서 스플릿 스텝 위치까지(선수별 중앙값)
-    source: 'Shishido & Nishijima, PLoS ONE 20(1):e0316632, 2025'
+    /* bm-v1.180.0 — 스플릿 스텝 타이밍 카드가 같은 숫자를 쓰도록 여기에 함께 둡니다.
+     * [HSUEH16] 상대 타구 → 홉(발이 떠 있는 구간) / 상대 타구 → 착지 / 반대발 최대 밀기 한계 */
+    hopSec: [0.014, 0.037],
+    landSec: [0.117, 0.138],
+    pushSec: 0.3,
+    /* [WANG24] 남자 18명 · 포핸드 런지 첫 VGRF 피크 부하율(N/kg%) · 첫·둘째 피크 간격(%) */
+    wangN: 18, wangRateFrom: 33.30, wangRateTo: 40.06, wangGapFrom: 9.9, wangGapTo: 7.5,
+    title: '스플릿 스텝 타이밍',
+    label: '임팩트 박자 · 첫 발 반응 · 약 7분',
+    minutes: 7,
+    /* 약점·메모에서 잡는 말 — '풋워크가 늦다'처럼 '늦' 한 글자만 적어도 켜집니다 */
+    words: ['풋워크', '스텝', '스플릿', '발놀림', '출발', '반응', '수비', '리시브', '런지', '늦'],
+    /* 높이 뛰는 홉을 피해야 하는 부위 — 오늘이면 하체 드릴 쉼(pause), 지난 기록이면 낮은 스플릿(guarded) */
+    guardAreas: ['무릎', '발목', '아킬레스건', '발바닥', '발', '종아리', '정강이'],
+    painSafeMax: 3,
+    source: 'Shishido & Nishijima, PLoS ONE 20(1):e0316632, 2025',
+    sourceShort: '참고 논문 · Shishido & Nishijima 2025 PLoS ONE (첫 발 0.25초·스탠스 폭 50%) · ' +
+      'Hsueh, Pan & Tsai 2016 ISBS (타구 0.014~0.037초 홉·반대발 0.3초 밀기) · ' +
+      'Wang et al. 2024 Bioengineering 11(5):501 (런지 앞 스플릿 스텝)',
+    sourceAll: 'Shishido H. & Nishijima T., PLoS ONE 20(1):e0316632, 2025 (DOI: 10.1371/journal.pone.0316632) · ' +
+      'Hsueh Y-C., Pan K-M. & Tsai C-L., ISBS Proceedings 34th Int. Conf. of Biomechanics in Sport, 2016 · ' +
+      'Wang Y. et al., Bioengineering 11(5):501, 2024 (DOI: 10.3390/bioengineering11050501)'
   };
   var DOUBLES_SERVE = {
     bodyPct: [67, 70],                // 몸쪽 서브 비중
@@ -2476,6 +2497,256 @@
       source: PUSH_OFF.source,
       sourceShort: PUSH_OFF.sourceShort,
       stats: PUSH_OFF_STATS
+    };
+  }
+
+  /* ---------- 스플릿 스텝 타이밍 · 첫 발 출발 (bm-v1.180.0) ----------
+   * [SHIS25] Shishido H. & Nishijima T. (2025), PLoS ONE 20(1):e0316632
+   *   (DOI: 10.1371/journal.pone.0316632) — BWF 세계선수권 2023 남자 단식 1~4위 4명·7경기 영상 분석.
+   *   포핸드 후위로 움직일 때 스플릿 스텝 자리는 베이스 가까이(평균 42~55cm), 반응 시간
+   *   (스플릿 스텝 → 첫 발이 땅에서 떨어질 때까지) 평균 0.25초, 스탠스 폭은 신장의 약 50%(0.51~0.52배).
+   * [HSUEH16] Hsueh Y-C.·Pan K-M.·Tsai C-L. (2016), ISBS 34th Conference — 대학 엘리트 남자 8명·6방향.
+   *   홉은 상대 타구 0.014~0.037초 뒤, 착지는 0.117~0.138초 뒤. 이동 방향의 반대쪽 다리가 주 추진 다리이고,
+   *   상대 타구 0.3초 안에 최대 밀기 힘에 도달할 때 리턴이 효과적이었습니다.
+   * [WANG24] Wang Y. 등 (2024), Bioengineering 11(5):501 (DOI: 10.3390/bioengineering11050501) —
+   *   남자 18명 VICON + Kistler 힘판. 스플릿 스텝을 먼저 밟으면 포핸드 런지에서 착지 순간 고관절 벌림·돌림이
+   *   커지고 무릎 굽힘이 줄며, 첫 지면반력 피크 부하율이 33.30→40.06 N/kg%로 커지고 첫·둘째 피크 간격이
+   *   9.9→7.5%로 줄어 스트레치-쇼트닝 사이클 에너지를 씁니다(런지 효율·속도 향상).
+   * → 화면에서는 '높이 뛰지 말고 상대 라켓이 공에 닿는 순간 살짝 떴다 조용히 착지 → 착지 즉시 반대발
+   *   첫 발'을 코트 말로 안내하고, 0.02초·0.25초·0.3초 같은 수치는 선수부 톤과 stats·참고 한 줄에만 둡니다.
+   *   반대발로 밀어 나가는 힘은 기존 PUSH_OFF 카드가 맡고, 이 카드는 '언제 뜨고 언제 내려오는가'만 봅니다.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var SPLIT_STEP_STATS = {
+    minutes: SPLIT_STEP.minutes,
+    reactionSec: SPLIT_STEP.reactionSec,
+    hopSec: SPLIT_STEP.hopSec,
+    landSec: SPLIT_STEP.landSec,
+    pushSec: SPLIT_STEP.pushSec,
+    stanceHeightRatio: SPLIT_STEP.stanceHeightRatio,
+    baseRadiusCm: SPLIT_STEP.baseRadiusCm,
+    painSafeMax: SPLIT_STEP.painSafeMax,
+    wangN: SPLIT_STEP.wangN,
+    wangRateFrom: SPLIT_STEP.wangRateFrom, wangRateTo: SPLIT_STEP.wangRateTo,
+    wangGapFrom: SPLIT_STEP.wangGapFrom, wangGapTo: SPLIT_STEP.wangGapTo,
+    players: 8, directions: 6, /* [HSUEH16] */
+    tiers: 3
+  };
+  /* 급수 → 스플릿 스텝 단계 (low 초심~D조 / mid C·B조 / high A조~자강) */
+  function splitStepTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 4 ? 'high' : 'mid');
+  }
+  SPLIT_STEP.tiers = {
+    low: {
+      label: '초심',
+      line: '초심은 뛰는 높이보다 박자예요 — 상대 라켓이 공에 닿기 직전 살짝 굽혔다 펴며 착지하는 감각부터, 공 없이 10회 두 세트.',
+      drills: [
+        {
+          name: '그림자 스플릿 박자', sets: '10회 × 2세트',
+          how: '공 없이 라켓만 들고 서서, 파트너가 "지금!" 하는 순간 무릎과 발목을 살짝 굽혔다 펴며 발이 2~3cm만 떴다 내려오게 합니다. 높이 뛰지 말고 조용히 착지하는 것만 확인하세요.'
+        },
+        {
+          name: '파트너 토스 첫 발', sets: '8개 × 2세트',
+          how: '파트너가 앞·왼쪽·오른쪽으로 토스합니다. 공이 손에서 떠날 때 살짝 굽혔다 펴고, 착지하자마자 가는 쪽 반대발로 밀어 첫 발. 8개 중 공에 닿기 전에 도착한 개수를 세어 보세요.'
+        }
+      ]
+    },
+    mid: {
+      label: 'C·D조',
+      line: 'C·D조는 파트너 타구 박자에 착지를 맞추고, 착지에서 첫 발까지 끊기지 않게 — 12개씩 세 세트.',
+      drills: [
+        {
+          name: '타구 박자 스플릿', sets: '12개 × 3세트',
+          how: '파트너가 스매시·드롭·클리어를 번갈아 칩니다. 라켓이 공에 닿는 그 순간 발이 살짝 떴다 내려오게 — 미리 뛰면 정작 공이 왔을 때 발이 붙어 있습니다. 세트마다 늦게 뜬 개수를 세세요.'
+        },
+        {
+          name: '네 방향 첫 발', sets: '12개 × 3세트',
+          how: '앞·뒤·양옆 네 방향으로 번갈아. 착지음이 들린 뒤 첫 발이 나가기까지 셋을 세기 전에 끝나야 하고, 세트마다 한 번은 폰 초시계로 재 보세요.'
+        },
+        {
+          name: '스탠스 폭 체크', sets: '10회 × 2세트',
+          how: '거울 앞이나 폰 영상으로 스플릿 스텝 순간 두 발 간격을 봅니다. 신장의 절반 안팎이면 좋고, 무게는 뒤꿈치보다 발바닥 전체에 둡니다.'
+        }
+      ]
+    },
+    high: {
+      label: '선수부·자강',
+      line: '선수부·자강은 임팩트 0.02초 동기화 · 첫 발 0.25초 · 반대발 밀기 0.3초를 영상으로 확인 — 멀티셔틀 15개씩 세 세트.',
+      drills: [
+        {
+          name: '멀티셔틀 6방향 임팩트 동기화', sets: '15개 × 3세트',
+          how: '상대 타구 프레임부터 홉이 뜨기까지 0.02초 안쪽인지, 착지가 0.13초 안팎인지 240fps 영상으로 확인합니다. 반대발이 상대 타구 0.3초 안에 최대 힘으로 밀려야 첫 발이 살아납니다.'
+        },
+        {
+          name: '스탠스 폭 · 베이스 위치', sets: '10회 × 2세트',
+          how: '스탠스 폭을 신장의 0.51~0.52배로 맞추고, 서는 자리는 코트 중앙에서 42~55cm 안쪽. 폰 영상에 두 발 간격과 베이스 거리를 함께 남겨 세트마다 비교하세요.'
+        },
+        {
+          name: '피로 세트 반대발 유지', sets: '15개 × 2세트',
+          how: '마지막 5개를 지친 상태에서 — 홉이 높아지고 착지가 무거워지면 반대발 밀기가 늦어집니다. 세트마다 첫 발 반응이 0.25초를 넘는 개수를 세세요.'
+        }
+      ]
+    }
+  };
+  /* 하체 통증이 남아 있는 날 — 높이 뛰는 홉 대신 낮은 굽힘(언웨이팅)과 보폭·반동 최소화 */
+  SPLIT_STEP.guardDrills = [
+    {
+      name: '낮은 스플릿(언웨이팅)', sets: '10회 × 2세트',
+      how: '뛰지 않습니다. 무릎과 발목을 살짝 굽혔다 펴며 발이 1~2cm만 뜨게, 착지는 더 조용히. 통증이 ' +
+        SPLIT_STEP.painSafeMax + '/10 이하일 때만 하고 조금이라도 아프면 그 자리에서 멈추세요.'
+    },
+    {
+      name: '보폭 줄인 첫 발', sets: '8개 × 2세트',
+      how: '첫 발 보폭을 평소의 70%로, 몸을 앞뒤로 흔드는 반동은 최소로. 파트너는 가까운 거리로만 토스합니다 — 개수보다 착지가 조용한지가 목표예요.'
+    }
+  ];
+
+  /* splitStepGuide(painList, weakSkills, ctx)
+   *   ctx: { note, level, todayPains, painLast, pause, footDone, intensity, minutes, withPushOff }
+   *   → { on, level:'weak'|'note'|'guard'|'load', title, label, minutes, tier, tierLabel, guarded, paused,
+   *       why[], cue[], drills[], reason, advice, brief, line, guardLine, linkLine, note, rehabLine,
+   *       source, sourceShort, stats }
+   * 켜지는 조건: 약점·메모에 풋워크·스텝·스플릿·발놀림·출발·반응·수비·리시브·런지·늦,
+   *   최근 무릎·발목·아킬레스건·발바닥·발·종아리·정강이 통증(guard), 오늘 풋워크를 센·긴 날(load).
+   * 오늘 하체 통증으로 드릴을 쉬는 날(ctx.pause)은 paused=true — 화면은 pause 카드 한 장이 맡습니다. */
+  function splitStepGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var noteText = String(ctx.note || '');
+
+    var skill = '';
+    for (var i = 0; i < weak.length && !skill; i++) {
+      var w = String(weak[i]);
+      for (var a = 0; a < SPLIT_STEP.words.length; a++) {
+        if (w.indexOf(SPLIT_STEP.words[a]) >= 0) { skill = w; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < SPLIT_STEP.words.length; k++) {
+      if (noteText.indexOf(SPLIT_STEP.words[k]) >= 0) { word = SPLIT_STEP.words[k]; break; }
+    }
+    var guardPain = pains.filter(function (p) { return SPLIT_STEP.guardAreas.indexOf(p) >= 0; });
+    var guardToday = guardPain.filter(function (p) {
+      return ctx.todayPains == null || ctx.todayPains.indexOf(p) >= 0;
+    });
+    var guarded = guardPain.length > 0;
+    /* 오늘 직접 고른 약점인지 — 지난 일지 약점으로 켜진 날은 진단 앞자리를 밀지 않습니다 */
+    var todaySkill = !!skill && (ctx.todayWeak == null ? true : ctx.todayWeak.some(function (x) { return String(x) === String(skill); }));
+    /* 오늘 풋워크를 세게·길게 한 날 — 지친 끝에 홉이 높아지고 착지가 무거워지는지 보는 조건 */
+    var loadOn = !skill && !word && !guardPain.length && !!ctx.footDone &&
+      ((ctx.intensity != null && ctx.intensity >= 8) || (ctx.minutes != null && ctx.minutes >= 90));
+
+    var on = !!skill || !!word || loadOn || guardPain.length > 0;
+    var level = skill ? 'weak' : (word ? 'note' : (guardPain.length ? 'guard' : (loadOn ? 'load' : '')));
+
+    var tier = splitStepTierOf(ctx.level);
+    var t = SPLIT_STEP.tiers[tier];
+
+    if (!on) {
+      return {
+        on: false, level: '', today: false, title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        guarded: false, paused: false, why: [], cue: [], drills: [], reason: '', advice: '', brief: '',
+        line: '', guardLine: '', linkLine: '', note: '', rehabLine: '',
+        source: '', sourceShort: '', stats: SPLIT_STEP_STATS
+      };
+    }
+
+    var why = [];
+    if (word) why.push('메모 ‘' + word + '’');
+    if (skill) why.push(skill + ' 약점');
+    if (guardToday.length) why.push('오늘 ' + guardToday.join('·') + ' 통증');
+    else if (guardPain.length) why.push('최근 일지 ' + guardPain.join('·') + ' 통증');
+    if (loadOn) why.push('오늘 풋워크 고강도');
+
+    /* 코트에서 바로 쓰는 코치 포인트 — 높이가 아니라 타이밍 */
+    var cue = [
+      '① 상대 라켓이 셔틀에 닿는 순간 발이 살짝 떴다 내려오기 — 높이 뛰지 말고 2~3cm. 상대가 치기 전에 미리 뛰면 정작 공이 왔을 때 발이 붙어 있습니다.',
+      '② 발은 어깨보다 조금 넓게, 무게는 발바닥 전체로 — 상위 선수들의 스탠스 폭은 신장의 절반 안팎이었어요. 무릎은 살짝 굽힌 채로 기다립니다.',
+      '③ 서는 자리는 코트 중앙(베이스) 가까이 — 상위 선수들은 베이스에서 한 뼘 안쪽에서 기다렸습니다. 뒤에 붙어 있으면 앞 공에 늦어요.',
+      '④ 착지한 뒤 가는 쪽 반대발로 밀고 첫 발 — 착지한 발로 밀면 몸이 반대로 돌아 첫 발이 늦습니다.'
+    ];
+    if (tier === 'high') {
+      cue.push('⑤ 임팩트 0.02초 동기화 · 첫 발 0.25초 · 반대발 밀기 0.3초 — 240fps로 상대 타구 프레임과 첫 발 프레임을 세어 보세요.');
+    }
+    if (guarded) {
+      cue.push('오늘은 높이 뛰는 홉 대신 낮게 굽혔다 펴는 스플릿으로, 보폭과 반동을 줄입니다. 통증이 ' +
+        SPLIT_STEP.painSafeMax + '/10 이하일 때만, 조금이라도 아프면 바로 멈춥니다.');
+    }
+
+    var drills = guarded ? SPLIT_STEP.guardDrills.slice() : t.drills.slice();
+    var firstSets = drills[1] ? drills[1].sets : (drills[0] ? drills[0].sets : '');
+
+    var base = '스플릿 스텝은 높이 뛰는 동작이 아니라 상대 타구에 발을 맞추는 동작이에요. ' +
+      '이 박자가 늦으면 공을 봐 놓고도 한 걸음 늦고, 반대로 미리 뛰면 정작 공이 왔을 때 발이 붙어 있습니다. ' +
+      '상위 선수들은 상대 라켓이 셔틀에 닿는 순간 발이 살짝 떴다가 착지했고, 착지한 자리에서 바로 첫 발이 나갔습니다.';
+
+    var reason = '';
+    if (level === 'weak') {
+      reason = '오늘 ' + withJosa(skill, '을', '를') + ' 약점으로 골랐어요. 풋워크가 느린 건 다리 힘보다 출발 타이밍인 경우가 많아요. ' + base +
+        (skill.indexOf('수비') >= 0
+          ? ' 수비가 밀리는 날은 대개 첫 발이 늦어 상대 공격을 정면으로 받습니다 — 뜨고 내려오는 박자만 맞아도 한 걸음이 먼저 나갑니다.'
+          : (skill.indexOf('리시브') >= 0
+            ? ' 리시브는 상대 라켓을 보고 뜨는 순간에 갈라집니다 — 서브가 날아온 뒤에 뜨면 이미 늦어요.'
+            : ''));
+    } else if (level === 'note') {
+      reason = '메모에 ‘' + word + '’라고 적었어요. ' + base +
+        ' 오늘은 뜨는 시점과 착지 소리 이 두 가지만 확인해 보세요.';
+    } else if (level === 'guard') {
+      reason = painRecentLine(guardPain, ctx.painLast && ctx.painLast[guardPain[0]]) + ' ' + base +
+        ' 다만 오늘은 그 부위를 지키게 높이 뛰지 않고, 낮게 굽혔다 펴는 스플릿으로 박자만 가져옵니다.';
+    } else {
+      reason = '오늘 풋워크를 ' + (ctx.minutes != null ? ctx.minutes + '분 · ' : '') +
+        '강도 ' + (ctx.intensity != null ? ctx.intensity : '-') + '/10으로 했어요. ' + base +
+        ' 지친 끝에는 홉이 높아지고 착지가 무거워지는데, 그러면 반대발로 미는 힘이 늦어져 첫 발이 그만큼 밀립니다.';
+    }
+
+    var advice = guarded
+      ? '높이 뛰지 말고 무릎·발목만 살짝 굽혔다 펴는 낮은 스플릿 + 보폭 70% 첫 발. 통증 ' + SPLIT_STEP.painSafeMax + '/10 이하에서만.'
+      : '상대 라켓이 공에 닿을 때 발이 살짝 떴다 조용히 착지, 착지하자마자 가는 쪽 반대발로 첫 발. ' +
+        drills[1].name + ' ' + firstSets + '부터.';
+
+    var brief = guarded
+      ? '스플릿 타이밍 — 무릎·발목이 아팠던 기록이 있어 오늘은 높이 뛰지 않고 낮게 굽혔다 펴는 스플릿 + 보폭 70%.'
+      : '스플릿 타이밍 — 상대 라켓이 공에 닿을 때 살짝 떴다 조용히 착지, 착지 즉시 반대발로 첫 발. 미리 뛰면 오히려 늦습니다.';
+
+    var guardLine = guarded
+      ? (guardToday.length ? '오늘 ' : '최근 일지에서 ') + guardPain.join('·') + '을 아픈 부위로 남겼어요. ' + PAIN_RULE.stop +
+        ' 통증이 ' + SPLIT_STEP.painSafeMax + '/10 이하로 내려오면 아래 낮은 스플릿부터, 그 뒤에 타구 박자 스플릿을 넣으세요.'
+      : '';
+
+    return {
+      on: true,
+      level: level,
+      today: todaySkill,
+      title: SPLIT_STEP.title,
+      label: SPLIT_STEP.label,
+      minutes: SPLIT_STEP.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      paused: !!ctx.pause,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: t.line,
+      guardLine: guardLine,
+      /* 반대발로 밀어 나가는 힘은 기존 카드가 맡습니다 — 같은 화면에서 두 카드가 겹쳐 보이지 않게 한 줄로 잇습니다 */
+      linkLine: ctx.withPushOff
+        ? '반대발로 밀어 나가는 힘은 바로 위 ‘스플릿 스텝 · 반대발 0.3초 밀기’ 카드에서 이어서 보세요. 여기서는 뜨고 내려오는 타이밍만 봅니다.'
+        : '',
+      note: '뜨는 높이보다 타이밍이에요 — 상대가 공을 떠난 직후 발이 살짝 떠서 곧바로 착지하고, 착지한 발이 아니라 반대발로 밀어 첫 발이 나갑니다. 착지가 조용해야 그 힘으로 바로 밀 수 있어요.',
+      rehabLine: guarded
+        ? '스플릿 타이밍 — 낮은 스플릿 10회 × 2세트(높이 뛰지 않기) + 보폭 70% 첫 발 8개 × 2세트.'
+        : '스플릿 타이밍 — 타구 박자 스플릿 12개 × 2세트 + 반대발 첫 발 10개 × 2세트.',
+      source: SPLIT_STEP.sourceAll,
+      sourceShort: SPLIT_STEP.sourceShort,
+      stats: SPLIT_STEP_STATS
     };
   }
 
@@ -5478,6 +5749,14 @@
       games: gsum.count || ws.total, rate: ws.rate, cond: cond, mental: mental.on,
       note: noteText, level: level
     });
+    /* 스플릿 스텝 타이밍 (bm-v1.180.0) — 풋워크·스텝·스플릿·발놀림·출발·반응·수비·리시브·런지·늦
+     * 약점이나 메모에 켜지고, 최근 무릎·발목·아킬레스건·발바닥·종아리·정강이 통증이면 낮은 스플릿(guarded),
+     * 오늘 풋워크를 센·긴 날은 타이밍 점검(load)으로 켜집니다. 반대발 밀기는 pushOff 카드가 맡습니다. */
+    var splitStep = splitStepGuide(painList, realWeak, {
+      note: noteText, level: level, todayPains: painToday, painLast: painLast, pause: legPauseToday,
+      todayWeak: todayWeak, footDone: done.indexOf('풋워크') >= 0, intensity: intensity, minutes: minutes,
+      withPushOff: pushOff.on && !pushOff.paused
+    });
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -5488,6 +5767,7 @@
       if (landing.on) { landing.paused = true; pausedCards.push('점프 착지 교정'); }
       if (pushOff.on) { pushOff.paused = true; pausedCards.push('스플릿 스텝·첫발'); }
       if (serveReturn.on) { serveReturn.paused = true; pausedCards.push('리시브 첫발'); }
+      if (splitStep.on) { splitStep.paused = true; pausedCards.push(SPLIT_STEP.title); }
       if (pausedCards.length) {
         pause = { on: true, areas: painToday.slice(0, 2), cards: pausedCards, landing: !!landing.paused };
       }
@@ -5715,6 +5995,12 @@
     if (backhand.on && (backhand.level !== 'weak' || backhand.guarded)) {
       insights.push({ icon: backhand.guarded ? 'alert' : 'weak', label: BACKHAND_CLEAR.title, detail: backhand.brief });
     }
+    /* 스플릿 스텝 타이밍 (bm-v1.180.0) — 기존 '스플릿 스텝 첫발'(반대발 밀기)과는 다른 라벨로 한 줄.
+     * 진단은 여섯 줄이라 앞자리를 밀지 않고 뒤에 붙입니다(pin으로 오늘 카드 자리를 지킴) —
+     * 오늘 고른 풋워크·메모·통증·고강도가 다른 카드와 겹치는 날에도 오늘 통증·허리 카드가 먼저 서게요. */
+    if (splitStep.on && !splitStep.paused) {
+      insights.push({ icon: splitStep.guarded ? 'alert' : 'weak', label: SPLIT_STEP.title, detail: splitStep.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -5775,6 +6061,10 @@
     if (deception.on) pinAt('기만 — 같은 자세, 다른 타구', 3);
     /* 백핸드 카드 — 오늘 고른 약점·메모·통증 모두 '오늘 적은 것'이라 3번 자리 */
     if (backhand.on) pinAt(BACKHAND_CLEAR.title, backhand.guarded ? 0 : 3);
+    /* 스플릿 스텝 타이밍 카드 — 오늘 고른 약점·메모는 3번, 오늘 풋워크 고강도는 2번, 지난 기록·통증은 4번 */
+    if (splitStep.on && !splitStep.paused) {
+      pinAt(SPLIT_STEP.title, splitStep.today ? 3 : (splitStep.level === 'load' ? 2 : (splitStep.level === 'note' ? 3 : 4)));
+    }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
       pinAt(LANDING_ACHILLES.title,
@@ -5904,6 +6194,7 @@
     if (serveReturn.on && !serveReturn.paused) careAdd.push(serveReturn.rehabLine);
     if (deception.on) careAdd.push(deception.rehabLine);
     if (backhand.on) careAdd.push(backhand.rehabLine);
+    if (splitStep.on && !splitStep.paused) careAdd.push(splitStep.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -6036,6 +6327,8 @@
       deception: deception,
       /* bm-v1.175.0 — 백핸드 하이클리어 어깨 회전·짧은 끊어치기 */
       backhand: backhand,
+      /* bm-v1.180.0 — 스플릿 스텝 타이밍·첫 발 출발 */
+      splitStep: splitStep,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -6110,6 +6403,8 @@
     /* bm-v1.175.0 — 백핸드 하이클리어 어깨 회전·짧은 끊어치기 */
     backhandGuide: backhandGuide, BACKHAND_CLEAR: BACKHAND_CLEAR,
     BACKHAND_CLEAR_STATS: BACKHAND_CLEAR_STATS, backhandTierOf: backhandTierOf,
+    /* bm-v1.180.0 — 스플릿 스텝 타이밍·첫 발 출발 (스플릿 스텝 AI 카드) */
+    splitStepGuide: splitStepGuide, SPLIT_STEP_STATS: SPLIT_STEP_STATS, splitStepTierOf: splitStepTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

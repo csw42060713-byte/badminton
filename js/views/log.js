@@ -652,6 +652,7 @@
     if (an.serveReturn && an.serveReturn.on && !an.serveReturn.paused) bits.push('리시브 첫발');
     if (an.deception && an.deception.on) bits.push('기만');
     if (an.backhand && an.backhand.on) bits.push('백핸드');
+    if (an.splitStep && an.splitStep.on && !an.splitStep.paused) bits.push('스플릿 타이밍');
     if (partners && partners.length) bits.push('파트너 승률');
     return '<details class="fold fold--ai" data-fold="ai-detail">' +
       '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
@@ -665,6 +666,7 @@
       serveReturnBlock(an && an.serveReturn) +
       deceptionBlock(an && an.deception) +
       backhandBlock(an && an.backhand) +
+      splitStepBlock(an && an.splitStep) +
       (partners && partners.length
         ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
           partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
@@ -1201,6 +1203,37 @@
       (b.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(b.reason) + '</p>' : '') +
       (b.note ? '<p class="planbox__v">' + U.esc(b.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(b.sourceShort || b.source) + '</p></div></details></div>';
+  }
+
+  /* 스플릿 스텝 타이밍 · 첫 발 출발 (bm-v1.180.0)
+   *   약점(풋워크·스텝·스플릿·발놀림·출발·반응·수비·리시브·런지·늦)이나 메모에 같은 말이 있을 때,
+   *   최근 무릎·발목·아킬레스건·발바닥·종아리·정강이 통증이 있을 때(낮은 스플릿), 오늘 풋워크를 센·긴 날에
+   *   '자세히 보기' 안 백핸드 카드 바로 뒤에 붙습니다.
+   *   기존 '스플릿 스텝 · 반대발 0.3초 밀기' 카드는 밀어 나가는 힘을, 이 카드는 뜨고 내려오는 타이밍을 맡습니다. */
+  function splitStepBlock(s) {
+    if (!s || !s.on || s.paused) return '';
+    var cue = (s.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (s.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (s.drills || []).length;
+    return '<div class="planbox mt8" data-split-step="' + U.esc(s.level) + '"' +
+      (s.guarded ? ' data-split-step-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(s.title) + ' · ' + U.esc(s.label) + '</p>' +
+      (s.advice ? '<p class="planbox__v" data-split-step-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(s.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="split-step">' +
+      '<summary class="fold__sum"><span>타이밍 · 첫 발 <small>임팩트 박자 → 조용한 착지 → 반대발 첫 발' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (s.guardLine ? '<p class="planbox__v" data-split-step-guard-line>' + U.esc(s.guardLine) + '</p>' : '') +
+      (s.linkLine ? '<p class="planbox__v" data-split-step-link>' + U.esc(s.linkLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(s.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (s.line ? '<p class="planbox__v">' + U.esc(s.line) + '</p>' : '') +
+      (s.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(s.reason) + '</p>' : '') +
+      (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div></details></div>';
   }
 
   /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)

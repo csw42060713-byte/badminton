@@ -517,13 +517,13 @@
   /* ---------- 6. 버전 · 문서 ---------- */
   test('v1.43 버전: sw · app · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.179.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.179.0'", 'app.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.180.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.180.0'", 'app.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.179.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.179.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 175, 'appVersionCode 유지');
-    includes(readRoot('index.html'), 'styles.css?v=20261213-2', '스타일 캐시 키');
+    eq(twa.appVersionName, '1.180.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.180.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 176, 'appVersionCode 유지');
+    includes(readRoot('index.html'), 'styles.css?v=20261213-3', '스타일 캐시 키');
   });
 
   test('v1.43 문서: README·아이디어 노트에 이번 사이클이 남는다', function () {
