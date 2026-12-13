@@ -174,6 +174,25 @@
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+  /* bm-v1.182.0 — 첫 화면이 그려진 다음으로 미룹니다.
+   *  폭·높이를 읽는 일(getBoundingClientRect·scrollWidth)은 그리기 직전에 하면
+   *  새 화면의 첫 그리기를 그 계산 뒤로 밀어 탭 전환이 늦어 보입니다. 그런 맞춤 작업만
+   *  여기에 넣으면 화면이 먼저 뜨고(한 프레임), 스크롤·흐림 표시가 바로 뒤따라옵니다.
+   *  (requestAnimationFrame 콜백은 '그리기 직전'이라, 한 프레임 뒤 타이머까지 기다립니다.
+   *   node 테스트처럼 requestAnimationFrame이 없는 환경에서는 그 자리에서 실행합니다) */
+  function afterPaint(fn) {
+    if (typeof fn !== 'function') return;
+    var run = function () { try { fn(); } catch (e) { /* 화면은 그대로 둡니다 */ } };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        if (typeof setTimeout === 'function') setTimeout(run, 0);
+        else run();
+      });
+      return;
+    }
+    run();
+  }
+
   /* ---------- 저장소 (없으면 메모리) ---------- */
   function memoryStorage() {
     var map = {};
@@ -235,7 +254,7 @@
     clamp: clamp, num: num, sum: sum, uniq: uniq, groupBy: groupBy, sortBy: sortBy, pct: pct,
     esc: esc, jsonParse: jsonParse, truncate: truncate,
     uid: uid, clientId: clientId,
-    debounce: debounce, throttle: throttle, sleep: sleep,
+    debounce: debounce, throttle: throttle, sleep: sleep, afterPaint: afterPaint,
     storage: storage, readJSON: readJSON, writeJSON: writeJSON, memoryStorage: memoryStorage,
     when: when, haptic: haptic
   };

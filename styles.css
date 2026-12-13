@@ -1983,7 +1983,7 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .sheet__backdrop {
   position: absolute; inset: 0;
   background: rgba(0, 0, 0, 0.58);
-  opacity: 0; transition: opacity 200ms;
+  opacity: 0; transition: opacity 160ms;
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
@@ -1998,7 +1998,7 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
   border-top: 1px solid var(--line-2);
   padding-bottom: var(--safe-b);
   transform: translateY(100%);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.3);
 }
 .sheet.is-on .sheet__panel { transform: translateY(0); }
@@ -2641,7 +2641,7 @@ button, summary, .tab { -webkit-tap-highlight-color: transparent; }
 
 /* 2) 화면 전환 모션 — 탭을 바꿀 때만 */
 .view { animation: none; }
-.view.is-enter { animation: viewIn 200ms cubic-bezier(0.22, 0.8, 0.3, 1); }
+.view.is-enter { animation: viewIn 140ms cubic-bezier(0.22, 0.8, 0.3, 1); }
 @keyframes viewIn { from { opacity: 0.35; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 
 /* 3) 상단바·탭바 — 안전 영역에 딱 붙게 */
@@ -11409,3 +11409,25 @@ html, body {
 .logfill__ask > span { flex: 1 1 100%; font-size: 11px; font-weight: 700; color: var(--text-2); line-height: 1.5; }
 .logfill__ask > span b { color: var(--text); }
 .logfill__ask .btn { min-height: 32px; }
+
+/* ============================================================
+ * bm-v1.182.0 — 앱이 손가락에 바로 반응하게
+ *  ① 누를 수 있는 곳은 touch-action: manipulation — 두 번 탭 확대를 기다리는
+ *     지연(예전 300ms)을 없앱니다. 3D 캔버스(.rk3d__cv · .sc__canvas)의
+ *     touch-action: none 은 드래그·회전용이라 그대로 둡니다.
+ *  ② :active 피드백의 전환 시간을 60ms로 당깁니다(예전 90~160ms).
+ *     손가락이 닿는 순간 눌린 느낌이 나고, transform만 써서 레이아웃은 흔들리지 않습니다.
+ *  ③ 접기/펼치기(summary)처럼 배경 피드백이 없던 줄에도 즉시 반응을 더합니다.
+ * ============================================================ */
+html, body, button, a, summary, label, [role="button"], [data-tab], [data-close] {
+  touch-action: manipulation;
+}
+
+.btn, .iconbtn, .linkbtn, .chip, .pill, .tab, .mtab, .seg__btn, .matchpill, .heartchip,
+.codechip, .fold__sum, .group__sum, .theme, .framepick, .step, .star, .react, .fall,
+.fbtn, .sortseg__b, .sb__btn, .sb__tool, .courttool, .ptnchip, .mchip, .homehit,
+.room, .pcard, .rq {
+  transition-duration: 60ms;
+}
+
+.fold__sum:active { background: color-mix(in srgb, var(--text) 4.5%, transparent); }

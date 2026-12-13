@@ -33,6 +33,7 @@
   var pendingRepaint = false;
   var lastMountedTab = null;   /* 탭이 바뀔 때만 화면 전환 모션을 켭니다 */
   var gated = false;      /* 시작화면·온보딩 중에는 일반 화면 갱신을 멈춥니다 */
+  var booting = false;    /* 앱 진입 중 — 첫 화면은 enterApp 의 .then 에서 한 번만 그립니다(bm-v1.182.0) */
 
   /* 스플래시 — 새 로고 타일을 너무 빨리 걷어내면 화면이 깜빡이므로,
      ①준비가 끝나도 최소 SPLASH_MIN_MS는 보이게 두고
@@ -40,6 +41,7 @@
   var SPLASH_MIN_MS = 420;
   var splashShownAt = Date.now();
   var splashOff = false;
+  var splashGuard = null;   /* init()이 오래 걸릴 때만 스플래시를 걷는 안전망(bm-v1.182.0) */
 
   function el(id) { return document.getElementById(id); }
 
@@ -697,6 +699,7 @@
     if (BM.gear && BM.gear.notifyIfDue) BM.gear.notifyIfDue(state);
     if (painting) return;
     if (state.ui.tab !== currentTab) {
+      if (booting) return;    /* 진입 중에는 아래 enterApp 의 mountView 가 한 번만 그립니다 */
       mountView(state.ui.tab);
       if (location.hash !== '#/' + state.ui.tab) {
         try { history.replaceState(null, '', '#/' + state.ui.tab); } catch (e) { /* 무시 */ }
@@ -923,6 +926,7 @@
 
   /* ---------- 시작화면(게이트) ---------- */
   function hideSplash() {
+    if (splashGuard) { clearTimeout(splashGuard); splashGuard = null; }
     var sp = el('splash');
     if (!sp || splashOff) return;      /* showGate → enterApp처럼 두 번 불러도 한 번만 */
     splashOff = true;
@@ -1032,7 +1036,14 @@
     document.body.classList.remove('is-gate');
     document.body.classList.remove('is-onboarding');
     setNav(true);
-    hideSplash();
+    /* bm-v1.182.0 — 스플래시는 '첫 화면이 다 그려진 뒤'에 걷습니다.
+     *  예전에는 init() 전에 걷어서 스플래시 → 스켈레톤 → 본화면 순으로 화면이 두 번 그려졌고,
+     *  그게 '들어갈 때 두 번 로딩되는' 것처럼 보였습니다.
+     *  init()이 네트워크 지연 등으로 오래 걸릴 때만 2.5초 안전망이 스플래시를 걷습니다. */
+    splashGuard = setTimeout(hideSplash, 2500);
+    /* 진입 중에는 첫 화면을 .then 에서 한 번만 그립니다.
+     * (init()이 ready 로 바뀌며 알리는 순간에도 그리면, 아래 mountView 와 겹쳐 같은 화면을 두 번 그립니다) */
+    booting = true;
     /* 시작화면/온보딩 리스너를 떼어 냅니다(본문 클릭과 겹치지 않게) */
     if (BM.views.start && BM.views.start.unmount) BM.views.start.unmount();
 
@@ -1070,7 +1081,7 @@
     }
 
     store.actions.init().then(function () {
-      if (!store) return;
+      if (!store) { booting = false; return; }
       /* bm-v1.59.0 — 구글 로그인 때 받은 토큰이 앱보다 늦게 도착한 경우,
        * 401로 대기열에 남은 첫 저장을 한 번 더 보냅니다(js/auth.js takeSyncRetry). */
       if (BM.auth.takeSyncRetry && BM.auth.takeSyncRetry() && store.state.queue && store.state.queue.length) {
@@ -1082,10 +1093,13 @@
       if (store.state.mode === 'supabase') store.actions.listen();
       var s = BM.auth.session();
       if (BM.auth.needsOnboarding(s, store.state.me)) {
+        booting = false;
         showOnboarding(s);
+        hideSplash();          /* 온보딩 첫 화면이 그려진 뒤에 걷습니다 */
         return;
       }
       mountView(store.state.ui.tab);
+      booting = false;
       if (startRoom) {
         var thread = (store.state.data.threads || []).filter(function (x) { return String(x.roomId) === startRoom; })[0];
         if (thread) {
@@ -1094,6 +1108,8 @@
         }
       }
       paintNetBar(store.state);
+      /* 첫 화면이 다 그려졌습니다 — 이제 스플래시를 걷어야 스켈레톤이 보이지 않습니다. */
+      hideSplash();
       startWatchers();
       resumePush();
       if (store.state.syncError) UI.toast(store.state.syncError, 'error');
@@ -1162,19 +1178,15 @@
   }
 
   /* ---------- 서비스워커 ----------
-   * 새 버전이 활성화되면 한 번만 새로고침합니다(무한 반복 방지).
-   * 입력 중에는 새로고침하지 않고, 다음에 앱을 열 때 새 화면을 보여 줍니다. */
-  var swReloaded = false;
-  function reloadForNewVersion() {
-    if (swReloaded) return;
-    var active = document.activeElement;
-    if (active && active.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
-    var last = 0;
-    try { last = Number(sessionStorage.getItem('bm_sw_reloaded_at') || 0); } catch (e) { last = 0; }
-    if (Date.now() - last < 10000) return;      /* 10초 안에 이미 새로고침했으면 그대로 둔다 */
-    swReloaded = true;
-    try { sessionStorage.setItem('bm_sw_reloaded_at', String(Date.now())); } catch (e) { /* 무시 */ }
-    location.reload();
+   * bm-v1.182.0 — 새 버전이 활성화돼도 지금 보고 있는 화면을 새로고침하지 않습니다.
+   *  예전에는 controllerchange에서 location.reload()를 불러, 새 버전을 배포한 날에는
+   *  앱을 열자마자 스플래시가 한 번 더 뜨며 '두 번 로딩'처럼 보였습니다.
+   *  sw.js는 화면(HTML)·코드(JS)·스타일(CSS)을 네트워크 우선으로 받으므로, 새 워커는
+   *  조용히 제어권만 넘겨받고 새 화면은 다음에 앱을 열 때 자연스럽게 반영됩니다.
+   *  (그래서 새로고침 뒤에 남던 스플래시·편지지·입력 중 화면도 함께 없어졌습니다) */
+  function noteNewVersion() {
+    /* 화면에는 알리지 않고, 점검·테스트가 확인할 수 있게 표시만 남깁니다. */
+    try { document.documentElement.setAttribute('data-sw-fresh', '1'); } catch (e) { /* 무시 */ }
   }
 
   function registerSW() {
@@ -1182,9 +1194,10 @@
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      /* 첫 설치 때는 제어자가 없었다가 생기는 것뿐이므로 새로고침하지 않습니다 */
+      /* 첫 설치 때는 제어자가 없었다가 생기는 것뿐이므로 그대로 넘어갑니다.
+       * 그 뒤의 controllerchange = 새 버전이 넘어온 순간 — 새로고침 없이 표시만 남깁니다. */
       if (!hadController) { hadController = true; return; }
-      reloadForNewVersion();
+      noteNewVersion();
     });
     navigator.serviceWorker.register('sw.js').then(function (reg) {
       function activate(worker) {
@@ -1209,16 +1222,40 @@
   }
 
   /* ---------- 하단 탭/해시 (한 번만 연결) ---------- */
+  /* bm-v1.182.0 — 손가락이 탭에 닿는 순간(pointerdown) 그 탭을 먼저 켭니다.
+   *  화면을 다 그린 뒤에 불이 켜지던 때보다 '눌렸다'는 느낌이 먼저 오고,
+   *  화면 전환 자체는 예전처럼 click에서 합니다(상태는 언제나 click이 정답입니다). */
+  function lightTab(id) {
+    var nav = el('tabbar');
+    if (!nav) return;
+    Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'), function (b) {
+      var on = b.getAttribute('data-tab') === id;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+  }
+
   function bindChrome() {
     var nav = el('tabbar');
     if (nav) {
+      nav.addEventListener('pointerdown', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-tab]') : null;
+        if (!btn || !store || gated) return;
+        lightTab(btn.getAttribute('data-tab'));
+      }, { passive: true });
+      /* 탭을 짚었다가 손을 옆으로 미뤄 취소되면 원래 탭으로 돌립니다 */
+      nav.addEventListener('pointercancel', function () {
+        if (store && !gated) paintChrome(store.state);
+      });
       nav.addEventListener('click', function (ev) {
         var btn = ev.target.closest('[data-tab]');
         if (!btn || !store || gated) return;
         var id = btn.getAttribute('data-tab');
         UI.haptic(6);
         store.actions.setTab(id);
-        store.actions.touchActivity();
+        /* '마지막 활동' 기록은 새 화면을 그린 다음 틱에 남깁니다.
+         * (같은 순간에 부르면 방금 그린 화면을 한 번 더 계산하게 됩니다) */
+        setTimeout(function () { if (store) store.actions.touchActivity(); }, 0);
       });
     }
     var heartsBtn = el('hdrHearts');
@@ -1364,7 +1401,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.181.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.182.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1318,7 +1318,9 @@
         var bar = ev.target && ev.target.closest ? ev.target.closest('[data-topicfilterbar]') : null;
         if (bar) paintFilterEdge(bar);
       }, true);
-      revealFilterChip(root, false);
+      /* bm-v1.182.0 — 고른 칩으로 가로 스크롤을 맞추는 일은 첫 화면이 그려진 뒤로 미룹니다.
+       *  (전에는 그리기 직전에 폭을 읽어 화면을 한 번 더 계산하게 만들었고, 탭이 늦게 뜨는 원인이었습니다) */
+      U.afterPaint(function () { revealFilterChip(root, false); });
       root.addEventListener('click', function (ev) {
         /* 모집 날짜·시간 고르기 (bm-v1.48.0) — 칩을 누르면 칸이 채워지고 글자 한 줄이 따라옵니다 */
         var dchip = ev.target.closest('[data-viteday-quick]');

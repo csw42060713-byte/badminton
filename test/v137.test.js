@@ -220,8 +220,18 @@
     includes(app, 'BM.auth.bootstrapRecovery', '비밀번호 재설정·세션 복구 유지');
     includes(app, 'if (sess) enterApp(sess);', '세션이 있으면 바로 앱으로');
     includes(app, 'else showGate();', '없으면 시작화면');
-    /* 두 곳(게이트·앱 진입)에서 부르는 것은 예전과 같다 */
-    eq((app.match(/hideSplash\(\);/g) || []).length, 2, 'hideSplash 호출 두 곳 유지');
+    /* bm-v1.182.0 — 스플래시는 '첫 화면이 그려진 뒤'에 걷습니다(스플래시 → 스켈레톤 → 본화면의
+     * 이중 로딩 제거). 부르는 곳은 게이트·온보딩 첫 화면 뒤·본화면 뒤 세 곳이고,
+     * init()이 오래 걸릴 때만 2.5초 안전망이 걷습니다. 실제로 걷히는 순간은 splashOff 잠금으로 한 번뿐입니다. */
+    eq((app.match(/hideSplash\(\);/g) || []).length, 3, 'hideSplash 호출 세 곳(게이트·첫 화면 뒤)');
+    includes(app, 'splashGuard = setTimeout(hideSplash, 2500);', '오래 걸릴 때만 걷는 안전망');
+    includes(app, 'if (!sp || splashOff) return;', '두 번 불러도 한 번만 걷는 잠금 유지');
+    var enter = app.slice(app.indexOf('function enterApp('), app.indexOf('function signOut(', app.indexOf('function enterApp(')));
+    var firstHide = enter.indexOf('hideSplash()');
+    var initAt = enter.indexOf('store.actions.init()');
+    ok(initAt > 0 && firstHide > initAt, 'enterApp은 init()을 부르기 전에 스플래시를 걷지 않는다');
+    ok(enter.indexOf('mountView(store.state.ui.tab)') < enter.indexOf('hideSplash();', enter.indexOf('mountView(store.state.ui.tab)')),
+      '본화면을 그린 뒤에 스플래시를 걷는다');
   });
 
   test('v1.37 회귀: 5개 탭과 주요 화면이 그대로 연결되어 있다', function () {
@@ -240,13 +250,13 @@
    * ========================================================= */
   test('v1.37 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.181.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.181.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261213-3', 'index.html 스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.182.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.182.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261213-4', 'index.html 스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.181.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.181.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 177, 'TWA 버전 코드(웹만 바뀌면 그대로)');
+    eq(twa.appVersionName, '1.182.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.182.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 178, 'TWA 버전 코드(웹만 바뀌면 그대로)');
   });
 
   test('v1.37 버전: sw.js 변경 이력에 이번 사이클이 남는다', function () {
