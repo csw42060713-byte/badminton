@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.177.0';
+  var REV = '1.178.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -619,6 +619,49 @@
             var t = ftip(f, p);
             g.beginPath(); g.moveTo(fpt(p)[0], fpt(p)[1]); g.lineTo(t[0], t[1]); g.stroke();
           });
+        });
+        g.lineWidth = 15;
+      } else if (id === 'emerald_crest') {
+        /* bm-v1.178.0 — 에메랄드 크레스트: 짙은 에메랄드 방패 판 + 화이트 테두리 + V자 날개 아크 두 겹.
+         *  미니 라켓(SVG·캔버스)과 같은 EMERALD_CREST 정규화 좌표를 256 텍스처로 키웁니다.
+         *  거트 위에 놓이므로 판은 살짝 비치는 정도(얼파 0.86)로 깔고 흰 선을 또렷하게 얹습니다. */
+        var crestWhite = '#e9fff6';
+        var crest = {
+          plate: [[-0.44, -0.50], [0.44, -0.50], [0.44, -0.06], [0.30, 0.20], [0, 0.52], [-0.30, 0.20], [-0.44, -0.06]],
+          wings: [
+            { p: [[-0.36, -0.24], [0, 0.02], [0.36, -0.24]], w: 1.7 },
+            { p: [[-0.26, 0.12], [0, 0.32], [0.26, 0.12]], w: 1.2 }
+          ]
+        };
+        try {
+          var REc = RC();
+          var ecIt = REc && REc.itemOf ? REc.itemOf('stencil', 'emerald_crest') : null;
+          if (ecIt && ecIt.color2) crestWhite = ecIt.color2;
+          if (REc && REc.EMERALD_CREST) crest = REc.EMERALD_CREST;
+        } catch (e) { /* 기본 화이트·기본 좌표 */ }
+        var ck3 = { cx: 128, cy: 128, wx: 112, wy: 120 };
+        var cpt = function (p) { return [ck3.cx + p[0] * ck3.wx, ck3.cy + p[1] * ck3.wy]; };
+        g.beginPath();
+        crest.plate.forEach(function (p, i) {
+          var q = cpt(p);
+          if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]);
+        });
+        g.closePath();
+        g.globalAlpha = 0.86;
+        g.fill();
+        g.globalAlpha = 1;
+        g.strokeStyle = crestWhite;
+        g.lineWidth = 5;
+        g.stroke();
+        crest.wings.forEach(function (w) {
+          g.strokeStyle = crestWhite;
+          g.lineWidth = w.w * 6;
+          g.beginPath();
+          w.p.forEach(function (p, i) {
+            var q = cpt(p);
+            if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]);
+          });
+          g.stroke();
         });
         g.lineWidth = 15;
       }

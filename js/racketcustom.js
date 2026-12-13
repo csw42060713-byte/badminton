@@ -153,7 +153,13 @@
          *    같은 FEATHER_ARCS 좌표를 함께 씁니다(바탕화면은 화이트를 대표색으로). */
         { id: 'feather', name: '깃털 아크', color: '#f3f7ef', color2: '#c6f24e', heart: 2, rarity: 'rare', note: '셔틀 깃털 곡선을 본뜬 화이트·라임 헤드 마크' },
         /* bm-v1.108.0 — 👑 카테고리 1위 스텐실: 작은 별 다섯으로 만든 왕관 */
-        { id: 'starcrown', name: '스타 크라운', color: '#efe6ff', heart: 4, rarity: 'legend', note: '별빛으로 그린 왕관 마크' }
+        { id: 'starcrown', name: '스타 크라운', color: '#efe6ff', heart: 4, rarity: 'legend', note: '별빛으로 그린 왕관 마크' },
+        /* bm-v1.178.0 — 에메랄드 크레스트: 짙은 에메랄드 방패 판 위에 화이트 방패 테두리와
+         *  V자 날개 아크 두 겹(레어 2❤). 최근 추가한 포레스트 카본 프레임·민트 쿠션 그립·
+         *  에메랄드 윙 참과 헤드까지 같은 에메랄드·화이트 세트로 맞출 수 있는 마크입니다.
+         *  · color 는 방패 판(에메랄드), color2 는 테두리·날개 아크(화이트) — 3D 쇼룸은 두 색을
+         *    모두 쓰고, 2D 미니 라켓·공유 카드·바탕화면(단색)은 에메랄드를 대표색으로 씁니다. */
+        { id: 'emerald_crest', name: '에메랄드 크레스트', color: '#1e7f5c', color2: '#e9fff6', heart: 2, rarity: 'rare', note: '에메랄드 방패에 화이트 V자 날개 아크' }
       ]
     },
     charm: {
@@ -1088,6 +1094,37 @@
     return [featherPt(p, k), featherPt(tip, k)];
   }
 
+  /* ---------- 에메랄드 크레스트 (bm-v1.178.0) ----------
+   *  짙은 에메랄드 방패 판 위에 화이트 방패 테두리 + V자 날개 아크 두 겹 — 헤드 가운데를 덮는 마크.
+   *  좌표는 헤드 중심을 (0,0), 헤드 반지름을 1 로 둔 정규화 값이라
+   *  미니 라켓(SVG·캔버스)·3D 텍스처·3D 텍스처 없는 라켓 그림·바탕화면이 **같은 한 벌**을 씁니다. */
+  var EMERALD_CREST = {
+    /* 방패 판 — 위는 평평하고 아래로 갈수록 오므라들어 꼭짓점으로 모입니다 */
+    plate: [
+      [-0.44, -0.50], [0.44, -0.50], [0.44, -0.06], [0.30, 0.20], [0, 0.52], [-0.30, 0.20], [-0.44, -0.06]
+    ],
+    /* V자 날개 아크 두 겹 — 위쪽이 길고 진하며, 아래쪽은 짧게 받쳐 줍니다 */
+    wings: [
+      { p: [[-0.36, -0.24], [0, 0.02], [0.36, -0.24]], w: 1.7 },
+      { p: [[-0.26, 0.12], [0, 0.32], [0.26, 0.12]], w: 1.2 }
+    ]
+  };
+  /* 정규화 점 → 그리는 좌표 (k: cx·cy·wx·wy) */
+  function crestPt(p, k) { return [k.cx + p[0] * k.wx, k.cy + p[1] * k.wy]; }
+  /* 방패 판 SVG 경로 — 미니 라켓과 공유 그림이 같은 문자열을 씁니다 */
+  function crestPlateSvg(k) {
+    return EMERALD_CREST.plate.map(function (p, i) {
+      var q = crestPt(p, k);
+      return (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
+    }).join('') + 'Z';
+  }
+  function crestWingSvg(w, k) {
+    return w.p.map(function (p, i) {
+      var q = crestPt(p, k);
+      return (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
+    }).join('');
+  }
+
   function stencilSvg(c) {
     var id = c.stencil;
     if (!id || id === 'none') return '';
@@ -1140,6 +1177,15 @@
       /* bm-v1.108.0 — 별빛 왕관: 작은 왕관 + 정수리 하나의 반짝임 */
       s += '<path d="M23.5 33.5L23.5 23.5L27.8 27.4L32 21L36.2 27.4L40.5 23.5L40.5 33.5Z"/>' +
         '<path d="M32 15.6L32.8 17.9L35.1 18.7L32.8 19.5L32 21.8L31.2 19.5L28.9 18.7L31.2 17.9Z" fill="' + col + '" stroke="none"/>';
+    } else if (id === 'emerald_crest') {
+      /* bm-v1.178.0 — 에메랄드 크레스트: 에메랄드 방패 판(면) + 화이트 테두리 + V자 날개 아크 두 겹.
+       *  · 그룹이 stroke=col 이라 흰 선은 path 마다 색을 직접 지정합니다. */
+      var crestWhite = (itemOf('stencil', 'emerald_crest') || {}).color2 || '#e9fff6';
+      var ck = { cx: 32, cy: 27, wx: 19, wy: 22 };
+      s += '<path d="' + crestPlateSvg(ck) + '" fill="' + col + '" fill-opacity="0.86" stroke="' + crestWhite + '" stroke-width="0.9"/>';
+      EMERALD_CREST.wings.forEach(function (w) {
+        s += '<path d="' + crestWingSvg(w, ck) + '" fill="none" stroke="' + crestWhite + '" stroke-width="' + w.w + '"/>';
+      });
     }
     return s + '</g>';
   }
@@ -1648,6 +1694,39 @@
             g.stroke();
           });
         });
+        g.strokeStyle = colorOf('stencil', st);
+        g.lineWidth = 1.6;
+      } else if (st === 'emerald_crest') {
+        /* bm-v1.178.0 — 에메랄드 크레스트: 미니 라켓(SVG)과 같은 EMERALD_CREST 좌표를 캔버스로
+         *  (공유 카드·라켓 그림·영상 카드가 모두 이 길을 지나갑니다).
+         *  · 방패 판은 에메랄드 면(알파 0.86)으로 깔고, 화이트 테두리·V자 날개 아크를 얹습니다. */
+        var crestWhite2 = (itemOf('stencil', 'emerald_crest') || {}).color2 || '#e9fff6';
+        var ck2 = { cx: 32, cy: 27, wx: 19, wy: 22 };
+        g.beginPath();
+        EMERALD_CREST.plate.forEach(function (p, i) {
+          var q = crestPt(p, ck2);
+          if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]);
+        });
+        g.closePath();
+        var crestA0 = g.globalAlpha;
+        g.globalAlpha = crestA0 * 0.86;
+        g.fill();
+        g.globalAlpha = crestA0;
+        g.strokeStyle = crestWhite2;
+        g.lineWidth = 0.9;
+        g.stroke();
+        if ('lineCap' in g) g.lineCap = 'round';
+        EMERALD_CREST.wings.forEach(function (w) {
+          g.strokeStyle = crestWhite2;
+          g.lineWidth = w.w;
+          g.beginPath();
+          w.p.forEach(function (p, i) {
+            var q = crestPt(p, ck2);
+            if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]);
+          });
+          g.stroke();
+        });
+        g.globalAlpha = crestA0;
         g.strokeStyle = colorOf('stencil', st);
         g.lineWidth = 1.6;
       }
@@ -2299,6 +2378,13 @@
           ]);
         }
         seg.push(line);
+      });
+    } else if (id === 'emerald_crest') {
+      /* bm-v1.178.0 — 에메랄드 크레스트: 같은 EMERALD_CREST 를 선 폴리곤으로 (3D 텍스처가 없는 환경의 라켓 그림) */
+      var ckp = { cx: 0, cy: 0, wx: 86, wy: 98 };
+      seg = [EMERALD_CREST.plate.map(function (p) { return crestPt(p, ckp); })];
+      EMERALD_CREST.wings.forEach(function (w) {
+        seg.push(w.p.map(function (p) { return crestPt(p, ckp); }));
       });
     }
     return seg.map(function (pts) {
@@ -8054,6 +8140,9 @@
     /* bm-v1.154.0 — 깃털 아크 좌표(정규화 · 2D·3D·바탕화면이 같은 한 벌) */
     FEATHER_ARCS: FEATHER_ARCS,
     featherPt: featherPt, featherTip: featherTip,
+    /* bm-v1.178.0 — 에메랄드 크레스트 좌표(방패 판·V자 날개 아크 · 2D·3D·바탕화면이 같은 한 벌) */
+    EMERALD_CREST: EMERALD_CREST,
+    crestPt: crestPt, crestPlateSvg: crestPlateSvg, crestWingSvg: crestWingSvg,
     /* bm-v1.95.0 — 세트 조합 보너스 (공개 6 · 히든 9) */
     SETS: SETS, HIDDEN_SETS: HIDDEN_SETS, setById: setById, setHit: setHit, setHitRaw: setHitRaw, activeSet: activeSet, activeSetRaw: activeSetRaw,
     nextSet: nextSet, foundOf: foundOf, hiddenFoundCount: hiddenFoundCount, newlyFound: newlyFound,

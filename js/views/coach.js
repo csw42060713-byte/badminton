@@ -814,7 +814,8 @@
         (canCoach
           ? '<p class="sectionnote">코치는 선수 기록을 보고 한 줄 피드백과 추천 드릴을 남길 수 있어요. 내 기록은 <b>일지 & AI</b>에서 확인합니다.</p>' +
             (players.length ? players.map(function (p) { return playerBlock(p, state, canCoach); }).join('')
-              : '<section class="card">' + UI.emptyState('coach', '선수 기록이 아직 없어요', '다른 회원이 일지를 저장하면 여기에 나타납니다.') + '</section>') +
+              : '<section class="card">' + UI.emptyState('coach', '선수 기록이 아직 없어요', '다른 회원이 일지를 저장하면 여기에 나타납니다.',
+                '<button type="button" class="btn btn--ghost btn--sm mt8" data-act="go-log">' + UI.icon('log') + '내 일지 먼저 남기기</button>') + '</section>') +
             (sent.length ? '<section class="card"><header class="card__head"><h2>내가 보낸 피드백</h2><span class="muted sm">' + sent.length + '건</span></header>' +
               '<ul class="bullets">' + sent.slice(0, 5).map(function (f) {
                 var pl = f.payload || {};
@@ -822,7 +823,8 @@
               }).join('') + '</ul></section>' : '')
           : playerCoachView(state) +
             (myFeedback.length ? '' : '<section class="card">' +
-              UI.emptyState('spark', '받은 피드백이 아직 없어요', '코치 카드의 [피드백 요청]으로 1:1 채팅을 열어 보내면, 코치가 일지를 보고 한 줄 피드백을 남길 수 있어요.') + '</section>'));
+              UI.emptyState('spark', '받은 피드백이 아직 없어요', '코치 카드의 [피드백 요청]으로 1:1 채팅을 열어 보내면, 코치가 일지를 보고 한 줄 피드백을 남길 수 있어요.',
+                '<button type="button" class="btn btn--primary btn--sm mt8" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>') + '</section>'));
 
       return '' +
         mentorBanner(state) +

@@ -6,6 +6,15 @@
   var BM = root.BM = root.BM || {};
   var U = BM.util, D = BM.domain;
   var UI = BM.ui;
+  /* bm-v1.178.0 — Day 24 빈 상태: '아직 기록이 없어요' 한 줄 아래 바로 일지 입력칸으로 가는 단추 1개
+   *  · 최근 기록은 today 입력 카드보다 아래에 있어서, 처음 온 사람은 무엇을 눌러야 할지 알기 어렵습니다.
+   *  · 누르면 입력 카드로 부드럽게 스크롤하고 첫 칸(운동 시간)에 커서를 둡니다. */
+  function recentEmptyHtml() {
+    return UI.emptyState('log', '아직 기록이 없어요', '오늘 일지를 저장하면 여기에 쌓입니다.',
+      '<button type="button" class="btn btn--primary btn--sm mt8" data-act="log-start">' +
+      UI.icon('edit') + '첫 일지 쓰기</button>');
+  }
+
   BM.views = BM.views || {};
 
   function fillOf(v) {
@@ -3182,7 +3191,7 @@
         '<section class="card" data-region="recent">' +
         '<header class="card__head"><h2>최근 기록</h2><span class="muted">' + recent.length + '건</span></header>' +
         (recent.length ? '<ul class="loglist">' + recent.map(function (r) { return recentRow(r, state); }).join('') + '</ul>'
-          : UI.emptyState('log', '아직 기록이 없어요', '오늘 일지를 저장하면 여기에 쌓입니다.')) +
+          : recentEmptyHtml()) +
         '</section>';
     },
 
@@ -3616,6 +3625,21 @@
           jumpToLogForm(root);
           return;
         }
+        /* bm-v1.178.0 — Day 24 빈 상태 [첫 일지 쓰기] — 입력 카드로 스크롤하고 첫 칸에 커서.
+         *  · 촬영/키보드 때문에 화면이 튀지 않게 focus({ preventScroll: true }) 를 먼저 시도합니다. */
+        if (ev.target.closest('[data-act="log-start"]')) {
+          ev.preventDefault();
+          var started = jumpToLogForm(root);
+          if (started) {
+            var first = form.querySelector('[data-field="minutes"]') || form.querySelector('[data-field="intensity"]');
+            if (first && first.focus) {
+              try { first.focus({ preventScroll: true }); }
+              catch (e) { try { first.focus(); } catch (e2) { /* 아주 옛 웹뷰 */ } }
+            }
+            UI.toast('여기서 오늘 운동을 적으면 돼요');
+          }
+          return;
+        }
         if (ev.target.closest('[data-act="routine-start"]')) {
           ev.preventDefault();
           routineOpen = true;                                  /* 시작했으니 체크리스트를 펼쳐서 */
@@ -3947,7 +3971,7 @@
         var list = (state.data.records || []).slice(0, 8);
         recent.innerHTML = '<header class="card__head"><h2>최근 기록</h2><span class="muted">' + list.length + '건</span></header>' +
           (list.length ? '<ul class="loglist">' + list.map(function (r) { return recentRow(r, state); }).join('') + '</ul>'
-            : UI.emptyState('log', '아직 기록이 없어요', '오늘 일지를 저장하면 여기에 쌓입니다.'));
+            : recentEmptyHtml());
       }
       /* bm-v1.149.0 — 저장·다른 화면에서 돌아온 뒤에도 버튼 잠금 상태를 지금 초안과 맞춥니다 */
       syncLogGuard(root.querySelector('[data-form="log"]'), state);

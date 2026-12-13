@@ -621,6 +621,46 @@ public final class WallpaperArt {
                 }
             }
             p.setStyle(Paint.Style.FILL);
+        } else if ("emerald_crest".equals(st)) {
+            /* bm-v1.178.0 — 에메랄드 크레스트: 짙은 에메랄드 방패 판 위에 화이트 테두리 + V자 날개 아크 두 겹.
+             *  앱 미니 라켓·3D 텍스처와 같은 정규화 좌표(헤드 중심 0,0 · 반폭·반높이 1)를 씁니다.
+             *  판은 에메랄드로 반투명하게 깔고(col), 흰 선은 고정 화이트로 얹습니다. */
+            float cx = k.rx * 0.95f, cy = k.ry * 0.95f;
+            float[][] plate = {
+                    {-0.44f, -0.50f}, {0.44f, -0.50f}, {0.44f, -0.06f}, {0.30f, 0.20f},
+                    {0f, 0.52f}, {-0.30f, 0.20f}, {-0.44f, -0.06f}
+            };
+            path.reset();
+            for (int i = 0; i < plate.length; i++) {
+                float px = plate[i][0] * cx, py = plate[i][1] * cy;
+                if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
+            }
+            path.close();
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(withAlpha(col, 219));
+            c.drawPath(path, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, k.rx * 0.028f));
+            p.setColor(withAlpha(0xFFE9FFF6, 245));
+            c.drawPath(path, p);
+            /* V자 날개 아크 두 겹 — 위쪽이 길고 굵으며, 아래쪽은 짧게 받칩니다 */
+            float[][] wings = {
+                    {-0.36f, -0.24f, 0f, 0.02f, 0.36f, -0.24f, 1.7f},
+                    {-0.26f, 0.12f, 0f, 0.32f, 0.26f, 0.12f, 1.2f}
+            };
+            p.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = 0; i < wings.length; i++) {
+                float[] w = wings[i];
+                p.setStrokeWidth(Math.max(1.2f, k.rx * 0.048f * (w[6] / 1.7f)));
+                p.setColor(withAlpha(0xFFE9FFF6, 245));
+                path.reset();
+                path.moveTo(w[0] * cx, w[1] * cy);
+                path.lineTo(w[2] * cx, w[3] * cy);
+                path.lineTo(w[4] * cx, w[5] * cy);
+                c.drawPath(path, p);
+            }
+            p.setStrokeCap(Paint.Cap.BUTT);
+            p.setStyle(Paint.Style.FILL);
         } else if ("shuttle".equals(st)) {
             path.reset();
             path.moveTo(-rx * 0.5f, ry * 0.8f);

@@ -929,9 +929,19 @@
   function listHtml(m) {
     var all = visible(m);
     if (!all.length) {
-      return UI.emptyState('search', m.onlyFav ? '즐겨찾기한 체육관이 없어요' : '조건에 맞는 체육관이 없어요',
-        m.onlyFav ? '카드나 핀의 별을 눌러 자주 가는 체육관을 등록해 보세요.' : '다른 조건으로 다시 찾아보세요.',
-        m.onlyFav ? '<button type="button" class="btn btn--ghost btn--sm mt8" data-gym-filter="all">전체 체육관 보기</button>' : '');
+      /* bm-v1.178.0 — Day 24 빈 상태: 왜 비었는지 한 줄 + 바로 누를 다음 행동 단추 1개.
+       *  · 즐겨찾기만 보기에서 비었으면 [전체 체육관 보기](예전 그대로),
+       *  · 검색어·권역 때문에 비었으면 [검색·필터 초기화] — 누르면 검색어·권역이 함께 풀려 목록이 돌아옵니다. */
+      if (m.onlyFav) {
+        return UI.emptyState('search', '즐겨찾기한 체육관이 없어요',
+          '카드나 핀의 별을 눌러 자주 가는 체육관을 등록해 보세요.',
+          '<button type="button" class="btn btn--ghost btn--sm mt8" data-gym-filter="all">전체 체육관 보기</button>');
+      }
+      var narrowed = !!(m.query || (m.region && m.region !== 'all') || m.focus);
+      return UI.emptyState('search',
+        m.query ? '‘' + m.query + '’ 검색 결과가 없어요' : '조건에 맞는 체육관이 없어요',
+        narrowed ? '검색어나 권역을 바꿔서 다시 찾아보세요.' : '다른 조건으로 다시 찾아보세요.',
+        narrowed ? '<button type="button" class="btn btn--ghost btn--sm mt8" data-gym-reset="1">검색·필터 초기화</button>' : '');
     }
     var rv = radiusView(m, all);
     var list = rv.list;
@@ -2174,6 +2184,24 @@
           UI.haptic(6);
           refresh();
         }
+        return;
+      }
+
+      /* bm-v1.178.0 — Day 24 빈 상태의 [검색·필터 초기화] — 검색어·권역·들여다보던 체육관을 한 번에 풉니다 */
+      if (ev.target.closest('[data-gym-reset]')) {
+        ev.preventDefault();
+        model.query = '';
+        model.reviewName = '';
+        model.suggestOpen = false;
+        model.region = 'all';
+        model.focus = '';
+        var rstHost = page && page.querySelector('.gymsearch');
+        var rstBox = page && page.querySelector('[data-gym-search]');
+        if (rstBox) rstBox.value = '';
+        if (rstHost) rstHost.classList.remove('has-q');
+        UI.haptic(6);
+        UI.toast('검색·필터를 풀었어요');
+        refresh();
         return;
       }
 
