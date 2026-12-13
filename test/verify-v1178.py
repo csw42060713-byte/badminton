@@ -259,6 +259,29 @@ PROBE_MY = r"""
 """
 
 
+PROBE_DM = r"""
+() => {
+  const q = s => document.querySelector(s);
+  const txt = el => el ? el.innerText.replace(/\s+/g,' ').trim() : '';
+  const dm = q('#dm');
+  const scroll = q('[data-dm-scroll]');
+  const box = el => { if (!el) return null; const b = el.getBoundingClientRect();
+    return { w: Math.round(b.width), r: Math.round(b.right), h: Math.round(b.height) }; };
+  const spill = dm ? Array.from(dm.querySelectorAll('*')).filter(n => {
+    const b = n.getBoundingClientRect();
+    return b.right > innerWidth + 1 && !(n.closest('[data-edge]'));
+  }).length : -1;
+  return {
+    vw: innerWidth, docW: document.documentElement.scrollWidth,
+    open: !!dm && getComputedStyle(dm).display !== 'none',
+    text: txt(scroll).slice(0, 160),
+    addBtn: !!q('[data-dm-add]'),
+    box: box(dm), spill: spill
+  };
+}
+"""
+
+
 def close_sheets(pg):
     for _ in range(4):
         c = pg.locator('#sheet .sheet__head [data-close]')
@@ -447,6 +470,21 @@ with sync_playwright() as pr:
         pg.screenshot(path=shot)
         result['viewports'][key]['myShot'] = shot
 
+
+        # ---------- E. 채팅 목록 회귀 (bm-v1.176~177 이후 chat.js) ----------
+        pg.evaluate("""() => { const b = document.querySelector('#hdrChat'); if (b) b.click(); }""")
+        pg.wait_for_timeout(900)
+        dm = pg.evaluate(PROBE_DM)
+        result['viewports'][key]['dm'] = dm
+        check('%d 채팅 목록이 열린다' % vw, dm['open'], dm['open'])
+        check('%d 채팅 목록 가로 넘침 0' % vw, dm['docW'] <= vw and dm['spill'] == 0, (dm['docW'], dm['spill']))
+        check('%d 대화가 없으면 이유 + [친구 코드로 추가]' % vw,
+              ('아직 대화가 없어요' in dm['text'] and dm['addBtn']) or '대화' in dm['text'], dm['text'][:80])
+        shot = os.path.join(OUT, '%s-chat-%d.png' % (PREFIX, vw))
+        pg.screenshot(path=shot)
+        result['viewports'][key]['chatShot'] = shot
+        pg.evaluate("""() => { const b = document.querySelector('#hdrChat'); if (b) b.click(); }""")
+        pg.wait_for_timeout(500)
         ctx.close()
 
     b.close()
