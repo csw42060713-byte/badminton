@@ -3115,6 +3115,8 @@ summary { display: list-item; }
   touch-action: manipulation;
 }
 .rtn__jump-btn:active { transform: scale(0.97); }
+/* 2026-12-12 18:00 점검 — 목록 끝의 [오늘 일지 쓰러 가기]를 걷어내며 이 넓은 단추 모양은
+ *  쓰는 곳이 없어졌습니다. (되살릴 때를 위해 규칙만 남겨 둡니다) */
 .rtn__jump-btn--wide {
   display: flex; width: 100%; margin-top: 12px; min-height: 40px;
   justify-content: center; border-radius: var(--r-sm);
@@ -8149,6 +8151,13 @@ body {
   margin: 2px 0 0; font-size: 11.2px; font-weight: 700; color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* 2026-12-12 18:00 점검 — 잠긴 파츠를 미리보는 동안, 이 한 줄(말줄임) 끝에 붙이면 보이지 않아
+ *  미리보기 중인 파츠는 줄 맨 앞에 강조해 둡니다. */
+.rkhero__pv {
+  font-weight: 900; color: var(--accent);
+  text-decoration: underline; text-decoration-style: dotted;
+  text-decoration-thickness: 1px; text-underline-offset: 2px;
+}
 .rkpoints {
   padding: 13px 14px; border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
@@ -9461,6 +9470,20 @@ button.rkset__chip:active { transform: scale(0.97); }
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   font-size: 11.2px; font-weight: 900; color: #f2fff9;
 }
+/* 2026-12-12 18:00 점검 — 붙박이 카드에서도 큰 화면의 바닥 강타·3D 랠리 단추를 잃지 않게
+ *  같은 일을 하는 두 칩을 맨 앞에 둡니다(큰 화면의 색을 그대로 이어받음). */
+.rkbar__go--slam {
+  border-color: rgba(255,140,80,0.62);
+  background: linear-gradient(135deg, rgba(255,122,47,0.28), rgba(255,59,47,0.16));
+  color: #ffd9c2;
+}
+.rkbar__go--slam:active { background: #ff7a2f; color: #1a0c05; }
+.rkbar__go--play {
+  border-color: color-mix(in srgb, #35d07a 72%, transparent);
+  background: linear-gradient(135deg, rgba(127,240,176,0.34), rgba(53,208,122,0.24));
+  color: #eafff3;
+}
+.rkbar__go--play:active { background: #7ff0b0; color: #04220f; }
 .rkbar__go:active, .rkbar__chip:active { transform: scale(0.97); }
 .rkbar__chip.is-on {
   border-color: color-mix(in srgb, var(--accent) 70%, transparent);
