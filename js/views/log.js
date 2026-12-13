@@ -1899,8 +1899,10 @@
       '</summary>' +
       '<div class="rtn__body">' +
       '<p class="rtn__sub">' + U.esc(R.SUB) + '</p>' +
-      /* 2026-12-07 12시 점검 — 루틴을 펼치면 오늘 일지가 한참 아래로 밀려서
-       *  펼친 첫 화면과 목록 끝에서 바로 일지로 건너갈 수 있게 합니다. */
+      /* 2026-12-07 12시 점검 — 루틴을 펼치면 오늘 일지가 한참 아래로 밀려서 펼친 첫 화면에서
+       *  바로 일지로 건너갈 수 있게 했습니다.
+       *  2026-12-12 18:00 점검 — 목록 끝에도 [오늘 일지 쓰러 가기]를 두어 같은 일을 하는 단추가
+       *  위·아래로 두 번 나왔습니다. 펼치자마자 보이는 이 한 곳만 남깁니다. */
       '<div class="rtn__jump">' +
       '<button type="button" class="rtn__jump-btn" data-act="jump-log">' +
       UI.icon('arrow', 'rtn__jump-ico') +
@@ -1916,8 +1918,6 @@
       '<ul class="rtn__list">' + items + '</ul>' +
       '</div>' +
       nextLine +
-      '<button type="button" class="rtn__jump-btn rtn__jump-btn--wide" data-act="jump-log">' +
-      UI.icon('arrow', 'rtn__jump-ico') + '<span>오늘 일지 쓰러 가기</span></button>' +
       '<div class="rtn__foot">' +
       '<p>' + U.esc(R.GUARD) + '</p>' +
       '<button type="button" class="rtn__reset" data-act="routine-reset">체크 지우기</button></div>' +

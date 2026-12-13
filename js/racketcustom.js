@@ -5587,6 +5587,11 @@
     return '<div class="rkbar" data-rk-mini-bar>' +
       '<div class="rkbar__row">' +
         '<button type="button" class="rkbar__go" data-rk-smash="1" aria-label="스매시 연출을 쳐 보기"><span aria-hidden="true">⚡</span> 스매시</button>' +
+        /* 2026-12-12 18:00 점검 — 부위 탭(참 등)을 누르면 카드가 작게 붙어(붙박이 미리보기) 큰 화면의
+         *  '내 라켓으로 3D 랠리 치기'·'바닥 강타'가 감춰졌습니다. 꾸미기 직후 게임으로 이어가려던
+         *  사람이 그 두 단추를 잃지 않게, 같은 일을 하는 작은 칩을 맨 앞에 나란히 둡니다. */
+        '<button type="button" class="rkbar__go rkbar__go--slam" data-rk-slam="1" aria-label="바닥 강타 연출 · 라켓이 코트를 내려찍고 부서져요"><span aria-hidden="true">💥</span> 바닥 강타</button>' +
+        '<button type="button" class="rkbar__go rkbar__go--play" data-rk-play3d="1" aria-label="지금 라켓 그대로 3D 랠리 게임으로 이동하기"><span aria-hidden="true">🎮</span> 3D 랠리</button>' +
         body +
       '</div>' +
       '<div class="rkbar__row">' +
@@ -5825,6 +5830,11 @@
     var spec = BM.gear ? BM.gear.specText(g) : '';
     var racketLine = [g.racket || '내 라켓', spec].filter(Boolean).join(' · ');
     var bodyName = bodyOf(c.body).name;
+    /* 2026-12-12 18:00 점검 — 아래 파츠 요약 줄은 한 줄(nowrap + 말줄임)이라 끝에 붙이면 '…'에 가려
+     *  보이지 않습니다. 미리보기 중인 파츠는 줄 맨 앞에 강조해 붙입니다(저장값은 그대로). */
+    var pvPart = tryOn ? (itemOf(tryOn.slot, tryOn.id) || {}) : null;
+    var pvName = pvPart && pvPart.name ? pvPart.name + '(미리보기)' : '';
+    var heroSpec = specText(c);
     /* bm-v1.135.0 — 상태 배지와 제목이 같은 말이면 한 번만 보여 줍니다.
      *  ('줄 상태 좋아요'가 배지·제목으로 두 줄 연달아 나오던 중복)
      *  bm-v1.167.0 — 줄 상태는 스트링 사용 기간만 보므로 배지도 그 말로: 새 줄 · 줄 갈고 N일 ·
@@ -5885,7 +5895,8 @@
           (heroBadge ? '<p class="rkhero__badge">' + U.esc(heroBadge) + '</p>' : '') +
           '<p class="rkhero__t">' + U.esc(cond.title) + '</p>' +
           '<p class="rkhero__s">' + U.esc(heroLine) + '</p>' +
-          '<p class="rkhero__r">' + U.esc(racketLine) + (specText(c) ? ' · ' + U.esc(specText(c)) : '') + '</p>' +
+          '<p class="rkhero__r">' + (pvName ? '<b class="rkhero__pv">' + U.esc(pvName) + '</b> · ' : '') +
+            U.esc(racketLine) + (heroSpec ? ' · ' + U.esc(heroSpec) : '') + '</p>' +
           '<p class="rkhero__b">' + U.esc(bodyName) + ' 바디 · ' + U.esc(bodyOf(c.body).note) +
             ' <i class="rkrar rkrar--' + topRarity(c).id + '">' + topRarity(c).name + ' 등급</i></p>' +
         '</div>' +
@@ -6846,7 +6857,9 @@
                 beginTryOn(slot, id);
                 pendingBuy = keyH;
                 BM.ui.haptic(8);
-                BM.ui.toast(partIt.name + ' 미리보기 · 하트는 그대로 · ❤ ' + needH + '개로 열려면 아래 [❤ ' + needH + '개로 열기]');
+                /* 2026-12-12 18:00 점검 — [❤N개로 열기] 단추는 방금 누른 파츠 칸보다 '위'(탭 줄 바로 아래
+                 *  미리보기 줄)에 있습니다. '아래'라고 적혀 있어 아래쪽을 뒤지게 했습니다. */
+                BM.ui.toast(partIt.name + ' 미리보기 · 하트는 그대로 · ❤ ' + needH + '개로 열려면 위 [❤ ' + needH + '개로 열기]');
                 refreshSheet(host, ctx);
                 return;
               }
