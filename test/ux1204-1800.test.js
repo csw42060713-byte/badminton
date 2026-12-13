@@ -182,7 +182,7 @@
     includes(html, 'aria-pressed="false"', '아직 누르지 않은 상태');
   });
 
-  test('ux1204-1800 전체: 저장소 — \'전체\'는 켜고, 조건을 고르면 다시 끈다', function () {
+  test('ux1204-1800 전체: 저장소 — \'전체\'는 켜고, 조건을 골라도 전체 보기는 유지된다', function () {
     if (!hasNode) { ok(true, 'node 환경에서만'); return; }
     var KEYS = ['bm_rows_v1', 'bm_queue_v1', 'bm_dedupe_v1', 'bm_cache_v1', 'bm_seen_v1',
       'bm_me_v1', 'bm_mode_v1', 'bm_draft_v1'];
@@ -195,12 +195,13 @@
       store.actions.resetMatchFilter();
       eq(ui().matchShowRest, true, '전체 = 쉬는 선수까지');
       eq(ui().matchStarted, true, '목록을 보여 주는 상태');
+      /* 2026-12-13 06:00 — 점검 지적: 지역: 서울을 누르면 전체 보기가 풀려 쉬는 서울 선수가 사라졌습니다.
+       *  이제 조건을 골라도 '전체 선수 보기'는 그대로 — 조건과 겹쳐 고를 수 있습니다. */
       store.actions.setFilter({ level: 'C조' });
-      eq(ui().matchShowRest, false, '조건을 고르면 기본으로');
-      store.actions.resetMatchFilter();
+      eq(ui().matchShowRest, true, '조건을 골라도 전체 선수 보기 유지');
+      eq(ui().matchFilter.level, 'C조', '고른 조건은 그대로');
       store.actions.setMatchQuery('가');
-      eq(ui().matchShowRest, false, '검색도 기본으로');
-      store.actions.resetMatchFilter();
+      eq(ui().matchShowRest, true, '검색도 전체 선수 보기를 풀지 않음');
       store.actions.setMatchSort('recent');
       eq(ui().matchShowRest, true, '정렬만 바꾸면 전체 보기 유지');
       store.actions.clearMatchFilter();
@@ -356,15 +357,15 @@
 
   test('ux1204-1800 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) { ok(true, 'node 환경에서만'); return; }
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.180.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.180.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.180.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.180.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.181.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.181.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.181.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.181.0'", '3D 모듈 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261213-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.180.0', 'TWA 이름');
-    eq(twa.appVersion, '1.180.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 176, 'TWA 코드(직전 138 + 1)');
+    eq(twa.appVersionName, '1.181.0', 'TWA 이름');
+    eq(twa.appVersion, '1.181.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 177, 'TWA 코드(직전 138 + 1)');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1204-1800.test.js', '테스트 목록');
   });

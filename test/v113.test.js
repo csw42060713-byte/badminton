@@ -180,19 +180,27 @@
 
   /* ---------- 3. '전체' 필터 ---------- */
 
-  test('v1.13 전체 필터: 어느 줄이든 전체를 누르면 모든 조건이 풀린다', function () {
+  test('v1.13 전체 필터: 한 줄의 전체는 그 조건만, 위 전체는 모든 조건을 푼다', function () {
     return freshStore().then(function (store) {
       store.actions.setFilter({ level: 'C조' });
       store.actions.setFilter({ gender: '남성' });
       store.actions.setMatchQuery('나래');
       eq(store.state.data.matchProfiles.length > 0, true, '데이터 있음');
-      /* 화면은 전체를 '모든 조건 풀기'로 안내합니다 */
+      /* 2026-12-13 06:00 — 줄의 전체는 '그 조건만 풀기', 위 전체는 '모두 풀기'로 나뉘었습니다 */
       var html = BM.views.matching.render(store.state);
       includes(html, 'data-filter="level" data-value="전체"', '급수 줄 전체 칩');
       includes(html, 'data-filter="gender" data-value="전체"', '성별 줄 전체 칩');
-      includes(html, 'data-act="show-all"', '전체 보기 버튼');
-      includes(html, '모두', '전체 안내 문구');
-      /* 앱이 전체를 눌렀을 때 하는 일과 같은 동작 — 조건은 비고, '전체'가 선택된 상태 */
+      includes(html, 'data-filter-reset="level"', '급수 전체는 이 조건만 풀기');
+      includes(html, 'data-act="show-all"', '모두 풀기 버튼');
+      includes(html, '모두', '모두 풀기 안내 문구');
+      /* 줄의 전체 — 급수만 비고 성별·검색어는 그대로 */
+      store.actions.clearMatchFilterKey('level');
+      var one = store.state.ui.matchFilter;
+      eq(one.level, '', '급수 조건만 풀림');
+      eq(one.gender, '남성', '성별 조건은 그대로');
+      eq(one.query, '나래', '검색어도 그대로');
+      eq(store.state.ui.matchShowRest, false, '전체 선수 보기 상태도 건드리지 않음');
+      /* 위 전체 — 조건은 비고, '전체'가 선택된 상태 */
       store.actions.resetMatchFilter();
       var f = store.state.ui.matchFilter;
       eq(f.level, ''); eq(f.gender, ''); eq(f.region, '');
@@ -241,8 +249,8 @@
   test('v1.13 버전: sw·app·화면 캐시가 함께 올라간다', function () {
     if (!hasNode()) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.180.0'", 'sw.js');
-    includes(app, "version: 'v1.180.0'", 'app.js');
+    includes(sw, "var VERSION = 'bm-v1.181.0'", 'sw.js');
+    includes(app, "version: 'v1.181.0'", 'app.js');
     includes(index, 'styles.css?v=20261213-3', '스타일 캐시 갱신');
     includes(app, 'BM.views.my', 'MY 화면 유지');
   });

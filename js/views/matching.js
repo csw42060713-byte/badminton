@@ -243,20 +243,24 @@
       BM.racketcustom.personHtml(state, userKey) + '</button>';
   }
 
+  /* 2026-12-13 06:00 — 목록 카드와 프로필 모달이 같은 말을 쓰도록 한 곳에서 만듭니다.
+   *  · '전체 선수 보기'에서 함께 볼 때는 '휴식 중'
+   *  · 친구·대화 중이라 기본 목록에 남은 카드(그리고 그 프로필)는 '오래전' */
+  function restBadge(state, p) {
+    if (!D.isInactiveProfile(p)) return '';
+    return showsResting(state)
+      ? '<span class="pill pill--rest" title="최근 ' + D.INACTIVE_HIDE_DAYS + '일 넘게 새 활동이 없어요">휴식 중</span>'
+      : '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없어요">오래전</span>';
+  }
+
   function playerCard(p, state) {
     var st = statusOf(state, p);
     var mp = myProfile(state);
     var scored = D.matchScore(mp, p, mp);
     var key = U.esc(p.userKey);
     var meta = metaHtml(p);
-    /* 14일 넘게 조용한 카드는 '휴식 중'으로 밝힙니다. '전체 선수 보기'에서 함께 볼 때는
-     * 이 배지로 구분하고, 친구·대화 중이라 기본 목록에 남은 카드는 예전처럼 '오래전'. */
     var quiet = D.isInactiveProfile(p);
-    var restBadge = quiet
-      ? (showsResting(state)
-        ? '<span class="pill pill--rest" title="최근 ' + D.INACTIVE_HIDE_DAYS + '일 넘게 새 활동이 없어요">휴식 중</span>'
-        : '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없어요">오래전</span>')
-      : '';
+    var restBadgeHtml = restBadge(state, p);
     var spec = [p.availability, p.experience].filter(Boolean).join(' · ');
 
     var action;
@@ -287,7 +291,7 @@
       '<div class="pcard__id"><div class="pcard__name">' + U.esc(p.nick) +
       gradePill(p) + genderPill(p) +
       (st.friend.state === 'friends' ? '<span class="pill pill--friend">친구</span>' : '') +
-      restBadge + '</div>' +
+      restBadgeHtml + '</div>' +
       '<p class="pcard__meta">' + racketMini(state, p.userKey) + (meta || '지역 미입력') + '</p></div>' +
       '<div class="pcard__side"><div class="fit"><strong>' + scored.score + '</strong><span>궁합</span></div></div></div>' +
       '<div class="pcard__mid">' +
@@ -864,8 +868,8 @@
       footer = '<label class="flabel">한마디 남기기 <span class="muted">(선택)</span>' +
         '<input type="text" data-note maxlength="' + NOTE_MAX + '" placeholder="토요일 오전 어떠세요?" aria-invalid="' + (noteIssue(noteDrafts[p.userKey]) ? 'true' : 'false') + '" value="' + U.esc(noteDrafts[p.userKey] || '') + '"></label>' +
         '<p class="field__hint' + (noteIssue(noteDrafts[p.userKey]) ? ' is-warn' : '') + '" data-note-count>' + U.esc(noteCount(noteDrafts[p.userKey])) + '</p>' +
-        '<p class="pp__cost">보유 하트 <b class="' + (short ? 'down' : 'up') + '">' + balance + '개</b> · 수락 시 <b>' + cost + '개</b>가 차감돼요' +
-        (short ? '<span class="warn"> · ' + (cost - balance) + '개 부족</span>' : '') + '</p>' +
+        /* 2026-12-13 06:00 — 하트 안내는 위쪽 한 줄로 합칩니다(같은 말이 두 번 나오던 중복 제거).
+         *  모자란 경우는 위 줄의 'N개 부족'과 아래 '하트 충전하기' 버튼이 이미 알려 줍니다. */
         '<div class="row gap8 mt8">' +
         '<button class="btn btn--ghost grow" data-close>닫기</button>' +
         (short
@@ -891,15 +895,19 @@
     return '<div class="pp" data-profile="' + key + '">' +
       '<div class="pp__head">' + UI.avatar(p, 72) +
       '<div class="pp__id"><div class="pp__name">' + U.esc(p.nick) + '</div>' +
-      '<div class="pp__pills">' + gradePill(p) + genderPill(p) + '</div>' +
-      '<p class="pp__meta">' + (metaHtml(p) || '지역 미입력') + '</p>' +
-      UI.presence(D.presenceOf(state.data.idx, p.userKey), { cls: 'presence--profile' }) +
+      /* 2026-12-13 06:00 — 목록 카드와 같은 배지('휴식 중'/'오래전')를 씁니다.
+       *  · 예전엔 목록이 '휴식 중'인데 모달만 활동 시각 기준 '오래전'이라 서로 달랐습니다.
+       *  · 쉬는 중이면 아래 활동 표시도 생략해 서로 다른 두 말이 겹치지 않게 합니다. */
+      '<div class="pp__pills">' + gradePill(p) + genderPill(p) + restBadge(state, p) + '</div>' +
+      '<p class="pp__meta">' + (p.region ? U.esc(p.region) : '지역 미입력') + '</p>' +
+      (D.isInactiveProfile(p) ? '' : UI.presence(D.presenceOf(state.data.idx, p.userKey), { cls: 'presence--profile' })) +
       '</div></div>' +
       /* bm-v1.80.0 — 상대의 커스텀 라켓 → 바로 매칭 요청·친구 코드 초대 */
       racketSheetRow(state, p) +
       '<p class="pp__match">궁합 <b>' + scored.score + '</b>' +
       (scored.reasons.length ? '<span class="pp__why"> · ' + U.esc(scored.reasons.slice(0, 3).join(' · ')) + '</span>' : '') + '</p>' +
-      /* 하트 소모 안내는 요청 버튼까지 스크롤하지 않아도 보이게 맨 위에 둡니다 */
+      /* 2026-12-13 06:00 — 하트 소모 안내는 여기 한 곳만 둡니다(아래 요청 칸의 같은 줄은 걷어 냄).
+       *  요청 버튼까지 스크롤하지 않아도 보이게 맨 위에 둡니다. */
       (canRequest
         ? '<p class="pp__cost pp__cost--top">' + UI.icon('heart') + '매칭 요청 · <b>수락 시 하트 ' + cost + '개 차감</b> · 보유 <b class="' + (short ? 'down' : 'up') + '">' + balance + '개</b>' +
           (short ? '<span class="warn"> · ' + (cost - balance) + '개 부족</span>' : '') + '</p>'
@@ -1600,7 +1608,7 @@
           return;
         }
 
-        /* '전체' — 한 조건이 아니라 모든 조건을 풀어 전부 다시 보여 줍니다 */
+        /* '전체' — 모든 조건을 풀고 쉬는 선수까지 다시 보여 줍니다 */
         if (ev.target.closest('[data-act="show-all"]')) {
           ev.preventDefault();
           var had = activeFilterCount(ctx.store.state);
@@ -1608,7 +1616,7 @@
           var search = root.querySelector('[data-search-input]');
           if (search) search.value = '';
           ctx.actions.resetMatchFilter();
-          UI.toast(had ? '조건을 모두 풀었어요' : '전체 선수를 보여드릴게요');
+          UI.toast(had ? '모든 조건을 풀고 전체 선수를 보여드릴게요' : '전체 선수를 보여드릴게요');
           if (had || !wasStarted) UI.haptic(6);
           return;
         }
@@ -1618,13 +1626,12 @@
           ev.preventDefault();
           var key = chip.getAttribute('data-filter');
           var val = chip.getAttribute('data-value');
+          var FILTER_KR = { level: '급수', region: '지역', discipline: '종목', gender: '성별' };
           if (val === '전체') {
-            /* 각 줄의 전체도 같은 의미로 통일 — 모든 조건을 풀고 전부 보여 줍니다 */
-            var hadAny = activeFilterCount(ctx.store.state);
-            var box = root.querySelector('[data-search-input]');
-            if (box) box.value = '';
-            ctx.actions.resetMatchFilter();
-            if (hadAny) UI.toast('조건을 모두 풀었어요');
+            /* 2026-12-13 06:00 — 한 줄의 '전체'는 그 조건만 풉니다.
+             * 다른 조건·검색어·'전체 선수 보기'는 그대로 두고, 모두 풀기는 위쪽 '전체' 버튼이 맡습니다. */
+            ctx.actions.clearMatchFilterKey(key);
+            UI.toast((FILTER_KR[key] || '') + ' 조건만 풀었어요');
             UI.haptic(6);
             return;
           }
@@ -1916,28 +1923,38 @@
           /* '전체'는 조건을 고른 것이 아니라 '모든 조건 풀기' 상태라 색을 달리해 한눈에 구분합니다 */
           return '<button type="button" class="chip chip--sm' + (all ? ' chip--all' : '') + (on ? ' is-on' : '') + '"' +
             ' data-filter="' + key + '" data-value="' + U.esc(o) + '"' +
+            (all ? ' data-filter-reset="' + key + '" aria-label="' + kr + ' 조건만 풀기 (다른 조건은 그대로)"' : '') +
             ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
             (all && on ? UI.icon('check', 'chip__ic') : '') + U.esc(o) + '</button>';
         }).join('') + '</div></div>';
     }
+    /* 2026-12-13 06:00 — 버튼 하나를 눌러도 네 줄이 통째로 열리던 것을, 그 조건의 패널만 열리게 나눕니다.
+     *  각 패널의 '전체' 칩은 그 조건만 풀고, 모든 조건 풀기는 위쪽 '전체' 버튼 하나로 모읍니다. */
+    var PANELS = [
+      { key: 'level', kr: '급수', options: D.VOCAB.grades },
+      { key: 'region', kr: '지역', options: D.VOCAB.regions },
+      { key: 'discipline', kr: '종목', options: D.VOCAB.disciplines },
+      { key: 'gender', kr: '성별', options: (D.VOCAB.genderFilter || ['전체', '남성', '여성']).slice(1) }
+    ];
+    function panel(item) {
+      return '<div class="fpanel' + (open === item.key ? ' is-open' : '') + '" data-panel="' + item.key + '">' +
+        '<p class="fpanel__hint">' + UI.icon('refresh') +
+        '‘전체’는 <b>' + item.kr + '</b> 조건만 풀어요 · 모두 풀려면 위쪽 <b>전체</b> 버튼</p>' +
+        line(item.kr, item.key, item.options) + '</div>';
+    }
     return '<div class="fbar" data-fbar>' +
       '<button type="button" class="fall' + (started && !active.length ? ' is-on' : '') + '" data-act="show-all"' +
       ' aria-pressed="' + (started && !active.length ? 'true' : 'false') + '"' +
-      ' aria-label="' + (active.length ? '조건을 모두 풀고 전체 선수 보기' : '전체 선수 보기') + '">' +
+      ' aria-label="' + (active.length ? '모든 조건을 풀고 전체 선수 보기' : '전체 선수 보기') + '">' +
       UI.icon(started && !active.length ? 'check' : 'refresh') + '<span>전체</span></button>' +
       button('level', '급수') + button('region', '지역') + button('discipline', '종목') + button('gender', '성별') +
       '</div>' +
-      '<div class="fpanel' + (open ? ' is-open' : '') + '">' +
-      '<p class="fpanel__hint">' + UI.icon('refresh') + '‘전체’를 누르면 급수·지역·종목·성별 조건이 <b>모두</b> 풀려요.</p>' +
-      line('급수', 'level', D.VOCAB.grades) +
-      line('지역', 'region', D.VOCAB.regions) +
-      line('종목', 'discipline', D.VOCAB.disciplines) +
-      line('성별', 'gender', (D.VOCAB.genderFilter || ['전체', '남성', '여성']).slice(1)) +
-      '</div>' +
+      PANELS.map(panel).join('') +
       (active.length ? '<p class="fsum">' + active.map(function (a) {
         return '<span class="fsum__chip">' + U.esc(a.key === 'query' ? '“' + a.value + '”' : a.value) + '</span>';
-      }).join('') + '<button type="button" class="linkbtn fsum__all" data-act="show-all">' +
-        UI.icon('refresh') + '전체 보기</button></p>' : '');
+      }).join('') + '<button type="button" class="linkbtn fsum__all" data-act="show-all"' +
+        ' aria-label="모든 조건을 풀고 전체 선수 보기">' +
+        UI.icon('refresh') + '모든 조건 풀기</button></p>' : '');
   }
 
   /* 필터 버튼 줄이 화면보다 길면 오른쪽 페이드로 '더 있음'을 알립니다. */
