@@ -2847,17 +2847,28 @@
         Object.keys(patch).forEach(function (k) { state.ui.matchFilter[k] = patch[k]; });
         /* 한 조건이라도 고르면 그 순간부터 선수 목록을 보여 줍니다 */
         state.ui.matchStarted = true;
-        /* 조건을 새로 고르면 '전체' 보기에서 벗어납니다 — 쉬는 선수는 다시 감춥니다 */
-        state.ui.matchShowRest = false;
+        /* 2026-12-13 06:00 — 조건을 골라도 '전체 선수 보기'는 그대로 둡니다.
+         *  (예전엔 지역: 서울을 누르는 순간 전체가 풀려 쉬고 있는 서울 선수가 사라졌습니다.
+         *   '전체'와 세부 조건은 겹쳐 고르는 것 — 조건은 조건대로, 쉬는 선수 표시는 그대로) */
         emit();
       },
 
       setMatchQuery: function (query) {
         var q = String(query == null ? '' : query);
         state.ui.matchFilter.query = q;
-        state.ui.matchShowRest = false;
+        /* 검색도 조건을 좁히는 일이라 '전체 선수 보기'를 풀지 않습니다 (2026-12-13 06:00) */
         if (q.trim()) state.ui.matchStarted = true;
-        else if (!D.activeFilters(state.ui.matchFilter).length) state.ui.matchStarted = false;
+        else if (!D.activeFilters(state.ui.matchFilter).length && !state.ui.matchShowRest) state.ui.matchStarted = false;
+        emit();
+      },
+
+      /* 2026-12-13 06:00 — 한 줄의 '전체' = 그 조건만 풀기.
+       *  · 다른 조건(급수·종목·성별·검색어)과 '전체 선수 보기'는 건드리지 않습니다.
+       *  · 모든 조건을 풀려면 위쪽 '전체' 버튼(resetMatchFilter)을 씁니다. */
+      clearMatchFilterKey: function (key) {
+        if (!key) return;
+        if (key === 'query') state.ui.matchFilter.query = '';
+        else if (['level', 'region', 'discipline', 'gender'].indexOf(key) >= 0) state.ui.matchFilter[key] = '';
         emit();
       },
 

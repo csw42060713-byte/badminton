@@ -187,7 +187,9 @@
     var target = state.data.matchProfiles.filter(function (p) { return p.userKey === 'demo_foot'; })[0];
     var body = BM.views.matching.profileBody(state, target);
     includes(body, '수락 시 하트 2개 차감', '프로필 시트 상단');
-    includes(body, '수락 시 <b>2개</b>가 차감돼요', '보유 하트 줄');
+    /* 2026-12-13 06:00 — 요청 칸 위의 같은 하트 줄을 걷어 내, 모달 안에서는 한 번만 나옵니다 */
+    eq((body.match(/수락 시/g) || []).length, 1, '하트 안내는 상단 한 줄만');
+    excludes(body, '보유 하트 <b', '아래 칸의 중복된 보유 하트 줄 없음');
     var myCard = BM.views.matching.render(state);
     includes(myCard, '수락 시 하트 2개 차감', '내 카드 하트 줄');
   });
@@ -428,7 +430,7 @@
     var sw = fs.readFileSync(path.join(rootDir, 'sw.js'), 'utf8');
     var css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
     includes(app, 'pendingMatch', '상단 채팅 배지에 매칭 요청 포함');
-    ok(/var VERSION = 'bm-v1.180.0'/.test(sw), 'sw.js');
+    ok(/var VERSION = 'bm-v1.181.0'/.test(sw), 'sw.js');
     includes(css, '.letter {', '편지지 스타일');
     includes(css, '.dmgroupav', '단체방 아이콘 스타일');
   });
