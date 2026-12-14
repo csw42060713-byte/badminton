@@ -7593,15 +7593,24 @@ body {
   font-size: 14px;
 }
 
-/* 카드 문구 — 1탭 프리셋 5종 + 직접 입력 */
-.sc__phrase { margin-top: 12px; }
+/* 카드 문구 — 1탭 프리셋 5종 + 직접 입력
+ *  bm-v1.187.0 — 카드 가운데 크게 뜨는 글자를 시트를 열자마자 바로 고칠 수 있게,
+ *  미리보기 바로 아래에 테두리로 한 번 감싸 '여기가 그 글자'임을 보이게 했습니다. */
+.sc__phrase {
+  margin-top: 14px; padding: 3px 13px 13px; border-radius: 16px;
+  border: 1px solid var(--accent-line);
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+.sc__phrase > .field__label { padding-top: 11px; }
+.sc__phrase > .field__label span { color: var(--text); }
+.sc__phrasehint { margin: 7px 0 0; line-height: 1.5; }
 .sc__phrases { gap: 5px; }
 .sc__phrases .chip { min-height: 33px; padding: 0 11px; font-size: 12.2px; }
 .sc__phraseinput {
   width: 100%; margin-top: 8px; min-height: 46px; padding: 10px 13px;
-  border-radius: var(--r-sm); border: 1px solid var(--line-2);
-  background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--text);
-  font-size: 14px; font-weight: 600; letter-spacing: -0.2px;
+  border-radius: var(--r-sm); border: 1px solid var(--accent-line);
+  background: var(--card); color: var(--text);
+  font-size: 14px; font-weight: 700; letter-spacing: -0.2px;
 }
 .sc__phraseinput::placeholder { color: var(--muted); font-weight: 500; }
 .sc__phraseinput:focus {
@@ -7611,7 +7620,9 @@ body {
 
 /* 내 문구 여러 개 · 크기 4단 (bm-v1.186.0)
  *  · 첫 줄 크기 칩은 카드 문구 바로 아래 한 줄, 추가한 줄은 줄마다 입력 + 크기 + 지우기.
- *  · 390px에서 입력이 한 줄, 크기 칩이 그 아래 한 줄로 접혀도 터치가 겹치지 않게 flex-wrap. */
+ *  · 390px에서 입력이 한 줄, 크기 칩이 그 아래 한 줄로 접혀도 터치가 겹치지 않게 flex-wrap.
+ *  · bm-v1.187.0 — 카드 문구 칸 바로 아래에서 접지 않고 보이도록 여백만 조금 줄입니다. */
+.sc__lines { margin-top: 12px; }
 .sc__sizerow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .sc__sizelabel {
   flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: -0.1px;
