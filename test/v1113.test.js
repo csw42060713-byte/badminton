@@ -222,11 +222,13 @@
     eq(countOf(textsOf(m.log), '11/24'), 0, '한 줄이 있으면 날짜를 겹쳐 쓰지 않는다');
   });
 
-  test('v1.113 스매시: 박스 칩 대신 라벨 + 숫자, 스윙 잔상', function () {
+  test('v1.113 스매시: 박스 칩 대신 라벨 + 숫자 (bm-v1.186.0 — 기록 띠)', function () {
     var src = readRoot('js/sharecard.js');
-    includes(src, "g.fillText(String(k), 0, -30);", '라벨은 박스 없이 글씨만');
-    includes(src, "rot: -0.70", '스윙 잔상 1');
-    includes(src, "rot: -0.26", '스윙 잔상 2');
+    /* bm-v1.186.0 — 카드에서 라켓을 걷어내고 오늘 기록을 '띠'로 그립니다.
+     *  박스 대신 모노 라벨 + 큰 숫자라는 원칙은 그대로입니다. */
+    includes(src, "g.fillText(it.k, x0, b.labelY);", '라벨은 박스 없이 글씨만');
+    includes(src, "g.fillText(it.v, x0, b.valueY);", '숫자는 크게');
+    excludes(src, 'function smashChip(', '네모 칩은 남기지 않는다');
     var m = mock();
     SC.draw(m.canvas, spec({ design: 'smash', bg: '' }));
     includes(textsOf(m.log), 'SMASH DAY', '임팩트 제목 유지');
@@ -285,15 +287,15 @@
 
   test('v1.113 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.185.0';", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.185.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.185.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.185.0';", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.186.0';", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.186.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.186.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.186.0';", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261214-3', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.185.0', 'TWA 이름');
-    eq(twa.appVersion, '1.185.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 181, 'TWA 코드');
+    eq(twa.appVersionName, '1.186.0', 'TWA 이름');
+    eq(twa.appVersion, '1.186.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 182, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1113.test.js', '테스트 목록');
   });

@@ -82,6 +82,46 @@
   var PHRASE_MAX = 24;
   var DEFAULT_PHRASE = PHRASES[0].text;
 
+  /* ---------- 스매시 카드 기본 색 (bm-v1.186.0) ---------- */
+  var LIME_S = '#c6f24e', GOLD_S = '#f2c14e', INK_S = '#f7ffdf';
+
+  /* ---------- 내 문구 여러 개 · 글씨 크기 4단 (bm-v1.186.0) ----------
+   *  승우 님 (12/14): "직접 글을써서 넣을수도있게 여러개 만들면 좋을거 같아 글씨 크기 조정도 가능하고"
+   *  · 첫 줄은 예전 '카드 문구' 그대로입니다 — 프리셋·직접 쓰기·도발 칩이 이 줄을 고칩니다.
+   *  · [+ 문구 추가]로 3줄까지 더해 모두 4줄. 스매시 임팩트 카드와 버스트 영상에서는
+   *    임팩트 중심에서 사방으로 퍼지고, 다른 디자인에서는 제목 줄에 이어 붙습니다.
+   *  · 줄마다 크기 4단(작게·보통·크게·특대) — 고른 크기가 카드 글씨 크기가 됩니다. */
+  var MAX_LINES = 4;
+  var LINE_SIZES = [
+    { id: 1, name: '작게', note: '곁들임', k: 0.66 },
+    { id: 2, name: '보통', note: '기본', k: 0.86 },
+    { id: 3, name: '크게', note: '눈에 띄게', k: 1.08 },
+    { id: 4, name: '특대', note: '주인공처럼', k: 1.36 }
+  ];
+  var DEFAULT_LINE_SIZE = 3;
+
+  function lineSizeById(id) {
+    var v = Math.round(Number(id));
+    for (var i = 0; i < LINE_SIZES.length; i++) if (LINE_SIZES[i].id === v) return LINE_SIZES[i];
+    return LINE_SIZES[DEFAULT_LINE_SIZE - 1];
+  }
+  function sizeK(id) { return lineSizeById(id).k; }
+
+  /* 저장된 '내 문구' 줄들 — 깨진 값·옛 값도 안전하게 (추가한 줄만 담습니다) */
+  function linesOf(prefs) {
+    var src = (prefs && prefs.lines) || null;
+    var out = [];
+    if (src && src.length) {
+      for (var i = 0; i < src.length && out.length < MAX_LINES - 1; i++) {
+        var it = src[i] || {};
+        var text = phraseText(it.t != null ? it.t : it.text);
+        if (!text) continue;
+        out.push({ text: text, size: lineSizeById(it.s != null ? it.s : it.size).id });
+      }
+    }
+    return out;
+  }
+
   /* ---------- 비율 2종 (인스타) ---------- */
   var RATIOS = [
     { id: 'feed', name: '피드 4:5', note: '1080×1350', w: 1080, h: 1350, safe: 0 },
@@ -3076,60 +3116,380 @@
     g.stroke();
   }
 
-  /* 오늘 수치 하나 — 네모 박스 대신 라벨 + 큰 숫자 + 짧은 포인트 선 (포스터 타이포) */
-  function smashChip(g, x, y, k, v, rot, accent, align) {
+  /* ============================================================
+   * 스매시 임팩트 — '터진 직후' 한 장 (bm-v1.186.0 전면 개편)
+   *
+   *  승우 님 (12/14)
+   *   · "인스타 공유카드에 내라캣이공을 치고난후 다른 라캣이 나오는게 아니라
+   *      내가 한 운동들이 멋있게 쫙 나오게하면 좋을거 같아"
+   *   · "직접 글을써서 넣을수도있게 여러개 만들면 좋을거 같아 글씨 크기 조정도 가능하고"
+   *
+   *  → 화면 가운데 서 있던 라켓(과 라켓 미니 카드)을 걷어냈습니다. 버스트 영상에서는
+   *    진짜 3D 라켓이 이미 셔틀을 때리는데 카드에서 또 다른 라켓이 나와 '방금 친 라켓'과
+   *    겹쳐 보였기 때문입니다. 이제 카드는 **폭발 직후의 한 장**입니다 —
+   *    중심에 내가 쓴 첫 문구가 가장 크게 앉고, 나머지 문구와 오늘 뛴 기록
+   *    (운동 시간 · 전적 · 오늘 집중 · 컨디션 · 강도)이 사방으로 퍼져 정착합니다.
+   *
+   *  · 배치는 smashLayout() 한곳에서만 계산합니다 — 카드도, 버스트 영상도 같은 좌표를
+   *    쓰므로 영상에서 팡 터진 글자가 그대로 카드 자리에 앉습니다(넘어갈 때 안 움직임).
+   *  · 문구는 4줄까지(첫 줄 + 3줄), 줄마다 크기 4단(작게·보통·크게·특대).
+   * ============================================================ */
+
+  /* 첫 줄 + 추가한 줄 → 그릴 문구 목록 (빈 줄은 건너뜀) */
+  function smashPhrases(spec) {
+    var list = (spec && spec.phrases) || [];
+    var out = [];
+    for (var i = 0; i < list.length && out.length < MAX_LINES; i++) {
+      var raw = list[i];
+      var text = phraseText(raw && typeof raw === 'object' ? (raw.text != null ? raw.text : raw.t) : raw);
+      if (!text) continue;
+      out.push({ text: text, size: lineSizeById(raw && raw.size).id });
+    }
+    if (!out.length) out.push({ text: phraseText(spec && spec.phrase) || DEFAULT_PHRASE, size: DEFAULT_LINE_SIZE });
+    return out;
+  }
+
+  /* 자리 계산에만 쓰는 글자 폭 어림(캔버스가 없을 때) — 한글 0.96 · 영문 0.58 */
+  function estW(text, px) {
+    var w = 0;
+    String(text || '').split('').forEach(function (ch) {
+      w += /[가-힣]/.test(ch) ? 0.96 : (/[A-Z]/.test(ch) ? 0.66 : 0.54);
+    });
+    return w * px;
+  }
+
+  /* 카드·영상이 함께 쓰는 배치. g 가 있으면 실제 글자 폭으로 크기를 맞춥니다. */
+  function smashLayout(spec, F, g) {
+    F = F || frameOf(spec);
+    var W = F.W, H = F.H, pad = F.pad;
+    var areaTop = F.safeTop, areaH = F.bottom - F.safeTop;
+    var cx = Math.round(W / 2);
+    var cy = Math.round(areaTop + areaH * 0.455);
+    var phrases = smashPhrases(spec);
+    var maxW = W - pad * 2;
+
+    function fitWith(text, px, max, weight, min) {
+      if (!g || typeof g.measureText !== 'function') {
+        var est = estW(text, px);
+        var s0 = px;
+        while (s0 > min && est > max) { s0 -= Math.max(1, Math.round(s0 * 0.05)); est = estW(text, s0); }
+        return { text: text, size: s0 };
+      }
+      return fitText(g, text, max, px, weight || 900, FONT, min);
+    }
+
+    /* ── 중심 문구(첫 줄) ── */
+    var hero = phrases[0];
+    var heroWant = Math.round((F.story ? 100 : 86) * sizeK(hero.size));
+    var heroFit = fitWith(hero.text, heroWant, W * 0.80, 900, 40);
+    var heroPx = heroFit.size;
+    var heroY = Math.round(cy + heroPx * 0.34);
+    var kickerY = Math.round(heroY - heroPx * 0.86 - 40);
+
+    /* ── 사방에 떠 있는 문구 자리 (위 좌우 → 아래 좌우) ── */
+    var slots = [
+      { xf: 1, yf: 0.205, al: 'right', rot: 0.045 },
+      { xf: 0, yf: 0.260, al: 'left', rot: -0.045 },
+      { xf: 1, yf: 0.620, al: 'right', rot: -0.035 },
+      { xf: 0, yf: 0.665, al: 'left', rot: 0.035 }
+    ];
+
+    var phraseColors = [LIME_S, GOLD_S, INK_S];
+    var items = [];
+    phrases.slice(1).forEach(function (p, i) {
+      if (i >= slots.length) return;
+      var sl = slots[i];
+      var want = Math.round((F.story ? 58 : 48) * sizeK(p.size));
+      var fit = fitWith(p.text, want, W - pad * 2 - 24, 900, 22);
+      items.push({
+        kind: 'phrase',
+        text: fit.text,
+        level: p.size,
+        px: fit.size,
+        x: sl.xf === 0 ? (pad + 4) : (W - pad - 4),
+        y: Math.round(areaTop + areaH * sl.yf),
+        align: sl.al,
+        rot: sl.rot,
+        color: phraseColors[i % phraseColors.length],
+        track: -Math.round(fit.size * 0.028 * 10) / 10,
+        h: fit.size * 1.24
+      });
+    });
+
+    /* ── 오늘 기록 — 아래 한 줄 띠 (칸 3개 + 남는 기록은 한 줄 더) ── */
+    var stats = [];
+    (spec.smashItems || []).forEach(function (it) {
+      if (!it || !it.k || it.v == null || it.v === '') return;
+      stats.push({ k: String(it.k), v: String(it.v) });
+    });
+    var bandItems = stats.slice(0, 4).map(function (s, i) {
+      var cols = Math.min(4, stats.length);
+      var colW = Math.min(W - pad * 2, 912) / Math.max(1, Math.min(3, cols));
+      var valWant = F.story ? 50 : 44;
+      var vf = fitWith(s.v, valWant, colW - 24, 900, 20);
+      return {
+        kind: 'stat', k: s.k, v: vf.text, px: vf.size, kPx: F.story ? 17 : 15,
+        col: i, cols: cols,
+        color: i === 0 ? LIME_S : (i === 1 ? GOLD_S : LIME_S)
+      };
+    });
+    var extraLine = '';
+
+    /* 칸이 3개보다 적으면 가운데로 모아 — 한 칸만 있을 때 왼쪽에 붙어 비어 보이지 않게 */
+    var bandW = Math.min(W - pad * 2, 912);
+    var bandCols = Math.max(1, Math.min(4, stats.length));
+    var slotW = bandCols >= 3 ? (bandW / bandCols) : (bandW / 3);
+    if (bandCols < 3) bandW = slotW * bandCols;
+
+    var bandTop = F.bottom - (F.story ? 330 : 320);
+    var bandLabelY = bandTop + 56;
+    var bandValueY = bandTop + 126;
+
+    return {
+      W: W, H: H, pad: pad, cx: cx, cy: cy,
+      hero: { text: heroFit.text, px: heroPx, y: heroY, rot: -0.035, level: hero.size },
+      kickerY: kickerY,
+      items: items,
+      band: {
+        x: Math.round((W - bandW) / 2), w: bandW, top: bandTop,
+        labelY: bandLabelY, valueY: bandValueY,
+        items: bandItems, extra: extraLine
+      },
+      baseY: F.H - F.safeBottom - 74
+    };
+  }
+
+  /* 문구 한 줄 — 위 짧은 선 + 큰 글씨 (포스터 타이포) */
+  function smashPhraseLine(g, it, L) {
+    var px = it.px;
     g.save();
-    if (typeof g.translate === 'function') g.translate(x, y);
-    if (rot && typeof g.rotate === 'function') g.rotate(rot);
-    g.textAlign = align === 'right' ? 'right' : 'left';
-    var fitted = fitText(g, String(v), 236, 44, 900, FONT, 20);
-    g.fillStyle = accent;
-    g.font = font(17, 800, MONO);
-    tracking(g, 3);
-    g.fillText(String(k), 0, -30);
-    tracking(g, 0);
-    g.fillStyle = '#f7ffdf';
-    g.font = font(fitted.size, 900, FONT);
-    g.shadowColor = 'rgba(0,0,0,0.45)';
-    g.shadowBlur = 12;
-    g.fillText(fitted.text, 0, 24);
-    g.shadowBlur = 0;
-    /* 라벨 위 짧은 포인트 선 */
-    g.strokeStyle = accent;
-    g.lineWidth = 2.6;
+    if (typeof g.translate === 'function') g.translate(it.x, it.y);
+    if (it.rot && typeof g.rotate === 'function') g.rotate(it.rot);
+    g.textAlign = it.align === 'right' ? 'right' : 'left';
+    g.textBaseline = 'alphabetic';
+    /* 위 짧은 포인트 선 — 라벨이 아니라 '속도선'처럼 */
+    g.save();
+    g.strokeStyle = it.color;
+    g.globalAlpha = 0.85;
+    g.lineWidth = 3.4;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(0, -52);
-    g.lineTo(30, -52);
+    g.moveTo(0, -Math.round(px * 0.90));
+    g.lineTo(it.align === 'right' ? -Math.min(58, px * 1.05) : Math.min(58, px * 1.05), -Math.round(px * 0.90));
     g.stroke();
-    g.textAlign = 'left';
+    g.restore();
+    /* 글씨 — 어두운 코트 위에서도 살아나게 그림자 */
+    g.font = font(px, 900, FONT);
+    tracking(g, it.track || 0);
+    g.shadowColor = 'rgba(0,0,0,0.66)';
+    g.shadowBlur = 20;
+    g.fillStyle = it.color;
+    g.fillText(it.text, 0, 0);
+    g.shadowBlur = 0;
+    tracking(g, 0);
     g.restore();
   }
 
-  function paintSmash(g, spec, p, F) {
-    var W = F.W, H = F.H, pad = F.pad;
-    var lime = '#c6f24e', gold = '#f2c14e', ink = '#f7ffdf';
-    var accent = (p && p.accent) ? p.accent : lime;
-    var cx = Math.round(W / 2);
-    var areaTop = F.safeTop, areaH = F.H - F.safeTop * 2;
-    var cy = Math.round(areaTop + areaH * 0.47);
+  /* 오늘 기록 띠 — 위 얇은 선 + 칸 사이 구분선 + 모노 라벨 + 큰 숫자
+   *  opts — 영상 정착 연출용: dy(아래에서 올라오기) · alpha · p(구분선 자라기 0~1) */
+  function paintSmashBand(g, L, F, opts) {
+    var b = L.band;
+    if (!b || !b.items.length) return;
+    var W = F.W;
+    var n = b.items.length;
+    var colW = b.w / n;
+    var dy = (opts && opts.dy) || 0;
+    var p = opts && opts.p != null ? opts.p : 1;
+    var alpha = opts && opts.alpha != null ? opts.alpha : 1;
 
-    /* 바탕 — 코트 위 스포트라이트 */
+    g.save();
+    g.globalAlpha = alpha;
+    if (dy && typeof g.translate === 'function') g.translate(0, dy);
+
+    /* 띠 뒤에 아주 옅은 유리판 — 배경 궤적과 숫자가 섞이지 않게 */
+    g.save();
+    var plate = g.createLinearGradient(0, b.top - 26, 0, b.valueY + 30);
+    plate.addColorStop(0, 'rgba(6,12,9,0)');
+    plate.addColorStop(0.28, 'rgba(6,12,9,0.52)');
+    plate.addColorStop(1, 'rgba(6,12,9,0.66)');
+    g.fillStyle = plate;
+    g.fillRect(0, b.top - 26, F.W, b.valueY + 30 - (b.top - 26));
+    g.restore();
+
+    /* 위 얇은 선 + 왼쪽 포인트 선 */
+    g.save();
+    g.strokeStyle = 'rgba(247,255,223,0.18)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(b.x, b.top);
+    g.lineTo(b.x + b.w, b.top);
+    g.stroke();
+    g.strokeStyle = LIME_S;
+    g.lineWidth = 4;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(b.x, b.top);
+    g.lineTo(b.x + 72, b.top);
+    g.stroke();
+    /* 칸 구분선 — p 만큼만 자라 오름 */
+    for (var d = 1; d < n; d++) {
+      var dTop = b.top + 26;
+      g.strokeStyle = 'rgba(247,255,223,0.12)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(b.x + colW * d, dTop);
+      g.lineTo(b.x + colW * d, dTop + (b.valueY + 14 - dTop) * p);
+      g.stroke();
+    }
+    g.restore();
+
+    b.items.forEach(function (it) {
+      var x0 = b.x + colW * it.col + (it.col === 0 ? 0 : 26);
+      g.save();
+      g.textAlign = 'left';
+      g.textBaseline = 'alphabetic';
+      /* 라벨 */
+      g.fillStyle = it.color;
+      g.globalAlpha = alpha * 0.94;
+      g.font = font(it.kPx, 800, MONO);
+      tracking(g, 2.6);
+      g.fillText(it.k, x0, b.labelY);
+      tracking(g, 0);
+      g.globalAlpha = alpha;
+      /* 숫자 */
+      g.font = font(it.px, 900, FONT);
+      tracking(g, -Math.round(it.px * 0.025));
+      g.shadowColor = 'rgba(0,0,0,0.55)';
+      g.shadowBlur = 16;
+      g.fillStyle = INK_S;
+      g.fillText(it.v, x0, b.valueY);
+      g.shadowBlur = 0;
+      tracking(g, 0);
+      g.restore();
+    });
+
+    /* 남는 기록 — 띠 아래 모노 한 줄 */
+    if (b.extra) {
+      g.save();
+      g.textAlign = 'left';
+      g.fillStyle = 'rgba(247,255,223,0.56)';
+      g.font = font(19, 600, MONO);
+      tracking(g, 1.2);
+      var ef = fitText(g, b.extra, b.w, 19, 600, MONO, 13);
+      g.fillText(ef.text, b.x, b.valueY + 56);
+      tracking(g, 0);
+      g.restore();
+    }
+    g.restore();
+  }
+
+  /* 퍼져 나온 자취 — 중심 쪽으로 짧은 속도선 3줄 */
+  function smashTrail(g, it, L) {
+    var ax = it.x, ay = it.y - (it.h || 40) * 0.34;
+    var dx = L.cx - ax, dy = L.cy - ay;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / len, uy = dy / len;
+    var nx = -uy, ny = ux;
+    for (var i = 0; i < 3; i++) {
+      var off = (i - 1) * 14;
+      var l0 = 30 + i * 8, l1 = l0 + 58 + (i % 2) * 30;
+      g.save();
+      g.globalAlpha = 0.18 - i * 0.03;
+      g.strokeStyle = it.color;
+      g.lineWidth = 3 - i * 0.6;
+      g.beginPath();
+      g.moveTo(ax + ux * l0 + nx * off, ay + uy * l0 + ny * off);
+      g.lineTo(ax + ux * l1 + nx * off, ay + uy * l1 + ny * off);
+      g.stroke();
+      g.restore();
+    }
+  }
+
+  function paintSmashItem(g, it, L) {
+    if (!it) return;
+    if (it.kind === 'stat') return;   /* 기록은 paintSmashBand 가 띠로 그립니다 */
+    smashPhraseLine(g, it, L);
+  }
+
+  /* 중심 문구(첫 줄) — 위 모노 라벨 + 큰 글씨 + 짧은 라임 선
+   *  · 카드와 버스트 영상이 같은 함수를 씁니다(영상은 이 블록만 따로 키워 그립니다). */
+  function paintSmashHero(g, spec, p, F, L) {
+    var W = F.W, cx = L.cx, hero = L.hero;
+    var accent = (p && p.accent) ? p.accent : LIME_S;
+    g.save();
+    g.textAlign = 'center';
+    g.fillStyle = accent;
+    g.font = font(20, 900, MONO);
+    tracking(g, 6.5);
+    g.fillText('SMASH DAY', cx, L.kickerY);
+    tracking(g, 0);
+    g.restore();
+    g.save();
+    if (typeof g.translate === 'function') g.translate(cx, hero.y);
+    if (typeof g.rotate === 'function') g.rotate(hero.rot);
+    g.textAlign = 'center';
+    g.textBaseline = 'alphabetic';
+    g.font = font(hero.px, 900, FONT);
+    tracking(g, -Math.round(hero.px * 0.035 * 10) / 10);
+    /* 네온처럼 은은한 라임 발광 + 아래쪽 얇은 그림자 */
+    g.shadowColor = 'rgba(198,242,78,0.42)';
+    g.shadowBlur = 46;
+    g.fillStyle = INK_S;
+    g.fillText(hero.text, 0, 0);
+    g.shadowColor = 'rgba(0,0,0,0.55)';
+    g.shadowBlur = 8;
+    g.shadowOffsetY = 3;
+    g.fillText(hero.text, 0, 0);
+    g.shadowBlur = 0;
+    g.shadowOffsetY = 0;
+    tracking(g, 0);
+    /* 아래 짧은 라임 선 — 문구에 밑줄 대신 액센트 */
+    var uw = Math.min(hero.px * 2.4, W * 0.28);
+    g.save();
+    g.strokeStyle = accent;
+    g.globalAlpha = 0.92;
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(-uw / 2, Math.round(hero.px * 0.46));
+    g.lineTo(uw / 2, Math.round(hero.px * 0.46));
+    g.stroke();
+    g.restore();
+    /* 문구 아래 한 줄 — 어디서·누구와 뛰었는지 (모노 캡션) */
+    var dek = [(spec || {}).gymName || '', (spec || {}).meta || ''].filter(Boolean).join('  ·  ');
+    if (dek) {
+      g.fillStyle = 'rgba(247,255,223,0.50)';
+      g.font = font(20, 600, MONO);
+      tracking(g, 2.4);
+      var df = fitText(g, dek, W * 0.66, 20, 600, MONO, 12);
+      g.fillText(df.text, 0, Math.round(hero.px * 1.02));
+      tracking(g, 0);
+    }
+    g.restore();
+  }
+
+  /* 바탕 — 코트 위 스포트라이트 + 폭발 궤적 (문구 자리는 비워 둡니다) */
+  function paintSmashBackdrop(g, spec, p, F, L) {
+    var W = F.W, H = F.H;
+    var accent = (p && p.accent) ? p.accent : LIME_S;
+    var cx = L.cx, cy = L.cy;
+
     var bg = g.createLinearGradient(0, 0, W * 0.35, H);
-    bg.addColorStop(0, '#0c1712');
+    bg.addColorStop(0, '#0d1813');
     bg.addColorStop(0.55, '#070c0a');
     bg.addColorStop(1, '#04070a');
     g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
-    var glow = g.createRadialGradient(cx, cy, 12, cx, cy, W * 0.80);
-    glow.addColorStop(0, 'rgba(198,242,78,0.20)');
-    glow.addColorStop(0.42, 'rgba(198,242,78,0.05)');
+    var glow = g.createRadialGradient(cx, cy, 12, cx, cy, W * 0.82);
+    glow.addColorStop(0, 'rgba(198,242,78,0.22)');
+    glow.addColorStop(0.38, 'rgba(198,242,78,0.06)');
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = glow;
     g.fillRect(0, 0, W, H);
 
-    /* 코트 사선 */
-    g.strokeStyle = 'rgba(198,242,78,0.08)';
+    /* 코트 사선 — 아주 옅게 */
+    g.save();
+    g.strokeStyle = 'rgba(198,242,78,0.06)';
     g.lineWidth = 2;
     for (var c = 0; c < 5; c++) {
       g.beginPath();
@@ -3137,126 +3497,140 @@
       g.lineTo(200 + c * 270, 0);
       g.stroke();
     }
+    g.restore();
 
-    /* 빛줄기 — 중심에서 사방으로 */
-    for (var r = 0; r < 18; r++) {
-      var a = r * Math.PI * 2 / 18 + 0.1;
-      wedge(g, cx, cy, a, 0.028, W * 0.86, r % 3 === 0 ? gold : lime, r % 2 ? 0.05 : 0.085);
+    /* 폭발 궤적 — 가는 빛줄기만. 굵은 부채꼴은 배경을 칙칙하게 만들어 걷어냈습니다. */
+    for (var r = 0; r < 24; r++) {
+      var a = r * Math.PI * 2 / 24 + 0.09;
+      var len0 = W * (0.40 + (r % 4) * 0.09);
+      var len1 = W * (0.86 + (r % 3) * 0.10);
+      g.save();
+      g.globalAlpha = (r % 4 === 0) ? 0.16 : 0.09;
+      g.strokeStyle = r % 5 === 0 ? GOLD_S : (r % 3 === 0 ? INK_S : accent);
+      g.lineWidth = r % 4 === 0 ? 4 : 2;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * len0, cy + Math.sin(a) * len0 * 0.96);
+      g.lineTo(cx + Math.cos(a) * len1, cy + Math.sin(a) * len1 * 0.96);
+      g.stroke();
+      g.restore();
     }
 
-    /* 충격파 링 3겹 */
+    /* 충격파 고리 2겹 — 문구 바깥을 지나갑니다 */
     var rings = [
-      { r: 132, w: 12, c: lime, al: 0.92 },
-      { r: 222, w: 7, c: gold, al: 0.66 },
-      { r: 322, w: 3.4, c: 'rgba(247,255,223,0.72)', al: 0.46 }
+      { r: Math.round(W * 0.47), w: 2.6, c: accent, al: 0.30 },
+      { r: Math.round(W * 0.57), w: 1.6, c: 'rgba(247,255,223,0.9)', al: 0.16 }
     ];
     rings.forEach(function (ring) {
+      g.save();
       g.beginPath();
       g.arc(cx, cy, ring.r, 0, Math.PI * 2);
       g.strokeStyle = ring.c;
       g.globalAlpha = ring.al;
       g.lineWidth = ring.w;
       g.stroke();
-      g.globalAlpha = 1;
+      g.restore();
     });
 
-    /* 날카로운 파편 16개 */
-    for (var s = 0; s < 16; s++) {
-      var sa = s * Math.PI * 2 / 16 + 0.19;
-      shardQuad(g, cx, cy, sa, 120 + (s % 4) * 14, 118 + (s % 5) * 30, 7 + (s % 3) * 3,
-        s % 3 === 0 ? gold : (s % 3 === 1 ? lime : '#f7ffdf'), 0.48 + (s % 3) * 0.16);
+    /* 파편 — 고리 바깥에서만, 짧고 날카롭게 */
+    for (var s = 0; s < 12; s++) {
+      var sa = s * Math.PI * 2 / 12 + 0.19;
+      shardQuad(g, cx, cy, sa, W * 0.64 + (s % 4) * 26, 30 + (s % 5) * 22, 4 + (s % 3) * 2.2,
+        s % 3 === 0 ? GOLD_S : (s % 3 === 1 ? accent : '#f7ffdf'), 0.20 + (s % 3) * 0.09);
     }
 
-    /* 번개·크랙 라인 */
-    for (var k = 0; k < 6; k++) {
-      crackLine(g, cx, cy, k * Math.PI * 2 / 6 + 0.34, 196 + (k % 3) * 56, 26, k % 2 ? lime : '#f7ffdf', 2.4);
-    }
+    /* 가장자리를 살짝 눌러 시선이 가운데로 (비네트) */
+    var vig = g.createRadialGradient(cx, cy, W * 0.34, cx, cy, W * 0.92);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.52)');
+    g.fillStyle = vig;
+    g.fillRect(0, 0, W, H);
 
-    /* bm-v1.123.0 — 카드 아래쪽에 아주 옅게 겹쳐 그리던 맥락 없는 큰 숫자를 걷어냈습니다.
-     *  운동 시간(65)처럼 맥락 없는 숫자 하나만 크게 떠 보여 '잔여 숫자'로 읽혔기 때문입니다.
-     *  수치는 이미 사방의 타이포 칩(운동 시간 · 컨디션 · 강도 · 오늘 집중)으로 읽히고,
-     *  아래쪽은 빛줄기 · 친구 코드 · 브랜드 줄이 채웁니다. */
-
-    /* 임팩트 플래시 — 라켓 뒤에 깔아 라켓이 플래시를 뚫고 나오는 느낌으로 */
-    var flash = g.createRadialGradient(cx, cy, 2, cx, cy, 190);
-    flash.addColorStop(0, 'rgba(255,255,255,0.50)');
-    flash.addColorStop(0.30, 'rgba(247,255,223,0.20)');
-    flash.addColorStop(1, 'rgba(247,255,223,0)');
-    g.fillStyle = flash;
+    /* 중심 열점 — 폭발이 막 지나간 자리의 따뜻한 빛 */
+    var core = g.createRadialGradient(cx, cy, 2, cx, cy, W * 0.40);
+    core.addColorStop(0, 'rgba(255,255,255,0.22)');
+    core.addColorStop(0.24, 'rgba(247,255,223,0.08)');
+    core.addColorStop(1, 'rgba(247,255,223,0)');
+    g.fillStyle = core;
     g.beginPath();
-    g.arc(cx, cy, 190, 0, Math.PI * 2);
+    g.arc(cx, cy, W * 0.40, 0, Math.PI * 2);
     g.fill();
+  }
 
-    /* 라켓 — 고른 색 그대로, 스매시 순간의 기울기 (어두운 프레임도 보이게 테두리에 빛) */
-    if (spec.showRacket !== false && BM.racketcustom) {
-      var size = Math.min(W * 0.58, 640);
-      /* 스윙 잔상 — 같은 라켓을 조금씩 다른 각도로 아주 옅게 겹쳐 속도감을 냅니다 */
-      BM.racketcustom.drawRacket(g, cx - 26, cy + 152, size, spec.racket, { level: 'prime', rot: -0.70, alpha: 0.16, rim: false });
-      BM.racketcustom.drawRacket(g, cx + 18, cy + 148, size, spec.racket, { level: 'prime', rot: -0.26, alpha: 0.12, rim: false });
-      BM.racketcustom.drawRacket(g, cx, cy + 150, size, spec.racket, { level: 'prime', rot: -0.48, alpha: 0.99, rim: true });
-    }
+  function paintSmash(g, spec, p, F) {
+    var W = F.W, H = F.H, pad = F.pad;
+    var accent = (p && p.accent) ? p.accent : LIME_S;
+    var L = smashLayout(spec, F, g);
+    var cx = L.cx, hero = L.hero;
 
-    /* 임팩트 슬래시 — 라켓이 맞은 자리를 가로지르는 짧은 빛 3줄 */
+    paintSmashBackdrop(g, spec, p, F, L);
+
+    /* 글씨 뒤만 살짝 눌러 둡니다(가운데 문구가 빛 위에서도 또렷하게) */
     g.save();
-    if (typeof g.translate === 'function') g.translate(cx, cy);
-    for (var sl = 0; sl < 3; sl++) {
-      var ang = -0.62 + sl * 0.16;
-      var len2 = 214 - sl * 26;
-      g.beginPath();
-      g.moveTo(Math.cos(ang) * -len2, Math.sin(ang) * -len2);
-      g.lineTo(Math.cos(ang) * len2, Math.sin(ang) * len2);
-      g.strokeStyle = sl === 1 ? 'rgba(198,242,78,0.85)' : 'rgba(255,255,255,0.7)';
-      g.lineWidth = 3.2 - sl * 0.6;
-      g.stroke();
+    if (g.translate && g.scale) {
+      g.translate(cx, hero.y - hero.px * 0.26);
+      g.scale(1, 0.46);
     }
+    var pool = g.createRadialGradient(cx, hero.y - hero.px * 0.26, 10, cx, hero.y - hero.px * 0.26, Math.max(340, W * 0.44));
+    pool.addColorStop(0, 'rgba(2,5,4,0.78)');
+    pool.addColorStop(0.55, 'rgba(2,5,4,0.40)');
+    pool.addColorStop(1, 'rgba(2,5,4,0)');
+    g.fillStyle = pool;
+    g.beginPath();
+    g.arc(cx, hero.y - hero.px * 0.26, Math.max(340, W * 0.44), 0, Math.PI * 2);
+    g.fill();
     g.restore();
 
-    /* 상단 — 워드마크 · 날짜 */
+    /* 퍼져 나온 자취 — 문구 뒤에만 아주 옅게 */
+    L.items.forEach(function (it) { if (it.kind === 'phrase') smashTrail(g, it, L); });
+
+    /* ── 중심 문구 ── */
+    paintSmashHero(g, spec, p, F, L);
+
+    /* ── 사방의 문구 ── */
+    L.items.forEach(function (it) { paintSmashItem(g, it, L); });
+
+    /* ── 오늘 기록 띠 ── */
+    paintSmashBand(g, L, F);
+
+    /* ── 상단 워드마크 · 날짜 · 라켓 이름 ── */
+    g.save();
     g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    var brand = 'SHUTTLIX';
     g.fillStyle = 'rgba(247,255,223,0.72)';
     tracking(g, 7);
     g.font = font(24, 800, FONT);
-    var brand = 'SHUTTLIX';
     g.fillText(brand, pad, F.safeTop + 58);
     tracking(g, 0);
+    /* 워드마크 아래 — 오늘 뛴 곳 (모노 한 줄) */
+    if (spec.gymName) {
+      g.fillStyle = 'rgba(247,255,223,0.40)';
+      g.font = font(16, 600, MONO);
+      tracking(g, 1.6);
+      var gf = fitText(g, spec.gymName, W * 0.40, 16, 600, MONO, 11);
+      g.fillText(gf.text, pad, F.safeTop + 88);
+      tracking(g, 0);
+    }
     g.textAlign = 'right';
     g.fillStyle = 'rgba(247,255,223,0.56)';
     g.font = font(21, 500, MONO);
     tracking(g, 1.4);
     g.fillText(spec.date || spec.top || '', W - pad, F.safeTop + 58);
     tracking(g, 0);
-    g.textAlign = 'left';
+    /* 라켓 그림 대신 한 줄 — 어떤 라켓으로 쳤는지는 이름으로만 남깁니다 */
+    var tag = spec.racketTag;
+    if (spec.showRacket !== false && tag && tag.badges) {
+      g.fillStyle = 'rgba(247,255,223,0.34)';
+      g.font = font(15, 700, MONO);
+      tracking(g, 1.2);
+      var myFit = fitText(g, 'MY RACKET · ' + tag.badges, W * 0.52, 15, 700, MONO, 11);
+      g.fillText(myFit.text, W - pad, F.safeTop + 88);
+      tracking(g, 0);
+    }
+    g.restore();
 
-    /* 제목 — 오늘의 문구 */
-    var title = phraseText(spec.phrase) || '오늘의 스매시';
-    g.textAlign = 'center';
-    g.fillStyle = lime;
-    tracking(g, 6);
-    g.font = font(20, 900, MONO);
-    g.fillText('SMASH DAY', cx, F.safeTop + 128);
-    tracking(g, -1.2);
-    var tf = fitText(g, title, W - pad * 2, 54, 900, FONT, 28);
-    g.fillStyle = ink;
-    g.font = font(tf.size, 900, FONT);
-    g.fillText(tf.text, cx, F.safeTop + 190);
-    tracking(g, 0);
-    g.textAlign = 'left';
-
-    /* 오늘의 수치 — 사방으로 퍼진 타이포 (박스 없이) */
-    var items = spec.smashItems || [];
-    var spot = [
-      { x: pad + 10, y: cy - 214, r: -0.06, al: 'left' },
-      { x: W - pad - 10, y: cy - 244, r: 0.05, al: 'right' },
-      { x: pad + 10, y: cy + 236, r: 0.05, al: 'left' },
-      { x: W - pad - 10, y: cy + 266, r: -0.05, al: 'right' }
-    ];
-    items.slice(0, 4).forEach(function (it, i) {
-      var sp = spot[i];
-      smashChip(g, sp.x, sp.y, it.k, it.v, sp.r, i % 2 ? gold : accent, sp.al);
-    });
-
-    /* 맨 아래 — 얇은 선 + 친구 코드 · 브랜드 */
-    var baseY = F.H - F.safeBottom - 74;
+    /* ── 맨 아래 — 얇은 선 + 친구 코드 · 브랜드 ── */
+    var baseY = L.baseY;
     g.save();
     g.strokeStyle = 'rgba(247,255,223,0.16)';
     g.lineWidth = 1.4;
@@ -3265,9 +3639,13 @@
     g.lineTo(W - pad, baseY - 66);
     g.stroke();
     g.restore();
+
     var code = spec.showCode !== false ? (spec.friendCode || '') : '';
-    g.fillStyle = 'rgba(6,11,9,0.72)';
     var label = code || 'MINTON DAILY';
+    g.save();
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = 'rgba(6,11,9,0.72)';
     g.font = font(32, 900, FONT);
     var lw2 = g.measureText(label).width;
     if (code) {
@@ -3278,7 +3656,7 @@
       roundRect(g, pad, baseY - 40, lw2 + 60, 72, 36);
       g.stroke();
     }
-    g.fillStyle = code ? ink : 'rgba(247,255,223,0.7)';
+    g.fillStyle = code ? INK_S : 'rgba(247,255,223,0.7)';
     g.fillText(label, pad + (code ? 30 : 0), baseY + 8);
     g.textAlign = 'right';
     g.fillStyle = 'rgba(247,255,223,0.5)';
@@ -3286,8 +3664,10 @@
     g.font = font(19, 800, MONO);
     g.fillText(brand, W - pad, baseY + 6);
     tracking(g, 0);
-    g.textAlign = 'left';
+    g.restore();
   }
+
+
 
   /* spec → 캔버스 (캔버스가 없으면 null) */
   function draw(canvas, spec, cb) {
@@ -3440,6 +3820,9 @@
       ink: inkById(prefs.ink).id,
       phrase: phraseText(prefs.phrase) || DEFAULT_PHRASE,
       phraseComp: phraseText(prefs.phraseComp) || DEFAULT_PHRASE,
+      /* bm-v1.186.0 — 내 문구 여러 개: 첫 줄 크기 + 추가한 줄들(최대 3줄) */
+      phraseSize: lineSizeById(prefs.phraseSize).id,
+      lines: linesOf(prefs),
       /* 12/12 12:00 점검 — [직접 쓰기]를 눌렀을 때만 직접 입력칸을 엽니다 */
       phraseEdit: false,
       /* 글씨 위치는 마지막에 고른 값을 기억합니다 (기본 '아래' = 예전과 같음) */
@@ -3510,6 +3893,20 @@
     });
   }
 
+  /* 카드 문구 목록 — 첫 줄(카드 문구) + 추가한 줄들 (bm-v1.186.0)
+   *  대회 인증 카드는 제목이 하나뿐이라 첫 줄만 씁니다. */
+  function lineListOf() {
+    if (ui && ui.mode === 'comp') {
+      return [{ text: phraseText(ui.phraseComp) || DEFAULT_PHRASE, size: DEFAULT_LINE_SIZE }];
+    }
+    var out = [{ text: phraseText(ui && ui.phrase) || DEFAULT_PHRASE, size: lineSizeById(ui && ui.phraseSize).id }];
+    ((ui && ui.lines) || []).forEach(function (l) {
+      var t = phraseText(l && l.text);
+      if (t && out.length < MAX_LINES) out.push({ text: t, size: lineSizeById(l && l.size).id });
+    });
+    return out;
+  }
+
   /* card spec — 그리기에 필요한 값만 (사진은 Image) */
   function specOf(ctx) {
     var state = ctx && ctx.store ? ctx.store.state : {};
@@ -3548,6 +3945,9 @@
       racketLevel: BM.racketcustom ? BM.racketcustom.conditionOf(state).level : 'ok',
       /* bm-v1.112.0 — 장착 세트·히든 발견 수·그립 각인을 한 덩어리로 (꺼져 있으면 그리지 않음) */
       racketTag: racketTagOf(state),
+      /* bm-v1.186.0 — 내 문구 여러 개(첫 줄 포함) · 줄마다 크기 4단 */
+      phrases: lineListOf(),
+      phraseSize: lineSizeById(ui.phraseSize).id,
       friendCode: BM.racketcustom ? BM.racketcustom.shareInfo(state).label : '',
       pointsToday: BM.racketcustom ? BM.racketcustom.pointsToday(state) : 0
     };
@@ -3627,18 +4027,24 @@
     var underLine = labelBits.join(' · ');
     if (!primary) underLine = condText ? '컨디션 ' + condText : (day || '');
 
-    /* bm-v1.80.0 — 스매시 임팩트 카드에 사방으로 퍼질 오늘의 수치 */
+    /* bm-v1.80.0 — 스매시 임팩트 카드에 사방으로 퍼질 오늘의 기록
+     * bm-v1.186.0 — 전적(2승 1패)을 '운동 시간' 바로 뒤에, 컨디션·강도는 뒤로. */
     var smashItems = [];
     if (rec && rec.minutes) smashItems.push({ k: '운동 시간', v: rec.minutes + '분' });
-    if (rec && rec.cond != null && rec.cond !== '') smashItems.push({ k: '컨디션', v: rec.cond + '점' });
-    if (rec && rec.intensity) smashItems.push({ k: '강도', v: String(rec.intensity) });
+    var smashRecord = tally.count
+      ? [tally.wins ? tally.wins + '승' : '', tally.losses ? tally.losses + '패' : '',
+         tally.draws ? tally.draws + '무' : ''].filter(Boolean).join(' ')
+      : '';
+    if (smashRecord) smashItems.push({ k: '전적', v: smashRecord });
     var smashFocus = (rec && ((rec.weakness || [])[0] || (rec.done || [])[0])) || '';
     if (smashFocus) smashItems.push({ k: '오늘 집중', v: smashFocus });
+    if (rec && rec.cond != null && rec.cond !== '') smashItems.push({ k: '컨디션', v: rec.cond + '점' });
+    if (rec && rec.intensity) smashItems.push({ k: '강도', v: String(rec.intensity) });
     if (!smashItems.length) smashItems.push({ k: '오늘의 훈련', v: doneText || '배드민턴' });
 
     return mix(base, {
       mode: 'today', title: '오늘 운동',
-      smashItems: smashItems.slice(0, 4),
+      smashItems: smashItems.slice(0, 6),
       phrase: phrase,
       top: topBits.join(' · '),
       kicker: primary ? primary.label : (fallbackBig ? fallbackBig.label : ''),
@@ -3713,6 +4119,16 @@
     chips += '<button type="button" class="chip sc__phrasechip' + (customOn ? ' is-on' : '') + '" data-sc-phrase="custom" ' +
       'aria-pressed="' + (customOn ? 'true' : 'false') + '">직접 쓰기</button>';
     var openInput = customOn || !!ui.phraseEdit;
+    /* bm-v1.186.0 — 첫 줄 크기 4단 (스매시 카드에서 이 크기로 커집니다) */
+    var sizeRow = comp ? '' : '<div class="sc__sizerow">' +
+      '<span class="sc__sizelabel">첫 줄 크기</span>' +
+      '<div class="chips sc__sizes" role="group" aria-label="첫 줄 글씨 크기">' +
+      LINE_SIZES.map(function (z) {
+        var on = lineSizeById(ui.phraseSize).id === z.id;
+        return '<button type="button" class="chip sc__sizechip' + (on ? ' is-on' : '') + '"' +
+          ' data-sc-linesize="-1" data-size="' + z.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+          ' title="' + U.esc(z.name + ' · ' + z.note) + '">' + U.esc(z.name) + '</button>';
+      }).join('') + '</div></div>';
     return '<div class="field sc__phrase">' +
       '<div class="field__label"><span>' + (comp ? '카드 제목' : '카드 문구') + '</span>' +
       '<small data-sc-phrase-count>' + cur.length + '/' + PHRASE_MAX + '</small></div>' +
@@ -3720,7 +4136,58 @@
       '<input type="text" class="sc__phraseinput" data-sc-field="' + (comp ? 'phraseComp' : 'phrase') + '" ' +
       'maxlength="' + PHRASE_MAX + '" placeholder="카드에 넣을 문구 (24자까지)" ' +
       'aria-label="카드 문구 직접 입력" value="' + U.esc(cur) + '"' + (openInput ? '' : ' hidden') + '>' +
+      sizeRow +
       '</div>';
+  }
+
+  /* 내 문구 여러 개 — [+ 문구 추가]로 3줄까지 (모두 4줄) · 줄마디 크기 4단 (bm-v1.186.0)
+   *  · 첫 줄은 위 '카드 문구'에서 고치고, 여기서는 둘째 줄부터 더합니다.
+   *  · 4줄이 차면 안내로 바꿔 더 누를 곳이 없다는 걸 바로 보이게 합니다(Day 24 빈 상태 습관). */
+  function sizeChips(idx, cur) {
+    return LINE_SIZES.map(function (z) {
+      var on = cur === z.id;
+      return '<button type="button" class="chip sc__sizechip' + (on ? ' is-on' : '') + '"' +
+        ' data-sc-linesize="' + idx + '" data-size="' + z.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        ' title="' + U.esc(z.name + ' · ' + z.note) + '">' + U.esc(z.name) + '</button>';
+    }).join('');
+  }
+
+  function phraseLineRow(i, line) {
+    var n = i + 2;
+    return '<div class="sc__linerow" data-sc-linerow="' + i + '">' +
+      '<span class="sc__linenum" aria-hidden="true">' + n + '</span>' +
+      '<input type="text" class="sc__lineinput" data-sc-line="' + i + '" maxlength="' + PHRASE_MAX + '" ' +
+        'value="' + U.esc(line.text || '') + '" placeholder="예: 오늘은 풋워크 3시간" aria-label="' + n + '번째 문구">' +
+      '<div class="chips sc__linesizes" role="group" aria-label="' + n + '번째 문구 글씨 크기">' +
+        sizeChips(i, lineSizeById(line.size).id) + '</div>' +
+      '<button type="button" class="sc__linedel" data-sc-linedel="' + i + '" aria-label="' + n + '번째 문구 지우기">' + BM.ui.icon('trash') + '</button>' +
+      '</div>';
+  }
+
+  function phraseLinesBlock() {
+    if (ui.mode === 'comp') return '';
+    var lines = ui.lines || [];
+    var total = 1 + lines.length;
+    var head = '<div class="field__label"><span>내 문구 더 쓰기</span>' +
+      '<small>' + total + ' / ' + MAX_LINES + '줄 · 카드에서 사방으로 퍼져요</small></div>';
+    var body = lines.length
+      ? lines.map(function (l, i) { return phraseLineRow(i, l); }).join('')
+      : '<p class="hint sc__lineempty">아직 더 쓴 문구가 없어요. <b>+ 문구 추가</b>로 오늘의 한마디를 얹어 보세요.</p>';
+    var add = (lines.length + 1 < MAX_LINES)
+      ? '<button type="button" class="sc__lineadd" data-sc-lineadd>' + BM.ui.icon('plus') + '<span>문구 추가</span></button>'
+      : '<p class="hint sc__linefull">4줄까지 쓸 수 있어요 · 한 줄을 지우면 더 쓸 수 있어요.</p>';
+    return '<div class="field sc__lines" data-sc-linesbox>' + head + body + add +
+      '<p class="hint sc__lineshint">첫 줄은 위 <b>카드 문구</b>와 같아요 · 스매시 임팩트·버스트 영상에서 크기대로 퍼지고, 다른 디자인은 제목 줄에 이어 붙습니다.</p></div>';
+  }
+
+  /* 문구 줄 목록만 다시 그립니다 — 시트를 새로 그리지 않아 펼친 '세부 옵션'과 스크롤이 유지됩니다 */
+  function syncLines(node) {
+    if (!node) return;
+    var box = node.querySelector('[data-sc-linesbox]');
+    if (!box) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = phraseLinesBlock();
+    if (wrap.firstElementChild) box.parentNode.replaceChild(wrap.firstElementChild, box);
   }
 
   /* 스티커 글씨 색 3종 — 스티커(투명) 디자인에서만 (bm-v1.73.0) */
@@ -3876,7 +4343,7 @@
 
   function hintOf(design, ratio) {
     if (design === 'sticker') return '투명 PNG라 내 사진·스토리 위에 그대로 붙일 수 있어요.';
-    if (design === 'smash') return '내 라켓이 터지며 오늘 수치가 퍼지는 카드예요 · 사진 없이도 꽉 차요.';
+    if (design === 'smash') return '내 라켓이 셔틀을 때린 직후 — 오늘 기록과 내 문구가 사방으로 퍼지는 카드예요 · 사진 없이도 꽉 차요.';
     if (ratio === 'story') return '스토리는 위·아래 220px를 비워 프로필·답장창에 가리지 않아요.';
     return '피드 4:5예요. 스토리에 올리려면 비율을 스토리로 바꿔 주세요.';
   }
@@ -4038,7 +4505,7 @@
       '<span class="sc__smashart" aria-hidden="true">' +
       (BM.racketcustom ? BM.racketcustom.svg(BM.racketcustom.customOf(state.me), { level: 'prime' }) : '') + '</span>' +
       '<span class="sc__smashtx"><b>스매시 임팩트 <i>NEW</i></b>' +
-      '<small>내 라켓이 터지며 오늘 운동이 사방으로 · 친구 코드까지</small></span>' +
+      '<small>터진 직후 — 오늘 기록과 내 문구가 사방으로 · 글씨 크기까지</small></span>' +
       '<span class="sc__smashsw" aria-hidden="true">' + (smash ? '켜짐' : '켜기') + '</span></button>';
 
     /* bm-v1.152.0 — 🎬 버스트 영상 (내 라켓이 셔틀을 때리는 순간 → 오늘 운동, 4초 9:16)
@@ -4178,6 +4645,7 @@
         shadePicks +
         filmPick +
         phraseBlock(ui.mode) +
+        phraseLinesBlock() +
         extraPhraseBlock(ctx) +
         (ui.mode === 'today' ? todayFields : '') +
         colorPicks +
@@ -4577,6 +5045,59 @@
             repaint();
             return;
           }
+          /* bm-v1.186.0 — 내 문구 여러 개: 추가 · 삭제 · 줄마다 크기 4단 */
+          if (ev.target.closest('[data-sc-lineadd]')) {
+            ev.preventDefault();
+            ui.lines = (ui.lines || []).slice();
+            if (ui.lines.length + 1 < MAX_LINES) {
+              ui.lines.push({ text: '', size: DEFAULT_LINE_SIZE });
+              writePrefs({ lines: ui.lines });
+            }
+            BM.ui.haptic(8);
+            syncLines(node);
+            repaint();
+            return;
+          }
+          var delLine = ev.target.closest('[data-sc-linedel]');
+          if (delLine) {
+            ev.preventDefault();
+            var dli = Number(delLine.getAttribute('data-sc-linedel'));
+            ui.lines = (ui.lines || []).slice();
+            if (isNaN(dli) === false) ui.lines.splice(dli, 1);
+            writePrefs({ lines: ui.lines });
+            BM.ui.haptic(10);
+            syncLines(node);
+            repaint();
+            return;
+          }
+          var sizeBtn = ev.target.closest('[data-sc-linesize]');
+          if (sizeBtn) {
+            ev.preventDefault();
+            var szi = Number(sizeBtn.getAttribute('data-sc-linesize'));
+            var szd = lineSizeById(sizeBtn.getAttribute('data-size')).id;
+            if (szi < 0) {
+              ui.phraseSize = szd;
+              writePrefs({ phraseSize: szd });
+            } else {
+              ui.lines = (ui.lines || []).slice();
+              if (ui.lines[szi]) {
+                ui.lines[szi] = { text: ui.lines[szi].text, size: szd };
+                writePrefs({ lines: ui.lines });
+              }
+            }
+            BM.ui.haptic(6);
+            /* 같은 그룹의 칩 상태만 바꿔 — 입력 포커스를 잃지 않게 */
+            var grp = sizeBtn.parentNode;
+            if (grp && grp.querySelectorAll) {
+              Array.prototype.forEach.call(grp.querySelectorAll('[data-sc-linesize]'), function (b) {
+                var onz = lineSizeById(b.getAttribute('data-size')).id === szd;
+                b.classList.toggle('is-on', onz);
+                b.setAttribute('aria-pressed', onz ? 'true' : 'false');
+              });
+            }
+            repaint();
+            return;
+          }
           var ph = ev.target.closest('[data-sc-phrase]');
           if (ph) {
             ev.preventDefault();
@@ -4916,6 +5437,17 @@
             return;
           }
           var f = ev.target.closest('[data-sc-field]');
+          /* bm-v1.186.0 — 내 문구 줄 입력을 그대로 반영 (글자에는 손대지 않음) */
+          var lineIn = ev.target.closest('[data-sc-line]');
+          if (lineIn) {
+            var lii = Number(lineIn.getAttribute('data-sc-line'));
+            ui.lines = (ui.lines || []).slice();
+            if (ui.lines[lii]) {
+              ui.lines[lii] = { text: lineIn.value, size: ui.lines[lii].size };
+            }
+            repaint();
+            return;
+          }
           if (!f) return;
           var name = f.getAttribute('data-sc-field');
           ui[name] = f.value;
@@ -4939,6 +5471,11 @@
             ui.recordId = vid;
             if (BM.ui && BM.ui.haptic) BM.ui.haptic(8);
             refresh();
+            return;
+          }
+          /* bm-v1.186.0 — 내 문구 줄은 입력을 마칠 때 기기에 저장 */
+          if (ev.target.closest('[data-sc-line]')) {
+            writePrefs({ lines: ui.lines || [] });
             return;
           }
           /* 파트너·라이벌 이름이 정해지면 전적·맞춤 도발 칩을 새로 만듭니다 */
@@ -4984,6 +5521,11 @@
     filmCaption: filmCaption, paintFilm: paintFilm, paintSticker: paintSticker, paintSmash: paintSmash,
     /* bm-v1.112.0 — '내 3D 라켓 함께 담기': 카드 시트와 일지 저장 스트립이 같은 설정을 씁니다 */
     paintRacketTag: paintRacketTag, racketTagOf: racketTagOf, racketTagBox: racketTagBox,
+    /* bm-v1.186.0 — 내 문구 여러 개 · 크기 4단 · 스매시 배치(카드와 영상이 함께 씀) */
+    LINE_SIZES: LINE_SIZES, MAX_LINES: MAX_LINES, DEFAULT_LINE_SIZE: DEFAULT_LINE_SIZE,
+    lineSizeById: lineSizeById, sizeK: sizeK, linesOf: linesOf, lineListOf: lineListOf,
+    smashPhrases: smashPhrases, smashLayout: smashLayout, paintSmashItem: paintSmashItem,
+    paintSmashBackdrop: paintSmashBackdrop, paintSmashBand: paintSmashBand, paintSmashHero: paintSmashHero,
     racketOn: function () {
       /* bm-v1.112.0 — 이번 실행에서 한 번이라도 켜고 꼈으면 그 값을 먼저 신뢰합니다
        * (localStorage 를 못 쓰는 화면·미리보기에서도 토글이 바로 반영되게) */

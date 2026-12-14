@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1213-1900.test.js — bm-v1.185.0 · 2026-12-13 저녁
+ * test/ux1213-1900.test.js — bm-v1.186.0 · 2026-12-13 저녁
  *
  *   승우 님 제보 두 가지
  *     ① "셔틀릭스 들어갈때 두번 로딩되는거 거슬려"
@@ -21,7 +21,7 @@
  *     · 탭 전환 때 '마지막 활동' 기록(touchActivity)은 다음 틱으로 미뤄 같은 화면을 두 번 그리지 않습니다.
  *     · 첫 화면 그리기 직전에 하던 폭 읽기(revealFilterChip · syncFbar)는 U.afterPaint로 한 프레임 뒤로.
  *     · 화면 전환(viewIn) 200→140ms, 시트 올라오기 260→210ms.
- *   버전(bm-v1.185.0 · styles v=20261214-2 · TWA 178)
+ *   버전(bm-v1.186.0 · styles v=20261214-2 · TWA 178)
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -249,16 +249,16 @@
 
   test('v1.182 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode()) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.185.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.185.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.185.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.185.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.186.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.186.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.186.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.186.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261214-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.185.0', 'TWA 이름');
-    eq(twa.appVersion, '1.185.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 181, 'TWA 코드(직전 177 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.185.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.186.0', 'TWA 이름');
+    eq(twa.appVersion, '1.186.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 182, 'TWA 코드(직전 177 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.186.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1213-1900.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261214-2', 'sw 이력의 스타일 캐시 키');
     includes(readRoot('sw.js'), '두 번 로딩', 'sw 이력에 이번 변경');
