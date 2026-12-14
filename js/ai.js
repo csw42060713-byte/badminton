@@ -3033,7 +3033,8 @@
       advice: advice,
       brief: brief,
       short: brief,
-      line: t.line,
+      /* 통증·피로로 낮춘 날은 급수별 안내문(정상 보폭 드릴)을 쓰지 않습니다 — 보폭 70% 안내와 부딪치지 않게 */
+      line: guarded ? '' : t.line,
       guardLine: guardLine,
       /* 맞춤처방(회복)에 한 줄로 들어가는 문장 */
       rehabLine: guarded
