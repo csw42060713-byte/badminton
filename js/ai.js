@@ -2750,6 +2750,304 @@
     };
   }
 
+  /* ---------- 전위 런지 착지 · 무릎·발목 부상 예방 (bm-v1.184.0) ----------
+   * [LAM20] Lam W-K., Wong D.W-C. & Lee W.C-C. (2020), PeerJ 8:e10300
+   *   (DOI: 10.7717/peerj.10300) — 배드민턴 런지 하지 생체역학 체계적 문헌 고찰(논문 20편, 2020-09까지).
+   *   · 런지에서 선수 몸에 걸리는 충격은 체중의 최대 약 2.5배(Phomsoupha & Laffaye 2015를 인용).
+   *   · 고급 선수는 착지 충격을 흡수하는 힘이 좋고 앞꿈치 안쪽(medial forefoot·hallux)에 부하가 실리지만
+   *     (Mei et al. 2017 — 이 고찰에 포함), 동호인은 뒤꿈치 바깥쪽 부하가 큽니다.
+   *     → 코트에서는 '뒤꿈치 바깥쪽으로 먼저 닿아 엄지발가락 쪽으로 굴려 옮기기'로 안내합니다.
+   *   · 런지 내내 코어·무릎의 동적 안정성이 요구되고, 근피로가 쌓이면 그 흡수 능력이 떨어집니다.
+   * [FU17] Fu L., Ren F. & Baker J.S. (2017), BioMed Res Int 2017:5397656
+   *   (DOI: 10.1155/2017/5397656) — 남자 16명(선수부 8 · 동호인 8), 3D 동작분석·힘판, 최대 포핸드 런지.
+   *   · 동호인 — 발목 관상면 가동범위와 내번(inversion) 모멘트가 커 발목 염좌 위험이 큽니다.
+   *   · 선수부 — 무릎 시상·관상면 모멘트가 커 무릎 인대(전방십자인대·슬개건) 과사용 위험이 큽니다.
+   *   → 급수 분기의 근거: 초심은 '발목이 안으로 꺾이지 않기', 선수부는 '깊게 들어가도 무릎 정렬'.
+   * [CHEN20] Chen et al. (2020), Sports Biomechanics (DOI: 10.1080/14763141.2020.1749720) —
+   *   포핸드·백핸드 전위 런지 비교. 포핸드 런지는 급감속 때 발목 압박(압축) 힘이 더 크고,
+   *   백핸드 런지는 착지 순간 엉덩이 좌우 가동범위가 커 자세 안정성 부담이 큽니다.
+   * → 기존 카드와 역할을 나눕니다. 반대발 밀기(PUSH_OFF)·뜨는 타이밍(SPLIT_STEP)·점프 착지(LANDING_ACHILLES)는
+   *   그대로 두고, 이 카드는 '런지로 들어가 멈추는 1초'(무릎 정렬·발바닥 순서·2단 복귀)만 봅니다.
+   * 화면에는 '체중의 두 배 반'·'보폭 70%'·'뒤꿈치 바깥 → 앞꿈치 안쪽' 같은 코트 말만 두고,
+   * 배수·모멘트·DOI는 stats와 참고 논문 한 줄에만 둡니다.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var LUNGE_BRAKE = {
+    title: '전위 런지 착지 · 무릎·발목 보호',
+    label: '런지 감속 · 약 9분',
+    minutes: 9,
+    bodyWeightX: 2.5,                                                 /* [LAM20] 런지 착지 충격 ≈ 체중 2.5배 */
+    achillesX: [LOWER_RISK.achillesBwMin, LOWER_RISK.achillesBwMax],    /* [LAM20] 전위 런지 제동 시 아킬레스건 6~12배 */
+    patellarX: LOWER_RISK.patellarBw,                                 /* [LAM20] 슬개건 5배 */
+    footOutDeg: LOWER_RISK.toeOutDeg,                                 /* 앞발 각도는 기존 관절 보호(toe-out 20도)와 같은 값 */
+    stridePct: 100, guardStridePct: 70,                               /* 통증·피로 날 보폭 */
+    holdSec: 1, painSafeMax: 3,
+    hardIntensity: 8, longMinutes: 90, streakDays: 5,
+    weakWords: ['런지', '전위', '헤어핀', '드롭'],
+    noteWords: ['런지', '전위', '앞으로 나', '앞으로 뻗', '네트 앞'],
+    painAreas: ['무릎', '발목', '아킬레스건', '발바닥'],
+    eliteN: 8, amateurN: 8,                                           /* [FU17] 남자 16명 */
+    source: 'Lam, Wong & Lee, PeerJ 8:e10300, 2020 (DOI 10.7717/peerj.10300) · ' +
+      'Fu, Ren & Baker, BioMed Res Int 2017:5397656 (DOI 10.1155/2017/5397656) · ' +
+      'Chen et al., Sports Biomech, 2020 (DOI 10.1080/14763141.2020.1749720)',
+    sourceShort: '참고 논문 · Lam 2020 PeerJ (런지 착지 충격·뒤꿈치 바깥→앞꿈치 안쪽) · ' +
+      'Fu 2017 BioMed Res Int (동호인 발목·선수부 무릎) · Chen 2020 Sports Biomech (포핸드·백핸드 런지)',
+    tiers: {
+      low: {
+        label: '초심',
+        line: '초심은 보폭 70%에서 뒤꿈치 바깥쪽 → 앞꿈치 안쪽으로 굴려 멈추는 감각부터 — 8개씩 두 세트.',
+        drills: [
+          {
+            name: '제자리 런지 착지 · 1초 멈춤', sets: '8회 × 2세트',
+            how: '공 없이 한 발을 앞으로 반보만 내디디고, 뒤꿈치 바깥쪽 → 발바닥 전체 → 엄지발가락 순서로 1초에 걸쳐 천천히 체중을 옮깁니다. 무릎은 발끝이 가리키는 방향 그대로, 발끝보다 많이 앞으로 나가지 않게. 1초 멈춰 섰다가 일어나고 좌우 번갈아 8회씩.'
+          },
+          {
+            name: '파트너 토스 전위 런지', sets: '8개 × 2세트',
+            how: '파트너가 네트 앞쪽으로만 낮게 토스합니다. 보폭 70%로 들어가 뒤꿈치 바깥 → 앞꿈치 안쪽 순서로 멈춰 서고, 발목이 안쪽으로 꺾이면 그 공은 세지 말고 다시. 8개 중 몇 개가 조용히 멈췄는지 세어 보세요.'
+          }
+        ]
+      },
+      mid: {
+        label: 'C·D조·동호인',
+        line: 'C·D조·동호인은 뒤꿈치 바깥 → 앞꿈치 안쪽 굴림과 2단 복귀를 12개씩 세 세트 — 발목이 안으로 꺾인 개수를 세어 보세요.',
+        drills: [
+          {
+            name: '뒤꿈치 바깥 → 앞꿈치 안쪽 롤링', sets: '12회 × 2세트',
+            how: '제자리에서 앞발 뒤꿈치를 살짝 들었다가 바깥쪽 모서리부터 닿게 하고, 1초에 걸쳐 발바닥 전체 → 엄지발가락 쪽으로 체중을 옮깁니다. 소리가 날 만큼 콕 박으면 실패 — 조용히 구르는 것만 확인하세요.'
+          },
+          {
+            name: '토스 전위 런지 · 2단 복귀', sets: '12개 × 3세트',
+            how: '파트너 토스로 네트 앞 런지 → 1초 멈춤 → ① 뒤로 반보 물러나 체중을 뒤 발로 넘기고 ② 작은 스텝으로 베이스 복귀. 세트마다 발목이 안으로 꺾인 개수와 무릎이 발끝을 넘긴 개수를 세세요.'
+          },
+          {
+            name: '백핸드 전위 런지 · 몸통 고정', sets: '10개 × 2세트',
+            how: '백핸드로 받아야 하는 공을 네트 앞에 토스합니다. 갈비뼈가 흔들리지 않게 배에 힘을 주고 들어가, 앞발이 닿는 순간 몸통이 돌아가면 그 공은 다시. 좌우 각 10개.'
+          }
+        ]
+      },
+      high: {
+        label: '선수부·자강',
+        line: '선수부·자강은 깊은 런지에서도 무릎 정렬·백핸드 런지 코어 고정·지친 세트까지 — 15개씩 세 세트.',
+        drills: [
+          {
+            name: '깊은 전위 런지 감속 · 무릎 정렬', sets: '12회 × 3세트',
+            how: '평소 보폭의 90%까지 들어가 1초 멈춥니다. 앞무릎이 발끝 방향을 벗어나 안쪽으로 말리지 않는지, 뒤꿈치가 들리지 않는지 폰 영상으로 확인하세요. 감속이 급하면 보폭을 10% 줄입니다.'
+          },
+          {
+            name: '백핸드 전위 런지 · 코어 고정', sets: '15개 × 3세트',
+            how: '백핸드 리시브 상황을 만들어 네트 앞 런지 → 1초 멈춤 → 복귀. 착지 순간 몸통이 돌아가면 무릎과 발목이 같이 흔들리니, 배에 힘을 준 채 갈비뼈와 골반이 함께 움직이게 하세요.'
+          },
+          {
+            name: '피로 세트 런지 착지 유지', sets: '15개 × 3세트',
+            how: '멀티셔틀로 15개를 앞쪽으로 몰아 준 뒤, 마지막 5개에서도 뒤꿈치 바깥 → 앞꿈치 안쪽 순서와 무릎 정렬이 남는지 봅니다. 지친 끝에 뒤꿈치부터 콕 박히면 그 세트에서 끝내세요.'
+          }
+        ]
+      }
+    }
+  };
+  var LUNGE_BRAKE_STATS = {
+    minutes: LUNGE_BRAKE.minutes,
+    bodyWeightX: LUNGE_BRAKE.bodyWeightX,
+    achillesX: LUNGE_BRAKE.achillesX,
+    patellarX: LUNGE_BRAKE.patellarX,
+    footOutDeg: LUNGE_BRAKE.footOutDeg,
+    guardStridePct: LUNGE_BRAKE.guardStridePct,
+    holdSec: LUNGE_BRAKE.holdSec,
+    painSafeMax: LUNGE_BRAKE.painSafeMax,
+    hardIntensity: LUNGE_BRAKE.hardIntensity, longMinutes: LUNGE_BRAKE.longMinutes,
+    streakDays: LUNGE_BRAKE.streakDays,
+    eliteN: LUNGE_BRAKE.eliteN, amateurN: LUNGE_BRAKE.amateurN,
+    tiers: 3
+  };
+  /* 급수 → 런지 단계 (low 초심·D조 / mid C·B·A조(동호인) / high 선수부·자강) */
+  function lungeTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 5 ? 'high' : 'mid');
+  }
+  /* 하체 통증·피로가 있는 날 — 보폭 70% · 뒤꿈치 롤링 감속 · 2단계 리커버리 */
+  LUNGE_BRAKE.guardDrills = [
+    {
+      name: '보폭 70% 런지 착지', sets: '8회 × 2세트',
+      how: '보폭을 평소의 70%로만 줄이고, 뒤꿈치 바깥쪽부터 굴려 조용히 멈춥니다. 통증 ' +
+        LUNGE_BRAKE.painSafeMax + '/10 이하일 때만 하고, 조금이라도 아프면 그 자리에서 멈추세요.'
+    },
+    {
+      name: '뒤꿈치 롤링 감속', sets: '8회 × 2세트',
+      how: '제자리에서 앞발 뒤꿈치 바깥 모서리로 먼저 닿게 한 뒤, 1초에 걸쳐 발바닥 전체 → 엄지발가락 쪽으로 천천히 체중을 옮깁니다. ' +
+        '소리가 나지 않을 만큼 조용히 — 멈추는 힘을 한 번에 받지 않고 나눠 받는 연습이에요.'
+    },
+    {
+      name: '2단계 리커버리', sets: '8회 × 2세트',
+      how: '런지에서 바로 일어나지 말고 ① 뒤로 반보 물러나 체중을 뒤 발로 넘기고 ② 작은 스텝으로 베이스로 돌아옵니다. ' +
+        '무릎과 발목에 남는 힘을 두 번에 나눠 빼는 방법이에요.'
+    }
+  ];
+
+  /* lungeGuide(painList, weakSkills, ctx)
+   *   ctx: { note, level, todayPains, painLast, intensity, minutes, streakDays, pause }
+   *   → { on, level:'weak'|'note'|'pain'|'past'|'load', title, label, minutes, tier, tierLabel, guarded, paused,
+   *       why[], cue[], drills[], reason, advice, brief, short, line, guardLine, rehabLine, note, source, sourceShort, stats }
+   * 켜지는 조건: 약점 런지·전위·헤어핀·드롭, 메모(런지·전위·앞으로 나가·앞으로 뻗·네트 앞),
+   *   최근 무릎·발목·아킬레스건·발바닥 통증(pain/past), 고강도(8+)·긴 날(90분+)이면서 5일 넘게 이어진 날(load).
+   * 통증·연속 피로가 있으면 깊은 풀 런지 대신 보폭 70%·뒤꿈치 롤링·2단 복귀로 자동 하향합니다(guarded).
+   * 오늘 하체 통증으로 드릴을 쉬는 날(ctx.pause)은 paused=true — 화면은 pause 카드 한 장이 맡습니다. */
+  function lungeGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var pains = (painList || []).filter(Boolean);
+    var weak = (weakSkills || []).filter(Boolean);
+    var noteText = String(ctx.note || '');
+    var intensity = ctx.intensity == null ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null ? null : Number(ctx.minutes);
+    var streak = ctx.streakDays == null ? null : Number(ctx.streakDays);
+
+    var skill = '';
+    for (var i = 0; i < weak.length && !skill; i++) {
+      var w = String(weak[i]);
+      for (var a = 0; a < LUNGE_BRAKE.weakWords.length; a++) {
+        if (w.indexOf(LUNGE_BRAKE.weakWords[a]) >= 0) { skill = w; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < LUNGE_BRAKE.noteWords.length; k++) {
+      if (noteText.indexOf(LUNGE_BRAKE.noteWords[k]) >= 0) { word = LUNGE_BRAKE.noteWords[k]; break; }
+    }
+    var hot = pains.filter(function (p) { return LUNGE_BRAKE.painAreas.indexOf(p) >= 0; });
+    /* 오늘 직접 고른 부위인지 — 최근 일지에서 가져온 통증이면 '오늘'로 적지 않습니다 */
+    var hotToday = hot.filter(function (p) {
+      return ctx.todayPains == null || ctx.todayPains.indexOf(p) >= 0;
+    });
+    var hardDay = intensity != null && intensity >= LUNGE_BRAKE.hardIntensity;
+    var longDay = minutes != null && minutes >= LUNGE_BRAKE.longMinutes;
+    var streakDay = streak != null && streak >= LUNGE_BRAKE.streakDays;
+    var loadOn = streakDay && (hardDay || longDay);
+
+    var on = !!skill || !!word || hot.length > 0 || loadOn;
+    var level = skill ? 'weak' : (word ? 'note' : (hotToday.length ? 'pain' : (hot.length ? 'past' : (loadOn ? 'load' : ''))));
+    var guarded = hot.length > 0 || loadOn;
+
+    var tier = lungeTierOf(ctx.level);
+    var t = LUNGE_BRAKE.tiers[tier];
+
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label, guarded: false,
+        paused: false, why: [], cue: [], drills: [], reason: '', advice: '', brief: '', short: '', line: '',
+        guardLine: '', rehabLine: '', note: '', source: '', sourceShort: '', stats: LUNGE_BRAKE_STATS
+      };
+    }
+
+    var why = [];
+    if (skill) why.push(skill + ' 약점');
+    if (word) why.push('메모 ‘' + word + '’');
+    if (hotToday.length) why.push('오늘 ' + hotToday.join('·') + ' 통증');
+    else if (hot.length) why.push('최근 일지 ' + hot.join('·') + ' 통증');
+    if (loadOn) why.push((hardDay ? '강도 ' + intensity : minutes + '분') + ' · ' + streak + '일 연속');
+
+    /* 코트에서 바로 쓰는 코치 포인트 — 들어가는 보폭 → 무릎 정렬 → 발바닥 순서 → 복귀 */
+    var cue = [
+      '① 들어가는 보폭은 앞발이 무릎 아래에 오는 만큼만 — 보폭이 길수록 멈추는 힘이 무릎·발목에 그대로 걸립니다. 긴 공은 보폭으로 따라가지 말고 두 걸음으로 나눠 들어가세요.',
+      '② 무릎은 발끝이 가리키는 방향 그대로 — 서 있을 때 무릎이 발끝을 살짝 덮는 정도가 기준이에요. 무릎이 발끝보다 훨씬 앞으로 나가거나 안쪽으로 말리면 그 힘이 무릎 안쪽 인대로 몰립니다.',
+      '③ 착지는 뒤꿈치 바깥쪽 → 발바닥 전체 → 엄지발가락 안쪽 순서로 1초 — 뒤꿈치로 콕 박으면 체중의 두 배 반이 한 번에 걸립니다. 굴려서 나누면 그 힘이 앞꿈치 안쪽으로 퍼집니다.',
+      '④ 멈춘 자리에서 바로 서지 말고 반보 물러나 2단으로 복귀 — 런지에서 그대로 일어나면 무릎이 앞으로 밀리고 발목이 접질리는 쪽으로 꺾입니다.'
+    ];
+    if (tier === 'low') {
+      cue.push('⑤ 초심은 발목이 안쪽으로 꺾이지 않는 것부터 — 뒤꿈치를 바깥으로 살짝 열어 딛고, 발 안쪽이 들리면 보폭을 더 줄이세요.');
+    } else if (tier === 'mid') {
+      cue.push('⑤ 동호인은 뒤꿈치 바깥쪽에 힘이 몰리기 쉬워요 — 소리가 나면 아직 콕 박은 것이니, 앞꿈치 안쪽까지 굴려 옮긴 개수만 세어 보세요.');
+    } else {
+      cue.push('⑤ 선수부는 깊게 들어가도 무릎 정렬과 백핸드 런지의 몸통 고정이 남는지 — 240fps 영상으로 착지 프레임에서 앞무릎과 발끝 방향을 겹쳐 보세요.');
+    }
+    if (guarded) {
+      cue.push('오늘은 보폭 ' + LUNGE_BRAKE.guardStridePct + '%로 줄이고 뒤꿈치 롤링으로 멈춘 뒤 2단으로 복귀 — 통증 ' +
+        LUNGE_BRAKE.painSafeMax + '/10 이하일 때만, 조금이라도 아프면 바로 멈춥니다.');
+    }
+
+    var drills = guarded ? LUNGE_BRAKE.guardDrills.slice() : t.drills.slice();
+    var second = drills[1] ? drills[1] : drills[0];
+
+    /* 왜 이 순서인지 — 코트 말로 (배수·모멘트·DOI 없음) */
+    var base = '런지로 들어가 멈추는 순간 발에 걸리는 힘은 체중의 두 배 반까지 오릅니다. ' +
+      '그 힘을 어디로 받느냐가 무릎·발목 부상을 가르는데, 뒤꿈치로 한 번에 박으면 뒤꿈치와 아킬레스건에, ' +
+      '무릎이 안으로 말리면 무릎 안쪽 인대에 그대로 몰립니다.';
+
+    var reason = '';
+    if (level === 'weak') {
+      reason = '오늘 ' + withJosa(skill, '을', '를') + ' 약점으로 골랐어요. ' + base +
+        (tier === 'low'
+          ? ' 초심은 착지할 때 발목이 안으로 꺾이는 힘이 커서 발목을 접질리기 쉬워요 — 보폭을 줄이고 뒤꿈치를 바깥으로 두는 것부터가 예방입니다.'
+          : (tier === 'high'
+            ? ' 선수부는 깊게 들어가며 무릎에 걸리는 힘이 커서, 깊이보다 무릎 정렬이 먼저예요.'
+            : ' 동호인은 뒤꿈치 바깥쪽에 힘이 몰리기 쉬워서, 굴려서 멈추는 것만 바꿔도 발목이 덜 꺾입니다.')) +
+        (skill.indexOf('헤어핀') >= 0 || skill.indexOf('드롭') >= 0
+          ? ' 네트 앞 공은 런지로 멈춘 자리에서 맞히니, 멈추는 1초가 곧 샷의 정확도이기도 합니다.'
+          : '');
+    } else if (level === 'note') {
+      reason = '오늘 메모에 ‘' + word + '’라고 적었어요. ' + base +
+        ' 오늘은 보폭 → 무릎 정렬 → 발바닥 순서, 이 세 가지만 세어 보세요.';
+    } else if (level === 'pain') {
+      reason = '오늘 ' + hotToday.join('·') + '을 아픈 부위로 남겼어요. ' + PAIN_RULE.stop + ' ' + base +
+        ' 통증이 ' + LUNGE_BRAKE.painSafeMax + '/10 이하로 내려온 뒤에 아래 낮춘 동작부터 넣으세요.';
+    } else if (level === 'past') {
+      reason = painRecentLine(hot, ctx.painLast && ctx.painLast[hot[0]]) + ' ' + base +
+        ' 오늘 그 부위가 ' + LUNGE_BRAKE.painSafeMax + '/10 이하로 괜찮다면 보폭 ' + LUNGE_BRAKE.guardStridePct + '%로 확인하세요.';
+    } else {
+      reason = '오늘 ' + (hardDay ? '강도 ' + intensity + '로' : minutes + '분 하면서') + ' ' + streak + '일 연속으로 다리에 부하가 쌓였어요. ' + base +
+        ' 지친 끝에는 착지가 무거워져 뒤꿈치부터 박히기 쉬우니, 마지막 세트일수록 순서를 세세요.';
+    }
+
+    var advice = guarded
+      ? '보폭 ' + LUNGE_BRAKE.guardStridePct + '% + 뒤꿈치 롤링 1초 + 2단 복귀로 낮춰서 — 통증 ' +
+        LUNGE_BRAKE.painSafeMax + '/10 이하에서만. ' + drills[0].name + ' ' + drills[0].sets + '부터.'
+      : '뒤꿈치 바깥 → 앞꿈치 안쪽으로 1초 굴려 멈추고, 반보 물러나 2단 복귀. 무릎은 발끝 방향 그대로. ' +
+        second.name + ' ' + second.sets + '부터.';
+
+    var brief = guarded
+      ? '런지 착지 — 오늘은 보폭 ' + LUNGE_BRAKE.guardStridePct + '%·뒤꿈치 롤링·2단 복귀로 낮춰서, 통증 ' +
+        LUNGE_BRAKE.painSafeMax + '/10 이하에서만.'
+      : '런지 착지 — 보폭은 무릎 아래까지, 뒤꿈치 바깥 → 앞꿈치 안쪽 1초 굴림, 멈춘 뒤 반보 물러나 2단 복귀.';
+
+    var guardLine = '';
+    if (guarded) {
+      guardLine = hot.length
+        ? (hotToday.length ? '오늘 ' : '최근 일지에서 ') + hot.join('·') + '을 아픈 부위로 남겼어요. ' + PAIN_RULE.stop +
+          ' 통증이 ' + LUNGE_BRAKE.painSafeMax + '/10 이하로 내려오면 아래 보폭 ' + LUNGE_BRAKE.guardStridePct + '% 동작부터 다시 넣으세요.'
+        : (hardDay ? '강도 ' + intensity : minutes + '분') + ' · ' + streak + '일 연속으로 다리에 부하가 쌓였어요. ' +
+          '오늘은 보폭 ' + LUNGE_BRAKE.guardStridePct + '%·뒤꿈치 롤링·2단 복귀로 낮춰, 무릎과 발목에 오는 힘을 나눠 받으세요.';
+    }
+
+    return {
+      on: true,
+      level: level,
+      title: LUNGE_BRAKE.title,
+      label: LUNGE_BRAKE.label,
+      minutes: LUNGE_BRAKE.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      paused: !!ctx.pause,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: t.line,
+      guardLine: guardLine,
+      /* 맞춤처방(회복)에 한 줄로 들어가는 문장 */
+      rehabLine: guarded
+        ? '전위 런지 — 보폭 ' + LUNGE_BRAKE.guardStridePct + '%·뒤꿈치 롤링·2단 복귀(8회 × 2세트).'
+        : '전위 런지 — 뒤꿈치 바깥→앞꿈치 안쪽 ' + LUNGE_BRAKE.holdSec + '초 굴림 + 2단 복귀(' + second.sets + ').',
+      note: '런지 하지 부하 연구는 대부분 실험실에서 3D 동작분석·힘판으로 잰 값이에요. ' +
+        '자세를 바꾸면 관절에 걸리는 힘이 줄어드는 것까지 확인됐고, 부상이 실제로 그만큼 줄어드는지는 더 확인이 필요합니다. ' +
+        '무릎·발목이 붓거나 3일 넘게 아프면 진료를 먼저 받으세요.',
+      source: LUNGE_BRAKE.source,
+      sourceShort: LUNGE_BRAKE.sourceShort,
+      stats: LUNGE_BRAKE_STATS
+    };
+  }
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -5757,6 +6055,13 @@
       todayWeak: todayWeak, footDone: done.indexOf('풋워크') >= 0, intensity: intensity, minutes: minutes,
       withPushOff: pushOff.on && !pushOff.paused
     });
+    /* 전위 런지 착지·무릎·발목 보호 (bm-v1.184.0) — 런지·전위·헤어핀·드롭 약점이나 메모(런지·앞으로 나가),
+     * 최근 무릎·발목·아킬레스건·발바닥 통증, 고강도·긴 날 + 5일 연속 훈련으로 다리에 부하가 쌓인 날에 켜집니다.
+     * 통증·연속 피로가 있으면 깊은 풀 런지 대신 보폭 70%·뒤꿈치 롤링·2단 복귀로 자동 하향(guarded). */
+    var lunge = lungeGuide(painList, realWeak, {
+      note: noteText, level: level, todayPains: painToday, painLast: painLast,
+      intensity: intensity, minutes: minutes, streakDays: streakDays, pause: legPauseToday
+    });
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -5768,6 +6073,7 @@
       if (pushOff.on) { pushOff.paused = true; pausedCards.push('스플릿 스텝·첫발'); }
       if (serveReturn.on) { serveReturn.paused = true; pausedCards.push('리시브 첫발'); }
       if (splitStep.on) { splitStep.paused = true; pausedCards.push(SPLIT_STEP.title); }
+      if (lunge.on) { lunge.paused = true; pausedCards.push(LUNGE_BRAKE.title); }
       if (pausedCards.length) {
         pause = { on: true, areas: painToday.slice(0, 2), cards: pausedCards, landing: !!landing.paused };
       }
@@ -6001,6 +6307,14 @@
     if (splitStep.on && !splitStep.paused) {
       insights.push({ icon: splitStep.guarded ? 'alert' : 'weak', label: SPLIT_STEP.title, detail: splitStep.brief });
     }
+    /* 전위 런지 착지·무릎·발목 보호 (bm-v1.184.0) — 오늘 고른 약점이면 앞쪽에 한 줄, 그 밖(메모·통증·피로)은 뒤에.
+     * 라벨은 기존 '스플릿 스텝'(뜨는 타이밍)과 구분되게 '전위 런지 착지'로 적습니다. */
+    if (lunge.on && !lunge.paused && lunge.level === 'weak' && !lunge.guarded) {
+      insights.splice(frontAt++, 0, { icon: 'weak', label: '전위 런지 착지', detail: lunge.brief });
+    }
+    if (lunge.on && !lunge.paused && (lunge.level !== 'weak' || lunge.guarded)) {
+      insights.push({ icon: lunge.guarded ? 'alert' : 'gauge', label: '전위 런지 착지', detail: lunge.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -6064,6 +6378,11 @@
     /* 스플릿 스텝 타이밍 카드 — 오늘 고른 약점·메모는 3번, 오늘 풋워크 고강도는 2번, 지난 기록·통증은 4번 */
     if (splitStep.on && !splitStep.paused) {
       pinAt(SPLIT_STEP.title, splitStep.today ? 3 : (splitStep.level === 'load' ? 2 : (splitStep.level === 'note' ? 3 : 4)));
+    }
+    /* 런지 착지 카드 — 오늘 통증은 0번, 피로·오늘 고른 약점·메모는 3번, 지난 통증은 4번 */
+    if (lunge.on && !lunge.paused) {
+      pinAt('전위 런지 착지',
+        lunge.level === 'pain' ? 0 : (lunge.level === 'past' ? 4 : 3));
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -6195,6 +6514,7 @@
     if (deception.on) careAdd.push(deception.rehabLine);
     if (backhand.on) careAdd.push(backhand.rehabLine);
     if (splitStep.on && !splitStep.paused) careAdd.push(splitStep.rehabLine);
+    if (lunge.on && !lunge.paused) careAdd.push(lunge.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -6329,6 +6649,8 @@
       backhand: backhand,
       /* bm-v1.180.0 — 스플릿 스텝 타이밍·첫 발 출발 */
       splitStep: splitStep,
+      /* bm-v1.184.0 — 전위 런지 착지·무릎/발목 부상 예방 (런지 감속) */
+      lunge: lunge,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -6405,6 +6727,9 @@
     BACKHAND_CLEAR_STATS: BACKHAND_CLEAR_STATS, backhandTierOf: backhandTierOf,
     /* bm-v1.180.0 — 스플릿 스텝 타이밍·첫 발 출발 (스플릿 스텝 AI 카드) */
     splitStepGuide: splitStepGuide, SPLIT_STEP_STATS: SPLIT_STEP_STATS, splitStepTierOf: splitStepTierOf,
+    /* bm-v1.184.0 — 전위 런지 착지·무릎·발목 부상 예방 (런지 감속 AI 카드) */
+    lungeGuide: lungeGuide, LUNGE_BRAKE: LUNGE_BRAKE, LUNGE_BRAKE_STATS: LUNGE_BRAKE_STATS,
+    lungeTierOf: lungeTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

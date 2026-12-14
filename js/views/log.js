@@ -653,6 +653,7 @@
     if (an.deception && an.deception.on) bits.push('기만');
     if (an.backhand && an.backhand.on) bits.push('백핸드');
     if (an.splitStep && an.splitStep.on && !an.splitStep.paused) bits.push('스플릿 타이밍');
+    if (an.lunge && an.lunge.on && !an.lunge.paused) bits.push('런지 착지');
     if (partners && partners.length) bits.push('파트너 승률');
     return '<details class="fold fold--ai" data-fold="ai-detail">' +
       '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
@@ -667,6 +668,7 @@
       deceptionBlock(an && an.deception) +
       backhandBlock(an && an.backhand) +
       splitStepBlock(an && an.splitStep) +
+      lungeBlock(an && an.lunge) +
       (partners && partners.length
         ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
           partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
@@ -1234,6 +1236,37 @@
       (s.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(s.reason) + '</p>' : '') +
       (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(s.sourceShort || s.source) + '</p></div></details></div>';
+  }
+
+  /* 전위 런지 착지 · 무릎·발목 부상 예방 (bm-v1.184.0)
+   *   약점(런지·전위·헤어핀·드롭)·메모(런지·앞으로 나가)·최근 무릎/발목/아킬레스건/발바닥 통증·
+   *   고강도+5일 연속 훈련에 켜지고, '자세히 보기' 안 스플릿 스텝 카드 바로 뒤에 붙습니다.
+   *   기존 스플릿 카드가 '뜨는 타이밍'을 맡으므로 이 카드는 '들어가 멈추는 1초'만 봅니다
+   *   — 보폭 → 무릎 정렬 → 발바닥 순서 → 2단 복귀.
+   *   통증·피로가 있으면 낮춘 동작(보폭 70%·뒤꿈치 롤링·2단 복귀) 안내가 접기 맨 위에 섭니다. */
+  function lungeBlock(l) {
+    if (!l || !l.on || l.paused) return '';
+    var cue = (l.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (l.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (l.drills || []).length;
+    return '<div class="planbox mt8" data-lunge="' + U.esc(l.level) + '"' +
+      (l.guarded ? ' data-lunge-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(l.title) + ' · ' + U.esc(l.label) + '</p>' +
+      (l.advice ? '<p class="planbox__v" data-lunge-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(l.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="lunge">' +
+      '<summary class="fold__sum"><span>런지 감속 <small>보폭 → 무릎 정렬 → 뒤꿈치 바깥→앞꿈치 안쪽 → 2단 복귀' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (l.guardLine ? '<p class="planbox__v" data-lunge-guard-line>' + U.esc(l.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(l.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (l.line ? '<p class="planbox__v">' + U.esc(l.line) + '</p>' : '') +
+      (l.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(l.reason) + '</p>' : '') +
+      (l.note ? '<p class="planbox__v">' + U.esc(l.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(l.sourceShort || l.source) + '</p></div></details></div>';
   }
 
   /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)

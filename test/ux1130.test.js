@@ -262,19 +262,23 @@
 
   function matchState() {
     var rows = [];
+    /* 2026-12-14 — '활동 시각'을 NOW(11/30)로 박아 두면 14일이 지난 뒤에는 전원이 '휴식 중'으로
+     * 숨겨져 목록·응원 버튼이 사라집니다(Day 11 — 고정 날짜 대신 오늘 기준). 주간 계산이 필요한
+     * 다른 픽스처는 NOW 그대로 두고, 여기 활동 시각만 '어제'로 잡습니다. */
+    var ACTIVE = U.ymd(U.addDays(new Date(), -1));
     var players = [
       { key: 'ux_a', nick: '같은동네C조', level: 'C조', region: '경기' },
       { key: 'ux_b', nick: '먼동네A조', level: 'A조', region: '서울' }
     ];
-    rows.push({ type: '프로필', id: 'me', userKey: ME, nick: '나래', level: 'C조', theme: {}, createdAt: NOW + ' 08:00:00' });
+    rows.push({ type: '프로필', id: 'me', userKey: ME, nick: '나래', level: 'C조', theme: {}, createdAt: ACTIVE + ' 08:00:00' });
     players.forEach(function (p, i) {
-      rows.push({ type: '프로필', id: 'pr' + i, userKey: p.key, nick: p.nick, level: p.level, theme: {}, createdAt: NOW + ' 08:00:00' });
+      rows.push({ type: '프로필', id: 'pr' + i, userKey: p.key, nick: p.nick, level: p.level, theme: {}, createdAt: ACTIVE + ' 08:00:00' });
       rows.push({
-        type: '매칭프로필', id: 'mp' + i, userKey: p.key, nick: p.nick, createdAt: NOW + ' 09:00:00',
+        type: '매칭프로필', id: 'mp' + i, userKey: p.key, nick: p.nick, createdAt: ACTIVE + ' 09:00:00',
         payload: {
           region: p.region, level: p.level, discipline: '복식', club: '나래울', nick: p.nick,
           availability: '주말', experience: '2~5년', avatar: '🐧', gender: '남성',
-          activityAt: NOW + ' 10:00:00'
+          activityAt: ACTIVE + ' 10:00:00'
         }
       });
     });
@@ -345,15 +349,15 @@
 
   test('v1.116 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.183.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.183.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.183.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.183.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261213-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.184.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.184.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.184.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.184.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261214-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.183.0', 'TWA 이름');
-    eq(twa.appVersion, '1.183.0', 'TWA 버전');
-    eq(twa.appVersionCode, 179, 'TWA 코드');
+    eq(twa.appVersionName, '1.184.0', 'TWA 이름');
+    eq(twa.appVersion, '1.184.0', 'TWA 버전');
+    eq(twa.appVersionCode, 180, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1130.test.js', '테스트 목록');
   });
