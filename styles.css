@@ -4492,6 +4492,8 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 }
 .bgp__tab.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .bgp__search { position: sticky; top: 0; z-index: 2; padding: 10px 14px; background: var(--bg); }
+/* 2026-12-13 18:00 점검 — 검색창은 '용어 사전' 탭에서만. 다른 탭에서는 자리도 차지하지 않습니다 */
+.bgp__search[hidden] { display: none; }
 .bgp__searchbox {
   display: flex; align-items: center; gap: 8px;
   height: 42px; padding: 0 12px;
@@ -11121,10 +11123,10 @@ html, body {
 .rkfold[open] .rkfold__car { transform: rotate(180deg); }
 .rkfold__body { padding-top: 2px; }
 
-/* ---------- 일지: 방금 저장한 오늘 기록 그대로 채우기 (같은 날 한 번 더) ----------
+/* ---------- 일지: 저장 직후 채우기 줄 ----------
  * 2026-12-11 18:00 점검 — 저장 직후 큰 단추 두 개가 나란히 서던 자리를 한 카드로 정리했습니다.
- *  · 큰 단추는 '방금 저장한 오늘 기록' 하나, 지난 운동은 그 아래 작은 글씨 한 줄입니다.
- *  · 작은 줄도 손가락으로 누를 수 있게 최소 32px 높이를 두고, 줄바꿈 없이 말줄임합니다. */
+ * 2026-12-13 18:00 점검 — 저장 직후에는 큰 단추를 아예 빼고 작은 글씨 한 줄만 두었습니다.
+ *  · 작은 줄도 손가락으로 누를 수 있게 최소 32px 높이를 두고, 두 링크는 좁은 화면에서 줄바꿈됩니다. */
 .quickfill__last {
   border-style: solid;
   border-color: var(--line);
@@ -11132,12 +11134,13 @@ html, body {
 }
 .quickfill__last .quickfill__car { color: var(--muted); }
 .quickfill__alt {
-  display: flex; align-items: center; gap: 4px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
   margin: 2px 2px 0; min-height: 32px;
   font-size: 11.2px; font-weight: 700; letter-spacing: -0.2px; color: var(--muted);
   word-break: keep-all;
 }
 .quickfill__alti { flex: none; font-size: 10px; opacity: 0.75; }
+.quickfill__link { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
 .quickfill__alt .linkbtn {
   flex: 0 1 auto; min-width: 0; min-height: 32px; padding: 0 2px;
   font-size: 11.4px; font-weight: 800; white-space: nowrap;

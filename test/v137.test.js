@@ -220,7 +220,7 @@
     includes(app, 'BM.auth.bootstrapRecovery', '비밀번호 재설정·세션 복구 유지');
     includes(app, 'if (sess) enterApp(sess);', '세션이 있으면 바로 앱으로');
     includes(app, 'else showGate();', '없으면 시작화면');
-    /* bm-v1.184.0 — 스플래시는 '첫 화면이 그려진 뒤'에 걷습니다(스플래시 → 스켈레톤 → 본화면의
+    /* bm-v1.185.0 — 스플래시는 '첫 화면이 그려진 뒤'에 걷습니다(스플래시 → 스켈레톤 → 본화면의
      * 이중 로딩 제거). 부르는 곳은 게이트·온보딩 첫 화면 뒤·본화면 뒤 세 곳이고,
      * init()이 오래 걸릴 때만 2.5초 안전망이 걷습니다. 실제로 걷히는 순간은 splashOff 잠금으로 한 번뿐입니다. */
     eq((app.match(/hideSplash\(\);/g) || []).length, 3, 'hideSplash 호출 세 곳(게이트·첫 화면 뒤)');
@@ -250,13 +250,13 @@
    * ========================================================= */
   test('v1.37 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.184.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.184.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-1', 'index.html 스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.185.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.185.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261214-2', 'index.html 스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.184.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.184.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 180, 'TWA 버전 코드(웹만 바뀌면 그대로)');
+    eq(twa.appVersionName, '1.185.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.185.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 181, 'TWA 버전 코드(웹만 바뀌면 그대로)');
   });
 
   test('v1.37 버전: sw.js 변경 이력에 이번 사이클이 남는다', function () {

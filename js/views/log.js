@@ -639,62 +639,81 @@
     }).join('') + '</div>';
   }
 
-  /* 진단 · 경기 흐름 · 부하 점검을 한 접기로 (저장 직후 화면이 길어지지 않게) */
+  /* 진단 · 경기 흐름 · 부하 점검을 한 접기로 (저장 직후 화면이 길어지지 않게)
+   *  2026-12-13 18:00 점검 — 제목의 숫자와 실제 펼쳐지는 상세 문단 수가 어긋났습니다.
+   *   · 예전:'6개 진단'인데 카드(착지·스플릿·백핸드…)가 따로 서서 펼친 문단이 7개를 넘겼습니다.
+   *   → 진단 줄(insights)과 동작·드릴 카드를 한 목록으로 모아, 제목에는 **두 숫자를 따로**
+   *     적습니다(진단 N · 동작·드릴 M). 카드 앞에도 같은 이름의 소제목을 두어 세어 볼 수 있게 했습니다. */
   function analysisDetails(an, partners) {
     var drills = (an.drills && an.drills.drills) || [];
-    var bits = [(an.insights || []).length + '개 진단'];
-    if (an.pause && an.pause.on) bits.push('하체 드릴 쉼');
-    if (an.flow && an.flow.count) bits.push('경기 흐름');
-    if (an.load && an.load.zone) bits.push('부하 점검');
-    if (an.balance && an.balance.on) bits.push('훈련 균형');
-    if (an.landing && an.landing.on && !an.landing.paused) bits.push('착지 발끝');
-    if (an.pushOff && an.pushOff.on && !an.pushOff.paused) bits.push('스플릿 스텝');
-    if (an.serveReturn && an.serveReturn.on && !an.serveReturn.paused) bits.push('리시브 첫발');
-    if (an.deception && an.deception.on) bits.push('기만');
-    if (an.backhand && an.backhand.on) bits.push('백핸드');
-    if (an.splitStep && an.splitStep.on && !an.splitStep.paused) bits.push('스플릿 타이밍');
-    if (an.lunge && an.lunge.on && !an.lunge.paused) bits.push('런지 착지');
-    if (partners && partners.length) bits.push('파트너 승률');
-    return '<details class="fold fold--ai" data-fold="ai-detail">' +
-      '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
-      UI.icon('arrow', 'fold__car') + '</summary>' +
-      '<div class="fold__body">' +
-      ((an.insights || []).length ? '<ul class="insights">' + an.insights.map(insightRow).join('') + '</ul>' : '') +
-      pauseBlock(an && an.pause) +
-      smashPointBlock(an && an.smashPoint) +
-      landingBlock(an && an.landing) +
-      pushOffBlock(an && an.pushOff) +
-      serveReturnBlock(an && an.serveReturn) +
-      deceptionBlock(an && an.deception) +
-      backhandBlock(an && an.backhand) +
-      splitStepBlock(an && an.splitStep) +
-      lungeBlock(an && an.lunge) +
-      (partners && partners.length
-        ? '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
-          partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>'
-        : '') +
-      ((an.risk || []).length
-        ? '<div class="care__col mt8"><h4>점검</h4>' + bulletList(an.risk.map(function (r) { return r.text; })) + '</div>' : '') +
-      (an.flow && an.flow.count && an.flow.tips && an.flow.tips.length
+    var rows = (an.insights || []);
+    /* 동작·드릴 카드 — 실제로 그려지는 것만 목록에 담습니다(제목 숫자와 같은 곳에서 셈) */
+    var cards = [];
+    function addCard(name, html) { if (html) cards.push({ name: name, html: html }); }
+    addCard('하체 드릴 쉼', pauseBlock(an && an.pause));
+    addCard('스매시 타점', smashPointBlock(an && an.smashPoint));
+    addCard('착지 발끝', landingBlock(an && an.landing));
+    /* 스플릿 스텝 — 2026-12-13 18:00 점검: '반대발 0.3초 밀기(약 8분)'와 '스플릿 타이밍(약 7분)'이
+     *  카드 두 장·드릴 두 개로 나란해 어느 것을 해야 할지 혼동됐습니다.
+     *  두 카드가 같이 켜지는 날은 한 장으로 합치고, 실전 드릴은 하나만 남깁니다. */
+    var push = an && an.pushOff;
+    var split = an && an.splitStep;
+    var bothSplit = !!(push && push.on && !push.paused && split && split.on && !split.paused);
+    /* 자리는 예전 '반대발 0.3초 밀기' 카드 자리(착지 → 첫발 순서)입니다 */
+    if (bothSplit) addCard('스플릿 스텝', splitStepBlock(split, push));
+    else addCard('스플릿 스텝', pushOffBlock(push));
+    addCard('리시브 첫발', serveReturnBlock(an && an.serveReturn));
+    addCard('기만', deceptionBlock(an && an.deception));
+    addCard('백핸드', backhandBlock(an && an.backhand));
+    if (!bothSplit) addCard('스플릿 타이밍', splitStepBlock(split));
+    /* 전위 런지 착지 — bm-v1.184.0 카드. 스플릿 카드 바로 뒤(마지막 스플릿 카드 다음)에 그대로 둡니다 */
+    addCard('런지 착지', lungeBlock(an && an.lunge));
+
+    /* 제목 한 줄 — 지금 접힌 화면과 같은 재료로 셈 */
+    var bits = [];
+    if (rows.length) bits.push('진단 ' + rows.length);
+    if (cards.length) {
+      bits.push('동작·드릴 ' + cards.length);
+      bits.push(cards.map(function (c) { return c.name; }).join(' · '));
+    }
+    if (!bits.length) bits.push('오늘 기록');
+
+    var body = '';
+    body += rows.length ? '<ul class="insights">' + rows.map(insightRow).join('') + '</ul>' : '';
+    if (cards.length) {
+      body += '<h3 class="sec-title" data-diag-cards>' + UI.icon('check') + '동작·드릴 점검 ' + cards.length + '개</h3>';
+    }
+    body += cards.map(function (c) { return c.html; }).join('');
+    body += ((an.risk || []).length
+        ? '<div class="care__col mt8"><h4>점검</h4>' + bulletList(an.risk.map(function (r) { return r.text; })) + '</div>' : '');
+    body += (an.flow && an.flow.count && an.flow.tips && an.flow.tips.length
         ? '<h3 class="sec-title">' + UI.icon('chart') + '경기 흐름 · ' + U.esc(an.flow.mode + '점제') + '</h3>' +
           '<div class="planbox"><p class="planbox__t">' + U.esc(flowLine(an.flow)) + '</p>' +
-          bulletList(an.flow.tips) + '</div>' : '') +
-      (an.load && an.load.zone
+          bulletList(an.flow.tips) + '</div>' : '');
+    body += (an.load && an.load.zone
         ? '<h3 class="sec-title">' + UI.icon('clock') + '부하 점검</h3>' +
           '<div class="planbox"><p class="planbox__t">' + U.esc(loadLine(an.load)) + '</p>' +
           '<p class="planbox__v">운동 시간 × 강도로 계산한 내부 부하예요. 직전 4주 평균과 비교합니다.</p>' +
-          bulletList(an.load.tips) + '</div>' : '') +
-      (an.rhythm && an.rhythm.on
+          bulletList(an.load.tips) + '</div>' : '');
+    body += (an.rhythm && an.rhythm.on
         ? '<div class="planbox mt8"><p class="planbox__t">주간 부하 리듬 · 단조로움</p>' +
           '<p class="planbox__v">' + U.esc(an.rhythm.text) + '</p>' +
           '<p class="planbox__v">세게 친 날과 쉬는 날이 얼마큼 번갈아 있는지 보는 값이에요. 진단이 아니라 쉬는 날을 넣었는지 보는 참고값입니다.</p>' +
           bulletList(an.rhythm.tips) +
-          '<p class="planbox__src">' + U.esc(an.rhythm.sourceShort) + '</p></div>' : '') +
-      (drills.some(function (d) { return d.point; })
+          '<p class="planbox__src">' + U.esc(an.rhythm.sourceShort) + '</p></div>' : '');
+    body += (drills.some(function (d) { return d.point; })
         ? '<div class="care__col mt8"><h4>드릴 포인트</h4>' + bulletList(drills.filter(function (d) {
             return d.point;
-          }).map(function (d) { return d.name + ' — ' + d.point; })) + '</div>' : '') +
-      '</div></details>';
+          }).map(function (d) { return d.name + ' — ' + d.point; })) + '</div>' : '');
+    if (partners && partners.length) {
+      body += '<div class="care__col mt8" data-partner-lines><h4>파트너별 승률</h4><ul class="ptnlist">' +
+        partners.map(function (p) { return partnerRow(p, false); }).join('') + '</ul></div>';
+      bits.push('파트너 승률');
+    }
+    return '<details class="fold fold--ai" data-fold="ai-detail">' +
+      '<summary class="fold__sum"><span>자세히 보기 <small>' + U.esc(bits.join(' · ')) + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' + body + '</div></details>';
   }
 
   /* 다리 통증 날 — 하체 드릴 쉼 한 장 (2026-12-11 18:00 점검)
@@ -1211,9 +1230,47 @@
    *   약점(풋워크·스텝·스플릿·발놀림·출발·반응·수비·리시브·런지·늦)이나 메모에 같은 말이 있을 때,
    *   최근 무릎·발목·아킬레스건·발바닥·종아리·정강이 통증이 있을 때(낮은 스플릿), 오늘 풋워크를 센·긴 날에
    *   '자세히 보기' 안 백핸드 카드 바로 뒤에 붙습니다.
-   *   기존 '스플릿 스텝 · 반대발 0.3초 밀기' 카드는 밀어 나가는 힘을, 이 카드는 뜨고 내려오는 타이밍을 맡습니다. */
-  function splitStepBlock(s) {
-    if (!s || !s.on || s.paused) return '';
+   *   2026-12-13 18:00 점검 — 기존 '스플릿 스텝 · 반대발 0.3초 밀기(약 8분)' 카드와 이 카드가
+   *   같은 날 나란히 서면 드릴이 둘(8분·7분)이라 어느 것을 해야 할지 헷갈렸습니다.
+   *   → 두 카드가 같이 켜지는 날은 **한 장으로 합치고**, 드릴은 실전 드릴 하나만 둡니다.
+   *     (두 번째 드릴 대신 '타이밍은 그 드릴을 하면서 폰으로 확인'이라고 한 줄로 잇습니다) */
+  function splitStepBlock(s, p) {
+    var merged = !!(p && p.on && !p.paused);
+    if (!s || !s.on || s.paused) return merged ? pushOffBlock(p) : '';
+    var iconS = UI.icon('arrow', 'fold__car');
+    if (merged) {
+      /* 드릴은 한 벌만 — 통증 기록이 있던 날(guarded)은 낮은 스플릿 드릴을, 아닌 날은 실전 드릴을 씁니다 */
+      var drillSrc = s.guarded ? s : p;
+      var pcue = (p.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+      var pdrill = (drillSrc.drills || []).map(function (d) {
+        return '<li><b>' + U.esc(d.name) + '</b> · ' + U.esc(d.sets) + ' — ' + U.esc(d.how) + '</li>';
+      }).join('');
+      var scue = (s.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+      return '<div class="planbox mt8" data-pushoff="' + U.esc(p.level) + '" data-split-step="' + U.esc(s.level) + '"' +
+        (s.guarded ? ' data-split-step-guard="on"' : '') + '>' +
+        '<p class="planbox__t">스플릿 스텝 · 반대발 0.3초 밀기와 타이밍 · 실전 드릴 · 약 ' +
+          U.esc(String(drillSrc.minutes || p.minutes || 8)) + '분</p>' +
+        '<p class="planbox__v" data-pushoff-advice data-split-step-advice>오늘 이렇게 — ' +
+          U.esc(smashAdviceLine(s.advice || p.advice)) + '</p>' +
+        '<details class="fold fold--smash" data-fold="pushoff">' +
+        '<summary class="fold__sum"><span>코치 포인트 · 실전 드릴 <small>스플릿 → 반대발 밀기 → 첫발' +
+        ((drillSrc.drills || []).length ? ' · 드릴 ' + (drillSrc.drills || []).length + '개' : '') + '</small></span>' + iconS + '</summary>' +
+        '<div class="fold__body">' +
+        (pcue ? '<ul class="bullets">' + pcue + '</ul>' : '') +
+        (pdrill ? '<p class="planbox__t mt8">' + U.esc(drillSrc.tierLabel || '') + ' 드릴</p><ul class="bullets">' + pdrill + '</ul>' : '') +
+        (p.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(p.reason) + '</p>' : '') +
+        (p.note && !s.guarded ? '<p class="planbox__v">' + U.esc(p.note) + '</p>' : '') +
+        '</div></details>' +
+        '<details class="fold fold--smash" data-fold="split-step">' +
+        '<summary class="fold__sum"><span>타이밍 · 첫 발 <small>임팩트 박자 → 조용한 착지 → 반대발 첫 발</small></span>' + iconS + '</summary>' +
+        '<div class="fold__body">' +
+        (s.guardLine ? '<p class="planbox__v" data-split-step-guard-line>' + U.esc(s.guardLine) + '</p>' : '') +
+        '<p class="planbox__v" data-split-step-link>반대발로 밀어 나가는 힘은 위 ‘스플릿 스텝 · 반대발 0.3초 밀기’ 드릴 하나로 같이 익혀요. 타이밍은 그 드릴을 하면서 폰으로 옆에서 찍어 확인하면 되고, 따로 두 번째 드릴을 잡지 않습니다.</p>' +
+        (scue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + scue + '</ul>' : '') +
+        (s.note ? '<p class="planbox__v">' + U.esc(s.note) + '</p>' : '') +
+        (s.sourceShort ? '<p class="planbox__src">' + U.esc(s.sourceShort) + '</p>' : '') +
+        '</div></details></div>';
+    }
     var cue = (s.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
     var drills = (s.drills || []).map(function (x) {
       return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
@@ -1816,12 +1873,12 @@
     return '<div data-quickfill-slot data-sig="' + U.esc(quickFillSig(state)) + '">' + quickFillBar(state) + '</div>';
   }
 
-  /* 저장 직후 채우기 줄 (2026-12-11 18:00 점검)
-   *  · 큰 단추 두 개('지난 운동 12/10' + '방금 저장한 오늘 12/11')가 나란히 서서 화면이 번잡하고
-   *    역할이 겹쳐 보였습니다. 이제 큰 단추는 **한 개**만 섭니다.
-   *  · 방금 저장한 오늘 기록이 있으면 그 줄이 큰 단추(같은 날 한 번 더 칠 때 이어 쓰기)이고,
-   *    지난 운동은 같은 카드 아래 작은 글씨 한 줄로 내려 필요할 때만 누릅니다.
-   *  · 방금 저장한 기록이 없으면 예전처럼 '지난 운동 그대로 채우기' 한 줄입니다. */
+  /* 저장 직후 채우기 줄 (2026-12-11 18:00 → 2026-12-13 18:00 점검)
+   *  · 12-11: 큰 단추를 한 개로 줄였지만, 저장 직후 큰 단추가 '오늘 일지' 입력칸 위를
+   *    차지해 다음 일지를 적기 번잡했습니다(방금 저장한 내용을 바로 다시 채울 일은 드뭅니다).
+   *  · 12-13: 저장 직후에는 **큰 단추를 아예 빼고**, 같은 카드 아래 작은 글씨 한 줄로만
+   *    필요한 두 가지만 남깁니다(지난 운동 그대로 채우기 · 방금 저장한 기록 이어 쓰기).
+   *    새 값을 하나라도 고르면 이 줄도 함께 사라집니다. */
   function quickFillBar(state) {
     var rec = lastFillSource(state);
     var patch = rec ? fillPatchOf(rec) : null;
@@ -1829,14 +1886,23 @@
     var last = justSavedFillSource(state);
     if (last && rec && String(last.id) === String(rec.id)) last = null;
     if (!hasPrimary && !last) return '';
-    var lastBtn = last
-      ? '<button type="button" class="quickfill__btn quickfill__last" data-act="quick-fill-last"' +
-        ' aria-label="방금 저장한 오늘 기록 그대로 채우기">' +
-        '<span class="quickfill__ico" aria-hidden="true">📝</span>' +
-        '<span class="quickfill__t"><b>방금 저장한 오늘 기록 그대로 채우기</b>' +
-        '<small>' + U.esc(fillSummary(last)) + '</small></span>' +
-        UI.icon('arrow', 'quickfill__car') + '</button>'
-      : '';
+    /* 저장 직후 — 큰 단추 없이 작은 줄 하나(링크 두 개는 각각 한 덩어리로 묶어 줄바꿈) */
+    if (state && state.ui && state.ui.lastSavedLog) {
+      var links = [];
+      if (hasPrimary) {
+        links.push('<span class="quickfill__link"><span class="quickfill__alti" aria-hidden="true">⚡</span>' +
+          '<button type="button" class="linkbtn" data-act="quick-fill"' +
+          ' aria-label="지난 운동 그대로 채우기">지난 운동 그대로 채우기 · ' +
+          U.esc(U.shortDay(rec.date) + (rec.minutes ? ' · ' + rec.minutes + '분' : '')) + '</button></span>');
+      }
+      if (last) {
+        links.push('<span class="quickfill__link"><span class="quickfill__alti" aria-hidden="true">📝</span>' +
+          '<button type="button" class="linkbtn" data-act="quick-fill-last"' +
+          ' aria-label="방금 저장한 오늘 기록 그대로 채우기">방금 저장한 오늘 기록 그대로 채우기</button></span>');
+      }
+      return '<div class="quickfill quickfill--saved" data-quickfill>' +
+        '<p class="quickfill__alt">' + links.join('') + '</p></div>';
+    }
     var prevBtn = hasPrimary
       ? '<button type="button" class="quickfill__btn" data-act="quick-fill"' +
         ' aria-label="지난 운동 그대로 채우기">' +
@@ -1845,14 +1911,15 @@
         '<small>' + U.esc(fillSummary(rec)) + '</small></span>' +
         UI.icon('arrow', 'quickfill__car') + '</button>'
       : '';
-    if (last && hasPrimary) {
-      var prevBits = [U.shortDay(rec.date) + (rec.minutes ? ' · ' + rec.minutes + '분' : '')];
-      return '<div class="quickfill quickfill--saved" data-quickfill>' + lastBtn +
-        '<p class="quickfill__alt"><span class="quickfill__alti" aria-hidden="true">⚡</span>' +
-        '<button type="button" class="linkbtn" data-act="quick-fill"' +
-        ' aria-label="지난 운동 그대로 채우기">지난 운동 그대로 채우기 · ' + U.esc(prevBits.join(' · ')) + '</button></p></div>';
+    if (!prevBtn && last) {
+      /* 오늘 첫 저장 뒤 — 지난 운동이 없으면 큰 단추 없이 작은 줄만 */
+      return '<div class="quickfill quickfill--saved" data-quickfill>' +
+        '<p class="quickfill__alt"><span class="quickfill__link">' +
+        '<span class="quickfill__alti" aria-hidden="true">📝</span>' +
+        '<button type="button" class="linkbtn" data-act="quick-fill-last"' +
+        ' aria-label="방금 저장한 오늘 기록 그대로 채우기">방금 저장한 오늘 기록 그대로 채우기</button></span></p></div>';
     }
-    return '<div class="quickfill" data-quickfill>' + (last ? lastBtn : prevBtn) + '</div>';
+    return '<div class="quickfill" data-quickfill>' + prevBtn + '</div>';
   }
 
   /* 방금 저장한 오늘 일지 — 채울 값이 하나라도 있을 때면 "한 번 더" 칠 때 바로 이어 쓸 수 있게.

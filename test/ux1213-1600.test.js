@@ -271,27 +271,35 @@
     eq(g.guarded, true, '가드');
   });
 
-  test('v1.180 화면: 카드는 자세히 보기 안, 백핸드 카드 바로 뒤에 접혀 있다', function () {
+  /* 2026-12-13 18:00 점검 — 같은 동작(스플릿 스텝) 카드가 두 장(약 8분·약 7분)으로 나란히 서
+   *  드릴이 둘로 보이던 것을 한 장으로 합쳤습니다. 그래서 자리는 '두 번째 카드'가 아니라
+   *  기존 반대발 카드 자리(착지 → 첫발)이고, 접힌 줄도 두 개(코치 포인트 · 타이밍)입니다. */
+  test('v1.180 화면: 카드는 자세히 보기 안 한 장으로, 착지와 리시브 사이에 접혀 있다', function () {
     var draft = { date: TODAY, cond: 6, intensity: 6, minutes: 60, done: ['풋워크'], pain: [], weakness: ['클리어', '풋워크'], note: '' };
     var an = analyze(draft);
     var html = BM.views.log.render(logState(an, draft));
     eq((html.match(/data-split-step=/g) || []).length, 1, '카드 1장');
+    eq((html.match(/data-pushoff=/g) || []).length, 1, '반대발 카드와 한 장으로 합침');
     includes(html, 'data-split-step="weak"', '약점 단계');
-    includes(html, 'data-fold="split-step"', '코치 포인트 접기');
-    includes(html, '스플릿 스텝 타이밍 · 임팩트 박자 · 첫 발 반응 · 약 7분', '카드 제목·부제');
+    eq((html.match(/data-fold="split-step"/g) || []).length, 1, '타이밍 접기 1개');
+    eq((html.match(/data-fold="pushoff"/g) || []).length, 1, '코치 포인트 접기 1개');
+    includes(html, '스플릿 스텝 · 반대발 0.3초 밀기와 타이밍 · 실전 드릴 · 약 8분', '카드 제목·부제');
     includes(html, 'data-split-step-advice', '오늘 이렇게 한 줄');
     includes(html, '타이밍 · 첫 발', '접기 요약');
     includes(html, '임팩트 박자 → 조용한 착지 → 반대발 첫 발', '접기 요약 순서');
-    includes(html, 'data-split-step-link', '기존 반대발 카드로 잇는 한 줄');
+    includes(html, 'data-split-step-link', '두 번째 드릴을 잡지 않는 이유 한 줄');
     includes(html, '반대발 0.3초 밀기', '이어 보기 안내');
     includes(html, '참고 논문', '근거 한 줄');
-    includes(html, 'C·D조 드릴', '급수 드릴 이름표');
-    includes(detailSummary(html), '스플릿 타이밍', '자세히 보기 요약에 스플릿 타이밍');
+    includes(html, '네 방향 0.3초 첫발', '실전 드릴 하나만');
+    excludes(html, '타구 박자 스플릿', '두 번째 스플릿 드릴은 넣지 않음');
+    includes(detailSummary(html), '스플릿 스텝', '자세히 보기 요약에 스플릿 스텝');
     var detailAt = html.indexOf('data-fold="ai-detail"');
     var cardAt = html.indexOf('data-split-step=');
-    var backAt = html.indexOf('data-backhand=');
+    var landAt = html.indexOf('data-landing=');
+    var nextAt = html.indexOf('data-deception=') >= 0 ? html.indexOf('data-deception=') : html.indexOf('data-backhand=');
     ok(detailAt >= 0 && cardAt > detailAt, '자세히 보기 안');
-    ok(backAt >= 0 && cardAt > backAt, '백핸드 카드 뒤');
+    ok(landAt >= 0 && cardAt > landAt, '착지 카드 뒤');
+    ok(nextAt >= 0 && cardAt < nextAt, '다음 카드 앞(타점 → 착지 → 첫발 순서)');
     var seg = cardSeg(html);
     ok(seg.indexOf('<details class="fold fold--smash" data-fold="split-step">') >= 0, 'details 는 open 없이');
     includes(seg, '코치 포인트', '코치 포인트 제목');
@@ -316,7 +324,7 @@
     excludes(seg, '15개 × 3세트', '강한 세트 없음');
   });
 
-  test('v1.180 화면: 기존 반대발 밀기 카드와 나란히 서고 라벨이 겹치지 않는다', function () {
+  test('v1.180 화면: 반대발 밀기와 타이밍 카드는 한 장으로 합쳐진다', function () {
     var draft = { date: TODAY, cond: 6, intensity: 6, minutes: 60, done: ['풋워크'], pain: [], weakness: ['풋워크'], note: '' };
     var an = analyze(draft);
     ok(an.pushOff.on, '기존 카드도 켜짐');
@@ -345,18 +353,18 @@
    * ========================================================= */
 
   test('v1.180 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.184.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.184.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.184.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.184.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.185.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.185.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.185.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.185.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261214-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.184.0', 'TWA 이름');
-    eq(twa.appVersion, '1.184.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 180, 'TWA 코드(직전 175 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.184.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.185.0', 'TWA 이름');
+    eq(twa.appVersion, '1.185.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 181, 'TWA 코드(직전 175 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.185.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1213-1600.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261214-1', 'sw 이력의 스타일 캐시 키');
+    includes(readRoot('sw.js'), 'v=20261214-2', 'sw 이력의 스타일 캐시 키');
     includes(readRoot('sw.js'), '스플릿 스텝 타이밍', 'sw 이력에 이번 변경');
   });
 
