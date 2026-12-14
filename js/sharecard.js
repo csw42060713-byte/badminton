@@ -3233,8 +3233,6 @@
         color: i === 0 ? LIME_S : (i === 1 ? GOLD_S : LIME_S)
       };
     });
-    var extraLine = '';
-
     /* 칸이 3개보다 적으면 가운데로 모아 — 한 칸만 있을 때 왼쪽에 붙어 비어 보이지 않게 */
     var bandW = Math.min(W - pad * 2, 912);
     var bandCols = Math.max(1, Math.min(4, stats.length));
@@ -3253,7 +3251,7 @@
       band: {
         x: Math.round((W - bandW) / 2), w: bandW, top: bandTop,
         labelY: bandLabelY, valueY: bandValueY,
-        items: bandItems, extra: extraLine
+        items: bandItems
       },
       baseY: F.H - F.safeBottom - 74
     };
@@ -3367,19 +3365,6 @@
       tracking(g, 0);
       g.restore();
     });
-
-    /* 남는 기록 — 띠 아래 모노 한 줄 */
-    if (b.extra) {
-      g.save();
-      g.textAlign = 'left';
-      g.fillStyle = 'rgba(247,255,223,0.56)';
-      g.font = font(19, 600, MONO);
-      tracking(g, 1.2);
-      var ef = fitText(g, b.extra, b.w, 19, 600, MONO, 13);
-      g.fillText(ef.text, b.x, b.valueY + 56);
-      tracking(g, 0);
-      g.restore();
-    }
     g.restore();
   }
 
