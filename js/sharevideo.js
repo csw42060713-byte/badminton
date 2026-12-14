@@ -825,7 +825,7 @@
     /* bm-v1.186.0 — 스매시 카드는 문구·기록이 먼저 퍼져 정착한 뒤에 한 장으로 넘깁니다.
      *  (hold) 글자와 같은 자리에 같은 글씨가 겹쳤다 사라지지 않게, 카드는 마지막 0.12초에
      *  은은하게 올라와 앉습니다. */
-    var a = (opts && opts.hold) ? clamp01((t - (T.card1 - 0.12)) / 0.14) : clamp01(q * 1.7);
+    var a = (opts && opts.hold) ? clamp01((t - (T.card1 - 0.12)) / 0.12) : clamp01(q * 1.7);
     if (a <= 0) return;
     g.save();
     g.globalAlpha = a;
@@ -947,6 +947,9 @@
     if (!SC || typeof SC.smashLayout !== 'function' || !model || !model.spec) return false;
     var spec = model.spec;
     if (spec.design && spec.design !== 'smash') return false;
+    /* 카드가 완전히 앉은 뒤에는 정착 연출을 그리지 않습니다 —
+     * 같은 글씨를 카드 위에 한 번 더 얹으면 가장자리가 겹쳐 보입니다. */
+    if (t >= T.card1) return true;
     var F = { W: w, H: h, pad: 84, safeTop: 220, safeBottom: 220, top: 220, bottom: h - 220, story: true, ratio: 'story' };
     var L = SC.smashLayout(spec, F, g);
     var hitX = w / 2, hitY = h * 0.46;

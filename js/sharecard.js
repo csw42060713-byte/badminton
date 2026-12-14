@@ -3188,10 +3188,10 @@
 
     /* ── 사방에 떠 있는 문구 자리 (위 좌우 → 아래 좌우) ── */
     var slots = [
-      { xf: 1, yf: 0.205, al: 'right', rot: 0.045 },
-      { xf: 0, yf: 0.260, al: 'left', rot: -0.045 },
-      { xf: 1, yf: 0.620, al: 'right', rot: -0.035 },
-      { xf: 0, yf: 0.665, al: 'left', rot: 0.035 }
+      { xf: 1, yf: 0.300, al: 'right', rot: 0.045 },
+      { xf: 0, yf: 0.615, al: 'left', rot: 0.035 },
+      { xf: 0, yf: 0.235, al: 'left', rot: -0.045 },
+      { xf: 1, yf: 0.675, al: 'right', rot: -0.035 }
     ];
 
     var phraseColors = [LIME_S, GOLD_S, INK_S];
@@ -3443,27 +3443,19 @@
     g.shadowBlur = 0;
     g.shadowOffsetY = 0;
     tracking(g, 0);
-    /* 아래 짧은 라임 선 — 문구에 밑줄 대신 액센트 */
-    var uw = Math.min(hero.px * 2.4, W * 0.28);
-    g.save();
-    g.strokeStyle = accent;
-    g.globalAlpha = 0.92;
-    g.lineWidth = 6;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(-uw / 2, Math.round(hero.px * 0.46));
-    g.lineTo(uw / 2, Math.round(hero.px * 0.46));
-    g.stroke();
-    g.restore();
-    /* 문구 아래 한 줄 — 어디서·누구와 뛰었는지 (모노 캡션) */
-    var dek = [(spec || {}).gymName || '', (spec || {}).meta || ''].filter(Boolean).join('  ·  ');
-    if (dek) {
-      g.fillStyle = 'rgba(247,255,223,0.50)';
-      g.font = font(20, 600, MONO);
-      tracking(g, 2.4);
-      var df = fitText(g, dek, W * 0.66, 20, 600, MONO, 12);
-      g.fillText(df.text, 0, Math.round(hero.px * 1.02));
-      tracking(g, 0);
+    /* 아래 짧은 라임 선 — 사방에 문구가 없을 때만 (여러 줄이면 선이 겹쳐 지저분해집니다) */
+    if (!(L.items && L.items.length)) {
+      var uw = Math.min(hero.px * 2.4, W * 0.28);
+      g.save();
+      g.strokeStyle = accent;
+      g.globalAlpha = 0.92;
+      g.lineWidth = 6;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-uw / 2, Math.round(hero.px * 0.46));
+      g.lineTo(uw / 2, Math.round(hero.px * 0.46));
+      g.stroke();
+      g.restore();
     }
     g.restore();
   }

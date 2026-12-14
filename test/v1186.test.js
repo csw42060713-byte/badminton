@@ -247,7 +247,9 @@
     ok(L.items[0].px > L.items[1].px, '특대가 작게보다 크다: ' + L.items[0].px + ' / ' + L.items[1].px);
     /* 좌우로 번갈아 — 한쪽에 몰리지 않는다 */
     var aligns = L.items.map(function (i) { return i.align; }).join(',');
-    eq(aligns, 'right,left,right', '좌우 번갈아');
+    eq(aligns, 'right,left,left', '좌우로 흩어짐(한쪽에 몰리지 않는다)');
+    var ys = L.items.map(function (i) { return i.y; });
+    ok(ys[0] > L.hero.y - 320 && ys[1] > L.hero.y && ys[2] < L.hero.y, '위·아래로 나뉘어 퍼진다: ' + ys.join(','));
     L.items.forEach(function (it) {
       ok(it.y > F.safeTop + 120 && it.y < F.bottom - 200, it.text + ' 안전 여백 안: ' + it.y);
       ok(it.x > F.pad - 1 && it.x < F.W - F.pad + 1, it.text + ' 좌우 안');
@@ -320,6 +322,12 @@
     var F = { W: 1080, H: 1920, pad: 84, safeTop: 220, safeBottom: 220, top: 220, bottom: 1700, story: true };
     var L = SC.smashLayout(a.spec, F);
     ok(L.items[0].x > 900, '문구는 오른쪽 자리: ' + L.items[0].x);
+
+    /* 카드가 완전히 앉은 뒤에는 같은 글씨를 한 번 더 얹지 않는다 */
+    var mo2 = SV.buildModel(a.spec);
+    var m3 = mock();
+    eq(SV.paintSmashSettle(m3.ctx, 1080, 1920, SV.T.card1 + 0.3, mo2), true, '카드 뒤에도 연출 플래그는 유지');
+    eq(m3.log.texts.length, 0, '글씨는 카드 한 장에만');
 
     /* 다른 디자인(매거진)은 예전처럼 카드가 떠오른다 */
     var b = specFor();
