@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1214-1600.test.js — bm-v1.184.0 · 2026-12-14 오후
+ * test/ux1214-1600.test.js — bm-v1.185.0 · 2026-12-14 오후
  *
  *   배드민턴 AI — 전위 런지 착지 · 무릎/발목 부상 예방 (LUNGE_BRAKE / lungeGuide)
  *     · 근거 [LAM20] Lam, Wong & Lee (2020), PeerJ 8:e10300
@@ -15,7 +15,7 @@
  *             · 최근 무릎·발목·아킬레스건·발바닥 통증(pain/past)
  *             · 고강도(8+)·긴 날(90분+) + 5일 연속 훈련(load, 보폭 70%로 자동 하향)
  *     · 화면: '자세히 보기' 안 스플릿 스텝 카드 바로 뒤(data-lunge, 접힌 상세)
- *   버전(bm-v1.184.0 · styles v=20261214-1 · TWA 180) · 실존 선수 이름·비밀값 보호
+ *   버전(bm-v1.185.0 · styles v=20261214-2 · TWA 180) · 실존 선수 이름·비밀값 보호
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -358,18 +358,18 @@
    * ========================================================= */
 
   test('v1.184 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.184.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.184.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.184.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.184.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.185.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.185.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.185.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.185.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261214-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.184.0', 'TWA 이름');
-    eq(twa.appVersion, '1.184.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 180, 'TWA 코드(직전 179 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.184.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.185.0', 'TWA 이름');
+    eq(twa.appVersion, '1.185.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 181, 'TWA 코드(직전 179 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.185.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1214-1600.test.js', '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261214-1', 'sw 이력의 스타일 캐시 키');
+    includes(readRoot('sw.js'), 'v=20261214-2', 'sw 이력의 스타일 캐시 키');
     includes(readRoot('sw.js'), '전위 런지 착지', 'sw 이력에 이번 변경');
   });
 

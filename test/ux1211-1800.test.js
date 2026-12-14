@@ -59,20 +59,21 @@
     };
   }
 
-  test('12-11 일지: 저장 직후 큰 단추는 하나, 지난 운동은 작은 줄로 내린다', function () {
+  /* 2026-12-13 18:00 점검 — 저장 직후에는 큰 단추를 아예 빼고 작은 줄 하나만 남깁니다. */
+  test('12-11 일지: 저장 직후 큰 단추 없이 작은 줄 하나만 남는다', function () {
     var today = rec(U.ymd(), { cond: 6, minutes: 80, done: ['스트록'] });
     var prev = rec(U.ymd(U.addDays(new Date(), -1)), { cond: 7, minutes: 75, done: ['풋워크'] });
     var bar = BM.views.log.quickFillBar(logBarState([today, prev], today));
-    eq((bar.match(/class="quickfill__btn/g) || []).length, 1, '큰 단추 1개: ' + plain(bar));
-    includes(bar, '방금 저장한 오늘 기록 그대로 채우기', '큰 단추는 방금 저장한 기록');
-    includes(bar, 'data-act="quick-fill-last"', '누르면 방금 저장한 기록으로');
-    includes(bar, 'quickfill__alt', '지난 운동은 보조 줄');
+    eq((bar.match(/class="quickfill__btn/g) || []).length, 0, '큰 단추 없음: ' + plain(bar));
+    includes(bar, 'quickfill__alt', '작은 줄 하나');
+    includes(bar, 'data-act="quick-fill-last"', '방금 저장한 기록 이어 쓰기 남아 있음');
+    includes(bar, '방금 저장한 오늘 기록 그대로 채우기', '방금 저장 문구');
     includes(bar, 'data-act="quick-fill"', '지난 운동 채우기도 남아 있다');
     includes(bar, '지난 운동 그대로 채우기', '지난 운동 문구');
-    includes(bar, '80분', '방금 저장한 기록 요약');
-    includes(bar, '75분', '지난 운동 요약(작은 줄)');
+    includes(bar, '75분', '지난 운동 요약');
     excludes(bar, 'quickfill--pair', '큰 단추 두 개를 나란히 세우지 않는다');
-    ok(bar.indexOf('방금 저장한 오늘 기록') < bar.indexOf('quickfill__alt'), '큰 단추가 먼저');
+    excludes(bar, 'quickfill__last', '방금 저장한 기록은 더이상 큰 단추가 아니다');
+    ok(bar.indexOf('지난 운동 그대로 채우기') < bar.indexOf('방금 저장한 오늘 기록 그대로 채우기'), '지난 운동이 먼저');
   });
 
   test('12-11 일지: 저장 직후가 아니면 예전처럼 지난 운동 한 줄뿐이다', function () {

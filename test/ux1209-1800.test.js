@@ -198,7 +198,9 @@
 
   /* 2026-12-11 18:00 점검 — 저장 직후 큰 단추 두 개가 나란히 서던 자리를 한 카드로 정리했습니다.
    *  · 큰 단추 = 방금 저장한 오늘 기록, 지난 운동 = 같은 카드 아래 작은 한 줄. */
-  test('12-09 일지: 방금 저장한 오늘 기록을 그대로 채우는 줄이 함께 선다', function () {
+  /* 2026-12-13 18:00 점검 — 저장 직후 큰 단추가 '오늘 일지' 입력칸 위를 차지하지 않도록
+   *  큰 단추를 아예 빼고 작은 글씨 한 줄(두 링크)만 남겼습니다. */
+  test('12-09 일지: 방금 저장한 기록은 작은 줄로 남고 큰 단추는 없다', function () {
     var todayRec = rec(U.ymd(), { cond: 6, minutes: 40, done: ['상체 스트록'] });
     var st = stateOf({}, {
       data: { records: [todayRec, rec(U.ymd(U.addDays(new Date(), -1)), { cond: 8, minutes: 70, done: ['스트록'] })], idx: {}, hearts: {} },
@@ -210,13 +212,12 @@
     includes(bar, 'data-act="quick-fill-last"', '누르면 방금 저장한 기록으로');
     includes(bar, 'data-act="quick-fill"', '지난 운동 채우기도 그대로');
     includes(bar, 'quickfill--saved', '한 카드로 묶인 줄');
-    includes(bar, 'quickfill__alt', '지난 운동은 작은 줄(보조)');
+    includes(bar, 'quickfill__alt', '작은 줄(보조) 하나');
     excludes(bar, 'quickfill--pair', '큰 단추 두 개를 나란히 세우지 않는다');
-    eq((bar.match(/class="quickfill__btn/g) || []).length, 1, '큰 단추는 한 개');
-    ok(bar.indexOf('방금 저장한 오늘 기록 그대로 채우기') < bar.indexOf('지난 운동 그대로 채우기'), '방금 저장한 기록이 위');
-    var iAlt = bar.indexOf('quickfill__alt');
-    includes(bar.slice(0, iAlt), '40분', '방금 저장한 40분');
-    includes(bar.slice(iAlt), '70분', '지난 운동 70분(작은 줄)');
+    eq((bar.match(/class="quickfill__btn/g) || []).length, 0, '저장 직후 큰 단추는 없다');
+    ok(bar.indexOf('지난 운동 그대로 채우기') < bar.indexOf('방금 저장한 오늘 기록 그대로 채우기'), '지난 운동이 먼저, 방금 기록이 뒤');
+    includes(bar, '70분', '지난 운동 70분');
+    includes(bar, '방금 저장한 오늘 기록 그대로 채우기', '방금 저장한 40분은 같은 줄 안');
   });
 
   test('12-09 일지: 저장 직후가 아니면 방금 저장 줄은 없다(기존 동작 그대로)', function () {

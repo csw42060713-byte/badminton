@@ -148,7 +148,7 @@
         desc: '랠리를 시작하고 파트너와 코트를 나눠 사용하는 방법이에요.'
       }
     ],
-    hint: '위쪽 검색창에서 언제든 용어를 찾아볼 수 있어요.',
+    hint: '용어 사전 탭에서 위 검색창으로 용어를 찾아볼 수 있어요.',
     termsAction: '📚 용어 전체 보기 · 검색',
     guideAction: '🏸 기술 가이드 5종',
     guideIntro: '처음에는 정확도와 안정성을 우선하고, 익숙해지면 속도와 위치를 조절해 보세요.'
@@ -364,7 +364,10 @@
       TABS.map(function (t) {
         return '<button type="button" class="bgp__tab" role="tab" data-beg-tab="' + t.id + '" aria-selected="false">' + t.label + '</button>';
       }).join('') + '</div>' +
-      '<div class="bgp__search"><label class="bgp__searchbox">' + icon('search') +
+      /* 2026-12-13 18:00 점검 — 검색창은 '용어 사전' 탭 안에서만 보입니다.
+       *  기술 가이드·튜토리얼을 보다가 검색어를 넣으면 안내 없이 용어 사전으로 튕기던 문제를 없앴습니다.
+       *  (검색창이 보이지 않는 탭에서는 검색 자체가 일어나지 않으므로 탭 강제 전환도 없습니다) */
+      '<div class="bgp__search" data-beg-searchwrap hidden><label class="bgp__searchbox">' + icon('search') +
       '<input type="search" data-beg-search placeholder="용어 검색 (예: 풋워크, 드롭, 듀스)" aria-label="배드민턴 용어 검색" autocomplete="off" spellcheck="false">' +
       '</label></div>' +
       '<div class="bgp__body" data-beg-body></div>' +
@@ -382,6 +385,9 @@
     });
     var input = panelEl.querySelector('[data-beg-search]');
     if (input && input.value !== panelState.query) input.value = panelState.query;
+    /* 검색창은 용어 사전 탭에서만 — 다른 탭에서는 자리도 차지하지 않게 감춥니다 */
+    var wrap = panelEl.querySelector('[data-beg-searchwrap]');
+    if (wrap) wrap.hidden = panelState.tab !== 'terms';
     if (body) body.scrollTop = 0;
     /* 기술 가이드로 바로 열었으면 그 기술을 펼쳐 둡니다 */
     if (panelState.tab === 'guide' && panelState.skill) {
@@ -436,16 +442,13 @@
   function onInput(ev) {
     var input = ev.target.closest ? ev.target.closest('[data-beg-search]') : null;
     if (!input) return;
+    /* 검색창은 용어 사전 탭에만 있으므로 다른 탭으로 튕기지 않습니다.
+     * (혹시 감춘 검색창에 글자가 들어와도 지금 보고 있는 탭을 그대로 둡니다) */
+    if (panelState.tab !== 'terms') return;
     panelState.query = input.value;
-    if (panelState.tab !== 'terms') panelState.tab = 'terms';
     if (!panelEl) return;
     var body = panelEl.querySelector('[data-beg-body]');
     if (body) body.innerHTML = termsBody(panelState.query);
-    Array.prototype.forEach.call(panelEl.querySelectorAll('[data-beg-tab]'), function (b) {
-      var on = b.getAttribute('data-beg-tab') === 'terms';
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
   }
 
   function open(opts) {
