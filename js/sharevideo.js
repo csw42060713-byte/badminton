@@ -202,6 +202,9 @@
       racketLevel: s.racketLevel || 'ok',
       racketTag: tag,
       phrase: s.phrase || '셔틀릭스',
+      phrases: s.phrases || null,
+      smashItems: s.smashItems || [],
+      spec: s,
       big: s.big || null,
       stats: s.stats || [],
       date: s.date || s.top || '',
@@ -815,11 +818,15 @@
     tracking(g, 0);
   }
 
-  function paintCard(g, w, h, t, model) {
+  function paintCard(g, w, h, t, model, opts) {
     var q = cardReveal(t);
     if (q <= 0) return;
     var sc = 1.10 - 0.10 * easeOut(q);
-    var a = clamp01(q * 1.7);
+    /* bm-v1.186.0 — 스매시 카드는 문구·기록이 먼저 퍼져 정착한 뒤에 한 장으로 넘깁니다.
+     *  (hold) 글자와 같은 자리에 같은 글씨가 겹쳤다 사라지지 않게, 카드는 마지막 0.12초에
+     *  은은하게 올라와 앉습니다. */
+    var a = (opts && opts.hold) ? clamp01((t - (T.card1 - 0.12)) / 0.14) : clamp01(q * 1.7);
+    if (a <= 0) return;
     g.save();
     g.globalAlpha = a;
     if (g.translate && g.scale) {
@@ -924,6 +931,78 @@
     }
   }
 
+  /* ============================================================
+   * bm-v1.186.0 — 폭발 직후 '쫙 퍼져 정착'
+   *
+   *  승우 님: "내라캣이공을 치고난후 다른 라캣이 나오는게 아니라 내가 한 운동들이
+   *           멋있게 쫙 나오게하면 좋을거 같아"
+   *
+   *  · 버스트가 끝나는 순간(T.burst1)부터 카드가 앉는 순간(T.card1) 사이에,
+   *    내가 쓴 문구와 오늘 기록이 타점에서 사방으로 퍼져 **카드와 똑같은 자리**에 정착합니다.
+   *    같은 smashLayout 좌표를 쓰기 때문에 마지막 카드로 넘어갈 때 글자가 움직이지 않습니다.
+   *  · 스매시 카드가 아닐 때(사진·영수증 등)는 예전처럼 카드가 떠오르는 연출 그대로입니다.
+   * ============================================================ */
+  function paintSmashSettle(g, w, h, t, model) {
+    var SC = BM.sharecard;
+    if (!SC || typeof SC.smashLayout !== 'function' || !model || !model.spec) return false;
+    var spec = model.spec;
+    if (spec.design && spec.design !== 'smash') return false;
+    var F = { W: w, H: h, pad: 84, safeTop: 220, safeBottom: 220, top: 220, bottom: h - 220, story: true, ratio: 'story' };
+    var L = SC.smashLayout(spec, F, g);
+    var hitX = w / 2, hitY = h * 0.46;
+    var t0 = T.burst1 - 0.10;
+    var pal = { accent: model.accent || LIME };
+
+    /* 바탕 — 카드와 같은 코트가 폭발 잔광 뒤로 서서히 올라옵니다 */
+    var bp = clamp01((t - T.burst1) / 0.26);
+    if (bp > 0) {
+      g.save();
+      g.globalAlpha = bp;
+      SC.paintSmashBackdrop(g, spec, pal, F, L);
+      g.restore();
+    }
+
+    /* 사방의 문구 — 타점에서 목표 자리로 날아가며 회전도 함께 자리잡음 */
+    L.items.forEach(function (it, i) {
+      var p0 = clamp01((t - t0 - i * 0.06) / 0.44);
+      if (p0 <= 0) return;
+      var e = easeOut(p0);
+      var item = {
+        kind: it.kind, text: it.text, px: it.px,
+        x: hitX + (it.x - hitX) * e, y: hitY + (it.y - hitY) * e,
+        align: it.align, rot: it.rot * e, color: it.color, track: it.track, h: it.h
+      };
+      g.save();
+      g.globalAlpha = clamp01(p0 * 1.7);
+      SC.paintSmashItem(g, item, L);
+      g.restore();
+    });
+
+    /* 중심 문구 — 타점에서 살짝 커지며 제자리에 */
+    var hp = clamp01((t - (T.burst1 - 0.22)) / 0.42);
+    if (hp > 0) {
+      var he = easeOut(hp);
+      var sc = 0.74 + 0.26 * he;
+      g.save();
+      g.globalAlpha = clamp01(hp * 1.8);
+      if (g.translate) {
+        g.translate(L.cx, hitY + (L.hero.y - hitY) * he);
+        if (g.scale) g.scale(sc, sc);
+        g.translate(-L.cx, -L.hero.y);
+      }
+      SC.paintSmashHero(g, spec, pal, F, L);
+      g.restore();
+    }
+
+    /* 오늘 기록 띠 — 아래에서 올라오고 칸 구분선이 자라 오름 */
+    var bp2 = clamp01((t - (T.burst1 + 0.12)) / 0.36);
+    if (bp2 > 0) {
+      var e2 = easeOut(bp2);
+      SC.paintSmashBand(g, L, F, { dy: (1 - e2) * 78, alpha: clamp01(bp2 * 1.6), p: e2 });
+    }
+    return true;
+  }
+
   /* ---------- 한 장 ---------- */
   function paintFrame(g, w, h, t, model, opts) {
     if (!g) return;
@@ -955,10 +1034,15 @@
       paintImpact(g, w, h, m, mo, st, stageRes ? hit : null);
     } else if (st.id === 'burst') {
       paintBurst(g, w, h, m, mo, st, stageRes ? hit : null);
+      /* 버스트 끝무렵 — 폭발 속에서 문구·기록이 퍼지기 시작합니다 (bm-v1.186.0) */
+      paintSmashSettle(g, w, h, m, mo);
     } else {
       paintBurstTail(g, w, h, m, mo);
-      paintCard(g, w, h, m, mo);
-      paintBadge(g, w, h, m, mo);
+      var settled = paintSmashSettle(g, w, h, m, mo);
+      paintCard(g, w, h, m, mo, settled ? { hold: true } : null);
+      /* 스매시 카드는 브랜드·친구 코드가 카드 안에 이미 있어 띄우는 배지를 걷어냅니다
+       * (bm-v1.186.0 — 배지가 왼쪽 문구 자리와 겹쳤습니다) */
+      if (!settled) paintBadge(g, w, h, m, mo);
     }
     g.restore();
   }
@@ -1543,6 +1627,8 @@
     W: W, H: H, DUR: DUR, FPS: FPS, T: T,
     MIMES: MIMES,
     stageOf: stageOf, shuttleSquash: shuttleSquash, shakeAt: shakeAt,
+    /* bm-v1.186.0 — 폭발 직후 문구·기록이 사방으로 퍼져 카드 자리에 정착하는 연출 */
+    paintSmashSettle: paintSmashSettle,
     cardReveal: cardReveal, badgePop: badgePop, popOf: popOf, liven: liven,
     buildModel: buildModel, paintFrame: paintFrame, cardCanvas: cardCanvas,
     pickMime: pickMime, extOf: extOf, burstName: burstName,

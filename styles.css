@@ -7609,6 +7609,58 @@ body {
   background: var(--accent-soft);
 }
 
+/* 내 문구 여러 개 · 크기 4단 (bm-v1.186.0)
+ *  · 첫 줄 크기 칩은 카드 문구 바로 아래 한 줄, 추가한 줄은 줄마다 입력 + 크기 + 지우기.
+ *  · 390px에서 입력이 한 줄, 크기 칩이 그 아래 한 줄로 접혀도 터치가 겹치지 않게 flex-wrap. */
+.sc__sizerow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.sc__sizelabel {
+  flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: -0.1px;
+  color: var(--muted);
+}
+.sc__sizes { flex: 1 1 auto; gap: 5px; }
+.sc__sizechip { min-height: 34px; padding: 0 11px; font-size: 11.8px; font-weight: 800; }
+.sc__lines .field__label small { color: var(--accent); }
+.sc__linerow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  margin-top: 9px; padding: 10px 11px 9px; border-radius: 13px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.sc__linenum {
+  flex: 0 0 auto; width: 17px; text-align: center;
+  font: 800 11.5px/1 var(--mono, ui-monospace, monospace);
+  color: var(--accent);
+}
+.sc__lineinput {
+  flex: 1 1 120px; min-width: 0; min-height: 40px; padding: 8px 11px;
+  border-radius: 10px; border: 1px solid var(--line-2);
+  background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text);
+  font-size: 13.5px; font-weight: 600; letter-spacing: -0.2px;
+}
+.sc__lineinput:focus { outline: none; border-color: var(--accent-line); background: var(--accent-soft); }
+.sc__linesizes { order: 3; flex: 1 1 100%; gap: 5px; }
+.sc__linesizes .chip { min-height: 30px; padding: 0 9px; font-size: 11px; font-weight: 800; }
+.sc__linedel {
+  order: 2; flex: 0 0 auto; width: 36px; height: 36px; display: inline-flex;
+  align-items: center; justify-content: center; border-radius: 10px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--muted);
+}
+.sc__linedel:active { transform: scale(0.94); }
+.sc__linedel .ico { width: 15px; height: 15px; }
+.sc__lineadd {
+  width: 100%; margin-top: 10px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 12px; border: 1px dashed var(--accent-line);
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 13px; font-weight: 800; letter-spacing: -0.2px;
+}
+.sc__lineadd:active { transform: scale(0.985); }
+.sc__lineadd .ico { width: 15px; height: 15px; }
+.sc__lineempty { margin: 8px 0 0; line-height: 1.55; }
+.sc__linefull { margin: 8px 0 0; color: var(--accent); }
+.sc__lineshint { margin: 9px 0 0; line-height: 1.55; }
+
 /* 동기화 대기열 · 마지막 오류 (bm-v1.58.0)
  * MY › 데이터에 대기열 건수와 원인을 한 블록으로. 숫자는 오른쪽, 원인은 아래 한 줄. */
 .syncbox {
