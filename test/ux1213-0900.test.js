@@ -247,12 +247,11 @@
     includes(fav, '즐겨찾기한 체육관이 없어요', '즐겨찾기 빈 안내 그대로');
     includes(fav, 'data-gym-filter="all"', '전체 체육관 보기 그대로');
     excludes(fav, 'data-gym-reset="1"', '즐겨찾기 빈 화면에는 초기화 단추 없음');
-    /* 단추를 실제로 눌렀을 때 — 검색어·권역이 함께 풀린다 */
+    /* 단추를 실제로 눌렀을 때 — 검색어·권역이 함께 풀린다 (bm-v1.183.0 — 지우기는 clearSearchFilters 한 곳) */
     if (!hasNode) return;
     var src = readRoot('js/views/gyms.js');
     includes(src, "if (ev.target.closest('[data-gym-reset]')) {", '클릭 처리');
-    includes(src, "model.region = 'all';", '권역 초기화');
-    includes(src, "model.query = '';", '검색어 초기화');
+    includes(src, 'clearSearchFilters(model);', '검색어·권역·체육관을 함께 풀기');
     includes(src, "UI.toast('검색·필터를 풀었어요');", '풀었다는 안내');
   });
 
@@ -314,15 +313,15 @@
 
   test('v1.178 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.182.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.182.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.182.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.182.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.183.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.183.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.183.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.183.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261213-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.182.0', 'TWA 이름');
-    eq(twa.appVersionCode, 178, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.182.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.183.0', 'TWA 이름');
+    eq(twa.appVersionCode, 179, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.183.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1213-0900.test.js', '테스트 목록');
   });
 

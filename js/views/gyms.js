@@ -581,6 +581,30 @@
     };
   }
 
+  /* ============================================================
+   * 검색어·필터 풀기 — 한곳 관리 (bm-v1.183.0 · Day 25)
+   *  · 전에는 '검색어 지우기'(× 버튼·후보 상자)와 '검색·필터 초기화'(목록 빈 상태 단추)가
+   *    각자 `query·reviewName·suggestOpen` 과 검색칸 값을 따로 지워, 한쪽만 고치면 다른 쪽이
+   *    어긋날 수 있었습니다. 이제 두 길 모두 이 함수 하나를 지나갑니다.
+   *  · opts.region === false 이면 권역을, opts.focus === false 이면 들여다보던 체육관을 남깁니다
+   *    (× 버튼은 검색어만 지우고 보던 권역·체육관은 그대로 — 예전 동작 그대로).
+   * ============================================================ */
+  function clearSearchFilters(m, opts) {
+    if (!m) return m;
+    var o = opts || {};
+    m.query = '';
+    m.reviewName = '';
+    m.suggestOpen = false;
+    if (o.region !== false) m.region = 'all';
+    if (o.focus !== false) m.focus = '';
+    /* 검색칸 글자와 has-q 도 함께 — 다음 refresh 가 칸을 다시 그리지 않아도 되게 */
+    var host = page && page.querySelector('.gymsearch');
+    var box = page && page.querySelector('[data-gym-search]');
+    if (box) box.value = '';
+    if (host) host.classList.remove('has-q');
+    return m;
+  }
+
   /* 검색 후보 — 한 글자만 쳐도 '체육관 이름 · 동네'로 바로 보여 줍니다 */
   /* 검색어에 맞는 '후기로만 남은 곳' (bm-v1.132.0)
    *  · 후기에 직접 적은 이름이 120곳 목록에 없으면, 지도는 찾지 못한다는 말만 했습니다.
@@ -606,11 +630,12 @@
     var from = meStart(m);
     var list = G().filter(G().all(), { query: q }).slice(0, 6);
     var rvRows = reviewSuggestRows(m, q);
-    if (!list.length && !rvRows) {
-      return '<div class="gymsug" data-gymsug role="listbox" aria-label="검색 후보">' +
-        '<p class="gymsug__none">"' + U.esc(q) + '" 로 찾은 체육관이 없어요 · 동네 이름으로도 찾아보세요</p>' +
-        '<button type="button" class="gymsug__more" data-gym-search-clear>검색 지우기</button></div>';
-    }
+    /* bm-v1.183.0 — 결과 0건이면 이 후보 상자는 접습니다(Day 25 '한곳 관리).
+     *  · 전에는 여기 '찾은 체육관이 없어요 + [검색 지우기]' 가 뜨고 그 아래 목록에도
+     *    `UI.emptyState`('검색 결과가 없어요 + [검색·필터 초기화]')가 서서, 같은 안내와
+     *    초기화 단추가 두 겹으로 보였습니다. 이제 결과 0건일 때 이유·초기화 단추는
+     *    목록의 `UI.emptyState` 한곳에서만 보여 주고, 검색칸 × 버튼은 그대로 남습니다. */
+    if (!list.length && !rvRows) return '';
     var rows = list.map(function (v) {
       var d = G().distanceKm(from, v);
       return '<button type="button" class="gymsug__row" role="option" aria-selected="false"' +
@@ -2187,33 +2212,21 @@
         return;
       }
 
-      /* bm-v1.178.0 — Day 24 빈 상태의 [검색·필터 초기화] — 검색어·권역·들여다보던 체육관을 한 번에 풉니다 */
+      /* bm-v1.178.0 — Day 24 빈 상태의 [검색·필터 초기화] — 검색어·권역·들여다보던 체육관을 한 번에 풉니다
+       * bm-v1.183.0 — Day 25: 지우는 일은 clearSearchFilters 한 함수가 맡습니다(× 버튼과 같은 길) */
       if (ev.target.closest('[data-gym-reset]')) {
         ev.preventDefault();
-        model.query = '';
-        model.reviewName = '';
-        model.suggestOpen = false;
-        model.region = 'all';
-        model.focus = '';
-        var rstHost = page && page.querySelector('.gymsearch');
-        var rstBox = page && page.querySelector('[data-gym-search]');
-        if (rstBox) rstBox.value = '';
-        if (rstHost) rstHost.classList.remove('has-q');
+        clearSearchFilters(model);
         UI.haptic(6);
         UI.toast('검색·필터를 풀었어요');
         refresh();
         return;
       }
 
+      /* × 버튼·후보 상자의 '검색 지우기' — 검색어만 지우고 보던 권역·체육관은 그대로 */
       if (ev.target.closest('[data-gym-search-clear]')) {
         ev.preventDefault();
-        model.query = '';
-        model.reviewName = '';
-        model.suggestOpen = false;
-        var host = page && page.querySelector('.gymsearch');
-        var box = page && page.querySelector('[data-gym-search]');
-        if (box) box.value = '';
-        if (host) host.classList.remove('has-q');
+        clearSearchFilters(model, { region: false, focus: false });
         UI.haptic(6);
         refresh();
         return;
@@ -2294,6 +2307,8 @@
     isOpen: function () { return !!page; },
     visible: visible,
     focusVenue: focusVenue,
+    /* bm-v1.183.0 — 검색어·필터 풀기는 이 함수 하나 (테스트가 같은 함수를 부릅니다) */
+    clearSearchFilters: clearSearchFilters,
     /* bm-v1.82.0 — 방향·거리·시간·길찾기 (테스트가 같은 함수를 씁니다) */
     routeInfo: routeInfo, bearingDeg: bearingDeg, dir8: dir8, metersLabel: metersLabel,
     minLabel: minLabel, navLinks: navLinks, meStart: meStart, selectVenue: selectVenue,
