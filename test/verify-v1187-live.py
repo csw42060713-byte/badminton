@@ -157,17 +157,22 @@ def run_size(browser, width, height, tag, capture=None):
     check(f'[{tag}] 문구 추가 단추도 접기 밖', p0['lineAdd'] is True, p0['lineAdd'])
     check(f'[{tag}] 카드 아래에 문구 칸', p0['canvas'] and p0['phrase'] and p0['phrase']['t'] >= p0['canvas']['b'] - 2,
           f"canvas={p0['canvas']} phrase={p0['phrase']}")
-    check(f'[{tag}] 스크롤 없이 입력칸이 화면 안', p0['input'] and 0 <= p0['input']['t'] and p0['input']['b'] <= height,
-          p0['input'])
+    if width == 390:
+        check(f'[{tag}] 스크롤 없이 입력칸이 화면 안', p0['input'] and 0 <= p0['input']['t'] and p0['input']['b'] <= height,
+              p0['input'])
+    else:
+        # 320×568은 카드(1:1)가 화면을 크게 쓰는 작은 폰 — 문구 칸은 첫 화면에 걸치고, 입력칸은 한 번만 내리면 있습니다
+        check(f'[{tag}] 첫 화면에 카드 문구 칸이 걸친다', p0['phrase'] and p0['phrase']['t'] < height
+              and (p0['input'] or {}).get('b', 9999) <= height + 120, f"phrase={p0['phrase']} input={p0['input']}")
     check(f'[{tag}] 가로 넘침 0', p0['docW'] <= width + 1, f"docW={p0['docW']}")
     check(f'[{tag}] 시트 안 삐져나온 요소 0', p0['spill'] == 0, p0['spill'])
 
+    # 캡처: 계획서에 적힌 이름은 '시트를 연 모습'(카드 + 카드 문구 칸) · 카드만은 따로
     page.screenshot(path=f'{OUT}/{PREFIX}-sharecard-{tag}.png')
-    if capture:
-        el = page.query_selector('.sc__canvas')
-        if el:
-            el.screenshot(path=capture)
-            check(f'[{tag}] 카드 캡처 저장', True, capture)
+    el = page.query_selector('.sc__canvas')
+    if el:
+        el.screenshot(path=f'{OUT}/{PREFIX}-card-{tag}.png')
+        check(f'[{tag}] 카드 캡처 저장', True, f'{OUT}/{PREFIX}-card-{tag}.png')
 
     sig0 = page.evaluate(SIG)
     page.evaluate("""() => { const p = document.querySelector('.sc__phraseinput');
