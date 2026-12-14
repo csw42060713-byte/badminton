@@ -3799,9 +3799,8 @@
       phraseComp: phraseText(prefs.phraseComp) || DEFAULT_PHRASE,
       /* bm-v1.186.0 — 내 문구 여러 개: 첫 줄 크기 + 추가한 줄들(최대 3줄) */
       phraseSize: lineSizeById(prefs.phraseSize).id,
+      /* bm-v1.187.0 — '내 문구 더 쓰기'도 시트를 열면 바로 보입니다 */
       lines: linesOf(prefs),
-      /* 12/12 12:00 점검 — [직접 쓰기]를 눌렀을 때만 직접 입력칸을 엽니다 */
-      phraseEdit: false,
       /* 글씨 위치는 마지막에 고른 값을 기억합니다 (기본 '아래' = 예전과 같음) */
       textPos: textPosById(prefs.textPos).id,
       recordId: rec ? rec.id : '',
@@ -4081,9 +4080,9 @@
   }
 
   /* 카드 문구 — 1탭 프리셋 5종 + '직접 쓰기'(입력칸으로) — bm-v1.61.0
-   *  12/12 12:00 점검 — 프리셋을 골라 둔 상태에서도 아래 '카드 문구 직접 입력' 칸과
-   *  [직접 쓰기] 칩이 같이 있어 어느 쪽을 고쳐야 할지 헷갈렸습니다.
-   *  → 프리셋이 걸려 있으면 칸을 접어 두고, [직접 쓰기]를 눌렀거나 이미 직접 쓴 문구일 때만 엽니다. */
+   *  bm-v1.187.0 — 시트를 열면 미리보기 바로 아래에서 이 칸이 바로 보이고, 입력칸도 늘 열려 있습니다.
+   *  (12/14 밤 승우 님 "셔틀릭스 저문구도 바꿀수있게" — 카드 가운데 크게 뜨는 '셔틀릭스'가 접힌
+   *   '세부 옵션' 안에 숨어 있었고, 입력칸도 [직접 쓰기]를 눌러야 열려 바꿀 수 있다는 걸 알 수 없었습니다.) */
   function phraseBlock(mode) {
     var comp = mode === 'comp';
     var cur = phraseText(comp ? ui.phraseComp : ui.phrase) || DEFAULT_PHRASE;
@@ -4095,7 +4094,6 @@
     var customOn = !isPresetPhrase(cur);
     chips += '<button type="button" class="chip sc__phrasechip' + (customOn ? ' is-on' : '') + '" data-sc-phrase="custom" ' +
       'aria-pressed="' + (customOn ? 'true' : 'false') + '">직접 쓰기</button>';
-    var openInput = customOn || !!ui.phraseEdit;
     /* bm-v1.186.0 — 첫 줄 크기 4단 (스매시 카드에서 이 크기로 커집니다) */
     var sizeRow = comp ? '' : '<div class="sc__sizerow">' +
       '<span class="sc__sizelabel">첫 줄 크기</span>' +
@@ -4109,10 +4107,13 @@
     return '<div class="field sc__phrase">' +
       '<div class="field__label"><span>' + (comp ? '카드 제목' : '카드 문구') + '</span>' +
       '<small data-sc-phrase-count>' + cur.length + '/' + PHRASE_MAX + '</small></div>' +
-      '<div class="chips chips--wrap sc__phrases" role="group" aria-label="카드 문구">' + chips + '</div>' +
+      /* bm-v1.187.0 — 입력칸을 맨 앞에 두고 늘 열어 둡니다(전에는 [직접 쓰기]를 눌러야 열렸습니다).
+       * 카드를 보자마자 지우고 쓸 수 있고, 프리셋 칩은 바로 아래 1탭 지름길로 남깁니다. */
       '<input type="text" class="sc__phraseinput" data-sc-field="' + (comp ? 'phraseComp' : 'phrase') + '" ' +
       'maxlength="' + PHRASE_MAX + '" placeholder="카드에 넣을 문구 (24자까지)" ' +
-      'aria-label="카드 문구 직접 입력" value="' + U.esc(cur) + '"' + (openInput ? '' : ' hidden') + '>' +
+      'aria-label="카드 문구 직접 입력" value="' + U.esc(cur) + '">' +
+      '<p class="hint sc__phrasehint">카드 가운데 크게 뜨는 글자예요 · 지우고 바로 쓰면 미리보기에 바로 반영돼요.</p>' +
+      '<div class="chips chips--wrap sc__phrases" role="group" aria-label="카드 문구">' + chips + '</div>' +
       sizeRow +
       '</div>';
   }
@@ -4611,18 +4612,21 @@
           '<i aria-hidden="true"></i><b>' + U.esc(p.name) + '</b></button>';
       }).join('') + '</div></div>';
 
-    /* 접기 — 세부 옵션(글씨 위치·사진 밝기·다른 디자인) · 문구 · 색 · 내용
+    /* 카드 문구 — 미리보기 바로 아래 · 접지 않고 늘 보이게 (bm-v1.187.0)
+     *  12/14 밤 — 카드 가운데 크게 뜨는 '셔틀릭스' 문구를 시트를 열자마자 바로 고칠 수 있게,
+     *  문구 칸과 '내 문구 더 쓰기'를 접힌 '세부 옵션' 밖·카드 바로 아래로 꺼냈습니다. */
+    var phrasePicks = phraseBlock(ui.mode) + phraseLinesBlock();
+
+    /* 접기 — 세부 옵션(글씨 위치·사진 밝기·다른 디자인) · 색 · 내용
      *  (기본은 닫힘, 평소 화면은 아주 깔끔하게) */
     var more = '<details class="sc__more">' +
       '<summary class="sc__moresum">' + BM.ui.icon('tune') +
-        '<span>세부 옵션 · 문구 · 색 바꾸기</span>' +
+        '<span>세부 옵션 · 색 · 내용 바꾸기</span>' +
         '<i class="sc__chev" aria-hidden="true"></i></summary>' +
       '<div class="sc__morebody">' +
         textPosPicks +
         shadePicks +
         filmPick +
-        phraseBlock(ui.mode) +
-        phraseLinesBlock() +
         extraPhraseBlock(ctx) +
         (ui.mode === 'today' ? todayFields : '') +
         colorPicks +
@@ -4636,7 +4640,7 @@
       '<button type="button" class="btn btn--primary btn--big" data-sc-save' + (emptyToday ? ' disabled' : '') + '>' +
       BM.ui.icon('send') + '<span>' + saveLabel + '</span></button></div>';
 
-    return modeTabs + guide + emptyNote + preview + smashPick + videoPick + photoBox +
+    return modeTabs + guide + emptyNote + preview + phrasePicks + smashPick + videoPick + photoBox +
       (ui.mode === 'comp' ? compFields : '') +
       designPicks + inkPicks() + lookPicks() + ratioPicks + more + saveBar;
   }
@@ -4793,20 +4797,10 @@
     });
   }
 
-  /* 직접 입력칸을 여닫습니다 — [직접 쓰기]를 눌렀을 때만 칸을 열고, 프리셋을 고르면 접습니다
-   *  (12/12 12:00 점검). 타이핑 중에는 건드리지 않습니다 — 프리셋과 같은 글자가 되어도
-   *  쓰던 칸이 사라지지 않게 하기 위해서입니다. */
-  function syncPhraseInput(node, open) {
-    var pin = node ? node.querySelector('.sc__phraseinput') : null;
-    if (!pin) return null;
-    pin.hidden = !open;
-    return pin;
-  }
-
-  /* 도발 · 자랑 · 태그 칩이 문구를 채웠을 때 — 바로 고쳐 쓸 수 있게 입력칸을 엽니다 */
-  function openPhraseInput(node) {
-    ui.phraseEdit = true;
-    return syncPhraseInput(node, true);
+  /* 문구 칸 — bm-v1.187.0 부터 입력칸은 늘 열려 있습니다.
+   *  프리셋·도발·자랑 칩을 눌러도 칸은 그대로 두고 값만 바꿉니다(입력하던 칸이 사라지지 않게). */
+  function phraseInputOf(node) {
+    return node ? node.querySelector('.sc__phraseinput') : null;
   }
 
   /* 문구 칩·글자 수 표시를 현재 상태에 맞춥니다 (입력 중에는 입력값을 건드리지 않음) */
@@ -5080,19 +5074,15 @@
             ev.preventDefault();
             var pid = ph.getAttribute('data-sc-phrase');
             var key = ui.mode === 'comp' ? 'phraseComp' : 'phrase';
-            var input = node.querySelector('.sc__phraseinput');
+            var input = phraseInputOf(node);
             var preset = phraseById(pid);
             if (preset) {
               ui[key] = preset.text;
-              ui.phraseEdit = false;
               if (input) input.value = preset.text;
               writePrefs(key === 'phraseComp' ? { phraseComp: ui.phraseComp } : { phrase: ui.phrase });
-              syncPhraseInput(node, false);
             } else if (input) {
-              /* 직접 쓰기 — 입력칸을 이 자리에서 열고 커서를 옮깁니다 (시트를 다시 그리지 않아
-               * 펼쳐 둔 '세부 옵션'이 접히지 않습니다) */
-              ui.phraseEdit = true;
-              input.hidden = false;
+              /* 직접 쓰기 — 늘 열려 있는 입력칸으로 커서만 옮깁니다 (시트를 다시 그리지 않아
+               * 펼쳐 둔 '세부 옵션'과 스크롤이 그대로입니다) */
               input.focus();
               try { input.setSelectionRange(0, input.value.length); } catch (e) { /* 무시 */ }
             }
@@ -5109,7 +5099,7 @@
           if (tn || rtn || tagb || hlb) {
             ev.preventDefault();
             var tkey = ui.mode === 'comp' ? 'phraseComp' : 'phrase';
-            var tin = node.querySelector('.sc__phraseinput');
+            var tin = phraseInputOf(node);
             var ttext = '';
             var state0 = ctx.store ? ctx.store.state : {};
             var recs0 = (state0.data && state0.data.records) || [];
@@ -5123,10 +5113,8 @@
             }
             if (ttext) {
               ui[tkey] = ttext;
-              ui.phraseEdit = true;
               if (tin) tin.value = ttext;
               writePrefs(tkey === 'phraseComp' ? { phraseComp: ui.phraseComp } : { phrase: ui.phrase });
-              openPhraseInput(node);
             }
             BM.ui.haptic(8);
             syncPhraseChips(node, ctx);
@@ -5194,7 +5182,6 @@
             /* 12/12 12:00 점검 — 오늘 운동 탭에서 켠 '스매시 임팩트'를 그대로 둔 채 대회 인증으로
              * 오면 대회 입력칸이 가려진 채 스매시 카드가 그려졌습니다. 탭을 옮기면 되돌립니다. */
             if (ui.design === SMASH_DESIGN) ui.design = 'magazine';
-            ui.phraseEdit = false;
             /* bm-v1.152.0 — 모드를 바꾸면 카드 화면으로 돌아갑니다(영상 재생 정지) */
             if (ui.video) {
               ui.video = false;

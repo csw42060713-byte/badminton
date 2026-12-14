@@ -228,14 +228,20 @@
 
     ok(more > 0 && moreEnd > more, '접기 블록');
     excludes(today, '<details class="sc__more" open', '기본은 닫힘');
-    includes(today, '세부 옵션 · 문구 · 색 바꾸기', '접기 제목');
+    includes(today, '세부 옵션 · 색 · 내용 바꾸기', '접기 제목');
 
-    /* 문구 · 색 · 오늘 세부 입력은 접기 안 */
-    ['sc__phrase', 'data-sc-pal="night"', 'data-sc-field="gym"', 'data-sc-field="partner"',
+    /* 색 · 오늘 세부 입력은 접기 안 */
+    ['data-sc-pal="night"', 'data-sc-field="gym"', 'data-sc-field="partner"',
       'data-sc-field="rival"', '어느 일지로 만들까요'].forEach(function (k) {
       var i = today.indexOf(k);
       ok(i > more && i < moreEnd, k + ' 는 접기 안');
     });
+
+    /* bm-v1.187.0 — 카드 문구(sc__phrase)와 '내 문구 더 쓰기'는 미리보기 아래 접기 밖으로 */
+    var phrase = today.indexOf('sc__phrase"');
+    ok(phrase > 0 && phrase < more, '문구 칸은 접기 밖');
+    var lineBox = today.indexOf('data-sc-linesbox');
+    ok(lineBox > 0 && lineBox < more, '내 문구 더 쓰기도 접기 밖');
 
     /* 대회 인증 — 대회명·종목·성적·파트너는 접기 밖에서 바로 입력 */
     sc._setState(uiState({ mode: 'comp', contest: '○○시 오픈 대회', event: 'B조 복식', result: '준우승' }));
@@ -247,8 +253,8 @@
       var i = comp.indexOf(k);
       ok(i >= 0 && i < cMore, k + ' 는 접기 밖(바로 입력)');
     });
-    var cPhrase = comp.indexOf('sc__phrase');
-    ok(cPhrase > cMore, '대회 문구는 접기 안');
+    var cPhrase = comp.indexOf('sc__phrase"');
+    ok(cPhrase > 0 && cPhrase < cMore, '대회 카드 제목도 접기 밖(bm-v1.187.0)');
   });
 
   test('v1.63 시트: 바깥에는 디자인·비율만, 세부(사진 밝기·글씨 위치·필름)는 접기 안', function () {
@@ -458,12 +464,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.186.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.187.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.186.0'", 'app.js');
+    includes(app, "version: 'v1.187.0'", 'app.js');
     ok(/styles\.css\?v=2026\d{4}-\d+/.test(index), 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.186.0', 'TWA 이름');
-    eq(twa.appVersion, '1.186.0', 'TWA 버전');
-    eq(twa.appVersionCode, 182, 'TWA 코드');
+    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
+    eq(twa.appVersion, '1.187.0', 'TWA 버전');
+    eq(twa.appVersionCode, 183, 'TWA 코드');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

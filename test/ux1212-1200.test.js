@@ -5,8 +5,9 @@
  *      · 약속 시트는 지도를 고르는 동안 내려가(한 겹만) 고르면 약속 입력으로 돌아온다
  *      · 코치 프로필(승인된 코치·멘토)과의 방에는 '같이 친 경기 어땠어요?' 평가 카드가 없다
  *   ② 인스타 공유 카드 → 대회 인증 탭에는 '오늘 운동'용 버스트 영상·스매시 임팩트 입구가 없다
- *   ③ 세부 옵션 → 카드 문구: 프리셋이 걸려 있으면 직접 입력칸은 접혀 있고,
- *      [직접 쓰기]를 눌렀거나 이미 직접 쓴 문구일 때만 열린다
+ *   ③ 세부 옵션 → 카드 문구: (12/12 시점) 프리셋이 걸려 있으면 직접 입력칸은 접혀 있고
+ *      [직접 쓰기]를 눌렀거나 이미 직접 쓴 문구일 때만 열렸다 → **bm-v1.187.0 부터는 접힘 없이
+ *      미리보기 아래에서 늘 열려 있어 바로 고칩니다**(12/14 밤 승우 님 "저문구도 바꿀수있게")
  *
  * 실행: node test/run.js
  * ============================================================ */
@@ -157,13 +158,14 @@
 
   /* ---------- ③ 카드 문구 직접 입력 ---------- */
 
-  test('ux1212-1200 ③ 프리셋이 걸려 있으면 직접 입력칸은 접혀 있다', function () {
+  test('ux1212-1200 ③ 프리셋이 걸려 있어도 직접 입력칸은 늘 열려 있다 (bm-v1.187.0)', function () {
     var sc = SC();
     var ctx = ctxOf(stateOf([rec()]));
     sc._setState(uiOf({ mode: 'today', phrase: '셔틀릭스' }));
     var html = sc._sheetBody(ctx);
     includes(html, 'class="sc__phraseinput"', '입력칸 자체는 있다');
-    includes(html, 'aria-label="카드 문구 직접 입력" value="셔틀릭스" hidden', '접힌 채로 프리셋 값');
+    includes(html, 'aria-label="카드 문구 직접 입력" value="셔틀릭스">', '프리셋 값이 늘 보이는 칸에');
+    excludes(html, 'value="셔틀릭스" hidden', 'hidden 없음');
     includes(html, '>직접 쓰기<', '직접 쓰기 칩은 그대로');
   });
 
@@ -185,13 +187,12 @@
     includes(html, 'data-sc-phrase="custom" aria-pressed="true"', '직접 쓰기 칩이 켜짐');
   });
 
-  test('ux1212-1200 ③ 직접 입력칸 여닫기는 칩을 누를 때만 · 타이핑 중에는 건드리지 않는다', function () {
+  test('ux1212-1200 ③ 입력칸을 여닫지 않는다 · 타이핑 중에는 칩 표시만 갱신한다', function () {
     if (!hasNode) return;
     var src = readRoot('js/sharecard.js');
-    includes(src, 'function syncPhraseInput(node, open)', '여닫는 함수');
-    includes(src, 'syncPhraseInput(node, false)', '프리셋을 고르면 접는다');
-    includes(src, 'ui.phraseEdit = true;', '직접 쓰기에서 연다');
-    includes(src, 'openPhraseInput(node);', '도발·자랑 칩도 칸을 연다');
+    excludes(src, 'syncPhraseInput', '여닫는 함수 없음(bm-v1.187.0 — 늘 열림)');
+    excludes(src, 'pin.hidden', '칸을 숨기지 않는다');
+    includes(src, 'function phraseInputOf(node)', '칸은 이 한 곳에서 찾는다');
     /* 입력 이벤트는 칩 표시만 갱신하고 칸을 숨기지 않는다 */
     var onInput = src.slice(src.indexOf("node.addEventListener('input'"), src.indexOf("node.addEventListener('change'"));
     excludes(onInput, 'syncPhraseInput', '타이핑 중에는 여닫지 않음');
@@ -200,26 +201,46 @@
     excludes(chipsFn, 'pin.hidden', '칩 동기화도 칸을 숨기지 않는다');
   });
 
-  test('ux1212-1200 ③ 탭을 옮기면 직접 쓰기 상태도 초기화된다', function () {
-    if (!hasNode) return;
-    var src = readRoot('js/sharecard.js');
-    includes(src, 'ui.phraseEdit = false;', '탭 이동 때 접기');
+  test('ux1212-1200 ③ 카드 문구 칸은 미리보기 아래 · 접기 밖에서 바로 고친다 (bm-v1.187.0)', function () {
+    var sc = SC();
+    var ctx = ctxOf(stateOf([rec()]));
+    sc._setState(uiOf({ mode: 'today' }));
+    var html = sc._sheetBody(ctx);
+    var preview = html.indexOf('class="sc__preview');
+    var phrase = html.indexOf('sc__phrase"');
+    var photo = html.indexOf('class="field sc__photo"');
+    var more = html.indexOf('<details class="sc__more">');
+    var lines = html.indexOf('data-sc-linesbox');
+    ok(preview >= 0 && phrase > preview, '미리보기 아래에 문구 칸');
+    ok(phrase < photo, '사진 버튼보다 먼저 보인다');
+    ok(lines > phrase && lines < more, '내 문구 더 쓰기도 접기 밖');
+    includes(html, '카드 가운데 크게 뜨는 글자', '바로 고칠 수 있다는 안내 한 줄');
+  });
+
+  test('ux1212-1200 ③ 탭을 옮겨도 문구 칸·입력값은 그대로 (bm-v1.187.0)', function () {
+    var sc = SC();
+    var ctx = ctxOf(stateOf([rec()]));
+    sc._setState(uiOf({ mode: 'comp', phraseComp: '12월 첫 대회' }));
+    var html = sc._sheetBody(ctx);
+    includes(html, 'data-sc-field="phraseComp"', '대회 탭도 제목 칸');
+    includes(html, 'value="12월 첫 대회">', '값이 보이는 칸에 그대로');
+    excludes(html, 'value="12월 첫 대회" hidden', 'hidden 없음');
   });
 
   /* ---------- 버전 · 테스트 목록 ---------- */
 
   test('ux1212-1200 버전: bm-v1.180.0 으로 올리고 테스트 목록에 등록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.186.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.186.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.186.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.186.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.187.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.187.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.187.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.187.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261214-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.186.0', 'TWA 이름');
-    eq(twa.appVersion, '1.186.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 182, 'TWA 코드(직전 172 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.186.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
+    eq(twa.appVersion, '1.187.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 183, 'TWA 코드(직전 172 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.187.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1212-1200.test.js', '테스트 목록');
   });
 
