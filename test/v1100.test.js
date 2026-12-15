@@ -9,7 +9,7 @@
  *   2) 내 커스텀 라켓 —
  *      ① '라켓 터치 동작' 전환의 ⚡ 스매시와 실행 버튼 ⚡ 스매시가 같은 이름이던 중복 → 실행 버튼 '⚡ 스매시 쳐보기'
  *      ② 잠긴 파츠 카드마다 '❤ 2' 옆에 빈 ❤ 아이콘이 하나 더 붙던 중복 → 잠금 ❤ 제거(바디 칩의 🔒 는 그대로)
- *   3) 영상 자세 비교 — '…가장 정확해요.영상 없이 예시로 먼저 보기' 문장이 붙어 있던 문제 → 띄어쓰기
+ *   3) 영상 자세 비교 — (bm-v1.188.0 에서 기능 제거 · 이 자리는 비어 있습니다)
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -181,21 +181,9 @@
   });
 
   /* ============================================================
-   * 3. 영상 자세 비교 안내 문장
+   * 3. 영상 자세 비교 — bm-v1.188.0 에서 기능째 걷어냈습니다.
+   *    (일지 & AI 첫 카드의 '코트 점수판' 한 칸만 남았는지 아래 4번에서 확인)
    * ============================================================ */
-
-  test('v1.100 자세 비교: \'정확해요.\' 와 \'영상 없이 예시로 먼저 보기\' 사이에 띄어쓰기·줄바꿈이 있다', function () {
-    /* 앞선 테스트가 데모 구간을 열어 두었을 수 있어 빈 상태로 되돌린 뒤 그린다 */
-    var st = BM.pose._state();
-    st.segs.length = 0; st.segPlan.length = 0; st.busy = false; st.error = ''; st.demo = '';
-    var html = BM.pose.statusHtml();
-    includes(html, '가장 정확해요. <br>', '문장 끝 띄어쓰기 + 줄바꿈');
-    var text = html.replace(/<[^>]+>/g, '');
-    ok(/가장 정확해요\.\s+영상 없이 예시로 먼저 보기/.test(text), '글자만 뽑아도 문장이 붙지 않는다');
-    excludes(text, '정확해요.영상', '붙은 문장 없음');
-    includes(html, '예시로 먼저 보기', '안내 문구 그대로');
-    includes(readRoot('js/pose.js'), '가장 정확해요. <br>', '소스에도 같은 문장');
-  });
 
   /* ============================================================
    * 4. 보호 · 버전
@@ -211,22 +199,22 @@
     includes(rc, 'data-rk-full="1"', '전체화면');
     includes(rc, 'data-rk-slam="1"', '바닥 강타');
     includes(rc, "id: 'fire', name: '불꽃 스매시'", '스페셜 스매시');
-    var pose = readRoot('js/pose.js');
-    includes(pose, '영상은 서버로 전송되지 않고', '폰 안 분석 안내');
+    /* bm-v1.188.0 — 영상 자세 비교를 걷어냈습니다(입구·패널·스크립트 모두 없음) */
+    excludes(readRoot('js/views/log.js'), 'open-pose', '일지에 자세 비교 입구 없음');
   });
 
   test('v1.100 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js');
-    includes(sw, "var VERSION = 'bm-v1.187.0'", 'sw.js');
-    includes(app, "version: 'v1.187.0'", 'app.js');
-    includes(push, "version: 'v1.187.0'", 'push.js');
-    includes(index, 'styles.css?v=20261214-4', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.188.0'", 'sw.js');
+    includes(app, "version: 'v1.188.0'", 'app.js');
+    includes(push, "version: 'v1.188.0'", 'push.js');
+    includes(index, 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
-    eq(twa.appVersion, '1.187.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 183, 'TWA 버전 코드 +1');
+    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
+    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 184, 'TWA 버전 코드 +1');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1100.test.js', '테스트 목록');
   });

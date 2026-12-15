@@ -93,6 +93,12 @@
          *  · 3D 쇼룸에서는 발광을 높인 형광 재질로 또렷하게 빛나고, 2D 미니 라켓·공유 카드·
          *    폰 바탕화면은 같은 형광 오렌지를 대표색으로 씁니다. */
         { id: 'orange', name: '네온 오렌지', color: '#ff7a1a', heart: 2, rarity: 'rare', finish: 'neon', note: '형광 오렌지 고반발 스트링' },
+        /* bm-v1.188.0 — 에메랄드 나노: 포레스트 카본 프레임 · 민트 쿠션 그립 · 에메랄드 윙 참 ·
+         *  에메랄드 크레스트 스텐실과 짝을 이루는 짙은 에메랄드 고반발 나노 거트(2❤ 레어).
+         *  · finish: 'nano' — 3D 쇼룸에서는 금속처럼 번쩍이지 않고 표면이 매끈하게 정돈된
+         *    나노 코팅 광택으로 그리고, 2D 미니 라켓·공유 카드·폰 바탕화면은 같은 에메랄드를 씁니다.
+         *  · 기존 '에메랄드(emerald)' 거트보다 어둡고 차분한 짙은 숲빛이라 프레임과 겹치지 않습니다. */
+        { id: 'emerald_nano', name: '에메랄드 나노', color: '#28b884', heart: 2, rarity: 'rare', finish: 'nano', note: '짙은 에메랄드 고반발 나노 스트링' },
         /* bm-v1.108.0 — 👑 카테고리 1위 거트: 별빛이 흐르는 프리즘 화이트 */
         { id: 'starlight', name: '스타라이트 프리즘', color: '#dbe6ff', heart: 4, rarity: 'legend', note: '별빛이 흐르는 프리즘 거트' }
       ]
@@ -4661,6 +4667,20 @@
     /* 색을 바꿔 다시 그려도 보던 각도 그대로 (시트를 닫았다 열어도) */
     var v = { yaw: viewMem.yaw, pitch: viewMem.pitch, k: 1, cx: 0, cy: 0, mid: 0, phase: 0 };
     var drag = null, lastMove = 0, lastPaint = 0, lastTick = 0, idlePhase = 0, raf = 0, alive = true;
+    /* bm-v1.188.0 — 화면 밖·숨은 탭에서는 그리지 않습니다(3D 쇼룸과 같은 규칙) */
+    var visibleFlag = true, visIO = null, pauseTimer = 0;
+    function onScreenNow() {
+      if (typeof document !== 'undefined' && document.hidden) return false;
+      if (!visibleFlag) return false;
+      return !!(cv.clientWidth && cv.clientHeight);
+    }
+    function resume() {
+      if (!alive) return;
+      if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = 0; }
+      if (raf) return;
+      lastTick = 0; lastPaint = 0;
+      raf = root.requestAnimationFrame(loop);
+    }
     var w = 0, h = 0, fitCssW = 0, fitCssH = 0;
     /* bm-v1.84.0 — 손목 회전 관성: 끌던 속도를 기억했다가 손을 떼면 부드럽게 감속합니다 */
     var vel = { yaw: 0, pitch: 0 }, roll = 0, lastDragAt = 0;
@@ -4937,7 +4957,17 @@
 
     function loop() {
       if (!alive) return;
-      if (!cv.isConnected) { alive = false; return; }
+      if (!cv.isConnected) {
+        alive = false;
+        if (visIO) { try { visIO.disconnect(); } catch (e0) { /* 무시 */ } visIO = null; }
+        return;
+      }
+      if (!onScreenNow()) {
+        /* 화면 밖·숨은 탭 — 0.4초에 한 번만 다시 볼지 확인합니다(비용 거의 없음) */
+        raf = 0;
+        if (!pauseTimer) pauseTimer = setTimeout(function () { pauseTimer = 0; if (alive) loop(); }, 400);
+        return;
+      }
       /* bm-v1.97.0 — 시트를 펴거나 전체화면·가로 회전으로 캔버스 크기가 바뀌면
        *  비트맵(dpr)과 좌표계(v.k·v.cx·v.cy)를 다시 맞춥니다.
        *  예전엔 처음 잰 크기에 머물러, 크기가 바뀐 뒤에는 탭한 곳과 다른 부위가 골라졌습니다. */
@@ -4975,12 +5005,14 @@
       }
       /* 캡처용으로 멈춰 둔 동안에는 다시 그리지 않습니다 */
       if (holdAt != null) { raf = root.requestAnimationFrame(loop); return; }
-      /* 스매시·모션 동안에는 60fps로 부드럽게 — 끝나면 평소 주기로 돌아갑니다 */
+      /* 스매시·모션 동안에는 60fps로 부드럽게 — 끝나면 평소 주기로 돌아갑니다.
+       * bm-v1.188.0 — 가만히 있을 때는 42ms(24fps) → 60ms(16fps)로 줄여
+       *  시트를 열어 둔 채 스크롤할 때의 GPU·발열을 덜었습니다(숨쉬는 흔들림은 그대로). */
       if (smashOn && nowMs() - smashAt < SMASH_MS) {
         paint();
       } else if (motionOn && nowMs() - motionAt < motionDur(motionKind)) {
         paint();
-      } else if (now - lastPaint > (animate ? 50 : 42)) {
+      } else if (now - lastPaint > (animate ? 50 : 60)) {
         if (animate) v.phase = (v.phase || 0) + 0.06;
         paint();
       }
@@ -4991,6 +5023,24 @@
     paint();
     /* 스프라이트 미리 굽기 — 첫 스매시 순간에 굽느라 멈추지 않게, 시트를 연 뒤 조용히 하나씩 */
     warmTextures();
+    /* bm-v1.188.0 — 화면에 보일 때만 그림을 그립니다(숨은 탭·화면 밖 캔버스는 멈춤) */
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        resume();
+      });
+    }
+    if (typeof root.IntersectionObserver === 'function') {
+      try {
+        visIO = new root.IntersectionObserver(function (entries) {
+          var e = entries && entries[entries.length - 1];
+          if (!e) return;
+          visibleFlag = !!e.isIntersecting;
+          if (visibleFlag) resume();
+        }, { threshold: 0 });
+        visIO.observe(cv);
+      } catch (eIO) { visIO = null; }
+    }
     raf = root.requestAnimationFrame(loop);
 
     /* bm-v1.97.0 — 손가락 터치 기준으로 탭/드래그를 다시 나눕니다(3D 엔진과 같은 규칙).

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1214-1900.test.js — 📸 공유 카드 '카드 문구'를 시트를 열자마자 바로 고친다 (bm-v1.187.0)
+ * test/ux1214-1900.test.js — 📸 공유 카드 '카드 문구'를 시트를 열자마자 바로 고친다 (bm-v1.188.0)
  *
  * 승우 님 요청(2026-12-14 밤): "셔틀릭스 저문구도 바꿀수있게"
  *   카드 가운데 크게 뜨는 '셔틀릭스'가 접힌 '세부 옵션' 안에 숨어 있었고,
@@ -158,20 +158,20 @@
     excludes(html, '안세영', '실존 선수 이름 없음');
   });
 
-  test('v1.187 버전: bm-v1.187.0 · 스타일 캐시 · 테스트 목록', function () {
+  test('v1.187 버전: bm-v1.188.0 · 스타일 캐시 · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.187.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.187.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.187.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.187.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.188.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.188.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
-    eq(twa.appVersion, '1.187.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 183, 'TWA 코드(직전 182 + 1)');
+    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
+    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 184, 'TWA 코드(직전 182 + 1)');
     includes(readRoot('styles.css'), '.sc__phrasehint', '안내 줄 스타일');
     includes(readRoot('styles.css'), 'border: 1px solid var(--accent-line);', '문구 칸 테두리');
-    includes(readRoot('README.md'), 'bm-v1.187.0', 'README 변경 이력');
+    includes(readRoot('README.md'), 'bm-v1.188.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1214-1900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

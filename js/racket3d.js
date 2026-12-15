@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.187.0';
+  var REV = '1.188.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -793,6 +793,10 @@
     /* bm-v1.158.0 — 네온 오렌지(finish: 'neon')는 형광 거트: 발광을 크게 높이고
      *  금속 반사 대신 줄 스스로 빛나게 합니다(어두운 쇼룸 조명에서도 또렷). */
     var neon = finish === 'neon' && !loose;
+    /* bm-v1.188.0 — 에메랄드 나노(finish: 'nano')는 얇은 나노 코팅 거트:
+     *  금속(metal)처럼 거울 반사를 내지 않고, 거친 정도를 낮춰 표면이 매끈하게 정돈된
+     *  광택을 냅니다(어두운 쇼룸에서도 줄이 또렷하게 보입니다). */
+    var nano = finish === 'nano' && !loose;
     var mat = new T.MeshStandardMaterial({
       color: new T.Color(hex || '#c6f24e'),
       metalness: metal ? 0.40 : (loose ? 0.02 : 0.05),
@@ -806,6 +810,11 @@
       mat.roughness = 0.41;
       mat.emissiveIntensity = 0.78;
       mat.envMapIntensity = 0.42;
+    }
+    if (nano) {
+      mat.roughness = 0.30;
+      mat.emissiveIntensity = 0.30;
+      mat.envMapIntensity = 0.78;
     }
     return mat;
   }
@@ -4931,7 +4940,7 @@
     var spec = { span: 675, headCY: 500, rx: 98, ry: 120 };
     var looksig = '', parts = null;
     /* bm-v1.168.0 — 9:16 버스트 영상 스테이지는 720×1280 으로 굽습니다(기본은 지금처럼 2) */
-    var dprCap = (opts.dpr == null) ? 2 : Math.max(1, Math.min(3, Number(opts.dpr) || 2));
+    var dprCap = (opts.dpr == null) ? 1.5 : Math.max(1, Math.min(3, Number(opts.dpr) || 1.5));
     var fitPad = 1;                  /* bm-v1.109.0 — 셀레스티얼 크라운을 입으면 왕관·날개가 화면 위로 잘리지 않게 여유를 둡니다 */
     var fitShiftY = 0;               /* 셀레스티얼은 시선을 살짝 위로 올려 왕관이 화면 가운데 오게 */
     var opalTmpC = null;             /* bm-v1.109.0 — 오팔 프레임 발광 색 계산용(매 프레임 새 객체 금지) */
@@ -5164,6 +5173,7 @@
     var vel = { yaw: 0, pitch: 0 };
     var drag = null;
     var alive = true, raf = 0, ready = false;
+    var visibleFlag = true, visIO = null, pauseTimer = 0;
     var estars = null;
 
     /* ============================================================
@@ -7418,6 +7428,8 @@
       alive = false;
       shatterDrop();
       if (raf) root.cancelAnimationFrame(raf);
+      if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = 0; }
+      if (visIO) { try { visIO.disconnect(); } catch (e0) { /* 무시 */ } visIO = null; }
       try { renderer.dispose(); } catch (e) { /* 무시 */ }
       try {
         var gl = renderer.getContext && renderer.getContext();
@@ -7852,10 +7864,24 @@
       p.needsUpdate = true;
     }
 
-    /* --- 프레임 루프 --- */
+    /* --- 프레임 루프 ---
+     * bm-v1.188.0 (승우 님 "앱이 너무 무거워 진거 같아" · "안움직여지고 느려")
+     *  · 예전에는 시트를 닫지 않은 채 다른 탭으로 넘어가거나 앱을 뒤로 보내도, 또 캔버스가
+     *    화면 밖으로 스크롤돼도 requestAnimationFrame 루프가 계속 돌며 WebGL 을 그렸습니다.
+     *    (가만히 있어도 초당 16번 · 세트 연출이면 31번) — 폰에서는 GPU·발열이 그대로 쌓여
+     *    앱 전체 스크롤이 무거워졌습니다.
+     *  · 이제 화면에 보이지 않으면(document.hidden · 캔버스가 화면 밖) 루프를 멈추고,
+     *    다시 보이면 그 자리에서 이어 그립니다. 멈춰 있는 동안에는 GPU 를 쓰지 않습니다. */
     function loop() {
       if (!alive) return;
       if (!cv.isConnected) { dispose(); return; }
+      if (!onScreenNow()) {
+        /* 화면 밖·숨은 탭 — 그리지 않고 0.4초에 한 번만 다시 볼지 확인합니다.
+         *  (0.4초 간격 확인은 사실상 비용이 없고, 화면에 다시 들어오면 스스로 이어집니다) */
+        raf = 0;
+        if (!pauseTimer) pauseTimer = setTimeout(function () { pauseTimer = 0; if (alive) loop(); }, 400);
+        return;
+      }
       var now = nowMs();
       /* 크기 변경(시트 펼침·회전) 감지 */
       if (cv.clientWidth && Math.abs(cv.clientWidth * (renderer.getPixelRatio() || 1) * 0 + 0) >= 0) {
@@ -7867,12 +7893,30 @@
       var busy = smashOn || motionOn || (Date.now() - lastMove < 2000);
       /* bm-v1.95.0 — 세트 조합 연출(바닥 오라 회전·번개·눈)이 켜져 있으면
        * 쉬는 동안에도 30fps 로 계속 그립니다. 번개 연출은 놓치면 눈에 띄므로
-       * 60ms(16fps) 대신 32ms 간격 — 스매시 중에는 그대로 매 프레임(60fps). */
-      var idleGap = setScene ? 32 : 60;
+       * 60ms(16fps) 대신 32ms 간격 — 스매시 중에는 그대로 매 프레임(60fps).
+       * bm-v1.188.0 — 쉬는 동안은 100ms(10fps)로 낮춰 발열·GPU 사용을 40% 덜어 냅니다
+       *  (숨쉬듯 천천히 도는 연출이라 10fps 로도 부드럽게 보입니다). 세트 연출은 40ms. */
+      var idleGap = setScene ? 40 : 100;
       if (busy || (now - lastFrame > idleGap)) {
         renderFrame(now);
         lastFrame = now;
       }
+      raf = root.requestAnimationFrame(loop);
+    }
+
+    function onScreenNow() {
+      if (typeof document !== 'undefined' && document.hidden) return false;
+      if (!visibleFlag) return false;
+      return !!(cv.clientWidth && cv.clientHeight);
+    }
+
+    function resume() {
+      if (!alive) return;
+      if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = 0; }
+      if (raf) return;
+      if (!cv.isConnected) return;
+      if (!onScreenNow()) return;
+      lastFrame = 0;
       raf = root.requestAnimationFrame(loop);
     }
 
@@ -7989,6 +8033,26 @@
     /* 시작 */
     rebuild();
     renderFrame(nowMs());
+    /* bm-v1.188.0 — 화면에 보일 때만 루프를 돌립니다(숨은 탭·화면 밖 캔버스는 멈춤).
+     *  · 앱을 뒤로 보냈다가 돌아오면(visibilitychange) 그 자리에서 이어 그립니다.
+     *  · 시트 안에서 캔버스가 스크롤로 화면 밖에 나가면 IntersectionObserver 가 멈춥니다. */
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        resume();
+      });
+    }
+    if (typeof root.IntersectionObserver === 'function') {
+      try {
+        visIO = new root.IntersectionObserver(function (entries) {
+          var e = entries && entries[entries.length - 1];
+          if (!e) return;
+          visibleFlag = !!e.isIntersecting;
+          if (visibleFlag) resume();
+        }, { threshold: 0 });
+        visIO.observe(cv);
+      } catch (eIO) { visIO = null; }
+    }
     /* bm-v1.168.0 — manual 이면 화면 루프를 돌리지 않습니다(부르는 쪽이 프레임을 지정해 그립니다) */
     if (!opts.manual) raf = root.requestAnimationFrame(loop);
 

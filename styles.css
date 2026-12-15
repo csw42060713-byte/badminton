@@ -2541,8 +2541,9 @@ body.is-onboarding .main { padding: calc(var(--safe-t) + 10px) 18px calc(var(--s
   color: var(--text-2);
   background: color-mix(in srgb, var(--warn) 16%, var(--bg-2));
   border-bottom: 1px solid color-mix(in srgb, var(--warn) 32%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* bm-v1.188.0 — 바탕이 이미 불투명해 흐림(blur)은 비용만 들었습니다 → 뺕니다 */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .netbar[hidden] { display: none; }
 .netbar--off { background: color-mix(in srgb, var(--text) 10%, var(--bg-2)); border-bottom-color: var(--line-2); }
@@ -4288,8 +4289,9 @@ input[type="date"] {
   padding: 9px 10px 9px 14px;
   background: color-mix(in srgb, var(--accent) 18%, var(--bg-2));
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* bm-v1.188.0 — 바탕이 이미 불투명해 흐림(blur)은 비용만 들었습니다 → 뺕니다 */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   animation: notifIn 220ms ease-out;
 }
 .notifbar[hidden] { display: none; }
@@ -5438,8 +5440,9 @@ body {
   padding: 11px 12px 10px;
   border: 1px solid var(--line); border-radius: 18px;
   background: color-mix(in srgb, var(--card) 96%, transparent);
-  backdrop-filter: blur(16px) saturate(1.12);
-  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+  /* bm-v1.188.0 — 바탕이 96% 불투명한데 흐림까지 걸려 스크롤마다 다시 계산됐습니다 → 뺕니다 */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: 0 12px 28px color-mix(in srgb, #000 28%, transparent);
   animation: gymactIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -6666,176 +6669,14 @@ body {
 }
 
 /* ============================================================
- * 🎥 영상 자세 비교 (bm-v1.50.0) — 일지 & AI에서 여는 전체화면 패널
- *  · 두 개의 코트 도구(점수판·영상)는 한 줄에 나란히 둡니다.
- *  · 캔버스는 세로 영상 비율에 맞춰 폭을 꽉 채우고, 카드는 재지 못한 항목도
- *    같은 모양으로 보이도록 왼쪽 색 띠로만 판정을 알립니다.
+ * 🧮 코트 도구 — 일지 & AI 첫 카드의 '코트 점수판' 한 줄 (bm-v1.188.0)
+ *  · bm-v1.50.0 에서 영상 자세 비교와 나란히 두었지만, 그 기능을 걷어낸 뒤로는
+ *    한 칸짜리 줄입니다(빈 반 칸이 남지 않게 1열).
  * ============================================================ */
-.courttools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.courttools { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
 .courttools .courttool { margin-top: 0; padding: 10px 11px; gap: 8px; min-height: 52px; }
 .courttools .courttool__t { font-size: 12.5px; }
 .courttools .courttool__t small { font-size: 10px; }
-
-.posep__panel { background: var(--bg); }
-.pose__body { display: grid; gap: 10px; align-content: start; }
-.pose__privacy {
-  display: flex; align-items: flex-start; gap: 7px;
-  margin: 8px 0 0; padding: 9px 11px;
-  border-radius: 12px; border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-  font-size: 11.5px; line-height: 1.45; color: var(--text-2);
-}
-.pose__privacy .ico { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 1px; color: var(--accent); }
-.pose__privacy b { color: var(--text); }
-.pose__modes { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 0; }
-.pose__modes .seg__btn { padding: 0 8px; font-size: 12px; }
-.pose__pick {
-  display: flex; align-items: center; gap: 10px;
-  padding: 13px 14px; min-height: 58px;
-  border-radius: 16px; border: 1px dashed var(--accent-line);
-  background: var(--card); cursor: pointer;
-}
-.pose__pick:active { transform: scale(0.99); }
-.pose__pick .ico { width: 20px; height: 20px; color: var(--accent); flex: 0 0 auto; }
-.pose__pick span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pose__pick b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.3px; }
-.pose__pick small { font-size: 10.5px; color: var(--muted); }
-.pose__pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.pose__status {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 12px 13px; border-radius: 14px;
-  background: var(--card-2); border: 1px solid var(--line);
-  font-size: 12px; line-height: 1.5; color: var(--text-2);
-}
-/* v1.72 — 예시를 본 뒤 다른 예시로 바꾸는 줄: 지금 본 예시만 색으로 표시 */
-.pose__demo .linkbtn.is-on { color: var(--accent); font-weight: 800; text-decoration: underline; }
-.pose__status p { margin: 0; flex: 1; min-width: 160px; }
-.pose__status--err { border-color: color-mix(in srgb, var(--danger, #e5484d) 35%, var(--line)); }
-.pose__spin {
-  width: 15px; height: 15px; flex: 0 0 auto; border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
-  border-top-color: var(--accent);
-  animation: poseSpin 800ms linear infinite;
-}
-@keyframes poseSpin { to { transform: rotate(360deg); } }
-.pose__stage { display: grid; gap: 8px; }
-.pose__stage[hidden] { display: none; }
-.pose__canvas {
-  width: 100%; height: auto; display: block;
-  border-radius: 16px; border: 1px solid var(--line);
-  background: #08100e;
-}
-.pose__scrub { align-items: center; }
-.pose__scrub input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
-.pose__t { font-size: 11px; font-weight: 700; color: var(--muted); min-width: 46px; text-align: right; }
-.pose__legend { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--muted); }
-.pose__dot { width: 7px; height: 7px; border-radius: 50%; background: #c6f24e; flex: 0 0 auto; }
-.pose__one {
-  padding: 11px 13px; border-radius: 13px;
-  background: var(--accent-soft); border: 1px solid var(--accent-line);
-  font-size: 12.5px; font-weight: 700; line-height: 1.45; letter-spacing: -0.2px;
-}
-.pose__cards:empty { display: none; }
-.pose__actions[hidden] { display: none; }
-.pose__actions.is-off { display: none; }
-.posecards { display: grid; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
-.posecard {
-  position: relative; padding: 11px 13px 11px 15px;
-  border-radius: 14px; border: 1px solid var(--line);
-  background: var(--card);
-}
-.posecard::before {
-  content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
-  border-radius: 3px; background: var(--muted);
-}
-.posecard.is-good::before { background: var(--accent); }
-.posecard.is-low::before, .posecard.is-high::before { background: #f5a524; }
-/* bm-v1.53.0 — '제자리 타점'은 좋지도 나쁘지도 않은 중립(점프 안 뛴 사람을 지적하지 않음) */
-.posecard.is-stay::before { background: var(--muted); opacity: 0.55; }
-.posecard.is-stay .posecard__badge { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted); }
-.posecard__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.posecard__name { font-size: 12.5px; font-weight: 800; letter-spacing: -0.25px; }
-.posecard__badge {
-  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted);
-  white-space: nowrap;
-}
-.posecard.is-good .posecard__badge { background: var(--accent-soft); color: var(--accent); }
-.posecard.is-low .posecard__badge, .posecard.is-high .posecard__badge { background: #f5a52426; color: #b26a00; }
-.posecard__row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
-.posecard__mine { font-size: 12px; color: var(--muted); }
-.posecard__mine b { font-size: 19px; font-weight: 900; color: var(--text); letter-spacing: -0.5px; }
-.posecard__ref { font-size: 10.5px; color: var(--muted); }
-.posecard__bar {
-  position: relative; height: 4px; margin-top: 7px; border-radius: 4px;
-  background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden;
-}
-.posecard__bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0%); border-radius: 4px; background: var(--accent); }
-.posecard.is-low .posecard__bar i, .posecard.is-high .posecard__bar i { background: #f5a524; }
-.posecard__tip { margin: 7px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
-.pose__foot { margin: 4px 2px 0; font-size: 10px; line-height: 1.55; color: var(--muted); }
-
-/* 참고 기준 접기 (bm-v1.52.2) — 기본은 닫힘, '참고 기준 보기'를 누르면 펼침 */
-.pose__ref { margin: 6px 2px 0; }
-.pose__refsum {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 2px 0; list-style: none; cursor: pointer;
-  font-size: 10.5px; font-weight: 700; color: var(--muted);
-}
-.pose__refsum::-webkit-details-marker { display: none; }
-.pose__refsum::marker { content: ''; }
-.pose__refarw {
-  width: 0; height: 0; flex: none; margin-top: 1px;
-  border-left: 4px solid currentColor;
-  border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
-  transition: transform 0.16s ease;
-}
-.pose__ref[open] .pose__refarw { transform: rotate(90deg); }
-.pose__ref[open] .pose__refsum { color: var(--accent); }
-
-/* ---------- 영상 자세 비교 · 구간 나눠 보기 (bm-v1.51.0) ---------- */
-.pose__segshead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 2px 0; }
-.pose__segshead b { font-size: 12.5px; font-weight: 800; letter-spacing: -0.25px; }
-.pose__segshead span { font-size: 10.5px; color: var(--muted); }
-.pose__segs {
-  display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 4px;
-  margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-}
-.pose__segs::-webkit-scrollbar { display: none; }
-.poseseg {
-  flex: 0 0 auto; display: grid; gap: 1px; min-width: 94px;
-  padding: 8px 11px 9px; border-radius: 13px;
-  border: 1px solid var(--line); background: var(--card); text-align: left;
-}
-.poseseg__t { font-size: 12px; font-weight: 800; letter-spacing: -0.25px; color: var(--text); }
-.poseseg__time { font-size: 10px; color: var(--muted); }
-.poseseg__sum { font-size: 10.5px; font-weight: 700; color: var(--muted); }
-.poseseg__sum.is-warn { color: var(--warn); }
-.poseseg__sum.is-good { color: var(--accent); }
-.poseseg__sum.is-off, .poseseg__sum.is-wait { color: var(--muted); }
-.poseseg__who { font-size: 9.5px; color: var(--muted); }
-.poseseg.is-pending { opacity: 0.55; }
-.poseseg.is-on { border-color: var(--accent); background: var(--accent-soft); }
-.poseseg.is-on .poseseg__t { color: var(--accent); }
-.pose__who { display: grid; gap: 6px; }
-.pose__notice { margin: 0; font-size: 11.5px; line-height: 1.45; font-weight: 700; color: var(--text-2); }
-.pose__chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.pose__chips::-webkit-scrollbar { display: none; }
-.posechip {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
-  padding: 6px 11px 6px 7px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--card);
-  font-size: 11.5px; font-weight: 700; color: var(--text-2);
-}
-.posechip__n {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 16px; height: 16px; border-radius: 50%;
-  background: var(--bg-2); font-size: 9.5px; font-weight: 900; color: var(--text-2);
-}
-.posechip.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.posechip.is-on .posechip__n { background: var(--accent); color: var(--accent-ink); }
-.posechip.is-bad { opacity: 0.62; }
-.posechip small { font-size: 9.5px; font-weight: 700; color: var(--muted); }
 
 /* ============================================================
  * 🏆 점수판 파트너 · 라이벌 전적 (bm-v1.54.0)
@@ -9806,8 +9647,16 @@ html, body {
 
 /* ---------- ③ 고정 바 — 뒤가 비치지 않게 ---------- */
 .hdr {
-  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  /* bm-v1.188.0 — 4% 비침까지 없애 한 장으로 칠합니다(스크롤 내용이 머리줄에 비치지 않고,
+   *  합성 레이어 하나로 끝나 스크롤이 더 가볍습니다). */
+  background: var(--bg);
   border-bottom: 1px solid color-mix(in srgb, var(--line-2) 46%, transparent);
+  /* bm-v1.188.0 — 승우 님 "앱이 너무 무거워 진거 같아" · "안움직여지고 느려"
+   *  스크롤하는 내내 화면 뒤를 흐리는 backdrop-filter: blur(18px) 가 폰 GPU 를 계속 붙잡아
+   *  스크롤이 뚝뚝 끊기였습니다. 배경이 이미 96% 불투명해서 눈으로 보이는 차이는 없고,
+   *  이제 흐림 없이 한 장으로 머리줄을 칠해 스크롤 프레임을 돌려 줍니다. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 /* 매칭 하위 탭: 헤더에 딱 붙여 스크롤 내용이 위·아래로 새지 않게 */
 /* 화면 폭을 꽉 채우는 불투명 띠 — 스크롤한 카드가 모서리로 비집고 나오지 않고,

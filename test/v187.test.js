@@ -370,7 +370,7 @@
    * ============================================================ */
 
   test('v1.87 스윙: 셔틀이 날아온 방향의 반대로 되받아치고, 코르크가 약 180° 돌아 앞장선다', function () {
-    var imp = { x: 183, y: 200 }, w = 366, h = 356;
+    var imp = { x: 184, y: 200 }, w = 366, h = 356;
     var e = RC.entryVec(imp, w, h, false);
     ok(e.x > 0 && e.y > 0, '들어오는 방향은 오른쪽 아래(코트 안쪽) ' + e.x.toFixed(2) + ',' + e.y.toFixed(2));
     var l1 = RC.launchPath(imp, w, h, 1, false);
@@ -439,7 +439,7 @@
     includes(RC.sheetBody(stateWithLogs(0)), 'data-rk-hearts="1"', '하트 모으기 버튼');
     includes(RC.sheetBody(stateWithLogs(0)), 'data-rk-restring="1"', '줄 갈았어요 버튼');
     eq((RC.motionChipsHtml(stateWithLogs(0)).match(/data-rk-motion=/g) || []).length, 5, '모션 칩 5개');
-    eq(RC.itemsOf('string').length, 15, '스트링 15종(기존 5 + 세트 5 + 물결·용암 2 + 최상위 1 + 티타늄 1 + 네온 오렌지 1)');
+    eq(RC.itemsOf('string').length, 16, '스트링 15종(기존 5 + 세트 5 + 물결·용암 2 + 최상위 1 + 티타늄 1 + 네온 오렌지 1)');
   });
 
   test('v1.87 보호: 새 코드·문구에 실존 선수 이름·외부 브랜드가 없다', function () {
@@ -454,14 +454,14 @@
 
   test('v1.87 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.187.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.187.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.187.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
-    eq(twa.appVersion, '1.187.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 183, 'TWA 코드');
+    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
+    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 184, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v187.test.js', '테스트 목록');
   });

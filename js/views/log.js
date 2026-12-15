@@ -546,7 +546,7 @@
 
   /* ---------- 세부 기록(메모·영상) 접기 (bm-v1.55.0) ----------
    * 컨디션·시간·게임 점수만 남기고, 가끔 쓰는 메모·영상 링크는 기본은 접어 둡니다.
-   * 값이 있으면(지난 일지 수정·점수판·영상 자세 비교가 채운 값) 저절로 펼쳐
+   * 값이 있으면(지난 일지 수정·점수판이 채운 값) 저절로 펼쳐
    * 쓰던 흐름이 끊기지 않습니다. 칸 이름(data-field)은 그대로라 저장·자동 채움 연동도 그대로입니다. */
   var detailOpen = null;    /* null = 값에 따라 · true/false = 사용자가 접었다 편 상태 */
   var detailSig = '';       /* 마지막으로 본 메모·영상 값 — 새 값이 들어오면 접기를 저절로 엽니다 */
@@ -3212,13 +3212,12 @@
       '<span class="hero__share-t">인스타 공유</span>' +
       '<span class="hero__share-s">오늘 운동 · 대회 인증</span>' +
       UI.icon('arrow', 'hero__share-car') + '</button>' +
-      /* 코트에서 바로 쓰는 도구 — 점수판·영상 자세 비교를 한 줄에 (bm-v1.50.0) */
+      /* 코트에서 바로 쓰는 도구 — 이제 '코트 점수판' 한 칸 (bm-v1.188.0 · 영상 자세 비교 제거) */
       '<div class="courttools">' +
       '<button type="button" class="courttool" data-act="open-scoreboard">' +
       UI.icon('plus') +
       '<span class="courttool__t">코트 점수판<small>11·15·21·25점 · 듀스 자동 · 끝나면 일지로</small></span>' +
       UI.icon('arrow', 'courttool__car') + '</button>' +
-      (BM.pose ? BM.pose.entryHtml() : '') +
       '</div>' +
       '</section>';
   }
@@ -3707,13 +3706,6 @@
           scoreboardOpen(ctx);
           return;
         }
-        /* 🎥 영상 자세 비교 — 온디바이스 MediaPipe (bm-v1.50.0) */
-        if (ev.target.closest('[data-act="open-pose"]')) {
-          ev.preventDefault();
-          UI.haptic(8);
-          if (BM.pose) BM.pose.openFrom(ctx);
-          return;
-        }
         /* 드릴 · 워밍업 옆 카운트다운 타이머 (한 번에 하나만) */
         var tStart = ev.target.closest('[data-timer-start]');
         if (tStart && BM.timer) {
@@ -4001,7 +3993,7 @@
         qHost.innerHTML = quickFillBar(state);
         qHost.setAttribute('data-sig', quickFillSig(state));
       }
-      /* v1.55 — 메모·영상: 값이 새로 채워지면 접힌 칸을 저절로 펼치고(점수판·영상 자세 비교),
+      /* v1.55 — 메모·영상: 값이 새로 채워지면 접힌 칸을 저절로 펼치고(점수판),
        * 입력 중이 아닌 칸의 글자는 상태에 맞춥니다(입력 중 커서는 건드리지 않음). */
       var dd = (state && state.drafts && state.drafts.log) || {};
       var dFold = root.querySelector('[data-fold="detail"]');
@@ -4009,7 +4001,7 @@
       if (dFold) {
         var dHas = hasDetails(dd);
         var prevHas = String(detailSig || '').replace('\u0000', '').length > 0;
-        /* 값이 새로 들어오면(점수판·영상 자세 비교·지난 일지 수정) 접혀 있어도 펼칩니다 */
+        /* 값이 새로 들어오면(점수판·지난 일지 수정) 접혀 있어도 펼칩니다 */
         if (dHas && dSigNow !== detailSig && !dFold.open) { dFold.open = true; detailOpen = true; }
         /* 값이 모두 지워지면(저장하고 초안이 비워짐) 다시 기본(닫힘)으로 */
         if (!dHas && prevHas) { detailOpen = null; dFold.open = false; }

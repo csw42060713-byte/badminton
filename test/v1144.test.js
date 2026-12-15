@@ -206,7 +206,7 @@
 
   test('v1.142 SQL: heart-rpc-v1.146-all.sql 이 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.178-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.188-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -231,7 +231,7 @@
     Object.keys(RC.BODIES).forEach(function (id) {
       app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart;
     });
-    eq(Object.keys(app).length, 97, '앱 96품목');
+    eq(Object.keys(app).length, 98, '앱 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
   });
@@ -396,21 +396,21 @@
 
   test('v1.142 버전: sw · app · push · racket3d · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.187.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.187.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.187.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.187.0'", 'racket3d REV');
-    includes(readRoot('index.html'), 'styles.css?v=20261214-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", 'racket3d REV');
+    includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
-    eq(twa.appVersionCode, 183, 'TWA 코드(+1)');
+    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
+    eq(twa.appVersionCode, 184, 'TWA 코드(+1)');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1144.test.js', '테스트 목록');
   });
 
   test('v1.142 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
-    var files = ['js/racketcustom.js', 'js/racket3d.js', 'supabase/heart-rpc-v1.178-all.sql',
+    var files = ['js/racketcustom.js', 'js/racket3d.js', 'supabase/heart-rpc-v1.188-all.sql',
       'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/WallpaperArt.java', 'sw.js'];
     ['김원호', '안세영', '서승재'].forEach(function (n) {
       files.forEach(function (f) { excludes(readRoot(f), n, f + ' 에 ' + n + ' 없음'); });
