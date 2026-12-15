@@ -27,6 +27,10 @@ public class Path {
 
     public void quadTo(float x1, float y1, float x2, float y2) { segs.add(new Seg(2, x1, y1, x2, y2)); }
 
+    public void cubicTo(float x1, float y1, float x2, float y2, float x3, float y3) {
+        segs.add(new Seg(4, x1, y1, x2, y2, x3, y3));
+    }
+
     public void close() { segs.add(new Seg(3)); }
 
     public void addOval(RectF r, Direction d) {
@@ -52,6 +56,7 @@ public class Path {
                 case 0: p.moveTo(s.v[0], s.v[1]); break;
                 case 1: p.lineTo(s.v[0], s.v[1]); break;
                 case 2: p.quadTo(s.v[0], s.v[1], s.v[2], s.v[3]); break;
+                case 4: p.curveTo(s.v[0], s.v[1], s.v[2], s.v[3], s.v[4], s.v[5]); break;
                 default: p.closePath(); break;
             }
         }

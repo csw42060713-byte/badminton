@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1188.test.js — bm-v1.188.0
+ * test/v1188.test.js — bm-v1.189.0
  *   🚀 앱 전체 렉 줄이기 · 🎥 영상 자세 비교 걷어내기 · 🧵 새 스트링 '에메랄드 나노'
  *
  * 승우 님 제보(2026-12-15 09시)
@@ -185,7 +185,7 @@
     var js3d = readRoot('js/racket3d.js');
     includes(js3d, "var nano = finish === 'nano' && !loose;", '3D 나노 재질 분기');
     includes(js3d, 'mat.roughness = 0.30;', '매끈한 광택');
-    var wp = readRoot('android-wallpaper/WallpaperConfig.java');
+    var wp = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(wp, 'STRINGS.put("emerald_nano", 0xFF28B884)', '바탕화면 색');
     includes(wp, '{"emerald_nano", "에메랄드 나노"}', '바탕화면 이름');
     var sql = readRoot('supabase/heart-rpc-v1.188-all.sql');
@@ -259,15 +259,15 @@
   test('v1.188 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.188.0'", 'sw.js');
-    includes(app, "version: 'v1.188.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D 모듈');
+    includes(sw, "var VERSION = 'bm-v1.189.0'", 'sw.js');
+    includes(app, "version: 'v1.189.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D 모듈');
     includes(index, 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드(직전 183 + 1)');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드(직전 183 + 1)');
     includes(readRoot('test/run.js'), 'test/v1188.test.js', '테스트 목록에 등록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

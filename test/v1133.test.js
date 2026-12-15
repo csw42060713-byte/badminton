@@ -135,7 +135,7 @@
 
   test('v1.133 앱: 스매시·돌리기·임팩트·셔틀콕이 WallpaperMotion 한 파일에 있다', function () {
     if (!hasNode) return;
-    var mo = readRoot('android-wallpaper/WallpaperMotion.java');
+    var mo = readRoot('android-wallpaper/v14/WallpaperMotion.java');
     ['public void start(', 'public void update(', 'public void pushRacket(',
       'public void drawTrail(', 'public void drawEffects(', 'private void spawnImpact(',
       'private void spawnShuttle(', 'public static float smashAngle(', 'public float spinScaleX(']
@@ -146,8 +146,8 @@
 
   test('v1.133 앱: 바탕화면 서비스와 설정 미리보기가 같은 엔진을 쓴다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
-    var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
+    var act = readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     includes(svc, 'private final WallpaperMotion motion = new WallpaperMotion();', '서비스 엔진');
     includes(act, 'private final WallpaperMotion motion = new WallpaperMotion();', '미리보기 엔진');
     includes(svc, 'motion.drawTrail(c, cfg, padShift, racketPainter)', '서비스 잔상');
@@ -160,7 +160,7 @@
 
   test('v1.133 앱: 돌리기는 그립이 아니라 제자리 회전 — bm-v1.162.0 앱 motionPose 그대로', function () {
     if (!hasNode) return;
-    var mo = readRoot('android-wallpaper/WallpaperMotion.java');
+    var mo = readRoot('android-wallpaper/v14/WallpaperMotion.java');
     /* v8: 화면 안 roll 회전 + 회전 중 살짝 작아지는 원근 + 좌우/앞뒤 3D 회전(yaw·pitch) */
     includes(mo, 'c.rotate((float) Math.toDegrees(poseRoll))', '화면 안 회전(앱 roll)');
     includes(mo, 'spinScaleOf(poseRoll, poseSq)', '회전 중 살짝 작아짐');
@@ -178,7 +178,7 @@
 
   test('v1.133 앱: 스윙이 화면 밖으로 날아가지 않게 폭에 맞춰 줄인다', function () {
     if (!hasNode) return;
-    var mo = readRoot('android-wallpaper/WallpaperMotion.java');
+    var mo = readRoot('android-wallpaper/v14/WallpaperMotion.java');
     includes(mo, 'private void updateSwingLimit(', '스윙 제한');
     includes(mo, 'vw * 0.36f', '화면 폭 36%까지만(헤드가 화면 밖으로 안 나감)');
     includes(mo, 'if (kk < 0.30f) kk = 0.30f;', '너무 작아지지 않게 하한');
@@ -191,7 +191,7 @@
 
   test('v1.133 앱: 프레임 루프가 어떤 예외에도 멈추지 않는다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     var tick = svc.slice(svc.indexOf('private final Runnable ticker'));
     includes(tick, 'try {', 'try');
     includes(tick, 'catch (Throwable ignored)', '예외 흡수');
@@ -208,7 +208,7 @@
 
   test('v1.133 앱: 터치를 DOWN·UP·POINTER_DOWN 과 onCommand 변형까지 받는다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     includes(svc, 'MotionEvent.ACTION_DOWN', 'DOWN');
     includes(svc, 'MotionEvent.ACTION_POINTER_DOWN', 'POINTER_DOWN');
     includes(svc, 'MotionEvent.ACTION_UP', 'UP');
@@ -224,13 +224,13 @@
 
   test('v1.133 앱: 가만히 있어도 18초에 한 번 움직인다(autoShow)', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     /* bm-v1.162.0(APK v9) — 발열 대응: 1.8초 뒤 한 번, 그 뒤 15초마다 */
     includes(svc, 'IDLE_EVERY_MS = 18000L', '18초');
     includes(svc, 'IDLE_FIRST_MS = 2600L', '첫 시연 2.6초');
     includes(svc, 'if (cfg == null || !cfg.autoShow || motion.active()) return;', '설정을 따름(v13 — null·동작 중이면 쉼)');
     includes(svc, 'IDLE_QUIET_MS', '손가락 뒤 조용히');
-    var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var act = readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     includes(act, 'cfg.autoShow = !cfg.autoShow;', '설정 화면에서 끄고 켜기');
     includes(act, '가만히 있어도 움직이기', '칩 문구');
   });
@@ -241,7 +241,7 @@
 
   test('v1.133 앱: 설정창 미리보기가 터치로 스매시·돌리기를 낸다', function () {
     if (!hasNode) return;
-    var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var act = readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     var pv = act.slice(act.indexOf('private static class RacketPreview'));
     includes(pv, 'public boolean onTouchEvent(MotionEvent e)', '터치 받기');
     includes(pv, 'requestDisallowInterceptTouchEvent(true)', '스크롤에 안 씹히게');
@@ -256,7 +256,7 @@
 
   test('v1.133 앱: 설정창이 고른 동작(smash·spin·both)을 미리보기에 그대로 쓴다', function () {
     if (!hasNode) return;
-    var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var act = readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     var pv = act.slice(act.indexOf('private static class RacketPreview'));
     includes(pv, 'WallpaperConfig.TAP_SPIN.equals(pick)', 'spin');
     includes(pv, 'WallpaperConfig.TAP_BOTH.equals(pick)', 'both');
@@ -269,7 +269,7 @@
 
   test('v1.133 앱: 효과가 none 이어도 오라가 보이고, 효과 색을 따라간다', function () {
     if (!hasNode) return;
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, '숨 쉬는 오라', '오라 주석');
     includes(art, 'softGlow(c, k.rx * (2.55f + 0.22f * breath)', '늘 있는 오라(숨 쉬는 겹)');
     includes(art, 'private void softGlow(Canvas c, float radius, int color)', '오라 그리는 자리');
@@ -280,7 +280,7 @@
 
   test('v1.133 앱: 그립 각인을 그립 축에 세로로 새긴다', function () {
     if (!hasNode) return;
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, 'WallpaperConfig.initialOf(k.initial)', '각인 읽기');
     includes(art, 'c.rotate(-90f)', '세로로');
     includes(art, '0xFFF8DC96', '어두운 그립엔 밝은 금색');
@@ -289,7 +289,7 @@
 
   test('v1.133 앱: WallpaperConfig 가 모션·각인·autoShow 를 읽고 저장한다', function () {
     if (!hasNode) return;
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(cfg, 'public String motion = "showcase";', '모션 기본');
     includes(cfg, 'public String initial = "";', '각인 기본');
     includes(cfg, 'public boolean autoShow = true;', '자동 기본 켜짐');
@@ -298,7 +298,7 @@
     includes(cfg, '\\"motion\\":', 'toJson 모션');
     includes(cfg, '\\"autoShow\\":', 'toJson autoShow');
     /* 웹에서 다시 걸어도 앱에서 끈 설정이 되돌아가지 않는다 */
-    var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
+    var setup = readRoot('android-wallpaper/v14/WallpaperSetupActivity.java');
     includes(setup, 'cfg.autoShow = prev.autoShow;', 'autoShow 보존');
     includes(setup, 'cfg.initial = prev.initial;', '각인 보존');
     includes(setup, 'cfg.motion = prev.motion;', '모션 보존');
@@ -306,7 +306,7 @@
 
   test('v1.133 앱: 셔틀콕이 파티클 틈에서도 보인다(빛무리 · 큰 크기)', function () {
     if (!hasNode) return;
-    var mo = readRoot('android-wallpaper/WallpaperMotion.java');
+    var mo = readRoot('android-wallpaper/v14/WallpaperMotion.java');
     includes(mo, 'float sz = 21f * density', '셔틀콕 크기');
     includes(mo, '뒤에 은은한 빛', '빛무리');
     includes(mo, 'p.setStyle(Paint.Style.STROKE);\n            p.setStrokeWidth(Math.max(1.2f, sz * 0.055f));', '코르크 테두리');
@@ -318,14 +318,14 @@
 
   test('v1.133 버전: sw · app · push · 3D rev · TWA · 테스트 목록 · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1133.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
@@ -334,9 +334,9 @@
 
   test('v1.133 이름 금지: 새 파일에도 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
-    var all = readRoot('android-wallpaper/WallpaperMotion.java') +
-      readRoot('android-wallpaper/WallpaperArt.java') +
-      readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var all = readRoot('android-wallpaper/v14/WallpaperMotion.java') +
+      readRoot('android-wallpaper/v14/WallpaperArt.java') +
+      readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(all, n, n + ' 없음'); });
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

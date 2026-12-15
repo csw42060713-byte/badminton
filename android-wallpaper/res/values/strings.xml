@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">셔틀릭스 배경화면</string>
+    <string name="wallpaper_label">셔틀릭스 라켓</string>
+    <string name="settings_label">셔틀릭스 배경화면 설정</string>
+    <string name="wallpaper_description">셔틀릭스에서 꾸민 라켓이 그대로 떠 있는 라이브 배경화면. 정한 시간이 지나면 거트가 끊어집니다.</string>
+    <string name="wallpaper_author">셔틀릭스</string>
+    <string name="wallpaper_unlock_hint">홈 화면에 적용</string>
+</resources>

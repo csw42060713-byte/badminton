@@ -57,7 +57,7 @@
     eq(list.length, 16, '거트 16종');
     eq(list.map(function (it) { return it.id; }).join(','),
       'lime,white,gold,cobalt,pink,crimson,black,ice,violet,emerald,aqua,copper,titanium,orange,emerald_nano,starlight',
-      '순서(레전드 스타라이트는 맨 끝 그대로 · bm-v1.188.0 에메랄드 나노는 그 앞)');
+      '순서(레전드 스타라이트는 맨 끝 그대로 · bm-v1.189.0 에메랄드 나노는 그 앞)');
     var it = RC.itemOf('string', 'orange');
     ok(!!it, 'orange 실재');
     eq(it.name, '네온 오렌지', '이름');
@@ -123,13 +123,13 @@
   });
 
   test('v1.158 바탕화면: 팔레트·목록에 네온 오렌지(그리고 빠져 있던 티타늄 그레이)가 들어간다', function () {
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(cfg, 'STRINGS.put("orange", 0xFFFF7A1A);', '대표색 형광 오렌지');
     includes(cfg, '{"orange", "네온 오렌지"}', '설정창 목록');
     includes(cfg, 'STRINGS.put("titanium", 0xFFB9C2CC);', '빠져 있던 티타늄 그레이 보강');
     includes(cfg, '{"titanium", "티타늄 그레이"}', '티타늄 그레이 목록');
     /* 바탕화면은 stringColor 를 그대로 칠합니다(새 색도 같은 길) */
-    includes(readRoot('android-wallpaper/WallpaperArt.java'), 'p.setColor(withAlpha(k.stringColor, 175));', '거트 색 그리기');
+    includes(readRoot('android-wallpaper/v14/WallpaperArt.java'), 'p.setColor(withAlpha(k.stringColor, 175));', '거트 색 그리기');
   });
 
   test('v1.158 SQL: heart-rpc-v1.158-all.sql — 앱 가격표 93품목과 1:1', function () {
@@ -343,15 +343,15 @@
    * ========================================================= */
 
   test('v1.158 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D 모듈 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1158.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261209-6', 'sw 이력의 스타일 캐시 키');
@@ -359,7 +359,7 @@
 
   test('v1.158 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/domain.js', 'supabase/heart-rpc-v1.188-all.sql',
-      'android-wallpaper/WallpaperConfig.java', 'app.js'];
+      'android-wallpaper/v14/WallpaperConfig.java', 'app.js'];
     files.forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) {

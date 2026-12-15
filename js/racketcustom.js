@@ -93,7 +93,7 @@
          *  · 3D 쇼룸에서는 발광을 높인 형광 재질로 또렷하게 빛나고, 2D 미니 라켓·공유 카드·
          *    폰 바탕화면은 같은 형광 오렌지를 대표색으로 씁니다. */
         { id: 'orange', name: '네온 오렌지', color: '#ff7a1a', heart: 2, rarity: 'rare', finish: 'neon', note: '형광 오렌지 고반발 스트링' },
-        /* bm-v1.188.0 — 에메랄드 나노: 포레스트 카본 프레임 · 민트 쿠션 그립 · 에메랄드 윙 참 ·
+        /* bm-v1.189.0 — 에메랄드 나노: 포레스트 카본 프레임 · 민트 쿠션 그립 · 에메랄드 윙 참 ·
          *  에메랄드 크레스트 스텐실과 짝을 이루는 짙은 에메랄드 고반발 나노 거트(2❤ 레어).
          *  · finish: 'nano' — 3D 쇼룸에서는 금속처럼 번쩍이지 않고 표면이 매끈하게 정돈된
          *    나노 코팅 광택으로 그리고, 2D 미니 라켓·공유 카드·폰 바탕화면은 같은 에메랄드를 씁니다.
@@ -4667,7 +4667,7 @@
     /* 색을 바꿔 다시 그려도 보던 각도 그대로 (시트를 닫았다 열어도) */
     var v = { yaw: viewMem.yaw, pitch: viewMem.pitch, k: 1, cx: 0, cy: 0, mid: 0, phase: 0 };
     var drag = null, lastMove = 0, lastPaint = 0, lastTick = 0, idlePhase = 0, raf = 0, alive = true;
-    /* bm-v1.188.0 — 화면 밖·숨은 탭에서는 그리지 않습니다(3D 쇼룸과 같은 규칙) */
+    /* bm-v1.189.0 — 화면 밖·숨은 탭에서는 그리지 않습니다(3D 쇼룸과 같은 규칙) */
     var visibleFlag = true, visIO = null, pauseTimer = 0;
     function onScreenNow() {
       if (typeof document !== 'undefined' && document.hidden) return false;
@@ -5006,7 +5006,7 @@
       /* 캡처용으로 멈춰 둔 동안에는 다시 그리지 않습니다 */
       if (holdAt != null) { raf = root.requestAnimationFrame(loop); return; }
       /* 스매시·모션 동안에는 60fps로 부드럽게 — 끝나면 평소 주기로 돌아갑니다.
-       * bm-v1.188.0 — 가만히 있을 때는 42ms(24fps) → 60ms(16fps)로 줄여
+       * bm-v1.189.0 — 가만히 있을 때는 42ms(24fps) → 60ms(16fps)로 줄여
        *  시트를 열어 둔 채 스크롤할 때의 GPU·발열을 덜었습니다(숨쉬는 흔들림은 그대로). */
       if (smashOn && nowMs() - smashAt < SMASH_MS) {
         paint();
@@ -5023,7 +5023,7 @@
     paint();
     /* 스프라이트 미리 굽기 — 첫 스매시 순간에 굽느라 멈추지 않게, 시트를 연 뒤 조용히 하나씩 */
     warmTextures();
-    /* bm-v1.188.0 — 화면에 보일 때만 그림을 그립니다(숨은 탭·화면 밖 캔버스는 멈춤) */
+    /* bm-v1.189.0 — 화면에 보일 때만 그림을 그립니다(숨은 탭·화면 밖 캔버스는 멈춤) */
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) return;
@@ -6021,6 +6021,8 @@
       '<div class="rkwp__taps" role="group" aria-label="바탕화면을 터치하면"' + (wpInApp ? '' : ' hidden') + '>' + wpChipsHtml() + '</div>' +
       '<button type="button" class="btn btn--ghost grow"' + (wpInApp || wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
       '<p class="rkwp__hint">' + U.esc(BM.wallpaper ? BM.wallpaper.hintText() : '안드로이드 셔틀릭스 앱에서 쓸 수 있어요.') + '</p>' +
+      /* bm-v1.189.0 — 앱이 안 열리는 기기의 마지막 길: 코드를 복사해 배경화면 앱에서 붙여넣기 */
+      '<button type="button" class="rkwp__link rkwp__link--code"' + (wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper-code="1">라켓 코드 복사 (배경화면 앱에 붙여넣기)</button>' +
       '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
       '</div>';
   }
@@ -6996,6 +6998,18 @@
               BM.ui.toast((tdef ? tdef.emoji + ' ' + tdef.name + ' — ' + tdef.hint : '터치 동작을 바꿨어요') + ' (바탕화면에 적용하면 켜져요)');
             }
             if (BM.ui && BM.ui.haptic) BM.ui.haptic(8);
+            return;
+          }
+          if (ev.target.closest('[data-rk-wallpaper-code]')) {
+            ev.preventDefault();
+            /* '셔틀릭스 배경화면' 앱이 딥링크를 못 받는 기기에서도 넘기는 확실한 길 */
+            var code = BM.wallpaper && BM.wallpaper.copyCode ? BM.wallpaper.copyCode(ctx.store.state) : '';
+            if (BM.ui) {
+              BM.ui.toast(code
+                ? '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」'
+                : '코드를 만들지 못했어요', code ? undefined : 'error');
+            }
+            if (code && BM.ui && BM.ui.haptic) BM.ui.haptic(8);
             return;
           }
           if (ev.target.closest('[data-rk-wallpaper-settings]')) {

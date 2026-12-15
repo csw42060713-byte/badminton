@@ -33,6 +33,10 @@ public class Canvas {
     private float alphaMul = 1f;
     private final Deque<Float> alphaStack = new ArrayDeque<Float>();
 
+    public Canvas(Bitmap bmp) {
+        this(bmp.image());
+    }
+
     public Canvas(BufferedImage img) {
         this.img = img;
         g = img.createGraphics();
@@ -104,6 +108,20 @@ public class Canvas {
 
     public void drawRect(RectF rect, Paint paint) {
         paintShape(new Rectangle2D.Float(rect.left, rect.top, rect.width(), rect.height()), paint, true);
+    }
+
+    public void drawRoundRect(float l, float t, float r, float b, float rx, float ry, Paint paint) {
+        paintShape(new RoundRectangle2D.Float(l, t, r - l, b - t, rx * 2f, ry * 2f), paint, true);
+    }
+
+    public void drawBitmap(Bitmap bmp, Rect src, RectF dst, Paint paint) {
+        float alpha = alphaMul * ((paint == null ? 255 : paint.alpha) / 255f);
+        Composite old = g.getComposite();
+        if (alpha < 1f) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        g.drawImage(bmp.image(),
+                (int) dst.left, (int) dst.top, (int) dst.right, (int) dst.bottom,
+                0, 0, bmp.getWidth(), bmp.getHeight(), null);
+        g.setComposite(old);
     }
 
     public void drawRoundRect(RectF rect, float rx, float ry, Paint paint) {

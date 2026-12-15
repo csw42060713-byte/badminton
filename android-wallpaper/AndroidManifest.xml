@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 셔틀릭스 라켓 배경화면 (v2 · 2026-12-15)
+     의존성 0개 · WebView 없음 · 난독화 없음. 구성 요소는 딱 넷입니다.
+       ① ShuttlixWallpaperService — 라이브 배경화면
+       ② SettingsActivity        — 설정·미리보기·거트 수명·라켓 코드·기록
+       ③ SetupActivity           — 셔틀릭스 앱이 보낸 라켓을 받는 문(shuttlixwp://)
+       ④ App                     — 기록 폴더 연결
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.shuttlix.wallpaper">
+
+    <!-- 정지 사진으로 적용(우회로) — 설치할 때 자동으로 주어지는 일반 권한 -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
+    <!-- 라이브 배경화면이 없는 기기에서도 앱은 설치됩니다 -->
+    <uses-feature
+        android:name="android.software.live_wallpaper"
+        android:required="false" />
+
+    <!-- Android 11+ : 배경화면 선택창이 있는지 조회하려면 미리 밝혀 둬야 합니다 -->
+    <queries>
+        <intent>
+            <action android:name="android.service.wallpaper.CHANGE_LIVE_WALLPAPER" />
+        </intent>
+        <intent>
+            <action android:name="android.service.wallpaper.LIVE_WALLPAPER_CHOOSER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_WALLPAPER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- ① 라이브 배경화면 -->
+        <service
+            android:name=".ShuttlixWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/shuttlix_wallpaper" />
+        </service>
+
+        <!-- ② 설정 화면 — 아이콘을 눌러 바로 열립니다 -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:label="@string/settings_label"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- 셔틀릭스 앱/웹이 '설정 열기'로 부르는 길 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="shuttlixwp" android:host="settings" />
+            </intent-filter>
+        </activity>
+
+        <!-- ③ 셔틀릭스 앱이 보낸 라켓을 받는 문 -->
+        <activity
+            android:name=".SetupActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="shuttlixwp" android:host="wallpaper" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

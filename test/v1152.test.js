@@ -376,16 +376,16 @@
    * 7. 버전 동기화
    * ============================================================ */
   test('v1.152 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D 모듈 버전');
     includes(readRoot('index.html'), 'js/sharevideo.js', '영상 모듈 로드');
     includes(readRoot('sw.js'), "'./js/sharevideo.js'", '영상 모듈 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1152.test.js', '테스트 목록');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');

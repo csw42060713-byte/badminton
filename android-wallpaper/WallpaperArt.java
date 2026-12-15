@@ -22,7 +22,7 @@
  *
  *  실존 선수·브랜드 이름은 쓰지 않습니다(색·모양만).
  */
-package io.github.csw42060713_byte.badminton;
+package com.shuttlix.wallpaper;
 
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
@@ -97,6 +97,30 @@ public final class WallpaperArt {
     private String fx;
     private String weave;
 
+    /* ---- 거트 수명 (v2 2026-12-15) ----
+     *   wear 0 → 1 : 마모·장력 풀림.  broken : 줄이 실제로 끊어진 상태.
+     *   seed 는 끊기는 자리(어느 줄이 어디서 끊겼는지)를 정합니다 — 라켓마다 조금씩 다르게. */
+    private float wear;
+    private boolean broken;
+    private long seed = 20261215L;
+    private final Path sPath = new Path();
+    /* 끊긴 자리 — drawStringBed 가 정하고 drawBreakOverlay 가 이어 그립니다 */
+    private int cutJ = 9;
+    private float cutX;
+    private float cutGap;
+
+    public void setStringLife(float wear, boolean broken, long seed) {
+        if (wear < 0f) wear = 0f;
+        if (wear > 1f) wear = 1f;
+        this.wear = wear;
+        this.broken = broken;
+        this.seed = seed == 0L ? 20261215L : seed;
+    }
+
+    public float wear() { return wear; }
+
+    public boolean isBroken() { return broken; }
+
     public WallpaperArt(WallpaperConfig cfg) {
         setConfig(cfg);
     }
@@ -109,6 +133,288 @@ public final class WallpaperArt {
     }
 
     public WallpaperConfig config() { return k; }
+
+    /* ============================================================
+     * 거트(줄) — 수명이 다하면 끊어집니다
+     *
+     *  · 마모(wear)가 오를수록: 색이 흐려지고(팔레트 → 마른 거트 회색), 줄이 조금씩 처지고,
+     *    테두리 쪽에 풀린 섬유(잔털)가 하나씩 생깁니다.
+     *  · 끊어진 뒤(broken): 장력이 사라져 줄이 크게 처지고, 한 줄이 실제로 끊겨
+     *    가운데에 틈이 벌어지며, 끊긴 끝이 말려 올라가고, 늘어진 가닥이 아래로 흔들립니다.
+     * ============================================================ */
+    private void drawStringBed(Canvas c, float t, RectF head) {
+        float irx = k.rx - k.hoop * 0.78f;
+        float iry = k.ry - k.hoop * 0.78f;
+        if (!(irx > 4f) || !(iry > 4f)) return;
+
+        c.save();
+        path2.reset();
+        path2.addOval(head, Path.Direction.CW);
+        c.clipPath(path2);
+
+        /* ① 색 — 마모되면 누렇게 바래고, 끊어지면 줄 전체가 조금 더 마른 빛으로 */
+        int col = broken ? mix(k.stringColor, 0xFF9A9078, 0.62f)
+                : mix(k.stringColor, 0xFF8E856B, 0.58f * wear);
+        int alpha = (int) (208f - (broken ? 22f : 62f) * wear);
+        if (alpha < 125) alpha = 125;
+        float stroke = 1.0f + 0.5f * wear;
+
+        p.reset();
+        p.setAntiAlias(true);
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(stroke);
+        p.setColor(withAlpha(col, alpha));
+
+        int nv = 15, nh = 17;
+        /* ② 장력 — 새 거트는 팽팽, 마모되면 조금 처지고, 끊어지면 크게 흘러내립니다 */
+        float sag = broken ? iry * 0.085f : iry * 0.07f * wear * wear;
+
+        /* ③ 끊긴 자리 — 헤드 아래쪽(스텐실 그림과 겹치지 않는 곳)에 작은 구멍 */
+        cutJ = 12 + (int) (Math.abs(seed) % 2L);              /* 12~13 / 17 — 왕관 아래 빈 자리 */
+        float cutY = -iry + (2f * iry) * cutJ / nh;
+        cutX = (-0.32f + 0.16f * (Math.abs(seed / 7L) % 5L)) * irx;
+        cutGap = irx * 0.24f;                                  /* 구멍 반폭 — 한눈에 보이게 넉넉히 */
+        float gapY = iry * 0.155f;                             /* 구멍 반높이 */
+
+        /* ④ 세로줄 — 구멍 안쪽은 사라지고, 끊어진 줄은 끝이 풀립니다 */
+        for (int i = 1; i < nv; i++) {
+            float x = -irx + (2f * irx) * i / nv;
+            float bow = (float) Math.sin(i * 1.7f + t * 0.5f)
+                    * irx * (broken ? 0.03f : 0.006f + 0.022f * wear);
+            boolean inHoleX = broken && Math.abs(x - cutX) < cutGap * 0.85f;
+            if (inHoleX) {
+                sPath.reset();
+                sPath.moveTo(x, -iry);
+                sPath.quadTo(x + bow, cutY - gapY - (cutY + iry) * 0.05f, x + bow * 0.4f, cutY - gapY);
+                c.drawPath(sPath, p);
+                sPath.reset();
+                sPath.moveTo(x, iry);
+                sPath.quadTo(x + bow, cutY + gapY + (iry - cutY) * 0.1f, x + bow * 0.4f, cutY + gapY);
+                c.drawPath(sPath, p);
+                continue;
+            }
+            sPath.reset();
+            sPath.moveTo(x, -iry);
+            sPath.quadTo(x + bow, 0f, x, iry);
+            c.drawPath(sPath, p);
+        }
+
+        /* ⑤ 가로줄 — 구멍 안쪽이 끊겨 있고, 끊어진 줄 양 끝은 풀린 섬유로 남습니다(겹에서 다시) */
+        for (int j = 1; j < nh; j++) {
+            float y = -iry + (2f * iry) * j / nh;
+            float droop = sag * (1f + 0.45f * (float) Math.cos(j * 0.95f));
+            boolean inHoleY = broken && Math.abs(y - cutY) < gapY;
+            if (broken && Math.abs(j - cutJ) == 1) droop *= 0.6f;
+            if (inHoleY) {
+                sPath.reset();
+                sPath.moveTo(-irx, y);
+                sPath.quadTo((cutX - cutGap) * 0.5f, y + droop, cutX - cutGap, y - droop * 0.18f);
+                c.drawPath(sPath, p);
+                sPath.reset();
+                sPath.moveTo(irx, y);
+                sPath.quadTo((cutX + cutGap) * 0.5f, y + droop, cutX + cutGap, y - droop * 0.14f);
+                c.drawPath(sPath, p);
+                continue;
+            }
+            sPath.reset();
+            sPath.moveTo(-irx, y);
+            sPath.quadTo(0f, y + droop, irx, y);
+            c.drawPath(sPath, p);
+        }
+
+        /* ⑥ 스타라이트처럼 밝은 거트의 반짝임 — 마모되면 사라집니다 */
+        if (!broken && wear < 0.75f
+                && ("starlight".equals(k.string) || "white".equals(k.string))) {
+            p.setStrokeWidth(0.55f);
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (90f * (1f - wear))));
+            for (int i = 2; i < nv; i += 3) {
+                float x = -irx + (2f * irx) * i / nv;
+                c.drawLine(x, -iry, x, iry, p);
+            }
+        }
+
+        /* ⑦ 마모 잔털 — 수명이 다할수록 테두리 안쪽에 풀린 섬유가 보입니다 */
+        int hairs = broken ? 10 : (int) (wear * 12f);
+        if (hairs > 0) {
+            p.setStrokeWidth(0.55f);
+            p.setColor(withAlpha(0xFFF0E7CE, broken ? 150 : 100));
+            for (int n = 0; n < hairs; n++) {
+                double a = (n * 2.399963d + seed * 0.0007d) % 6.2831853d;
+                float rr = 0.60f + 0.34f * (float) Math.abs(Math.sin(n * 1.3f + 0.7f));
+                float hx = (float) Math.cos(a) * irx * rr;
+                float hy = (float) Math.sin(a) * iry * rr;
+                float len = 2.0f + (n % 3) * 1.4f;
+                c.drawLine(hx, hy, hx + (float) Math.cos(a + 1.1f) * len,
+                        hy + (float) Math.sin(a + 1.1f) * len, p);
+            }
+        }
+
+        c.restore();
+    }
+
+    /* 끊어진 가로줄 한 줄 — 프레임 쪽에 남은 양 끝, 말린 끝, 아래로 늘어진 한 가닥, 풀린 섬유
+     *
+     *  실기기 헤드 지름이 200px 안팎이라 잔가닥만으로는 '끊어졌다'가 안 보입니다. 그래서
+     *   ① 끊긴 구간을 헤드 폭의 38%까지 비우고
+     *   ② 양 끝을 위로 살짝 말아 올리고
+     *   ③ 한쪽 끝에서 다른 줄을 가로질러 헤드 아래까지 늘어진 가닥을 그립니다.
+     */
+    private void drawCutString(Canvas c, float t, float irx, float iry, float y,
+                               float cutX, float gap, float droop, int col, int alpha) {
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(withAlpha(col, alpha));
+        p.setStrokeWidth(1.6f);
+
+        float lx = cutX - gap;
+        float rx = cutX + gap;
+        float ly = y - droop * 0.2f;
+        float ry = y - droop * 0.15f;
+
+        /* ㉠ 왼쪽 조각 — 처지다가 끝에서 살짝 들립니다 */
+        sPath.reset();
+        sPath.moveTo(-irx, y);
+        sPath.cubicTo(-irx * 0.55f, y + droop * 1.15f, lx - gap * 0.8f, y + droop * 0.95f, lx, ly);
+        c.drawPath(sPath, p);
+
+        /* ㉡ 오른쪽 조각 */
+        sPath.reset();
+        sPath.moveTo(irx, y);
+        sPath.cubicTo(irx * 0.5f, y + droop * 1.15f, rx + gap * 0.8f, y + droop * 0.9f, rx, ry);
+        c.drawPath(sPath, p);
+
+        /* ㉢ 끝이 말려 올라간 모양 */
+        sPath.reset();
+        sPath.moveTo(lx, ly);
+        sPath.quadTo(lx - 3.2f, ly - droop * 0.5f, lx + 1.6f, ly - droop * 0.95f);
+        c.drawPath(sPath, p);
+        sPath.reset();
+        sPath.moveTo(rx, ry);
+        sPath.quadTo(rx + 3.0f, ry - droop * 0.45f, rx - 1.4f, ry - droop * 0.85f);
+        c.drawPath(sPath, p);
+
+        /* ㉣ 늘어진 한 가닥 — 다른 줄을 가로질러 아래로 흔들립니다 */
+        float sway = (float) Math.sin(t * 1.25f) * 2.0f;
+        float len = (iry - y) * 0.9f + iry * 0.35f;
+        sPath.reset();
+        sPath.moveTo(lx, ly);
+        sPath.cubicTo(lx - 5.0f + sway, y + len * 0.4f,
+                lx + 6.0f + sway * 1.2f, y + len * 0.8f,
+                lx + 2.0f + sway * 1.5f, y + len);
+        c.drawPath(sPath, p);
+
+        /* ㉤ 끊긴 끝의 풀린 섬유 — 마른 거트 빛 */
+        p.setStrokeWidth(0.6f);
+        p.setColor(withAlpha(0xFFF6EED8, 205));
+        for (int n = 0; n < 5; n++) {
+            float ang = -2.6f + n * 0.34f;
+            float ln = 2.6f + (n % 2) * 2.0f;
+            c.drawLine(lx, ly, lx + (float) Math.cos(ang) * ln, ly + (float) Math.sin(ang) * ln, p);
+        }
+        for (int n = 0; n < 4; n++) {
+            float ang = -0.6f - n * 0.36f;
+            c.drawLine(rx, ry, rx + (float) Math.cos(ang) * 2.8f, ry + (float) Math.sin(ang) * 2.8f, p);
+        }
+        p.setStrokeWidth(1.0f);
+    }
+
+    /* 끊어진 자리의 겹 — 스텐실 위에 한 번 더 그려 '끊어졌다'가 반드시 보이게
+     *
+     *  실제 끊어진 거트는 이렇게 보입니다.
+     *   ① 구멍(끊긴 구간) — 그 자리만 줄이 없습니다.
+     *   ② 구멍 양쪽에서 **곧게 튀어나온 끝**(스냅된 줄) — 마른 거트 빛깔로 밝게.
+     *   ③ 그 끝에 풀린 섬유 다발.
+     *   ④ 한 가닥이 아래로 길게 흘러내려 천천히 흔들립니다.
+     */
+    private void drawBreakOverlay(Canvas c, float t, RectF head) {
+        float irx = k.rx - k.hoop * 0.78f;
+        float iry = k.ry - k.hoop * 0.78f;
+        if (!(irx > 4f) || !(iry > 4f)) return;
+        c.save();
+        path2.reset();
+        path2.addOval(head, Path.Direction.CW);
+        c.clipPath(path2);
+
+        float cutY = -iry + (2f * iry) * cutJ / 17f;
+        float gapY = iry * 0.155f;
+        float sag = iry * 0.085f * (1f + 0.45f * (float) Math.cos(cutJ * 0.95f));
+        int cream = 0xFFF7EFD9;
+
+        p.reset();
+        p.setAntiAlias(true);
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(cream);
+        p.setStrokeWidth(1.9f);
+        p.setStrokeCap(Paint.Cap.ROUND);
+
+        /* ① 구멍 좌우의 줄 끝 — 살짝 튀어나와 위로 꺾입니다 */
+        float lx = cutX - cutGap;
+        float rx = cutX + cutGap;
+        float ly = cutY + sag * 0.1f;
+        float ry = cutY + sag * 0.06f;
+
+        sPath.reset();
+        sPath.moveTo(lx, ly);
+        sPath.quadTo(lx - cutGap * 0.30f, ly - gapY * 0.35f, lx - cutGap * 0.52f, ly - gapY * 0.62f);
+        c.drawPath(sPath, p);
+
+        sPath.reset();
+        sPath.moveTo(rx, ry);
+        sPath.quadTo(rx + cutGap * 0.28f, ry - gapY * 0.3f, rx + cutGap * 0.46f, ry - gapY * 0.55f);
+        c.drawPath(sPath, p);
+
+        /* ② 구멍 위·아래로도 끊긴 끝 한 쌍(세로줄이 나간 자리) */
+        float vx = cutX + cutGap * 0.12f;
+        sPath.reset();
+        sPath.moveTo(vx, cutY - gapY);
+        sPath.quadTo(vx - gapY * 0.30f, cutY - gapY * 1.35f, vx - gapY * 0.55f, cutY - gapY * 1.7f);
+        c.drawPath(sPath, p);
+        sPath.reset();
+        sPath.moveTo(vx, cutY + gapY);
+        sPath.quadTo(vx + gapY * 0.26f, cutY + gapY * 1.3f, vx + gapY * 0.5f, cutY + gapY * 1.65f);
+        c.drawPath(sPath, p);
+
+        /* ③ 늘어진 한 가닥 — 다른 줄을 가로질러 헤드 아래까지 흔들립니다 */
+        float sway = (float) Math.sin(t * 1.15f) * 2.0f;
+        float len = iry * 0.62f;
+        sPath.reset();
+        sPath.moveTo(lx - cutGap * 0.5f, ly - gapY * 0.6f);
+        sPath.cubicTo(lx - cutGap * 1.1f + sway, cutY + len * 0.4f,
+                lx + cutGap * 0.5f + sway * 1.4f, cutY + len * 0.75f,
+                lx + sway * 1.8f, cutY + len);
+        c.drawPath(sPath, p);
+
+        /* ④ 풀린 섬유 다발 — 네 끝에 */
+        p.setStrokeWidth(0.7f);
+        p.setColor(withAlpha(cream, 225));
+        float[][] tips = {
+                {lx - cutGap * 0.52f, ly - gapY * 0.62f, -2.5f},
+                {rx + cutGap * 0.46f, ry - gapY * 0.55f, -0.6f},
+                {vx - gapY * 0.55f, cutY - gapY * 1.7f, -2.0f},
+                {vx + gapY * 0.5f, cutY + gapY * 1.65f, 1.0f}
+        };
+        for (int k2 = 0; k2 < tips.length; k2++) {
+            for (int n = 0; n < 4; n++) {
+                float ang = tips[k2][2] + (n - 1.5f) * 0.34f;
+                float ln = 2.6f + (n % 2) * 2.1f;
+                c.drawLine(tips[k2][0], tips[k2][1],
+                        tips[k2][0] + (float) Math.cos(ang) * ln,
+                        tips[k2][1] + (float) Math.sin(ang) * ln, p);
+            }
+        }
+
+        /* ⑤ 끊어진 자리 표시 — 아주 옅은 붉은 기운(셰이더 없이 원 3겹) */
+        float pulse = 0.55f + 0.45f * (float) Math.sin(t * 3.1f);
+        p.setStyle(Paint.Style.FILL);
+        for (int n = 0; n < 3; n++) {
+            p.setColor(withAlpha(0xFFFF7A5E, (int) ((6f + n * 4f) * pulse)));
+            c.drawCircle(cutX, cutY, irx * (0.17f + n * 0.11f), p);
+        }
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.BUTT);
+        c.restore();
+    }
 
     /* 라켓 + 왕관/날개를 넣은 전체 폭(반폭, mm) */
     public float halfWidth() {
@@ -233,40 +539,15 @@ public final class WallpaperArt {
         RectF head = r2;
         head.set(-k.rx, -k.ry, k.rx, k.ry);
 
-        /* 거트 — 헤드 안쪽만 */
-        float irx = k.rx - k.hoop * 0.78f;
-        float iry = k.ry - k.hoop * 0.78f;
-        c.save();
-        path2.reset();
-        path2.addOval(head, Path.Direction.CW);
-        c.clipPath(path2);
-        p.reset();
-        p.setAntiAlias(true);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(0.9f);
-        p.setColor(withAlpha(k.stringColor, 175));
-        int nv = 15, nh = 17;
-        for (int i = 1; i < nv; i++) {
-            float x = -irx + (2f * irx) * i / nv;
-            c.drawLine(x, -iry, x, iry, p);
-        }
-        for (int j = 1; j < nh; j++) {
-            float y = -iry + (2f * iry) * j / nh;
-            c.drawLine(-irx, y, irx, y, p);
-        }
-        /* 스타라이트처럼 밝은 거트는 한 줄씩 반짝이는 결 */
-        if ("starlight".equals(k.string) || "white".equals(k.string)) {
-            p.setStrokeWidth(0.55f);
-            p.setColor(withAlpha(0xFFFFFFFF, 90));
-            for (int i = 2; i < nv; i += 3) {
-                float x = -irx + (2f * irx) * i / nv;
-                c.drawLine(x, -iry, x, iry, p);
-            }
-        }
-        c.restore();
+        /* 거트 — 헤드 안쪽만 (수명에 따라 늘어지고, 시간이 다 되면 끊어집니다) */
+        drawStringBed(c, t, head);
 
         /* 스텐실 */
         drawStencil(c);
+
+        /* 끊긴 줄의 '끊어진 모습'은 스텐실 **뒤에** 다시 — 스텐실 그림에 가려지지 않게
+         *  (실제로도 끊긴 가닥은 줄 위에 얹혀 있습니다) */
+        if (broken) drawBreakOverlay(c, t, head);
 
         /* T 조인트 */
         p.reset();
@@ -465,6 +746,9 @@ public final class WallpaperArt {
             p.setTextSize(Math.max(4f, Math.min(w * 0.62f, hh * 0.26f)));
             p.setColor(withAlpha(inkColor, 225));
             c.save();
+            /* v2 — 원점(헤드 가운데)이 아니라 **그립 가운데**로 옮긴 뒤 세로로 새깁니다.
+             *  (예전에는 원점에서 회전해 글자가 헤드 한가운데 찍혔습니다) */
+            c.translate(0f, top + hh * 0.5f);
             c.rotate(-90f);
             c.drawText(ink, 0f, p.getTextSize() * 0.35f, p);
             c.restore();

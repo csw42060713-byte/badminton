@@ -23,7 +23,7 @@
  *
  *  실존 선수·브랜드 이름은 쓰지 않습니다(색·모양만).
  */
-package io.github.csw42060713_byte.badminton;
+package com.shuttlix.wallpaper;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;

@@ -100,17 +100,18 @@
   test('v1.128 웹: 마지막 배달 길(앱 링크)이 일반 브라우저 동선에 들어 있다', function () {
     if (!hasNode) return;
     var wp = readRoot('js/wallpaper.js');
-    var browser = wp.slice(wp.indexOf('/* ① 일반 모바일 브라우저'));
-    includes(browser, 'launch(intentUrl(cfg, choose))', '① intent 먼저');
+    var browser = wp.slice(wp.indexOf('/* ① 새 배경화면 앱'));
+    includes(browser, 'launch(intentUrl(cfg, choose))', '① 배경화면 앱 intent 먼저');
     includes(browser, 'thenFallback(deepUrl(cfg, choose), 1200)', '② 커스텀 스킴');
-    includes(browser, 'thenFallback(appLinkUrl(cfg), 2600)', '③ 앱 링크');
-    ok(browser.indexOf('appLinkUrl(cfg)') > browser.indexOf('deepUrl(cfg, choose)'), '앱 링크는 마지막');
+    includes(browser, 'thenFallback(legacyIntentUrl(cfg, choose), 2600)', '③ 옛 APK');
+    includes(browser, 'thenFallback(appLinkUrl(cfg), 3800)', '④ 안내 페이지');
+    ok(browser.indexOf('appLinkUrl(cfg)') > browser.indexOf('deepUrl(cfg, choose)'), '안내 페이지는 마지막');
   });
 
   /* ---- 2. 앱: 한 화가(WallpaperArt)가 모든 파츠를 그린다 ---- */
   test('v1.128 앱: 효과 17종이 모두 WallpaperArt 에 그려진다(빈 효과 없음)', function () {
     if (!hasNode) return;
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     var ids = ['speed', 'spark', 'blaze', 'prism', 'fire', 'ice', 'thunder', 'goldbolt',
       'void', 'wind', 'blossom', 'snow', 'aurora', 'riptide', 'ember', 'celestial'];
     ids.forEach(function (id) {
@@ -124,7 +125,7 @@
 
   test('v1.128 앱: 셀레스티얼은 왕관 + 양옆 날개 + 마법진 고리를 그린다', function () {
     if (!hasNode) return;
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     var celestial = art.slice(art.indexOf('private void celestialBehind('));
     includes(celestial, 'drawWing(c, t, -1f)', '왼쪽 날개');
     includes(celestial, 'drawWing(c, t, 1f)', '오른쪽 날개');
@@ -137,7 +138,7 @@
 
   test('v1.128 앱: 그립 결(타월·투톤·천공·대각선)과 프레임 광택을 그린다', function () {
     if (!hasNode) return;
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     var grip = art.slice(art.indexOf('private void drawGrip('), art.indexOf('private void frameFinish('));
     includes(grip, '"twotone".equals(weave)', '투톤');
     includes(grip, '"diag".equals(weave)', '대각선(네온 투톤)');
@@ -146,20 +147,20 @@
     var fin = art.slice(art.indexOf('private void frameFinish('));
     includes(fin, '"irid".equals(finish)', '오팔 프리즘');
     includes(fin, '"metal".equals(finish)', '금속 광택');
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(cfg, 'weaveOf(', 'weave 매핑');
     includes(cfg, 'frameFinish(', 'finish 매핑');
   });
 
   test('v1.128 앱: 바탕화면 서비스와 설정 미리보기가 같은 화가를 쓴다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     includes(svc, 'private WallpaperArt art = new WallpaperArt(null);', '서비스가 화가를 들고');
     includes(svc, 'art.drawRacket(c, t)', '라켓은 공용 화가');
     includes(svc, 'art.drawBehind(c, t)', '뒤 효과');
     includes(svc, 'art.drawFront(c, t)', '앞 효과');
     excludes(svc, 'private void drawStencil(Canvas c)', '서비스에 따로 그리던 스텐실 제거');
-    var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var act = readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     includes(act, 'new WallpaperArt(k)', '미리보기도 같은 화가');
     includes(act, 'art.drawScene(c, t)', '미리보기 전체 장면');
     includes(act, 'addSlotRow(box, "charm", "라켓 참")', '설정에서 참 고르기');
@@ -167,13 +168,13 @@
 
   test('v1.128 앱: 왕관·참이 잘리지 않게 위·아래 여백으로 배율을 잡는다', function () {
     if (!hasNode) return;
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, 'public static float topPad(', '위 여백');
     includes(art, 'public static float bottomPad(', '아래 여백');
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     includes(svc, 'float span = cfg.totalLength() + padTop + padBot;', '서비스 배율에 여백 반영');
     includes(svc, 'WallpaperArt.topPad(cfg)', '서비스가 같은 여백');
-    var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var act = readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     includes(act, 'WallpaperArt.topPad(k)', '미리보기도 같은 여백');
   });
 
@@ -181,8 +182,8 @@
   test('v1.128 앱: 스매시 임팩트가 손가락이 아니라 헤드 정타에서 터진다', function () {
     if (!hasNode) return;
     /* bm-v1.138.0 — v7 부터 임팩트·셔틀콕은 WallpaperMotion 이 헤드 좌표에서 냅니다 */
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
-      readRoot('android-wallpaper/WallpaperMotion.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java') +
+      readRoot('android-wallpaper/v14/WallpaperMotion.java');
     includes(svc, 'headX', '헤드 좌표');
     includes(svc, 'spawnImpact(k, headSx, headSy, tapX, tapY)', '헤드 중심 임팩트');
     var imp = svc.slice(svc.indexOf('private void spawnImpact('));
@@ -191,8 +192,8 @@
 
   test('v1.128 앱: 셔틀콕에 깃·코르크·빛 꼬리가 있고 돌리기에서도 나간다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
-      readRoot('android-wallpaper/WallpaperMotion.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java') +
+      readRoot('android-wallpaper/v14/WallpaperMotion.java');
     var sh = svc.slice(svc.indexOf('private void drawShuttles('));
     includes(sh, '빛나는 꼬리', '꼬리 주석');
     includes(sh, '깃', '깃');
@@ -205,8 +206,8 @@
 
   test('v1.128 앱: 스매시 스윙에 잔상과 하얀 궤적이 있다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
-      readRoot('android-wallpaper/WallpaperMotion.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java') +
+      readRoot('android-wallpaper/v14/WallpaperMotion.java');
     includes(svc, 'drawSwingArc(c, k, padShift)', '스윙 궤적');
     includes(svc, 'saveLayerAlpha', '라켓 잔상');
     includes(svc, 'smashAngle(progress()) * sign * swingK', '스윙 각도(앱 타임라인)');
@@ -215,14 +216,14 @@
   /* ---- 4. 버전 ---- */
   test('v1.128 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1127.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');
@@ -231,8 +232,8 @@
   /* ---- 5. 실존 선수 이름 금지 ---- */
   test('v1.128 이름 금지: 새 파일에도 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
-    var all = readRoot('android-wallpaper/WallpaperArt.java') +
-      readRoot('android-wallpaper/WallpaperConfig.java') +
+    var all = readRoot('android-wallpaper/v14/WallpaperArt.java') +
+      readRoot('android-wallpaper/v14/WallpaperConfig.java') +
       readRoot('wp.html');
     ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(all, n, n + ' 없음'); });
   });

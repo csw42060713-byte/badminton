@@ -110,7 +110,7 @@
   });
 
   test('v1.170 바탕화면: 팔레트·마감·설정창 목록에 포레스트 카본이 들어간다', function () {
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(cfg, 'FRAMES.put("forest", 0xFF1E4D3B);', '대표색 숲빛');
     includes(cfg, '{"forest", "matte"}', '무광 마감');
     includes(cfg, '{"forest", "포레스트 카본"}', '설정창 목록');
@@ -278,21 +278,21 @@
    * ========================================================= */
 
   test('v1.170 버전: sw · app · push · 3D rev · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D 모듈 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드(직전 165 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.188.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드(직전 165 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1170.test.js', '테스트 목록');
   });
 
   test('v1.170 보호: 새 코드·문구에 실존 선수 이름이 없고, 기존 가격·구조는 그대로', function () {
     var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/sharecard.js',
-      'supabase/heart-rpc-v1.188-all.sql', 'android-wallpaper/WallpaperConfig.java', 'app.js'];
+      'supabase/heart-rpc-v1.188-all.sql', 'android-wallpaper/v14/WallpaperConfig.java', 'app.js'];
     files.forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) {

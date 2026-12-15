@@ -32,10 +32,10 @@
     return fs.readFileSync(path.join(root.__REPO_ROOT__, file), 'utf8');
   }
 
-  function svc() { return readRoot('android-wallpaper/ShuttlixWallpaperService.java'); }
-  function art() { return readRoot('android-wallpaper/WallpaperArt.java'); }
-  function motion() { return readRoot('android-wallpaper/WallpaperMotion.java'); }
-  function guard() { return readRoot('android-wallpaper/WallpaperRenderGuard.java'); }
+  function svc() { return readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java'); }
+  function art() { return readRoot('android-wallpaper/v14/WallpaperArt.java'); }
+  function motion() { return readRoot('android-wallpaper/v14/WallpaperMotion.java'); }
+  function guard() { return readRoot('android-wallpaper/v14/WallpaperRenderGuard.java'); }
 
   test('v13 앱: 그리기는 메인 Looper 한 곳 — 전용 HandlerThread 는 없다', function () {
     if (!hasNode) return;

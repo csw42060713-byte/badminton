@@ -84,6 +84,8 @@ public class Paint {
 
     public void setTypeface(Object tf) { typeface = tf; }
 
+    public void setColorFilter(ColorFilter cf) { }
+
     public float measureText(String text) {
         if (text == null) return 0f;
         java.awt.Font f = new java.awt.Font("SansSerif",

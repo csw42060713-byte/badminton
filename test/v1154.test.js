@@ -132,14 +132,14 @@
   });
 
   test('v1.154 바탕화면: 파츠 목록·팔레트·그리기에 깃털 아크가 들어간다', function () {
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(cfg, 'STENCILS.put("feather", 0xFFF3F7EF);', '대표색 화이트');
     includes(cfg, '{"feather", "깃털 아크"}', '설정창 목록');
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, '} else if ("feather".equals(st)) {', '그리기 분기');
     includes(art, '0xFFC6F24E', '라임 깃꼬리');
     includes(art, 'path.quadTo(a[2] * fx, a[3] * fy, a[4] * fx, a[5] * fy);', '같은 2차 곡선');
-    var jt = readRoot('android-wallpaper/test/TestWallpaperConfig.java');
+    var jt = readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java');
     includes(jt, 'WallpaperConfig.STENCIL_PRESETS.length == 10', '자바 테스트도 10종');
   });
 
@@ -289,15 +289,15 @@
    * ========================================================= */
 
   test('v1.154 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D 모듈 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1154.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261208-2', 'sw 이력의 스타일 캐시 키');
@@ -307,7 +307,7 @@
     var rc = readRoot('js/racketcustom.js');
     var r3 = readRoot('js/racket3d.js');
     var sql = readRoot('supabase/heart-rpc-v1.188-all.sql');
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     ['김원호', '안세영', '서승재'].forEach(function (n) {
       excludes(rc, n, 'racketcustom 에 ' + n + ' 없음');
       excludes(r3, n, 'racket3d 에 ' + n + ' 없음');

@@ -145,10 +145,10 @@
     eq(cfg.charm, 'bolt_tag', '설정에 bolt_tag');
     eq(cfg.charmColor, '#f2c14e', '같은 금빛 대표색');
     if (!hasNode) return;
-    var java = readRoot('android-wallpaper/WallpaperConfig.java');
+    var java = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(java, 'CHARMS.put("bolt_tag", 0xFFF2C14E);', 'Java 팔레트');
     includes(java, '{"bolt_tag", "번개 태그"}', 'Java 설정창 목록');
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, '"bolt_tag".equals(id)', 'Java 그림 가지');
     includes(art, 'int lime = 0xFFC6F24E;', '라임 번개 색');
     /* 웹과 Java 목록 순서가 같아야 같은 자리에서 찾습니다 */
@@ -289,14 +289,14 @@
 
   test('v1.145 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1147.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기(그대로)');
@@ -305,7 +305,7 @@
   test('v1.145 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/views/my.js', 'styles.css',
-      'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/WallpaperArt.java',
+      'android-wallpaper/v14/WallpaperConfig.java', 'android-wallpaper/v14/WallpaperArt.java',
       'supabase/heart-rpc-v1.188-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });

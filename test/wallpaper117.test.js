@@ -136,7 +136,7 @@
    * ============================================================ */
 
   test('v1.117 앱: 터치를 onTouchEvent 와 onCommand("android.wallpaper.tap") 두 길로 받는다', function () {
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     includes(svc, 'public Bundle onCommand(String action', 'onCommand 재정의');
     includes(svc, 'WallpaperManager.COMMAND_TAP', '탭 명령');
     includes(svc, 'MotionEvent.ACTION_DOWN', '직접 터치');
@@ -147,8 +147,8 @@
 
   test('v1.117 앱: 고른 동작대로 스매시 스윙 · 라켓 돌리기 · 번갈아가 나간다', function () {
     /* bm-v1.138.0 — v7 부터 동작 엔진은 WallpaperMotion 한 곳(서비스·미리보기 공용)에 있습니다 */
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java') +
-      readRoot('android-wallpaper/WallpaperMotion.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java') +
+      readRoot('android-wallpaper/v14/WallpaperMotion.java');
     includes(svc, 'ACT_SMASH', '스매시');
     includes(svc, 'ACT_SPIN', '돌리기');
     includes(svc, 'smashAngle(', '스매시 스윙 각도');
@@ -159,22 +159,22 @@
   });
 
   test('v1.117 앱: 색이 안 바뀌던 문제 — commit 저장 · 보일 때 다시 읽기 · onNewIntent', function () {
-    var store = readRoot('android-wallpaper/WallpaperStore.java');
+    var store = readRoot('android-wallpaper/v14/WallpaperStore.java');
     includes(store, '.commit();', '동기 저장');
     excludes(store, '.apply();', 'apply 제거');
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     includes(svc, 'public void onVisibilityChanged(boolean v)', '보임 변화');
     includes(svc, 'reloadConfigSafe();', '다시 읽기(v13 — try/catch 안전 이름)');
     includes(svc, 'frames % 60 == 0', '1초마다 확인');
-    var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
+    var setup = readRoot('android-wallpaper/v14/WallpaperSetupActivity.java');
     includes(setup, 'protected void onNewIntent(Intent intent)', 'onNewIntent');
     includes(setup, 'WallpaperConfig.parse(json)', '값 정리 후 저장');
     includes(setup, 'boolean choose', 'choose 처리');
-    includes(readRoot('android-wallpaper/AndroidManifest.snippet.xml'), 'android:launchMode="singleTop"', 'singleTop');
+    includes(readRoot('android-wallpaper/v14/AndroidManifest.snippet.xml'), 'android:launchMode="singleTop"', 'singleTop');
   });
 
   test('v1.117 앱: 최신 파츠(스노우·리프타이드·엠버·오로라·셀레스티얼·실버)까지 팔레트·임팩트가 맞는다', function () {
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     ['snow', 'riptide', 'ember', 'aurora', 'celestial', 'prism', 'silver', 'celestia', 'starlight'].forEach(function (id) {
       includes(cfg, '"' + id + '"', id);
     });
@@ -182,10 +182,10 @@
     includes(cfg, 'toJson()', '저장 왕복');
     includes(cfg, 'withTap(', '동작만 바꾸기');
     /* bm-v1.138.0 — 효과 그림은 WallpaperArt 한 곳으로 모였습니다(서비스·미리보기 공용) */
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     ['snow', 'riptide', 'aurora', 'celestial'].forEach(function (fx) { includes(art, '"' + fx + '"', fx + ' 연출'); });
     includes(art, 'starPath(', '챔피언 스타 스텐실');
-    ok(/WallpaperSettingsActivity/.test(readRoot('android-wallpaper/AndroidManifest.snippet.xml')), '앱 안 설정 화면');
+    ok(/WallpaperSettingsActivity/.test(readRoot('android-wallpaper/v14/AndroidManifest.snippet.xml')), '앱 안 설정 화면');
   });
 
   /* ============================================================
@@ -194,13 +194,13 @@
 
   test('v1.117 버전: sw · app · push · TWA · 스타일 캐시가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
   });
 

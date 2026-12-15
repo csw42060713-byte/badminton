@@ -185,10 +185,10 @@
     eq(cfg.stencil, 'wing', '설정에 wing');
     eq(cfg.stencilColor, '#e8c86a', '같은 금빛');
     if (!hasNode) return;
-    var java = readRoot('android-wallpaper/WallpaperConfig.java');
+    var java = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(java, 'STENCILS.put("wing", 0xFFE8C86A);', 'Java 팔레트');
     includes(java, '{"wing", "스피드 윙"}', 'Java 설정창 목록');
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, '"wing".equals(st)', 'Java 그림 가지');
     /* 웹 파츠 순서와 Java 설정창 순서가 같아야 같은 자리에서 찾습니다 */
     var webIds = RC.itemsOf('stencil').map(function (it) { return it.id; }).join(',');
@@ -396,14 +396,14 @@
 
   test('v1.142 버전: sw · app · push · racket3d · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", 'racket3d REV');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", 'racket3d REV');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드(+1)');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드(+1)');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1144.test.js', '테스트 목록');
   });
@@ -411,7 +411,7 @@
   test('v1.142 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
     var files = ['js/racketcustom.js', 'js/racket3d.js', 'supabase/heart-rpc-v1.188-all.sql',
-      'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/WallpaperArt.java', 'sw.js'];
+      'android-wallpaper/v14/WallpaperConfig.java', 'android-wallpaper/v14/WallpaperArt.java', 'sw.js'];
     ['김원호', '안세영', '서승재'].forEach(function (n) {
       files.forEach(function (f) { excludes(readRoot(f), n, f + ' 에 ' + n + ' 없음'); });
     });

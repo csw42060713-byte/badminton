@@ -34,8 +34,8 @@
     return fs.readFileSync(path.join(root.__REPO_ROOT__, file), 'utf8');
   }
 
-  function svc() { return readRoot('android-wallpaper/ShuttlixWallpaperService.java'); }
-  function guard() { return readRoot('android-wallpaper/WallpaperRenderGuard.java'); }
+  function svc() { return readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java'); }
+  function guard() { return readRoot('android-wallpaper/v14/WallpaperRenderGuard.java'); }
 
   test('v13 앱: 표면이 생기면 곧바로 한 장 — 가시성 콜백을 기다리지 않는다', function () {
     if (!hasNode) return;
