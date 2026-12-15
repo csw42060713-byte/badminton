@@ -7409,24 +7409,9 @@ body {
 .pushstatus--ready { color: var(--warn); border-color: rgba(242,193,78,0.4); background: rgba(242,193,78,0.1); }
 .pushstatus--unsupported { color: var(--muted); }
 .prefrow--push { align-items: flex-start; }
-
-/* bm-v1.77.0 — 알림이 오는 두 길(실시간·백그라운드) 상태 두 줄 */
-.pushsteps { display: grid; gap: 8px; margin: 10px 0 4px; }
-.pushstep {
-  padding: 11px 13px; border-radius: var(--r-sm);
-  border: 1px solid var(--line); background: var(--card-2);
-}
-.pushstep.is-on { border-color: var(--accent-line); background: var(--accent-soft); }
-.pushstep__t { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pushstep__t strong { font-size: 13px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
-.pushstep__b {
-  flex: 0 0 auto; font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px;
-  padding: 3px 8px; border-radius: 999px;
-  color: var(--text-2); background: color-mix(in srgb, var(--text) 6%, transparent);
-  border: 1px solid var(--line);
-}
-.pushstep.is-on .pushstep__b { color: var(--accent); border-color: var(--accent-line); background: var(--card); }
-.pushstep__s { margin: 5px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); letter-spacing: -0.2px; }
+/* 2026-12-14 12:00 점검 ③ — 알림 세 길을 한 목록으로: 권한 줄은 스위치 자리에 상태 칩·허용 단추 */
+.prefrow--perm { align-items: flex-start; }
+.prefrow--perm .btn { flex: none; min-height: 32px; }
 .flabel select {
   width: 100%; margin-top: 7px; min-height: 46px; padding: 10px 13px;
   border-radius: var(--r-sm); border: 1px solid var(--line-2);
@@ -10550,7 +10535,6 @@ html, body {
 .nnow.is-on .nnow__k { color: var(--accent); }
 .nnow__v { margin: 4px 0 0; font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; color: var(--text); word-break: keep-all; }
 .nnow__s { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
-.pushsteps__h { margin: 12px 2px 0; font-size: 11px; font-weight: 900; letter-spacing: -0.1px; color: var(--muted); }
 
 /* ② 라켓 공유 두 버튼 — 목적(굵게) + 담기는 것(작게) */
 .rkbrag { display: grid; gap: 6px; }
@@ -11346,3 +11330,67 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 }
 
 .fold__sum:active { background: color-mix(in srgb, var(--text) 4.5%, transparent); }
+
+/* ============================================================
+ * 2026-12-14 아침 점검 (3건)
+ *  ① 명단 시트 — 일시가 지난 모집은 마감·다시 열기 대신 '종료' 안내만
+ *  ② 일지 글쓰기 — 저장한 일지가 아직 없을 때 빈 자리 대신 한 줄 안내
+ *  ③ 코치 소개 — 카드의 [코치 소개 보기] · 경력·수상·피드백 예시 시트
+ * ============================================================ */
+.members__foot--ended {
+  border-top-style: solid;
+  border-top-color: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.members__foot--ended .members__hint {
+  display: flex; align-items: flex-start; gap: 5px;
+  margin: 0; color: var(--text-2);
+}
+.members__foot--ended .members__hint .ico { width: 12px; height: 12px; margin-top: 2px; flex: 0 0 auto; color: var(--muted); }
+
+.logfill__hint--none { display: inline-flex; align-items: center; gap: 5px; }
+.logfill__hint--none .ico { width: 12px; height: 12px; flex: 0 0 auto; }
+
+/* 코치 카드 — 소개 보기 줄 (누르면 경력·피드백 예시 시트) */
+.coachcard__more {
+  display: flex; align-items: center; gap: 5px; width: 100%;
+  margin-top: 9px; padding: 7px 9px; border-radius: 10px;
+  border: 1px dashed var(--line);
+  font-size: 11.5px; font-weight: 800; color: var(--text-2);
+  background: color-mix(in srgb, var(--text) 2%, transparent);
+}
+.coachcard__more .ico { width: 12px; height: 12px; flex: none; color: var(--accent); }
+.coachcard__more-ar { flex: none; margin-left: auto; width: 7px; height: 7px; }
+.coachcard__more-ar::before {
+  content: ''; display: block; width: 6px; height: 6px;
+  border-top: 2px solid var(--muted); border-right: 2px solid var(--muted);
+  transform: rotate(45deg);
+}
+
+.coachview { display: grid; gap: 10px; }
+.coachview__top { display: flex; align-items: center; gap: 11px; }
+.coachview__id { min-width: 0; }
+.coachview__id strong { display: flex; align-items: center; gap: 6px; font-size: 15px; letter-spacing: -0.2px; }
+.coachview__facts {
+  display: grid; grid-template-columns: 46px 1fr; gap: 6px 10px;
+  margin: 0; padding: 11px 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 2.5%, transparent);
+  font-size: 12px; line-height: 1.5;
+}
+.coachview__facts dt { color: var(--muted); font-weight: 800; }
+.coachview__facts dd { margin: 0; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.coachview__t {
+  display: flex; align-items: center; gap: 5px; margin: 2px 0 0;
+  font-size: 12px; font-weight: 800; color: var(--text-2);
+}
+.coachview__t .ico { width: 13px; height: 13px; color: var(--accent); }
+.coachview__sample {
+  margin-left: 2px; padding: 1.5px 6px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; color: var(--muted);
+  border: 1px solid var(--line);
+}
+.coachview__hint {
+  display: flex; align-items: flex-start; gap: 5px; margin: 0;
+  font-size: 11px; line-height: 1.55; color: var(--muted);
+}
+.coachview__hint .ico { width: 12px; height: 12px; margin-top: 2px; flex: 0 0 auto; }
+.coachview__hint--lock { color: var(--text-2); font-weight: 700; }

@@ -45,7 +45,13 @@
   function logFillHtml(state, picked) {
     if (D.normalizeTopic(picked) !== '일지') { logFillAsk = false; return ''; }
     var rec = recentLog(state);
-    if (!rec) { logFillAsk = false; return ''; }
+    /* 2026-12-14 아침 점검 ② — 아직 일지가 없는 사람에게는 단추 대신 '여기서 불러올 수 있다'를 알려 줍니다.
+     *  (전에는 빈 자리만 남아, 일지를 남기면 이 단추가 생긴다는 걸 알 길이 없었습니다) */
+    if (!rec) {
+      logFillAsk = false;
+      return '<span class="logfill__hint logfill__hint--none">' + UI.icon('log') +
+        '일지를 하나 저장하면 여기서 최근 일지를 한 번에 불러올 수 있어요</span>';
+    }
     var day = U.esc(U.shortDay(rec.date));
     /* 이미 적어 둔 글이 있으면 지우기 전에 한 번 묻습니다(앱의 다른 확인 줄과 같은 방식). */
     if (logFillAsk) {
@@ -513,7 +519,8 @@
     var body = '<div class="members">' +
       '<p class="members__t">' + UI.icon('users') + '참여자 <b>' + st.count + '명</b>' +
       (st.cap ? ' · 정원 ' + st.cap + '명' : '') +
-      (st.closed ? ' · <b>' + U.esc(D.MEET.closedLabel) + '</b>' : '') + '</p>' +
+      (st.closed ? ' · <b>' + U.esc(D.MEET.closedLabel) + '</b>'
+        : (st.ended ? ' · <b>' + U.esc(D.MEET.endedLabel) + '</b>' : '')) + '</p>' +
       /* 2026-12-10 12:00 점검 — '참여자 1명'이 곧 '글쓴이 한 명'임을 바로 아래에 풀어 씁니다 */
       '<p class="members__sub">글쓴이 1명 + 수락한 게스트 <b>' + st.guests + '명</b>' +
       (st.pending.length ? ' · 답 기다리는 신청 ' + st.pending.length + '건' : '') + '</p>' +
@@ -521,7 +528,10 @@
       (st.guests ? '' : '<p class="members__empty">아직 수락한 게스트가 없어요. 받은 신청을 수락하면 여기에 함께 보여요.</p>') +
       '<p class="members__t members__t--sec">' + UI.icon('mail') + '받은 게스트 신청 <b>' + st.pending.length + '건</b></p>' +
       (pending ? '<ul class="members__list members__list--req">' + pending + '</ul>'
-        : '<p class="members__empty">아직 받은 신청이 없어요. 정원이 차면 이 글이 커뮤니티에서 내려가고, 한 명이 나가면 다시 올라옵니다.</p>') +
+        /* 2026-12-14 아침 점검 ① — 종료된 글에는 미래형 안내('정원이 차면 …') 대신 지난 모집임을 알립니다 */
+        : '<p class="members__empty">' + (st.ended
+          ? '지난 모집이라 지금은 신청을 받지 않아요. 새 모집 글을 올리면 다시 모일 수 있어요.'
+          : '아직 받은 신청이 없어요. 정원이 차면 이 글이 커뮤니티에서 내려가고, 한 명이 나가면 다시 올라옵니다.') + '</p>') +
       closeFootHtml(st) +
       '</div>';
     return body;
@@ -532,6 +542,14 @@
    *  · 글쓴이가 직접 끝낸 글은 '다시 열기'로 바로 되돌립니다(마감은 되돌릴 수 있는 일). */
   function closeFootHtml(st) {
     if (!st || !st.mine) return '';
+    /* 2026-12-14 아침 점검 ① — 일시가 이미 지난 모집은 마감할 일도, 다시 열 일도 없습니다.
+     *  ('종료' 배지가 붙은 글의 명단 시트에 [모집 마감하기]와 안내가 그대로 남아 있었습니다)
+     *  피드 카드의 '종료'와 같은 말로 상태만 알려 줍니다. */
+    if (st.ended) {
+      return '<div class="members__foot members__foot--ended" data-meet-ended="1">' +
+        '<p class="members__hint">' + UI.icon('clock') + '<span>일시가 지난 모집이에요 · 마감하지 않아도 <b>' +
+        U.esc(D.MEET.endedLabel) + '</b>로 보여요.</span></p></div>';
+    }
     if (st.full) {
       return '<div class="members__foot members__foot--full">' +
         '<p class="members__hint">정원이 다 차서 마감됐어요. 한 명이 나가면 다시 모집이 열려요.</p></div>';

@@ -889,7 +889,7 @@
   /* 2026-12-04 점심 점검 — 알림이 실제로 오는 길을 패널 맨 위에서 한 줄로 알려 줍니다.
    *  · '새 메시지 알림 켬'인데 '실시간 알림 (앱 켜짐) 꺼짐'으로 보여 헷갈리던 문제:
    *    앱을 켜 둔 동안 오는 알림은 '새 메시지 알림' 스위치를 따르도록 맞췄습니다.
-   *  · '브라우저 알림이 차단되어 있어요'는 아래 browserNotifyLine 한 곳에서만 말합니다(두 번 겹침 제거). */
+   *  · '브라우저 알림이 차단되어 있어요'는 아래 browserNotifyRow 한 곳에서만 말합니다(두 번 겹침 제거). */
   function notifPermission() {
     return (typeof Notification !== 'undefined' && Notification.permission) || 'unsupported';
   }
@@ -905,7 +905,7 @@
     if (pushOn && bg.id === 'linked') ways.push('앱 닫힌 폰 알림');
     var sub;
     if (!notifyOn) sub = '새 메시지 알림을 켜면 앱 안 배너와 짧은 진동으로 바로 알려 드려요.';
-    else if (perm === 'denied') sub = '브라우저 알림은 꺼져 있어 앱을 열어 둔 동안만 알려 드려요.';
+    else if (perm === 'denied') sub = '지금은 앱을 열어 둔 동안만 알려 드려요.';
     else if (perm === 'granted') sub = '앱을 켜 두지 않아도 다른 탭에서 브라우저 알림으로 알려 드려요.';
     else if (perm === 'default') sub = '아래에서 브라우저 알림을 허용하면 앱 밖에서도 알려 드려요.';
     else sub = '이 브라우저에서는 앱 안 배너로만 알려 드려요.';
@@ -915,78 +915,65 @@
       '<p class="nnow__s">' + U.esc(sub) + '</p></div>';
   }
 
-  /* 브라우저 알림 권한 — 같은 안내를 두 번 하지 않도록 이 한 곳에서만 보여 줍니다. */
-  function browserNotifyLine() {
+  /* 브라우저 알림 권한 — 같은 안내를 두 번 하지 않도록 이 한 곳에서만 보여 줍니다.
+   * 2026-12-14 12:00 점검 ③ — 따로 떠 있던 안내 줄을 '알림 설정' 목록의 한 줄로 옮겨
+   *  앱 켜짐(새 메시지 알림) → 브라우저 → 앱 닫힘(실시간 푸시) 세 길이 한 목록에서 읽히게 했습니다.
+   *  · 예전에는 같은 '폰 설정 > 사이트 설정' 안내가 브라우저 알림 줄과 백그라운드 푸시 줄에
+   *    두 번 나왔습니다. 이제 그 문장은 이 줄 한 곳에만 있습니다. */
+  function browserNotifyRow() {
     var perm = notifPermission();
+    var desc;
+    var state;
     if (perm === 'granted') {
-      return '<p class="hint" data-notify-perm="granted">' + UI.icon('bell') +
-        '브라우저 알림이 허용되어 있어요. 다른 탭·백그라운드에서도 알려 줘요.</p>';
+      desc = '허용되어 있어요 · 다른 탭·백그라운드에서도 알려 줘요.';
+      state = '<span class="pushstatus pushstatus--granted" data-notify-perm-state>허용됨</span>';
+    } else if (perm === 'denied') {
+      desc = '브라우저 알림이 차단되어 있어요. 폰 설정 > 사이트 설정에서 이 사이트 알림을 허용하면 켜져요.';
+      state = '<span class="pushstatus pushstatus--denied" data-notify-perm-state>차단됨</span>';
+    } else if (perm === 'default') {
+      desc = '한 번 허용하면 앱을 열어 두지 않아도 알려 드려요.';
+      state = '<button type="button" class="btn btn--ghost btn--sm" data-act="allow-notify">허용하기</button>';
+    } else {
+      desc = '이 브라우저는 시스템 알림을 지원하지 않아요. 앱 안 배너로 알려 드려요.';
+      state = '<span class="pushstatus pushstatus--unsupported" data-notify-perm-state>지원 안 함</span>';
     }
-    if (perm === 'denied') {
-      return '<p class="hint" data-notify-perm="denied">브라우저 알림이 차단되어 있어요. ' +
-        '폰 설정 &gt; 사이트 설정에서 이 사이트 알림을 허용하면 켜져요.</p>';
-    }
-    if (perm === 'default') {
-      return '<button type="button" class="linkbtn" data-act="allow-notify" data-notify-perm="default">' +
-        '브라우저 알림 허용하기</button>';
-    }
-    return '<p class="hint" data-notify-perm="unsupported">이 브라우저는 시스템 알림을 지원하지 않아요. 앱 안 배너로 알려 드려요.</p>';
+    return '<div class="prefrow prefrow--perm" data-notify-perm="' + perm + '">' +
+      '<div class="prefrow__t"><strong>브라우저 알림</strong><p>' + U.esc(desc) + '</p></div>' +
+      state + '</div>';
   }
 
   function pushRow(state) {
     var on = !!(state && state.prefs && state.prefs.push === true);
     var st = pushStatusOf();
-    /* 차단 안내는 위 browserNotifyLine 이 이미 합니다 — 여기서는 앱 닫힌 알림에 필요한 것만 적습니다 */
-    var hint = st.id === 'denied'
-      ? '앱을 닫아 둔 알림은 브라우저 알림 허용과 스토어 앱 설치가 함께 필요해요.'
-      : st.id === 'unsupported'
+    /* 이 기기가 스토어 앱에 연결돼 있는지는 background()가 압니다 (앱 닫힘 알림의 실제 준비도) */
+    var bg = (BM.push && BM.push.background) ? BM.push.background() : { id: 'ready', label: '스토어 앱 연결 준비' };
+    /* 차단 안내는 위 browserNotifyRow 가 이미 합니다 — 여기서는 앱 닫힌 알림에 필요한 것만 적습니다 */
+    var hint = bg.id === 'denied'
+      ? '앱을 닫아 둔 알림이에요 · 스토어 앱 설치가 함께 필요해요.'
+      : String(bg.detail || (st.id === 'unsupported'
         ? '이 브라우저는 실시간 푸시를 지원하지 않아요. 앱 안 배너로 알려 드려요.'
-        : st.firebaseReady
-          ? '새 메시지·1:1 요청·게스트 신청을 앱을 닫아 둬도 폰 알림으로 받아요.'
-          : '앱을 닫아 둬도 폰 알림으로 받는 기능이에요. 지금은 준비만 해 두고, 키가 연결되면 자동으로 켜집니다.';
+        : '앱을 설치하고 알림을 켜면 이 기기가 자동으로 연결돼요.'));
+    /* 2026-12-14 12:00 점검 ③ — 브라우저가 막힌 상태는 바로 위 '브라우저 알림' 줄이 이미 '차단됨'으로
+     *  말하므로, 이 줄은 이 길에서 아직 모자란 것(스토어 앱 설치)만 표시합니다. */
+    var badge = bg.id === 'denied'
+      ? '<span class="pushstatus pushstatus--ready" data-push-status>앱 설치 전</span>'
+      : '<span class="pushstatus pushstatus--' + U.esc(bg.id) + '" data-push-status>' + U.esc(bg.label) + '</span>';
     return '<div class="prefrow prefrow--push" data-pref-row="push">' +
       '<div class="prefrow__t"><strong>실시간 푸시 알림</strong><p>' + U.esc(hint) + '</p>' +
-      '<span class="pushstatus pushstatus--' + U.esc(st.id) + '" data-push-status>' + U.esc(st.label) + '</span></div>' +
+      badge + '</div>' +
       '<button type="button" class="switch' + (on ? ' is-on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"' +
       ' aria-label="실시간 푸시 알림 ' + (on ? '끄기' : '켜기') + '" data-act="toggle-push">' +
-      '<i aria-hidden="true"></i><span>' + (on ? '켬' : '끔') + '</span></button></div>' +
-      pushSteps(state);
+      '<i aria-hidden="true"></i><span>' + (on ? '켬' : '끔') + '</span></button></div>';
   }
 
-  /* bm-v1.77.0 — 알림이 어느 길로 오는지 두 줄로 나눠 보여 줍니다.
-   *   1) 실시간 알림 (앱 켜짐) : 앱을 열어 둔 동안 화면 배너·진동·브라우저 알림
-   *   2) 백그라운드 푸시 (앱 닫힘) : 스토어 앱(FCM)이 토큰을 넘겨 주면 폰 알림으로 */
-  /* 2026-12-04 점심 점검 — 1번 줄(앱 켜짐)은 '새 메시지 알림' 스위치를 따릅니다.
-   *  예전에는 푸시 스위치·브라우저 권한을 함께 봐서, 새 메시지 알림이 켜져 있어도 꺼짐으로 보였습니다. */
-  function pushSteps(state) {
-    var notifyOn = prefOn(state, 'notify');
-    var perm = notifPermission();
-    var bg = (BM.push && BM.push.background) ? BM.push.background() : { id: 'ready', label: '스토어 앱 연결 준비', detail: '' };
-    var liveOn = notifyOn;
-    var liveLabel = !notifyOn ? '꺼짐' : (perm === 'granted' ? '켜짐' : '앱 안에서만');
-    var liveHint = !notifyOn
-      ? '위의 새 메시지 알림을 켜면 앱을 켜 둔 동안 바로 알려 드려요.'
-      : '새 채팅·신청이 오면 화면 위 배너·짧은 진동으로 바로 알려 드려요.' +
-        (perm === 'granted' ? ' 브라우저 알림도 함께 와요.' : '');
-    var bgHint = String(bg.detail || '앱을 설치하고 알림을 켜면 이 기기가 연결돼요.');
-    return '<p class="pushsteps__h" data-push-steps-head>알림이 오는 길</p>' +
-      '<div class="pushsteps" data-push-steps>' +
-      step('live', '실시간 알림 (앱 켜짐)', liveLabel, liveHint, liveOn) +
-      step('bg', '백그라운드 푸시 (앱 닫힘)', String(bg.label || ''), bgHint, bg.id === 'linked') +
-      '</div>';
-  }
-
-  function step(id, title, label, hint, on) {
-    return '<div class="pushstep' + (on ? ' is-on' : '') + '" data-push-step="' + id + '">' +
-      '<div class="pushstep__t"><strong>' + U.esc(title) + '</strong>' +
-      '<span class="pushstep__b pushstep__b--' + U.esc(id) + '" data-push-step-label="' + id + '">' + U.esc(label) + '</span></div>' +
-      '<p class="pushstep__s">' + U.esc(hint) + '</p></div>';
-  }
-
+  /* 2026-12-14 12:00 점검 ③ — 예전에는 '알림이 오는 길' 두 장 카드(pushSteps)가
+   *  위 요약·스위치·브라우저 안내와 같은 내용을 다시 네 단으로 쌓았습니다.
+   *  이제 세 길은 스위치 목록의 세 줄(새 메시지 알림 · 브라우저 알림 · 실시간 푸시 알림)이
+   *  각자 한 줄로 맡고, 맨 위 요약이 '지금 무엇으로 오는지'만 말합니다. */
   function alarmPanel(state) {
     return alarmNow(state) +
       prefRow(state, 'notify', '새 메시지 알림', '상대의 새 메시지·1:1 요청이 오면 앱 안 배너와 짧은 진동으로 알려 줘요.') +
-      browserNotifyLine() +
+      browserNotifyRow() +
       pushRow(state) +
       prefRow(state, 'letter', '편지지 형식 사용', '끄면 1:1 요청을 보낼 때와 받을 때 모두 편지지 대신 간단한 요청 카드로 보여요.') +
       '<p class="hint">이 기기에만 저장돼요. 끄고 켜도 보낸 요청과 기록은 그대로예요.</p>';
@@ -2853,11 +2840,10 @@
   BM.views.my.alarmPanel = alarmPanel;               /* 테스트·점검용 (알림·편지지 설정) */
   BM.views.my.alarmNow = alarmNow;                   /* 테스트·점검용 (지금 알림 한 줄 요약) */
   BM.views.my.alarmSummary = alarmSummary;           /* 테스트·점검용 (접힌 제목 요약) */
-  BM.views.my.browserNotifyLine = browserNotifyLine; /* 테스트·점검용 (브라우저 권한 한 줄) */
+  BM.views.my.browserNotifyRow = browserNotifyRow;   /* 테스트·점검용 (브라우저 권한 한 줄) */
   BM.views.my.parseBackup = parseBackup;             /* 테스트·점검용 (JSON 복원 검증) */
   BM.views.my.prefRow = prefRow;                     /* 테스트·점검용 */
   BM.views.my.pushRow = pushRow;                     /* 테스트·점검용 (v1.57 푸시 알림 상태) */
-  BM.views.my.pushSteps = pushSteps;                 /* 테스트·점검용 (v1.77 실시간·백그라운드 두 줄) */
   BM.views.my.sharePanel = sharePanel;               /* 테스트·점검용 (v1.57 인스타 공유 카드) */
   BM.views.my.heartCard = heartCard;                 /* 테스트·점검용 (하트 카드·보너스 줄) */
   BM.views.my.decoPreviewBody = decoPreviewBody;     /* 테스트·점검용 (꾸미기 미리보기 본문) */
