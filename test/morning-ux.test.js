@@ -308,7 +308,7 @@
   });
 
   /* =========================================================
-   * ⑥ 영상 자세 비교 — bm-v1.188.0 에서 기능째 걷어냈습니다(아래 ⑦ 버전만 남김)
+   * ⑥ 영상 자세 비교 — bm-v1.189.0 에서 기능째 걷어냈습니다(아래 ⑦ 버전만 남김)
    * ========================================================= */
 
   /* =========================================================
@@ -317,7 +317,7 @@
 
   test('v1.72 배포: sw.js VERSION이 지금 배포 버전이고 테스트 목록에 등록돼 있다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", '버전');
     includes(readRoot('test/run.js'), 'test/morning-ux.test.js', '테스트 목록에 등록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

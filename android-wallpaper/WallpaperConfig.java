@@ -13,7 +13,7 @@
  *  (웹앱이 새 파츠를 넣어도 배경화면이 검게 깨지지 않게 하는 안전장치)
  *  팔레트는 js/racketcustom.js PARTS 의 실제 색과 같게 맞춰 두었습니다 — 한쪽만 바꾸지 마세요.
  */
-package io.github.csw42060713_byte.badminton;
+package com.shuttlix.wallpaper;
 
 import java.util.HashMap;
 import java.util.Map;

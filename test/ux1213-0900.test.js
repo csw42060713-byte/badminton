@@ -170,15 +170,15 @@
     eq(cfg.stencil, 'emerald_crest', '설정에 emerald_crest');
     eq(cfg.stencilColor, '#1e7f5c', '같은 에메랄드 대표색');
     if (!hasNode) return;
-    var java = readRoot('android-wallpaper/WallpaperConfig.java');
+    var java = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(java, 'STENCILS.put("emerald_crest", 0xFF1E7F5C);', 'Java 팔레트');
     includes(java, '{"emerald_crest", "에메랄드 크레스트"}', 'Java 설정창 목록');
-    var art = readRoot('android-wallpaper/WallpaperArt.java');
+    var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, '"emerald_crest".equals(st)', 'Java 그림 가지');
     includes(art, 'int col = k.stencilColor == 0 ? 0xFFF2C14E : k.stencilColor;', '그림도 대표색을 쓴다');
     includes(art, 'p.setColor(withAlpha(0xFFE9FFF6, 245));', '화이트 테두리·날개 색');
     includes(art, 'float[][] wings = {', 'V자 날개 좌표');
-    var jt = readRoot('android-wallpaper/test/TestWallpaperConfig.java');
+    var jt = readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java');
     includes(jt, 'WallpaperConfig.STENCIL_PRESETS.length == 10', 'Java 시험도 10종');
     includes(jt, 'WallpaperConfig.parse("{\\"stencil\\":\\"emerald_crest\\"}").stencilColor, 0xFF1E7F5C', 'Java 시험 팔레트');
     /* 웹과 Java 목록 순서가 같아야 같은 자리에서 찾습니다 */
@@ -313,23 +313,23 @@
 
   test('v1.178 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.188.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1213-0900.test.js', '테스트 목록');
   });
 
   test('v1.178 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/views/gyms.js', 'js/views/log.js', 'js/views/coach.js',
-      'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/WallpaperArt.java',
-      'android-wallpaper/test/TestWallpaperConfig.java', 'supabase/heart-rpc-v1.188-all.sql'].forEach(function (f) {
+      'android-wallpaper/v14/WallpaperConfig.java', 'android-wallpaper/v14/WallpaperArt.java',
+      'android-wallpaper/v14/test/TestWallpaperConfig.java', 'supabase/heart-rpc-v1.188-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });
     });

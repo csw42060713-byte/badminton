@@ -1227,7 +1227,7 @@
  *   · 입력칸은 늘 열어 두고(지금 문구가 들어 있음) 프리셋 칩은 칸 아래 1탭 지름길로 유지.
  *   · 칸을 여닫던 syncPhraseInput · ui.phraseEdit 를 걷어냄. 접기 이름은 '세부 옵션 · 색 · 내용 바꾸기'.
  *   js·css 가 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261214-4). */
-/* bm-v1.188.0 (2026-12-15 오전 9시 정기 수정 · 승우 님 제보)
+/* bm-v1.189.0 (2026-12-15 오전 9시 정기 수정 · 승우 님 제보)
  *  ① 앱 전체 렉 — "앱 자체가 렉이 많이 걸려" · "앱이 너무 무거워 진거 같아" · "안움직여지고 느려"
  *   · js/racket3d.js·js/racketcustom.js — 화면 밖·숨은 탭에서도 돌던 requestAnimationFrame 루프를 멈춤
  *     (IntersectionObserver + visibilitychange, 화면 밖이면 0.4초에 한 번만 확인). 3D 픽셀비율 상한 2 → 1.5.
@@ -1243,7 +1243,7 @@
  *  ③ 커스텀 라켓 — 새 스트링 '에메랄드 나노(emerald_nano)' 2❤ 레어(98품목), 폰 바탕화면 팔레트까지.
  *     supabase/heart-rpc-v1.188-all.sql(98품목) 가격표.
  *   js·css 가 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261215-1). */
-var VERSION = 'bm-v1.188.0';
+var VERSION = 'bm-v1.189.0';
 var SHELL = [
   './',
   './index.html',

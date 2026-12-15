@@ -9,7 +9,7 @@
  *   2) 내 커스텀 라켓 —
  *      ① '라켓 터치 동작' 전환의 ⚡ 스매시와 실행 버튼 ⚡ 스매시가 같은 이름이던 중복 → 실행 버튼 '⚡ 스매시 쳐보기'
  *      ② 잠긴 파츠 카드마다 '❤ 2' 옆에 빈 ❤ 아이콘이 하나 더 붙던 중복 → 잠금 ❤ 제거(바디 칩의 🔒 는 그대로)
- *   3) 영상 자세 비교 — (bm-v1.188.0 에서 기능 제거 · 이 자리는 비어 있습니다)
+ *   3) 영상 자세 비교 — (bm-v1.189.0 에서 기능 제거 · 이 자리는 비어 있습니다)
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -181,7 +181,7 @@
   });
 
   /* ============================================================
-   * 3. 영상 자세 비교 — bm-v1.188.0 에서 기능째 걷어냈습니다.
+   * 3. 영상 자세 비교 — bm-v1.189.0 에서 기능째 걷어냈습니다.
    *    (일지 & AI 첫 카드의 '코트 점수판' 한 칸만 남았는지 아래 4번에서 확인)
    * ============================================================ */
 
@@ -199,7 +199,7 @@
     includes(rc, 'data-rk-full="1"', '전체화면');
     includes(rc, 'data-rk-slam="1"', '바닥 강타');
     includes(rc, "id: 'fire', name: '불꽃 스매시'", '스페셜 스매시');
-    /* bm-v1.188.0 — 영상 자세 비교를 걷어냈습니다(입구·패널·스크립트 모두 없음) */
+    /* bm-v1.189.0 — 영상 자세 비교를 걷어냈습니다(입구·패널·스크립트 모두 없음) */
     excludes(readRoot('js/views/log.js'), 'open-pose', '일지에 자세 비교 입구 없음');
   });
 
@@ -207,14 +207,14 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js');
-    includes(sw, "var VERSION = 'bm-v1.188.0'", 'sw.js');
-    includes(app, "version: 'v1.188.0'", 'app.js');
-    includes(push, "version: 'v1.188.0'", 'push.js');
+    includes(sw, "var VERSION = 'bm-v1.189.0'", 'sw.js');
+    includes(app, "version: 'v1.189.0'", 'app.js');
+    includes(push, "version: 'v1.189.0'", 'push.js');
     includes(index, 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 버전 코드 +1');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 버전 코드 +1');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1100.test.js', '테스트 목록');
   });

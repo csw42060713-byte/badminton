@@ -517,7 +517,7 @@
     });
   }
 
-  /* ---------- '화면이 안 움직입니다' 안전망 (bm-v1.188.0) ----------
+  /* ---------- '화면이 안 움직입니다' 안전망 (bm-v1.189.0) ----------
    * 승우 님 제보: "안움직여지고 느려".
    *  · 전체화면 패널(시트·점수판·편지지·리포트·체육관·초보자 안내)이 body 에 걸어 두는
    *    no-scroll 은 패널이 정상으로 닫힐 때만 풀립니다. 그 사이 예외가 나거나 다른 경로로
@@ -1419,7 +1419,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.188.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.189.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

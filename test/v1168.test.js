@@ -165,7 +165,7 @@
     var src = readRoot('js/racket3d.js');
     includes(src, 'function create(host, ctx, opts) {', '옵션을 받는 create');
     includes(src, 'stageG.visible = !opts.transparent;', '투명이면 배경판·바닥 빛을 숨김');
-    /* bm-v1.188.0 — 폰 GPU 부담을 덜어내려 기본 상한을 2 → 1.5 로 낮췄습니다 */
+    /* bm-v1.189.0 — 폰 GPU 부담을 덜어내려 기본 상한을 2 → 1.5 로 낮췄습니다 */
     includes(src, 'var dprCap = (opts.dpr == null) ? 1.5 :', '픽셀 비율 상한(기본 1.5)');
     includes(src, 'if (!opts.manual) raf = root.requestAnimationFrame(loop);', '수동이면 화면 루프 없음');
     includes(src, 'frame: function (opt) {', '프레임 한 장 API');
@@ -265,15 +265,15 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js'), r3 = readRoot('js/racket3d.js');
-    includes(sw, "var VERSION = 'bm-v1.188.0'", 'sw.js');
-    includes(app, "version: 'v1.188.0'", 'app.js');
-    includes(push, "version: 'v1.188.0'", 'push.js');
-    includes(r3, "var REV = '1.188.0'", 'racket3d REV');
+    includes(sw, "var VERSION = 'bm-v1.189.0'", 'sw.js');
+    includes(app, "version: 'v1.189.0'", 'app.js');
+    includes(push, "version: 'v1.189.0'", 'push.js');
+    includes(r3, "var REV = '1.189.0'", 'racket3d REV');
     includes(index, 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 버전 코드 +1');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 버전 코드 +1');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1168.test.js', '테스트 목록');
   });

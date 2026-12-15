@@ -85,39 +85,40 @@
   }
 
   /* ============================================================
-   * 1. 앱(TWA) 안 — 우리 스킴을 먼저, intent:// 는 두 번째
+   * 1. 앱(TWA) 안 — bm-v1.189.0 부터는 배경화면이 **다른 앱**이라 intent:// 가 첫 번째
    * ============================================================ */
 
-  test('v1.125 앱 안: TWA 에서는 shuttlix:// 를 누른 그 순간 먼저 연다', function () {
+  test('v1.125 앱 안: TWA 에서도 **다른 앱**(배경화면 앱) intent:// 를 그 순간 먼저 연다', function () {
     withAndroid(function (env) {
       eq(W.appEnv(), true, 'TWA 로 인식');
       eq(W.apply(stateWith(RC.blankCustom())), true, '안드로이드 → true');
       eq(env.clicked.length, 1, '딱 한 번 연다');
-      ok(env.clicked[0].indexOf('shuttlix://wallpaper?c=') === 0, '첫 번째 길은 커스텀 스킴');
-      excludes(env.clicked[0], 'intent://', '자기 패키지 intent:// 를 먼저 부르지 않는다');
+      /* bm-v1.189.0 — 배경화면이 별도 패키지 앱이 되어 앱 안에서도 intent:// 가 막히지 않습니다 */
+      ok(env.clicked[0].indexOf('intent://wallpaper?c=') === 0, '첫 번째 길은 intent://');
+      includes(env.clicked[0], ';package=com.shuttlix.wallpaper', '다른 앱 패키지');
       includes(env.clicked[0], '&tap=smash', '터치 동작');
       eq(env.doc.body.childNodes[0].tag, 'a', '동기 클릭용 링크');
     }, { twa: true });
   });
 
-  test('v1.125 앱 안: 0.9초 뒤 화면이 그대로면 intent:// 로 한 번 더 시도한다', function () {
+  test('v1.125 앱 안: 1.2초 뒤 화면이 그대로면 커스텀 스킴으로 한 번 더 시도한다', function () {
     withAndroid(function (env) {
       W.apply(stateWith(RC.blankCustom()), { choose: true });
       var retry = null;
-      env.timers.forEach(function (x) { if (x.ms === 900) retry = x; });
-      ok(retry && typeof retry.fn === 'function', '900ms 재시도');
+      env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
+      ok(retry && typeof retry.fn === 'function', '1200ms 재시도');
       retry.fn();
-      ok(String(root.location.href).indexOf('intent://wallpaper?c=') === 0, '두 번째 길은 intent://');
+      ok(String(root.location.href).indexOf('shuttlixwp://wallpaper?c=') === 0, '두 번째 길은 커스텀 스킴');
       includes(String(root.location.href), '&choose=1', '고르기 유지');
     }, { twa: true });
   });
 
-  test('v1.125 앱 안: 앱이 이미 떠 화면이 숨겨졌으면 intent:// 재시도는 하지 않는다', function () {
+  test('v1.125 앱 안: 앱이 이미 떠 화면이 숨겨졌으면 재시도는 하지 않는다', function () {
     withAndroid(function (env) {
       W.apply(stateWith(RC.blankCustom()));
       root.document.visibilityState = 'hidden';
       var retry = null;
-      env.timers.forEach(function (x) { if (x.ms === 900) retry = x; });
+      env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
       ok(retry, '재시도 타이머는 걸려 있다');
       var before = root.location.href;
       retry.fn();
@@ -134,12 +135,12 @@
       eq(W.appEnv(), false, '웹으로 인식');
       W.apply(stateWith(RC.blankCustom()));
       ok(env.clicked[0].indexOf('intent://wallpaper?c=') === 0, 'intent:// 가 첫 번째');
-      includes(env.clicked[0], ';package=io.github.csw42060713_byte.badminton', '패키지 지정');
+      includes(env.clicked[0], ';package=com.shuttlix.wallpaper', '패키지 지정');
       var retry = null;
       env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
       ok(retry, '1200ms 재시도');
       retry.fn();
-      ok(String(root.location.href).indexOf('shuttlix://wallpaper?c=') === 0, '폴백은 커스텀 스킴');
+      ok(String(root.location.href).indexOf('shuttlixwp://wallpaper?c=') === 0, '폴백은 커스텀 스킴');
     });
   });
 
@@ -147,14 +148,14 @@
    * 3. 설정 화면 — 앱 안에서는 커스텀 스킴 먼저
    * ============================================================ */
 
-  test('v1.125 설정: 앱 안에서는 shuttlix:// 설정 화면을 먼저 연다', function () {
+  test('v1.125 설정: 앱 안에서도 설정 화면은 intent:// → 스킴 순서로 연다', function () {
     withAndroid(function (env) {
       eq(W.openSettings(), true, 'true');
       includes(env.clicked[0], 'open=settings', '설정 화면');
-      ok(env.clicked[0].indexOf('shuttlix://wallpaper?open=settings') === 0, '커스텀 스킴 먼저');
+      ok(env.clicked[0].indexOf('intent://wallpaper?open=settings') === 0, 'intent:// 먼저');
       var retry = null;
-      env.timers.forEach(function (x) { if (x.ms === 900) retry = x; });
-      ok(retry, '900ms 뒤 intent:// 재시도');
+      env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
+      ok(retry, '1200ms 뒤 스킴 재시도');
     }, { twa: true });
   });
 
@@ -180,7 +181,7 @@
 
     /* 받는 쪽(자바)이 읽는 키 밖의 값을 보내지 않는다 */
     if (hasNode) {
-      var java = readRoot('android-wallpaper/WallpaperConfig.java');
+      var java = readRoot('android-wallpaper/v14/WallpaperConfig.java');
       Object.keys(pack).forEach(function (k) {
         includes(java, '"' + k + '"', 'Java 가 읽는 키 ' + k);
       });
@@ -203,7 +204,7 @@
     ok(url.indexOf('%22v%22') < 0, 'URL 에 v 키가 없다');
 
     if (hasNode) {
-      var config = readRoot('android-wallpaper/WallpaperConfig.java');
+      var config = readRoot('android-wallpaper/v14/WallpaperConfig.java');
       includes(config, 'public static WallpaperConfig defaults()', '앱 기본값');
       includes(config, 'String nm = m.get("name");', '없는 name 은 바디 이름으로');
       includes(config, 'if (m.isEmpty()) return c;', '빈 설정은 기본 라켓');
@@ -242,14 +243,14 @@
 
   test('v1.125 버전: sw · app · push · 3D rev · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1125.test.js', '테스트 목록');
   });

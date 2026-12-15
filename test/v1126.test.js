@@ -56,7 +56,7 @@
   /* ---- 1. 앱: 토스트만 남기고 닫히는 길이 없다 ---- */
   test('v1.126 앱: 이미 배경화면이 떠 있어도 토스트만 띄우고 닫히지 않는다', function () {
     if (!hasNode) return;
-    var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
+    var setup = readRoot('android-wallpaper/v14/WallpaperSetupActivity.java');
     /* 예전 막다른 길의 문구는 사라지고, 저장을 알리는 새 문구가 들어갔습니다 */
     excludes(setup, '바탕화면 라켓을 바꿨어요 · 홈·잠금은', '예전 "바꿨어요" 토스트 제거');
     includes(setup, '웹앱에서 고른 라켓이 저장됐어요', '저장을 알리는 토스트');
@@ -75,7 +75,7 @@
 
   test('v1.126 앱: choose=1 에서 OS 창이 막혀도 설정 화면으로 물러난다', function () {
     if (!hasNode) return;
-    var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
+    var setup = readRoot('android-wallpaper/v14/WallpaperSetupActivity.java');
     var chooseBlock = setup.slice(setup.indexOf('if (choose) {'));
     chooseBlock = chooseBlock.slice(0, chooseBlock.indexOf('/* ③'));
     includes(chooseBlock, 'openLiveWallpaperChooser()', 'OS 선택창 시도');
@@ -85,7 +85,7 @@
 
   test('v1.126 앱: 배경화면 서비스가 저장값 변경·복귀 때 최신 색을 다시 읽는다', function () {
     if (!hasNode) return;
-    var svc = readRoot('android-wallpaper/ShuttlixWallpaperService.java');
+    var svc = readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java');
     includes(svc, 'registerOnSharedPreferenceChangeListener(this)', '저장값 변경 듣기');
     includes(svc, 'public void onSharedPreferenceChanged(SharedPreferences prefs, String key)', '변경 즉시 반영');
     includes(svc, 'WallpaperStore.config(ShuttlixWallpaperService.this)', '저장소에서 다시 읽기');
@@ -95,7 +95,7 @@
 
   test('v1.126 앱: 설정 화면의 적용 버튼이 3단계 직접 실행 폴백을 쓴다', function () {
     if (!hasNode) return;
-    var act = readRoot('android-wallpaper/WallpaperSettingsActivity.java');
+    var act = readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java');
     includes(act, 'ACTION_CHANGE_LIVE_WALLPAPER', '1단계 라이브 배경화면 선택');
     includes(act, 'ACTION_LIVE_WALLPAPER_CHOOSER', '2단계 전체 목록');
     includes(act, 'Intent.ACTION_SET_WALLPAPER', '3단계 정적 배경화면');
@@ -125,15 +125,15 @@
 
   test('v1.126 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1126.test.js', '테스트 목록');
   });
@@ -141,9 +141,9 @@
   /* ---- 3. 실존 선수 이름은 앱·문서·테스트 어디에도 넣지 않는다 ---- */
   test('v1.126 이름 금지: APK 안내 문구에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
-    var all = readRoot('android-wallpaper/WallpaperSetupActivity.java') +
-      readRoot('android-wallpaper/WallpaperSettingsActivity.java') +
-      readRoot('android-wallpaper/WallpaperConfig.java');
+    var all = readRoot('android-wallpaper/v14/WallpaperSetupActivity.java') +
+      readRoot('android-wallpaper/v14/WallpaperSettingsActivity.java') +
+      readRoot('android-wallpaper/v14/WallpaperConfig.java');
     ['김원호', '안세영', '서승재'].forEach(function (n) {
       excludes(all, n, n + ' 없음');
     });

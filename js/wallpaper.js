@@ -52,9 +52,17 @@
   'use strict';
   var BM = root.BM = root.BM || {};
 
-  /* 셔틀릭스 안드로이드 앱 — 딥링크를 받는 패키지·스킴 */
-  var PKG = 'io.github.csw42060713_byte.badminton';
-  var SCHEME = 'shuttlix';
+  /* ── bm-v1.189.0 (2026-12-15) — 폰 바탕화면을 **별도 앱**으로 분리했습니다 ────────────
+   *  v7~v14 는 셔틀릭스 앱(TWA)과 같은 패키지 안에 얹혀 있어서, ① versionCode 가 라이브 앱보다
+   *  낮아 덮어 설치가 막히고 ② 앱 프로세스·R8 과 같은 운명을 공유했고 ③ 실기기에서 계속 검은
+   *  화면이었습니다. 이제 배경화면은 `com.shuttlix.wallpaper`(이름: 셔틀릭스 배경화면) 라는
+   *  작은 앱 하나이고, 이 웹앱은 그 앱의 문(shuttlixwp://wallpaper)으로 라켓을 넘깁니다.
+   *  · 옛 APK(v7~v14)도 두 번째 길로 남겨 둡니다 — 지운 사람과 안 지운 사람 모두 막다른 길이 없게.
+   *  · 그래도 안 되면 '라켓 코드 복사 → 배경화면 앱에서 붙여넣기'가 마지막 확실한 길입니다. */
+  var PKG = 'com.shuttlix.wallpaper';
+  var SCHEME = 'shuttlixwp';
+  var OLD_PKG = 'io.github.csw42060713_byte.badminton';
+  var OLD_SCHEME = 'shuttlix';
   /* 앱이 없어 되돌아올 때 쓸 기본 주소(지금 화면 주소를 못 읽는 환경에서만) */
   var APP_URL = 'https://csw42060713-byte.github.io/badminton/';
   var APP_ORIGIN = 'https://csw42060713-byte.github.io/badminton';
@@ -218,9 +226,13 @@
     return u + (u.indexOf('?') >= 0 ? '&' : '?') + NEED_APP;
   }
 
-  function intentHead() {
-    return '#Intent;scheme=' + SCHEME + ';package=' + PKG +
+  function intentHeadFor(scheme, pkg) {
+    return '#Intent;scheme=' + scheme + ';package=' + pkg +
       ';S.browser_fallback_url=' + encodeURIComponent(fallbackUrl()) + ';end';
+  }
+
+  function intentHead() {
+    return intentHeadFor(SCHEME, PKG);
   }
 
   /* 안드로이드 크롬·삼성 인터넷·TWA 에서 확실히 열리는 intent 주소 — 지금은 이게 첫 번째 길 */
@@ -228,6 +240,19 @@
     return 'intent://wallpaper?c=' + encodeURIComponent(packedJson(cfg)) +
       '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
       (choose ? '&choose=1' : '') + intentHead();
+  }
+
+  /* 옛 APK(v7~v14, 셔틀릭스 앱 안)로 가는 주소 — 두 번째 길 */
+  function legacyDeepUrl(cfg, choose) {
+    return OLD_SCHEME + '://wallpaper?c=' + encodeURIComponent(packedJson(cfg)) +
+      '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
+      (choose ? '&choose=1' : '');
+  }
+
+  function legacyIntentUrl(cfg, choose) {
+    return 'intent://wallpaper?c=' + encodeURIComponent(packedJson(cfg)) +
+      '&tap=' + encodeURIComponent(cfg.tapAction || 'smash') +
+      (choose ? '&choose=1' : '') + intentHeadFor(OLD_SCHEME, OLD_PKG);
   }
 
   /* bm-v1.127.0 — 마지막 길: 앱 링크(https).
@@ -323,23 +348,47 @@
       } catch (e) { /* 브리지가 거절하면 딥링크로 한 번 더 */ }
     }
     if (isAndroid() && root.location) {
-      if (appEnv()) {
-        /* ① 앱(TWA) 안 — 자기 패키지로 가는 intent:// 는 커스텀 탭이 '외부 앱 이동'으로 보고
-         *    아예 막습니다('눌러도 안 바뀌어' 제보의 웹 쪽 원인). 그래서 우리 스킴을 먼저 누르고,
-         *    0.9초 뒤 화면이 그대로면 intent:// 로 한 번 더 시도합니다. */
-        launch(deepUrl(cfg, choose));
-        thenFallback(intentUrl(cfg, choose), 900);
-        return true;
-      }
-      /* ① 일반 모바일 브라우저 — 누른 그 순간(동기)에 intent:// (패키지를 지정해 바로 엽니다) */
+      /* ① 새 배경화면 앱(com.shuttlix.wallpaper)을 **누른 그 순간(동기)** 패키지 지정 intent 로.
+       *    앱(TWA) 안에서도 '다른 앱'으로 가는 intent:// 는 커스텀 탭이 막지 않습니다.
+       * ② 화면이 그대로면 새 앱 스킴(shuttlixwp://)으로 한 번 더.
+       * ③ 그래도 그대로면 옛 APK(셔틀릭스 앱 안 v7~v14) 주소로 한 번 더 — 지운 사람은 조용히 지나갑니다.
+       * ④ 마지막은 안내(코드 복사 → 붙여넣기). */
       launch(intentUrl(cfg, choose));
-      /* ② 브라우저가 intent:// 를 막아 화면이 그대로면 커스텀 스킴으로 한 번 더 */
       thenFallback(deepUrl(cfg, choose), 1200);
-      /* ③ 그래도 그대로면 앱 링크(https)로 마지막 시도 — 확인된 앱이면 조용히 열립니다 */
-      thenFallback(appLinkUrl(cfg), 2600);
+      thenFallback(legacyIntentUrl(cfg, choose), 2600);
+      /* ④ 그래도 그대로면 안내 페이지(wp.html) — 거기서 '코드 복사'로 마무리합니다 */
+      thenFallback(appLinkUrl(cfg), 3800);
       return true;
     }
     return false;
+  }
+
+  /* 라켓 코드 복사 — 딥링크가 막히는 기기에서도 **반드시** 넘길 수 있는 마지막 길.
+   *  배경화면 앱 설정 화면의 '붙여넣기 → 적용'에 그대로 들어갑니다. */
+  function copyCode(state, tap) {
+    var cfg = configOf(state, tap || tapOf());
+    var text = jsonOf(cfg);
+    try {
+      if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
+        root.navigator.clipboard.writeText(text);
+        return text;
+      }
+    } catch (e) { /* 사생활 보호 모드 등 — 아래 옛 방식으로 */ }
+    try {
+      var d = root.document;
+      if (!d || !d.body) return text;
+      var ta = d.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      d.body.appendChild(ta);
+      ta.select();
+      if (d.execCommand) d.execCommand('copy');
+      d.body.removeChild(ta);
+    } catch (e) { /* 복사가 막혀도 코드는 돌려줍니다 */ }
+    return text;
   }
 
   /* 화면에 띄울 한 줄 안내 — 환경마다 다릅니다
@@ -347,7 +396,7 @@
    *   (사진으로 저장)과 같은 일처럼 읽혀 헷갈렸습니다. 두 가지가 어떻게 다른지 한 줄로 밝힙니다. */
   function hintText() {
     if (appEnv() || isAndroid()) {
-      return '지금 고른 색 그대로 폰 바탕화면에 떠요 · 톡 치면 ' + tapName(tapOf()) + '!';
+      return '지금 고른 색 그대로 「셔틀릭스 배경화면」 앱에서 폰 바탕화면으로 떠요 · 톡 치면 ' + tapName(tapOf()) + '!';
     }
     return '안드로이드 앱을 설치하면 사진이 아니라 톡 치면 스매시하는 움직이는 라이브 바탕화면으로도 쓸 수 있어요.';
   }
@@ -357,19 +406,15 @@
     bridge: bridge, isAndroid: isAndroid, appEnv: appEnv,
     configOf: configOf, jsonOf: jsonOf, packed: packed, packedJson: packedJson,
     deepUrl: deepUrl, intentUrl: intentUrl, appLinkUrl: appLinkUrl, settingsUrl: settingsUrl,
+    legacyDeepUrl: legacyDeepUrl, legacyIntentUrl: legacyIntentUrl, copyCode: copyCode,
+    OLD_PKG: OLD_PKG, OLD_SCHEME: OLD_SCHEME,
     settingsIntentUrl: settingsIntentUrl, fallbackUrl: fallbackUrl, launch: launch,
     apply: apply,
     /* 앱 안 설정 화면 — 안드로이드에서는 바로, PC·아이폰은 안내만 */
     openSettings: function () {
       if (isAndroid() && root.location) {
-        if (appEnv()) {
-          /* 앱 안 — 커스텀 스킴 먼저(자기 패키지 intent:// 는 커스텀 탭이 막습니다) */
-          launch(settingsUrl());
-          thenFallback(settingsIntentUrl(), 900);
-        } else {
-          launch(settingsIntentUrl());
-          thenFallback(settingsUrl(), 1200);
-        }
+        launch(settingsIntentUrl());
+        thenFallback(settingsUrl(), 1200);
         return true;
       }
       return false;

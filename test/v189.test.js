@@ -64,8 +64,8 @@
 
   test('v1.89 모듈: BM.wallpaper 가 있고 앱 패키지·스킴을 앱과 같게 쓴다', function () {
     ok(W, 'BM.wallpaper');
-    eq(W.PKG, 'io.github.csw42060713_byte.badminton', '앱 패키지');
-    eq(W.SCHEME, 'shuttlix', '딥링크 스킴');
+    eq(W.PKG, 'com.shuttlix.wallpaper', '앱 패키지');
+    eq(W.SCHEME, 'shuttlixwp', '딥링크 스킴');
     eq(typeof W.apply, 'function', 'apply');
     eq(typeof W.configOf, 'function', 'configOf');
   });
@@ -152,7 +152,7 @@
     var st = stateWith(RC.blankCustom());
     var url = W.intentUrl(W.configOf(st));
     ok(url.indexOf('intent://wallpaper?c=') === 0, 'intent 주소');
-    includes(url, '#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;', '스킴·패키지');
+    includes(url, '#Intent;scheme=shuttlixwp;package=com.shuttlix.wallpaper;', '스킴·패키지');
     ok(url.slice(-4) === ';end', 'end 로 끝난다');
     var raw = url.slice('intent://wallpaper?c='.length, url.indexOf('&tap='));
     var back = JSON.parse(decodeURIComponent(raw));
@@ -166,10 +166,10 @@
     var st = stateWith(RC.blankCustom());
     var cfg = W.configOf(st, 'spin');
     var u = W.deepUrl(cfg, true);
-    ok(u.indexOf('shuttlix://wallpaper?c=') === 0, '커스텀 스킴');
+    ok(u.indexOf('shuttlixwp://wallpaper?c=') === 0, '커스텀 스킴');
     includes(u, '&choose=1', '잠금/홈 다시 고르기');
     includes(u, '&tap=spin', '터치 동작');
-    var raw = u.slice('shuttlix://wallpaper?c='.length, u.indexOf('&tap='));
+    var raw = u.slice('shuttlixwp://wallpaper?c='.length, u.indexOf('&tap='));
     eq(JSON.parse(decodeURIComponent(raw)).tapAction, 'spin', 'JSON 안의 tapAction');
     eq(W.deepUrl(cfg, false).indexOf('choose=1') < 0, true, '고르기 없이 적용');
     includes(W.settingsUrl(), 'open=settings', '앱 안 설정 화면');
@@ -206,17 +206,17 @@
     ok(fileExists('js/wallpaper.js'), '파일');
     includes(readRoot('index.html'), 'js/wallpaper.js', 'index.html');
     includes(readRoot('sw.js'), "'./js/wallpaper.js'", 'sw SHELL');
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '캐시 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", '캐시 버전');
   });
 
   test('v1.90 버전: 앱·서비스워커·TWA 가 같은 버전(1.94.0 / 코드 88)', function () {
     if (!hasNode) return;
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push.js');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
   });
 

@@ -185,7 +185,7 @@
     includes(js, '뒷면은 카메라 반대쪽이라 그리지 않습니다', '라켓 뒷면 생략');
     includes(js, 'function grad1(', '그라데이션 캐시');
     includes(js, 'function gradR(', '그라데이션 캐시(원형)');
-    /* bm-v1.188.0 — 가만히 있을 때 42ms(24fps) → 60ms(16fps) 로 낮춰 GPU·발열을 덜었습니다 */
+    /* bm-v1.189.0 — 가만히 있을 때 42ms(24fps) → 60ms(16fps) 로 낮춰 GPU·발열을 덜었습니다 */
     includes(js, 'now - lastPaint > (animate ? 50 : 60)', '유휴 재페인트 간격');
   });
 
@@ -323,14 +323,14 @@
 
   test('v1.86 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v186.test.js', '테스트 목록');
   });

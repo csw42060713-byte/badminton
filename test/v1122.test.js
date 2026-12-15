@@ -96,9 +96,9 @@
       eq(env.clicked.length, 1, '딱 한 번 연다(두 창이 겹쳐 뜨지 않게)');
       var url = env.clicked[0];
       ok(url.indexOf('intent://wallpaper?c=') === 0, 'intent 주소가 첫 번째 길');
-      includes(url, ';package=io.github.csw42060713_byte.badminton', '앱 패키지 지정');
-      includes(url, ';scheme=shuttlix', '스킴');
-      excludes(url, 'shuttlix://wallpaper', '커스텀 스킴을 먼저 부르지 않는다');
+      includes(url, ';package=com.shuttlix.wallpaper', '앱 패키지 지정');
+      includes(url, ';scheme=shuttlixwp', '스킴');
+      excludes(url, 'shuttlixwp://wallpaper', '커스텀 스킴을 먼저 부르지 않는다');
       ok(env.doc.body.childNodes.length === 1, '화면에 잠깐 붙인 <a> 하나');
       eq(env.doc.body.childNodes[0].tag, 'a', '링크로 눌러야 사용자 클릭으로 인정');
       eq(env.doc.body.childNodes[0].style.display, 'none', '화면에는 보이지 않게');
@@ -126,7 +126,7 @@
     try {
       eq(W.apply(stateWith(RC.blankCustom())), true, 'true');
       ok(String(root.location.href).indexOf('intent://wallpaper?c=') === 0, '동기 이동');
-      includes(String(root.location.href), ';package=io.github.csw42060713_byte.badminton', '패키지');
+      includes(String(root.location.href), ';package=com.shuttlix.wallpaper', '패키지');
     } finally {
       if (keepNav === undefined) delete root.navigator; else root.navigator = keepNav;
       if (keepLoc === undefined) delete root.location; else root.location = keepLoc;
@@ -140,7 +140,7 @@
   test('v1.122 되돌아오기: intent 주소에 S.browser_fallback_url 이 우리 앱 페이지로 들어 있다', function () {
     withAndroid(function () {
       var url = W.intentUrl(W.configOf(stateWith(RC.blankCustom())));
-      includes(url, '#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;S.browser_fallback_url=', '되돌아올 주소');
+      includes(url, '#Intent;scheme=shuttlixwp;package=com.shuttlix.wallpaper;S.browser_fallback_url=', '되돌아올 주소');
       ok(url.slice(-4) === ';end', 'end 로 끝난다');
       var at = url.indexOf('S.browser_fallback_url=') + 'S.browser_fallback_url='.length;
       var fallback = url.slice(at, url.lastIndexOf(';end'));
@@ -193,12 +193,13 @@
   test('v1.122 두 번째 길: 1.2초 뒤 화면이 그대로면 커스텀 스킴으로 한 번 더', function () {
     withAndroid(function (env) {
       W.apply(stateWith(RC.blankCustom()), { choose: true });
-      eq(env.timers.length, 3, '정리 타이머 + 커스텀 스킴 재시도 + 앱 링크 재시도(bm-v1.138.0)');
+      /* bm-v1.189.0 — 재시도가 셋입니다(스킴 1.2s · 옛 APK 2.6s · 안내 페이지 3.8s) + 정리 타이머 */
+      eq(env.timers.length, 4, '정리 1 + 재시도 3');
       var retry = null;
       env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
       ok(retry && typeof retry.fn === 'function', '1200ms 재시도가 걸려 있다');
       retry.fn();
-      includes(String(root.location.href), 'shuttlix://wallpaper?c=', '두 번째 길');
+      includes(String(root.location.href), 'shuttlixwp://wallpaper?c=', '두 번째 길');
       includes(String(root.location.href), '&choose=1', '고르기 유지');
     });
   });
@@ -223,7 +224,7 @@
   test('v1.122 설정: 안드로이드는 앱 설정 화면도 intent:// 로 바로 연다', function () {
     withAndroid(function (env) {
       includes(W.settingsIntentUrl(), 'intent://wallpaper?open=settings#Intent;', 'intent 주소');
-      includes(W.settingsIntentUrl(), ';package=io.github.csw42060713_byte.badminton', '패키지');
+      includes(W.settingsIntentUrl(), ';package=com.shuttlix.wallpaper', '패키지');
       includes(W.settingsIntentUrl(), 'S.browser_fallback_url=', '되돌아올 주소');
       eq(W.openSettings(), true, 'true');
       includes(env.clicked[0], 'open=settings', '설정 화면');
@@ -249,7 +250,7 @@
   test('v1.122 약속: 설정 JSON 키를 앱(Java WallpaperConfig)이 하나도 빠짐없이 읽는다', function () {
     if (!hasNode) return;
     var cfg = W.configOf(stateWith(RC.blankCustom()), 'both');
-    var java = readRoot('android-wallpaper/WallpaperConfig.java');
+    var java = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     Object.keys(cfg).forEach(function (k) {
       if (k === 'v') return;                       /* 버전은 읽지 않아도 됩니다 */
       includes(java, '"' + k + '"', 'Java 가 읽는 키 ' + k);
@@ -258,9 +259,9 @@
     eq(cfg.v, 2, '설정 버전 2');
   });
 
-  test('v1.122 약속: 앱은 주소의 c·tap·choose 를 그대로 읽고 매니페스트가 shuttlix://wallpaper 를 받는다', function () {
+  test('v1.122 약속: 앱은 주소의 c·tap·choose 를 그대로 읽고 매니페스트가 shuttlixwp://wallpaper 를 받는다', function () {
     if (!hasNode) return;
-    var setup = readRoot('android-wallpaper/WallpaperSetupActivity.java');
+    var setup = readRoot('android-wallpaper/v14/WallpaperSetupActivity.java');
     /* bm-v1.162.0(APK v12) — 딥링크 값은 Uri.getQueryParameter 로 읽고, 이름이 다른 별칭까지 받습니다 */
     includes(setup, 'data.getQueryParameter("c")', '설정 JSON');
     includes(setup, 'data.getQueryParameter("config")', '설정 JSON 별칭');
@@ -268,7 +269,7 @@
     includes(setup, 'data.getQueryParameter("tapAction")', '터치 동작 별칭');
     includes(setup, 'truthy(data.getQueryParameter("choose"))', '홈/잠금 다시 고르기');
     includes(setup, 'truthy(data.getQueryParameter("pick"))', '다시 고르기 별칭');
-    var man = readRoot('android-wallpaper/AndroidManifest.snippet.xml');
+    var man = readRoot('android-wallpaper/v14/AndroidManifest.snippet.xml');
     includes(man, 'android:name=".WallpaperSetupActivity"', '받는 액티비티');
     includes(man, 'android:scheme="shuttlix"', '스킴');
     includes(man, 'android:host="wallpaper"', '호스트');
@@ -303,15 +304,15 @@
 
   test('v1.122 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersion, '1.188.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 184, 'TWA 코드');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 185, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1122.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'bm-v1.168.0', 'sw 변경 이력');

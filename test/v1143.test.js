@@ -35,7 +35,7 @@
     try { return fs.statSync(path.join(root.__REPO_ROOT__, file)).isFile(); } catch (e) { return false; }
   }
 
-  function svc() { return readRoot('android-wallpaper/ShuttlixWallpaperService.java'); }
+  function svc() { return readRoot('android-wallpaper/v14/ShuttlixWallpaperService.java'); }
 
   test('v13 앱: 여섯 번 모두 검정이었던 이유와 v13 의 결론을 소스에 남긴다', function () {
     if (!hasNode) return;
@@ -120,17 +120,17 @@
     if (!hasNode) return;
     /* v12 에서 TestWallpaperService.java 와 그 셰도우(SharedPreferences·Canvas 확장)를 함께 걷어냈습니다.
      *  v13 은 안드로이드 API 가 없는 WallpaperRenderGuard 를 PC javac 로 직접 시험합니다. */
-    ok(!exists('android-wallpaper/test/TestWallpaperService.java'), 'JVM 생명주기 테스트는 v12에서 제거');
-    ok(exists('android-wallpaper/test/TestWallpaperRenderGuard.java'), 'v13 감시자 시험');
-    ok(exists('android-wallpaper/test/TestWallpaperConfig.java'), '설정·파츠 테스트는 그대로');
-    ok(exists('android-wallpaper/test/TestWallpaperMotion.java'), '동작 엔진 테스트는 그대로');
-    var gd = readRoot('android-wallpaper/test/TestWallpaperRenderGuard.java');
+    ok(!exists('android-wallpaper/v14/test/TestWallpaperService.java'), 'JVM 생명주기 테스트는 v12에서 제거');
+    ok(exists('android-wallpaper/v14/test/TestWallpaperRenderGuard.java'), 'v13 감시자 시험');
+    ok(exists('android-wallpaper/v14/test/TestWallpaperConfig.java'), '설정·파츠 테스트는 그대로');
+    ok(exists('android-wallpaper/v14/test/TestWallpaperMotion.java'), '동작 엔진 테스트는 그대로');
+    var gd = readRoot('android-wallpaper/v14/test/TestWallpaperRenderGuard.java');
     includes(gd, '1.2초 안에 말해야 한다', '1.2초 유예를 시험');
     includes(gd, 'needWatchdog', 'watchdog 을 시험');
-    var cfg = readRoot('android-wallpaper/test/TestWallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java');
     includes(cfg, 'WallpaperConfig.CHARM_PRESETS.length == 10', '참 10종(에메랄드 윙 포함)');
     includes(cfg, 'WallpaperConfig.STENCIL_PRESETS.length == 10', '스텐실 9종(깃털 아크 포함)');
-    var mo = readRoot('android-wallpaper/test/TestWallpaperMotion.java');
+    var mo = readRoot('android-wallpaper/v14/test/TestWallpaperMotion.java');
     includes(mo, 'WallpaperMotion', '동작 검증');
   });
 

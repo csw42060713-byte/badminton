@@ -172,9 +172,9 @@
   test('v1.149 모션: 바탕화면(APK v7)도 flare 를 따른다 — 2바퀴 · 1.95초 · 같은 자세', function () {
     if (!hasNode) return;
     includes(readRoot('js/wallpaper.js'), "var MOTIONS = ['twist', 'showcase', 'flip', 'prismspin', 'flare'];", '웹이 flare 를 전달');
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(cfg, '"flare".equals(s)', '앱이 flare 를 받아들임');
-    var mo = readRoot('android-wallpaper/WallpaperMotion.java');
+    var mo = readRoot('android-wallpaper/v14/WallpaperMotion.java');
     includes(mo, 'if ("flare".equals(m)) return 2f;', '두 바퀴');
     includes(mo, 'if ("flare".equals(m)) return 1.95f;', '1.95초');
     includes(mo, '} else if ("flare".equals(m)) {', '같은 자세 식');
@@ -465,14 +465,14 @@
 
   test('v1.149 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.188.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.188.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.188.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.189.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
-    eq(twa.appVersionCode, 184, 'TWA 코드(직전 142 + 1)');
+    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
+    eq(twa.appVersionCode, 185, 'TWA 코드(직전 142 + 1)');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1149.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기(그대로)');
@@ -481,8 +481,8 @@
   test('v1.149 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/views/log.js', 'js/views/matching.js',
-      'js/ads.js', 'js/store.js', 'android-wallpaper/WallpaperConfig.java',
-      'android-wallpaper/WallpaperMotion.java', 'supabase/heart-rpc-v1.188-all.sql'].forEach(function (f) {
+      'js/ads.js', 'js/store.js', 'android-wallpaper/v14/WallpaperConfig.java',
+      'android-wallpaper/v14/WallpaperMotion.java', 'supabase/heart-rpc-v1.188-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });
     });

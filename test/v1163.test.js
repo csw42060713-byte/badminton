@@ -120,13 +120,13 @@
   });
 
   test('v1.164 바탕화면: 팔레트·결·설정창 목록에 민트 쿠션이 들어간다', function () {
-    var cfg = readRoot('android-wallpaper/WallpaperConfig.java');
+    var cfg = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(cfg, 'GRIPS.put("mintcushion", 0xFF7FE3C4);', '대표색 민트');
     includes(cfg, 'GRIP_WEAVE.put("mintcushion", "towel");', '쿠션 결');
     includes(cfg, '{"mintcushion", "민트 쿠션"}', '설정창 목록');
     includes(cfg, 'GRIPS.put("mint", 0xFFA8E6CF);', '기존 파스텔 민트 그대로');
     /* 바탕화면은 gripColor 를 그대로 칠합니다(새 색도 같은 길) */
-    includes(readRoot('android-wallpaper/WallpaperArt.java'), 'gripColor', '그립 색 그리기');
+    includes(readRoot('android-wallpaper/v14/WallpaperArt.java'), 'gripColor', '그립 색 그리기');
   });
 
   test('v1.164 SQL: heart-rpc-v1.164-all.sql — 앱 가격표 94품목과 1:1', function () {
@@ -294,7 +294,7 @@
 
   test('v1.164 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/domain.js', 'supabase/heart-rpc-v1.188-all.sql',
-      'android-wallpaper/WallpaperConfig.java', 'app.js'];
+      'android-wallpaper/v14/WallpaperConfig.java', 'app.js'];
     files.forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) {
