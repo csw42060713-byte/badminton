@@ -72,34 +72,35 @@
     includes(panel, '지금 알림 받는 중', '맨 위 한 줄 요약');
   });
 
-  test('ux1204-1200 알림: 새 메시지 알림이 켜져 있으면 앱 켜짐 알림도 켜짐으로 보인다', function () {
+  test('ux1204-1200 알림: 새 메시지 알림이 켜져 있어도 브라우저 알림을 받는 것처럼 말하지 않는다', function () {
     var panel = withPerm('denied', function () {
       return MY.alarmPanel(stateOf({ prefs: { notify: true, push: false } }));
     });
     includes(panel, '앱 안 배너 · 짧은 진동', '요약에 실제로 오는 길');
-    excludes(panel, 'data-push-step-label="live">꺼짐', '켜진 알림을 꺼짐으로 보여 주지 않음');
-    includes(panel, 'data-push-step-label="live">앱 안에서만', '브라우저가 막혀도 앱 안에서는 켜짐');
+    excludes(panel, '앱 안 배너 · 짧은 진동 · 브라우저 알림', '막혔는데 브라우저 알림을 약속하지 않음');
+    includes(panel, '지금은 앱을 열어 둔 동안만 알려 드려요', '지금 상태를 한 줄로');
+    includes(panel, 'data-act="toggle-notify"', '새 메시지 알림 스위치는 켜진 그대로');
   });
 
-  test('ux1204-1200 알림: 끄면 요약과 두 줄이 함께 꺼짐으로 맞는다', function () {
+  test('ux1204-1200 알림: 끄면 요약과 스위치가 함께 꺼짐으로 맞는다', function () {
     var panel = withPerm('granted', function () {
       return MY.alarmPanel(stateOf({ prefs: { notify: false } }));
     });
     includes(panel, '지금 알림 꺼짐', '요약');
     includes(panel, '받는 알림 없음', '오는 길 없음');
-    includes(panel, 'data-push-step-label="live">꺼짐', '앱 켜짐 줄도 꺼짐');
+    includes(panel, 'data-act="toggle-notify"', '새 메시지 알림 스위치');
+    includes(panel, 'aria-label="새 메시지 알림 켜기"', '스위치가 꺼짐으로 서 있음');
     includes(panel, 'data-notify-perm="granted"', '브라우저 허용 상태는 그대로 알려 줌');
   });
 
-  test('ux1204-1200 알림: 기존 스위치·버튼·두 줄은 그대로다', function () {
+  test('ux1204-1200 알림: 스위치·버튼 세 줄은 그대로다', function () {
     var panel = withPerm('default', function () { return MY.alarmPanel(stateOf({ prefs: {} })); });
     ['toggle-notify', 'toggle-push', 'toggle-letter', 'allow-notify'].forEach(function (act) {
       includes(panel, 'data-act="' + act + '"', act + ' 유지');
     });
     includes(panel, '실시간 푸시 알림', '푸시 스위치 이름');
     includes(panel, 'data-push-status', '푸시 상태 표시');
-    includes(panel, '실시간 알림 (앱 켜짐)', '앱 켜짐 줄');
-    includes(panel, '백그라운드 푸시 (앱 닫힘)', '앱 닫힘 줄');
+    includes(panel, '브라우저 알림', '브라우저 권한 줄');
     includes(panel, '편지지 형식 사용', '편지지 설정');
     includes(panel, '이 기기에만 저장돼요', '저장 위치 안내');
   });

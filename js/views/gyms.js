@@ -368,7 +368,9 @@
     var mine = !!(p.userKey && meKey && String(p.userKey) === String(meKey));
     var st = D.meetStatus((m.idx || null), p, meKey);
     var closed = !!(st && st.closed);
+    /* 2026-12-14 12:00 점검 ① — 모집 글 쓰기에서 고른 급수를 카드에서도 읽게 */
     var meta = [
+      mt.level ? '급수 ' + mt.level : '',
       mt.cap ? mt.cap + '명' : '',
       st && st.cap ? st.count + '/' + st.cap : '',
       D.meetFeeText(mt)
@@ -383,12 +385,26 @@
       '</div>' +
       '<p class="rcard__row">' + UI.icon('clock') + '<span>' + U.esc(mt.when || '일시는 문의해서 정해요') + '</span></p>' +
       (meta ? '<p class="rcard__row">' + UI.icon('users') + '<span>' + U.esc(meta) + '</span></p>' : '') +
-      (p.text ? '<p class="rcard__text">' + U.esc(p.text) + '</p>' : '') +
+      (p.text ? '<p class="rcard__text">' + U.esc(D.tidyDayGap(p.text)) + '</p>' : '') +
       '<div class="rcard__act">' +
       '<button type="button" class="btn btn--primary btn--sm" data-gym-recruit-open="' + U.esc(p.id) + '">' +
       (mine ? '단체방 열기' : (closed ? '대기 문의' : '참여 문의')) + '</button>' +
       (r.venue ? '<button type="button" class="btn btn--ghost btn--sm" data-gym-view="' + U.esc(r.venue.id) + '">지도에서 보기</button>' : '') +
       '</div></article>';
+  }
+
+  /* 모집 급수 칩 (2026-12-14 12:00 점검 ①)
+   *  · 커뮤니티 '게스트 모집'에는 있는 '모집 급수'가 지도 안 모집 글 쓰기 폼에는
+   *    없어, 지도에서 초심·C조 같은 조건을 적을 수 없었습니다.
+   *  · 같은 칩(무관·초심·D조·C조·B조 이상)을 원터치로 — 한 개만 켜지고, 같은 칩을 다시 누르면 풀립니다. */
+  function recruitLevelChips(cur) {
+    var v = String(cur || '');
+    return D.MEET.levelChips.map(function (lv) {
+      var val = lv === '무관' ? '' : lv;
+      var on = val === v;
+      return '<button type="button" class="mchip' + (on ? ' is-on' : '') + '" data-gymrec-levelval="' + U.esc(val) + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(lv) + '</button>';
+    }).join('');
   }
 
   function recruitFormHtml(m) {
@@ -411,6 +427,8 @@
       '<input type="text" inputmode="numeric" maxlength="3" data-gymrec="cap" enterkeyhint="done" placeholder="4" value="' +
       U.esc(d.cap || '') + '"></label>' +
       '</div>' +
+      '<p class="rform__lab">' + U.esc(D.MEET.levelLabel) + '</p>' +
+      '<div class="chips rform__chips" data-gymrec-level>' + recruitLevelChips(d.level) + '</div>' +
       '<p class="rform__lab">게스트비</p>' +
       '<div class="chips rform__chips" data-gymrec-fee>' + D.MEET.feeChips.map(function (f) {
         var on = String(d.fee || '') === f;
@@ -942,12 +960,15 @@
   function radiusToggleHtml(m, rv) {
     if (!rv || !rv.active || rv.capped) return '';
     var far = Math.max(0, rv.all - rv.inside);
+    /* 2026-12-14 12:00 점검 ② — aria-pressed 는 '지금 전국을 펼쳐 두었는지'를 말합니다.
+     *  · 예전에는 눌러서 펼친 뒤에도 false, 처음 5km만 보일 때 true 로 거꾸로 적혀 있었습니다.
+     *  · 펼친 상태(true) = [반경 5km 이내만 보기], 접힌 상태(false) = [전국 N곳 모두 보기] */
     if (m.radiusAll) {
-      return '<button type="button" class="gymradius" data-gym-radius aria-pressed="false">' +
+      return '<button type="button" class="gymradius" data-gym-radius aria-pressed="true">' +
         UI.icon('pin') + '<span>반경 ' + rv.km + 'km 이내만 보기</span><i>' + rv.inside + '곳</i></button>';
     }
     if (!far) return '';
-    return '<button type="button" class="gymradius" data-gym-radius aria-pressed="true">' +
+    return '<button type="button" class="gymradius" data-gym-radius aria-pressed="false">' +
       UI.icon('pin') + '<span>전국 ' + rv.all + '곳 모두 보기</span><i>5km 밖 ' + far + '곳</i></button>';
   }
 
@@ -1649,7 +1670,7 @@
   /* ---------- 지도 안 게스트 모집 ---------- */
   function openRecruitForm(place) {
     model.recruitOpen = true;
-    model.draft = model.draft || { place: '', when: '', cap: '', fee: '' };
+    model.draft = model.draft || { place: '', when: '', cap: '', fee: '', level: '' };
     if (place) model.draft.place = place;
     UI.haptic(6);
     refresh();
@@ -1662,7 +1683,8 @@
     var d = model.draft || {};
     var meet = {
       when: String(d.when || '').trim(), cap: String(d.cap || '').trim(),
-      place: String(d.place || '').trim(), fee: String(d.fee || '').trim()
+      place: String(d.place || '').trim(), fee: String(d.fee || '').trim(),
+      level: String(d.level || '').trim()
     };
     if (!D.meetFilled(D.normalizeMeet(meet))) {
       UI.toast('언제·어디·몇 명 중 하나는 채워 주세요', 'error');
@@ -1677,7 +1699,7 @@
     var st = ctx.store && ctx.store.state;
     model.posts = (st && st.data && st.data.posts) || model.posts;
     model.recruitOpen = false;
-    model.draft = { place: meet.place, when: '', cap: '', fee: '' };
+    model.draft = { place: meet.place, when: '', cap: '', fee: '', level: '' };
     UI.haptic(10);
     UI.toast('게스트 모집 글을 올렸어요');
     refresh();
@@ -1876,7 +1898,7 @@
       now: optsRef.now || null,
       onlyLit: false, recruitOpen: !!optsRef.recruitOpen,
       farOpen: false,
-      draft: { place: focusVenue ? focusVenue.name : '', when: '', cap: '', fee: '' },
+      draft: { place: focusVenue ? focusVenue.name : '', when: '', cap: '', fee: '', level: '' },
       pickHome: false, person: '', reviewName: reviewInit, suggestOpen: false
     };
 
@@ -2039,7 +2061,7 @@
     root.addEventListener('input', function (ev) {
       var f = ev.target.closest('[data-gymrec]');
       if (!f) return;
-      model.draft = model.draft || { place: '', when: '', cap: '', fee: '' };
+      model.draft = model.draft || { place: '', when: '', cap: '', fee: '', level: '' };
       model.draft[f.getAttribute('data-gymrec')] = f.value;
     });
 
@@ -2150,6 +2172,21 @@
         if (inp) inp.value = model.draft.place;
         Array.prototype.forEach.call(page.querySelectorAll('[data-gymrec-place]'), function (n) {
           var on = n === recPlace;
+          n.classList.toggle('is-on', on);
+          n.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        UI.haptic(6);
+        return;
+      }
+      /* 모집 급수 칩 — 한 개만 켜지고, 같은 칩을 다시 누르면 풀립니다 (2026-12-14 12:00 점검 ①) */
+      var recLevel = ev.target.closest('[data-gymrec-levelval]');
+      if (recLevel) {
+        ev.preventDefault();
+        var lv = recLevel.getAttribute('data-gymrec-levelval') || '';
+        model.draft = model.draft || {};
+        model.draft.level = (String(model.draft.level || '') === lv) ? '' : lv;
+        Array.prototype.forEach.call(page.querySelectorAll('[data-gymrec-levelval]'), function (n) {
+          var on = String(n.getAttribute('data-gymrec-levelval') || '') === String(model.draft.level || '');
           n.classList.toggle('is-on', on);
           n.setAttribute('aria-pressed', on ? 'true' : 'false');
         });

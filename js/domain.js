@@ -740,10 +740,19 @@
    *  저장된 글자는 건드리지 않고, 화면에 그릴 때만 날짜 뒤에 구분점을 넣습니다.
    *  2026-12-12 — 날짜 앞에 이모지·기호가 짧게 붙은 글('🏸 12/3컨디션 …')도
    *  같은 규칙으로 띄웁니다. */
+  /* 2026-12-14 아침 점검 ② — 옛 글에는 요일이 붙은 날짜('12/3(수)컨디션')도 있습니다.
+   * 요일 괄호가 붙은 날짜를 먼저 보고, 괄호 없는 날짜는 '(' 를 앞에 두지 않게 합니다
+   * (그래야 '12/3(수) 19:00' 의 날짜와 요일 사이를 건드리지 않음). */
+  var DAY_GAP_HEAD_WD = /^(\d{1,2}\/\d{1,2}\s*\([일월화수목금토]\))(?=[^\s\d])/;
+  var DAY_GAP_HEAD = /^(\d{1,2}\/\d{1,2})(?=[^\s\d(])/;
+  var DAY_GAP_MARK_WD = /^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2}\s*\([일월화수목금토]\))(?=[^\s\d])/;
+  var DAY_GAP_MARK = /^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2})(?=[^\s\d(])/;
   function tidyDayGap(text) {
     return String(text == null ? '' : text)
-      .replace(/^(\d{1,2}\/\d{1,2})(?=[^\s\d])/, '$1 · ')
-      .replace(/^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2})(?=[^\s\d])/, '$1$2 · ');
+      .replace(DAY_GAP_HEAD_WD, '$1 · ')
+      .replace(DAY_GAP_HEAD, '$1 · ')
+      .replace(DAY_GAP_MARK_WD, '$1$2 · ')
+      .replace(DAY_GAP_MARK, '$1$2 · ');
   }
 
   /* ---------- 커뮤니티 '체육관 후기' (bm-v1.79.0) ----------
@@ -3161,7 +3170,8 @@
   function groupNote(post) {
     var m = (post && post.meet) || meetOf(post);
     var txt = meetFilled(m) ? meetText(m, ' · ') : '';
-    if (!txt) txt = String((post && post.text) || '').replace(/\s+/g, ' ').trim();
+    /* 2026-12-14 아침 점검 ② — 단체방 부제에도 옛 일지 글의 '12/3컨디션'이 붙어 보이지 않게 */
+    if (!txt) txt = tidyDayGap(String((post && post.text) || '').replace(/\s+/g, ' ').trim());
     return U.truncate(txt, 60);
   }
 

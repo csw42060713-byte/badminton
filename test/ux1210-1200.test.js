@@ -87,7 +87,11 @@
   }
 
   function meetPlan(extra) {
-    var m = { when: '12/11(금) 19:00', place: '마포구민체육센터', cap: '4' };
+    /* 2026-12-14 아침 점검 ① — 일시가 지난 모집은 '종료'로 보이고 마감·다시 열기 단추가 사라집니다.
+     *  고정 날짜('12/11(금)')로 두면 그날이 지난 뒤에는 이 테스트가 '지난 모집'을 보게 되므로,
+     *  언제 돌려도 앞날이 되도록 일주일 뒤로 잡습니다(2026-12-11 18:00 점검과 같은 방식). */
+    var whenKey = U.ymd(U.addDays(new Date(), 7));
+    var m = { when: BM.domain.meetWhen.compose(whenKey, '19:00'), place: '마포구민체육센터', cap: '4' };
     Object.keys(extra || {}).forEach(function (k) { m[k] = extra[k]; });
     return { topic: '게스트 모집', meet: m };
   }

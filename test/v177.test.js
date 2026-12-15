@@ -231,7 +231,7 @@
     ok(bridge, '브리지 생성');
     ok(root.ShuttlixPush, 'window.ShuttlixPush');
     eq(typeof root.ShuttlixPush.register, 'function', 'register');
-    eq(root.ShuttlixPush.version, 'v1.189.0', '버전');
+    eq(root.ShuttlixPush.version, 'v1.190.0', '버전');
     return root.ShuttlixPush.register('native-token-12345678', 'android').then(function (res) {
       ok(res.ok, '등록');
       eq((BM.push.token() || {}).token, 'native-token-12345678', '기기에 남음');
@@ -432,16 +432,15 @@
    * 6. MY 화면
    * ========================================================= */
 
-  test('v1.77 화면: MY 알림에 실시간·백그라운드 두 줄이 보인다', function () {
+  test('v1.77 화면: MY 알림은 한 목록에서 세 길(앱 켜짐·브라우저·앱 닫힘)을 보여 준다', function () {
     if (!hasNode) return;
     clearStorage();
     var panel = BM.views.my.alarmPanel(stateOf());
     includes(panel, '실시간 푸시 알림', '기존 스위치');
     includes(panel, 'data-act="toggle-push"', '스위치 배선');
-    includes(panel, '실시간 알림 (앱 켜짐)', '실시간 줄');
-    includes(panel, '백그라운드 푸시 (앱 닫힘)', '백그라운드 줄');
-    includes(panel, 'data-push-step="live"', '실시간 상태');
-    includes(panel, 'data-push-step="bg"', '백그라운드 상태');
+    includes(panel, '새 메시지 알림', '앱을 켜 둔 길');
+    includes(panel, 'data-notify-perm=', '브라우저 알림 줄');
+    includes(panel, '앱을 설치하고 알림을 켜면', '앱을 닫힌 길 안내');
     includes(panel, '스토어 앱 연결 준비', '앱 설치 전 상태');
     includes(panel, 'data-act="toggle-notify"', '기존 새 메시지 알림 그대로');
     includes(panel, 'data-act="toggle-letter"', '기존 편지지 그대로');
@@ -547,16 +546,16 @@
 
   test('v1.77 버전: sw · app · 스타일 캐시 · TWA · README 가 함께', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", 'sw 캐시 이름');
-    includes(readRoot('app.js'), "version: 'v1.189.0'", 'app 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.190.0'", 'sw 캐시 이름');
+    includes(readRoot('app.js'), "version: 'v1.190.0'", 'app 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-1', '스타일 캐시');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
-    eq(twa.appVersion, '1.189.0', 'TWA 버전');
-    eq(twa.appVersionCode, 185, 'TWA 코드');
+    eq(twa.appVersionName, '1.190.0', 'TWA 이름');
+    eq(twa.appVersion, '1.190.0', 'TWA 버전');
+    eq(twa.appVersionCode, 186, 'TWA 코드');
     var readme = readRoot('README.md');
     includes(readme, 'bm-v1.168.0', 'README 버전 절');
     includes(readme, 'FCM 연동 가이드', 'README FCM 안내');
-    includes(readRoot('styles.css'), '.pushsteps', '상태 두 줄 스타일');
+    includes(readRoot('styles.css'), '.prefrow--perm', '브라우저 권한 줄 스타일');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

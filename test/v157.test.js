@@ -468,7 +468,10 @@
     includes(panel, '실시간 푸시 알림', '이름');
     includes(panel, 'data-act="toggle-push"', '스위치');
     includes(panel, 'data-push-status', '상태 표시');
-    includes(panel, 'Firebase 연결 준비됨 · 곧 켜져요', '준비 상태 문구');
+    /* 2026-12-14 12:00 점검 ③ — 상태 칩은 '이 기기가 스토어 앱에 연결됐는지'를 말하고,
+     *  웹 푸시 키 대기 여부는 줄 안내가 맡습니다. */
+    includes(panel, '스토어 앱 연결 준비', '앱 연결 준비 상태');
+    includes(panel, '앱을 설치하고 알림을 켜면', '연결되면 켜지는 길 안내');
     includes(panel, 'data-act="toggle-notify"', '기존 새 메시지 알림 그대로');
     includes(panel, 'data-act="toggle-letter"', '기존 편지지 그대로');
     BM.api.PUSH_CONFIG.vapidPublicKey = origKey;
@@ -555,12 +558,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.189.0'", 'sw.js');
-    includes(app, "version: 'v1.189.0'", 'app.js');
-    includes(index, 'styles.css?v=20261215-1', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
-    eq(twa.appVersion, '1.189.0', 'TWA 버전');
-    eq(twa.appVersionCode, 185, 'TWA 코드');
+    includes(sw, "var VERSION = 'bm-v1.190.0'", 'sw.js');
+    includes(app, "version: 'v1.190.0'", 'app.js');
+    includes(index, 'styles.css?v=20261216-1', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.190.0', 'TWA 이름');
+    eq(twa.appVersion, '1.190.0', 'TWA 버전');
+    eq(twa.appVersionCode, 186, 'TWA 코드');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
   });
 

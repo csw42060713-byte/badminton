@@ -501,7 +501,11 @@
           /* v1.45 — 구분 배지 · 활동 소속(증명됨) */
           mentorType: badge.type,
           affiliation: badge.affiliation,
-          proofed: badge.proofed
+          proofed: badge.proofed,
+          /* 2026-12-14 아침 점검 ③ — 코치 소개 시트에 보여 줄 경력·수상·한마디 */
+          experience: String(pl.experience == null ? '' : pl.experience).trim(),
+          awards: String(pl.awards == null ? '' : pl.awards).trim(),
+          intro: String(pl.intro == null ? '' : pl.intro).trim()
         });
       });
     });
@@ -620,6 +624,12 @@
       (demo ? '<span class="coachlock__tag">' + UI.icon('lock') + '로그인 필요</span>' : '') + '</p>' +
       affRow(c.affiliation) +
       (meta ? '<p class="coachcard__meta">' + meta + '</p>' : '') + '</div></div>' +
+      /* 2026-12-14 아침 점검 ③ — 체험 모드에서도 코치 소개(경력·피드백 예시)는 눌러 볼 수 있게
+       *  (보내기·채팅만 로그인 뒤에 열립니다. 신청서의 '지원 사유'는 공개하지 않습니다)
+       *  좁은 화면에서 이름·소속 줄이 눌리지 않도록, 소개 줄은 카드 아래 한 줄로 둡니다. */
+      '<button type="button" class="linkbtn coachcard__more" data-coach-view="' + key + '"' +
+      ' aria-label="' + U.esc(c.nick) + ' 코치 소개 보기 · 경력과 피드백 예시">' +
+      UI.icon('doc') + '<span>코치 소개 보기</span><i class="coachcard__more-ar" aria-hidden="true"></i></button>' +
       '<div class="coachcard__act' + (demo ? ' coachcard__act--lock' : '') + '">' +
       (demo
         ? '<button type="button" class="btn btn--ghost btn--sm coachlock" data-coach-ask="' + key + '" disabled aria-disabled="true"' +
@@ -639,6 +649,56 @@
       '</div></li>';
   }
 
+  /* 코치 소개 시트 (2026-12-14 아침 점검 ③)
+   *  · 체험 모드에서는 코치 카드의 보내기 단추가 모두 잠겨 있어, 코치가 어떤 사람인지(경력·수상·소속)와
+   *    피드백이 어떻게 오는지를 누를 길이 없었습니다. 카드의 [코치 소개 보기]로 시트를 열어 미리 봅니다.
+   *  · 신청서의 '지원 사유'는 공개하지 않고, 코치가 공개를 전제로 적은 경력·수상·소속·급수만 보입니다.
+   *  · 피드백은 실제 회원의 것이 아니라 앱이 보여 주는 '예시' 문장임을 시트 안에서 밝힙니다. */
+  var FB_SAMPLE = {
+    line: '드라이브 타점이 뒤로 밀려요. 몸 앞에서 잡는 연습 3세트 해보세요.',
+    drills: ['드라이브', '풋워크']
+  };
+
+  function coachViewHtml(c, state) {
+    var p = UI.person(state, c.key);
+    var demo = guestNow();
+    var meta = [c.level, c.discipline, [c.region, c.club].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    /* 있는 것만 보여 줍니다(빈 칸을 '아직 적지 않았어요'로 늘어놓지 않음) */
+    var facts = [['경력', c.experience], ['수상', c.awards], ['한마디', c.intro]].filter(function (r) { return r[1]; });
+    return '<div class="coachview">' +
+      '<div class="coachview__top">' + UI.avatar(p, 52) +
+      '<div class="coachview__id"><strong>' + U.esc(c.nick) + '</strong>' +
+      '<p class="coachcard__type">' + typePill(c.mentorType) +
+      (c.proofed ? '<span class="coachcard__aff">' + UI.icon('shield') + '활동 증명됨</span>' : '') +
+      (demo ? '<span class="coachlock__tag">' + UI.icon('lock') + '로그인 필요</span>' : '') + '</p>' +
+      (meta ? '<p class="coachcard__meta">' + U.esc(meta) + '</p>' : '') +
+      '</div></div>' +
+      affRow(c.affiliation) +
+      (facts.length
+        ? '<dl class="coachview__facts">' + facts.map(function (r) {
+            return '<dt>' + U.esc(r[0]) + '</dt><dd>' + U.esc(r[1]) + '</dd>';
+          }).join('') + '</dl>'
+        /* 2026-12-14 아침 점검 ③ — 신청서의 '지원 사유'는 공개하지 않습니다(경력·수상만) */
+        : '<p class="coachview__hint">코치가 아직 경력·수상을 적지 않았어요.</p>') +
+      '<p class="coachview__t">' + UI.icon('spark') + '피드백 예시<span class="coachview__sample">예시</span></p>' +
+      '<div class="fb">' +
+      '<div class="fb__top"><strong>코치 한 줄 피드백</strong><span class="stars stars--sm">' + UI.stars(4) + '</span></div>' +
+      '<p>' + U.esc(FB_SAMPLE.line) + '</p>' +
+      '<div class="tags">' + FB_SAMPLE.drills.map(function (d) { return '<span class="tag">' + U.esc(d) + '</span>'; }).join('') + '</div></div>' +
+      '<p class="coachview__hint">[피드백 요청]을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열리고, 코치가 일지를 보고 이렇게 한 줄과 드릴을 남깁니다.</p>' +
+      (demo
+        ? '<p class="coachview__hint coachview__hint--lock">' + UI.icon('lock') + '체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요</p>'
+        : '') +
+      '<button type="button" class="btn btn--ghost btn--big mt16" data-close>닫기</button></div>';
+  }
+
+  function openCoachView(key, ctx) {
+    var state = ctx.store.state;
+    var c = coachesOf(state).filter(function (x) { return String(x.key) === String(key); })[0];
+    if (!c) { UI.toast('코치 정보를 찾지 못했어요', 'error'); return; }
+    UI.openSheet({ title: '코치 소개', body: coachViewHtml(c, state) });
+  }
+
   function playerCoachView(state) {
     var coaches = coachesOf(state);
     /* 2026-12-06 저녁 점검 — 안내가 '일지를 남기면 코치가 한 줄 남겨요'처럼 자동으로 달리는 것처럼
@@ -654,8 +714,9 @@
       '<p class="coachflow">일지 남기기 <i>→</i> 피드백 요청 <i>→</i> 코치 1:1 채팅</p>' +
       '<p class="coachnote">' + UI.icon('spark') + '<span><b>[피드백 요청]</b> 최근 일지 요약을 채운 채 1:1 채팅을 열어요 · <b>[1:1 채팅]</b> 그 대화를 이어서 봐요</span></p>' +
       /* bm-v1.163.0 — 체험 모드에서는 실제 코치에게 전달·답장이 없다는 걸 누르기 전에 밝혀 둡니다 */
+      /* 2026-12-14 아침 점검 ③ — 잠긴 단추만 있는 모드에서도 코치 소개(경력·피드백 예시)는 들여다볼 수 있다는 걸 같이 알립니다 */
       (guestNow()
-        ? '<p class="coachnote coachnote--demo" data-coach-demo-note>체험 모드에서는 코치에게 보내기·답장 받기가 되지 않아요. 아래 단추는 로그인하면 열려요. 로그인하면 일지 요약을 보내고 한 줄 피드백을 받을 수 있어요.</p>'
+        ? '<p class="coachnote coachnote--demo" data-coach-demo-note><span>체험 모드에서는 코치에게 보내기·답장 받기가 되지 않아요. 아래 <b>코치 소개 보기</b>로 경력과 피드백 예시는 미리 볼 수 있고, 로그인하면 일지 요약을 보내고 한 줄 피드백을 받을 수 있어요.</span></p>'
         : '') +
       '<button class="btn btn--primary btn--big mt16" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>' +
       (coaches.length
@@ -823,8 +884,9 @@
               }).join('') + '</ul></section>' : '')
           : playerCoachView(state) +
             (myFeedback.length ? '' : '<section class="card">' +
-              UI.emptyState('spark', '받은 피드백이 아직 없어요', '코치 카드의 [피드백 요청]으로 1:1 채팅을 열어 보내면, 코치가 일지를 보고 한 줄 피드백을 남길 수 있어요.',
-                '<button type="button" class="btn btn--primary btn--sm mt8" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>') + '</section>'));
+              /* 2026-12-14 아침 점검 ③ — 바로 위 playerCoachView 에 큰 [오늘 일지 남기기]가 있어,
+               *  같은 일을 하는 단추를 이 빈 상태 카드에서 한 번 더 시작합니다(중복). 설명만 남깁니다. */
+              UI.emptyState('spark', '받은 피드백이 아직 없어요', '코치 카드의 [피드백 요청]으로 1:1 채팅을 열어 보내면, 코치가 일지를 보고 한 줄 피드백을 남길 수 있어요.') + '</section>'));
 
       return '' +
         mentorBanner(state) +
@@ -852,6 +914,15 @@
         if (ev.target.closest('[data-act="go-log"]')) {
           ev.preventDefault();
           ctx.actions.setTab('log');
+          UI.haptic(6);
+          return;
+        }
+
+        /* 코치 소개 — 체험 모드에서도 경력·피드백 예시를 미리 봅니다 (2026-12-14 아침 점검 ③) */
+        var cview = ev.target.closest('[data-coach-view]');
+        if (cview) {
+          ev.preventDefault();
+          openCoachView(cview.getAttribute('data-coach-view'), ctx);
           UI.haptic(6);
           return;
         }
@@ -1090,4 +1161,6 @@
   view.affMapRow = affMapRow;
   view.affRow = affRow;                     /* 테스트·점검용 (소속 줄 → 지도 칩) */
   view.venueFor = venueFor;
+  view.coachViewHtml = coachViewHtml;       /* 테스트·점검용 (코치 소개 시트 본문) — 2026-12-14 아침 점검 ③ */
+  view.coachesOf = coachesOf;               /* 테스트·점검용 (승인 코치 목록 · 경력·수상 포함) */
 })(typeof globalThis !== 'undefined' ? globalThis : this);
