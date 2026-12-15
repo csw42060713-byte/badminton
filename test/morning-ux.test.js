@@ -308,37 +308,8 @@
   });
 
   /* =========================================================
-   * ⑥ 영상 자세 비교 — 구간 시간 구분 · 예시 전환 버튼 유지
+   * ⑥ 영상 자세 비교 — bm-v1.188.0 에서 기능째 걷어냈습니다(아래 ⑦ 버전만 남김)
    * ========================================================= */
-
-  test('v1.72 자세 비교: 점프 예시 1·2구간 시간이 겹치지 않는다', function () {
-    var P = BM.pose;
-    var packs = P.demoJump();
-    eq(packs.length, 2, '두 구간');
-    eq(P.segTime(packs[0].seg), '0.0~1.5초', '1구간');
-    eq(P.segTime(packs[1].seg), '1.5~3.0초', '2구간은 이어서');
-    ok(packs[1].seg.start === packs[0].seg.end, '구간이 이어진다');
-    eq(packs[1].frames[0].t, 1.5, '2구간 프레임도 1.5초에서 시작');
-    ok(packs[0].frames[0].t === 0, '1구간은 0초');
-    /* 분석 결과는 그대로 — 좋은 예 / 늦은 예 */
-    eq(P.segSummary({ seg: packs[0].seg, frames: packs[0].frames, analysis: P.analyzeSegment(packs[0].frames, 'smash'), track: 0 }).text, '좋아요', '1구간');
-  });
-
-  test('v1.72 자세 비교: 예시를 본 뒤에도 다른 예시로 바꾸는 버튼이 남는다', function () {
-    var P = BM.pose;
-    P._analyzeDemo('smash');
-    var html = P.statusHtml();
-    includes(html, 'data-pose-demo=""', '기본 예시');
-    includes(html, 'data-pose-demo="jump"', '점프 예시');
-    includes(html, 'data-pose-demo="duo"', '복식 예시');
-    includes(html, '다른 예시로 바로 바꿀 수 있어요', '안내');
-    includes(html, 'is-on', '지금 본 예시 표시');
-    /* 풋워크 모드에는 점프 예시가 없다 */
-    P._setMode('foot');
-    var foot = P.statusHtml();
-    includes(foot, 'data-pose-demo="duo"', '풋워크도 예시 전환');
-    excludes(foot, 'data-pose-demo="jump"', '풋워크에 점프 예시 없음');
-  });
 
   /* =========================================================
    * ⑦ 배포 버전 — 승인 뒤 sw.js VERSION을 bm-v1.74.0으로 올렸습니다
@@ -346,7 +317,7 @@
 
   test('v1.72 배포: sw.js VERSION이 지금 배포 버전이고 테스트 목록에 등록돼 있다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.187.0'", '버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.188.0'", '버전');
     includes(readRoot('test/run.js'), 'test/morning-ux.test.js', '테스트 목록에 등록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -237,7 +237,7 @@
       ok(i > more && i < moreEnd, k + ' 는 접기 안');
     });
 
-    /* bm-v1.187.0 — 카드 문구(sc__phrase)와 '내 문구 더 쓰기'는 미리보기 아래 접기 밖으로 */
+    /* bm-v1.188.0 — 카드 문구(sc__phrase)와 '내 문구 더 쓰기'는 미리보기 아래 접기 밖으로 */
     var phrase = today.indexOf('sc__phrase"');
     ok(phrase > 0 && phrase < more, '문구 칸은 접기 밖');
     var lineBox = today.indexOf('data-sc-linesbox');
@@ -254,7 +254,7 @@
       ok(i >= 0 && i < cMore, k + ' 는 접기 밖(바로 입력)');
     });
     var cPhrase = comp.indexOf('sc__phrase"');
-    ok(cPhrase > 0 && cPhrase < cMore, '대회 카드 제목도 접기 밖(bm-v1.187.0)');
+    ok(cPhrase > 0 && cPhrase < cMore, '대회 카드 제목도 접기 밖(bm-v1.188.0)');
   });
 
   test('v1.63 시트: 바깥에는 디자인·비율만, 세부(사진 밝기·글씨 위치·필름)는 접기 안', function () {
@@ -464,12 +464,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.187.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.188.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.187.0'", 'app.js');
+    includes(app, "version: 'v1.188.0'", 'app.js');
     ok(/styles\.css\?v=2026\d{4}-\d+/.test(index), 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
-    eq(twa.appVersion, '1.187.0', 'TWA 버전');
-    eq(twa.appVersionCode, 183, 'TWA 코드');
+    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
+    eq(twa.appVersion, '1.188.0', 'TWA 버전');
+    eq(twa.appVersionCode, 184, 'TWA 코드');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

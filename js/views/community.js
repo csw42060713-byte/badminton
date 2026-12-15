@@ -11,7 +11,9 @@
   var openReplies = {};   /* postId -> true */
   var replyDrafts = {};   /* postId -> text */
   var sortMode = 'new';
-  var topicFilter = '전체';   /* 상단 말머리 칩 — 전체 / 자유 / 후기 / 게스트 모집 / 용품 / 일지 */
+  var topicFilter = '전체';
+  /* bm-v1.188.0 — 글 목록을 마지막으로 그린 HTML. 같은 글이면 다시 그리지 않습니다 */
+  var postsHtmlLast = null;   /* 상단 말머리 칩 — 전체 / 자유 / 후기 / 게스트 모집 / 용품 / 일지 */
   var lastPostAt = 0;     /* 방금 올린 시각 — 올리기 연타로 '내용을 입력해 주세요'가 뜨지 않게 */
 
   /* 작성칸 안내 문구 — '게스트 모집'은 모집 칸만 채워도 올라가서 그렇게 알려 줍니다
@@ -1273,7 +1275,7 @@
       host.setAttribute('data-tag', topicFilter);
     }
     var region = root.querySelector('[data-region="posts"]');
-    if (region) region.innerHTML = postsHtml(state);
+    if (region) { postsHtmlLast = postsHtml(state); region.innerHTML = postsHtmlLast; }
     revealFilterChip(root, true);
   }
 
@@ -1312,6 +1314,8 @@
     },
 
     mount: function (root, ctx) {
+      /* 새 화면을 그렸으니 '마지막 HTML' 기억도 비웁니다(첫 update 에서 한 번만 다시 그림) */
+      postsHtmlLast = null;
       /* bm-v1.160.0 — 한 줄 가로 스크롤로 바뀐 거르기 칩 바:
        * 옆으로 밀면 끝에 닿았는지에 맞춰 오른쪽 흐림을 맞춥니다. */
       root.addEventListener('scroll', function (ev) {
@@ -2045,7 +2049,15 @@
       var hintLine2 = root.querySelector('[data-topichint]');
       if (hintLine2) hintLine2.textContent = topicHint(pickTag);
       paintLogFill(root, state, pickTag);
-      region.innerHTML = postsHtml(state);
+      /* bm-v1.188.0 — 승우 님 "앱이 너무 무거워 진거 같아" · "안움직여지고 느려"
+       *  예전에는 새 소식 확인(45초)·활동 시각(60초)처럼 글과 상관없는 state 변화에도
+       *  글 목록을 통째로(innerHTML) 다시 그렸습니다. 그러면 브라우저가 목록을 다시 해석·배치하며
+       *  스크롤이 튀고 한 프레임이 길어졌습니다. 이제는 글자(HTML)가 정말 달라졌을 때만 갈아끼웁니다. */
+      var nextHtml = postsHtml(state);
+      if (nextHtml !== postsHtmlLast) {
+        postsHtmlLast = nextHtml;
+        region.innerHTML = nextHtml;
+      }
       if (keep) {
         var again = region.querySelector('[data-reply-input="' + keep.pid + '"]');
         if (again) {

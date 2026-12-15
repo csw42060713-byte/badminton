@@ -1227,7 +1227,23 @@
  *   · 입력칸은 늘 열어 두고(지금 문구가 들어 있음) 프리셋 칩은 칸 아래 1탭 지름길로 유지.
  *   · 칸을 여닫던 syncPhraseInput · ui.phraseEdit 를 걷어냄. 접기 이름은 '세부 옵션 · 색 · 내용 바꾸기'.
  *   js·css 가 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261214-4). */
-var VERSION = 'bm-v1.187.0';
+/* bm-v1.188.0 (2026-12-15 오전 9시 정기 수정 · 승우 님 제보)
+ *  ① 앱 전체 렉 — "앱 자체가 렉이 많이 걸려" · "앱이 너무 무거워 진거 같아" · "안움직여지고 느려"
+ *   · js/racket3d.js·js/racketcustom.js — 화면 밖·숨은 탭에서도 돌던 requestAnimationFrame 루프를 멈춤
+ *     (IntersectionObserver + visibilitychange, 화면 밖이면 0.4초에 한 번만 확인). 3D 픽셀비율 상한 2 → 1.5.
+ *     쉬는 동안 3D는 60ms → 100ms(10fps), 2D 라켓은 42ms → 60ms.
+ *   · styles.css — 스크롤하는 내내 다시 계산되던 backdrop-filter(머리줄 blur(18px) · 잔여 띠 blur(14px) ·
+ *     동호인 카드 blur(16px))를 없앰(바탕이 이미 불투명해 눈에 보이는 차이 없음).
+ *   · js/views/community.js — 새 소식 확인(45초) 같은 변화에도 글 목록을 통째로 다시 그리던 것을,
+ *     글자(HTML)가 달라졌을 때만 갈아끼우게.
+ *   · app.js — 패널이 이미 닫혔는데 body.no-scroll 이 남아 페이지가 굳는 일을 막는 안전망.
+ *  ② 일지 & AI — '영상 자세 비교'(MediaPipe Pose)를 기능째 걷어냄(승우 님 "빼자"). index.html 스크립트·
+ *     sw 프리캐시·log.js 입구·styles.css 전용 규칙·js/pose.js 삭제, CSP 에서 cdn.jsdelivr.net·
+ *     storage.googleapis.com·'wasm-unsafe-eval' 닫음. 코트 도구는 '코트 점수판' 한 칸.
+ *  ③ 커스텀 라켓 — 새 스트링 '에메랄드 나노(emerald_nano)' 2❤ 레어(98품목), 폰 바탕화면 팔레트까지.
+ *     supabase/heart-rpc-v1.188-all.sql(98품목) 가격표.
+ *   js·css 가 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261215-1). */
+var VERSION = 'bm-v1.188.0';
 var SHELL = [
   './',
   './index.html',
@@ -1258,7 +1274,6 @@ var SHELL = [
   './js/scoreboard.js',
   './js/timer.js',
   './js/report.js',
-  './js/pose.js',
   './js/safety.js',
   './js/sharecard.js',
   './js/sharevideo.js',

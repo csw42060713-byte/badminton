@@ -457,7 +457,8 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js');
     includes(sw, "'./js/safety.js'", 'sw.js 캐시');
-    includes(sw, "'./js/pose.js'", '기존 파일 그대로');
+    /* bm-v1.188.0 — 영상 자세 비교(js/pose.js)를 걷어냈습니다 */
+    excludes(sw, "'./js/pose.js'", '걷어낸 파일은 캐시 목록에도 없음');
     includes(sw, "'./js/views/my.js'", '기존 파일 그대로');
     var run = readRoot('test/run.js');
     includes(run, 'js/safety.js', '테스트 로드');
@@ -468,12 +469,12 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.187.0'", 'sw.js');
-    includes(app, "version: 'v1.187.0'", 'app.js');
-    includes(index, 'styles.css?v=20261214-4', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.187.0', 'TWA 이름');
-    eq(twa.appVersion, '1.187.0', 'TWA 버전');
-    eq(twa.appVersionCode, 183, 'TWA 코드');
+    includes(sw, "var VERSION = 'bm-v1.188.0'", 'sw.js');
+    includes(app, "version: 'v1.188.0'", 'app.js');
+    includes(index, 'styles.css?v=20261215-1', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.188.0', 'TWA 이름');
+    eq(twa.appVersion, '1.188.0', 'TWA 버전');
+    eq(twa.appVersionCode, 184, 'TWA 코드');
   });
 
   test('v1.55 스타일: 신고·차단·세부 기록 접기 스타일이 있다', function () {
