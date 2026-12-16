@@ -180,10 +180,10 @@
    * ========================================================= */
 
   test('12-14 ② 띄어쓰기: 요일이 붙은 날짜도 띄운다', function () {
-    eq(D.tidyDayGap('12/3(수)컨디션 6/10'), '12/3(수) · 컨디션 6/10', '요일 괄호 뒤');
-    eq(D.tidyDayGap('🏸 12/3(수)컨디션 6/10'), '🏸 12/3(수) · 컨디션 6/10', '이모지 앞');
+    eq(D.tidyDayGap('12/3(수)컨디션 6/10'), '12/3(수) 컨디션 6/10', '요일 괄호 뒤');
+    eq(D.tidyDayGap('🏸 12/3(수)컨디션 6/10'), '🏸 12/3(수) 컨디션 6/10', '이모지 앞');
     eq(D.tidyDayGap('12/3(수) 19:00에 쳤다'), '12/3(수) 19:00에 쳤다', '이미 띄어 있으면 그대로');
-    eq(D.tidyDayGap('12/3컨디션 6/10'), '12/3 · 컨디션 6/10', '요일 없는 옛 글도 그대로');
+    eq(D.tidyDayGap('12/3컨디션 6/10'), '12/3 컨디션 6/10', '요일 없는 옛 글도 그대로');
     eq(D.tidyDayGap('12/3'), '12/3', '날짜만');
     eq(D.tidyDayGap(''), '', '빈 글');
     eq(D.tidyDayGap(null), '', '값 없음');
@@ -196,9 +196,9 @@
     });
     var st = stateOf([post]);
     var html = BM.views.community.render(st);
-    includes(html, '12/3(수) · 컨디션 6/10', '화면에서 띄어 보임');
+    includes(html, '12/3(수) 컨디션 6/10', '화면에서 띄어 보임');
     excludes(html, '12/3(수)컨디션', '붙은 글자는 화면에 없음');
-    includes(D.groupNote(st.data.idx.byId['post-legacy']), '12/3(수) · 컨디션', '단체방 부제도 띄어 씀');
+    includes(D.groupNote(st.data.idx.byId['post-legacy']), '12/3(수) 컨디션', '단체방 부제도 띄어 씀');
   });
 
   test('12-14 ② 띄어쓰기: 지도 안 모집 카드도 tidyDayGap 을 쓴다', function () {
@@ -213,7 +213,7 @@
       var saved = store.actions.saveLog();
       var r = store.actions.logShareText(saved.entity.id);
       ok(r.ok, '본문 만들기');
-      includes(r.text, U.shortDay(saved.entity.date) + ' · ', '날짜 뒤 한 칸');
+      includes(r.text, U.shortDay(saved.entity.date) + ' ', '날짜 뒤 한 칸');
       excludes(r.text, U.shortDay(saved.entity.date) + '컨디션', '붙지 않는다');
       return store.flush();
     });
@@ -323,7 +323,7 @@
     var chunk = html.slice(Math.max(0, at - 120), at + 160);
     excludes(chunk, 'disabled', '잠기지 않음');
     includes(html, 'coachlock', '보내기·채팅은 그대로 잠금');
-    includes(html, '경력과 피드백 예시는 미리 볼 수', '체험 안내가 미리보기를 알려 줌');
+    includes(html, '경력·피드백 예시를 미리 보고', '체험 안내가 미리보기를 알려 줌');
   });
 
   test('12-14 ③ [오늘 일지 남기기]는 화면에 한 번만', function () {

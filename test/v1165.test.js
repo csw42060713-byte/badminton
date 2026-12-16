@@ -204,8 +204,9 @@
     withSession(null, function () {
       var html = BM.views.coach.playerCoachView(coachTabState());
       includes(html, 'data-coach-demo-note', '안내 자리');
-      includes(html, '체험 모드에서는 코치에게 보내기·답장 받기가 되지 않아요', '안내 문구');
-      includes(html, '로그인하면 일지 요약을 보내고 한 줄 피드백을 받을 수 있어요', '로그인하면 받을 수 있다');
+      includes(html, '체험 모드예요', '체험 모드임을 밝힘');
+      includes(html, '코치 소개 보기', '미리 볼 수 있는 길');
+      includes(html, '로그인하면 열려요', '로그인하면 열린다');
     });
   });
 
@@ -336,15 +337,15 @@
    * ========================================================= */
 
   test('v1.165 버전: sw · app · push · 3D · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.194.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.194.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.194.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.194.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-5', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.195.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.195.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.195.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.195.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-6', '스타일 캐시');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.194.0', 'TWA 이름');
-    eq(twa.appVersion, '1.194.0', 'TWA 버전');
-    eq(twa.appVersionCode, 190, 'TWA 코드');
+    eq(twa.appVersionName, '1.195.0', 'TWA 이름');
+    eq(twa.appVersion, '1.195.0', 'TWA 버전');
+    eq(twa.appVersionCode, 191, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1165.test.js', '테스트 목록');
     /* 12/9 코치 방 표시(coachAsk)와 이번 1:1 활동 표시(chatPresenceOf)가 함께 서야 합니다 */

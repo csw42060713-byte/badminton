@@ -243,14 +243,14 @@
   });
 
   test('12-07 커뮤니티: 날짜와 본문이 붙은 옛 글을 화면에서 띄운다', function () {
-    eq(D.tidyDayGap('12/3컨디션 6/10 · 아픈 곳 무릎'), '12/3 · 컨디션 6/10 · 아픈 곳 무릎', '붙은 날짜');
+    eq(D.tidyDayGap('12/3컨디션 6/10 · 아픈 곳 무릎'), '12/3 컨디션 6/10 · 아픈 곳 무릎', '붙은 날짜');
     eq(D.tidyDayGap('12/3 · 컨디션 6/10'), '12/3 · 컨디션 6/10', '이미 띄어 있으면 그대로');
     eq(D.tidyDayGap('12/3 21:18로 이겼다'), '12/3 21:18로 이겼다', '날짜 뒤가 띄어 있으면 그대로');
     eq(D.tidyDayGap('12/3'), '12/3', '날짜만');
     eq(D.tidyDayGap(''), '', '빈 글');
     eq(D.tidyDayGap(null), '', 'null');
     eq(D.tidyDayGap('오늘 12/3 컨디션'), '오늘 12/3 컨디션', '문장 가운데 날짜는 건드리지 않음');
-    eq(D.tidyDayGap('1/5컨디션 8/10'), '1/5 · 컨디션 8/10', '한 자리 월');
+    eq(D.tidyDayGap('1/5컨디션 8/10'), '1/5 컨디션 8/10', '한 자리 월');
   });
 
   test('12-07 커뮤니티: 옛 일지 공유 글이 글 카드에서 띄어 보인다', function () {
@@ -261,7 +261,7 @@
     }));
     var st = stateOf(rows, { ui: { tab: 'community' } });
     var html = BM.views.community.render(st);
-    includes(html, '12/3 · 컨디션 6/10 · 아픈 곳 무릎', '띄어서 보임');
+    includes(html, '12/3 컨디션 6/10 · 아픈 곳 무릎', '띄어서 보임');
     excludes(html, '12/3컨디션', '붙은 글자는 화면에 없음');
   });
 
@@ -269,7 +269,7 @@
     if (!hasNode) return;
     var src = readRoot('js/store.js');
     includes(src, "tail.push('컨디션 ' + e.cond + '/10')", '컨디션 조각');
-    includes(src, "return head + (tail.length ? ' · ' + tail.join(' · ') : '')", '구분점으로 이어 붙임');
+    includes(src, "return day + (rest.length ? ' ' + rest.join(' · ') : '')", '날짜 뒤 한 칸으로 이어 붙임');
   });
 
   /* =========================================================

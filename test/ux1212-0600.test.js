@@ -197,7 +197,7 @@
 
       var r = store.actions.fillRecentLogComposer();
       ok(r.ok, '불러오기 성공');
-      eq(r.text, U.shortDay(TODAY) + ' · 컨디션 6/10 · 아픈 곳 무릎', '띄어 쓴 요약');
+      eq(r.text, U.shortDay(TODAY) + ' 컨디션 6/10 · 아픈 곳 무릎', '띄어 쓴 요약');
       eq(store.state.ui.composer, r.text, '입력칸 글');
       eq(store.state.ui.composerTopic, '일지', '분류는 일지');
       eq(store.state.ui.shareFill, null, '공유 채우기 상태와 섞이지 않음');
@@ -281,18 +281,18 @@
       var saved = store.actions.saveLog();
       var r = store.actions.logShareText(saved.entity.id);
       ok(r.ok, '본문 만들기');
-      eq(r.text, U.shortDay(TODAY) + ' · 컨디션 6/10 · 아픈 곳 무릎', '날짜 · 본문');
+      eq(r.text, U.shortDay(TODAY) + ' 컨디션 6/10 · 아픈 곳 무릎', '날짜 본문');
       excludes(r.text, U.shortDay(TODAY) + '컨디션', '붙지 않는다');
       return store.flush();
     });
   });
 
   test('12-12 ③ 띄어쓰기: 옛 글도 화면에서 날짜 뒤를 띄운다', function () {
-    eq(D.tidyDayGap('12/3컨디션 6/10 · 아픈 곳 무릎'), '12/3 · 컨디션 6/10 · 아픈 곳 무릎', '맨 앞 날짜');
+    eq(D.tidyDayGap('12/3컨디션 6/10 · 아픈 곳 무릎'), '12/3 컨디션 6/10 · 아픈 곳 무릎', '맨 앞 날짜');
     eq(D.tidyDayGap('12/3 · 컨디션 6/10'), '12/3 · 컨디션 6/10', '이미 띄어 있으면 그대로');
     eq(D.tidyDayGap('12/3'), '12/3', '날짜만 있으면 그대로');
-    eq(D.tidyDayGap('12/3Condition 6/10'), '12/3 · Condition 6/10', '영문도 띄운다');
-    eq(D.tidyDayGap('🏸 12/3컨디션 6/10'), '🏸 12/3 · 컨디션 6/10', '앞에 이모지가 있어도');
+    eq(D.tidyDayGap('12/3Condition 6/10'), '12/3 Condition 6/10', '영문도 띄운다');
+    eq(D.tidyDayGap('🏸 12/3컨디션 6/10'), '🏸 12/3 컨디션 6/10', '앞에 이모지가 있어도');
     eq(D.tidyDayGap(''), '', '빈 글');
     eq(D.tidyDayGap(null), '', '값 없음');
   });
@@ -301,7 +301,7 @@
     return freshStore().then(function (store) {
       store.actions.createPost('12/3컨디션 6/10 · 아픈 곳 무릎', '일지');
       var html = BM.views.community.render(store.state);
-      includes(html, '12/3 · 컨디션 6/10 · 아픈 곳 무릎', '띄어서 보임');
+      includes(html, '12/3 컨디션 6/10 · 아픈 곳 무릎', '띄어서 보임');
       excludes(html, '12/3컨디션', '붙은 글자는 화면에 없음');
       return store.flush();
     });

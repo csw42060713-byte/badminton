@@ -49,7 +49,7 @@
     includes(html, 'data-gymrecform', '모집 글 쓰기 폼');
     includes(html, 'data-gymrec-level', '급수 칩 줄');
     includes(html, "<p class=\"rform__lab\">" + D.MEET.levelLabel + '</p>', '칩 이름은 모집 급수');
-    eq(countOf(html, 'data-gymrec-levelval='), D.MEET.levelChips.length, '커뮤니티와 같은 칩 수');
+    eq(countOf(html, 'data-gymrec-levelval='), D.MEET.levelChips.length + D.MEET.levelRanges.length, '커뮤니티와 같은 칩 수(단일 + 범위)');
     D.MEET.levelChips.forEach(function (lv) {
       includes(html, '>' + lv + '</button>', '칩 ' + lv);
     });

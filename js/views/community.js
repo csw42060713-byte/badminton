@@ -715,18 +715,26 @@
     });
   }
 
-  /* 모집 급수 칩 (2026-11-30) — 초심·D조·C조처럼 동호인이 가장 먼저 보는 조건.
-   *  · '무관'은 빈 값이 기본이라 눌러도 아무것도 안 적은 것과 같습니다.
-   *  · 같은 칩을 다시 누르면 지움. */
+  /* 모집 급수 칩 (2026-11-30 → 2026-12-16 점심 점검 ③) — 초심·D조·C조처럼 동호인이 가장 먼저 보는 조건.
+   *  · '무관'은 빈 값이 기본이라 눈러도 아무것도 안 적은 것과 같습니다.
+   *  · 2026-12-16 — 단일 급수 옆에 자주 구하는 인접 급수 범위(초심~D조 · D조~C조 · C조~B조 · B조~A조 이상)를
+   *    한 번에 누를 수 있는 칩으로 더합니다. 같은 칩을 다시 누르면 지움. */
   var LEVEL_CHIPS = (D.MEET && D.MEET.levelChips) || ['무관', '초심', 'D조', 'C조', 'B조', 'A조 이상'];
+  var LEVEL_RANGES = (D.MEET && D.MEET.levelRanges) || ['초심~D조', 'D조~C조', 'C조~B조', 'B조~A조 이상'];
   function levelChips(cur) {
     var v = String(cur || '');
-    return LEVEL_CHIPS.map(function (lv) {
+    var single = LEVEL_CHIPS.map(function (lv) {
       var val = lv === '무관' ? '' : lv;
       var on = val === v;
       return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '" data-vitelevel-val="' + U.esc(val) + '"' +
         ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(lv) + '</button>';
     }).join('');
+    var ranges = LEVEL_RANGES.map(function (rv) {
+      var on = rv === v;
+      return '<button type="button" class="chip chip--sm chip--range' + (on ? ' is-on' : '') + '" data-vitelevel-val="' + U.esc(rv) + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '" title="인접 급수 범위로 모집">' + U.esc(rv) + '</button>';
+    }).join('');
+    return single + '<span class="vitelevel__lab" aria-hidden="true">범위</span>' + ranges;
   }
 
   function syncLevelChips(root, val) {
@@ -1001,7 +1009,7 @@
       '<p class="vitewhen__out' + (m.when ? '' : ' is-empty') + '" data-vitewhen-out>' +
         (m.when ? '📅 ' + U.esc(m.when) : '날짜·시간을 고르면 여기에 한 줄로 정리돼요') + '</p>' +
       '</div>' +
-      '<div class="viteform__f viteform__f--wide"><span>' + U.esc(D.MEET.levelLabel) + ' <small>동호인이 먼저 보는 조건</small></span>' +
+      '<div class="viteform__f viteform__f--wide"><span>' + U.esc(D.MEET.levelLabel) + ' <small>동호인이 먼저 보는 조건 · 범위로도 골라요</small></span>' +
       '<div class="chips viteform__chips vitelevel" data-vitelevel>' + levelChips(m.level) + '</div>' +
       '</div>' +
       '<label class="viteform__f"><span>몇 명</span>' +

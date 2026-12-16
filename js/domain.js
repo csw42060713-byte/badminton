@@ -715,6 +715,10 @@
      *  · '무관'은 빈 값으로 정리해 카드에 따로 쓰지 않습니다(기본). */
     levelLabel: '모집 급수',
     levelChips: ['무관', '초심', 'D조', 'C조', 'B조', 'A조 이상'],
+    /* 2026-12-16 점심 점검 ③ — 동호회에서 자주 구하는 인접 급수 범위를 한 번에.
+     *  · 저장은 지금처럼 meet.level 글자 하나입니다('초심~D조' — 새 칸·새 행 없음).
+     *  · 낮은 급수 → 높은 급수 순서(초심 → A조 이상)로 적습니다. */
+    levelRanges: ['초심~D조', 'D조~C조', 'C조~B조', 'B조~A조 이상'],
     /* v1.43.0 — 바로 들어가던 '참여 문의'를 '참여 신청 → 수락'으로 바꿉니다 */
     applyLabel: '참여 신청',
     pendingLabel: '신청 대기 중',
@@ -734,12 +738,14 @@
     return POST_TOPICS.indexOf(s) >= 0 ? s : '자유';
   }
 
-  /* 날짜와 본문이 붙은 글을 읽기 좋게 (2026-12-07 저녁 점검 → 2026-12-12 아침 점검 ③)
+  /* 날짜와 본문이 붙은 글을 읽기 좋게 (2026-12-07 저녁 점검 → 2026-12-12 아침 점검 ③ → 2026-12-16 점심 점검 ②)
    *  옛 버전이 남긴 일지 공유 글은 '12/3컨디션 6/10 · 아픈 곳 무릎'처럼
-   *  날짜·본문 사이가 붙어 저장됐습니다(새 글은 '12/3 · 컨디션 …'로 나갑니다).
-   *  저장된 글자는 건드리지 않고, 화면에 그릴 때만 날짜 뒤에 구분점을 넣습니다.
+   *  날짜·본문 사이가 붙어 저장됐습니다(새 글은 '12/3 컨디션 6/10 …'로 나갑니다).
+   *  저장된 글자는 건드리지 않고, 화면에 그릴 때만 날짜 뒤에 한 칸을 띄웁니다.
    *  2026-12-12 — 날짜 앞에 이모지·기호가 짧게 붙은 글('🏸 12/3컨디션 …')도
-   *  같은 규칙으로 띄웁니다. */
+   *  같은 규칙으로 띄웁니다.
+   *  2026-12-16 — 날짜와 본문 사이를 구분점(' · ')이 아니라 자연스러운 띄어쓰기 한 칸으로
+   *  바꿉니다('12/3 컨디션 6/10'). */
   /* 2026-12-14 아침 점검 ② — 옛 글에는 요일이 붙은 날짜('12/3(수)컨디션')도 있습니다.
    * 요일 괄호가 붙은 날짜를 먼저 보고, 괄호 없는 날짜는 '(' 를 앞에 두지 않게 합니다
    * (그래야 '12/3(수) 19:00' 의 날짜와 요일 사이를 건드리지 않음). */
@@ -749,10 +755,10 @@
   var DAY_GAP_MARK = /^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2})(?=[^\s\d(])/;
   function tidyDayGap(text) {
     return String(text == null ? '' : text)
-      .replace(DAY_GAP_HEAD_WD, '$1 · ')
-      .replace(DAY_GAP_HEAD, '$1 · ')
-      .replace(DAY_GAP_MARK_WD, '$1$2 · ')
-      .replace(DAY_GAP_MARK, '$1$2 · ');
+      .replace(DAY_GAP_HEAD_WD, '$1 ')
+      .replace(DAY_GAP_HEAD, '$1 ')
+      .replace(DAY_GAP_MARK_WD, '$1$2 ')
+      .replace(DAY_GAP_MARK, '$1$2 ');
   }
 
   /* ---------- 커뮤니티 '체육관 후기' (bm-v1.79.0) ----------
@@ -831,6 +837,21 @@
     return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || MEET_MAX);
   }
 
+  /* 모집 급수 값 — 단일 급수(초심·D조…) 또는 인접 급수 범위(초심~D조…)
+   *  · '무관'·빈 값·모르는 값은 빈 문자열(적지 않음)로 정리합니다.
+   *  · 범위는 낮은 급수부터(초심 → A조 이상) 차례로 맞춥니다('D조~초심' → '초심~D조'). */
+  function meetLevelValue(v) {
+    var s = meetLine(v, 14);
+    if (!s || s === '무관') return '';
+    if (MEET.levelChips.indexOf(s) >= 0) return s;
+    var m = /^([^~]+?)\s*~\s*([^~]+)$/.exec(s);
+    if (!m) return '';
+    var a = m[1].trim(), b = m[2].trim();
+    var ia = MEET.levelChips.indexOf(a), ib = MEET.levelChips.indexOf(b);
+    if (ia <= 0 || ib <= 0 || ia === ib) return '';
+    return ia < ib ? a + '~' + b : b + '~' + a;
+  }
+
   function normalizeMeet(m) {
     var out = { when: '', place: '', cap: '', fee: '', level: '' };
     if (!m || typeof m !== 'object') return out;
@@ -838,9 +859,8 @@
     out.place = meetLine(m.place);
     /* 게스트비는 적은 그대로 둡니다 ('없음'도 하나의 값) */
     out.fee = meetLine(m.fee, MEET_FEE_MAX);
-    /* 모집 급수 — 정해 둔 칩 중 하나만, '무관'은 빈 값(=적지 않음) */
-    var lv = meetLine(m.level, 10);
-    out.level = (lv && lv !== '무관' && MEET.levelChips.indexOf(lv) >= 0) ? lv : '';
+    /* 모집 급수 — 정해 둔 단일 급수나 인접 급수 범위 하나, '무관'은 빈 값(=적지 않음) */
+    out.level = meetLevelValue(m.level);
     /* '몇 명'은 cap으로 적습니다. 다른 이름(max)으로 들어온 글도 같이 읽습니다. */
     var rawCap = (m.cap == null || m.cap === '') ? m.max : m.cap;
     var cap = String(rawCap == null ? '' : rawCap).replace(/[^0-9]/g, '').slice(0, 3);
@@ -4150,6 +4170,7 @@
     GYM_REVIEW: GYM_REVIEW, normalizeGymReview: normalizeGymReview, gymReviewFilled: gymReviewFilled,
     gymReviewOf: gymReviewOf, gymReviewText: gymReviewText, gymReviewBody: gymReviewBody,
     normalizeMeet: normalizeMeet, meetFilled: meetFilled, meetOf: meetOf, meetText: meetText, meetFeeText: meetFeeText,
+    meetLevelValue: meetLevelValue,
     meetCap: meetCap, meetMembers: meetMembers, meetStatus: meetStatus, meetEnded: meetEnded,
     /* 모집 일시 고르기 (bm-v1.48.0) */
     meetWhen: {
