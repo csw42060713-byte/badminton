@@ -5716,6 +5716,14 @@ body {
   margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line);
   font-size: 11px; line-height: 1.5; color: var(--muted);
 }
+/* 2026-12-15 06:00 점검 — 운동 시간을 안 적은 일지가 있을 때 그 사실을 숫자 바로 아래에 */
+.rpt__mnote { border-top: 0; padding-top: 0; margin-top: 8px; }
+.rpt__mnote b { font-weight: 900; color: var(--text-2); }
+/* 2026-12-15 06:00 점검 — 리포트 결과 글로 복사 · 이미지로 저장/공유 */
+.rpt__acts { display: flex; gap: 8px; margin: 10px 2px 0; }
+.rpt__act { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 10px; }
+.rpt__act .ico { width: 14px; height: 14px; margin-right: 5px; }
+.rpt__act[disabled] { opacity: 0.6; }
 /* bm-v1.151.0 — 경기 점수가 없을 때 바로 일지 작성으로 */
 .rpt__golog { margin-top: 10px; }
 .rpt__golog .ico { width: 14px; height: 14px; margin-right: 5px; }
@@ -8628,6 +8636,12 @@ body {
 }
 .rkstage__m.is-on { background: var(--accent); color: var(--accent-ink); }
 .rkstage__m:active { transform: scale(0.96); }
+/* 2026-12-15 06:00 점검 — [⚡ 스매시]·[🎨 꾸미기] 아래 한 줄: 지금 모드에서 톡 치면 무엇이 바뀌는지 */
+.rkstage__tip {
+  margin: 0 10px 8px; font-size: 10.4px; font-weight: 600; line-height: 1.45;
+  letter-spacing: -0.1px; color: rgba(247,255,223,0.58);
+}
+.rk3d.is-full .rkstage__tip { display: none; }
 .rkstage__go {
   margin-left: auto; flex: none; min-height: 32px; padding: 0 12px;
   border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
