@@ -640,7 +640,9 @@
               ' title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('lock') + '1:1 채팅' +
               (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>'
             : '<span class="coachcard__note">채팅은 승인된 코치와만 열립니다</span>') +
-          '<span class="coachcard__note coachcard__note--lock">MY › 계정에서 로그인하면 열려요</span>'
+          '<button type="button" class="coachcard__note coachcard__note--lock coachcard__login" data-coach-login' +
+            ' aria-label="로그인 화면으로 이동 · MY 계정에서 로그인하면 열려요">' +
+            UI.icon('lock') + '<span>MY › 계정에서 로그인하면 열려요</span>' + UI.icon('arrow', 'coachcard__login-ar') + '</button>'
         : '<button type="button" class="btn btn--primary btn--sm" data-coach-ask="' + key + '" title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다">' + UI.icon('spark') + '피드백 요청</button>' +
           (canChat
             ? '<button type="button" class="btn btn--ghost btn--sm" data-coach-chat="' + key + '" title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('community') + '1:1 채팅' +
@@ -703,21 +705,18 @@
     var coaches = coachesOf(state);
     /* 2026-12-06 저녁 점검 — 안내가 '일지를 남기면 코치가 한 줄 남겨요'처럼 자동으로 달리는 것처럼
      *  읽혔지만, 실제로는 [피드백 요청]을 눌러 최근 일지 요약이 채워진 1:1 채팅을 여는 흐름입니다.
-     *  · 이미 일지가 있으면 '새 일지를 꼭 써야 하는 것처럼' 보이지 않게 문장을 바꿉니다. */
+     *  · 이미 일지가 있으면 '새 일지를 꼭 써야 하는 것처럼' 보이지 않게 문장을 바꿉니다.
+     *  2026-12-16 점심 점검 ① — 사용법·체험 모드 안내가 4줄 연속으로 겹쳐 코치 카드가 한참
+     *  아래로 밀렸습니다. 사용법은 한 줄로 줄이고, 체험 모드 안내도 한 줄만 남깁니다. */
     var hasLog = (state.data.records || []).length > 0;
     return '<section class="card card--coach">' +
       '<header class="card__head"><h2>' + UI.icon('coach') + '코치에게 피드백 받기</h2>' +
       (coaches.length ? '<span class="muted sm">코치 ' + coaches.length + '명</span>' : '') + '</header>' +
-      '<p class="coachintro">' + (hasLog
-        ? '이미 남긴 일지로 바로 요청할 수 있어요. 아래 코치 카드의 <b>피드백 요청</b>을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열립니다.'
-        : '일지를 남긴 뒤 아래 코치 카드의 <b>피드백 요청</b>을 누르면, 최근 일지 요약이 담긴 1:1 채팅이 열립니다.') + '</p>' +
-      '<p class="coachflow">일지 남기기 <i>→</i> 피드백 요청 <i>→</i> 코치 1:1 채팅</p>' +
-      '<p class="coachnote">' + UI.icon('spark') + '<span><b>[피드백 요청]</b> 최근 일지 요약을 채운 채 1:1 채팅을 열어요 · <b>[1:1 채팅]</b> 그 대화를 이어서 봐요</span></p>' +
-      /* bm-v1.163.0 — 체험 모드에서는 실제 코치에게 전달·답장이 없다는 걸 누르기 전에 밝혀 둡니다 */
-      /* 2026-12-14 아침 점검 ③ — 잠긴 단추만 있는 모드에서도 코치 소개(경력·피드백 예시)는 들여다볼 수 있다는 걸 같이 알립니다 */
       (guestNow()
-        ? '<p class="coachnote coachnote--demo" data-coach-demo-note><span>체험 모드에서는 코치에게 보내기·답장 받기가 되지 않아요. 아래 <b>코치 소개 보기</b>로 경력과 피드백 예시는 미리 볼 수 있고, 로그인하면 일지 요약을 보내고 한 줄 피드백을 받을 수 있어요.</span></p>'
-        : '') +
+        ? '<p class="coachnote coachnote--demo" data-coach-demo-note><span><b>체험 모드예요</b> · <b>코치 소개 보기</b>로 경력·피드백 예시를 미리 보고, 로그인하면 열려요.</span></p>'
+        : '<p class="coachintro">' + (hasLog
+            ? '이미 남긴 일지로 바로 요청할 수 있어요 · 카드의 <b>피드백 요청</b>을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열립니다.'
+            : '일지를 남긴 뒤 카드의 <b>피드백 요청</b>을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열립니다.') + '</p>') +
       '<button class="btn btn--primary btn--big mt16" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>' +
       (coaches.length
         ? '<ul class="coachcards mt16">' + coaches.slice(0, 6).map(function (c) { return coachCard(c, state); }).join('') + '</ul>'
@@ -924,6 +923,16 @@
           ev.preventDefault();
           openCoachView(cview.getAttribute('data-coach-view'), ctx);
           UI.haptic(6);
+          return;
+        }
+
+        /* 2026-12-16 점심 점검 ① — 체험 모드 잠금 안내를 누르면 로그인 화면으로 바로.
+         *  MY › 계정의 [로그인]과 같은 동작(시작 화면 로그인 게이트)입니다. */
+        if (ev.target.closest('[data-coach-login]')) {
+          ev.preventDefault();
+          UI.haptic(6);
+          if (ctx.signOut) ctx.signOut();
+          else if (ctx.actions && ctx.actions.setTab) ctx.actions.setTab('my');
           return;
         }
 

@@ -399,12 +399,19 @@
    *  · 같은 칩(무관·초심·D조·C조·B조 이상)을 원터치로 — 한 개만 켜지고, 같은 칩을 다시 누르면 풀립니다. */
   function recruitLevelChips(cur) {
     var v = String(cur || '');
-    return D.MEET.levelChips.map(function (lv) {
+    var single = D.MEET.levelChips.map(function (lv) {
       var val = lv === '무관' ? '' : lv;
       var on = val === v;
       return '<button type="button" class="mchip' + (on ? ' is-on' : '') + '" data-gymrec-levelval="' + U.esc(val) + '"' +
         ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(lv) + '</button>';
     }).join('');
+    /* 2026-12-16 점심 점검 ③ — 인접 급수 범위 칩(초심~D조 · D조~C조 · C조~B조 · B조~A조 이상) */
+    var ranges = (D.MEET.levelRanges || []).map(function (rv) {
+      var on = rv === v;
+      return '<button type="button" class="mchip mchip--range' + (on ? ' is-on' : '') + '" data-gymrec-levelval="' + U.esc(rv) + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(rv) + '</button>';
+    }).join('');
+    return single + '<span class="rform__lab-inline" aria-hidden="true">범위</span>' + ranges;
   }
 
   function recruitFormHtml(m) {

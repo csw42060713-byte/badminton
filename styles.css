@@ -11410,3 +11410,27 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 }
 .coachview__hint .ico { width: 12px; height: 12px; margin-top: 2px; flex: 0 0 auto; }
 .coachview__hint--lock { color: var(--text-2); font-weight: 700; }
+
+/* ============================================================
+ * 2026-12-16 점심 점검 — 로컬 미리보기
+ *  ① 코치 체험 모드: 잠긴 단추 아래 안내를 누를 수 있는 로그인 링크로
+ *  ③ 게스트 모집: 모집 급수 범위 칩(초심~D조 · D조~C조 · C조~B조 …)
+ * ============================================================ */
+.coachcard__login {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  width: 100%; min-height: 34px; padding: 5px 10px; margin-top: 2px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font: inherit; font-size: 11.5px; font-weight: 800; line-height: 1.4;
+  color: var(--text-2); cursor: pointer; text-align: center;
+}
+.coachcard__login .ico { width: 12px; height: 12px; flex: none; color: var(--accent); }
+.coachcard__login .coachcard__login-ar { margin-left: -1px; }
+.coachcard__login:active { transform: scale(0.99); }
+.vitelevel__lab, .rform__lab-inline {
+  align-self: center; margin-left: 2px; padding-left: 8px;
+  border-left: 1px solid var(--line); font-size: 10.5px; font-weight: 800;
+  line-height: 1.2; color: var(--muted);
+}
+.chip--range, .mchip--range { border-style: dashed; }
+.chip--range.is-on, .mchip--range.is-on { border-style: solid; }

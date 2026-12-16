@@ -792,17 +792,19 @@
     function shareTextOf(e) {
       var games = (e.games && e.games.length) ? e.games : (e.score ? [e.score] : []);
       var sum = D.gamesSummary(games);
+      /* 2026-12-16 점심 점검 ② — 날짜 뒤에는 구분점이 아니라 자연스러운 띄어쓰기 한 칸.
+       *  '12/3컨디션 …'처럼 붙던 자리를 '12/3 컨디션 6/10 · 아픈 곳 무릎'으로 씁니다. */
       var head = [U.shortDay(e.date || U.ymd()), (e.minutes ? e.minutes + '분' : ''),
-        ((e.done || []).join('·'))].filter(Boolean).join(' · ');
+        ((e.done || []).join('·'))].filter(Boolean);
+      var day = head.shift() || '';
       var tail = [];
       if (sum.count) {
         tail.push(sum.count + '경기 ' + sum.wins + '승 ' + sum.losses + '패' + (sum.draws ? ' ' + sum.draws + '무' : ''));
       }
       if (e.cond) tail.push('컨디션 ' + e.cond + '/10');
       if (e.pain && e.pain.length) tail.push('아픈 곳 ' + e.pain.join('·'));
-      /* 2026-12-04 — 날짜와 본문이 줄바꿈 없이 "12/3컨디션 …"으로 붙어 보이던 문제.
-       *  한 줄에 ' · '로 이어 적어, 글로 옮겨도 띄어쓰기가 빠지지 않게 합니다. */
-      return head + (tail.length ? ' · ' + tail.join(' · ') : '');
+      var rest = head.concat(tail);
+      return day + (rest.length ? ' ' + rest.join(' · ') : '');
     }
 
     /* 공유할 일지의 본문 글만 만들기 — 아직 올리지 않습니다(커뮤니티 입력칸 미리보기). */

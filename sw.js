@@ -1294,7 +1294,18 @@
  *   ② 근거 — Faude 2007 Eur J Appl Physiol · Green 2023 Sports · Edel 2024 Eur J Sport Sci ·
  *     Edel 2023 Front Physiol · Gómez 2020 PLoS ONE (자세한 수치는 js/ai.js INTERVAL_PACE 주석).
  *   js 가 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261216-5). */
-var VERSION = 'bm-v1.194.0';
+/* bm-v1.195.0 (2026-12-16 저녁 · 12/16 점심 동호인 사용성 점검 3건 반영 · 승우 님 bm-v1.194.0 그대로)
+ *   ① 코치 탭 — 상단에 네 줄로 겹치던 안내(소개 문단·흐름 줄·사용법 줄·체험 모드 안내)를 한 줄로 걷어내
+ *      코치 카드가 첫 화면에 바로 서고, 체험 모드의 잠긴 단추 아래 안내('MY › 계정에서 로그인하면 열려요')를
+ *      누를 수 있는 로그인 링크로 바꿔 누르면 로그인 화면으로 갑니다(js/views/coach.js · styles.css).
+ *   ② 커뮤니티 일지 공유 글 — 날짜와 본문 사이를 구분점('12/3 · 컨디션')이 아니라 자연스러운 띄어쓰기
+ *      한 칸('12/3 컨디션 6/10')으로 씁니다. 옛 버전이 '12/3컨디션'으로 붙여 남긴 글도 화면에서만 띄웁니다
+ *      (js/store.js shareTextOf · js/domain.js tidyDayGap).
+ *   ③ 게스트 모집 급수 — 단일 급수 칩 옆에 자주 구하는 인접 급수 범위(초심~D조 · D조~C조 · C조~B조 ·
+ *      B조~A조 이상)를 dashed 칩으로 더했습니다. 저장은 지금처럼 글자 하나('D조~C조')이고 카드에도 그대로
+ *      보입니다(js/domain.js MEET.levelRanges · meetLevelValue, js/views/community.js·gyms.js).
+ *   js·css 가 모두 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261216-6). */
+var VERSION = 'bm-v1.195.0';
 var SHELL = [
   './',
   './index.html',
