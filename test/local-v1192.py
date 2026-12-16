@@ -286,15 +286,65 @@ def run():
             check(f'{tag} 일지: 코트 도구는 점수판 1칸', log['tools'] == 1, log['tools'])
             check(f'{tag} 일지: 가로 넘침 0', log['overflow'] <= 0, log['overflow'])
 
-            page.evaluate("() => { location.hash = '#/gyms'; }")
-            page.wait_for_timeout(1400)
+            page.evaluate("() => BM.views.gyms.open(BM.app.ctx)")
+            page.wait_for_timeout(1800)
             radius = page.evaluate(r"""() => {
               const b = document.querySelector('[data-gym-radius]');
+              const all = document.querySelectorAll('[data-gym-open]').length;
               return { has: !!b, pressed: b ? b.getAttribute('aria-pressed') : null,
-                       label: b ? b.textContent.replace(/\s+/g, ' ').trim() : null,
+                       label: b ? b.textContent.replace(/\s+/g, ' ').trim() : null, cards: all,
                        overflow: document.documentElement.scrollWidth - window.innerWidth };
             }""")
-            check(f'{tag} 지도: 전국 토글 aria-pressed 가 처음 false', (not radius['has']) or radius['pressed'] == 'false', radius)
+            check(f'{tag} 지도: 전국 토글 aria-pressed 가 처음 false',
+                  radius['has'] and radius['pressed'] == 'false', radius)
+            pressed2 = page.evaluate(r"""() => {
+              const b = document.querySelector('[data-gym-radius]');
+              if (!b) return null;
+              b.click();
+              return true;
+            }""")
+            page.wait_for_timeout(900)
+            radius2 = page.evaluate(r"""() => {
+              const b = document.querySelector('[data-gym-radius]');
+              return b ? { pressed: b.getAttribute('aria-pressed'), label: b.textContent.replace(/\s+/g, ' ').trim() } : null;
+            }""")
+            check(f'{tag} 지도: 펼치면 aria-pressed 가 true (반경 N곳 모두 보기)',
+                  pressed2 and radius2 and radius2['pressed'] == 'true', radius2)
+            page.evaluate(r"""() => { const b = document.querySelector('[data-gym-radius]'); if (b) b.click(); }""")
+            page.wait_for_timeout(800)
+            radius3 = page.evaluate(r"""() => {
+              const b = document.querySelector('[data-gym-radius]');
+              return b ? b.getAttribute('aria-pressed') : null;
+            }""")
+            check(f'{tag} 지도: 다시 접으면 aria-pressed 가 false', radius3 == 'false', radius3)
+            # 모집 글 쓰기 폼의 '모집 급수' 칩 — 한 개만 켜지고 같은 칩을 누르면 풀림
+            page.evaluate(r"""() => { const b = document.querySelector('[data-gym-recruit-new]'); if (b) b.click(); }""")
+            page.wait_for_timeout(900)
+            lvl1 = page.evaluate(r"""() => {
+              const chips = [...document.querySelectorAll('[data-gymrec-levelval]')];
+              if (!chips.length) return null;
+              chips[2].click();
+              return { count: chips.length, first: chips[0].textContent.trim(),
+                       label: chips[2].textContent.trim() };
+            }""")
+            page.wait_for_timeout(500)
+            on1 = page.evaluate(r"""() => {
+              const chips = [...document.querySelectorAll('[data-gymrec-levelval]')];
+              return { on: chips.filter(n => n.getAttribute('aria-pressed') === 'true').map(n => n.textContent.trim()) };
+            }""")['on']
+            page.evaluate(r"""() => { const chips = [...document.querySelectorAll('[data-gymrec-levelval]')]; if (chips[2]) chips[2].click(); }""")
+            page.wait_for_timeout(500)
+            on2 = page.evaluate(r"""() => {
+              const chips = [...document.querySelectorAll('[data-gymrec-levelval]')];
+              return { on: chips.filter(n => n.getAttribute('aria-pressed') === 'true').map(n => n.textContent.trim()) };
+            }""")['on']
+            lvl = dict(lvl1 or {})
+            lvl['on1'] = on1
+            lvl['on2'] = on2
+            check(f'{tag} 지도: 모집 급수 칩 6개(무관·초심·D조·C조·B조·A조 이상)',
+                  lvl and lvl['count'] == 6 and lvl['first'] == '무관', lvl)
+            check(f'{tag} 지도: 급수 칩은 한 개만 켜지고, 같은 칩을 다시 누르면 풀려 무관으로 돌아간다',
+                  bool(lvl) and on1 == ['D조'] and on2 == ['무관'], f"D조 누름={on1} · 다시 누름={on2}")
             check(f'{tag} 지도: 가로 넘침 0', radius['overflow'] <= 0, radius['overflow'])
 
             page.evaluate("() => { location.hash = '#/community'; }")

@@ -618,8 +618,9 @@
     var body = col.locked
       ? '내 라켓 파츠 <b>' + col.owned + '</b>/' + col.total + ' 보유 · 다 열려면 하트 <b>' + col.hearts + '개</b>'
       : '내 라켓 파츠 <b>' + col.total + '개</b>를 모두 모았어요';
+    /* 한 줄짜리 안내라 아이콘 없이 글자만 — 좁은 화면에서도 줄이 갈라지지 않습니다 */
     return '<p class="hint racketcol" data-racket-col="' + col.owned + '/' + col.total + '">' +
-      UI.icon('heart') + '<span>' + body + '</span></p>';
+      '<span>' + body + '</span></p>';
   }
 
   function heartCard(hearts) {
