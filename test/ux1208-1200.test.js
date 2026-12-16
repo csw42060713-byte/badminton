@@ -72,20 +72,15 @@
     includes(css, '.rkpart__pv { font-style: normal; font-weight: 700; color: var(--muted); }', '미리보기 라벨 스타일');
   });
 
-  test('12-08 12:00 ① 잠긴 칸이 있는 탭에만 미리보기 규칙 한 줄', function () {
+  test('12-08 12:00 ① 잠긴 미리보기 규칙은 화면에 한 줄 (12/15 — 바디·파츠가 함께 쓰는 한 줄)', function () {
     var html = RC.sheetBody(stateOf());
-    includes(groupOf(html, 'frame'), 'data-rk-pv-hint', '잠긴 칸이 있는 프레임 탭에 안내');
-    includes(groupOf(html, 'frame'), '첫 탭 = 3D 미리보기(하트 그대로)', '무엇이 먼저인지 한 줄로');
-    /* 이미 다 연 파츠만 있는 탭에는 붙이지 않습니다 */
-    var open = stateOf();
-    var all = ['frame:carbon', 'frame:white', 'frame:navy', 'frame:red', 'frame:onyx', 'frame:gold',
-      'frame:ice', 'frame:emerald', 'frame:violet', 'frame:rose', 'frame:teal', 'frame:copper',
-      'frame:silver', 'frame:forest', 'frame:celestia'];
-    open.me.theme.gear.custom.unlocked = all;
-    var html2 = RC.sheetBody(open);
-    /* 프레임 말고 다른 탭(거트)도 전부 연 상태로 만들어야 하므로 여기선 프레임만 확인 */
-    excludes((html2.match(/data-rk-group="frame"[\s\S]*?data-rk-group="/) || [''])[0], 'data-rk-pv-hint',
-      '모두 연 탭에는 안내 없음');
+    /* 2026-12-15 06:00 점검 — 예전엔 바디 칸 위와 프레임 탭 위에 같은 안내가 두 번 나왔습니다 */
+    eq((html.match(/data-rk-pv-hint/g) || []).length, 1, '안내는 화면당 한 번');
+    includes(html, '첫 탭 = 3D 미리보기(하트 그대로)', '무엇이 먼저인지 한 줄로');
+    includes(html, '잠긴 바디·파츠는 먼저 입어 볼 수 있어요', '바디·파츠를 함께 말한다');
+    includes(groupOf(html, 'frame'), CARBON, '프레임 탭 칸은 그대로');
+    excludes(groupOf(html, 'frame'), 'data-rk-pv-hint', '탭 안에는 안내를 또 붙이지 않는다');
+    excludes(groupOf(html, 'grip'), 'data-rk-pv-hint', '다른 탭도 마찬가지');
   });
 
   test('12-08 12:00 ① 미리보기: 3D에만 얹고 저장값·해금 목록은 그대로', function () {

@@ -1,5 +1,5 @@
 /* ============================================================
- * heart-rpc-v1.191-all.sql — bm-v1.191.0
+ * heart-rpc-v1.192-all.sql — bm-v1.192.0
  *
  *   ① bm_racket_price — 새 그립 1종의 하트 가격 추가
  *      · 그립 코발트 타월(cobalt_towel) 2 ❤  (레어 · 딥 코발트 타월 오버그립)
@@ -146,7 +146,7 @@ returns int language sql immutable set search_path = public as $$
     when 'grip:royalaurora' then 4 -- bm-v1.108.0 👑 로열 오로라 (최상위)
     when 'grip:neon2tone' then 2   -- bm-v1.119.0 네온 투톤 (대각선 두 색)
     when 'grip:mintcushion' then 2 -- bm-v1.164.0 민트 쿠션 (말랑한 민트 논슬립 오버그립)
-    when 'grip:cobalt_towel' then 2 -- bm-v1.191.0 코발트 타월 (딥 코발트 타월 오버그립)
+    when 'grip:cobalt_towel' then 2 -- bm-v1.192.0 코발트 타월 (딥 코발트 타월 오버그립)
     -- 스텐실
     when 'stencil:none'   then 0
     when 'stencil:x'      then 2

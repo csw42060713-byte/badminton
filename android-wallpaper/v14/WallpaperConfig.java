@@ -423,7 +423,7 @@ public final class WallpaperConfig {
         GRIPS.put("neon2tone", 0xFFC6F24E);
         /* bm-v1.164.0 — 민트 쿠션: 산뜻한 민트 오버그립(웹앱 PARTS.grip 과 같은 색) */
         GRIPS.put("mintcushion", 0xFF7FE3C4);
-        GRIPS.put("cobalt_towel", 0xFF2356B8);   /* bm-v1.191.0 — 코발트 타월(딥 코발트 오버그립) */
+        GRIPS.put("cobalt_towel", 0xFF2356B8);   /* bm-v1.192.0 — 코발트 타월(딥 코발트 오버그립) */
 
         /* 스텐실 7종 (none 은 색 없음) */
         STENCILS.put("none", 0);
@@ -461,7 +461,7 @@ public final class WallpaperConfig {
         GRIP_WEAVE.put("twotone", "twotone");
         GRIP_WEAVE.put("neon2tone", "diag");
         GRIP_WEAVE.put("mintcushion", "towel");   /* bm-v1.164.0 민트 쿠션 — 말랑한 쿠션 결(타월) */
-        GRIP_WEAVE.put("cobalt_towel", "towel");   /* bm-v1.191.0 코발트 타월 — 같은 보풀 결 */
+        GRIP_WEAVE.put("cobalt_towel", "towel");   /* bm-v1.192.0 코발트 타월 — 같은 보풀 결 */
         GRIP_WEAVE.put("gold", "perf");
         GRIP_WEAVE.put("ice", "perf");
         GRIP_WEAVE.put("violet", "perf");

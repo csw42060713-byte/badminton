@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1216-0900.test.js — bm-v1.191.0 (2026-12-16 오전)
+ * test/ux1216-0900.test.js — bm-v1.192.0 (2026-12-16 오전)
  *
  *   ① Day 27 코딩 팁 — 파일·역할 분리(Modularize)
  *      js/views/my.js 안에서 화면 그리기와 섞여 있던 순수 계산·요약을 js/my-logic.js 로 옮겼습니다.
@@ -8,7 +8,7 @@
  *      · 화면 결과는 예전 그대로(하트 카드 게이지·N/5·전체 내역·부스트·연속 출석 줄)
  *   ② 새 그립 '코발트 타월(cobalt_towel)' — 딥 코발트(#2356b8) · 2❤ 레어 · 타월 결 · 99품목
  *      · 2D 미니 라켓 · 공유 카드 캔버스 · 폰 바탕화면(웹 config + Java 두 벌) · 서버 가격표 1:1
- *   ③ 버전 — sw bm-v1.191.0 · app/push v1.191.0 · 3D REV 1.191.0 · TWA 1.191.0(187) · 테스트 목록
+ *   ③ 버전 — sw bm-v1.192.0 · app/push v1.192.0 · 3D REV 1.192.0 · TWA 1.192.0(187) · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -35,8 +35,8 @@
   var ME = 'u_1216_me';
   var CUSTOM = {
     body: 'power77', frame: 'forest', string: 'emerald_nano', grip: 'cobalt_towel',
-    stencil: 'emerald_crest', charm: 'wing_tag', effect: 'flare', initial: '',
-    unlocked: ['frame:forest', 'string:emerald_nano', 'grip:cobalt_towel', 'stencil:emerald_crest', 'charm:wing_tag', 'effect:flare']
+    stencil: 'emerald_crest', charm: 'wing_tag', effect: 'fire', initial: '',
+    unlocked: ['frame:forest', 'string:emerald_nano', 'grip:cobalt_towel', 'stencil:emerald_crest', 'charm:wing_tag', 'effect:fire']
   };
 
   /* 하트 카드에 쓰는 값 — js/domain.js heartStatus() 와 같은 모양 */
@@ -92,7 +92,7 @@
    * 1. Day 27 — 계산은 js/my-logic.js, 화면은 js/views/my.js
    * ========================================================= */
 
-  test('v1.191 모듈화: 계산·요약은 js/my-logic.js 한 곳에 있고 DOM·저장소를 만지지 않는다', function () {
+  test('v1.192 모듈화: 계산·요약은 js/my-logic.js 한 곳에 있고 DOM·저장소를 만지지 않는다', function () {
     if (!hasNode) return;
     ok(exists('js/my-logic.js'), '새 파일');
     var src = readRoot('js/my-logic.js');
@@ -110,7 +110,7 @@
     excludes(src, 'fetch(', '통신 없음');
   });
 
-  test('v1.191 모듈화: js/views/my.js 는 계산을 L 에게 맡기고 옮긴 본문을 다시 갖고 있지 않다', function () {
+  test('v1.192 모듈화: js/views/my.js 는 계산을 L 에게 맡기고 옮긴 본문을 다시 갖고 있지 않다', function () {
     if (!hasNode) return;
     var my = readRoot('js/views/my.js');
     includes(my, 'var L = BM.myLogic || {};', '계산 파일을 쓴다');
@@ -130,7 +130,7 @@
     excludes(my, 'missing.push(', '비어 있는 항목 판정 본문 없음');
   });
 
-  test('v1.191 모듈화: 새 파일이 index.html·서비스워커·테스트 목록에 빠짐없이 들어 있다', function () {
+  test('v1.192 모듈화: 새 파일이 index.html·서비스워커·테스트 목록에 빠짐없이 들어 있다', function () {
     if (!hasNode) return;
     var html = readRoot('index.html');
     var iLogic = html.indexOf('js/my-logic.js');
@@ -145,7 +145,7 @@
    * 2. 옮긴 계산 — 값이 예전 그대로인지 하나씩
    * ========================================================= */
 
-  test('v1.191 하트 한도: 오늘 광고 2/5 → 40% · 남은 3회 · 다음 광고까지 N초', function () {
+  test('v1.192 하트 한도: 오늘 광고 2/5 → 40% · 남은 3회 · 다음 광고까지 N초', function () {
     var lim = L.heartLimits(heartsOf());
     eq(lim.adPct, 40, '게이지 40%');
     eq(lim.adStat, '2/5', '오늘 광고 칸');
@@ -162,7 +162,7 @@
     eq(L.heartLimits(null).adStat, 'undefined/undefined', '값이 없어도 멈추지 않는다');
   });
 
-  test('v1.191 하트 원장: 그릴 수 있는 줄만 골라 3줄, 적립·소모 합계를 센다', function () {
+  test('v1.192 하트 원장: 그릴 수 있는 줄만 골라 3줄, 적립·소모 합계를 센다', function () {
     var hist = [
       { label: '광고', delta: 2, kind: 'ad', at: '2026-12-16 09:00' },
       null,
@@ -186,7 +186,7 @@
     eq(L.ledgerSummary(null).count, 0, '없으면 0');
   });
 
-  test('v1.191 하트 카드: 게이지·N/5·전체 내역·최근 3줄이 예전 그대로 그려진다', function () {
+  test('v1.192 하트 카드: 게이지·N/5·전체 내역·최근 3줄이 예전 그대로 그려진다', function () {
     var hist = [];
     for (var i = 0; i < 6; i++) hist.push({ label: '광고', delta: 1, kind: 'ad', at: '2026-12-16 09:0' + i });
     var html = BM.views.my.heartCard(heartsOf({ history: hist }));
@@ -200,7 +200,7 @@
     excludes(small, '전체 내역', '3건 이하면 단추 없음');
   });
 
-  test('v1.191 부스트: 출석·광고 +1→+2 · 하루 최대 +6개 문구가 규칙값 그대로', function () {
+  test('v1.192 부스트: 출석·광고 +1→+2 · 하루 최대 +6개 문구가 규칙값 그대로', function () {
     var g = L.boostGain(heartsOf());
     eq(g.checkin, 1, '출석 1');
     eq(g.checkinTo, 2, '출석 2');
@@ -216,7 +216,7 @@
     includes(html, '하루 최대 +6개', '카드 안 상한');
   });
 
-  test('v1.191 연속 출석·후기 좋아요 문구가 예전 그대로', function () {
+  test('v1.192 연속 출석·후기 좋아요 문구가 예전 그대로', function () {
     eq(L.streakText({ checkinStreak: 0 }), '출석을 이어 가면 3·7·14일 꾸미기와 30일 챔피언 배지가 무료로 열려요', '출석 전');
     eq(L.streakText({ checkinStreak: 4, streakNext: { days: 7, left: 3, label: '프레임 무료' } }),
       '4일 연속 출석 중 · 7일까지 3일 (프레임 무료)', '연속 중');
@@ -230,7 +230,7 @@
     eq(BM.views.my.streakLine({ checkinStreak: 0 }), L.streakText({ checkinStreak: 0 }), 'streakLine 그대로');
   });
 
-  test('v1.191 매칭 빈 항목·잔액 판단이 예전 그대로', function () {
+  test('v1.192 매칭 빈 항목·잔액 판단이 예전 그대로', function () {
     eq(L.missingFields({}).join(','), '실력,종목,성별,플레이 스타일,활동 지역,체육관', '모두 비면 여섯');
     eq(L.missingFields({ level: 'C조', discipline: '복식', gender: '비공개', style: '공격형', region: '서울', club: '나래울' }).join(','),
       '성별', '성별 비공개만 남음');
@@ -246,7 +246,7 @@
     eq(L.afford(undefined, 2).short, 2, '값이 없으면 0으로');
   });
 
-  test('v1.191 라켓 집계: 99품목 중 기본 7개 · 코발트 타월을 열면 8개 · 남은 하트 합계', function () {
+  test('v1.192 라켓 집계: 99품목 중 기본 7개 · 코발트 타월을 열면 8개 · 남은 하트 합계', function () {
     var base = L.racketCollection(RC.blankCustom(), RC);
     eq(base.total, 99, '앱 99품목');
     eq(base.owned, 7, '기본 파츠·바디·모션 무료분');
@@ -263,7 +263,7 @@
     eq(L.racketCollection(RC.blankCustom(), null).total, 99, '같은 값');
   });
 
-  test('v1.191 MY 첫 화면: 게임 입구 아래에 라켓 파츠 한 줄이 서고, 다 모으면 그렇게 말한다', function () {
+  test('v1.192 MY 첫 화면: 게임 입구 아래에 라켓 파츠 한 줄이 서고, 다 모으면 그렇게 말한다', function () {
     var html = BM.views.my.render(stateOf());
     includes(html, 'data-racket-col="13/99"', '몇 개 중 몇 개');
     includes(html, '내 라켓 파츠 <b>13</b>/99 보유', '보유 줄');
@@ -295,7 +295,7 @@
    * 3. 새 그립 — 코발트 타월(cobalt_towel)
    * ========================================================= */
 
-  test('v1.191 코발트 타월: 딥 코발트(#2356b8) · 2❤ 레어 · 타월 결 · 그립 21번째', function () {
+  test('v1.192 코발트 타월: 딥 코발트(#2356b8) · 2❤ 레어 · 타월 결 · 그립 21번째', function () {
     var list = RC.itemsOf('grip');
     eq(list.length, 21, '그립 21종');
     var it = RC.itemOf('grip', 'cobalt_towel');
@@ -317,7 +317,7 @@
     eq(RC.itemOf('grip', 'towel').weave, 'towel', '타월 베이지 결 그대로');
   });
 
-  test('v1.191 코발트 타월 2D: 미니 라켓(SVG)과 공유 카드 캔버스가 같은 코발트로 그린다', function () {
+  test('v1.192 코발트 타월 2D: 미니 라켓(SVG)과 공유 카드 캔버스가 같은 코발트로 그린다', function () {
     var svg = RC.svg({ grip: 'cobalt_towel', unlocked: ['grip:cobalt_towel'] });
     includes(svg, '#2356b8', 'SVG 코발트');
     var plain = RC.svg({ grip: 'black' });
@@ -329,7 +329,7 @@
     eq(cv.ctx.globalAlpha, 0.99, '그리기 뒤 알파 복구');
   });
 
-  test('v1.191 코발트 타월 바탕화면: 웹 config 와 Java 두 벌(팔레트·결·설정 목록)이 함께 안다', function () {
+  test('v1.192 코발트 타월 바탕화면: 웹 config 와 Java 두 벌(팔레트·결·설정 목록)이 함께 안다', function () {
     var W = BM.wallpaper;
     var me = { theme: { gear: { custom: RC.normalizeCustom({ grip: 'cobalt_towel', unlocked: ['grip:cobalt_towel'] }) } } };
     var cfg = W.configOf({ me: me }, 'spin');
@@ -349,10 +349,10 @@
     });
   });
 
-  test('v1.191 가격표: supabase/heart-rpc-v1.191-all.sql(99품목)이 앱 가격표와 1:1', function () {
+  test('v1.192 가격표: supabase/heart-rpc-v1.192-all.sql(99품목)이 앱 가격표와 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.191-all.sql');
-    includes(sql, 'heart-rpc-v1.191-all.sql — bm-v1.191.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.192-all.sql');
+    includes(sql, 'heart-rpc-v1.192-all.sql — bm-v1.192.0', '파일 머리');
     includes(sql, '99품목', '품목 수');
     includes(sql, "when 'grip:cobalt_towel' then 2", '서버 가격 2❤');
     includes(sql, "when 'grip:mintcushion' then 2", '지난 그립 가격 그대로');
@@ -384,18 +384,18 @@
    * 4. 버전
    * ========================================================= */
 
-  test('v1.191 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
+  test('v1.192 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.191.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.191.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.191.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.191.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-1', '스타일 캐시(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.192.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.192.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.192.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.192.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-3', '스타일 캐시(CSS 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.191.0', 'TWA 이름');
-    eq(twa.appVersion, '1.191.0', 'TWA 버전');
-    eq(twa.appVersionCode, 187, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.191.0', 'README');
+    eq(twa.appVersionName, '1.192.0', 'TWA 이름');
+    eq(twa.appVersion, '1.192.0', 'TWA 버전');
+    eq(twa.appVersionCode, 188, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.192.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1216-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

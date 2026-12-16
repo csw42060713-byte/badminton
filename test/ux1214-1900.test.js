@@ -121,13 +121,14 @@
     includes(smash, 'data-sc-field="phrase"', '스매시 문구 칸');
   });
 
-  test('v1.187 카드 문구: 1탭 프리셋 칩은 그대로 · 글자 수·직접 쓰기 칩도 그대로', function () {
+  test('v1.187 카드 문구: 1탭 프리셋 칩은 그대로 · 글자 수는 그대로 (12/15 — 직접 쓰기 칩은 중복이라 걷어냄)', function () {
     var html = sheet({});
-    ['mintern', 'today', 'record', 'growth', 'court', 'custom'].forEach(function (id) {
+    ['mintern', 'today', 'record', 'growth', 'court'].forEach(function (id) {
       includes(html, 'data-sc-phrase="' + id + '"', '칩 ' + id);
     });
     includes(html, '>셔틀릭스<', '셔틀릭스 칩');
-    includes(html, '>직접 쓰기<', '직접 쓰기 칩');
+    /* 입력칸이 늘 열려 있어 '직접 쓰기' 칩은 두지 않는다 (2026-12-15 06:00 점검) */
+    excludes(html, '>직접 쓰기<', '중복 칩 없음');
     includes(html, 'data-sc-phrase="mintern" aria-pressed="true"', '기본 칩이 켜짐');
     includes(html, 'data-sc-phrase-count', '글자 수');
     includes(html, '4/24', '지금 글자 수');
@@ -158,17 +159,17 @@
     excludes(html, '안세영', '실존 선수 이름 없음');
   });
 
-  test('v1.187 버전: bm-v1.191.0 · 스타일 캐시 · 테스트 목록', function () {
+  test('v1.187 버전: bm-v1.192.0 · 스타일 캐시 · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.191.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.191.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.191.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.191.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.192.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.192.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.192.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.192.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.191.0', 'TWA 이름');
-    eq(twa.appVersion, '1.191.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 187, 'TWA 코드(직전 182 + 1)');
+    eq(twa.appVersionName, '1.192.0', 'TWA 이름');
+    eq(twa.appVersion, '1.192.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 188, 'TWA 코드(직전 182 + 1)');
     includes(readRoot('styles.css'), '.sc__phrasehint', '안내 줄 스타일');
     includes(readRoot('styles.css'), 'border: 1px solid var(--accent-line);', '문구 칸 테두리');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');

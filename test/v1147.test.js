@@ -165,8 +165,8 @@
 
   test('v1.145 SQL: heart-rpc-v1.146-all.sql 이 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.191-all.sql');
-    includes(sql, 'heart-rpc-v1.191-all.sql — bm-v1.191.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.192-all.sql');
+    includes(sql, 'heart-rpc-v1.192-all.sql — bm-v1.192.0', '파일 머리');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -289,14 +289,14 @@
 
   test('v1.145 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.191.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.191.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.191.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.191.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.192.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.192.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.192.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.192.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.191.0', 'TWA 이름');
-    eq(twa.appVersionCode, 187, 'TWA 코드');
+    eq(twa.appVersionName, '1.192.0', 'TWA 이름');
+    eq(twa.appVersionCode, 188, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1147.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기(그대로)');
@@ -306,7 +306,7 @@
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/views/my.js', 'styles.css',
       'android-wallpaper/v14/WallpaperConfig.java', 'android-wallpaper/v14/WallpaperArt.java',
-      'supabase/heart-rpc-v1.191-all.sql'].forEach(function (f) {
+      'supabase/heart-rpc-v1.192-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });
     });

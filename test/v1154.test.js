@@ -146,8 +146,8 @@
   test('v1.154 SQL: heart-rpc-v1.154-all.sql — 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.191-all.sql');
-    includes(sql, 'heart-rpc-v1.191-all.sql — bm-v1.191.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.192-all.sql');
+    includes(sql, 'heart-rpc-v1.192-all.sql — bm-v1.192.0', '파일 머리');
     includes(sql, '99품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
@@ -289,15 +289,15 @@
    * ========================================================= */
 
   test('v1.154 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.191.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.191.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.191.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.191.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.192.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.192.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.192.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.192.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.191.0', 'TWA 이름');
-    eq(twa.appVersion, '1.191.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 187, 'TWA 코드');
+    eq(twa.appVersionName, '1.192.0', 'TWA 이름');
+    eq(twa.appVersion, '1.192.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 188, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1154.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261208-2', 'sw 이력의 스타일 캐시 키');
@@ -306,7 +306,7 @@
   test('v1.154 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
     var rc = readRoot('js/racketcustom.js');
     var r3 = readRoot('js/racket3d.js');
-    var sql = readRoot('supabase/heart-rpc-v1.191-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.192-all.sql');
     var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     ['김원호', '안세영', '서승재'].forEach(function (n) {
       excludes(rc, n, 'racketcustom 에 ' + n + ' 없음');

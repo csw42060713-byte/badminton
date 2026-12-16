@@ -188,7 +188,7 @@
     var wp = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(wp, 'STRINGS.put("emerald_nano", 0xFF28B884)', '바탕화면 색');
     includes(wp, '{"emerald_nano", "에메랄드 나노"}', '바탕화면 이름');
-    var sql = readRoot('supabase/heart-rpc-v1.191-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.192-all.sql');
     includes(sql, "when 'string:emerald_nano' then 2", '서버 가격 2❤');
     includes(sql, '99품목', '품목 수 표기');
     /* 앱과 서버 가격표가 1:1 */
@@ -259,15 +259,15 @@
   test('v1.188 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.191.0'", 'sw.js');
-    includes(app, "version: 'v1.191.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.191.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.191.0'", '3D 모듈');
-    includes(index, 'styles.css?v=20261216-1', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.192.0'", 'sw.js');
+    includes(app, "version: 'v1.192.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.192.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.192.0'", '3D 모듈');
+    includes(index, 'styles.css?v=20261216-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.191.0', 'TWA 이름');
-    eq(twa.appVersion, '1.191.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 187, 'TWA 코드(직전 183 + 1)');
+    eq(twa.appVersionName, '1.192.0', 'TWA 이름');
+    eq(twa.appVersion, '1.192.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 188, 'TWA 코드(직전 183 + 1)');
     includes(readRoot('test/run.js'), 'test/v1188.test.js', '테스트 목록에 등록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

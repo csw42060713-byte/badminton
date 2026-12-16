@@ -104,16 +104,25 @@
     excludes(chip, '하트 2개로 열기</span>', '누르면 바로 열리는 것처럼 보이지 않음');
   });
 
-  test('12-11 바디: 잠긴 바디가 있으면 안내 한 줄이 서고, 없으면 서지 않는다', function () {
+  test('12-11 바디: 잠긴 바디·파츠 안내는 한 줄만 서고, 다 열면 서지 않는다', function () {
     var RC = BM.racketcustom;
     var locked = RC.sheetBody(rcState({ racket: '아스트록스', tension: 26, strungAt: daysAgo(1), cycleDays: 60 }));
-    includes(locked, 'data-rk-pv-hint', '잠긴 바디가 있으면 안내');
-    includes(locked, '잠긴 바디도 먼저 입어 볼 수 있어요', '안내 문구');
+    /* 2026-12-15 06:00 점검 — 바디 위·프레임 탭 위에 같은 안내가 두 번 나왔던 것을 한 줄로 합쳤다 */
+    eq((locked.match(/data-rk-pv-hint/g) || []).length, 1, '잠긴 게 있으면 안내는 한 번만');
+    includes(locked, '잠긴 바디·파츠는 먼저 입어 볼 수 있어요', '안내 문구');
+    /* 바디·모든 탭을 다 연 사람에게는 안내가 없다 */
+    var all = [];
+    RC.BODY_IDS.forEach(function (id) { all.push('body:' + id); });
+    RC.SLOTS.forEach(function (slot) {
+      RC.itemsOf(slot).forEach(function (it) {
+        if (RC.priceOf(slot, it.id) > 0) all.push(slot + ':' + it.id);
+      });
+    });
     var open = RC.sheetBody(rcState({
       racket: '아스트록스', tension: 26, strungAt: daysAgo(1), cycleDays: 60,
-      custom: { body: 'aero', unlocked: ['body:power77', 'body:aero', 'body:control', 'body:smash'] }
+      custom: { body: 'aero', unlocked: all }
     }));
-    excludes(open, '잠긴 바디도 먼저 입어 볼 수 있어요', '바디를 다 연 사람에게는 안내 없음');
+    excludes(open, 'data-rk-pv-hint', '다 연 사람에게는 안내 없음');
   });
 
   test('12-11 바디: 첫 탭은 3D 미리보기, 한 번 더 눌러야 하트로 연다', function () {

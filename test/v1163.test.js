@@ -52,7 +52,7 @@
     var RC = BM.racketcustom;
     var list = RC.itemsOf('grip');
     eq(list.length, 21, '그립 21종');
-    eq(list[list.length - 1].id, 'cobalt_towel', '맨 끝은 bm-v1.191.0 코발트 타월');
+    eq(list[list.length - 1].id, 'cobalt_towel', '맨 끝은 bm-v1.192.0 코발트 타월');
     eq(list[list.length - 2].id, 'mintcushion', '민트 쿠션은 그 앞(기존 순서 그대로)');
     var it = RC.itemOf('grip', 'mintcushion');
     ok(!!it, 'mintcushion 실재');
@@ -133,8 +133,8 @@
   test('v1.164 SQL: heart-rpc-v1.164-all.sql — 앱 가격표 94품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.191-all.sql');
-    includes(sql, 'heart-rpc-v1.191-all.sql — bm-v1.191.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.192-all.sql');
+    includes(sql, 'heart-rpc-v1.192-all.sql — bm-v1.192.0', '파일 머리');
     includes(sql, '99품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
@@ -294,7 +294,7 @@
    * ========================================================= */
 
   test('v1.164 보호: 새 코드·문구에 실존 선수 이름이 없다', function () {
-    var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/domain.js', 'supabase/heart-rpc-v1.191-all.sql',
+    var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/ads.js', 'js/domain.js', 'supabase/heart-rpc-v1.192-all.sql',
       'android-wallpaper/v14/WallpaperConfig.java', 'app.js'];
     files.forEach(function (f) {
       var src = readRoot(f);
