@@ -5253,7 +5253,6 @@
   function partHtml(state, slot) {
     var c = customOf(state.me);
     var def = PARTS[slot];
-    var admin = isAdminUser(state);
     return '<div class="rkgroup' + (slot === activeSlot ? ' is-active' : '') + '" data-rk-group="' + slot + '"' +
       (slot === activeSlot ? '' : ' hidden') + '>' +
       '<div class="rkhead"><b>' + U.esc(def.label) + '</b><span>' + U.esc(def.note) + '</span>' +
@@ -5262,12 +5261,28 @@
       (slot === 'grip' ? inkHtml(c) : '') +
       /* 2026-12-10 12:00 점검 — 파츠가 많은 탭의 등급 칩 (그립 26종 등) */
       partsChipsHtml(slot) +
-      /* 2026-12-08 12:00 점검 — 하트로 여는 잠긴 칸이 있는 탭에서만, 미리보기 규칙을 한 줄로 */
-      (itemsOf(slot).some(function (it) { return !isUnlocked(c, slot, it.id) && !admin && priceOf(slot, it.id) > 0; })
-        ? '<p class="rkpv-hint" data-rk-pv-hint><b>👀 잠긴 파츠는 먼저 입어 볼 수 있어요</b>' +
-          '<span>첫 탭 = 3D 미리보기(하트 그대로) · ❤N개로 열기는 그다음에</span></p>'
-        : '') +
+      /* 2026-12-15 06:00 점검 — 같은 미리보기 안내가 바디 칩 위와 이 탭 위에 두 번 나왔습니다.
+       *  한 줄로 합쳐 3D 라켓 바로 아래(pvHintHtml)에만 둡니다. */
       '<div class="rkparts">' + partCells(state, slot) + '</div></div>';
+  }
+
+  /* 👀 잠긴 바디·파츠 미리보기 안내 — 화면당 한 번만 (2026-12-15 06:00 점검)
+   *  바디 잠금·어느 탭이든 잠긴 파츠가 있을 때만, 바디 칩 바로 위에 한 줄로.
+   *  첫 탭 = 3D 미리보기(하트 그대로) · ❤N개로 열기는 그다음에 라는 규칙은 둘이 같습니다. */
+  function pvHintHtml(state) {
+    var c = customOf(state && state.me);
+    if (isAdminUser(state)) return '';
+    var lockedBody = BODY_IDS.some(function (id) {
+      return !isUnlocked(c, 'body', id) && priceOf('body', id) > 0;
+    });
+    var lockedPart = SLOTS.some(function (slot) {
+      return itemsOf(slot).some(function (it) {
+        return !isUnlocked(c, slot, it.id) && priceOf(slot, it.id) > 0;
+      });
+    });
+    if (!lockedBody && !lockedPart) return '';
+    return '<p class="rkpv-hint" data-rk-pv-hint><b>👀 잠긴 바디·파츠는 먼저 입어 볼 수 있어요</b>' +
+      '<span>첫 탭 = 3D 미리보기(하트 그대로) · ❤N개로 열기는 그다음에</span></p>';
   }
 
   /* ---------- ✍️ 그립 이니셜 각인 입력줄 (bm-v1.98.0) ----------
@@ -5352,13 +5367,7 @@
   function bodyHtml(state) {
     var c = customOf(state && state.me);
     var admin = isAdminUser(state);
-    var lockedBody = BODY_IDS.some(function (id) {
-      return !isUnlocked(c, 'body', id) && !admin && priceOf('body', id) > 0;
-    });
-    return (lockedBody
-      ? '<p class="rkpv-hint" data-rk-pv-hint><b>👀 잠긴 바디도 먼저 입어 볼 수 있어요</b>' +
-        '<span>첫 탭 = 3D 미리보기(하트 그대로) · ❤N개로 열기는 그다음에</span></p>'
-      : '') +
+    return pvHintHtml(state) +
       '<div class="rkbody" role="radiogroup" aria-label="라켓 바디 종류">' +
       BODY_IDS.map(function (id) {
         var b = BODIES[id];
@@ -5542,18 +5551,27 @@
   function stageHtml(state) {
     var c = customOf(state && state.me);
     var big = c.effect === 'fire' || c.effect === 'thunder';
+    var paint = stageMode === 'paint';
+    /* 2026-12-15 06:00 점검 — [🎨 꾸미기]를 눌렀을 때 무엇이 바뀌는지 설명이 없어
+     *  3D 라켓을 먼저 톡 치거나 돌려 보기 전까지는 알 수 없었습니다.
+     *  두 버튼 아래에 지금 모드에서 톡 치면 무슨 일이 나는지 한 줄로 적고, 버튼 이름·title에도 붙입니다. */
+    var smTip = '라켓을 톡 치면 스매시가 터져요 · 끌면 360° 회전';
+    var ptTip = '라켓 부위를 톡 누르면 그 파츠 탭으로 바로 가요 · 끌면 360° 회전';
     return '<div class="rkstage" data-rk-stage>' +
       '<div class="rkstage__modes" role="group" aria-label="라켓 터치 동작">' +
-        '<button type="button" class="rkstage__m' + (stageMode === 'smash' ? ' is-on' : '') + '"' +
-          ' data-rk-mode="smash" aria-pressed="' + (stageMode === 'smash' ? 'true' : 'false') + '">⚡ 스매시</button>' +
-        '<button type="button" class="rkstage__m' + (stageMode === 'paint' ? ' is-on' : '') + '"' +
-          ' data-rk-mode="paint" aria-pressed="' + (stageMode === 'paint' ? 'true' : 'false') + '">🎨 꾸미기</button>' +
+        '<button type="button" class="rkstage__m' + (!paint ? ' is-on' : '') + '"' +
+          ' data-rk-mode="smash" aria-pressed="' + (!paint ? 'true' : 'false') + '"' +
+          ' title="' + U.esc(smTip) + '">⚡ 스매시</button>' +
+        '<button type="button" class="rkstage__m' + (paint ? ' is-on' : '') + '"' +
+          ' data-rk-mode="paint" aria-pressed="' + (paint ? 'true' : 'false') + '"' +
+          ' title="' + U.esc(ptTip) + '">🎨 꾸미기</button>' +
       '</div>' +
       '<button type="button" class="rkstage__go' + (big ? ' is-big' : '') + '" data-rk-smash="1"' +
         ' aria-label="' + U.esc(smashLabel(c.effect) + ' 연출 쳐보기') + '">⚡ 스매시 쳐보기</button>' +
       '<button type="button" class="rkstage__go rkstage__go--slam" data-rk-slam="1"' +
         ' aria-label="바닥 강타 연출 · 라켓이 코트를 내려찍고 부서져요">💥 바닥 강타</button>' +
       '</div>' +
+      '<p class="rkstage__tip" data-rk-mode-tip>' + U.esc(paint ? ptTip : smTip) + '</p>' +
       motionChipsHtml(state);
   }
 
@@ -8268,6 +8286,9 @@
     syncHearts: syncHearts, syncHeartsIfOpen: syncHeartsIfOpen,
     /* bm-v1.88.0 — 3D 뷰가 '지금 스매시/꾸미기 모드인지' 물어볼 수 있게 */
     stageModeGet: function () { return stageMode; },
+    /* 테스트용 — 모드별 안내 문구를 확인할 때만 씀 (버튼 누르기와 같은 결과) */
+    stageModeSet: function (m) { stageMode = m === 'paint' ? 'paint' : 'smash'; },
+    pvHintHtml: pvHintHtml,
     stringAge: stringAge, stringAgeHtml: stringAgeHtml,
     /* 3D 뷰 (테스트·재사용) */
     G3: G3, rot3: rot3, project3: project3, hitSlot: hitSlot, draw3d: draw3d, inPoly: inPoly,

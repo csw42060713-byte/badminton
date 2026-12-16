@@ -5,8 +5,9 @@
  *    (파일 선택 → 캔버스 → 저장·공유). 업로드 없음.
  *  · 인스타 비율 2종 — 피드 4:5(1080×1350) · 스토리 9:16(1080×1920).
  *    스토리는 위·아래 220px를 비워 프로필·답장창에 글씨가 가리지 않습니다.
- *  · 시트는 '3초 완성' 순서 (bm-v1.63.0) — 탭 → 한 줄 안내 → 미리보기 →
- *    📷 사진 넣기(+ 기본 배경 4종) → 디자인·비율·사진 밝기 → 접기(문구 · 색 · 내용) → 저장.
+ *  · 시트는 '3초 완성' 순서 (bm-v1.63.0 · 2026-12-15 아침 점검으로 다듬음) — 탭 → 한 줄 안내 → 미리보기 →
+ *    📷 사진 넣기(+ 기본 배경 4종) → 카드 문구(입력칸 · 프리셋 5종 · 내 문구) → 스매시 카드·버스트 영상 →
+ *    디자인·비율·사진 밝기 → 접기(색 · 내용) → 저장.
  *    저장 버튼은 시트 아래에 붙어 있어 스크롤을 되돌리지 않아도 됩니다.
  *  · 기본 배경 4종 (bm-v1.71.0 — 사진 없이 1탭)
  *      야경 코트 · 노을 체육관 · 다크 스튜디오 — assets/share-bg/ 의 1080×1350 실사 JPEG.
@@ -4079,10 +4080,12 @@
       (opts.hint ? '<small class="hint">' + U.esc(opts.hint) + '</small>' : '') + '</label>';
   }
 
-  /* 카드 문구 — 1탭 프리셋 5종 + '직접 쓰기'(입력칸으로) — bm-v1.61.0
+  /* 카드 문구 — 1탭 프리셋 5종 — bm-v1.61.0
    *  bm-v1.187.0 — 시트를 열면 미리보기 바로 아래에서 이 칸이 바로 보이고, 입력칸도 늘 열려 있습니다.
    *  (12/14 밤 승우 님 "셔틀릭스 저문구도 바꿀수있게" — 카드 가운데 크게 뜨는 '셔틀릭스'가 접힌
-   *   '세부 옵션' 안에 숨어 있었고, 입력칸도 [직접 쓰기]를 눌러야 열려 바꿀 수 있다는 걸 알 수 없었습니다.) */
+   *   '세부 옵션' 안에 숨어 있었고, 입력칸도 [직접 쓰기]를 눌러야 열려 바꿀 수 있다는 걸 알 수 없었습니다.)
+   *  2026-12-15 06:00 점검 — 입력칸이 늘 열려 있는데 프리셋 줄에 [직접 쓰기] 칩이 남아 같은 일을
+   *   두 번 권했습니다. 칩을 없애고, 직접 쓰는 길은 늘 열린 입력칸과 그 아래 한 줄 안내가 맡습니다. */
   function phraseBlock(mode) {
     var comp = mode === 'comp';
     var cur = phraseText(comp ? ui.phraseComp : ui.phrase) || DEFAULT_PHRASE;
@@ -4091,9 +4094,6 @@
       return '<button type="button" class="chip sc__phrasechip' + (on ? ' is-on' : '') + '" data-sc-phrase="' + p.id + '" ' +
         'aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(p.text) + '</button>';
     }).join('');
-    var customOn = !isPresetPhrase(cur);
-    chips += '<button type="button" class="chip sc__phrasechip' + (customOn ? ' is-on' : '') + '" data-sc-phrase="custom" ' +
-      'aria-pressed="' + (customOn ? 'true' : 'false') + '">직접 쓰기</button>';
     /* bm-v1.186.0 — 첫 줄 크기 4단 (스매시 카드에서 이 크기로 커집니다) */
     var sizeRow = comp ? '' : '<div class="sc__sizerow">' +
       '<span class="sc__sizelabel">첫 줄 크기</span>' +
@@ -4113,7 +4113,8 @@
       'maxlength="' + PHRASE_MAX + '" placeholder="카드에 넣을 문구 (24자까지)" ' +
       'aria-label="카드 문구 직접 입력" value="' + U.esc(cur) + '">' +
       '<p class="hint sc__phrasehint">카드 가운데 크게 뜨는 글자예요 · 지우고 바로 쓰면 미리보기에 바로 반영돼요.</p>' +
-      '<div class="chips chips--wrap sc__phrases" role="group" aria-label="카드 문구">' + chips + '</div>' +
+      /* 프리셋 5종 — 직접 쓰기는 위 입력칸이 맡습니다(중복 칩 없음, 12/15 아침 점검) */
+      '<div class="chips chips--wrap sc__phrases" role="group" aria-label="카드 문구 프리셋">' + chips + '</div>' +
       sizeRow +
       '</div>';
   }
@@ -4612,9 +4613,12 @@
           '<i aria-hidden="true"></i><b>' + U.esc(p.name) + '</b></button>';
       }).join('') + '</div></div>';
 
-    /* 카드 문구 — 미리보기 바로 아래 · 접지 않고 늘 보이게 (bm-v1.187.0)
+    /* 카드 문구 — 사진 다음 · 접지 않고 늘 보이게 (bm-v1.187.0 · 12/15 아침 점검으로 사진 아래로)
      *  12/14 밤 — 카드 가운데 크게 뜨는 '셔틀릭스' 문구를 시트를 열자마자 바로 고칠 수 있게,
-     *  문구 칸과 '내 문구 더 쓰기'를 접힌 '세부 옵션' 밖·카드 바로 아래로 꺼냈습니다. */
+     *  문구 칸과 '내 문구 더 쓰기'를 접힌 '세부 옵션' 밖으로 꺼냈습니다.
+     *  12/15 06:00 점검 — 문구 입력 · 첫 줄 크기 · 내 문구 · 스매시 · 버스트까지 다섯 블록이
+     *  '사진 넣기'보다 위를 길게 차지해 상단 안내('1 사진 고르고 → 2 저장')와 동선이 어긋났습니다.
+     *  사진·기본 배경을 미리보기 바로 아래로 올리고, 문구 블록은 그 아래에 둡니다. */
     var phrasePicks = phraseBlock(ui.mode) + phraseLinesBlock();
 
     /* 접기 — 세부 옵션(글씨 위치·사진 밝기·다른 디자인) · 색 · 내용
@@ -4640,7 +4644,8 @@
       '<button type="button" class="btn btn--primary btn--big" data-sc-save' + (emptyToday ? ' disabled' : '') + '>' +
       BM.ui.icon('send') + '<span>' + saveLabel + '</span></button></div>';
 
-    return modeTabs + guide + emptyNote + preview + phrasePicks + smashPick + videoPick + photoBox +
+    /* 12/15 06:00 점검 — 사진 넣기를 문구 블록보다 위에 (1 사진 고르고 → 2 저장 순서 그대로) */
+    return modeTabs + guide + emptyNote + preview + photoBox + phrasePicks + smashPick + videoPick +
       (ui.mode === 'comp' ? compFields : '') +
       designPicks + inkPicks() + lookPicks() + ratioPicks + more + saveBar;
   }

@@ -388,12 +388,11 @@
     includes(full, '4 / 4줄', '줄 수 표시');
   });
 
-  test('v1.186 시트: 첫 줄은 예전 카드 문구 그대로(프리셋·직접 쓰기 유지)', function () {
+  test('v1.186 시트: 첫 줄은 예전 카드 문구 그대로(프리셋 유지 · 직접 쓰기는 늘 열린 입력칸)', function () {
     var a = specFor();
     var html = SC._sheetBody(a.ctx);
     includes(html, 'data-sc-phrase="mintern"', '프리셋 칩');
-    includes(html, 'data-sc-phrase="custom"', '직접 쓰기');
-    includes(html, 'data-sc-field="phrase"', '직접 입력칸');
+    includes(html, 'data-sc-field="phrase"', '직접 입력칸(늘 열림)');
     includes(html, '첫 줄 크기', '첫 줄 크기 라벨');
   });
 
@@ -442,14 +441,14 @@
 
   test('v1.186 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.190.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.190.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.190.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.190.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.191.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.191.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.191.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.191.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.190.0', 'TWA 이름');
-    eq(twa.appVersionCode, 186, 'TWA 코드');
+    eq(twa.appVersionName, '1.191.0', 'TWA 이름');
+    eq(twa.appVersionCode, 187, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 기록');
     includes(readRoot('test/run.js'), 'test/v1186.test.js', '테스트 목록');
   });

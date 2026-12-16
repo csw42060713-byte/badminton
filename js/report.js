@@ -126,7 +126,7 @@
 
   function aggregate(records, from, to) {
     var acc = {
-      sessions: 0, minutes: 0, days: [],
+      sessions: 0, minutes: 0, minuteSessions: 0, days: [],
       games: 0, wins: 0, losses: 0, draws: 0, rate: null,
       close: { games: 0, wins: 0, losses: 0, rate: null },
       weak: {}, weakTotal: 0,
@@ -137,7 +137,12 @@
       var key = D.dayKey(r.date);
       if (!key || key < from || key > to) return;
       acc.sessions++;
-      acc.minutes += U.num(r.minutes, 0) || 0;
+      /* 2026-12-15 06:00 점검 — 운동 시간을 적은 일지 수를 따로 셉니다.
+       *  시간을 비우고 컨디션·약점만 적은 날을 '0분 운동한 날'처럼 보여 주지 않으려면
+       *  '적은 일지가 몇 건인지'를 알아야 합니다. */
+      var mins = U.num(r.minutes, 0) || 0;
+      acc.minutes += mins;
+      if (mins > 0) acc.minuteSessions++;
       if (acc.days.indexOf(key) < 0) acc.days.push(key);
 
       gamesOf(r).forEach(function (g) {
@@ -333,7 +338,11 @@
       out.push('경기 ' + c.games + '경기 ' + (c.rate == null ? '무승부만 있었어요' : '승률 ' + c.rate + '%') +
         '. 다음에 3점차 이내 접전이 나오면 그때 쓴 서브와 첫 공을 한 줄 적어 보세요.');
     } else if (c.sessions) {
-      out.push('훈련은 ' + c.sessions + '번 · ' + c.minutes + '분이에요. 게임 점수를 같이 남기면 승률과 접전 승률도 볼 수 있어요.');
+      /* 2026-12-15 06:00 점검 — 시간을 안 적은 일지만 있으면 '훈련은 5번 · 0분이에요'가
+       *  운동을 하나도 안 한 것처럼 읽혔습니다. 적은 게 없으면 그렇다고 말합니다. */
+      out.push(c.minutes
+        ? '훈련은 ' + c.sessions + '번 · ' + c.minutes + '분이에요. 게임 점수를 같이 남기면 승률과 접전 승률도 볼 수 있어요.'
+        : '훈련은 ' + c.sessions + '번 남겼어요. 운동 시간(분)을 같이 적으면 분 단위 비교도 같이 볼 수 있어요.');
     }
 
     /* 3) 유형 맞춤 한 줄 — 이번 기간에 아픈 부위가 있으면 회복 안내로 */
@@ -381,16 +390,41 @@
     return bits.join(' · ');
   }
 
+  /* 운동 시간 칸 — 시간을 적지 않은 일지만 있으면 '0분'이 아니라 '미입력'
+   *  2026-12-15 06:00 점검 — 컨디션·약점만 체크한 일지 5건일 때 '운동 시간 0분(-95분)'만 떠서
+   *  운동을 전혀 안 한 사람처럼 보였습니다. 그건 '0분을 적었다'가 아니라 '시간 칸을 비웠다'입니다. */
+  function minutesCell(r) {
+    var c = r.current;
+    if (c.minutes > 0) return statCell(c.minutes + '분', '운동 시간', deltaHtml(r.minutesDiff, '분'));
+    if (!c.sessions) return statCell('0분', '운동 시간', deltaHtml(r.minutesDiff, '분'));
+    var prevTxt = r.prev.minutes > 0
+      ? r.prevPeriodLabel + ' ' + r.prev.minutes + '분'
+      : '비교할 시간 없음';
+    return statCell('미입력', '운동 시간', '<i class="rpt__d is-flat">' + U.esc(prevTxt) + '</i>');
+  }
+
+  /* 시간을 적은 일지가 몇 건인지 — 숫자 위에서 바로 알 수 있게 한 줄 */
+  function minutesNote(c) {
+    if (!c.sessions || c.minuteSessions >= c.sessions) return '';
+    if (!c.minuteSessions) {
+      return '<p class="rpt__note rpt__mnote" data-rpt-mnote="none">' +
+        '훈련 <b>' + c.sessions + '번</b> 중 운동 시간을 적은 일지는 없어요 · 시간을 비운 ‘0분’이 아니라 <b>미입력</b>이에요.</p>';
+    }
+    return '<p class="rpt__note rpt__mnote" data-rpt-mnote="some">' +
+      '훈련 <b>' + c.sessions + '번</b> 중 <b>' + c.minuteSessions + '번</b>만 운동 시간을 적었어요 · 나머지는 시간 없이 센 거예요.</p>';
+  }
+
   function volumeHtml(r) {
     var c = r.current;
     return '<section class="rpt__sec" data-rpt-sec="volume">' +
       '<h3 class="rpt__h">운동량 &amp; 승률 <small>' + U.esc(r.compareShort || (r.prevPeriodLabel + ' 대비')) + '</small></h3>' +
       '<div class="rpt__stats">' +
       statCell(c.sessions + '회', '훈련', deltaHtml(r.volumeDiff, '회')) +
-      statCell(c.minutes + '분', '운동 시간', deltaHtml(r.minutesDiff, '분')) +
+      minutesCell(r) +
       statCell(c.rate == null ? '—' : c.rate + '%', '전체 승률', rateDeltaHtml(c.rate, r.prev.rate, r, '%p', 'rate')) +
       statCell(c.close.rate == null ? '—' : c.close.rate + '%', '접전 승률', rateDeltaHtml(c.close.rate, r.prev.close.rate, r, '%p', 'close')) +
       '</div>' +
+      minutesNote(c) +
       '<p class="rpt__note">' + U.esc(gamesNote(c)) + '</p>' +
       /* bm-v1.151.0 — 경기 점수가 없어 승률·접전 승률이 비었을 때, 안내만 남기지 않고
        *  그 자리에서 일지 작성으로 넘어가는 버튼을 둡니다(패널을 닫고 일지 폼으로). */
@@ -472,8 +506,298 @@
     if (!r) return '';
     if (r.empty) return emptyHtml(r);
     return '<p class="rpt__range"><b>' + U.esc(r.rangeText) + '</b><span>' + U.esc(r.compareText) + '</span></p>' +
+      actionsHtml(r) +
       volumeHtml(r) + weakHtml(r) + painHtml(r) + nextHtml(r) +
       '<p class="rpt__foot">일지에 남긴 기록만 세었어요. 같은 기간이면 언제 열어도 같은 숫자가 나와요.</p>';
+  }
+
+  /* ---------- 결과 글로 복사 · 이미지로 저장/공유 (2026-12-15 06:00 점검) ----------
+   *  리포트를 봐도 카톡·코치에게 보낼 길이 없어 화면을 캡처해야 했습니다.
+   *  · [글로 복사] = 지금 보이는 숫자·약점·방향을 그대로 글자로
+   *  · [이미지 저장·공유] = 같은 내용을 4:5 PNG 로 그려 저장하거나 공유창에 올립니다
+   *    (공유카드의 saveOrShare 를 그대로 씁니다 — 폰 안에서만 그려지고 서버로 보내지 않습니다) */
+  function pctText(v) { return v == null ? '—' : v + '%'; }
+
+  function textOf(r) {
+    if (!r || r.empty) return '';
+    var c = r.current;
+    var out = [];
+    out.push('🏸 셔틀릭스 ' + r.modeLabel + ' 리포트');
+    out.push(r.rangeText);
+    out.push('');
+    out.push('· 훈련 ' + c.sessions + '번 · 운동 시간 ' + (c.minutes > 0 ? c.minutes + '분' : '미입력'));
+    if (c.minuteSessions > 0 && c.minuteSessions < c.sessions) {
+      out.push('  (' + c.sessions + '번 중 ' + c.minuteSessions + '번만 운동 시간을 적었어요)');
+    }
+    out.push('· 전체 승률 ' + pctText(c.rate) + ' · 접전 승률 ' + pctText(c.close.rate));
+    if (c.games) out.push('  (' + gamesNote(c) + ')');
+    if (r.weaknesses.length) {
+      out.push('');
+      out.push('가장 자주 뜬 약점');
+      r.weaknesses.forEach(function (w, i) {
+        out.push('  ' + (i + 1) + '. ' + w.name + ' ' + w.n + '번 (' + w.share + '%)');
+      });
+    }
+    if (r.pains.length) {
+      out.push('');
+      out.push('아픈 부위: ' + r.pains.map(function (p) { return p.name + ' ' + p.n + '번'; }).join(' · '));
+    }
+    if (r.direction.length) {
+      out.push('');
+      out.push(r.nextLabel + ' 방향');
+      r.direction.forEach(function (line, i) { out.push('  ' + (i + 1) + '. ' + line); });
+    }
+    out.push('');
+    out.push('셔틀릭스 · 일지에 남긴 기록만 세었어요');
+    return out.join('\n');
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      var ok = false;
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e2) { return false; }
+  }
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      if (!text) { resolve(false); return; }
+      var nav = typeof navigator !== 'undefined' ? navigator : null;
+      var clip = nav && nav.clipboard;
+      if (clip && clip.writeText) {
+        try {
+          clip.writeText(text).then(function () { resolve(true); })
+            .catch(function () { resolve(legacyCopy(text)); });
+          return;
+        } catch (e) { /* 아래 예전 길로 */ }
+      }
+      resolve(legacyCopy(text));
+    });
+  }
+
+  /* PNG 4:5 (1080×1350) — 화면과 같은 숫자·문장만 그립니다
+   *  · 두 번 그립니다: 한 번은 자만 재고(paint=false), 빈 공간만큼 본문을 내려 균형을 맞춘 뒤(paint=true)
+   *    실제로 찍습니다. 인스타 피드 4:5 는 크기 고정이라, 내용이 적은 주는 아래가 크게 비어
+   *    보이던 것을 본문을 가운데로 옮겨 메웁니다. */
+  function pngCanvas(r) {
+    if (!r || r.empty || !hasDom) return null;
+    var cv = document.createElement('canvas');
+    cv.width = 1080; cv.height = 1350;
+    var g = cv.getContext && cv.getContext('2d');
+    if (!g) return null;
+    var c = r.current;
+    var W = 1080, H = 1350, pad = 84;
+    var ACCENT = '#c6f24e';
+    var MID = 'rgba(255,255,255,.55)';
+
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#12160f');
+    bg.addColorStop(1, '#0a0d09');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    function font(size, weight) { g.font = (weight || 700) + ' ' + size + 'px -apple-system, system-ui, "Apple SD Gothic Neo", sans-serif'; }
+    function wrap(text, maxW) {
+      var words = String(text || '').split(' '), lines = [], cur = '';
+      words.forEach(function (w) {
+        var next = cur ? cur + ' ' + w : w;
+        if (g.measureText(next).width > maxW && cur) { lines.push(cur); cur = w; } else { cur = next; }
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    /* 머리 — 앱 이름 · 기간 · 비교 한 줄 (본문과 달리 항상 맨 위에 고정) */
+    var hy = 120;
+    g.fillStyle = ACCENT;
+    font(30, 900);
+    g.fillText('셔틀릭스', pad, hy);
+    g.fillStyle = MID;
+    font(26, 700);
+    g.fillText(r.modeLabel + ' 리포트', pad + 168, hy);
+    hy += 74;
+    g.fillStyle = '#ffffff';
+    font(50, 900);
+    g.fillText(r.rangeText, pad, hy);
+    hy += 44;
+    g.fillStyle = 'rgba(255,255,255,.5)';
+    font(23, 600);
+    g.fillText(r.compareText, pad, hy);
+
+    var top = hy + 54;            /* 본문이 시작되는 자리 */
+    var footY = H - 78;
+    var cw = (W - pad * 2 - 22) / 2, ch = 132;
+    var cells = [
+      { v: c.sessions + '번', l: '훈련' },
+      { v: c.minutes > 0 ? c.minutes + '분' : '미입력', l: '운동 시간' },
+      { v: pctText(c.rate), l: '전체 승률' },
+      { v: pctText(c.close.rate), l: '접전 승률' }
+    ];
+
+    /* 본문 한 벌 — paint=false 면 자만 재고 아무것도 찍지 않습니다 */
+    function body(startY, paint) {
+      var y = startY;
+      cells.forEach(function (it, i) {
+        var x = pad + (i % 2) * (cw + 22);
+        var yy = y + Math.floor(i / 2) * (ch + 18);
+        if (paint) {
+          g.fillStyle = 'rgba(255,255,255,.06)';
+          roundRect(g, x, yy, cw, ch, 26);
+          g.fill();
+          g.fillStyle = '#ffffff';
+          font(48, 900);
+          g.fillText(it.v, x + 28, yy + 70);
+          g.fillStyle = MID;
+          font(23, 700);
+          g.fillText(it.l, x + 28, yy + 106);
+        }
+      });
+      y += ch * 2 + 18 + 54;
+
+      /* 1) 약점 */
+      if (r.weaknesses.length) {
+        if (paint) {
+          g.fillStyle = ACCENT;
+          font(26, 800);
+          g.fillText('가장 자주 뜬 약점', pad, y);
+        }
+        y += 54;
+        r.weaknesses.forEach(function (w) {
+          if (paint) {
+            g.fillStyle = '#ffffff';
+            font(33, 800);
+            g.fillText(w.name, pad, y);
+            g.fillStyle = MID;
+            font(26, 700);
+            var tail = w.n + '번 · ' + w.share + '%';
+            g.fillText(tail, W - pad - g.measureText(tail).width, y);
+          }
+          y += 26;
+          if (paint) {
+            g.fillStyle = 'rgba(255,255,255,.12)';
+            roundRect(g, pad, y, W - pad * 2, 13, 6);
+            g.fill();
+            g.fillStyle = ACCENT;
+            roundRect(g, pad, y, Math.max(20, (W - pad * 2) * Math.min(100, w.share) / 100), 13, 6);
+            g.fill();
+          }
+          y += 50;
+        });
+      }
+
+      /* 2) 아픈 부위 — 있으면 약점 바로 아래 한 줄 */
+      if (r.pains.length) {
+        var painLine = '아픈 부위  ' + r.pains.map(function (p) { return p.name + ' ' + p.n + '번'; }).join(' · ');
+        font(26, 700);
+        if (paint) {
+          g.fillStyle = 'rgba(255,255,255,.82)';
+          g.fillText(painLine, pad, y);
+        }
+        y += 52;
+      }
+
+      /* 3) 다음 방향 — 최대 3줄 */
+      if (r.direction.length) {
+        y += 22;
+        if (paint) {
+          g.fillStyle = ACCENT;
+          font(26, 800);
+          g.fillText(r.nextLabel + ' 방향', pad, y);
+        }
+        y += 50;
+        r.direction.slice(0, 3).forEach(function (line) {
+          font(28, 600);
+          wrap(line, W - pad * 2).forEach(function (t) {
+            if (y > footY - 40) return;
+            if (paint) {
+              g.fillStyle = 'rgba(255,255,255,.92)';
+              g.fillText(t, pad, y);
+            }
+            y += 42;
+          });
+          y += 12;
+        });
+      }
+      return y;
+    }
+
+    var endY = body(top, false);
+    /* 내용이 짧은 주는 남는 자리만큼 본문을 내려 위·아래 균형을 맞춥니다(최대 220px) */
+    var free = (footY - 60) - endY;
+    var shift = free > 40 ? Math.min(220, Math.round(free / 2)) : 0;
+    body(top + shift, true);
+
+    g.fillStyle = 'rgba(255,255,255,.4)';
+    font(22, 600);
+    g.fillText('일지에 남긴 기록만 세었어요', pad, footY);
+    g.fillStyle = ACCENT;
+    font(22, 800);
+    g.fillText('셔틀릭스', W - pad - g.measureText('셔틀릭스').width, footY);
+    return cv;
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + rr, y);
+    g.arcTo(x + w, y, x + w, y + h, rr);
+    g.arcTo(x + w, y + h, x, y + h, rr);
+    g.arcTo(x, y + h, x, y, rr);
+    g.arcTo(x, y, x + w, y, rr);
+    g.closePath();
+  }
+
+  function actionsHtml(r) {
+    if (!r || r.empty) return '';
+    return '<div class="rpt__acts" data-rpt-acts>' +
+      '<button type="button" class="btn btn--ghost btn--sm rpt__act" data-rpt-copy="1">' +
+      UI.icon('doc') + '<span>결과 글로 복사</span></button>' +
+      '<button type="button" class="btn btn--ghost btn--sm rpt__act" data-rpt-share="1">' +
+      UI.icon('send') + '<span>이미지 저장 · 공유</span></button>' +
+      '</div>';
+  }
+
+  /* 글로 복사 — 권한이 막혔거나 예전 웹뷰면 글자 그대로 고르게 해 줍니다 */
+  function doCopy(r) {
+    var text = textOf(r);
+    if (!text) return;
+    copyText(text).then(function (ok) {
+      if (ok) { if (UI.toast) UI.toast('리포트를 글로 복사했어요 · 카톡·메모에 붙여 넣어 보세요'); return; }
+      if (UI.toast) UI.toast('복사가 막혔어요 · 화면을 길게 눌러 골라 주세요');
+    });
+  }
+
+  /* 이미지 저장·공유 — 공유카드의 저장·공유 길을 그대로 씁니다 */
+  function doShareImage(r, btn) {
+    var cv = pngCanvas(r);
+    var saveOrShare = BM.sharecard && BM.sharecard.saveOrShare;
+    if (!cv || typeof saveOrShare !== 'function') { doCopy(r); return; }
+    var label = btn ? btn.querySelector('span') : null;
+    var was = label ? label.textContent : '';
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = '만드는 중…';
+    var done = function (res) {
+      if (btn) btn.disabled = false;
+      if (label) label.textContent = was;
+      if (!res || !res.ok) { if (UI.toast) UI.toast('이미지를 만들지 못했어요 · 잠시 뒤 다시 눌러 주세요'); return; }
+      if (res.canceled) return;
+      if (UI.toast) UI.toast(res.shared ? '공유창에 올렸어요' : '이미지를 저장했어요 · 갤러리에서 확인하세요');
+    };
+    var name = '셔틀릭스-' + r.modeLabel + '-리포트.png';
+    try {
+      Promise.resolve(saveOrShare(cv, { name: name, title: '셔틀릭스 ' + r.modeLabel + ' 리포트' }))
+        .then(done).catch(function () { done({ ok: false }); });
+    } catch (e) { done({ ok: false }); }
   }
 
   /* 일지 & AI · MY에 놓는 입구 한 줄
@@ -511,6 +835,7 @@
     var r = build(panel.data.records, {
       mode: panel.mode, now: panel.data.now, role: panel.data.role, level: panel.data.level
     });
+    panel.r = r;   /* [글로 복사]·[이미지] 단추가 지금 보이는 숫자를 그대로 쓰도록 */
     if (body) {
       body.setAttribute('data-rpt-mode', r.mode);
       body.innerHTML = bodyHtml(r);
@@ -569,6 +894,22 @@
       var go = panel.onGoLog;
       close();
       if (typeof go === 'function') go();
+      return;
+    }
+    /* 2026-12-15 06:00 점검 — 결과 글로 복사 · 이미지로 저장/공유 */
+    var copyBtn = ev.target.closest('[data-rpt-copy]');
+    if (copyBtn) {
+      ev.preventDefault();
+      if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
+      doCopy(panel.r);
+      return;
+    }
+    var shareBtn = ev.target.closest('[data-rpt-share]');
+    if (shareBtn) {
+      ev.preventDefault();
+      if (BM.ui && BM.ui.haptic) BM.ui.haptic(8);
+      doShareImage(panel.r, shareBtn);
+      return;
     }
   }
 
@@ -640,9 +981,11 @@
 
   BM.report = {
     build: build, period: period, aggregate: aggregate, direction: direction,
-    bodyHtml: bodyHtml, entryHtml: entryHtml, shellHtml: shellHtml,
+    bodyHtml: bodyHtml, entryHtml: entryHtml, shellHtml: shellHtml, actionsHtml: actionsHtml,
+    textOf: textOf, pngCanvas: pngCanvas, copyText: copyText, minutesNote: minutesNote,
     open: open, openFrom: openFrom, close: close,
     isOpen: function () { return !!panelEl; },
+    _panel: function () { return panel; },
     PAIN_TIP: PAIN_TIP, PAIN_NEXT: PAIN_NEXT, CLOSE_MARGIN: CLOSE_MARGIN, TOP_N: TOP_N
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
