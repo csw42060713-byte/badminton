@@ -1,0 +1,557 @@
+{
+ "ok": 110,
+ "total": 110,
+ "checks": [
+  {
+   "name": "버전 sw.js bm-v1.194.0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "버전 app.js·push.js v1.194.0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "버전 racket3d.js REV 1.194.0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "버전 styles.css?v=20261216-5",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "버전 TWA 1.194.0(190)",
+   "ok": true,
+   "detail": "1.194.0/1.194.0/190"
+  },
+  {
+   "name": "배포 ai.js 인터벌 가이드·통계·DOI 5편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "배포 ai.js 카드 제목·가드 동작",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "배포 log.js data-fold=\"interval\" · intervalBlock",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README 에 bm-v1.194.0 기록",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 약점 칩 풋워크 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 약점 칩 헤어핀 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 저장 단추 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 자세히 보기 접기 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 화면 폭 390",
+   "ok": true,
+   "detail": "390"
+  },
+  {
+   "name": "[390-cond] 앱 버전 v1.194.0",
+   "ok": true,
+   "detail": "v1.194.0"
+  },
+  {
+   "name": "[390-cond] 인터벌 카드 1장",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "[390-cond] 컨디션 단계(cond)",
+   "ok": true,
+   "detail": "cond"
+  },
+  {
+   "name": "[390-cond] 가드 표시",
+   "ok": true,
+   "detail": "on"
+  },
+  {
+   "name": "[390-cond] 제목·부제",
+   "ok": true,
+   "detail": "랠리-휴식 1:2 인터벌 페이스 · 인터벌 회복 · 약 12분"
+  },
+  {
+   "name": "[390-cond] 오늘 이렇게 한 줄",
+   "ok": true,
+   "detail": "오늘 이렇게 — 랠리 10초 · 휴식 20~30초 · 1세트만, 세트 사이 5분. 오늘은 랠리 수보다 회복 시간을 먼저 지켜요."
+  },
+  {
+   "name": "[390-cond] 가드 안내 줄(컨디션 4)",
+   "ok": true,
+   "detail": "오늘 컨디션 4 — 랠리 10초·휴식 20~30초로 1세트만 하고, 세트 사이 5분은 줄이지 않아요. 어지럽거나 1분 안에 숨이 안 돌아오면 그 자리에서 멈추세요."
+  },
+  {
+   "name": "[390-cond] 접기는 닫힌 채",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "[390-cond] 접기 요약(가드 페이스)",
+   "ok": true,
+   "detail": "인터벌 페이스 10초 랠리 → 휴식 20~30초 → 세트 사이 5분 · 드릴 2개"
+  },
+  {
+   "name": "[390-cond] 자세히 보기 요약에 인터벌 페이스",
+   "ok": true,
+   "detail": "자세히 보기 진단 6 · 동작·드릴 4 · 착지 발끝 · 스플릿 스텝 · 런지 착지 · 인터벌 페이스"
+  },
+  {
+   "name": "[390-cond] 런지 카드 뒤",
+   "ok": true,
+   "detail": "{'lunge': True, 'ok': True}"
+  },
+  {
+   "name": "[390-cond] 본문에 DOI·mmol 없음",
+   "ok": true,
+   "detail": "랠리-휴식 1:2 인터벌 페이스 · 인터벌 회복 · 약 12분오늘 이렇게 — 랠리 10초 · 휴식 20~30초 · 1세트만, 세트 사이 5분. 오늘은 랠리 수보다 회복 시간을 먼저 지켜요.인터벌 페이스 10초 랠리 → 휴식 20~30초 → 세트 사이 5분 · 드릴 2개오늘 컨디션 4 —"
+  },
+  {
+   "name": "[390-cond] undefined/NaN 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=390"
+  },
+  {
+   "name": "[390-cond] 카드 안 삐져나온 요소 0",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "[390-cond] 카드가 화면 안",
+   "ok": true,
+   "detail": "{'w': 320, 'l': 35, 'r': 355}"
+  },
+  {
+   "name": "[390-cond] ① 랠리 10초·휴식 20초",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] ③ 다음 세트 랠리 수 20% 줄이기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] ④ 긴 랠리 다음 3구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 가드 드릴 2개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 강한 드릴 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-cond] 참고 논문 한 줄",
+   "ok": true,
+   "detail": "참고 논문 · Faude 2007 Eur J Appl Physiol (랠리 5.5초·휴식 11.4초) · Green 2023 Sports (1:2 · 2세트 +15%) · Edel 2024 Eur J Sport Sci (산화 56.9%·인산 42.7%·젖산 0.4%) · Gómez 2020 PLoS ONE (긴 랠리 다음 랠리 밀도↓)"
+  },
+  {
+   "name": "[390-cond] 펼친 뒤에도 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=390"
+  },
+  {
+   "name": "[390-cond] 캡처",
+   "ok": true,
+   "detail": "/workspace/downloads/live-1216-194-cond-390.png"
+  },
+  {
+   "name": "[320-cond] 약점 칩 풋워크 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 약점 칩 헤어핀 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 저장 단추 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 자세히 보기 접기 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 화면 폭 320",
+   "ok": true,
+   "detail": "320"
+  },
+  {
+   "name": "[320-cond] 앱 버전 v1.194.0",
+   "ok": true,
+   "detail": "v1.194.0"
+  },
+  {
+   "name": "[320-cond] 인터벌 카드 1장",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "[320-cond] 컨디션 단계(cond)",
+   "ok": true,
+   "detail": "cond"
+  },
+  {
+   "name": "[320-cond] 가드 표시",
+   "ok": true,
+   "detail": "on"
+  },
+  {
+   "name": "[320-cond] 제목·부제",
+   "ok": true,
+   "detail": "랠리-휴식 1:2 인터벌 페이스 · 인터벌 회복 · 약 12분"
+  },
+  {
+   "name": "[320-cond] 오늘 이렇게 한 줄",
+   "ok": true,
+   "detail": "오늘 이렇게 — 랠리 10초 · 휴식 20~30초 · 1세트만, 세트 사이 5분. 오늘은 랠리 수보다 회복 시간을 먼저 지켜요."
+  },
+  {
+   "name": "[320-cond] 가드 안내 줄(컨디션 4)",
+   "ok": true,
+   "detail": "오늘 컨디션 4 — 랠리 10초·휴식 20~30초로 1세트만 하고, 세트 사이 5분은 줄이지 않아요. 어지럽거나 1분 안에 숨이 안 돌아오면 그 자리에서 멈추세요."
+  },
+  {
+   "name": "[320-cond] 접기는 닫힌 채",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "[320-cond] 접기 요약(가드 페이스)",
+   "ok": true,
+   "detail": "인터벌 페이스 10초 랠리 → 휴식 20~30초 → 세트 사이 5분 · 드릴 2개"
+  },
+  {
+   "name": "[320-cond] 자세히 보기 요약에 인터벌 페이스",
+   "ok": true,
+   "detail": "자세히 보기 진단 6 · 동작·드릴 4 · 착지 발끝 · 스플릿 스텝 · 런지 착지 · 인터벌 페이스"
+  },
+  {
+   "name": "[320-cond] 런지 카드 뒤",
+   "ok": true,
+   "detail": "{'lunge': True, 'ok': True}"
+  },
+  {
+   "name": "[320-cond] 본문에 DOI·mmol 없음",
+   "ok": true,
+   "detail": "랠리-휴식 1:2 인터벌 페이스 · 인터벌 회복 · 약 12분오늘 이렇게 — 랠리 10초 · 휴식 20~30초 · 1세트만, 세트 사이 5분. 오늘은 랠리 수보다 회복 시간을 먼저 지켜요.인터벌 페이스 10초 랠리 → 휴식 20~30초 → 세트 사이 5분 · 드릴 2개오늘 컨디션 4 —"
+  },
+  {
+   "name": "[320-cond] undefined/NaN 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=320"
+  },
+  {
+   "name": "[320-cond] 카드 안 삐져나온 요소 0",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "[320-cond] 카드가 화면 안",
+   "ok": true,
+   "detail": "{'w': 250, 'l': 35, 'r': 285}"
+  },
+  {
+   "name": "[320-cond] ① 랠리 10초·휴식 20초",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] ③ 다음 세트 랠리 수 20% 줄이기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] ④ 긴 랠리 다음 3구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 가드 드릴 2개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 강한 드릴 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-cond] 참고 논문 한 줄",
+   "ok": true,
+   "detail": "참고 논문 · Faude 2007 Eur J Appl Physiol (랠리 5.5초·휴식 11.4초) · Green 2023 Sports (1:2 · 2세트 +15%) · Edel 2024 Eur J Sport Sci (산화 56.9%·인산 42.7%·젖산 0.4%) · Gómez 2020 PLoS ONE (긴 랠리 다음 랠리 밀도↓)"
+  },
+  {
+   "name": "[320-cond] 펼친 뒤에도 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=320"
+  },
+  {
+   "name": "[320-cond] 캡처",
+   "ok": true,
+   "detail": "/workspace/downloads/live-1216-194-cond-320.png"
+  },
+  {
+   "name": "[390-note] 약점 칩 풋워크 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-note] 저장 단추 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-note] 자세히 보기 접기 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-note] 인터벌 카드 1장",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "[390-note] 메모 단계(note)",
+   "ok": true,
+   "detail": "note"
+  },
+  {
+   "name": "[390-note] 가드 없음",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "name": "[390-note] 접기 요약(기본 페이스)",
+   "ok": true,
+   "detail": "인터벌 페이스 10초 랠리 → 20초 휴식 → 세트 사이 5분 · 드릴 3개"
+  },
+  {
+   "name": "[390-note] 가드 안내 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-note] 동호인 드릴 3개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-note] 본문에 DOI·mmol 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-note] 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=390"
+  },
+  {
+   "name": "[390-note] 카드 안 삐져나온 요소 0",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "[390-note] 캡처",
+   "ok": true,
+   "detail": "/workspace/downloads/live-1216-194-note-390.png"
+  },
+  {
+   "name": "[320-note] 약점 칩 풋워크 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-note] 저장 단추 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-note] 자세히 보기 접기 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-note] 인터벌 카드 1장",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "[320-note] 메모 단계(note)",
+   "ok": true,
+   "detail": "note"
+  },
+  {
+   "name": "[320-note] 가드 없음",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "name": "[320-note] 접기 요약(기본 페이스)",
+   "ok": true,
+   "detail": "인터벌 페이스 10초 랠리 → 20초 휴식 → 세트 사이 5분 · 드릴 3개"
+  },
+  {
+   "name": "[320-note] 가드 안내 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-note] 동호인 드릴 3개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-note] 본문에 DOI·mmol 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320-note] 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=320"
+  },
+  {
+   "name": "[320-note] 카드 안 삐져나온 요소 0",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "[320-note] 캡처",
+   "ok": true,
+   "detail": "/workspace/downloads/live-1216-194-note-320.png"
+  },
+  {
+   "name": "[390-load] 약점 칩 풋워크 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-load] 저장 단추 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-load] 자세히 보기 접기 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-load] 인터벌 카드 1장",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "[390-load] 고부하 단계(load)",
+   "ok": true,
+   "detail": "load"
+  },
+  {
+   "name": "[390-load] 가드 표시",
+   "ok": true,
+   "detail": "on"
+  },
+  {
+   "name": "[390-load] 가드 안내 줄(강도 9·100분)",
+   "ok": true,
+   "detail": "오늘 강도 9 · 100분 — 랠리 10초·휴식 20~30초로 1~2세트만. 긴 간격(30초 넘게)은 젖산이 3.6→7.3까지 두 배 넘게 오르니 오늘은 짧게 끊으세요."
+  },
+  {
+   "name": "[390-load] 가드 드릴 2개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-load] 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=390"
+  },
+  {
+   "name": "[390-load] 캡처",
+   "ok": true,
+   "detail": "/workspace/downloads/live-1216-194-load-390.png"
+  },
+  {
+   "name": "[390-off] 약점 칩 풋워크 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-off] 저장 단추 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-off] 자세히 보기 접기 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390-off] 인터벌 카드 없음",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "[390-off] 자세히 보기 요약에 인터벌 없음",
+   "ok": true,
+   "detail": "자세히 보기 진단 6 · 동작·드릴 3 · 착지 발끝 · 스플릿 스텝 · 런지 착지"
+  },
+  {
+   "name": "[390-off] 가로 넘침 0",
+   "ok": true,
+   "detail": "docW=390"
+  },
+  {
+   "name": "콘솔 오류 0 · 페이지 예외 0",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}
