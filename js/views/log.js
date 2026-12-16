@@ -748,6 +748,8 @@
     if (!bothSplit) addCard('스플릿 타이밍', splitStepBlock(split));
     /* 전위 런지 착지 — bm-v1.184.0 카드. 스플릿 카드 바로 뒤(마지막 스플릿 카드 다음)에 그대로 둡니다 */
     addCard('런지 착지', lungeBlock(an && an.lunge));
+    /* 랠리-휴식 1:2 인터벌 페이스 — bm-v1.194.0 카드. 런지 착지 바로 뒤 */
+    addCard('인터벌 페이스', intervalBlock(an && an.interval));
 
     /* 제목 한 줄 — 지금 접힌 화면과 같은 재료로 셈 */
     var bits = [];
@@ -1404,6 +1406,43 @@
       (l.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(l.reason) + '</p>' : '') +
       (l.note ? '<p class="planbox__v">' + U.esc(l.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(l.sourceShort || l.source) + '</p></div></details></div>';
+  }
+
+  /* 랠리-휴식 1:2 인터벌 페이스 (bm-v1.194.0)
+   *   컨디션 4 이하·메모(체력·숨·지구력·인터벌)·고부하(강도 8+와 90분+, 또는 5일 연속)에 켜지고
+   *   '자세히 보기' 안 마지막 카드(런지 착지 바로 뒤)로 붙습니다.
+   *   겉면은 제목·부제와 '오늘 이렇게 —' 한 줄, 접기(fold--smash) 안에
+   *   가드 안내·코치 포인트·급수별 드릴·안내문·왜 이렇게·참고 논문이 섭니다.
+   *   컨디션 낮음·고부하 날은 랠리 수를 줄이고 휴식을 20~30초로 늘려 안내합니다. */
+  function intervalBlock(iv) {
+    if (!iv || !iv.on || iv.paused) return '';
+    var st = iv.stats || {};
+    var work = st.workSec || 10;
+    var rest = st.restSec || 20;
+    var restMax = st.restGuardSec || 30;
+    var setMin = st.setRestMin || 5;
+    var pace = iv.guarded ? (work + '초 랠리 → 휴식 ' + rest + '~' + restMax + '초') : (work + '초 랠리 → ' + rest + '초 휴식');
+    var cue = (iv.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (iv.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (iv.drills || []).length;
+    return '<div class="planbox mt8" data-interval="' + U.esc(iv.level) + '"' +
+      (iv.guarded ? ' data-interval-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(iv.title) + ' · ' + U.esc(iv.label) + '</p>' +
+      (iv.advice ? '<p class="planbox__v" data-interval-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(iv.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="interval">' +
+      '<summary class="fold__sum"><span>인터벌 페이스 <small>' + U.esc(pace) + ' → 세트 사이 ' + U.esc(String(setMin)) + '분' +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (iv.guardLine ? '<p class="planbox__v" data-interval-guard-line>' + U.esc(iv.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(iv.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (iv.line ? '<p class="planbox__v">' + U.esc(iv.line) + '</p>' : '') +
+      (iv.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(iv.reason) + '</p>' : '') +
+      (iv.note ? '<p class="planbox__v">' + U.esc(iv.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(iv.sourceShort || iv.source) + '</p></div></details></div>';
   }
 
   /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)

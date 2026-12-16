@@ -3049,6 +3049,321 @@
     };
   }
 
+  /* ---------- 랠리-휴식 1:2 인터벌 페이스 (bm-v1.194.0) ----------
+   * [FAUDE07] Faude O., Meyer T., Rosenberger F., Fries M., Huber G., Kindermann W. (2007),
+   *   "Physiological characteristics of badminton match play", Eur J Appl Physiol 100:479-485
+   *   (DOI: 10.1007/s00421-007-0441-8) — 국제랭킹 12명(여 8·남 4), 모의 단식 2×15분, 630랠리.
+   *   · 랠리 5.5±4.4초 · 휴식 11.4±6.0초(≈1:2) · 랠리당 5.1±3.9구
+   *   · VO2 39.6±5.7 mL/kg/min(73.3% VO2peak) · HR 169±9(89.0% HRpeak) · 혈중젖산 1.9±0.7 mmol/L
+   *   · 개인별 95% CI: VO2 45.7~100.9% VO2peak · HR 78.3~99.8% HRpeak → 변동 폭이 커서
+   *     유산소 체력이 랠리 사이 회복을 좌우한다고 저자들이 짚습니다.
+   * [GREEN23] Green R., West A.T., Willems M.E.T. (2023), "Notational Analysis and Physiological and
+   *   Metabolic Responses of Male Junior Badminton Match Play", Sports (Basel) 11(2):35
+   *   (DOI: 10.3390/sports11020035) — 남자 주니어 10명(14.0±1.2세), 2×12분, 427포인트.
+   *   · 랠리 5.7±3.7초 · 휴식 11.2±5.9초 · work density 0.50±0.21(1:2) · EPT 32.3±8.4%
+   *   · 랠리당 5.6±3.6구 · 초당 1.04±0.29구 · HR 151±12(82% HRmax) · VO2 39.2±3.9(62% VO2max)
+   *   · 2세트 랠리 5.3→6.1초, work density 0.48→0.53 (p<0.001) → 2세트부터 랠리가 약 15% 길어짐
+   *   · 주니어는 실전보다 긴 랠리를 훈련에 넣어야 일관성이 는다고 제언.
+   * [EDEL24] Edel A., Vuong J-L., Kaufmann S., Hoos O., Wiewelhove T., Ferrauti A. (2024),
+   *   "Metabolic profile in elite badminton match play and training drills", Eur J Sport Sci 24(11):1639-1652
+   *   (DOI: 10.1002/ejsc.12196 · PMC11534631) — 엘리트 16명(남 11·여 5), 훈련 경기 2세트(세트 사이 5분).
+   *   · 경기: 랠리 6.9±0.9초 · 휴식 12.4±1.8초(1:2) · 84.3±13.8랠리 · 실제 랠리 시간 10.3±0.9분
+   *   · 에너지 56.9±8.6% 산화 · 42.7±8.7% 인산(PCr) · 0.4±0.6% 젖산 → 무산소젖산은 거의 없음
+   *   · 멀티피딩 1:1 비교: 10초(47.3/51.1/1.6%) · 30초(56.5/42.2/2.1%) · 50초(57.3/31.2/11.6%)
+   *     → 간격이 길수록 젖산 의존↑·인산↓, 10초가 경기 랠리 길이에 가장 가까움.
+   * [EDEL23] Edel A., Weis J-L., Ferrauti A., Wiewelhove T. (2023), "Training drills in high performance
+   *   badminton—effects of interval duration on internal and external loads", Front Physiol 14:1189688
+   *   (DOI: 10.3389/fphys.2023.1189688) — 국제급 19명, 멀티피딩 1:1 · 실제 600초.
+   *   · 혈중젖산 T10 3.6±2.0 · T30 5.6±3.0 · T50 7.3±2.3 mmol/L · RER 0.90/0.93/0.96
+   *   · 달린 거리·평균 속도 76±17 > 70±13 > 65±11 m/min (T10 > T30 > T50)
+   *   · 스트로크 정확도는 차이 없음(22/24/23%) — 30초 넘는 간격은 외부 부하·기술을 떨어뜨릴 수 있음.
+   * [GOMEZ20] Gómez M-A., Leicht A.S., Rivas F., Furley P. (2020), "Long rallies and next rally performances
+   *   in elite men's and women's badminton", PLoS ONE 15(3):e0229604 (DOI: 10.1371/journal.pone.0229604) —
+   *   2015 슈퍼시리즈·세계선수권 남 60경기(4,475랠리)·여 60경기(4,490랠리).
+   *   · 긴 랠리 = 남 13~79초(14~72구, 전체의 19.4%) · 여 11~56초(11~52구, 16.5%)
+   *   · 긴 랠리 바로 다음 랠리는 구수·시간·밀도가 모두 낮았음(p<0.05) → 회복이 다음 랠리 질을 좌우.
+   * [PHOM15] Phomsoupha & Laffaye, Sports Med 45(4):473-495, 2015 — 랠리 약 7초·휴식 약 15초(1:2),
+   *   실제 경기시간 약 31%.
+   *
+   * 코트 처방: 실전 5~7초 랠리·11~12초 휴식(1:2)을 기준으로 훈련은 랠리 10초·휴식 20초(1:2) ×
+   * 급수별 세트, 세트 사이 5분. 컨디션 낮음·고부하 날은 세트 수를 줄이고 휴식을 20~30초로 늘립니다(guarded).
+   * 단식·복식 기준값은 기존 LOAD_GUIDE 와 같은 숫자를 씁니다(LOAD_STATS·Faude·Green·Edel·Hoffmann 공유).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var INTERVAL_PACE = {
+    title: '랠리-휴식 1:2 인터벌 페이스',
+    label: '인터벌 회복 · 약 12분',
+    minutes: 12,
+    workSec: 10, restSec: 20,          /* 훈련 처방 10초 / 20초 = 1:2 */
+    restGuardSec: 30, guardSets: '1~2세트', setRestMin: 5,
+    matchRallySec: 6.9, matchRestSec: 12.4, workDensity: 0.50, eptPct: 32.3,
+    oxidativePct: 56.9, phosphagenPct: 42.7, glycolyticPct: 0.4,
+    shortLa: 3.6, longLa: 7.3,
+    secondGameFrom: 5.3, secondGameTo: 6.1, secondGamePct: 15,
+    longRallyMen: [13, 79], longRallySharePct: 19.4,
+    lowCond: 4, hardIntensity: 8, longMinutes: 90, streakDays: 5,
+    /* 메모에서 '체력·숨·지구력' 신호로 읽는 말 — '랠리' 같은 흔한 말은 넣지 않습니다 */
+    noteWords: ['체력', '숨이', '숨차', '숨 차', '숨참', '숨 참', '지구력', '인터벌', '힘들', '지침', '지쳤', '숨을'],
+    source: 'Faude et al., Eur J Appl Physiol 100:479-485, 2007 (DOI 10.1007/s00421-007-0441-8) · ' +
+      'Green, West & Willems, Sports (Basel) 11(2):35, 2023 (DOI 10.3390/sports11020035) · ' +
+      'Edel et al., Eur J Sport Sci 24(11):1639-1652, 2024 (DOI 10.1002/ejsc.12196) · ' +
+      'Edel et al., Front Physiol 14:1189688, 2023 (DOI 10.3389/fphys.2023.1189688) · ' +
+      'Gómez et al., PLoS ONE 15(3):e0229604, 2020 (DOI 10.1371/journal.pone.0229604)',
+    sourceShort: '참고 논문 · Faude 2007 Eur J Appl Physiol (랠리 5.5초·휴식 11.4초) · ' +
+      'Green 2023 Sports (1:2 · 2세트 +15%) · Edel 2024 Eur J Sport Sci (산화 56.9%·인산 42.7%·젖산 0.4%) · ' +
+      'Gómez 2020 PLoS ONE (긴 랠리 다음 랠리 밀도↓)',
+    tiers: {
+      low: {
+        label: '초심·D조',
+        line: '초심·D조는 10초 랠리·20초 휴식 8회씩 두 세트부터 — 휴식 20초에 앉지 말고 서서 걷는 것부터 익혀요.',
+        drills: [
+          {
+            name: '하프코트 10초 랠리 · 20초 휴식', sets: '8회 × 2세트',
+            how: '파트너와 하프코트에서 클리어·드라이브만 10초 동안 끊기지 않게 주고받고, 신호에 맞춰 딱 멈춰 20초를 쉽니다. 휴식 20초는 앉지 말고 제자리에서 천천히 걷고, 세트 사이는 5분.'
+          },
+          {
+            name: '전후 코너 10초 · 20초 휴식', sets: '8회 × 2세트',
+            how: '파트너가 10초 동안 앞뒤로 번갈아 토스하면 받고, 20초 쉬는 동안 다음 랠리 방향 하나만 정합니다. 10초를 채우기 전에 공이 끊기면 그 랠리는 세지 않고 다시 시작하세요.'
+          }
+        ]
+      },
+      mid: {
+        label: 'C·B·A조·동호인',
+        line: 'C·B·A조·동호인은 10초 랠리·20초 휴식 10회씩 세 세트 — 3세트째는 랠리 수만 8회로 줄이고 휴식은 그대로 둬요.',
+        drills: [
+          {
+            name: '멀티피딩 10초 랠리 · 20초 휴식', sets: '10회 × 3세트',
+            how: '코치가 10초 동안 무작위로 계속 토스(멀티피딩)하고 정확히 10초에 멈춥니다. 휴식 20초, 세트 사이 5분. 50초처럼 길게 몰아 치지 말고 10초 안에 다음 공 준비 자세로 돌아오는 것만 봅니다.'
+          },
+          {
+            name: '2세트째 10초 유지', sets: '10회 × 2세트',
+            how: '2세트부터는 랠리가 15% 길어지기 쉬워요(5.3→6.1초). 2세트째도 10초를 지키되 힘은 60~70%만 쓰고 공을 깊게 길게 넘겨 랠리 길이부터 지키세요.'
+          },
+          {
+            name: '긴 랠리 다음 3구', sets: '10회 × 2세트',
+            how: '13초 넘는 긴 랠리를 한 번 넣은 뒤, 바로 다음 랠리 첫 3구는 낮고 깊게 올려 실수 없이 넘기고 4구째부터 코스 하나만 노려 공격합니다. 긴 랠리 뒤 다음 랠리는 짧아지고 밀도가 떨어져요.'
+          }
+        ]
+      },
+      high: {
+        label: '선수부·자강',
+        line: '선수부·자강은 10초 랠리·20초 휴식 12회씩 세 세트 — 3세트째는 8회로 줄이되 10초·20초·세트 사이 5분은 그대로 지켜요.',
+        drills: [
+          {
+            name: '4코너 멀티피딩 10초 · 20초', sets: '12회 × 3세트',
+            how: '10초 동안 전후좌우 무작위 토스(4코너 멀티피딩)를 정확히 10초에 멈춥니다. 휴식 20초 동안 서서 호흡을 고르고, 세트 사이 5분은 줄이지 않습니다. 3세트째는 8회로 줄여도 10초·20초 비율은 유지하세요.'
+          },
+          {
+            name: '10초 랠리 · 1:2 3세트', sets: '10회 × 3세트',
+            how: '1세트 12회 → 2세트 10회 → 3세트 8회로 랠리 수만 줄입니다. 지쳐서 랠리를 30초 넘게 길게 끌지 말고, 매 세트 같은 10초 랠리·20초 휴식·5분 세트 휴식을 지키는지 확인하세요.'
+          },
+          {
+            name: '긴 랠리 시나리오 — 13초 뒤 수비 전환', sets: '6회 × 2세트',
+            how: '13초 넘게 이어지는 랠리 뒤 다음 랠리는 첫 2~3구를 낮은 수비로 버티고, 공이 올라오면 한 번만 스매시합니다. 긴 랠리(전체의 19.4%) 다음 랠리는 구수와 밀도가 떨어지니 실수부터 줄이는 연습이에요.'
+          }
+        ]
+      }
+    }
+  };
+  var INTERVAL_PACE_STATS = {
+    minutes: INTERVAL_PACE.minutes,
+    workSec: INTERVAL_PACE.workSec, restSec: INTERVAL_PACE.restSec,
+    restGuardSec: INTERVAL_PACE.restGuardSec, setRestMin: INTERVAL_PACE.setRestMin,
+    matchRallySec: INTERVAL_PACE.matchRallySec, matchRestSec: INTERVAL_PACE.matchRestSec,
+    workDensity: INTERVAL_PACE.workDensity, eptPct: INTERVAL_PACE.eptPct,
+    oxidativePct: INTERVAL_PACE.oxidativePct, phosphagenPct: INTERVAL_PACE.phosphagenPct,
+    glycolyticPct: INTERVAL_PACE.glycolyticPct,
+    shortLa: INTERVAL_PACE.shortLa, longLa: INTERVAL_PACE.longLa,
+    secondGameFrom: INTERVAL_PACE.secondGameFrom, secondGameTo: INTERVAL_PACE.secondGameTo,
+    secondGamePct: INTERVAL_PACE.secondGamePct,
+    longRallyMen: INTERVAL_PACE.longRallyMen, longRallySharePct: INTERVAL_PACE.longRallySharePct,
+    lowCond: INTERVAL_PACE.lowCond, hardIntensity: INTERVAL_PACE.hardIntensity,
+    longMinutes: INTERVAL_PACE.longMinutes, streakDays: INTERVAL_PACE.streakDays,
+    tiers: 3
+  };
+  /* 급수 → 인터벌 단계 (low 초심·D조 / mid C·B·A조·동호인 / high 선수부·자강) */
+  function intervalTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 5 ? 'high' : 'mid');
+  }
+  /* 컨디션 낮음·고부하 날에 낮추는 드릴 — 랠리 수 줄이고 휴식 늘리기 */
+  INTERVAL_PACE.guardDrills = [
+    {
+      name: '10초 랠리 · 20~30초 휴식', sets: '8회 × 1세트',
+      how: '랠리는 ' + INTERVAL_PACE.workSec + '초로 짧게, 휴식은 ' + INTERVAL_PACE.restSec + '~' + INTERVAL_PACE.restGuardSec +
+        '초로 늘립니다. 숨이 1분 안에 돌아오는지 확인하고, 어지럽거나 가슴이 답답하면 그 자리에서 멈추세요.'
+    },
+    {
+      name: '세트 사이 5분 · 호흡 회복 확인', sets: '1세트만',
+      how: '오늘은 세트를 늘리지 말고 ' + INTERVAL_PACE.setRestMin + '분을 그대로 비웁니다. 쉬는 동안 서서 천천히 걷고, 다음 세트는 숨이 돌아온 뒤에요. 길게 몰아 치는 30~50초 인터벌은 젖산이 3.6에서 7.3까지 두 배 넘게 올라 오늘은 하지 않습니다.'
+    }
+  ];
+
+  /* intervalGuide(ctx)
+   *   ctx: { cond, intensity, minutes, note, level, discipline, streakDays, todayPains, pause }
+   *   → { on, level:'cond'|'note'|'load', title, label, minutes, tier, tierLabel, guarded, paused,
+   *       why[], cue[], drills[], reason, advice, brief, short, line, guardLine, rehabLine, note,
+   *       source, sourceShort, stats }
+   * 켜지는 조건: 컨디션 4 이하(cond) · 메모에 체력/숨/지구력/인터벌(note) ·
+   *   강도 8+ 와 90분+ 또는 5일 연속 훈련이 겹친 날(load).
+   * 컨디션 낮음·고부하 날은 세트를 줄이고 휴식을 20~30초로 늘립니다(guarded).
+   * 오늘 하체 통증으로 드릴을 쉬는 날(ctx.pause)은 paused=true — 화면은 쉼 카드 한 장이 맡습니다. */
+  function intervalGuide(ctx) {
+    ctx = ctx || {};
+    var cond = ctx.cond == null || ctx.cond === '' ? null : Number(ctx.cond);
+    var intensity = ctx.intensity == null || ctx.intensity === '' ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null || ctx.minutes === '' ? null : Number(ctx.minutes);
+    var streak = ctx.streakDays == null || ctx.streakDays === '' ? null : Number(ctx.streakDays);
+    var noteText = String(ctx.note || '');
+    var tier = intervalTierOf(ctx.level);
+    var t = INTERVAL_PACE.tiers[tier];
+
+    var word = '';
+    for (var i = 0; i < INTERVAL_PACE.noteWords.length; i++) {
+      if (noteText.indexOf(INTERVAL_PACE.noteWords[i]) >= 0) { word = INTERVAL_PACE.noteWords[i]; break; }
+    }
+    var lowCond = cond != null && cond <= INTERVAL_PACE.lowCond;
+    var hardDay = intensity != null && intensity >= INTERVAL_PACE.hardIntensity;
+    var longDay = minutes != null && minutes >= INTERVAL_PACE.longMinutes;
+    var streakDay = streak != null && streak >= INTERVAL_PACE.streakDays;
+    var loadOn = (hardDay && longDay) || (hardDay && streakDay) || (longDay && streakDay);
+    var on = lowCond || !!word || loadOn;
+    var level = lowCond ? 'cond' : (word ? 'note' : (loadOn ? 'load' : ''));
+    var guarded = lowCond || loadOn;
+
+    if (!on) {
+      /* 꺼진 날은 화면에 아무 문장도 남기지 않습니다(기존 화면 그대로) */
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        guarded: false, paused: false, why: [], cue: [], drills: [], reason: '', advice: '',
+        brief: '', short: '', line: '', guardLine: '', rehabLine: '', note: '',
+        source: '', sourceShort: '', stats: INTERVAL_PACE_STATS
+      };
+    }
+
+    var discKey = disciplineKey(ctx.discipline);
+    /* 가드 날에는 휴식이 20~30초라 기준 줄도 같은 숫자로 맞춥니다 */
+    var restLabel = guarded
+      ? (INTERVAL_PACE.restSec + '~' + INTERVAL_PACE.restGuardSec + '초') : (INTERVAL_PACE.restSec + '초');
+    var discLine = discKey === '단식'
+      ? '단식은 실전 랠리 5.5~6.9초·휴식 11.4~12.4초(1:2) — 훈련은 10초 랠리·' + restLabel + ' 휴식으로 맞춥니다.'
+      : (discKey === '여자복식'
+        ? '여자복식은 랠리가 가장 길어요(약 10.1초) — 10초 랠리·' + restLabel + ' 휴식부터 12초·24초로 늘려 가세요.'
+        : '복식은 실전 랠리 6~10초로 짧고 빠릅니다 — 10초 랠리·' + restLabel + ' 휴식으로 회복 비율부터 맞춥니다.');
+
+    var why = [];
+    if (lowCond) why.push('컨디션 ' + cond);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (hardDay) why.push('강도 ' + intensity);
+    if (longDay) why.push(minutes + '분');
+    if (streakDay) why.push(streak + '일 연속');
+
+    var cue = [
+      '① 랠리 ' + INTERVAL_PACE.workSec + '초 · 휴식 ' + INTERVAL_PACE.restSec + '초 — 시계로 딱 재고, 휴식 ' + INTERVAL_PACE.restSec +
+        '초는 앉지 말고 서서 걷기. 세트 사이는 ' + INTERVAL_PACE.setRestMin + '분을 비웁니다.',
+      '② 랠리는 실전(5~7초)보다 3초쯤 길게 — 실전보다 조금 긴 10초 랠리로 쳐야 2세트·3세트 후반까지 일관성이 올라갑니다.',
+      '③ 다음 세트는 랠리 수만 20% 줄이기 — 2세트째부터 랠리가 15% 길어지기 쉬워요(5.3→6.1초). 10초·20초와 세트 사이 ' +
+        INTERVAL_PACE.setRestMin + '분은 그대로 두고 세트 안 랠리 수로 조절합니다.',
+      '④ 긴 랠리가 나오면 다음 랠리 첫 2~3구는 깊게 길게 — 13초 넘는 긴 랠리 뒤 다음 랠리는 구수와 밀도가 떨어집니다(긴 랠리가 전체의 ' +
+        INTERVAL_PACE.longRallySharePct + '%).'
+    ];
+    if (tier === 'low') {
+      cue.push('⑤ 초심·D조는 8회 두 세트부터 — 10초를 채우기 전에 끊기면 그 랠리는 세지 말고 다시 시작하세요.');
+    } else if (tier === 'mid') {
+      cue.push('⑤ 동호인은 10회 세 세트 — 3세트째에 팔이 무거우면 랠리 수만 8회로 줄이고 10초·20초는 그대로 지키세요.');
+    } else {
+      cue.push('⑤ 선수부·자강은 12회 세 세트 — 3세트째는 8회로 줄여도 10초·20초·세트 사이 ' + INTERVAL_PACE.setRestMin + '분은 그대로.');
+    }
+    if (guarded) {
+      cue.push('오늘은 랠리 ' + INTERVAL_PACE.workSec + '초·휴식 ' + INTERVAL_PACE.restSec + '~' + INTERVAL_PACE.restGuardSec +
+        '초로 ' + INTERVAL_PACE.guardSets + '만 — 랠리 수보다 회복 시간을 먼저 지켜요.');
+    }
+
+    var drills = guarded ? INTERVAL_PACE.guardDrills.slice() : t.drills.slice();
+    var second = drills[1] ? drills[1] : drills[0];
+
+    var base = '실전 배드민턴은 랠리 5~7초 뒤 휴식 11~12초(1:2)가 반복되고, 그 사이 에너지는 산화(유산소) ' +
+      INTERVAL_PACE.oxidativePct + '% · 인산(PCr) ' + INTERVAL_PACE.phosphagenPct + '%로 거의 다 쓰며 젖산 의존은 ' +
+      INTERVAL_PACE.glycolyticPct + '%뿐이에요. 그래서 훈련도 랠리 ' + INTERVAL_PACE.workSec + '초·휴식 ' +
+      INTERVAL_PACE.restSec + '초로 1:2를 맞춰야 실전과 같은 시스템을 씁니다.';
+
+    var loadBits = [];
+    if (hardDay) loadBits.push('강도 ' + intensity);
+    if (longDay) loadBits.push(minutes + '분');
+    if (streakDay) loadBits.push(streak + '일 연속');
+    var loadText = loadBits.join(' · ');
+
+    var reason = '';
+    if (level === 'cond') {
+      reason = '오늘 컨디션이 ' + cond + '까지 내려왔어요. ' + base +
+        ' 오늘은 세트를 늘리지 말고 1세트만 — 랠리 ' + INTERVAL_PACE.workSec + '초·휴식 ' + INTERVAL_PACE.restSec + '~' +
+        INTERVAL_PACE.restGuardSec + '초로 가고 세트 사이 ' + INTERVAL_PACE.setRestMin + '분은 줄이지 않아요.';
+    } else if (level === 'note') {
+      reason = '오늘 메모에 ‘' + word + '’라고 적었어요. ' + base +
+        ' 오늘은 랠리 수를 늘리기보다 10초 랠리·20초 휴식 비율부터 다시 맞춰 보세요.';
+    } else {
+      reason = '오늘 ' + loadText + '으로 부하가 높은 날이에요. ' + base +
+        ' 30초를 넘는 긴 인터벌은 젖산을 ' + INTERVAL_PACE.shortLa + '→' + INTERVAL_PACE.longLa +
+        '까지 두 배 넘게 올려요 — 오늘은 10초 랠리로 짧게 끊고 세트 수만 줄이세요.';
+    }
+
+    var guardSets = level === 'cond' ? '1세트만' : (INTERVAL_PACE.guardSets + '만');
+    var advice = guarded
+      ? '랠리 ' + INTERVAL_PACE.workSec + '초 · 휴식 ' + INTERVAL_PACE.restSec + '~' + INTERVAL_PACE.restGuardSec + '초 · ' +
+        guardSets + ', 세트 사이 ' + INTERVAL_PACE.setRestMin + '분. 오늘은 랠리 수보다 회복 시간을 먼저 지켜요.'
+      : '랠리 ' + INTERVAL_PACE.workSec + '초 · 휴식 ' + INTERVAL_PACE.restSec + '초 · ' + t.drills[0].sets + ', 세트 사이 ' +
+        INTERVAL_PACE.setRestMin + '분. 다음 세트는 랠리 수만 20% 줄이세요.';
+
+    var brief = guarded
+      ? '랠리-휴식 1:2 — 오늘은 랠리 ' + INTERVAL_PACE.workSec + '초·휴식 ' + INTERVAL_PACE.restSec + '~' +
+        INTERVAL_PACE.restGuardSec + '초로 ' + guardSets + ', 세트 사이 ' + INTERVAL_PACE.setRestMin + '분.'
+      : '랠리-휴식 1:2 — 랠리 ' + INTERVAL_PACE.workSec + '초 뒤 휴식 ' + INTERVAL_PACE.restSec + '초, 세트 사이 ' +
+        INTERVAL_PACE.setRestMin + '분. 다음 세트는 랠리 수만 20% 줄이기.';
+
+    var guardLine = '';
+    if (guarded) {
+      guardLine = level === 'cond'
+        ? '오늘 컨디션 ' + cond + ' — 랠리 ' + INTERVAL_PACE.workSec + '초·휴식 ' + INTERVAL_PACE.restSec + '~' +
+          INTERVAL_PACE.restGuardSec + '초로 1세트만 하고, 세트 사이 ' + INTERVAL_PACE.setRestMin +
+          '분은 줄이지 않아요. 어지럽거나 1분 안에 숨이 안 돌아오면 그 자리에서 멈추세요.'
+        : '오늘 ' + loadText + ' — 랠리 ' + INTERVAL_PACE.workSec + '초·휴식 ' + INTERVAL_PACE.restSec + '~' +
+          INTERVAL_PACE.restGuardSec + '초로 ' + INTERVAL_PACE.guardSets + '만. 긴 간격(30초 넘게)은 젖산이 ' +
+          INTERVAL_PACE.shortLa + '→' + INTERVAL_PACE.longLa + '까지 두 배 넘게 오르니 오늘은 짧게 끊으세요.';
+    }
+
+    return {
+      on: true,
+      level: level,
+      title: INTERVAL_PACE.title,
+      label: INTERVAL_PACE.label,
+      minutes: INTERVAL_PACE.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      discipline: discKey,
+      guarded: guarded,
+      paused: !!ctx.pause,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: guarded ? discLine : t.line + ' ' + discLine,
+      guardLine: guardLine,
+      rehabLine: guarded
+        ? '랠리-휴식 1:2 — 랠리 ' + INTERVAL_PACE.workSec + '초·휴식 ' + INTERVAL_PACE.restSec + '~' + INTERVAL_PACE.restGuardSec +
+          '초로 1세트만(세트 사이 ' + INTERVAL_PACE.setRestMin + '분).'
+        : '랠리-휴식 1:2 — 랠리 ' + INTERVAL_PACE.workSec + '초 + 휴식 ' + INTERVAL_PACE.restSec + '초 × ' +
+          (t.drills[0] && t.drills[0].sets ? t.drills[0].sets : '10회 × 3세트') + ' (세트 사이 ' + INTERVAL_PACE.setRestMin + '분).',
+      note: '연구는 엘리트·주니어 선수의 모의 경기와 멀티피딩 훈련을 잰 값이에요. 1:2 비율은 경기 전체 평균이라 랠리마다 다르고, ' +
+        '실제 훈련 효과는 개인 체력에 맞춰 조절하세요. 어지럽거나 가슴이 답답하거나 1분 안에 숨이 안 돌아오면 세트를 멈추세요.',
+      source: INTERVAL_PACE.source,
+      sourceShort: INTERVAL_PACE.sourceShort,
+      stats: INTERVAL_PACE_STATS
+    };
+  }
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -6063,6 +6378,13 @@
       note: noteText, level: level, todayPains: painToday, painLast: painLast,
       intensity: intensity, minutes: minutes, streakDays: streakDays, pause: legPauseToday
     });
+    /* 랠리-휴식 1:2 인터벌 페이스 (bm-v1.194.0) — 컨디션 4 이하·메모(체력·숨·지구력·인터벌)·
+     * 고부하(강도 8+와 90분+, 또는 5일 연속과 겹친 날)에 켜집니다.
+     * 컨디션 낮음·고부하 날은 랠리 수를 줄이고 휴식을 20~30초로 늘립니다(guarded). */
+    var interval = intervalGuide({
+      cond: cond, intensity: intensity, minutes: minutes, note: noteText, level: level,
+      discipline: discipline, streakDays: streakDays, todayPains: painToday, pause: legPauseToday
+    });
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -6075,6 +6397,7 @@
       if (serveReturn.on) { serveReturn.paused = true; pausedCards.push('리시브 첫발'); }
       if (splitStep.on) { splitStep.paused = true; pausedCards.push(SPLIT_STEP.title); }
       if (lunge.on) { lunge.paused = true; pausedCards.push(LUNGE_BRAKE.title); }
+      if (interval.on) { interval.paused = true; pausedCards.push(INTERVAL_PACE.title); }
       if (pausedCards.length) {
         pause = { on: true, areas: painToday.slice(0, 2), cards: pausedCards, landing: !!landing.paused };
       }
@@ -6316,6 +6639,20 @@
     if (lunge.on && !lunge.paused && (lunge.level !== 'weak' || lunge.guarded)) {
       insights.push({ icon: lunge.guarded ? 'alert' : 'gauge', label: '전위 런지 착지', detail: lunge.brief });
     }
+    /* 랠리-휴식 1:2 인터벌 페이스 (bm-v1.194.0) — 컨디션·메모·고부하로 켜진 날 한 줄.
+     * 컨디션 저하·고부하는 '오늘 몸 상태' 자리(frontAt)에 끼워 여섯 줄 안에 남기고,
+     * 메모로만 켜진 날은 뒤에 붙여 pin(3번)으로 자리를 지킵니다. */
+    if (interval.on && !interval.paused) {
+      var ivIns = { icon: interval.guarded ? 'alert' : 'gauge', label: INTERVAL_PACE.title, detail: interval.brief };
+      if (interval.level === 'load') {
+        /* 고부하는 맨 앞 두 줄(컨디션·운동) 뒤 오늘 몸 상태 자리에 끼우고,
+         * 컨디션 저하·메모는 뒤에 붙여 pin(3번)으로 빈자리를 채웁니다
+         * (컨디션이 아주 낮은 날 수분·머리 피로 같은 안전 줄을 밀지 않게). */
+        var ivAt = Math.min(insights.length, frontAt + 2);
+        insights.splice(ivAt, 0, ivIns);
+        frontAt = Math.max(frontAt, ivAt + 1);
+      } else insights.push(ivIns);
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -6384,6 +6721,10 @@
     if (lunge.on && !lunge.paused) {
       pinAt('전위 런지 착지',
         lunge.level === 'pain' ? 0 : (lunge.level === 'past' ? 4 : 3));
+    }
+    /* 인터벌 페이스 카드 — 오늘 컨디션 저하는 2번, 강도·시간 고부하는 2번, 메모는 3번 */
+    if (interval.on && !interval.paused) {
+      pinAt(INTERVAL_PACE.title, interval.level === 'load' ? 2 : 3);
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -6516,6 +6857,7 @@
     if (backhand.on) careAdd.push(backhand.rehabLine);
     if (splitStep.on && !splitStep.paused) careAdd.push(splitStep.rehabLine);
     if (lunge.on && !lunge.paused) careAdd.push(lunge.rehabLine);
+    if (interval.on && !interval.paused) careAdd.push(interval.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -6652,6 +6994,8 @@
       splitStep: splitStep,
       /* bm-v1.184.0 — 전위 런지 착지·무릎/발목 부상 예방 (런지 감속) */
       lunge: lunge,
+      /* bm-v1.194.0 — 랠리-휴식 1:2 인터벌 페이스 (컨디션·훈련 강도별 회복 비율) */
+      interval: interval,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -6731,6 +7075,9 @@
     /* bm-v1.184.0 — 전위 런지 착지·무릎·발목 부상 예방 (런지 감속 AI 카드) */
     lungeGuide: lungeGuide, LUNGE_BRAKE: LUNGE_BRAKE, LUNGE_BRAKE_STATS: LUNGE_BRAKE_STATS,
     lungeTierOf: lungeTierOf,
+    /* bm-v1.194.0 — 랠리-휴식 1:2 인터벌 페이스 (컨디션·강도별 회복 비율 AI 카드) */
+    intervalGuide: intervalGuide, INTERVAL_PACE: INTERVAL_PACE, INTERVAL_PACE_STATS: INTERVAL_PACE_STATS,
+    intervalTierOf: intervalTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
