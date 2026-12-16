@@ -1,0 +1,356 @@
+{
+ "checks": [
+  {
+   "name": "① 최근 2주 숫자에 회 단위",
+   "ok": true,
+   "detail": "{'found': True, 'stat': '3회', 'label': '최근 2주', 'unitText': '회', 'unitSize': 13, 'numSize': 34, 'strip': '승률 — 이번 달 120분 평균 컨디션 6.3'}"
+  },
+  {
+   "name": "① 칸 이름·옆 칸(승률·이번 달)은 그대로",
+   "ok": true,
+   "detail": "승률 — 이번 달 120분 평균 컨디션 6.3"
+  },
+  {
+   "name": "① 회 글자는 숫자보다 작다",
+   "ok": true,
+   "detail": "{'unit': 13, 'num': 34}"
+  },
+  {
+   "name": "① 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+  },
+  {
+   "name": "② 루틴 카드를 펼치면 [오늘 일지 바로 쓰기]가 있다",
+   "ok": true,
+   "detail": "{'open': True, 'btn': '오늘 일지 바로 쓰기', 'checked': ['w1_grip', 'w1_ready']}"
+  },
+  {
+   "name": "② 1주차 두 항목이 체크되어 있다",
+   "ok": true,
+   "detail": "['w1_grip', 'w1_ready']"
+  },
+  {
+   "name": "② 누르기 전에는 메모·운동 시간이 비어 있다",
+   "ok": true,
+   "detail": "{'note': '', 'minutes': '', 'formTop': 1354}"
+  },
+  {
+   "name": "② 메모에 이번 주 루틴 요약이 채워짐",
+   "ok": true,
+   "detail": "초보자 4주 루틴 1주차 · 라켓 그립 익히기 · 준비 자세 만들기 (약 10분)"
+  },
+  {
+   "name": "② 운동 시간 10분이 채워짐",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "② 일지 입력 카드로 건너감(화면 위로)",
+   "ok": true,
+   "detail": "64"
+  },
+  {
+   "name": "② 채운 뒤 안내 한 줄",
+   "ok": true,
+   "detail": "초보자 4주 루틴 1주차 · 10분을 오늘 일지에 채웠어요 · 저장만 누르면 돼요"
+  },
+  {
+   "name": "② 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+  },
+  {
+   "name": "② 다시 눌러도 루틴 줄이 두 번 붙지 않는다",
+   "ok": true,
+   "detail": "{'value': '초보자 4주 루틴 1주차 · 라켓 그립 익히기 · 준비 자세 만들기 (약 10분)', 'count': 1}"
+  },
+  {
+   "name": "③ 점수판이 열린다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "③ 11점제를 고르면 안내에 최대 15점",
+   "ok": true,
+   "detail": "{'state': '11점제 · 2점 차 · 최대 15점', 'sub': '1세트 · 복식 11점제', 'pressed': 'true'}"
+  },
+  {
+   "name": "③ 헤더 아랫줄도 11점제",
+   "ok": true,
+   "detail": "1세트 · 복식 11점제"
+  },
+  {
+   "name": "③ 14:14는 아직 안 끝나고 듀스 안내에 15점 상한",
+   "ok": true,
+   "detail": "{'state': '듀스 · 2점 차 · 15점에서 끝', 'cls': 'sb__state sb__state--deuce', 'nums': ['14', '14'], 'foot': '한 세트를 마치면 오늘 일지에 바로 넣을 수 있어요'}"
+  },
+  {
+   "name": "③ 14:14에서 세트가 끝나지 않았다",
+   "ok": true,
+   "detail": "듀스 · 2점 차 · 15점에서 끝"
+  },
+  {
+   "name": "③ 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+  },
+  {
+   "name": "③ 15:14에서 세트 종료(승)",
+   "ok": true,
+   "detail": "세트 종료 · 15:14 승"
+  },
+  {
+   "name": "③ 선취(듀스 없음) 옵션은 그대로 동작",
+   "ok": true,
+   "detail": "{'state': '11점제 · 선취(듀스 없음) · 11점 먼저', 'pressed': 'true'}"
+  },
+  {
+   "name": "③ 선취는 11점에서 바로 세트 종료(상한 없음)",
+   "ok": true,
+   "detail": "{'state': '세트 종료 · 11:0 승'}"
+  },
+  {
+   "name": "192 보존: js/my-logic.js 가 BM.myLogic 로 실린다",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "192 보존: MY 게임 입구 아래 라켓 파츠 N/99 한 줄",
+   "ok": true,
+   "detail": "내 라켓 파츠 7/99 보유 · 다 열려면 하트 248개"
+  },
+  {
+   "name": "192 보존: 라켓 줄이 화면 밖으로 넘치지 않는다",
+   "ok": true,
+   "detail": "{'l': 16, 'r': 374}"
+  },
+  {
+   "name": "192 보존: MY 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+  },
+  {
+   "name": "192 보존: 그립 탭(열림)에 코발트 타월 칩이 있다",
+   "ok": true,
+   "detail": "{'group': True, 'label': '그립 코발트 타월 레어 · 미리보기 (하트는 그대로) · ❤2개로 열기'}"
+  },
+  {
+   "name": "192 보존: 2D 미니 라켓이 코발트(#2356b8)로 그려진다",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "⑤ sw.js VERSION = bm-v1.193.0",
+   "ok": true,
+   "detail": "bm-v1.193.0"
+  },
+  {
+   "name": "⑤ 앱 버전 = v1.193.0",
+   "ok": true,
+   "detail": "v1.193.0"
+  },
+  {
+   "name": "⑤ push · 3D REV = 1.193.0",
+   "ok": true,
+   "detail": "{'push': 'v1.193.0', 'rev': '1.193.0'}"
+  },
+  {
+   "name": "⑤ styles.css?v=20261216-4",
+   "ok": true,
+   "detail": "['styles.css?v=20261216-4']"
+  },
+  {
+   "name": "⑤ TWA 1.193.0 (code 189)",
+   "ok": true,
+   "detail": "{'name': '1.193.0', 'code': 189}"
+  },
+  {
+   "name": "192 보존: supabase/heart-rpc-v1.192-all.sql — 99품목 가격표·코발트 타월 그대로",
+   "ok": true,
+   "detail": "{'bytes': 14787, 'items': 99, 'cobalt': True}"
+  },
+  {
+   "name": "192 보존: js/my-logic.js 가 js/views/my.js 보다 먼저 실린다",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "① 최근 2주 숫자에 회 단위",
+   "ok": true,
+   "detail": "{'found': True, 'stat': '3회', 'label': '최근 2주', 'unitText': '회', 'unitSize': 13, 'numSize': 34, 'strip': '승률 — 이번 달 120분 평균 컨디션 6.3'}"
+  },
+  {
+   "name": "① 칸 이름·옆 칸(승률·이번 달)은 그대로",
+   "ok": true,
+   "detail": "승률 — 이번 달 120분 평균 컨디션 6.3"
+  },
+  {
+   "name": "① 회 글자는 숫자보다 작다",
+   "ok": true,
+   "detail": "{'unit': 13, 'num': 34}"
+  },
+  {
+   "name": "① 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+  },
+  {
+   "name": "② 루틴 카드를 펼치면 [오늘 일지 바로 쓰기]가 있다",
+   "ok": true,
+   "detail": "{'open': True, 'btn': '오늘 일지 바로 쓰기', 'checked': ['w1_grip', 'w1_ready']}"
+  },
+  {
+   "name": "② 1주차 두 항목이 체크되어 있다",
+   "ok": true,
+   "detail": "['w1_grip', 'w1_ready']"
+  },
+  {
+   "name": "② 누르기 전에는 메모·운동 시간이 비어 있다",
+   "ok": true,
+   "detail": "{'note': '', 'minutes': '', 'formTop': 1585}"
+  },
+  {
+   "name": "② 메모에 이번 주 루틴 요약이 채워짐",
+   "ok": true,
+   "detail": "초보자 4주 루틴 1주차 · 라켓 그립 익히기 · 준비 자세 만들기 (약 10분)"
+  },
+  {
+   "name": "② 운동 시간 10분이 채워짐",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "② 일지 입력 카드로 건너감(화면 위로)",
+   "ok": true,
+   "detail": "64"
+  },
+  {
+   "name": "② 채운 뒤 안내 한 줄",
+   "ok": true,
+   "detail": "초보자 4주 루틴 1주차 · 10분을 오늘 일지에 채웠어요 · 저장만 누르면 돼요"
+  },
+  {
+   "name": "② 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+  },
+  {
+   "name": "② 다시 눌러도 루틴 줄이 두 번 붙지 않는다",
+   "ok": true,
+   "detail": "{'value': '초보자 4주 루틴 1주차 · 라켓 그립 익히기 · 준비 자세 만들기 (약 10분)', 'count': 1}"
+  },
+  {
+   "name": "③ 점수판이 열린다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "③ 11점제를 고르면 안내에 최대 15점",
+   "ok": true,
+   "detail": "{'state': '11점제 · 2점 차 · 최대 15점', 'sub': '1세트 · 복식 11점제', 'pressed': 'true'}"
+  },
+  {
+   "name": "③ 헤더 아랫줄도 11점제",
+   "ok": true,
+   "detail": "1세트 · 복식 11점제"
+  },
+  {
+   "name": "③ 14:14는 아직 안 끝나고 듀스 안내에 15점 상한",
+   "ok": true,
+   "detail": "{'state': '듀스 · 2점 차 · 15점에서 끝', 'cls': 'sb__state sb__state--deuce', 'nums': ['14', '14'], 'foot': '한 세트를 마치면 오늘 일지에 바로 넣을 수 있어요'}"
+  },
+  {
+   "name": "③ 14:14에서 세트가 끝나지 않았다",
+   "ok": true,
+   "detail": "듀스 · 2점 차 · 15점에서 끝"
+  },
+  {
+   "name": "③ 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+  },
+  {
+   "name": "③ 15:14에서 세트 종료(승)",
+   "ok": true,
+   "detail": "세트 종료 · 15:14 승"
+  },
+  {
+   "name": "③ 선취(듀스 없음) 옵션은 그대로 동작",
+   "ok": true,
+   "detail": "{'state': '11점제 · 선취(듀스 없음) · 11점 먼저', 'pressed': 'true'}"
+  },
+  {
+   "name": "③ 선취는 11점에서 바로 세트 종료(상한 없음)",
+   "ok": true,
+   "detail": "{'state': '세트 종료 · 11:0 승'}"
+  },
+  {
+   "name": "192 보존: js/my-logic.js 가 BM.myLogic 로 실린다",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "192 보존: MY 게임 입구 아래 라켓 파츠 N/99 한 줄",
+   "ok": true,
+   "detail": "내 라켓 파츠 7/99 보유 · 다 열려면 하트 248개"
+  },
+  {
+   "name": "192 보존: 라켓 줄이 화면 밖으로 넘치지 않는다",
+   "ok": true,
+   "detail": "{'l': 16, 'r': 304}"
+  },
+  {
+   "name": "192 보존: MY 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+  },
+  {
+   "name": "192 보존: 그립 탭(열림)에 코발트 타월 칩이 있다",
+   "ok": true,
+   "detail": "{'group': True, 'label': '그립 코발트 타월 레어 · 미리보기 (하트는 그대로) · ❤2개로 열기'}"
+  },
+  {
+   "name": "192 보존: 2D 미니 라켓이 코발트(#2356b8)로 그려진다",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "⑤ sw.js VERSION = bm-v1.193.0",
+   "ok": true,
+   "detail": "bm-v1.193.0"
+  },
+  {
+   "name": "⑤ 앱 버전 = v1.193.0",
+   "ok": true,
+   "detail": "v1.193.0"
+  },
+  {
+   "name": "⑤ push · 3D REV = 1.193.0",
+   "ok": true,
+   "detail": "{'push': 'v1.193.0', 'rev': '1.193.0'}"
+  },
+  {
+   "name": "⑤ styles.css?v=20261216-4",
+   "ok": true,
+   "detail": "['styles.css?v=20261216-4']"
+  },
+  {
+   "name": "⑤ TWA 1.193.0 (code 189)",
+   "ok": true,
+   "detail": "{'name': '1.193.0', 'code': 189}"
+  },
+  {
+   "name": "192 보존: supabase/heart-rpc-v1.192-all.sql — 99품목 가격표·코발트 타월 그대로",
+   "ok": true,
+   "detail": "{'bytes': 14787, 'items': 99, 'cobalt': True}"
+  },
+  {
+   "name": "192 보존: js/my-logic.js 가 js/views/my.js 보다 먼저 실린다",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "console_errors": [],
+ "page_errors": []
+}
