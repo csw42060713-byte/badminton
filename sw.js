@@ -1253,7 +1253,15 @@
  *   ⑤ '전국 120곳 모두 보기' aria-pressed — 펼친 뒤 true, 처음(반경 5km만) false 로 바로잡았습니다.
  *   ⑥ MY → 알림 · 편지지 — 겹치던 안내를 걷어내고 스위치 목록 한 줄씩으로 간소화했습니다.
  *   js·css 가 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261216-1). */
-var VERSION = 'bm-v1.190.0';
+/* bm-v1.191.0 (2026-12-16 오전 · 12-16 아침 구상 1~2순위 · 승우 님 bm-v1.190.0 그대로)
+ *   ① Day 27 코딩 팁 — 파일·역할 분리(Modularize): js/views/my.js(2,856줄) 안에서 화면 그리기와 섞여 있던
+ *     순수 계산·요약(하트 한도·원장 요약·부스트 이득·연속 출석/후기 문구·비어 있는 매칭 항목·
+ *     라켓 보유/해금 집계·하트 잔액 판단)을 새 파일 js/my-logic.js 로 옮겼습니다. 화면 HTML·저장·
+ *     openHeartSheet 흐름은 그대로이고, MY 첫 화면 게임 입구 아래에 '내 라켓 파츠 N/99 보유' 한 줄이 섭니다.
+ *   ② 커스텀 라켓 — 새 그립 '코발트 타월(cobalt_towel)' 2❤ 레어(딥 코발트 타월 결 · 99품목).
+ *     폰 바탕화면 팔레트까지. supabase/heart-rpc-v1.191-all.sql(99품목) 가격표.
+ *   js 가 바뀌어 이 VERSION 을 올립니다(styles.css 는 그대로 v=20261216-1 — 이번 점검은 CSS 파일에 없습니다). */
+var VERSION = 'bm-v1.191.0';
 var SHELL = [
   './',
   './index.html',
@@ -1297,6 +1305,7 @@ var SHELL = [
   './js/views/letterfly.js',
   './js/views/community.js',
   './js/views/coach.js',
+  './js/my-logic.js',
   './js/views/my.js',
   './js/views/start.js',
   './icons/icon-192.png',

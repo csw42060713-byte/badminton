@@ -137,7 +137,12 @@
          *  · 말랑한 쿠션 결(weave: 'towel')이라 손에 감기는 느낌이 부드럽고, 미끄럼을 잡아 줍니다.
          *    결이 보송한 기존 타월 계열과 같은 질감을 써서 2D 미니 라켓·3D 쇼룸·폰 바탕화면이
          *    모두 같은 결로 그려집니다. (id 는 이미 있는 '파스텔 민트(mint)' 와 겹치지 않게 mintcushion) */
-        { id: 'mintcushion', name: '민트 쿠션', color: '#7fe3c4', heart: 2, rarity: 'rare', weave: 'towel', note: '말랑한 민트 논슬립 오버그립' }
+        { id: 'mintcushion', name: '민트 쿠션', color: '#7fe3c4', heart: 2, rarity: 'rare', weave: 'towel', note: '말랑한 민트 논슬립 오버그립' },
+        /* bm-v1.191.0 — 코발트 타월: 코발트 티탄 프레임·코발트 블루 거트와 짝을 이루는 딥 코발트 타월 오버그립(2❤ 레어)
+         *  · 결은 말랑한 타월(weave: 'towel') — 2D 미니 라켓·3D 쇼룸·공유 카드·폰 바탕화면이 같은 보풀 결로 그립니다.
+         *  · 기존 오버그립보다 어둡고 푸른 톤이라 밝은 프레임(매트 실버·아이스 실버)과 대비가 살아납니다.
+         *    (id 는 이미 있는 '코발트 블루(cobalt)' 거트와 겹치지 않게 cobalt_towel) */
+        { id: 'cobalt_towel', name: '코발트 타월', color: '#2356b8', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 코발트 타월 오버그립' }
       ]
     },
     stencil: {

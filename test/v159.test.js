@@ -362,12 +362,12 @@
     if (!hasNode()) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.190.0'", 'sw.js');
-    includes(app, "version: 'v1.190.0'", 'app.js');
+    includes(sw, "var VERSION = 'bm-v1.191.0'", 'sw.js');
+    includes(app, "version: 'v1.191.0'", 'app.js');
     includes(index, 'styles.css?v=20261216-1', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.190.0', 'TWA 이름');
-    eq(twa.appVersion, '1.190.0', 'TWA 버전');
-    eq(twa.appVersionCode, 186, 'TWA 코드');
+    eq(twa.appVersionName, '1.191.0', 'TWA 이름');
+    eq(twa.appVersion, '1.191.0', 'TWA 버전');
+    eq(twa.appVersionCode, 187, 'TWA 코드');
     includes(sw, '14일', 'sw 변경 이력');
     var run = readRoot('test/run.js');
     includes(run, 'test/v159.test.js', '테스트 목록');

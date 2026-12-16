@@ -6,6 +6,9 @@
   var BM = root.BM = root.BM || {};
   var U = BM.util, D = BM.domain;
   var UI = BM.ui;
+  /* bm-v1.191.0 — 계산·요약 규칙은 js/my-logic.js 한 곳에 있습니다(Day 27 역할 분리).
+   * 이 파일은 그 값을 받아 HTML 로 그리고, 누르면 무엇을 할지만 정합니다. */
+  var L = BM.myLogic || {};
   BM.views = BM.views || {};
 
   var AVATARS = D.VOCAB && D.AVATAR ? D.AVATAR.emojis : ['🏸', '🦋', '🐻', '🦊', '🐧', '🐰', '🦉', '🐯', '🐨', '🔥', '🌟', '🥇'];
@@ -455,16 +458,10 @@
     return '남은 ' + h.adRemaining + '회';
   }
 
-  /* 연속 출석 안내 — 하트 카드 · 꾸미기 패널이 함께 씁니다
-   *  왼쪽 줄: 꾸미기 무료 해금(3·7·14일 + 30일 챔피언 배지)까지,
-   *  아래 줄: 하트 보너스(3·7·14·30일)까지 (bm-v1.73.0) */
+
+  /* 연속 출석 안내 — 문구 규칙 계산은 js/my-logic.js (L.streakText) */
   function streakLine(hearts) {
-    var days = hearts.checkinStreak || 0;
-    var next = hearts.streakNext;
-    if (!days) return '출석을 이어 가면 3·7·14일 꾸미기와 30일 챔피언 배지가 무료로 열려요';
-    if (!next) return days + '일 연속 출석 중 · 열 수 있는 꾸미기를 모두 받았어요';
-    var gift = /배지/.test(next.label || '') ? '배지' : '프레임';
-    return days + '일 연속 출석 중 · ' + next.days + '일까지 ' + next.left + '일 (' + gift + ' 무료)';
+    return L.streakText(hearts);
   }
 
   /* 3·7·14·30일 연속 출석 보너스 한 줄 (bm-v1.73.0) — 공용 충전 시트와 같은 문구를 씁니다 */
@@ -488,11 +485,7 @@
    *  · 다른 사람이 내 후기에 ❤ 를 누를 때만 하트 +1, 하루 3개까지.
    *  · hearts.reviewLike 가 없으면(예전 상태 객체) 0/3 으로 보여 줍니다. */
   function reviewLikeLine(hearts) {
-    var r = hearts.reviewLike || { today: 0, perDay: 3 };
-    var per = r.perDay || 3;
-    var today = r.today || 0;
-    if (today >= per) return '내 후기 ❤️ 좋아요로 받은 하트가 오늘 ' + per + '개로 다 찼어요 · 내일 또 받아요';
-    return '내 체육관 후기 ❤️ 좋아요 = 하트 +1 · 오늘 ' + today + '/' + per;
+    return L.reviewLikeText(hearts);
   }
 
   /* 하트 부스트 줄 (bm-v1.64.0)
@@ -506,24 +499,8 @@
    *  · 해금해도 프로필 프레임·배경·아이콘·배지·라켓 파츠는 열리지 않습니다(각각 따로 엽니다).
    *  · 숫자는 규칙값(HEART_RULES)에서 계산해 문구가 규칙과 어긋나지 않게 합니다:
    *    출석 1→2 · 광고 1→2 · 하루 최대 +6(출석 1회 + 광고 5회). */
-  function boostGain(hearts) {
-    var R = (D && D.HEART_RULES) || {};
-    var b = (hearts && hearts.boost) || {};
-    var up = Math.max(1, Number(b.bonus) || Number(D && D.BOOST_BONUS) || 1);
-    var ck = Math.max(1, Number(R.CHECKIN) || 1);
-    var ad = Math.max(1, Number(R.AD_REWARD) || 1);
-    var perDay = Math.max(1, Number(R.AD_PER_DAY) || 5);
-    return { up: up, checkin: ck, checkinTo: ck + up, ad: ad, adTo: ad + up, cap: up * (1 + perDay) };
-  }
-
-  /* 한 줄 문구용 — '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +6개' */
-  function boostGainText(hearts) {
-    var g = boostGain(hearts);
-    return '출석 +' + g.checkin + '→+' + g.checkinTo + ' · 광고 +' + g.ad + '→+' + g.adTo + ' · 하루 최대 +' + g.cap + '개';
-  }
-
   function boostPerks(hearts) {
-    var g = boostGain(hearts);
+    var g = L.boostGain(hearts);
     return '<span class="boostline__perks">' +
       '<em>출석 +' + g.checkin + '→+' + g.checkinTo + '</em>' +
       '<em>광고 +' + g.ad + '→+' + g.adTo + '</em>' +
@@ -583,7 +560,7 @@
             need: price,
             intro: function (s) {
               return '<p class="sheet__text">영구 하트 부스트 — <b>하트 ' + price +
-                '개</b>로 한 번 열면 계속 써요. ' + U.esc(boostGainText(hearts)) + '를 더 받아요. ' +
+                '개</b>로 한 번 열면 계속 써요. ' + U.esc(L.boostGainText(hearts)) + '를 더 받아요. ' +
                 '지금 <b>' + s.balance + '개</b> 있어요.' +
                 (s.balance < price ? ' <span class="warn">' + (price - s.balance) + '개 부족</span>' : '') +
                 '<br><small class="hint">프레임·배지 같은 다른 꾸미기는 이 해금에 포함되지 않아요.</small></p>';
@@ -630,12 +607,30 @@
       UI.icon('arrow', 'gameentry__car') + '</button>';
   }
 
+  /* bm-v1.191.0 — 내 라켓 파츠 보유/해금 한 줄
+   *  · 집계 규칙은 js/my-logic.js (L.racketCollection) — 화면은 그 값을 한 줄로 그립니다.
+   *  · "몇 개나 모았는지, 다 열려면 하트가 얼마나 필요한지"를 MY 첫 화면에서 바로 봅니다. */
+  function racketCollectionLine(state) {
+    var RC = BM.racketcustom;
+    if (!RC || !L.racketCollection || typeof RC.customOf !== 'function') return '';
+    var col = L.racketCollection(RC.customOf((state && state.me) || {}), RC);
+    if (!col || !col.total) return '';
+    var body = col.locked
+      ? '내 라켓 파츠 <b>' + col.owned + '</b>/' + col.total + ' 보유 · 다 열려면 하트 <b>' + col.hearts + '개</b>'
+      : '내 라켓 파츠 <b>' + col.total + '개</b>를 모두 모았어요';
+    return '<p class="hint racketcol" data-racket-col="' + col.owned + '/' + col.total + '">' +
+      UI.icon('heart') + '<span>' + body + '</span></p>';
+  }
+
   function heartCard(hearts) {
     var live = liveHearts(hearts);
-    var adPct = hearts.adLimit ? Math.round((hearts.adUsedToday / hearts.adLimit) * 100) : 0;
+    /* 한도·게이지·내역 정리는 js/my-logic.js 가 셉니다(화면은 그리기만) */
+    var lim = L.heartLimits(hearts);
+    var histSum = L.ledgerSummary(hearts.history);
+    var adPct = lim.adPct;
     var adDisabled = !live.canWatchAd ? ' disabled' : '';
-    var checkDisabled = !hearts.canCheckIn ? ' disabled' : '';
-    var recent = (hearts.history || []).slice(0, 3);
+    var checkDisabled = !lim.canCheckIn ? ' disabled' : '';
+    var recent = L.ledgerRows(hearts.history, 3);
     var free = (BM.ads && typeof BM.ads.freeText === 'function') ? BM.ads.freeText(live) : '';
     var freeD = (BM.ads && typeof BM.ads.freeDetail === 'function') ? BM.ads.freeDetail(live) : '';
     /* bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ①): 하트 카드 첫 화면은
@@ -649,7 +644,7 @@
       '<div class="heartstats">' +
       '<div><strong class="up">+' + (hearts.todayEarned || 0) + '</strong><span>오늘 얻음</span></div>' +
       '<div><strong>' + hearts.balance + '</strong><span>잔액</span></div>' +
-      '<div><strong data-ad-stat>' + hearts.adUsedToday + '/' + hearts.adLimit + '</strong><span>오늘 광고</span></div>' +
+      '<div><strong data-ad-stat>' + lim.adStat + '</strong><span>오늘 광고</span></div>' +
       '</div>' +
       /* bm-v1.87.0 — 오늘 남은 광고 시청 횟수를 한 줄로 또렷하게('오늘 N/5회 남음') */
       '<p class="adleft" data-ad-left>' +
@@ -662,7 +657,7 @@
       '<div class="heartacts">' +
       '<button class="btn btn--ghost grow heartact" data-act="checkin"' + checkDisabled + '>' +
       '<span class="heartact__t">' + UI.icon('check') + '출석 체크</span>' +
-      '<span class="heartact__s">' + (hearts.checkedInToday ? '오늘 완료' : '+' + hearts.checkinReward + ' · 하루 1회') + '</span></button>' +
+      '<span class="heartact__s">' + (lim.checkedInToday ? '오늘 완료' : '+' + lim.checkinReward + ' · 하루 1회') + '</span></button>' +
       '<button class="btn btn--primary grow heartact" data-act="ad" data-ad-btn' + adDisabled + '>' +
       '<span class="heartact__t">' + UI.icon('spark') + '광고 보고 받기</span>' +
       '<span class="heartact__s" data-ad-sub>' + U.esc(adLabel(hearts)) + '</span></button>' +
@@ -697,8 +692,8 @@
 
       (recent.length ? '<ul class="ledger">' + recent.map(ledgerRow).join('') + '</ul>'
         : '<p class="hint">아직 하트 내역이 없어요. 출석 체크로 시작해 보세요.</p>') +
-      (hearts.history && hearts.history.length > 3
-        ? '<button class="linkbtn" data-act="history">전체 내역 ' + hearts.history.length + '건 보기</button>' : '') +
+      (histSum.count > 3
+        ? '<button class="linkbtn" data-act="history">전체 내역 ' + histSum.count + '건 보기</button>' : '') +
       '<p class="hint">광고는 ' + hearts.adCooldownSec + '초 간격 · 매칭 ' + hearts.matchCost + ' · 선물 ' + hearts.giftCost +
       ' · 테마는 모두 무료예요</p>' +
       '</section>';
@@ -812,7 +807,7 @@
       if (sub) sub.textContent = adLabel(hearts);
       /* '오늘 광고 N/5' 칸도 함께 — 남은 횟수가 바뀌면 바로 따라갑니다 */
       var stat = root.querySelector('[data-ad-stat]');
-      if (stat) stat.textContent = h.adUsedToday + '/' + h.adLimit;
+      if (stat) stat.textContent = L.heartLimits(h).adStat;
       var free = root.querySelector('[data-free]');
       if (free && BM.ads && typeof BM.ads.freeText === 'function') free.textContent = BM.ads.freeText(h);
       var freeD = root.querySelector('[data-free-d]');
@@ -1230,17 +1225,15 @@
     var me = state.me || {};
     var mp = myMatchProfile(state);
     var prof = (state.idx && D.profileOf(state.idx, me.key)) || {};
-    var myLevel = mp.level || prof.level || '';
-    var myDiscipline = mp.discipline || prof.discipline || '';
-    var myStyle = styleOf(state, me, mp);
-    var missing = [];
-    if (!myLevel) missing.push('실력');
-    if (!myDiscipline) missing.push('종목');
-    if (D.normalizeGender(mp.gender || me.gender) === '비공개') missing.push('성별');
-    if (!myStyle) missing.push('플레이 스타일');
-    if (!mp.region && !me.region) missing.push('활동 지역');
-    if (!mp.club && !me.club) missing.push('체육관');
-    return missing;
+    /* 어떤 값이 비었는지 세는 규칙은 js/my-logic.js (L.missingFields) */
+    return L.missingFields({
+      level: mp.level || prof.level || '',
+      discipline: mp.discipline || prof.discipline || '',
+      gender: mp.gender || me.gender,
+      style: styleOf(state, me, mp),
+      region: mp.region || me.region,
+      club: mp.club || me.club
+    });
   }
 
   /* 주간 약점 챌린지 연속 달성 배지 (bm-v1.34.0)
@@ -1337,6 +1330,9 @@
          *  MY 첫 화면에서 바로 보이게, 공유 카드 입구 바로 아래 한 줄로 두었습니다.
          *  시트를 열지 않아도 한 번만 누르면 지금 입은 라켓(?c= 스킨) 그대로 게임으로 갑니다. */
         gameEntryHtml(state) +
+
+        /* bm-v1.191.0 — 라켓 파츠 보유/해금 한 줄 (게임 입구 바로 아래) */
+        racketCollectionLine(state) +
 
         /* v1.41 — 통계 카드 아래 주간·월간 상세 리포트 입구 */
         (BM.report ? BM.report.entryHtml() : '') +
@@ -1889,7 +1885,8 @@
     var live = liveHearts((ctx.store.state.data && ctx.store.state.data.hearts) || {});
     var view = shown === 'now' ? draft : decoSim(draft, d.kind, d.value);
     var have = balanceOf(ctx);
-    var short = Math.max(0, d.price - have);
+    var money = L.afford(have, d.price);
+    var short = money.short;
     var name = D.decoName(d.id) || '꾸미기';
     var meter = adLabel((ctx.store.state.data && ctx.store.state.data.hearts) || {});
 
