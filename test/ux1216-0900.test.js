@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1216-0900.test.js — bm-v1.192.0 (2026-12-16 오전)
+ * test/ux1216-0900.test.js — bm-v1.193.0 (2026-12-16 오전)
  *
  *   ① Day 27 코딩 팁 — 파일·역할 분리(Modularize)
  *      js/views/my.js 안에서 화면 그리기와 섞여 있던 순수 계산·요약을 js/my-logic.js 로 옮겼습니다.
@@ -8,7 +8,7 @@
  *      · 화면 결과는 예전 그대로(하트 카드 게이지·N/5·전체 내역·부스트·연속 출석 줄)
  *   ② 새 그립 '코발트 타월(cobalt_towel)' — 딥 코발트(#2356b8) · 2❤ 레어 · 타월 결 · 99품목
  *      · 2D 미니 라켓 · 공유 카드 캔버스 · 폰 바탕화면(웹 config + Java 두 벌) · 서버 가격표 1:1
- *   ③ 버전 — sw bm-v1.192.0 · app/push v1.192.0 · 3D REV 1.192.0 · TWA 1.192.0(187) · 테스트 목록
+ *   ③ 버전 — sw bm-v1.193.0 · app/push v1.193.0 · 3D REV 1.193.0 · TWA 1.193.0(187) · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -386,16 +386,16 @@
 
   test('v1.192 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.192.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.192.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.192.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.192.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-3', '스타일 캐시(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.193.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.193.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.193.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.193.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261216-4', '스타일 캐시(CSS 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.192.0', 'TWA 이름');
-    eq(twa.appVersion, '1.192.0', 'TWA 버전');
-    eq(twa.appVersionCode, 188, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.192.0', 'README');
+    eq(twa.appVersionName, '1.193.0', 'TWA 이름');
+    eq(twa.appVersion, '1.193.0', 'TWA 버전');
+    eq(twa.appVersionCode, 189, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.193.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1216-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -14,6 +14,13 @@
  *   · 15점제: 먼저 15점 + 2점 차  /  14-14(듀스)부터는 2점 차가 날 때까지 계속
  *   · 짧은 연습 경기라 21·25점제의 30점 상한은 두지 않습니다(듀스가 계속 이어짐).
  *
+ * 2026-12-16 아침 점검 — 11점제에도 상한을 두었습니다.
+ *   · 21·25점제는 30점에서 끝나는데, 11점제만 '듀스는 계속'이라 14:14 같은 연습 경기가
+ *     끝나지 않고 계속 이어졌습니다(동호인 연습 경기는 보통 '15점까지'로 마무리).
+ *   · 이제 11점제(2점 차·듀스)는 15점 상한: 14:14에서 15점을 먼저 가져간 쪽이 세트를 가져갑니다.
+ *   · 선취(듀스 없음)는 목표 점수에서 바로 끝나므로 상한이 없는 그대로입니다.
+ *   · 15점제는 이번 점검 항목이 아니라 종전대로 둡니다(상한 없음 · 듀스 계속).
+ *
  * 2026-12-11 아침 점검 — 동호인 연습 경기용 '선취(듀스 없음)'를 고를 수 있게 했습니다.
  *   · sudden: true — 목표 점수(11·15·21·25)에 먼저 닿는 쪽이 세트를 가져갑니다.
  *     2점 차도, 듀스도 없습니다(11-10에서 11점을 먼저 가져가면 그대로 세트 종료).
@@ -28,7 +35,8 @@
   var BM = root.BM = root.BM || {};
 
   var MODES = [11, 15, 21, 25];
-  var CAP = 30;                      /* 21·25점제 상한 (11·15점제는 상한 없음) */
+  var CAP = 30;                      /* 21·25점제 상한 */
+  var CAP11 = 15;                    /* 11점제 상한 — 14:14에서 15점 선취 (2026-12-16 아침 점검) */
   var TYPES = ['단식', '복식'];
   var MAX_UNDO = 60;
   var NAME_MAX = 20;                 /* 파트너·상대 이름 글자 수 (일지 '팀' 칸과 같은 상한) */
@@ -38,8 +46,14 @@
     return MODES.indexOf(n) >= 0 ? n : 21;
   }
 
-  /* 이 점수제의 상한 — 21·25점제만 30점에서 끝나고, 짧은 11·15점제는 듀스가 계속됩니다 */
-  function capOf(m) { return normalMode(m) >= 21 ? CAP : 0; }
+  /* 이 점수제의 상한 — 21·25점제는 30점, 11점제는 15점에서 끝납니다.
+   *  15점제는 이번 점검 범위가 아니라 종전대로 두었습니다(듀스 계속). */
+  function capOf(m) {
+    var n = normalMode(m);
+    if (n >= 21) return CAP;
+    if (n === 11) return CAP11;
+    return 0;
+  }
   function normalType(t) { return String(t) === '단식' ? '단식' : '복식'; }
 
   /* 이름 한 칸 — 줄바꿈·중복 공백은 한 칸으로, 20자까지 */
@@ -142,10 +156,14 @@
     return next;
   }
 
-  /* 세트 포인트 — 한 점이면 세트가 끝나는 쪽이 있는지 */
+  /* 세트 포인트 — 한 점이면 세트가 끝나는 쪽이 있는지
+   *  · 상한이 있는 점수제(21·25점제 30점, 11점제 15점)는 상한 바로 앞 점수에서
+   *    한 점이면 세트입니다 — 14:14(11점제) · 29:29(21점제)도 해당합니다. */
   function matchPoint(st) {
     if (!st || winner(st)) return false;
     var t = target(st), a = Number(st.a) || 0, b = Number(st.b) || 0;
+    var cap = capFor(st);
+    if (cap && (a >= cap - 1 || b >= cap - 1)) return true;
     var need = deuce(st) ? Math.max(a, b) + 1 : t;
     return (a >= need - 1 && a - b >= 1) || (b >= need - 1 && b - a >= 1);
   }
@@ -290,7 +308,12 @@
     var w = winner(st);
     var t = target(st);
     if (w) return { kind: 'over', text: '세트 종료 · ' + scoreText(st) + (w === 'a' ? ' 승' : ' 패') };
-    if (deuce(st)) return { kind: 'deuce', text: '듀스 · 2점 차로 이겨야 끝나요' };
+    if (deuce(st)) {
+      /* 11점제처럼 30점보다 낮은 상한이 있을 때만 듀스 줄에 그 점수를 적습니다
+       *  (21·25점제 듀스 문구는 종전 그대로 — 2026-12-16 아침 점검) */
+      var dc = capFor(st);
+      return { kind: 'deuce', text: '듀스 · 2점 차' + (dc && dc !== CAP ? ' · ' + dc + '점에서 끝' : '로 이겨야 끝나요') };
+    }
     if (matchPoint(st)) return { kind: 'point', text: '세트 포인트' };
     if (isSudden(st)) {
       var sa = Number(st.a) || 0, sb = Number(st.b) || 0;
@@ -303,7 +326,7 @@
   }
 
   BM.scoreboard = {
-    MODES: MODES, TYPES: TYPES, CAP: CAP, NAME_MAX: NAME_MAX, capOf: capOf,
+    MODES: MODES, TYPES: TYPES, CAP: CAP, CAP11: CAP11, NAME_MAX: NAME_MAX, capOf: capOf,
     create: create, copy: copy, cleanName: cleanName, setName: setName, rivalNames: rivalNames, rivalText: rivalText,
     target: target, normalMode: normalMode, normalType: normalType,
     isSudden: isSudden, setSudden: setSudden, capFor: capFor,

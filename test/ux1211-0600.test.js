@@ -167,7 +167,7 @@
     eq(SB.winner(setScore(st, 11, 10)), '', '듀스 없이는 11-10에서 안 끝남');
     eq(SB.winner(setScore(st, 12, 10)), 'a', '12-10에서 끝');
     eq(SB.deuce(setScore(st, 10, 10)), true, '10-10은 듀스');
-    eq(SB.stateText(st).text, '11점제 · 2점 차 · 듀스는 계속', '기본 안내 문구는 그대로');
+    eq(SB.stateText(st).text, '11점제 · 2점 차 · 최대 15점', '11점제는 15점 상한(2026-12-16 아침 점검)');
     eq(SB.stateText(SB.create()).text, '21점제 · 2점 차 · 최대 30점', '21점제 안내도 그대로');
   });
 
@@ -205,7 +205,7 @@
     includes(html, 'data-sb-rule-val="sudden"', '선취 칸');
     includes(html, '선취 · 듀스 없음', '선취 이름');
     includes(html, 'data-sb-rule-val="deuce" aria-pressed="true"', '기본은 듀스가 켜짐');
-    includes(html, '11점제 · 2점 차 · 듀스는 계속', '기본 규칙 안내');
+    includes(html, '11점제 · 2점 차 · 최대 15점', '기본 규칙 안내(15점 상한)');
 
     var sud = V.scoreboardHtml(SB.create({ mode: 11, sudden: true }), { land: false, fold: false });
     includes(sud, 'data-sb-rule-val="sudden" aria-pressed="true"', '선취가 켜짐');

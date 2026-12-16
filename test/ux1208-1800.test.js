@@ -114,8 +114,11 @@
     st.a = 11; st.b = 10; eq(SB().winner(st), '', '11:10은 2점 차가 아니어서 계속');
     eq(SB().deuce(st), true, '10-10부터 듀스');
     st.a = 13; st.b = 11; eq(SB().winner(st), 'a', '13:11이면 끝');
-    st.a = 20; st.b = 19; eq(SB().winner(st), '', '상한 없이 2점 차 날 때까지');
-    st.a = 21; st.b = 19; eq(SB().winner(st), 'a', '21:19에서 끝');
+    /* 2026-12-16 아침 점검 — 11점제도 15점 상한(14:14에서 15점 선취)으로 바뀌었습니다 */
+    st.a = 14; st.b = 14; eq(SB().winner(st), '', '14:14는 계속');
+    eq(SB().capOf(11), 15, '11점제 상한은 15점');
+    st.a = 15; st.b = 14; eq(SB().winner(st), 'a', '14:14에서 15점을 먼저 가져가면 끝');
+    st.a = 15; st.b = 13; eq(SB().winner(st), 'a', '15:13 2점 차도 끝');
   });
 
   test('12-08 점수판: 15점제도 15점 + 2점 차에서 끝난다', function () {
@@ -141,7 +144,7 @@
   });
 
   test('12-08 점수판: 규칙 안내 줄이 점수제에 맞게 바뀐다', function () {
-    includes(SB().stateText(SB().create({ mode: 11 })).text, '11점제 · 2점 차 · 듀스는 계속', '11점제 안내');
+    includes(SB().stateText(SB().create({ mode: 11 })).text, '11점제 · 2점 차 · 최대 15점', '11점제 안내');
     includes(SB().stateText(SB().create({ mode: 15 })).text, '15점제 · 2점 차 · 듀스는 계속', '15점제 안내');
     includes(SB().stateText(SB().create({ mode: 21 })).text, '최대 30점', '21점제는 30점 상한');
     includes(SB().stateText(SB().create({ mode: 25 })).text, '최대 30점', '25점제도 30점 상한');

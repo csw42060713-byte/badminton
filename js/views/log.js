@@ -158,8 +158,18 @@
    * 한참 아래로 밀렸습니다. 루틴 안의 버튼 한 번으로 일지 카드를 화면 위로 올리고,
    * 잠깐 테두리를 밝혀 '여기로 왔다'를 보여 줍니다. */
   var jumpTimer = null;
-  function jumpToLogForm(root) {
+  /* 일지 입력 카드 — 방금 화면을 다시 그렸으면 root 가 화면에서 떨어져 있으므로
+   *  실제 문서에서 다시 찾습니다(2026-12-16 06:00 점검에서 루틴→일지 채우며 추가). */
+  function logFormEl(root) {
     var form = root && root.querySelector ? root.querySelector('[data-form="log"]') : null;
+    if ((!form || form.isConnected === false) && typeof document !== 'undefined') {
+      form = document.querySelector('[data-form="log"]') || form;
+    }
+    return form;
+  }
+
+  function jumpToLogForm(root) {
+    var form = logFormEl(root);
     if (!form) return false;
     try { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     catch (e) { try { form.scrollIntoView(); } catch (e2) { /* 아주 옛 웹뷰 */ } }
@@ -172,6 +182,76 @@
     }, 1400);
     UI.haptic(8);
     return true;
+  }
+
+  /* ---------- 초보자 4주 루틴 → 오늘 일지 채우기 (2026-12-16 06:00 점검) ----------
+   *  루틴 카드의 [오늘 일지 바로 쓰기]가 예전에는 일지 카드로 스크롤만 했습니다. 루틴을
+   *  체크하고 눌러도 일지는 빈 채라 무엇을 했다고 적어야 할지 매번 다시 생각해야 했죠.
+   *  이제 이번 주에 체크해 둔 항목(아직 없으면 그 주에서 다음에 할 첫 항목)과 그 예상
+   *  시간을 오늘 일지의 메모·운동 시간 칸에 채워 두고, 저장 단추만 누르면 되게 합니다.
+   *   · 이미 적어 둔 메모·운동 시간은 지우지 않습니다 — 빈 칸만 채우고, 메모는 뒤에 한 줄 붙임
+   *   · 시트 26칸·새 칸은 그대로, 기존 초안(drafts.log)만 채웁니다(체크 상태도 그대로). */
+  var ROUTINE_NOTE_TAG = '초보자 4주 루틴';
+
+  function routineFillPlan(state) {
+    var R = BM.routine;
+    if (!R) return null;
+    /* 지난 일지를 고치는 중이면 채우지 않습니다 — 오늘 루틴을 옛 기록 위에 던지지 않게 */
+    if (state && state.ui && state.ui.editLogId) return null;
+    var map = R.normalize((state && state.routine) || {});
+    var picked = (state && state.ui && state.ui.routineWeek) || 0;
+    var week = R.weekOf(picked || R.currentWeek(map));
+    var list = week.items.filter(function (it) { return !!map[it.id]; });
+    var basis = 'checked';
+    if (!list.length) {
+      /* 아직 하나도 체크하지 않았으면 '다음에 할 한 가지'를 채워 둡니다 */
+      var next = null;
+      for (var i = 0; i < week.items.length && !next; i++) {
+        if (!map[week.items[i].id]) next = week.items[i];
+      }
+      if (!next) next = R.nextItem(map);
+      if (!next) return null;
+      list = [{ id: next.id, name: next.name, min: next.min }];
+      basis = 'next';
+    }
+    var minutes = 0;
+    list.forEach(function (it) { minutes += Number(it.min) || 0; });
+    minutes = Math.max(1, Math.min(minutes, LOG_MINUTES_MAX));
+    var names = list.map(function (it) { return it.name; });
+    var nameTxt = names.slice(0, 3).join(' · ') + (names.length > 3 ? ' 외 ' + (names.length - 3) + '개' : '');
+    return {
+      basis: basis, week: week.no, count: names.length, minutes: minutes, names: names,
+      note: ROUTINE_NOTE_TAG + ' ' + week.no + '주차 · ' + nameTxt + ' (약 ' + minutes + '분)'
+    };
+  }
+
+  /* 채울 값 — 초안에 이미 있는 값은 건드리지 않습니다 */
+  function routineFillPatch(state) {
+    var plan = routineFillPlan(state);
+    if (!plan) return null;
+    var d = (state && state.drafts && state.drafts.log) || {};
+    var patch = {};
+    var note = String(d.note == null ? '' : d.note).trim();
+    if (!note) patch.note = plan.note;
+    else if (note.indexOf(ROUTINE_NOTE_TAG) < 0) {
+      var merged = note + ' · ' + plan.note;
+      if (merged.length <= LOG_NOTE_MAX) patch.note = merged;
+    }
+    var hasMinutes = !(d.minutes == null || d.minutes === '');
+    if (!hasMinutes) patch.minutes = plan.minutes;
+    return { plan: plan, patch: patch, keptNote: !patch.note, keptMinutes: hasMinutes };
+  }
+
+  /* 채운 뒤 한 줄 — 무엇이 채워졌고 무엇을 그대로 뒀는지 */
+  function routineFillToast(fill) {
+    var p = fill.plan, head = ROUTINE_NOTE_TAG + ' ' + p.week + '주차';
+    var wroteNote = !!fill.patch.note;
+    var wroteMin = !!fill.patch.minutes;
+    if (wroteNote && wroteMin) return head + ' · ' + p.minutes + '분을 오늘 일지에 채웠어요 · 저장만 누르면 돼요';
+    if (wroteNote) return head + ' 내용을 오늘 일지에 채웠어요 · 적어 둔 운동 시간은 그대로 뒀어요';
+    if (wroteMin) return head + ' 예상 시간 ' + p.minutes + '분을 오늘 일지에 채웠어요';
+    if (fill.keptNote || fill.keptMinutes) return '오늘 일지에 이미 채워져 있어요 · 저장만 누르면 돼요';
+    return '오늘 일지로 왔어요';
   }
 
   /* ---------- 저장 바가 AI 분석을 가리지 않게 (2026-11-30) ----------
@@ -3197,7 +3277,9 @@
       '<section class="card card--hero" data-sig="' + U.esc(heroSig(state)) + '">' +
       '<div class="hero__top"><div><p class="hero__hi">' + U.esc((state.me && state.me.nick) || '회원') + '님, 오늘 어땠나요?</p>' +
       '<p class="hero__sub">' + (stats.streak >= 2 ? stats.streak + '일 연속 기록 중 🔥' : '한 줄만 남겨도 AI가 다음 훈련을 골라드려요') + '</p></div>' +
-      '<div class="hero__stat"><strong>' + (stats.sessions14 || 0) + '</strong><span>최근 2주</span></div></div>' +
+      /* 2026-12-16 06:00 점검 — 옆 칸(70% · 95분)처럼 숫자만 있으면 무엇의 수인지 헷갈려서
+       *  '최근 2주' 숫자에 '회'를 붙입니다(9 → 9회). 숫자 자체·서명(heroSig)은 그대로입니다. */
+      '<div class="hero__stat"><strong>' + (stats.sessions14 || 0) + '<i>회</i></strong><span>최근 2주</span></div></div>' +
       '<div class="stat-strip">' +
       '<div><span>승률</span><strong>' + (stats.winRate == null ? '—' : stats.winRate + '%') + '</strong></div>' +
       '<div><span>이번 달</span><strong>' + (stats.minutesMonth || 0) + '<i>분</i></strong></div>' +
@@ -3747,7 +3829,17 @@
         /* 선택 카드 — 시작하기 / 건너뛰기 */
         if (ev.target.closest('[data-act="jump-log"]')) {
           ev.preventDefault();
+          /* 2026-12-16 06:00 점검 — 스크롤만 하던 버튼이 이제 오늘 일지를 미리 채웁니다.
+           *  화면을 다시 그린 뒤에 건너가야 입력함이 채워진 채로 보입니다(점프 뒤에 그리면
+           *  다시 그리기가 스크롤을 맨 위로 돌려놓기 때문). */
+          var rtnFill = null;
+          try { rtnFill = routineFillPatch(ctx.store && ctx.store.state); } catch (e) { rtnFill = null; }
+          if (rtnFill && Object.keys(rtnFill.patch).length) {
+            ctx.actions.setDraft(rtnFill.patch);
+            if (ctx.repaint) ctx.repaint();
+          }
           jumpToLogForm(root);
+          if (rtnFill) UI.toast(routineFillToast(rtnFill));
           return;
         }
         /* bm-v1.178.0 — Day 24 빈 상태 [첫 일지 쓰기] — 입력 카드로 스크롤하고 첫 칸에 커서.
@@ -4190,6 +4282,9 @@
   view.partnerNow = partnerNow;               /* v1.36: 입력칸 아래 파트너 전적 한 줄 */
   view.partnerNowText = partnerNowText;
   view.videoHintOf = videoHintOf;
+  view.routineFillPlan = routineFillPlan;       /* 12-16 아침: 루틴 → 오늘 일지 채우기 */
+  view.routineFillPatch = routineFillPatch;
+  view.routineFillToast = routineFillToast;
   view.scoreboardHtml = scoreboardHtml;
   view.scoreboardOpen = scoreboardOpen;
   view._resetScoreboard = function () { sbState = null; };
