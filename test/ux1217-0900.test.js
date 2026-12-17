@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1217-0900.test.js — bm-v1.197.0 (2026-12-17 오전)
+ * test/ux1217-0900.test.js — bm-v1.198.0 (2026-12-17 오전)
  *
  *   ① Day 28 코딩 팁 — '내 코드 1차 점검(Self-Review)' 체크리스트를 이 파일에 고정
  *      A) 버전/캐시 키 일치 — sw.js VERSION · app.js · js/push.js · js/racket3d.js REV ·
@@ -10,7 +10,7 @@
  *      · 2D 미니 라켓 · 공유 카드/버스트 영상 · 폰 바탕화면(웹 설정 + Java 두 벌) · 서버 가격표 1:1
  *   ③ Day 27 이어가기 — js/views/log.js 의 순수 계산·요약 12개를 js/log-logic.js(BM.logLogic)로 분리
  *      · 값은 예전 그대로, 이 파일은 DOM·저장소·네트워크를 만지지 않음
- *   ④ 버전 — sw bm-v1.197.0 · app/push v1.197.0 · 3D REV 1.197.0 · TWA 1.197.0(192) · 테스트 목록
+ *   ④ 버전 — sw bm-v1.198.0 · app/push v1.198.0 · 3D REV 1.198.0 · TWA 1.198.0(192) · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -57,7 +57,7 @@
    *    다음 버전에서도 같은 체크리스트가 그대로 쓰입니다.
    * ========================================================= */
 
-  test('Day 28-A: 버전·캐시 키가 한 값(bm-v1.197.0)으로 맞는다', function () {
+  test('Day 28-A: 버전·캐시 키가 한 값(bm-v1.198.0)으로 맞는다', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js');
     var m = sw.match(/var VERSION = 'bm-v([0-9.]+)';/);
@@ -65,19 +65,19 @@
     var ver = m[1];
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
 
-    eq(ver, '1.197.0', '이번 배포 버전');
+    eq(ver, '1.198.0', '이번 배포 버전');
     includes(readRoot('app.js'), "version: 'v" + ver + "'", 'app.js 화면 버전');
     includes(readRoot('js/push.js'), "version: 'v" + ver + "'", 'js/push.js 알림 버전');
     includes(readRoot('js/racket3d.js'), "var REV = '" + ver + "'", 'js/racket3d.js 3D 리비전');
     eq(styles.length, 1, 'index.html 스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261217-1', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261217-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, ver, 'TWA 버전 이름');
     eq(twa.appVersion, ver, 'TWA 버전');
-    eq(twa.appVersionCode, 193, 'TWA 버전 코드(직전 191 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.197.0', 'README 기록');
+    eq(twa.appVersionCode, 194, 'TWA 버전 코드(직전 191 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.198.0', 'README 기록');
     /* 서비스워커가 실제로 그 키를 설명하고, 프리캐시에 화면·스타일이 들어 있는지 */
-    includes(sw, 'v=20261217-1', 'sw.js 캐시 키 설명');
+    includes(sw, 'v=20261217-2', 'sw.js 캐시 키 설명');
     includes(sw, "'./styles.css'", '프리캐시 스타일');
     includes(sw, "'./index.html'", '프리캐시 화면');
     includes(sw, "'./js/log-logic.js'", '프리캐시 새 계산 파일');
@@ -302,7 +302,7 @@
     eq(L.latestRecord(stateOf(recs)).id, 'a', 'latestRecord = records[0]');
     eq(L.lastFillSource(stateOf(recs), { today: '2026-12-17' }).id, 'b', '오늘 일지는 건너뛴다');
     eq(L.lastFillSource(stateOf(recs, { ui: { editLogId: 'b' } }), { today: '2026-12-17' }).id, 'c', '수정 중인 일지보다 앞');
-    eq(L.lastFillSource(stateOf([rec({ id: 'a', date: '2026-12-17' })])), null, '오늘 것만 있으면 null');
+    eq(L.lastFillSource(stateOf([rec({ id: 'a', date: '2026-12-17' })]), { today: '2026-12-17' }), null, '오늘 것만 있으면 null');
     eq(L.latestRecord(stateOf([])), null, '기록 없음');
   });
 
@@ -364,16 +364,16 @@
 
   test('v1.196 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.197.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.197.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.197.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.197.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.198.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.198.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.198.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.197.0', 'TWA 이름');
-    eq(twa.appVersion, '1.197.0', 'TWA 버전');
-    eq(twa.appVersionCode, 193, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.197.0', 'README');
+    eq(twa.appVersionName, '1.198.0', 'TWA 이름');
+    eq(twa.appVersion, '1.198.0', 'TWA 버전');
+    eq(twa.appVersionCode, 194, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.198.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1217-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

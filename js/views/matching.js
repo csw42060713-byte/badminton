@@ -53,9 +53,24 @@
 
   function meKey(state) { return (state.me && state.me.key) || ''; }
 
+  /* 내 매칭 카드 — 카드가 없거나 비어 있는 칸은 계정 프로필 값으로 채웁니다.
+   *  bm-v1.198.0 — 2026-12-17 점검: 카드를 만들기 전에는 이 함수가 {} 를 돌려주어
+   *  목록의 궁합이 모두 35로 같았고, 같은 사람이 편지지에서는 51로 보였습니다(계정 프로필로 계산).
+   *  이제 두 화면이 같은 값(내 계정 급수·종목·지역·클럽)을 씨서 계산합니다.
+   *  카드에 적은 값이 있으면 언제나 카드가 이깁니다. */
   function myProfile(state) {
     var me = state.me || {};
-    return (state.data.matchProfiles || []).filter(function (m) { return m.userKey === me.key; })[0] || {};
+    var card = (state.data.matchProfiles || []).filter(function (m) { return m.userKey === me.key; })[0] || {};
+    return {
+      level: card.level || me.level || '',
+      discipline: card.discipline || me.discipline || '',
+      region: card.region || me.region || '',
+      club: card.club || me.club || '',
+      availability: card.availability || '',
+      experience: card.experience || '',
+      style: card.style || me.style || '',
+      gender: card.gender || ''
+    };
   }
 
   function profileOf(state, key) {
@@ -2109,6 +2124,8 @@
     return p;
   };
 
+  /* 내 매칭 카드(없으면 계정 프로필로 채운 값) — 편지지·궁합 계산이 같은 값을 쓰도록 열어 둡니다 */
+  view.myProfile = myProfile;
   /* 이미 대화할 수 있는 사이(친구 · 매칭 성사 · 승인된 코치)인지 */
   view.canChatWith = function (ctx, userKey) {
     var state = ctx && ctx.store && ctx.store.state;

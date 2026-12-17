@@ -1,0 +1,96 @@
+{
+ "checks": [
+  {
+   "name": "390 빈 일지 저장 막힘",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 12, 'guard': {'bad': '', 'form': '\\n드라이브\\n헤어핀\\n드롭\\n클리어\\n스매시\\n풋워크\\n서브\\n리시브\\n수비\\n메모 · 영상 선택\\n저장하고 AI 분석\\n\\n운동 시간·컨디션 중 하나는 골라 주세요'}, 'toast': ''}"
+  },
+  {
+   "name": "390 수정 저장(새 줄 없이 갱신)",
+   "ok": true,
+   "detail": "{'before': 65, 'after': {'n': 12, 'mins': 88, 'editId': ''}, 'n1': 12}"
+  },
+  {
+   "name": "390 점수판 → 일지에 넣기",
+   "ok": true,
+   "detail": "{'put': True, 'games': 1, 'toast': '점수를 일지에 넣었어요 · 저장을 누르면 AI 분석까지 이어져요'}"
+  },
+  {
+   "name": "390 지난 운동 그대로 채우기",
+   "ok": true,
+   "detail": "{'cond': 5, 'min': 88, 'done': 3}"
+  },
+  {
+   "name": "390 커뮤니티 빈 글 막힘",
+   "ok": true,
+   "detail": "{'p0': 6, 'p1': 6, 'toast': '내용을 입력해 주세요'}"
+  },
+  {
+   "name": "390 채팅 빈 메시지 막힘",
+   "ok": true,
+   "detail": "{'c0': 3, 'c1': 3}"
+  },
+  {
+   "name": "390 매칭 한마디 60자 제한",
+   "ok": true,
+   "detail": "{'has': True, 'max': '60', 'disabled': True}"
+  },
+  {
+   "name": "390 출석은 하루 1회",
+   "ok": true,
+   "detail": "{'h': [3, 4, 4], 't1': '출석 체크 완료 · 하트 +1', 't2': '출석 체크 완료 · 하트 +1'}"
+  },
+  {
+   "name": "390 입력 중 편지지 미표시(이번 수정)",
+   "ok": true,
+   "detail": "{'before': False, 'want': {'reason': 'typing', 'open': False, 'focus': True}}"
+  },
+  {
+   "name": "320 빈 일지 저장 막힘",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 12, 'guard': {'bad': '', 'form': '\\n드라이브\\n헤어핀\\n드롭\\n클리어\\n스매시\\n풋워크\\n서브\\n리시브\\n수비\\n메모 · 영상 선택\\n저장하고 AI 분석\\n\\n운동 시간·컨디션 중 하나는 골라 주세요'}, 'toast': ''}"
+  },
+  {
+   "name": "320 수정 저장(새 줄 없이 갱신)",
+   "ok": true,
+   "detail": "{'before': 65, 'after': {'n': 12, 'mins': 88, 'editId': ''}, 'n1': 12}"
+  },
+  {
+   "name": "320 점수판 → 일지에 넣기",
+   "ok": true,
+   "detail": "{'put': True, 'games': 1, 'toast': '점수를 일지에 넣었어요 · 저장을 누르면 AI 분석까지 이어져요'}"
+  },
+  {
+   "name": "320 지난 운동 그대로 채우기",
+   "ok": true,
+   "detail": "{'cond': 5, 'min': 88, 'done': 3}"
+  },
+  {
+   "name": "320 커뮤니티 빈 글 막힘",
+   "ok": true,
+   "detail": "{'p0': 6, 'p1': 6, 'toast': '내용을 입력해 주세요'}"
+  },
+  {
+   "name": "320 채팅 빈 메시지 막힘",
+   "ok": true,
+   "detail": "{'c0': 3, 'c1': 3}"
+  },
+  {
+   "name": "320 매칭 한마디 60자 제한",
+   "ok": true,
+   "detail": "{'has': True, 'max': '60', 'disabled': True}"
+  },
+  {
+   "name": "320 출석은 하루 1회",
+   "ok": true,
+   "detail": "{'h': [3, 4, 4], 't1': '출석 체크 완료 · 하트 +1', 't2': '출석 체크 완료 · 하트 +1'}"
+  },
+  {
+   "name": "320 입력 중 편지지 미표시(이번 수정)",
+   "ok": true,
+   "detail": "{'before': False, 'want': {'reason': 'typing', 'open': False, 'focus': True}}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
