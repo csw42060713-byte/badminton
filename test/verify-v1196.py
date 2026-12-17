@@ -433,6 +433,11 @@ with sync_playwright() as p:
               lim['used'] == 5 and lim['stat'] == '5/5' and lim['disabled'] is True and lim['alt'] != '', lim)
         check('%d 광고 일일 5회 한도: 6번째 적립은 limit' % w,
               lim['ok'] is False and lim['reason'] == 'limit', lim)
+        pg.evaluate("""() => {
+          const c = document.querySelector('[data-region="heart"]');
+          if (c) window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - 70));
+        }""")
+        pg.wait_for_timeout(400)
         shot('heart-limit')
 
         # ---------- D · 코발트 카본 장착 화면 ----------
