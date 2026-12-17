@@ -43,7 +43,7 @@
   {
    "name": "390x844 R1 저장 반응 1초 이내",
    "ok": true,
-   "detail": "66"
+   "detail": "65"
   },
   {
    "name": "390x844 R1 일지 저장",
@@ -73,7 +73,7 @@
   {
    "name": "390x844 R1 수정 모드 진입(입력칸 복원)",
    "ok": true,
-   "detail": "{'cond': 2, 'intensity': 4, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797522592196615', 'tab': 'log'}"
+   "detail": "{'cond': 2, 'intensity': 4, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523323666745', 'tab': 'log'}"
   },
   {
    "name": "390x844 R1 수정 배너 표시",
@@ -178,7 +178,7 @@
   {
    "name": "390x844 R2 수정 모드 진입(입력칸 복원)",
    "ok": true,
-   "detail": "{'cond': 4, 'intensity': 5, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797522604437328', 'tab': 'log'}"
+   "detail": "{'cond': 4, 'intensity': 5, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523335895655', 'tab': 'log'}"
   },
   {
    "name": "390x844 R2 수정 배너 표시",
@@ -207,6 +207,856 @@
   },
   {
    "name": "390x844 R2 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R3 컨디션 밴드 선택(6)",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R3 강도 6 반영",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 6, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R3 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R3 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R3 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R3 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R3 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 6, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R3 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 6, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R3 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "60"
+  },
+  {
+   "name": "390x844 R3 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R3 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 9, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 8 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 복귀·로테이션 · 네'}"
+  },
+  {
+   "name": "390x844 R3 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R3 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R3 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n6\n훈련강도\n6\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회씩)\n동적 스트"
+  },
+  {
+   "name": "390x844 R3 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 6, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523348090569', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R3 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R3 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R3 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R3 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀21점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R3 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R3 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R4 컨디션 밴드 선택(8)",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R4 강도 7 반영",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 7, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R4 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R4 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R4 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R4 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R4 아픈 부위(무릎) 반영",
+   "ok": true,
+   "detail": "['무릎']"
+  },
+  {
+   "name": "390x844 R4 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 7, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': ['무릎'], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R4 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 7, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': ['무릎'], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R4 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "60"
+  },
+  {
+   "name": "390x844 R4 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R4 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 3, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 4 · 하체 드릴 쉼 · 기만 · 백핸드 · 네트 그립'}"
+  },
+  {
+   "name": "390x844 R4 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R4 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R4 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n8\n훈련강도\n7\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n아픈부위\n무릎\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회"
+  },
+  {
+   "name": "390x844 R4 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 7, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': ['무릎'], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523360439825', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R4 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R4 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R4 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R4 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀31점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R4 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R4 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R5 컨디션 밴드 선택(10)",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R5 강도 8 반영",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 8, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R5 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R5 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R5 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R5 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R5 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 8, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R5 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 8, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R5 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "62"
+  },
+  {
+   "name": "390x844 R5 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R5 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 10, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 9 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 인터벌 페이스 · 복'}"
+  },
+  {
+   "name": "390x844 R5 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R5 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R5 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n10\n훈련강도\n8\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회씩)\n동적 스"
+  },
+  {
+   "name": "390x844 R5 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 8, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523372620654', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R5 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R5 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R5 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R5 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀41점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R5 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R5 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R6 컨디션 밴드 선택(2)",
+   "ok": true,
+   "detail": "{'cond': 2, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R6 강도 9 반영",
+   "ok": true,
+   "detail": "{'cond': 2, 'intensity': 9, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R6 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R6 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R6 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R6 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R6 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 2, 'intensity': 9, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R6 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 2, 'intensity': 9, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R6 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "59"
+  },
+  {
+   "name": "390x844 R6 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R6 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 10, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 9 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 인터벌 페이스 · 복'}"
+  },
+  {
+   "name": "390x844 R6 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R6 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R6 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n2\n훈련강도\n9\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회씩)\n동적 스트"
+  },
+  {
+   "name": "390x844 R6 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 2, 'intensity': 9, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523384832117', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R6 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R6 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R6 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R6 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀51점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R6 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R6 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R7 컨디션 밴드 선택(4)",
+   "ok": true,
+   "detail": "{'cond': 4, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R7 강도 3 반영",
+   "ok": true,
+   "detail": "{'cond': 4, 'intensity': 3, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R7 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R7 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R7 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R7 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R7 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 4, 'intensity': 3, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R7 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 4, 'intensity': 3, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R7 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "61"
+  },
+  {
+   "name": "390x844 R7 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R7 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 10, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 9 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 인터벌 페이스 · 복'}"
+  },
+  {
+   "name": "390x844 R7 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R7 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R7 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n4\n훈련강도\n3\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회씩)\n동적 스트"
+  },
+  {
+   "name": "390x844 R7 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 4, 'intensity': 3, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523397019281', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R7 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R7 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R7 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R7 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀61점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R7 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R7 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R8 컨디션 밴드 선택(6)",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R8 강도 4 반영",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 4, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R8 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R8 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R8 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R8 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R8 아픈 부위(무릎) 반영",
+   "ok": true,
+   "detail": "['무릎']"
+  },
+  {
+   "name": "390x844 R8 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 4, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': ['무릎'], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R8 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 4, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': ['무릎'], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R8 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "58"
+  },
+  {
+   "name": "390x844 R8 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R8 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 3, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 4 · 하체 드릴 쉼 · 기만 · 백핸드 · 네트 그립'}"
+  },
+  {
+   "name": "390x844 R8 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R8 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R8 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n6\n훈련강도\n4\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n아픈부위\n무릎\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회"
+  },
+  {
+   "name": "390x844 R8 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 6, 'intensity': 4, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': ['무릎'], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523409371949', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R8 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R8 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R8 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R8 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀71점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R8 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R8 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R9 컨디션 밴드 선택(8)",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R9 강도 5 반영",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 5, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R9 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R9 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R9 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R9 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R9 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 5, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R9 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 5, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R9 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "57"
+  },
+  {
+   "name": "390x844 R9 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R9 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 9, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 8 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 복귀·로테이션 · 네'}"
+  },
+  {
+   "name": "390x844 R9 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R9 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R9 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n8\n훈련강도\n5\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회씩)\n동적 스트"
+  },
+  {
+   "name": "390x844 R9 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 8, 'intensity': 5, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523421551727', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R9 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R9 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R9 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R9 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀81점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R9 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R9 공유 카드 시트",
+   "ok": true,
+   "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
+  },
+  {
+   "name": "390x844 R10 컨디션 밴드 선택(10)",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R10 강도 6 반영",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 6, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R10 운동 시간 +5",
+   "ok": true,
+   "detail": "{'before': 0, 'after': 5}"
+  },
+  {
+   "name": "390x844 R10 풋워크 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R10 스매시 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R10 헤어핀 칩 누름",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R10 완료 훈련·약점 초안 반영",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 6, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R10 게임 점수 입력(1경기)",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 6, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 12, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R10 저장 반응 1초 이내",
+   "ok": true,
+   "detail": "58"
+  },
+  {
+   "name": "390x844 R10 일지 저장",
+   "ok": true,
+   "detail": "{'saved': True, 'records': 13, 'prev': 12, 'st': {'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}}"
+  },
+  {
+   "name": "390x844 R10 AI 코칭 카드 생성",
+   "ok": true,
+   "detail": "{'has': True, 'inner': 9, 'open': False, 'text': '자세히 보기 진단 6 · 동작·드릴 8 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 복귀·로테이션 · 네'}"
+  },
+  {
+   "name": "390x844 R10 AI 카드 접기/펼치기",
+   "ok": true,
+   "detail": "{'first': True, 'o1': False, 'o2': True}"
+  },
+  {
+   "name": "390x844 R10 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R10 기록 상세 시트",
+   "ok": true,
+   "detail": "12월 18일 (금) 기록\n컨디션\n10\n훈련강도\n6\n운동시간\n5분\n완료훈련\n풋워크, 스매시\n게임점수\n21:15\n결과\n승\n약점기술\n헤어핀\n저장된 처방\n웜업\n가벼운 조깅 2분 + 팔·어깨 돌리기(앞뒤 10회씩)\n동적 스"
+  },
+  {
+   "name": "390x844 R10 수정 모드 진입(입력칸 복원)",
+   "ok": true,
+   "detail": "{'cond': 10, 'intensity': 6, 'minutes': 5, 'done': ['풋워크', '스매시'], 'pain': [], 'weakness': ['헤어핀'], 'games': 1, 'records': 13, 'editId': '1797523433750826', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R10 수정 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R10 수정 취소",
+   "ok": true,
+   "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': [], 'pain': [], 'weakness': [], 'games': 1, 'records': 13, 'editId': '', 'tab': 'log'}"
+  },
+  {
+   "name": "390x844 R10 기록 삭제",
+   "ok": true,
+   "detail": "{'yes': True, 'after': 12, 'prev': 13}"
+  },
+  {
+   "name": "390x844 R10 점수판 열림",
+   "ok": true,
+   "detail": "{'has': True, 'points': 2, 'label': ['상대 팀91점', '내 팀01점']}"
+  },
+  {
+   "name": "390x844 R10 주간·월간 리포트 열림",
+   "ok": true,
+   "detail": "{'has': True, 'on': True, 'text': '📊 주간·월간 상세 리포트\\n주간\\n월간\\n12월 12일 ~ 12월 18일 (7일)\\n지난 7일(12월 5일 ~ 12월 11일)과 비교했어요\\n결과 글로 복사\\n이미지 저장 · 공유\\n운동량 & 승률\\n지난주 대비\\n6회\\n훈련\\n변'}"
+  },
+  {
+   "name": "390x844 R10 공유 카드 시트",
    "ok": true,
    "detail": "인스타 공유 카드\n오늘 운동\n대회 인증\n1\n사진 고르고\n→\n2\n저장 누르면 끝!\n셔틀릭스 / 오늘 운동 / 65분 / 21:12 · 12일 / 매거진 · 피드 4:5 · 나이트\n사진 넣기\n갤러리 · 카메라\n기본 배경"
   }

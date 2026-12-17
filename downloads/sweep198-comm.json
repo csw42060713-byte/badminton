@@ -1,0 +1,511 @@
+{
+ "checks": [
+  {
+   "name": "390x844 R1 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R1 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R1 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R1 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R1 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R1 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 2, 'a': 3}"
+  },
+  {
+   "name": "390x844 R1 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R1 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R1 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R1 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R2 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R2 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R2 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R2 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R2 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R2 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 3, 'a': 4}"
+  },
+  {
+   "name": "390x844 R2 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R2 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R2 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R2 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R3 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R3 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R3 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R3 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R3 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R3 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 4, 'a': 5}"
+  },
+  {
+   "name": "390x844 R3 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R3 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R3 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R3 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R4 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R4 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R4 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R4 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R4 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R4 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 5, 'a': 6}"
+  },
+  {
+   "name": "390x844 R4 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R4 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R4 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R4 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R5 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R5 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R5 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R5 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R5 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R5 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 6, 'a': 7}"
+  },
+  {
+   "name": "390x844 R5 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R5 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R5 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R5 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R6 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R6 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R6 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R6 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R6 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R6 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 7, 'a': 8}"
+  },
+  {
+   "name": "390x844 R6 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R6 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R6 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R6 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R7 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R7 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R7 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R7 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R7 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R7 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 8, 'a': 9}"
+  },
+  {
+   "name": "390x844 R7 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R7 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R7 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R7 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R8 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R8 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R8 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R8 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R8 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R8 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 9, 'a': 10}"
+  },
+  {
+   "name": "390x844 R8 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R8 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R8 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R8 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R9 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R9 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R9 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R9 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R9 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R9 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 10, 'a': 11}"
+  },
+  {
+   "name": "390x844 R9 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R9 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R9 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R9 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 R10 분류 자유 필터",
+   "ok": true,
+   "detail": "{'n': 3, 'topics': ['자유', '자유', '자유']}"
+  },
+  {
+   "name": "390x844 R10 게스트 모집 필터",
+   "ok": true,
+   "detail": "['게스트 모집']"
+  },
+  {
+   "name": "390x844 R10 전체 글 보기로 복귀",
+   "ok": true,
+   "detail": "{'cards': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R10 인기/최신 정렬 전환",
+   "ok": true,
+   "detail": "{'hot': 'post_21', 'new': 'post_26'}"
+  },
+  {
+   "name": "390x844 R10 하트 +1 → -1",
+   "ok": true,
+   "detail": "{'b': 0, 'm': 1, 'a': 0}"
+  },
+  {
+   "name": "390x844 R10 답글 달기",
+   "ok": true,
+   "detail": "{'t': True, 's': True, 'b': 11, 'a': 12}"
+  },
+  {
+   "name": "390x844 R10 글 올리기",
+   "ok": true,
+   "detail": "{'w': True, 'p': True, 'n': 7, 'base': 6}"
+  },
+  {
+   "name": "390x844 R10 새 글이 목록에 뜸",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 R10 내 글 삭제(확인 후)",
+   "ok": true,
+   "detail": "{'confirm': True, 'yes': True, 'n': 6, 'base': 6}"
+  },
+  {
+   "name": "390x844 R10 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390x844 게스트 모집 작성 칸",
+   "ok": true,
+   "detail": "{'has': False, 'fields': ['', '', '', 'cap', 'place', 'fee', '동네 체육관 이름', '조환비(으)로 답글']}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}

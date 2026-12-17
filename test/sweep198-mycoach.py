@@ -141,12 +141,11 @@ with sync_playwright() as p:
             deco = sheet(pg)
             check(tag + ' 프로필 꾸미기 시트', opened and '닉네임' in deco and '저장' in deco, deco[:160])
             nick = '조환비%d' % rnd
-            pg.evaluate("""(v) => {
-              const i = document.querySelector('#sheet [data-dtext="nick"]');
-              if (!i) return;
-              i.focus(); i.value = v;
-              i.dispatchEvent(new Event('input', { bubbles: true }));
-            }""", nick)
+            # 실제 사용자처럼 한 글자씩 입력합니다(값을 한 번에 넣으면 다시 그려질 때 사라질 수 있음)
+            box = pg.locator('#sheet [data-dtext="nick"]')
+            box.evaluate("el => { el.focus(); el.select(); }")
+            pg.keyboard.press('Backspace')
+            pg.keyboard.type(nick, delay=12)
             vclick(pg, '#sheet [data-demoji]:nth-child(3)')
             pg.wait_for_timeout(150)
             saved = vclick(pg, '#sheet [data-act="deco-save"]')
