@@ -109,9 +109,13 @@
     })[0] || state.me || {};
   }
 
-  /* 궁합 점수 — 매칭 카드와 같은 계산(matchScore) */
+  /* 궁합 점수 — 매칭 목록 카드와 같은 계산·같은 내 값(matching.myProfile)을 씁니다.
+   *  bm-v1.198.0 — 2026-12-17 점검: 편지지는 계정 프로필로, 목록은 빈 매칭 카드로 계산해
+   *  같은 사람이 51과 35로 갈렸습니다. 이제 한 함수만 봅니다. */
   function fitScore(state, p) {
-    var mine = myMatchProfile(state);
+    var mine = (BM.views && BM.views.matching && BM.views.matching.myProfile)
+      ? BM.views.matching.myProfile(state)
+      : myMatchProfile(state);
     return D.matchScore(mine, p, mine).score;
   }
 
@@ -355,6 +359,11 @@
     var b = document.body;
     if (!b) return 'nodom';
     if (b.classList.contains('is-gate') || b.classList.contains('is-onboarding')) return 'gated';
+    /* bm-v1.198.0 — 2026-12-17 점검: 앱을 켜자마자 일지 메모·글쓰기·채팅을 치고 있으면
+     *  편지지가 커서를 빼앗고 쓰던 글을 가렸습니다. 입력 중에는 띄우지 않고,
+     *  입력칸에서 손을 던 뒤(다음 시도)에 날아오게 합니다. */
+    var ae = document.activeElement;
+    if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return 'typing';
     if (document.getElementById('sheet')) return 'sheet';
     if (document.querySelector('.gympage') || document.querySelector('.bgp.is-on') ||
         document.querySelector('.sbfull') || document.getElementById('letterfly')) return 'overlay';

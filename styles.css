@@ -11438,3 +11438,59 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 }
 .chip--range, .mchip--range { border-style: dashed; }
 .chip--range.is-on, .mchip--range.is-on { border-style: solid; }
+
+/* ============================================================
+ * bm-v1.198.0 — 2026-12-17 저녁 점검 (전 기능 10회 반복)
+ *  ① 360px 폰(갤럭시 A 등)에서 상단 제목이 잘리던 문제
+ *     · 350px 이하에만 있던 '작은 화면 헤더' 규칙이 360px 에는 없어, 오른쪽 단추 네 개가
+ *       폭을 먼저 가져가 '커뮤니티'·'일지 & AI' 가 '커뮤…' 로 말줄임됐습니다(320보다 좁음).
+ *     · 384px 이하까지 같은 규칙을 적용해 제목이 한 줄로 서게 합니다.
+ *  ② 매칭 탭 줄 '받은 요청 · 보낸 요청' 이 좁은 화면에서 두 줄로 접히던 문제 — 한 줄 고정.
+ *  ③ 프로필 카드의 '친구 코드' 칩 글자가 '친구/코드' 로 쪼개지던 문제 — 한 줄 고정.
+ *  ④ 편지지 한마디가 '치/실' 처럼 낱말 중간에서 끊기던 문제 — 낱말 경계에서만 줄바꿈.
+ *  ⑤ 320px 편지지의 [수락하고 대화 시작] 이 두 줄이 되던 문제 — 좁은 화면에서 한 단계 작게.
+ * ============================================================ */
+@media (max-width: 384px) {
+  .hdr { padding-left: 12px; padding-right: 12px; gap: 6px; }
+  .hdr__left { gap: 8px; }
+  .hdr__titles { gap: 0; }
+  .hdr__brand { font-size: 7.4px; letter-spacing: 1.5px; }
+  .hdr h1 { font-size: 14.6px; letter-spacing: -0.3px; }
+  .hdr__right { gap: 4px; }
+  .hdr .matchpill { height: 26px; padding: 0 7px 0 6px; font-size: 10px; gap: 3px; }
+  .hdr .iconbtn, .hdr .hdr__chat.iconbtn { width: 34px; height: 34px; border-radius: 10px; }
+  .hdr .iconbtn svg, .hdr__chat svg { width: 17px; height: 17px; }
+  .hdr .heartchip { height: 30px; padding: 0 8px 0 7px; font-size: 12px; gap: 3px; }
+  .hdr__right .hedracket { width: 34px; height: 34px; border-radius: 10px; }
+  .hdr__right .hedracket__art { width: 17px; height: 25px; }
+}
+
+/* 매칭 탭 줄 — 좁은 화면에서도 이름은 한 줄(숫자 배지는 그대로) */
+.mtab { white-space: nowrap; }
+@media (max-width: 374px) {
+  .mtab { gap: 2px; padding: 0 2px; font-size: 11.6px; letter-spacing: -0.4px; }
+  .mtab__n { min-width: 15px; height: 15px; line-height: 15px; font-size: 9.5px; padding: 0 3px; }
+}
+
+/* '친구 코드' 칩 — 글자 중간 줄바꿈 금지 */
+.codechip { white-space: nowrap; }
+.codechip__k, .codechip__cp { white-space: nowrap; }
+
+/* 편지지 한마디 — 한국어 낱말 경계에서만 줄바꿈(긴 주소·영문만 예외) */
+.lfly__note { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 좁은 화면 편지지 단추 — [수락하고 대화 시작] 이 한 줄에 서게 */
+@media (max-width: 374px) {
+  .lfly__paper .btn { font-size: 13px; letter-spacing: -0.4px; padding: 0 10px; }
+  .lfly__acts { gap: 6px; }
+  .lfly__acts .lfly__decline { padding: 0 10px; }
+}
+
+/* ⑥ 한국어 낱말 중간 끊김 — 채팅·글·편지·피드백 상자 (body 의 keep-all 을 덮어쓰던 규칙들)
+ *    '괜찮/으세요?' '치/실' 처럼 낱말이 쪼개지던 자리를 낱말 경계로 모읍니다.
+ *    긴 주소·영문은 자리가 모자랄 때만 끊습니다(overflow-wrap: anywhere). */
+.dbubble, .bubble p, .post__text, .letter__note, .fbask__msg, .safety__quote,
+.aptcard__note, .lettermail__body, .env__text {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
