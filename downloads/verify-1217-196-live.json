@@ -1,0 +1,407 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 시드 행 8개",
+   "ok": true,
+   "detail": "rows=8"
+  },
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.196.0",
+   "ok": true,
+   "detail": "bm-v1.196.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.196.0",
+   "ok": true,
+   "detail": "{'app': 'v1.196.0', 'push': 'v1.196.0', 'rev': '1.196.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v=20261217-1 한 곳",
+   "ok": true,
+   "detail": "['styles.css?v=20261217-1']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.196.0(192)",
+   "ok": true,
+   "detail": "{'name': '1.196.0', 'code': 192}"
+  },
+  {
+   "name": "390 ⓪ js/log-logic.js 가 views/log.js 앞 · 프리캐시 포함",
+   "ok": true,
+   "detail": "{'order': True, 'shell': True}"
+  },
+  {
+   "name": "390 ⓪ BM.logLogic 이 살아 있고 views/log 가 그 계산을 쓴다",
+   "ok": true,
+   "detail": "{'api': True, 'view': True}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.196.0 하나",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.196.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 MY 하트 카드: 잔액 6 · 오늘 광고 2/5",
+   "ok": true,
+   "detail": "{'balance': 6, 'adStat': '2/5', 'checkedIn': False, 'cardBalance': '6', 'adStatText': '2/5', 'adLeft': '오늘 3/5회 남음', 'racketCol': None, 'colAttr': '11/100', 'colText': '내 라켓 파츠 11/100 보유 · 다 열려면 하트 242개', 'ledger': 3, 'adBtnDisabled': False, 'colExpect': '11/100'}"
+  },
+  {
+   "name": "390 MY 하트 카드: 오늘 남은 광고 줄 · 하트 내역",
+   "ok": true,
+   "detail": "{'left': '오늘 3/5회 남음', 'ledger': 3}"
+  },
+  {
+   "name": "390 MY 라켓 파츠 줄: N/100 (코발트 카본까지 100품목)",
+   "ok": true,
+   "detail": "{'attr': '11/100', 'expect': '11/100', 'text': '내 라켓 파츠 11/100 보유 · 다 열려면 하트 242개'}"
+  },
+  {
+   "name": "390 MY 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 MY 화면 겹침 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 하트 시트: 열리고 화면 안에 들어온다",
+   "ok": true,
+   "detail": "{'open': True, 'title': '하트가 부족해요', 'checkin': True, 'checkinDisabled': False, 'ad': True, 'adSub': '남은 3/5회 · 지금 바로 +1', 'adLeft': '오늘 3/5회 남음', 'inside': True, 'head': 523.515625}"
+  },
+  {
+   "name": "390 하트 시트: 출석 · 광고 줄과 오늘 남은 횟수",
+   "ok": true,
+   "detail": "{'open': True, 'title': '하트가 부족해요', 'checkin': True, 'checkinDisabled': False, 'ad': True, 'adSub': '남은 3/5회 · 지금 바로 +1', 'adLeft': '오늘 3/5회 남음', 'inside': True, 'head': 523.515625}"
+  },
+  {
+   "name": "390 하트 시트: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 출석 체크: 하트 +1 · 오늘 완료",
+   "ok": true,
+   "detail": "{'balance': 7, 'checked': True, 'row': True, 'sub': '오늘 완료'}"
+  },
+  {
+   "name": "390 출석 체크는 하루 1회 (두 번째 클릭 +0)",
+   "ok": true,
+   "detail": "{'before': 7, 'after': 7}"
+  },
+  {
+   "name": "390 광고 적립: 1회 +하트 (오늘 3/5)",
+   "ok": true,
+   "detail": "{'b0': 7, 'b1': 8, 'b2': 8, 'b3': 8, 'r1': {'ok': True, 'gained': 1, 'txId': 'tx-e2e-196'}, 'r2': {'ok': False, 'reason': 'duplicate'}, 'r3': {'ok': False, 'reason': 'cooldown', 'retryAfter': 30}}"
+  },
+  {
+   "name": "390 광고 txId 중복 차단: 같은 거래 ID 두 번째는 +0 (duplicate)",
+   "ok": true,
+   "detail": "{'b0': 7, 'b1': 8, 'b2': 8, 'b3': 8, 'r1': {'ok': True, 'gained': 1, 'txId': 'tx-e2e-196'}, 'r2': {'ok': False, 'reason': 'duplicate'}, 'r3': {'ok': False, 'reason': 'cooldown', 'retryAfter': 30}}"
+  },
+  {
+   "name": "390 광고 30초 쿨타임: 바로 다음 광고는 막힌다 (cooldown · 남은 초 > 0)",
+   "ok": true,
+   "detail": "{'b0': 7, 'b1': 8, 'b2': 8, 'b3': 8, 'r1': {'ok': True, 'gained': 1, 'txId': 'tx-e2e-196'}, 'r2': {'ok': False, 'reason': 'duplicate'}, 'r3': {'ok': False, 'reason': 'cooldown', 'retryAfter': 30}}"
+  },
+  {
+   "name": "390 MY 하트 카드: 쿨타임 동안 광고 단추 잠김 · 남은 초 표시",
+   "ok": true,
+   "detail": "{'disabled': True, 'sub': '남은 2/5회 · 다음 광고까지 29초'}"
+  },
+  {
+   "name": "390 광고 일일 5회 한도: 5/5 · 단추 잠김 · 대체 적립 안내",
+   "ok": true,
+   "detail": "{'used': 5, 'stat': '5/5', 'disabled': True, 'alt': '오늘 광고 5회를 다 봤어요 · 출석·후기 좋아요로 더 모아요', 'reason': 'limit', 'ok': False}"
+  },
+  {
+   "name": "390 광고 일일 5회 한도: 6번째 적립은 limit",
+   "ok": true,
+   "detail": "{'used': 5, 'stat': '5/5', 'disabled': True, 'alt': '오늘 광고 5회를 다 봤어요 · 출석·후기 좋아요로 더 모아요', 'reason': 'limit', 'ok': False}"
+  },
+  {
+   "name": "390 꾸미기 시트: 프레임 칸에 코발트 카본이 있고 지금 입고 있다",
+   "ok": true,
+   "detail": "{'open': True, 'title': '🏸 내 커스텀 라켓', 'chip': True, 'chipText': '코발트 카본짙은 코발트 무광 카본보유에픽', 'chipOn': 'true', 'onId': 'frame:cobalt_carbon', 'canvas': True, 'equipped': 'cobalt_carbon', 'color': '#1e4fa3', 'total': 100}"
+  },
+  {
+   "name": "390 꾸미기 시트: 코발트 카본 = #1e4fa3 · 에픽 3❤ · 전체 100품목",
+   "ok": true,
+   "detail": "{'open': True, 'title': '🏸 내 커스텀 라켓', 'chip': True, 'chipText': '코발트 카본짙은 코발트 무광 카본보유에픽', 'chipOn': 'true', 'onId': 'frame:cobalt_carbon', 'canvas': True, 'equipped': 'cobalt_carbon', 'color': '#1e4fa3', 'total': 100}"
+  },
+  {
+   "name": "390 꾸미기 시트: 3D 쇼룸 캔버스가 살아 있다",
+   "ok": true,
+   "detail": "{'open': True, 'title': '🏸 내 커스텀 라켓', 'chip': True, 'chipText': '코발트 카본짙은 코발트 무광 카본보유에픽', 'chipOn': 'true', 'onId': 'frame:cobalt_carbon', 'canvas': True, 'equipped': 'cobalt_carbon', 'color': '#1e4fa3', 'total': 100}"
+  },
+  {
+   "name": "390 꾸미기 시트: 넘침 0 · 파츠 칸 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 꾸미기 시트: 프레임 칸까지 스크롤하면 코발트 카본 칸이 화면에 보인다",
+   "ok": true,
+   "detail": "{'top': 456, 'visible': True, 'on': 'true'}"
+  },
+  {
+   "name": "390 일지: 히어로 요약 · 저장 버튼 · 주간 챌린지",
+   "ok": true,
+   "detail": "{'hero': True, 'sessions': '3회', 'fillPreview': '12/15 일지 · 90분 · 컨디션 5~6점 · 강도 8 · 스매시·풋워크 · 백핸드', 'fillInHtml': True, 'saveBtn': True, 'challenge': 1, 'summarySame': True, 'ai': 0, 'errors': 0}"
+  },
+  {
+   "name": "390 일지: 지난 운동 요약이 js/log-logic.js 값 그대로 화면에 있다",
+   "ok": true,
+   "detail": "{'hero': True, 'sessions': '3회', 'fillPreview': '12/15 일지 · 90분 · 컨디션 5~6점 · 강도 8 · 스매시·풋워크 · 백핸드', 'fillInHtml': True, 'saveBtn': True, 'challenge': 1, 'summarySame': True, 'ai': 0, 'errors': 0}"
+  },
+  {
+   "name": "390 일지 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 일지 저장 단추: 오늘 일지 저장 (3 → 4)",
+   "ok": true,
+   "detail": "{'n': 4, 'toast': '일지를 저장했어요. AI 분석을 준비했어요.'}"
+  },
+  {
+   "name": "390 코치 탭: 안내 한 줄 · 카드 첫 화면 · 로그인 단추",
+   "ok": true,
+   "detail": "{'note': True, 'noteCount': 1, 'noteH': 52, 'cards': 1, 'logins': 1, 'firstTop': 297}"
+  },
+  {
+   "name": "390 코치 화면: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 코치 로그인 단추 → 로그인 화면",
+   "ok": true,
+   "detail": "{'gate': True, 'start': True}"
+  },
+  {
+   "name": "390 커뮤니티: 옛 일지 공유 글도 날짜와 본문이 띄어 보인다",
+   "ok": true,
+   "detail": "{'spaced': True, 'glued': False}"
+  },
+  {
+   "name": "390 커뮤니티: 게스트 모집 급수 범위 칩 4종",
+   "ok": true,
+   "detail": "{'ok': True, 'hasRange': True, 'count': 10}"
+  },
+  {
+   "name": "390 커뮤니티 화면: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 시드 행 8개",
+   "ok": true,
+   "detail": "rows=8"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.196.0",
+   "ok": true,
+   "detail": "bm-v1.196.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.196.0",
+   "ok": true,
+   "detail": "{'app': 'v1.196.0', 'push': 'v1.196.0', 'rev': '1.196.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v=20261217-1 한 곳",
+   "ok": true,
+   "detail": "['styles.css?v=20261217-1']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.196.0(192)",
+   "ok": true,
+   "detail": "{'name': '1.196.0', 'code': 192}"
+  },
+  {
+   "name": "320 ⓪ js/log-logic.js 가 views/log.js 앞 · 프리캐시 포함",
+   "ok": true,
+   "detail": "{'order': True, 'shell': True}"
+  },
+  {
+   "name": "320 ⓪ BM.logLogic 이 살아 있고 views/log 가 그 계산을 쓴다",
+   "ok": true,
+   "detail": "{'api': True, 'view': True}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.196.0 하나",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.196.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 MY 하트 카드: 잔액 6 · 오늘 광고 2/5",
+   "ok": true,
+   "detail": "{'balance': 6, 'adStat': '2/5', 'checkedIn': False, 'cardBalance': '6', 'adStatText': '2/5', 'adLeft': '오늘 3/5회 남음', 'racketCol': None, 'colAttr': '11/100', 'colText': '내 라켓 파츠 11/100 보유 · 다 열려면 하트 242개', 'ledger': 3, 'adBtnDisabled': False, 'colExpect': '11/100'}"
+  },
+  {
+   "name": "320 MY 하트 카드: 오늘 남은 광고 줄 · 하트 내역",
+   "ok": true,
+   "detail": "{'left': '오늘 3/5회 남음', 'ledger': 3}"
+  },
+  {
+   "name": "320 MY 라켓 파츠 줄: N/100 (코발트 카본까지 100품목)",
+   "ok": true,
+   "detail": "{'attr': '11/100', 'expect': '11/100', 'text': '내 라켓 파츠 11/100 보유 · 다 열려면 하트 242개'}"
+  },
+  {
+   "name": "320 MY 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 MY 화면 겹침 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 하트 시트: 열리고 화면 안에 들어온다",
+   "ok": true,
+   "detail": "{'open': True, 'title': '하트가 부족해요', 'checkin': True, 'checkinDisabled': False, 'ad': True, 'adSub': '남은 3/5회 · 지금 바로 +1', 'adLeft': '오늘 3/5회 남음', 'inside': True, 'head': 499.828125}"
+  },
+  {
+   "name": "320 하트 시트: 출석 · 광고 줄과 오늘 남은 횟수",
+   "ok": true,
+   "detail": "{'open': True, 'title': '하트가 부족해요', 'checkin': True, 'checkinDisabled': False, 'ad': True, 'adSub': '남은 3/5회 · 지금 바로 +1', 'adLeft': '오늘 3/5회 남음', 'inside': True, 'head': 499.828125}"
+  },
+  {
+   "name": "320 하트 시트: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 출석 체크: 하트 +1 · 오늘 완료",
+   "ok": true,
+   "detail": "{'balance': 7, 'checked': True, 'row': True, 'sub': '오늘 완료'}"
+  },
+  {
+   "name": "320 출석 체크는 하루 1회 (두 번째 클릭 +0)",
+   "ok": true,
+   "detail": "{'before': 7, 'after': 7}"
+  },
+  {
+   "name": "320 광고 적립: 1회 +하트 (오늘 3/5)",
+   "ok": true,
+   "detail": "{'b0': 7, 'b1': 8, 'b2': 8, 'b3': 8, 'r1': {'ok': True, 'gained': 1, 'txId': 'tx-e2e-196'}, 'r2': {'ok': False, 'reason': 'duplicate'}, 'r3': {'ok': False, 'reason': 'cooldown', 'retryAfter': 30}}"
+  },
+  {
+   "name": "320 광고 txId 중복 차단: 같은 거래 ID 두 번째는 +0 (duplicate)",
+   "ok": true,
+   "detail": "{'b0': 7, 'b1': 8, 'b2': 8, 'b3': 8, 'r1': {'ok': True, 'gained': 1, 'txId': 'tx-e2e-196'}, 'r2': {'ok': False, 'reason': 'duplicate'}, 'r3': {'ok': False, 'reason': 'cooldown', 'retryAfter': 30}}"
+  },
+  {
+   "name": "320 광고 30초 쿨타임: 바로 다음 광고는 막힌다 (cooldown · 남은 초 > 0)",
+   "ok": true,
+   "detail": "{'b0': 7, 'b1': 8, 'b2': 8, 'b3': 8, 'r1': {'ok': True, 'gained': 1, 'txId': 'tx-e2e-196'}, 'r2': {'ok': False, 'reason': 'duplicate'}, 'r3': {'ok': False, 'reason': 'cooldown', 'retryAfter': 30}}"
+  },
+  {
+   "name": "320 MY 하트 카드: 쿨타임 동안 광고 단추 잠김 · 남은 초 표시",
+   "ok": true,
+   "detail": "{'disabled': True, 'sub': '남은 2/5회 · 다음 광고까지 28초'}"
+  },
+  {
+   "name": "320 광고 일일 5회 한도: 5/5 · 단추 잠김 · 대체 적립 안내",
+   "ok": true,
+   "detail": "{'used': 5, 'stat': '5/5', 'disabled': True, 'alt': '오늘 광고 5회를 다 봤어요 · 출석·후기 좋아요로 더 모아요', 'reason': 'limit', 'ok': False}"
+  },
+  {
+   "name": "320 광고 일일 5회 한도: 6번째 적립은 limit",
+   "ok": true,
+   "detail": "{'used': 5, 'stat': '5/5', 'disabled': True, 'alt': '오늘 광고 5회를 다 봤어요 · 출석·후기 좋아요로 더 모아요', 'reason': 'limit', 'ok': False}"
+  },
+  {
+   "name": "320 꾸미기 시트: 프레임 칸에 코발트 카본이 있고 지금 입고 있다",
+   "ok": true,
+   "detail": "{'open': True, 'title': '🏸 내 커스텀 라켓', 'chip': True, 'chipText': '코발트 카본짙은 코발트 무광 카본보유에픽', 'chipOn': 'true', 'onId': 'frame:cobalt_carbon', 'canvas': True, 'equipped': 'cobalt_carbon', 'color': '#1e4fa3', 'total': 100}"
+  },
+  {
+   "name": "320 꾸미기 시트: 코발트 카본 = #1e4fa3 · 에픽 3❤ · 전체 100품목",
+   "ok": true,
+   "detail": "{'open': True, 'title': '🏸 내 커스텀 라켓', 'chip': True, 'chipText': '코발트 카본짙은 코발트 무광 카본보유에픽', 'chipOn': 'true', 'onId': 'frame:cobalt_carbon', 'canvas': True, 'equipped': 'cobalt_carbon', 'color': '#1e4fa3', 'total': 100}"
+  },
+  {
+   "name": "320 꾸미기 시트: 3D 쇼룸 캔버스가 살아 있다",
+   "ok": true,
+   "detail": "{'open': True, 'title': '🏸 내 커스텀 라켓', 'chip': True, 'chipText': '코발트 카본짙은 코발트 무광 카본보유에픽', 'chipOn': 'true', 'onId': 'frame:cobalt_carbon', 'canvas': True, 'equipped': 'cobalt_carbon', 'color': '#1e4fa3', 'total': 100}"
+  },
+  {
+   "name": "320 꾸미기 시트: 넘침 0 · 파츠 칸 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 꾸미기 시트: 프레임 칸까지 스크롤하면 코발트 카본 칸이 화면에 보인다",
+   "ok": true,
+   "detail": "{'top': 296, 'visible': True, 'on': 'true'}"
+  },
+  {
+   "name": "320 일지: 히어로 요약 · 저장 버튼 · 주간 챌린지",
+   "ok": true,
+   "detail": "{'hero': True, 'sessions': '3회', 'fillPreview': '12/15 일지 · 90분 · 컨디션 5~6점 · 강도 8 · 스매시·풋워크 · 백핸드', 'fillInHtml': True, 'saveBtn': True, 'challenge': 1, 'summarySame': True, 'ai': 0, 'errors': 0}"
+  },
+  {
+   "name": "320 일지: 지난 운동 요약이 js/log-logic.js 값 그대로 화면에 있다",
+   "ok": true,
+   "detail": "{'hero': True, 'sessions': '3회', 'fillPreview': '12/15 일지 · 90분 · 컨디션 5~6점 · 강도 8 · 스매시·풋워크 · 백핸드', 'fillInHtml': True, 'saveBtn': True, 'challenge': 1, 'summarySame': True, 'ai': 0, 'errors': 0}"
+  },
+  {
+   "name": "320 일지 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 일지 저장 단추: 오늘 일지 저장 (3 → 4)",
+   "ok": true,
+   "detail": "{'n': 4, 'toast': '일지를 저장했어요. AI 분석을 준비했어요.'}"
+  },
+  {
+   "name": "320 코치 탭: 안내 한 줄 · 카드 첫 화면 · 로그인 단추",
+   "ok": true,
+   "detail": "{'note': True, 'noteCount': 1, 'noteH': 52, 'cards': 1, 'logins': 1, 'firstTop': 297}"
+  },
+  {
+   "name": "320 코치 화면: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 코치 로그인 단추 → 로그인 화면",
+   "ok": true,
+   "detail": "{'gate': True, 'start': True}"
+  },
+  {
+   "name": "320 커뮤니티: 옛 일지 공유 글도 날짜와 본문이 띄어 보인다",
+   "ok": true,
+   "detail": "{'spaced': True, 'glued': False}"
+  },
+  {
+   "name": "320 커뮤니티: 게스트 모집 급수 범위 칩 4종",
+   "ok": true,
+   "detail": "{'ok': True, 'hasRange': True, 'count': 10}"
+  },
+  {
+   "name": "320 커뮤니티 화면: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
