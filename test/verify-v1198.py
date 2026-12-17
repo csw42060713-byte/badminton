@@ -124,8 +124,8 @@ with sync_playwright() as p:
         check('%d ⓪ 앱 · 푸시 · 3D REV = v1.198.0' % w,
               ver.get('app') == 'v1.198.0' and ver.get('push') == 'v1.198.0' and ver.get('rev') == '1.198.0',
               {'app': ver.get('app'), 'push': ver.get('push'), 'rev': ver.get('rev')})
-        check('%d ⓪ styles.css?v 한 곳 = 20261217-2' % w,
-              ver.get('styles') == ['styles.css?v=20261217-2'], ver.get('styles'))
+        check('%d ⓪ styles.css?v 한 곳 = 20261217-3' % w,
+              ver.get('styles') == ['styles.css?v=20261217-3'], ver.get('styles'))
         if bad_resp:
             print('  .. 4xx/5xx 응답:', bad_resp[:4], flush=True)
         check('%d ⓪ TWA 1.198.0(194)' % w,
