@@ -262,6 +262,18 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1200)
         rooms = pg.evaluate("() => (BM.app.ctx.store.state.data.threads || []).map(t => t.roomId)")
         check('%d 받은 요청 수락 → 대화방' % w, acc and any(x.startswith('req_in') for x in rooms), rooms)
+        # 수락하면 대화방이 바로 열립니다 — 그 상태에서 탭을 옮겨도 대화가 덮여 있지 않아야 합니다(이번 수정)
+        chat_first = pg.evaluate("() => !!BM.app.ctx.store.state.ui.chatOpen")
+        pg.evaluate("() => document.querySelector('[data-tab=\"community\"]').click()")
+        pg.wait_for_timeout(1300)
+        after_tab = pg.evaluate("""() => {
+          const s = BM.app.ctx.store.state; const dm = document.getElementById('dm');
+          return { tab: s.ui.tab, open: !!s.ui.chatOpen, dmHidden: dm ? dm.hidden : null,
+            main: document.getElementById('main').innerText.slice(0, 40) };
+        }""")
+        check('%d 대화 열린 채 탭 이동 → 그 탭 화면 · 대화 닫힘' % w,
+              (not chat_first) or (after_tab['tab'] == 'community' and not after_tab['open'] and after_tab['dmHidden'] is True),
+              {'chat_first': chat_first, 'after': after_tab})
 
         # 커뮤니티 글 올리기 + 삭제
         pg.evaluate("() => BM.app.ctx.actions.setTab('community')")

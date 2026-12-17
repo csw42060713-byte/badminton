@@ -135,6 +135,17 @@
     includes(css, '.lfly__acts .lfly__decline { padding: 0 10px; }', '거절 단추 여백');
   });
 
+  /* ---------- ⑧ 대화 열린 채 탭 이동 ---------- */
+  test('v1.198 대화가 열린 채 탭을 옮기면 대화를 먼저 닫고 그 탭으로 간다', function () {
+    var app = readRoot('app.js');
+    includes(app, 'function leaveChatForTab(', '탭 이동 시 대화 닫기');
+    includes(app, 'if (leaveChatForTab(id)) return;', '탭 단추가 대화를 닫은 뒤 옮깁니다');
+    includes(app, 'if (navAfterChat) { applyChatNav(); return; }', '대화를 닫은 back 의 옛 hash 가 고른 탭을 되돌리지 않음');
+    includes(app, 'store.actions.closeChats();', '대화 목록까지 닫기');
+    /* 대화가 없을 때는 예전처럼 바로 옮깁니다(지연 없음) */
+    includes(app, "store.actions.setTab(id);\n        /* '마지막 활동'", '대화 없을 때 즉시 이동');
+  });
+
   /* ---------- 점검 스크립트 배선 ---------- */
   test('v1.198 배선: 다섯 탭 10회 반복 점검 스크립트가 저장소에 있다', function () {
     ['test/sweep198-log.py', 'test/sweep198-match.py', 'test/sweep198-comm.py',
@@ -156,6 +167,9 @@
     includes(readRoot('test/sweep198-mycoach.py'), 'data-coach-view', '코치 소개');
     includes(readRoot('test/sweep198-mycoach.py'), 'data-sc-save', '공유 카드 저장');
     includes(readRoot('test/edge198.py'), "'typing'", '입력 중 편지지 미표시 확인');
+    includes(readRoot('test/chat198-regress.py'), 'data-thread', '대화 회귀 점검(방 열기)');
+    includes(readRoot('test/chat198-regress.py'), 'data-tab=', '대화 열린 채 탭 이동');
+    includes(readRoot('test/chat198-regress.py'), 'community', '커뮤니티 탭으로 이동');
   });
 
   test('v1.198 안전: 새 코드·문구에 실존 선수 이름과 시트 ID가 없다', function () {
