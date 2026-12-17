@@ -115,3 +115,8 @@ shuttlixwp://settings                 ← 설정 화면
 그래서 검게 나오더라도 원인이 사라지지 않도록 ① 화면에 원인을 그리는 `safeFrameOn`,
 ② `files/wallpaper.log` + 설정 화면 '기록 복사', ③ 라이브가 안 되는 폰용 '정지 사진으로 적용'을 함께 넣었습니다.
 확인 순서: 앱 실행 → (설정 화면이 보이는지) → '홈 화면에 적용' → OS 선택창 미리보기 → 홈 화면.
+
+## 7. 이전 v7~v14 보존 이력
+
+- `bm-v1.133.0` ~ `APK v13` (`versionCode 125`, `WallpaperRenderGuard.java` 검은 화면 원인 진단) 및 `v14` 소스는 `android-wallpaper/v14/`에 보존되어 있습니다.
+

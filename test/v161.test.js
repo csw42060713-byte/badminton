@@ -190,10 +190,11 @@
   });
 
   /* =========================================================
-   * 2. 시트 — 카드 문구 칸(칩 6개 + 입력칸)
+   * 2. 시트 — 카드 문구 칸(프리셋 칩 5개 + 입력칸)
+   *   2026-12-15 06:00 점검 — 입력칸이 늘 열려 있어 [직접 쓰기] 칩을 없앴습니다(v1.61엔 있었음).
    * ========================================================= */
 
-  test('v1.61 시트: 카드 문구 칸에 칩 6개(프리셋 5 + 직접 쓰기)와 입력칸이 있다', function () {
+  test('v1.61 시트: 카드 문구 칸에 프리셋 칩 5개와 직접 입력칸이 있다', function () {
     if (!hasNode) return;
     var sc = SC();
     var state = stateOf([rec()]);
@@ -201,8 +202,8 @@
     var html = sc._sheetBody(ctxOf(state));
 
     includes(html, '카드 문구', '칸 이름');
-    eq((html.match(/data-sc-phrase="/g) || []).length, 6, '칩 6개');
-    ['mintern', 'today', 'record', 'growth', 'court', 'custom'].forEach(function (id) {
+    eq((html.match(/data-sc-phrase="/g) || []).length, 5, '프리셋 칩 5개');
+    ['mintern', 'today', 'record', 'growth', 'court'].forEach(function (id) {
       includes(html, 'data-sc-phrase="' + id + '"', '칩 ' + id);
     });
     includes(html, '>셔틀릭스<', '셔틀릭스 칩 글자');
@@ -210,12 +211,13 @@
     includes(html, '>민턴기록<', '민턴기록 칩 글자');
     includes(html, '>민턴성장기<', '민턴성장기 칩 글자');
     includes(html, '>COURT TIME<', 'COURT TIME 칩 글자');
-    includes(html, '>직접 쓰기<', '직접 쓰기 칩');
+    /* 입력칸이 늘 열려 있어 '직접 쓰기' 칩은 두지 않는다 (12/15 아침 점검) */
+    excludes(html, '>직접 쓰기<', '중복 칩 없음');
+    excludes(html, 'data-sc-phrase="custom"', '직접 쓰기 칩 자체가 없다');
 
     /* 기본은 셔틀릭스 — 그 칩만 눌린 상태 */
     includes(html, 'data-sc-phrase="mintern" aria-pressed="true"', '기본 칩 선택');
     includes(html, 'class="chip sc__phrasechip is-on" data-sc-phrase="mintern"', '기본 칩이 색으로 켜짐');
-    includes(html, 'data-sc-phrase="custom" aria-pressed="false"', '직접 쓰기는 꺼짐');
     includes(html, 'data-sc-phrase="court" aria-pressed="false"', 'COURT TIME은 꺼짐');
 
     /* 직접 입력칸 — 24자 제한 · 현재 문구가 들어 있음 */
@@ -497,13 +499,13 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.189.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.197.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.189.0'", 'app.js');
-    includes(index, 'styles.css?v=20261215-1', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
-    eq(twa.appVersion, '1.189.0', 'TWA 버전');
-    eq(twa.appVersionCode, 185, 'TWA 코드');
+    includes(app, "version: 'v1.197.0'", 'app.js');
+    includes(index, 'styles.css?v=20261217-1', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.197.0', 'TWA 이름');
+    eq(twa.appVersion, '1.197.0', 'TWA 버전');
+    eq(twa.appVersionCode, 193, 'TWA 코드');
     includes(index, 'js/sharecard.js', 'index 스크립트');
   });
 

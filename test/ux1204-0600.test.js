@@ -175,7 +175,7 @@
       var r = store.actions.logShareText(saved.entity.id);
       ok(r.ok, '본문 만들기');
       eq(r.text.indexOf('\n'), -1, '줄바꿈 없이 한 줄');
-      eq(r.text, U.shortDay(TODAY) + ' · 컨디션 6/10 · 아픈 곳 무릎', '날짜 · 본문 사이 띄어쓰기');
+      eq(r.text, U.shortDay(TODAY) + ' 컨디션 6/10 · 아픈 곳 무릎', '날짜 본문 사이 띄어쓰기');
       excludes(r.text, U.shortDay(TODAY) + '컨디션', '날짜와 본문이 붙지 않는다');
       return store.flush();
     });
@@ -187,7 +187,7 @@
         games: [{ a: 21, b: 18 }, { a: 19, b: 21 }] });
       var saved = store.actions.saveLog();
       var r = store.actions.logShareText(saved.entity.id);
-      includes(r.text, U.shortDay(TODAY) + ' · 70분 · 스트록·풋워크', '날짜·시간·훈련');
+      includes(r.text, U.shortDay(TODAY) + ' 70분 · 스트록·풋워크', '날짜·시간·훈련');
       includes(r.text, '2경기 1승 1패', '전적');
       includes(r.text, '컨디션 6/10', '컨디션');
       eq(r.text.split('\n').length, 1, '한 줄');
@@ -264,7 +264,7 @@
     excludes(html, 'data-sharefill-hint', '아직 힌트 없음');
 
     var filled = BM.views.community.render(st({
-      composer: U.shortDay(TODAY) + ' · 60분 · 스트록 · 컨디션 6/10', composerTopic: '일지',
+      composer: U.shortDay(TODAY) + ' 60분 · 스트록 · 컨디션 6/10', composerTopic: '일지',
       shareFill: { logId: 'rec1' }
     }));
     includes(filled, 'data-sharefill-hint', '채워 둔 안내');

@@ -224,16 +224,25 @@
     includes(css, '.vitegym .gymform__qb', '체육관 후기와 같은 칩 모양');
   });
 
+  /* 로그인 상태로 그린 화면 — 2026-12-16 점심 점검으로 체험 모드에서는 소개 문단 대신
+   * 체험 안내 한 줄만 나오므로, 사용법 안내를 확인하는 테스트는 로그인 상태에서 봅니다. */
+  function withLogin(fn) {
+    U.writeJSON(BM.auth.SESSION_KEY, { kind: 'email', email: 'hwanbijo@gmail.com', name: '나래', at: U.stamp() });
+    try { fn(); } finally { U.storage.removeItem(BM.auth.SESSION_KEY); }
+  }
+
   /* =========================================================
    * 3. 코치 탭 — 안내와 동작 일치
    * ========================================================= */
   test('12-06 저녁 코치: 안내가 [피드백 요청] → 1:1 채팅 흐름을 그대로 적는다', function () {
-    var html = BM.views.coach.render(stateOf({ ui: { tab: 'coach', coachTab: 'feedback' } }));
-    includes(html, '최근 일지 요약이 담긴 1:1 채팅이 열립니다', '실제 동작(요약이 채워진 채팅)');
-    includes(html, '일지 남기기 <i>→</i> 피드백 요청 <i>→</i> 코치 1:1 채팅', '흐름 세 단계');
-    includes(html, '[피드백 요청]', '버튼 이름으로 설명');
-    includes(html, '[1:1 채팅]', '두 번째 버튼도 설명');
-    excludes(html, '일지 남기기 <i>→</i> 코치 확인 <i>→</i> 피드백', '자동으로 달리는 것처럼 읽히던 옛 흐름은 없다');
+    withLogin(function () {
+      var html = BM.views.coach.render(stateOf({ ui: { tab: 'coach', coachTab: 'feedback' } }));
+      includes(html, '최근 일지 요약이 담긴 1:1 채팅이 열립니다', '실제 동작(요약이 채워진 채팅)');
+      includes(html, '<b>피드백 요청</b>', '버튼 이름으로 설명');
+      includes(html, '1:1 채팅', '채팅 단추');
+      excludes(html, '일지 남기기 <i>→</i> 피드백 요청 <i>→</i> 코치 1:1 채팅', '12-16 점심 점검으로 겹치던 흐름 줄은 걷어냄');
+      excludes(html, '일지 남기기 <i>→</i> 코치 확인 <i>→</i> 피드백', '자동으로 달리는 것처럼 읽히던 옛 흐름은 없다');
+    });
   });
 
   test('12-06 저녁 코치: 빈 상태도 "저절로 달린다"가 아니라 요청·보내기 흐름으로 적는다', function () {
@@ -243,21 +252,25 @@
   });
 
   test('12-06 저녁 코치: 두 버튼의 역할을 한 줄로 밝히고, 버튼에도 이름표를 단다', function () {
-    var html = BM.views.coach.render(stateOf({ ui: { tab: 'coach', coachTab: 'feedback' } }));
-    includes(html, 'class="coachnote"', '설명 줄');
-    includes(html, '최근 일지 요약을 채운 채 1:1 채팅을 열어요', '[피드백 요청] 역할');
-    includes(html, '그 대화를 이어서 봐요', '[1:1 채팅] 역할');
-    includes(html, 'title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다"', '요청 버튼 이름표');
-    includes(html, 'title="코치와의 1:1 대화를 이어서 봅니다"', '채팅 버튼 이름표');
+    withLogin(function () {
+      var html = BM.views.coach.render(stateOf({ ui: { tab: 'coach', coachTab: 'feedback' } }));
+      includes(html, 'class="coachintro"', '한 줄 소개');
+      includes(html, '최근 일지 요약이 담긴 1:1 채팅이 열립니다', '[피드백 요청] 역할');
+      excludes(html, 'class="coachnote"', '12-16 점심 점검으로 겹치던 설명 줄은 걷어냄');
+      includes(html, 'title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다"', '요청 버튼 이름표');
+      includes(html, 'title="코치와의 1:1 대화를 이어서 봅니다"', '채팅 버튼 이름표');
+    });
   });
 
   test('12-06 저녁 코치: 일지가 이미 있으면 새 일지를 써야 하는 것처럼 보이지 않는다', function () {
-    var withLog = BM.views.coach.render(stateOf({ ui: { tab: 'coach', coachTab: 'feedback' } }));
-    ok((stateOf({}).data.records || []).length > 0, '예시 상태에는 일지가 있다');
-    includes(withLog, '이미 남긴 일지로 바로 요청할 수 있어요', '이미 쓴 일지로 바로');
-    var bare = stateOf({ data: BM.store.derive([], 'demo_me') });
-    var none = BM.views.coach.render(bare);
-    includes(none, '일지를 남긴 뒤 아래 코치 카드의', '일지가 없을 때는 남기라고 안내');
+    withLogin(function () {
+      var withLog = BM.views.coach.render(stateOf({ ui: { tab: 'coach', coachTab: 'feedback' } }));
+      ok((stateOf({}).data.records || []).length > 0, '예시 상태에는 일지가 있다');
+      includes(withLog, '이미 남긴 일지로 바로 요청할 수 있어요', '이미 쓴 일지로 바로');
+      var bare = stateOf({ data: BM.store.derive([], 'demo_me') });
+      var none = BM.views.coach.render(bare);
+      includes(none, '일지를 남긴 뒤 카드의', '일지가 없을 때는 남기라고 안내');
+    });
   });
 
   test('12-06 저녁 배선: 이 테스트가 node 실행 목록에 있다', function () {

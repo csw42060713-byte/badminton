@@ -166,7 +166,9 @@
     includes(html, 'class="sc__phraseinput"', '입력칸 자체는 있다');
     includes(html, 'aria-label="카드 문구 직접 입력" value="셔틀릭스">', '프리셋 값이 늘 보이는 칸에');
     excludes(html, 'value="셔틀릭스" hidden', 'hidden 없음');
-    includes(html, '>직접 쓰기<', '직접 쓰기 칩은 그대로');
+    /* 12/15 아침 점검 — 입력칸이 늘 열렸으니 [직접 쓰기] 칩은 중복이라 걷어냈다 */
+    excludes(html, '>직접 쓰기<', '중복 칩 없음');
+    includes(html, '지우고 바로 쓰면', '직접 쓰는 길은 칸 아래 한 줄 안내가 맡는다');
   });
 
   test('ux1212-1200 ③ [직접 쓰기]를 누른 상태에서는 입력칸이 열린다', function () {
@@ -178,13 +180,13 @@
     excludes(html, 'value="셔틀릭스" hidden', 'hidden 없음');
   });
 
-  test('ux1212-1200 ③ 이미 직접 쓴 문구면 입력칸이 열려 있다', function () {
+  test('ux1212-1200 ③ 이미 직접 쓴 문구면 입력칸에 그대로 열려 있다', function () {
     var sc = SC();
     var ctx = ctxOf(stateOf([rec()]));
     sc._setState(uiOf({ mode: 'today', phrase: '12월 첫 대회 우승' }));
     var html = sc._sheetBody(ctx);
     includes(html, 'value="12월 첫 대회 우승">', '직접 쓴 문구는 열린 칸');
-    includes(html, 'data-sc-phrase="custom" aria-pressed="true"', '직접 쓰기 칩이 켜짐');
+    excludes(html, 'data-sc-phrase="custom"', '직접 쓰기 칩 없이도 바로 고친다');
   });
 
   test('ux1212-1200 ③ 입력칸을 여닫지 않는다 · 타이핑 중에는 칩 표시만 갱신한다', function () {
@@ -212,7 +214,8 @@
     var more = html.indexOf('<details class="sc__more">');
     var lines = html.indexOf('data-sc-linesbox');
     ok(preview >= 0 && phrase > preview, '미리보기 아래에 문구 칸');
-    ok(phrase < photo, '사진 버튼보다 먼저 보인다');
+    /* 12/15 아침 점검 — 사진 넣기를 문구 블록보다 위로 올렸다(1 사진 고르고 → 2 저장 동선) */
+    ok(photo > preview && photo < phrase, '사진 넣기가 문구 칸보다 먼저');
     ok(lines > phrase && lines < more, '내 문구 더 쓰기도 접기 밖');
     includes(html, '카드 가운데 크게 뜨는 글자', '바로 고칠 수 있다는 안내 한 줄');
   });
@@ -231,15 +234,15 @@
 
   test('ux1212-1200 버전: bm-v1.180.0 으로 올리고 테스트 목록에 등록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.189.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.189.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.189.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.189.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261215-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.197.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.197.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.197.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.197.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.189.0', 'TWA 이름');
-    eq(twa.appVersion, '1.189.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 185, 'TWA 코드(직전 172 + 1)');
+    eq(twa.appVersionName, '1.197.0', 'TWA 이름');
+    eq(twa.appVersion, '1.197.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 193, 'TWA 코드(직전 172 + 1)');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1212-1200.test.js', '테스트 목록');
   });
