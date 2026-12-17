@@ -5,6 +5,7 @@
   'use strict';
   var BM = root.BM = root.BM || {};
   var U = BM.util, D = BM.domain;
+  var L = BM.logLogic;   /* bm-v1.196.0 — 계산·요약은 js/log-logic.js 가 맡습니다 */
   var UI = BM.ui;
   /* bm-v1.178.0 — Day 24 빈 상태: '아직 기록이 없어요' 한 줄 아래 바로 일지 입력칸으로 가는 단추 1개
    *  · 최근 기록은 today 입력 카드보다 아래에 있어서, 처음 온 사람은 무엇을 눌러야 할지 알기 어렵습니다.
@@ -306,19 +307,7 @@
     return { text: '저장한 일지에서 ‘영상 보기’로 새 창에 열려요', bad: false };
   }
 
-  /* ---------- 게임 점수 (여러 게임 · 11/15/21/25점제) ---------- */
-  function draftGames(d) {
-    if (d.games && d.games.length) return d.games;
-    if (d.score) return [{ a: d.score.a, b: d.score.b }];
-    return [{ a: '', b: '' }];
-  }
 
-  function gamesSummaryText(games) {
-    var sum = D.gamesSummary(D.cleanGames(games));
-    if (!sum.count) return '점수를 넣으면 승패를 자동으로 계산해요';
-    return sum.count + '경기 · ' + sum.wins + '승 ' + sum.losses + '패' +
-      (sum.draws ? ' ' + sum.draws + '무' : '') + ' → <b>' + U.esc(sum.result) + '</b>';
-  }
 
   /* 프로필에서 유형에 맞는 안내를 고를 때 쓰는 헬퍼 (domain.proVisible) */
 
@@ -426,55 +415,12 @@
     return games.map(function (g, i) { return gameRowHtml(g, i, games.length); }).join('');
   }
 
-  /* ---------- 최근·자주 친 복식 파트너 (bm-v1.35.0) ----------
-   *  운동 앱들이 '최근 함께한 상대'를 칩으로 띄우듯, 일지에 적어 둔 파트너 이름을
-   *  자주·최근 순으로 최대 4개 보여 주고 1탭으로 입력합니다.
-   *  · 기록이 4개보다 적으면 친구 목록 닉네임으로 채웁니다(이미 있는 이름·나 자신 제외).
-   *  · 이름만 넣고 점수를 안 적은 일지도 '함께 친 사람'으로 셉니다.
-   *  · v1.54.0: 같은 함수로 상대(라이벌) 이름도 모읍니다(field 'rival'). 라이벌은
-   *    친구 목록으로 채우지 않습니다 — 같이 안 쳐 본 사람을 라이벌로 권하지 않게. */
-  function recentDuelNames(state, field, limit, opts) {
-    var o = opts || {};
-    var max = Math.max(1, U.num(limit, 4) || 4);
-    var me = state && state.me;
-    var myNick = String((me && me.nick) || '').trim();
-    var list = [], byName = {};
-    function add(name, at) {
-      var n = String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
-      /* 깨진 팀 JSON이 이름처럼 남은 값('{...')은 칩으로 띄우지 않습니다 */
-      if (!n || n === myNick || n.indexOf('{') >= 0 || n.indexOf('}') >= 0) return;
-      var e = byName[n];
-      if (!e) { e = byName[n] = { name: n, count: 0, last: '' }; list.push(e); }
-      e.count += 1;
-      if (at && String(at) > e.last) e.last = String(at);
-    }
-    ((state && state.data && state.data.records) || []).forEach(function (r) {
-      var meta = r ? D.logMeta(r) : null;
-      if (meta && meta[field]) add(meta[field], r.date || r.createdAt || '');
-    });
-    list.sort(function (a, b) {
-      if (b.count !== a.count) return b.count - a.count;
-      return a.last < b.last ? 1 : a.last > b.last ? -1 : 0;
-    });
-    var names = list.slice(0, max).map(function (e) { return e.name; });
-    if (o.fill && names.length < max) {
-      ((state && state.data && state.data.friends) || []).forEach(function (f) {
-        if (names.length >= max) return;
-        var n = String((f && f.nick) || '').replace(/\s+/g, ' ').trim();
-        if (!n || n === myNick || names.indexOf(n) >= 0) return;
-        names.push(n);
-      });
-    }
-    return names;
-  }
 
-  function recentPartnerNames(state, limit) { return recentDuelNames(state, 'partner', limit, { fill: true }); }
-  function recentRivalNames(state, limit) { return recentDuelNames(state, 'rival', limit); }
 
   /* 입력칸 아래 칩 한 줄 — 지금 적힌 이름은 켜진 모양(aria-pressed)입니다 */
   function duelChips(state, d, field) {
     var rival = field === 'rival';
-    var names = rival ? recentRivalNames(state, 4) : recentPartnerNames(state, 4);
+    var names = rival ? L.recentRivalNames(state, 4) : L.recentPartnerNames(state, 4);
     if (!names.length) return '';
     var cur = String((d && d[field]) || '').replace(/\s+/g, ' ').trim();
     var attr = rival ? 'data-rvl-chip' : 'data-ptn-chip';
@@ -575,7 +521,7 @@
   }
 
   function gamesField(d, state) {
-    var games = draftGames(d);
+    var games = L.draftGames(d);
     var gm = Number(d.gameMode);
     var modes = (BM.scoreboard && BM.scoreboard.MODES) ? BM.scoreboard.MODES : [11, 15, 21, 25];
     var mode = modes.indexOf(gm) >= 0 ? gm : 21;
@@ -587,7 +533,7 @@
       }).join('') + '</div>' +
       '<div class="gamelist" data-gamelist>' + gamesRows(games) + '</div>' +
       '<button type="button" class="addgame" data-act="add-game">' + UI.icon('plus') + '게임 추가</button>' +
-      '<p class="gamesum" data-gamesum>' + gamesSummaryText(games) + '</p>' +
+      '<p class="gamesum" data-gamesum>' + L.gamesSummaryText(games) + '</p>' +
       /* 복식 파트너 — 선택 입력. 새 칸 없이 '팀' 칸 JSON으로 저장하고
        * 일지 & AI의 '파트너별 승률'이 이 이름으로 집계합니다. (bm-v1.32.0) */
       '<div class="ptnfield" data-partner-field>' +
@@ -616,7 +562,7 @@
 
   function gamesFold(d, state) {
     var open = hasGames(d);
-    var sum = D.gamesSummary(D.cleanGames(draftGames(d)));
+    var sum = D.gamesSummary(D.cleanGames(L.draftGames(d)));
     var val = sum.count ? sum.count + '경기 ' + sum.wins + '승 ' + sum.losses + '패' : '';
     return '<details class="fold" data-fold="games"' + (open ? ' open' : '') + '>' +
       '<summary class="fold__sum"><span>경기 점수 <small>선택</small></span>' +
@@ -635,12 +581,6 @@
     return !!(String((d && d.note) || '').trim() || String((d && d.video) || '').trim());
   }
 
-  function detailSummary(d) {
-    var bits = [];
-    if (String((d && d.note) || '').trim()) bits.push('메모');
-    if (String((d && d.video) || '').trim()) bits.push('영상');
-    return bits.length ? bits.join(' · ') + ' 있음' : '';
-  }
 
   function detailFields(d) {
     return '<div class="field"><div class="field__label"><span>메모</span><small>선택 · 한 줄이면 충분해요</small></div>' +
@@ -668,7 +608,7 @@
     detailSig = String((d && d.note) || '') + '\u0000' + String((d && d.video) || '');
     return '<details class="fold fold--detail" data-fold="detail"' + (open ? ' open' : '') + '>' +
       '<summary class="fold__sum"><span>메모 · 영상 <small>선택</small></span>' +
-      '<i class="fold__val">' + U.esc(detailSummary(d)) + '</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<i class="fold__val">' + U.esc(L.detailSummary(d)) + '</i>' + UI.icon('arrow', 'fold__car') + '</summary>' +
       '<div class="fold__body">' + detailFields(d) + '</div></details>';
   }
 
@@ -1810,29 +1750,6 @@
       (sum.count ? sum.count + '경기 ' + sum.wins + '승 ' + sum.losses + '패' : '')].filter(Boolean).join(' · ');
   }
 
-  /* 방금 쓴 일지 한 줄 요약 (bm-v1.135.0)
-   * 예전에는 컨디션 '짧은 이름(무난)'만 남아 "무난" 한 단어가 덩그러니 뜨고,
-   * 운동 시간·아픈 부위는 빠졌습니다(2026-12-03 18시 점검).
-   * 이제 컨디션은 '무난한 컨디션'처럼 읽히는 이름으로 쓰고, 시간 · 아픈 부위 · 오늘 한 훈련까지 담습니다. */
-  function shareNowSummary(rec) {
-    if (!rec) return '';
-    var bits = [];
-    var cond = (rec.cond != null && D.condBandOf) ? D.condBandOf(rec.cond) : null;
-    if (cond) bits.push(cond.label || cond.short);
-    if (rec.minutes) bits.push(rec.minutes + '분');
-    if (rec.intensity) bits.push('강도 ' + rec.intensity);
-    var pain = U.uniq((rec.pain || []).filter(Boolean));
-    if (pain.length) bits.push(pain.slice(0, 2).join('·') + ' 통증');
-    var done = U.uniq((rec.done || []).filter(Boolean));
-    var weak = U.uniq((rec.weakness || []).filter(Boolean));
-    if (done.length) bits.push(done.slice(0, 2).join('·') + (done.length > 2 ? ' +' + (done.length - 2) : ''));
-    /* 오늘 아쉬웠던 기술도 한 줄에 — 훈련 이름과 같은 값이면 두 번 쓰지 않습니다 */
-    var weakRest = weak.filter(function (w) { return done.indexOf(w) < 0; }).slice(0, done.length ? 1 : 2);
-    if (weakRest.length) bits.push(weakRest.join('·'));
-    if (!bits.length) bits.push('오늘 기록 그대로');
-    else if (bits.length === 1) bits.push('오늘 운동 기록');
-    return bits.join(' · ');
-  }
 
   /* 저장 직후 스트립 (bm-v1.80.0 → 2026-11-30 한 곳 → bm-v1.135.0 요약 문구)
    * 화면 아래 띄우던 중복 바를 걷어내고, 저장 직후 공유 입구는 이 카드 한 곳만 남겼습니다. */
@@ -1847,7 +1764,7 @@
       '<div class="sharebar__top">' +
         '<span class="sharebar__rk" aria-hidden="true">' + (rc ? rc.miniHtml(rc.customOf(state.me), { level: 'prime' }) : '') + '</span>' +
         '<div class="sharebar__hd"><p class="sharebar__t">📸 방금 쓴 오늘 운동 그대로 공유하기</p>' +
-        '<p class="sharebar__s">' + U.esc(shareNowSummary(rec)) + (gain ? ' · +' + gain + 'P' : '') + '</p></div>' +
+        '<p class="sharebar__s">' + U.esc(L.shareNowSummary(rec)) + (gain ? ' · +' + gain + 'P' : '') + '</p></div>' +
         '<button type="button" class="sharebar__x" data-act="dismiss-share" aria-label="이번 공유 카드 닫기">✕</button>' +
       '</div>' +
       '<div class="sharebar__acts">' +
@@ -1863,91 +1780,13 @@
         : '누르면 공유 카드 미리보기가 열려요 · 라켓 없이 기록만 담백하게') + '</p></div>';
   }
 
-  /* ---------- 인스타 공유 입구 (bm-v1.62.0) ----------
-   * 첫 화면 히어로 칩(data-share-entry="log-hero")은 **가장 최근 일지**로 카드를 열고,
-   * 저장 직후 스트립(v1.57)은 예전처럼 **방금 저장한 일지**로 엽니다.
-   * 일지 기록은 store.derive에서 최신순으로 정렬되어 records[0]이 최신입니다. */
-  function latestRecord(state) {
-    var recs = (state && state.data && state.data.records) || [];
-    return recs.length ? recs[0] : null;
-  }
 
-  /* ---------- 지난 운동 그대로 채우기 (bm-v1.79.0 / bm-v1.132.0) ----------
-   * 같은 루틴을 매일 적는 동호인이 칩을 처음부터 다시 누르지 않게,
-   * 직전 일지의 완료 훈련 · 운동 시간 · 컨디션 · 강도 · 약점 칩을 한 번에 채웁니다.
-   *  · 날짜 · 게임 점수 · 파트너 · 메모는 그대로 둡니다(오늘 것은 사람이 적음).
-   *  · 직전 일지가 없거나 채울 값이 없으면 버튼을 그리지 않습니다.
-   *  · 지난 일지를 고치는 중이면 그 일지가 아니라 그 앞 일지에서 가져옵니다.
-   *  · bm-v1.132.0 — 버튼 이름이 '지난 운동 그대로'인데 완료 훈련만 비어 있었습니다.
-   *    직전 일지에 완료 훈련이 있으면 그 칩들도 함께 채웁니다(미리보기 한 줄에도 보입니다). */
-  function lastFillSource(state) {
-    var recs = (state && state.data && state.data.records) || [];
-    var editId = state && state.ui && state.ui.editLogId;
-    var editRec = null;
-    if (editId) {
-      for (var j = 0; j < recs.length; j++) {
-        if (String(recs[j].id) === String(editId)) { editRec = recs[j]; break; }
-      }
-    }
-    /* bm-v1.135.0 — '지난 운동'은 **오늘 이전**의 가장 최근 운동을 우선합니다.
-     * 저장 직후 방금 쓴 오늘 일지를 그대로 불러오면 같은 날 일지를 두 번 저장하기 쉽습니다
-     * (2026-12-03 18시 점검). 지난 일지를 고치는 중이면 그 일지보다 앞선 운동에서 가져옵니다. */
-    var before = editRec ? String(editRec.date || U.ymd()) : U.ymd();
-    for (var i = 0; i < recs.length; i++) {
-      if (editId && String(recs[i].id) === String(editId)) continue;
-      var d = String(recs[i].date || '');
-      if (!d) continue;
-      if (d < before) return recs[i];
-    }
-    return null;
-  }
 
-  /* 완료 훈련 칩 이름 — 빈 값·중복은 버리고, 손으로 적은 이름도 그대로 살립니다 */
-  function fillDoneOf(rec) {
-    var out = [], seen = {};
-    ((rec && rec.done) || []).forEach(function (v) {
-      var name = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-      if (!name || seen[name]) return;
-      seen[name] = true;
-      out.push(name);
-    });
-    return out;
-  }
 
-  function fillPatchOf(rec) {
-    var patch = {};
-    if (!rec) return patch;
-    var done = fillDoneOf(rec).slice(0, 12);
-    if (done.length) patch.done = done;
-    if (rec.minutes != null && rec.minutes !== '') patch.minutes = Math.max(0, Math.round(Number(rec.minutes) || 0));
-    if (rec.cond != null && rec.cond !== '') patch.cond = Number(rec.cond);
-    if (rec.intensity != null && rec.intensity !== '') patch.intensity = Number(rec.intensity);
-    var weak = (rec.weakness || []).map(function (w) { return String(w == null ? '' : w).trim(); })
-      .filter(Boolean).slice(0, 5);
-    if (weak.length) patch.weakness = weak;
-    return patch;
-  }
 
-  function fillSummary(rec) {
-    var bits = [];
-    if (rec.date) bits.push(U.shortDay(rec.date) + ' 일지');
-    if (rec.minutes) bits.push(rec.minutes + '분');
-    if (rec.cond != null && rec.cond !== '') bits.push('컨디션 ' + D.condRangeText(rec.cond));
-    if (rec.intensity != null && rec.intensity !== '') bits.push('강도 ' + rec.intensity);
-    /* 12/9 06:00 점검 — 오늘 고른 아픈 부위가 저장 직후 요약에서 빠져 있었습니다
-     *  ('12/9 일지 · 컨디션 5~6점 · 풋워크.' 만 남음). 이제 '허리 통증'처럼 함께 적습니다. */
-    var pain = U.uniq((rec.pain || []).filter(Boolean));
-    if (pain.length) bits.push(pain.slice(0, 2).join('·') + ' 통증');
-    /* bm-v1.132.0 — 훈련도 함께 채우므로 미리보기에도 훈련 이름을 넣습니다 */
-    var done = fillDoneOf(rec);
-    if (done.length) bits.push(done.slice(0, 2).join('·') + (done.length > 2 ? ' +' + (done.length - 2) : ''));
-    var weak = (rec.weakness || []).filter(Boolean);
-    if (weak.length) bits.push(weak.slice(0, 2).join('·'));
-    return bits.join(' · ');
-  }
 
   function quickFillSig(state) {
-    var rec = lastFillSource(state);
+    var rec = L.lastFillSource(state);
     var last = justSavedFillSource(state);
     /* 2026-12-09 — 저장 직후 '방금 저장한 오늘 기록' 줄이 그 자리에서 서도록,
      *  방금 저장한 일지도 서명에 넣습니다(예전엔 지난 운동만 보아 새 줄이 늦게 떴습니다). */
@@ -1963,7 +1802,7 @@
   function savedNote(state) {
     var rec = state && state.ui && state.ui.lastSavedLog;
     if (!rec) return '';
-    var sum = fillSummary(rec);
+    var sum = L.fillSummary(rec);
     return '<div class="savednote" data-log-saved role="status">' + UI.icon('check') +
       '<span><b>방금 저장했어요.</b>' + (sum ? ' <span class="savednote__sum">' + U.esc(sum) + '.</span>' : '') +
       '<span class="savednote__next">아래 칸은 새 일지용으로 비워 뒀어요 — 오늘 한 번 더 쳤다면 이어서 적어 주세요.</span></span></div>';
@@ -1999,8 +1838,8 @@
    *    필요한 두 가지만 남깁니다(지난 운동 그대로 채우기 · 방금 저장한 기록 이어 쓰기).
    *    새 값을 하나라도 고르면 이 줄도 함께 사라집니다. */
   function quickFillBar(state) {
-    var rec = lastFillSource(state);
-    var patch = rec ? fillPatchOf(rec) : null;
+    var rec = L.lastFillSource(state);
+    var patch = rec ? L.fillPatchOf(rec) : null;
     var hasPrimary = !!(rec && patch && Object.keys(patch).length);
     var last = justSavedFillSource(state);
     if (last && rec && String(last.id) === String(rec.id)) last = null;
@@ -2027,7 +1866,7 @@
         ' aria-label="지난 운동 그대로 채우기">' +
         '<span class="quickfill__ico" aria-hidden="true">⚡</span>' +
         '<span class="quickfill__t"><b>지난 운동 그대로 채우기</b>' +
-        '<small>' + U.esc(fillSummary(rec)) + '</small></span>' +
+        '<small>' + U.esc(L.fillSummary(rec)) + '</small></span>' +
         UI.icon('arrow', 'quickfill__car') + '</button>'
       : '';
     if (!prevBtn && last) {
@@ -2046,11 +1885,11 @@
   function justSavedFillSource(state) {
     var rec = state && state.ui && state.ui.lastSavedLog;
     if (!rec || !rec.id) return null;
-    return Object.keys(fillPatchOf(rec)).length ? rec : null;
+    return Object.keys(L.fillPatchOf(rec)).length ? rec : null;
   }
 
   function shareRecordOf(state, entry) {
-    if (entry === 'log-hero') return latestRecord(state);
+    if (entry === 'log-hero') return L.latestRecord(state);
     return (state && state.ui && state.ui.lastSavedLog) || null;
   }
 
@@ -2832,8 +2671,8 @@
     function cands() {
       var state = (ctx.store && ctx.store.state) || null;
       return {
-        partner: recentPartnerNames(state, 6),
-        rival: recentRivalNames(state, 6),
+        partner: L.recentPartnerNames(state, 6),
+        rival: L.recentRivalNames(state, 6),
         rec: {
           partner: sbState.partner ? partnerNowText(state, sbState.partner) : '',
           rival: sbState.rival ? rivalNowText(state, sbState.rival) : ''
@@ -3502,10 +3341,10 @@
         var host = form.querySelector('[data-gamelist]');
         if (!host) return;
         var draft = ctx.store.state.drafts.log;
-        var games = draftGames(draft);
+        var games = L.draftGames(draft);
         host.innerHTML = gamesRows(games);
         var sum = form.querySelector('[data-gamesum]');
-        if (sum) sum.innerHTML = gamesSummaryText(games);
+        if (sum) sum.innerHTML = L.gamesSummaryText(games);
         if (focusLast) {
           var inputs = host.querySelectorAll('[data-field="gameA"]');
           if (inputs.length && inputs[inputs.length - 1].focus) inputs[inputs.length - 1].focus();
@@ -3531,13 +3370,13 @@
           ctx.actions.setDraft({ minutes: mv });
         } else if (f === 'gameA' || f === 'gameB') {
           var gi = +el.getAttribute('data-gi');
-          var games = draftGames(ctx.store.state.drafts.log).slice();
+          var games = L.draftGames(ctx.store.state.drafts.log).slice();
           var g = { a: games[gi] ? games[gi].a : '', b: games[gi] ? games[gi].b : '' };
           g[f === 'gameA' ? 'a' : 'b'] = el.value;
           games[gi] = g;
           ctx.actions.setDraft({ games: games });
           var sum = form.querySelector('[data-gamesum]');
-          if (sum) sum.innerHTML = gamesSummaryText(games);
+          if (sum) sum.innerHTML = L.gamesSummaryText(games);
         } else if (f === 'date') {
           ctx.actions.setDraft({ date: el.value });
         } else if (f === 'note') {
@@ -3621,7 +3460,7 @@
         var addGame = ev.target.closest('[data-act="add-game"]');
         if (addGame) {
           ev.preventDefault();
-          var list = draftGames(ctx.store.state.drafts.log).slice();
+          var list = L.draftGames(ctx.store.state.drafts.log).slice();
           list.push({ a: '', b: '' });
           ctx.actions.setDraft({ games: list });
           repaintGames(true);
@@ -3632,7 +3471,7 @@
         if (removeGame) {
           ev.preventDefault();
           var at = +removeGame.getAttribute('data-gi');
-          var left = draftGames(ctx.store.state.drafts.log).slice();
+          var left = L.draftGames(ctx.store.state.drafts.log).slice();
           left.splice(at, 1);
           if (!left.length) left = [{ a: '', b: '' }];
           ctx.actions.setDraft({ games: left });
@@ -3769,8 +3608,8 @@
         }
         if (ev.target.closest('[data-act="quick-fill"]')) {
           ev.preventDefault();
-          var fillRec = lastFillSource(ctx.store.state);
-          var fillPatch = fillPatchOf(fillRec);
+          var fillRec = L.lastFillSource(ctx.store.state);
+          var fillPatch = L.fillPatchOf(fillRec);
           if (!fillRec) { UI.toast('지난 일지가 아직 없어요'); return; }
           if (!Object.keys(fillPatch).length) { UI.toast('지난 일지에 채울 값이 없어요'); return; }
           ctx.actions.setDraft(fillPatch);
@@ -3783,7 +3622,7 @@
         if (ev.target.closest('[data-act="quick-fill-last"]')) {
           ev.preventDefault();
           var savedRec = justSavedFillSource(ctx.store.state);
-          var savedPatch = fillPatchOf(savedRec);
+          var savedPatch = L.fillPatchOf(savedRec);
           if (!savedRec) { UI.toast('방금 저장한 기록이 없어요'); return; }
           if (!Object.keys(savedPatch).length) { UI.toast('방금 저장한 기록에 채울 값이 없어요'); return; }
           ctx.actions.setDraft(savedPatch);
@@ -4137,7 +3976,7 @@
         /* 값이 모두 지워지면(저장하고 초안이 비워짐) 다시 기본(닫힘)으로 */
         if (!dHas && prevHas) { detailOpen = null; dFold.open = false; }
         var dVal = dFold.querySelector('.fold__val');
-        if (dVal) dVal.textContent = detailSummary(dd);
+        if (dVal) dVal.textContent = L.detailSummary(dd);
         var dNote = dFold.querySelector('[data-field="note"]');
         var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
         if (dNote && activeEl !== dNote && dNote.value !== String(dd.note || '')) dNote.value = String(dd.note || '');
@@ -4288,19 +4127,24 @@
   view.recordDetail = recordDetail;
   view.heroBlock = heroBlock;                   /* v1.64: 첫 화면 요약 카드(저장 직후 즉시 갱신) */
   view.heroSig = heroSig;
-  view.latestRecord = latestRecord;             /* v1.62: 첫 화면 칩이 여는 최신 일지 */
+  view.latestRecord = L.latestRecord;             /* v1.62: 첫 화면 칩이 여는 최신 일지 */
   /* v1.79 — '지난 운동 그대로 채우기' (직전 일지의 시간·컨디션·강도·약점) */
-  view.lastFillSource = lastFillSource;
-  view.fillPatchOf = fillPatchOf;
-  view.fillDoneOf = fillDoneOf;
-  view.fillSummary = fillSummary;
+  view.lastFillSource = L.lastFillSource;
+  view.fillPatchOf = L.fillPatchOf;
+  view.fillDoneOf = L.fillDoneOf;
+  view.fillSummary = L.fillSummary;
+  view.detailSummary = L.detailSummary;
+  view.draftGames = L.draftGames;
+  view.gamesSummaryText = L.gamesSummaryText;
+  view.recentPartnerNames = L.recentPartnerNames;
+  view.recentRivalNames = L.recentRivalNames;
   view.quickFillBar = quickFillBar;
   view.justSavedFillSource = justSavedFillSource;   /* 2026-12-09: 방금 저장한 오늘 일지로 채우기 */
   view.quickFillSlot = quickFillSlot;
   view.quickFillSig = quickFillSig;
   view.shareRecordOf = shareRecordOf;           /* v1.62: 입구별로 열 일지 고르기 */
   view.shareNowHtml = shareNowHtml;             /* v1.80: 저장 직후 공유 스트립 */
-  view.shareNowSummary = shareNowSummary;       /* v1.135: 방금 쓴 일지 한 줄 요약 */
+  view.shareNowSummary = L.shareNowSummary;       /* v1.135: 방금 쓴 일지 한 줄 요약 */
   view.savedNote = savedNote;                   /* v1.135: 저장 직후 폼 위 한 줄 */
   view.recoveryModeOf = recoveryModeOf;         /* v1.135: 통증·회복 우선 날 */
   view.moreFold = moreFold;
@@ -4312,11 +4156,11 @@
   view.partnerStatsOf = partnerStatsOf;
   view.rivalBlock = rivalBlock;                 /* v1.54: 라이벌 맞대결 전적 카드 */
   view.rivalStatsOf = rivalStatsOf;
-  view.recentRivals = recentRivalNames;         /* v1.54: 최근 라이벌 칩 후보 */
+  view.recentRivals = L.recentRivalNames;         /* v1.54: 최근 라이벌 칩 후보 */
   view.rivalChips = rivalChips;
   view.rivalNow = rivalNow;                     /* v1.54: 입력칸 아래 라이벌 전적 한 줄 */
   view.rivalNowText = rivalNowText;
-  view.recentPartners = recentPartnerNames;   /* v1.35: 최근 파트너 칩 후보 (테스트·재사용) */
+  view.recentPartners = L.recentPartnerNames;   /* v1.35: 최근 파트너 칩 후보 (테스트·재사용) */
   view.partnerChips = partnerChips;
   view.partnerNow = partnerNow;               /* v1.36: 입력칸 아래 파트너 전적 한 줄 */
   view.partnerNowText = partnerNowText;

@@ -229,10 +229,10 @@
    * 7. 버전
    * ============================================================ */
 
-  test('v1.191 버전: bm-v1.195.0 · 서비스워커 캐시 · 테스트 목록', function () {
+  test('v1.191 버전: bm-v1.196.0 · 서비스워커 캐시 · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.195.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.195.0'", '앱 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.196.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.196.0'", '앱 버전');
     includes(readRoot('test/run.js'), "'test/v1189.test.js'", '테스트 목록');
   });
 })(typeof window !== 'undefined' ? window : this);

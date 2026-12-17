@@ -6,7 +6,7 @@
  *        (스텐실 10종 · 전체 98품목)
  *      · 2D 미니 라켓(SVG) · 3D 쇼룸 텍스처 · 3D 텍스처 없는 라켓 그림 · 공유 카드(캔버스)
  *        · 안드로이드 바탕화면(WallpaperConfig 팔레트·설정창 목록 10종, WallpaperArt 방패+날개)
- *      · 서버 가격표 supabase/heart-rpc-v1.192-all.sql(98품목)과 1:1
+ *      · 서버 가격표 supabase/heart-rpc-v1.196-all.sql(98품목)과 1:1
  *   ② Day 24(빈 상태 안내 & 행동 버튼)
  *      · 체육관 검색·필터 결과 0건 → 이유 한 줄 + [검색·필터 초기화](누르면 검색어·권역이 풀림)
  *      · 일지 '최근 기록' 0건 → [첫 일지 쓰기](입력 카드로 스크롤 + 첫 칸 커서)
@@ -108,9 +108,9 @@
   test('v1.178 파츠: 앱 전체 98품목 (파츠 93 + 바디 4)', function () {
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (k) { parts += RC.PARTS[k].items.length; });
-    eq(parts, 95, '파츠 93종(모션 5 포함)');
+    eq(parts, 96, '파츠 94종(모션 5 포함)');
     eq(RC.MOTIONS.length, 5, '모션 5종 그대로');
-    eq(parts + Object.keys(RC.BODIES).length, 99, '앱 99품목');
+    eq(parts + Object.keys(RC.BODIES).length, 100, '앱 99품목');
   });
 
   test('v1.178 2D: 미니 라켓(SVG)이 에메랄드 방패 판·화이트 테두리·V자 날개 아크를 그린다', function () {
@@ -190,11 +190,11 @@
     });
   });
 
-  test('v1.178 SQL: heart-rpc-v1.192-all.sql 이 앱 가격표 98품목과 1:1', function () {
+  test('v1.178 SQL: heart-rpc-v1.196-all.sql 이 앱 가격표 98품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.192-all.sql');
-    includes(sql, 'heart-rpc-v1.192-all.sql — bm-v1.192.0', '파일 머리');
-    includes(sql, '99품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.196-all.sql');
+    includes(sql, 'heart-rpc-v1.196-all.sql — bm-v1.196.0', '파일 머리');
+    includes(sql, '100품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -218,8 +218,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 99, '앱 99품목');
-    eq(Object.keys(db).length, 99, '서버 98품목');
+    eq(Object.keys(app).length, 100, '앱 99품목');
+    eq(Object.keys(db).length, 100, '서버 98품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -313,14 +313,14 @@
 
   test('v1.178 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.195.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.195.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.195.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.195.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261216-6', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.196.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.196.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.196.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.196.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.195.0', 'TWA 이름');
-    eq(twa.appVersionCode, 191, 'TWA 코드');
+    eq(twa.appVersionName, '1.196.0', 'TWA 이름');
+    eq(twa.appVersionCode, 192, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1213-0900.test.js', '테스트 목록');
   });
@@ -329,7 +329,7 @@
     if (!hasNode) return;
     ['js/racketcustom.js', 'js/racket3d.js', 'js/views/gyms.js', 'js/views/log.js', 'js/views/coach.js',
       'android-wallpaper/v14/WallpaperConfig.java', 'android-wallpaper/v14/WallpaperArt.java',
-      'android-wallpaper/v14/test/TestWallpaperConfig.java', 'supabase/heart-rpc-v1.192-all.sql'].forEach(function (f) {
+      'android-wallpaper/v14/test/TestWallpaperConfig.java', 'supabase/heart-rpc-v1.196-all.sql'].forEach(function (f) {
       var src = readRoot(f);
       ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(src, n, f + ' 에 ' + n + ' 없음'); });
     });

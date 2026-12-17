@@ -4960,7 +4960,11 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 .ptn__car { flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); transition: transform 160ms; }
 .ptn[open] .ptn__car { transform: rotate(90deg); }
 .ptn__body { padding: 0 15px 13px; }
-.ptn__list, .ptnlist { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ptn__list, .ptnlist { display: grid; gap: 0; margin: 0; padding: 0; list-style: none;
+  /* bm-v1.196.0 — 320px 에서 라이벌 줄(이름·전적·승률)이 카드 밖으로 22px 삐져나왔습니다.
+   *  grid 열을 max-content 로 잡아 두면 줄의 고정 폭 합이 열을 밀어내므로, 열을 카드 폭에
+   *  딱 맞추고(minmax(0,1fr)) 넘치는 전적은 말줄임으로 줄입니다. */
+  grid-template-columns: minmax(0, 1fr); }
 .ptn__row, .ptnlist li {
   display: flex; align-items: center; gap: 8px;
   padding: 8px 0; border-top: 1px solid var(--line);
