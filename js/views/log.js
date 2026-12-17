@@ -690,6 +690,9 @@
     addCard('런지 착지', lungeBlock(an && an.lunge));
     /* 랠리-휴식 1:2 인터벌 페이스 — bm-v1.194.0 카드. 런지 착지 바로 뒤 */
     addCard('인터벌 페이스', intervalBlock(an && an.interval));
+    /* 복귀 위치 · 로테이션 / 네트 헤어핀 · 그립 전환 — bm-v1.197.0 카드. 인터벌 페이스 바로 뒤 */
+    addCard('복귀·로테이션', rotationBlock(an && an.recoveryRotation));
+    addCard('네트 그립', netGripBlock(an && an.netGrip));
 
     /* 제목 한 줄 — 지금 접힌 화면과 같은 재료로 셈 */
     var bits = [];
@@ -1383,6 +1386,63 @@
       (iv.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(iv.reason) + '</p>' : '') +
       (iv.note ? '<p class="planbox__v">' + U.esc(iv.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(iv.sourceShort || iv.source) + '</p></div></details></div>';
+  }
+
+  /* 복귀 위치 · 로테이션 (bm-v1.197.0)
+   *   단식은 '중앙 복귀', 복식은 '전후(공격)↔좌우(수비)' 전환으로 드릴이 갈립니다.
+   *   카드 한 장에 코트에서 바로 쓸 한 줄(오늘 이렇게)만 펼치고, 순서·드릴·근거는 한 접기에 담습니다. */
+  function rotationBlock(r) {
+    if (!r || !r.on || r.paused) return '';
+    var cue = (r.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (r.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (r.drills || []).length;
+    var head = r.mode === '단식' ? '타구 뒤 센터 복귀' : '들어올리면 좌우 · 내려 치면 전후';
+    return '<div class="planbox mt8" data-rotation="' + U.esc(r.mode) + '"' +
+      (r.guarded ? ' data-rotation-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(r.title) + ' · ' + U.esc(r.label) + '</p>' +
+      (r.advice ? '<p class="planbox__v" data-rotation-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(r.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="rotation">' +
+      '<summary class="fold__sum"><span>' + U.esc(head) + ' <small>' + U.esc(r.tierLabel || '') +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (r.guardLine ? '<p class="planbox__v" data-rotation-guard-line>' + U.esc(r.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코트에서 이 순서로</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(r.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (r.line ? '<p class="planbox__v">' + U.esc(r.line) + '</p>' : '') +
+      (r.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(r.reason) + '</p>' : '') +
+      (r.note ? '<p class="planbox__v">' + U.esc(r.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(r.sourceShort || r.source) + '</p></div></details></div>';
+  }
+
+  /* 네트 헤어핀 · 그립 전환 (bm-v1.197.0)
+   *   힘 빼기(스매시의 40%) → 라켓 헤드 세우기 → 뒤꿈치 닿는 순간 임팩트 순서만 담습니다.
+   *   손목·팔꿈치 통증이 있으면 그립을 더 빼고 짧은 푸시로 바뀍니다(guarded). */
+  function netGripBlock(g) {
+    if (!g || !g.on) return '';
+    var cue = (g.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (g.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (g.drills || []).length;
+    return '<div class="planbox mt8" data-net-grip="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-net-grip-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-net-grip-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="net-grip">' +
+      '<summary class="fold__sum"><span>그립 힘 · 라켓 헤드 <small>' + U.esc(g.tierLabel || '') +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-net-grip-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(g.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
   }
 
   /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)

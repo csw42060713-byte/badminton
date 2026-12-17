@@ -120,7 +120,7 @@
     /* v1.81에서 '효과'(연출) 칸이 더해져 여섯 칸입니다 */
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '여섯 칸');
     /* bm-v1.162.0 — 깃털 아크까지 더해져 프레임 15 · 스트링 14 · 그립 19 · 효과 17 · 스텐실 9 · 참 9 */
-    var counts = { frame: 17, string: 16, grip: 21, effect: 17, stencil: 10, charm: 10 };   /* bm-v1.196.0 — 코발트 카본 */
+    var counts = { frame: 17, string: 16, grip: 21, effect: 17, stencil: 10, charm: 10 };   /* bm-v1.197.0 — 코발트 카본 */
     RC.SLOTS.forEach(function (slot) {
       /* bm-v1.96.0 — '효과' 칸에 하트로 여는 스페셜 스매시 3종(불꽃·얼음·번개)이 더해져 8종입니다 */
       eq(RC.itemsOf(slot).length, counts[slot] || 5, slot + ' ' + (counts[slot] || 5) + '종');
@@ -625,15 +625,15 @@
 
   test('v1.80 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.196.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.197.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시에 라켓 모듈');
-    includes(readRoot('app.js'), "version: 'v1.196.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.196.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.197.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.197.0'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261217-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.196.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.196.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 192, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.197.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.197.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 193, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v180.test.js', '테스트 목록 배선');
     includes(readRoot('test/run.js'), 'js/racketcustom.js', '테스트 로드');

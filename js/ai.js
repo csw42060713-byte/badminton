@@ -265,6 +265,33 @@
  *        → 스매시가 뜨거나 네트에 걸릴 때 '타점이 몸 뒤/낮은 쪽으로 밀렸는지'를 먼저 보는 근거.
  * [WANG98] Wang H-S.(王鶴森) 등, ISBS 1998 (대만 엘리트 7명) — 타점이 신장의 145%(스매시)·159%(점프 스매시).
  *        같은 방향의 값이라 앱은 '타점은 키의 1.4~1.6배'로만 화면에 씁니다(js/pose.js 와 같은 기준).
+ * [SHIS26] Shishido H., Nishijima T., <Indicator analysis of the footwork in the world's top badminton
+ *        athletes based on markerless motion measurement>, Front Sports Act Living, 2026-04-02
+ *        (DOI: 10.3389/fspor.2026.1753118) — BWF 세계선수권 단식 영상을 YOLOv11·호모그래피로 분석
+ *        (같은 방법의 좌표 추정 오차 44.8±22.6mm). 랠리 초반에는 최상위 선수도 짧은 구간에서 큰 속도
+ *        변화를 보였고, 랠리가 길어지면 평균 속도와 변동성이 함께 줄어 페이스를 조절했습니다.
+ *        코트 위치 히트맵: 최상위 선수는 득점 랠리에서 코트 중앙을 중심으로 한 대칭·원형 분포였고,
+ *        고교 선수는 중앙보다 약 1m 네트 쪽에 봉우리가 생긴 길쭉한 타원(좌우로 약 45° 기움)이었습니다.
+ *        실점 랠리에서 최상위 선수는 앞뒤 폭이 조금 늘 뿐 중앙을 지켰고, 고교 선수는 더 비대칭이었습니다.
+ *        저자들은 이 히트맵을 서술적 시각화로만 제시했습니다(존별 점유 통계검정 없음) → '중앙 복귀' 근거.
+ * [XIE22] Xie Y.C., Xie X., Xia H., Zhao Z., <Algorithmic Study on Position and Movement Method of
+ *        Badminton Doubles>, Scientific Programming 2022:6422442 (DOI: 10.1155/2022/6422442) — BWF 슈퍼시리즈
+ *        2019 결승 10경기 속도 파라미터로 복식 최적 위치를 수치 모델로 풀어, 공격 구역(전위 네트 구역 +
+ *        중간 킬·드롭 구역)과 수비 구역(좌·우 전방 삼각 구역)을 나누고 두 구역 경계를 잇는 '회전 경로'로
+ *        공격↔수비를 전환한다고 정리했습니다. 전환 때는 직선으로 움직여 이동 거리를 줄이라고 권합니다.
+ * [LEE12] 이행섭·채원식·정재후, <배드민턴 포핸드 헤어핀 동작 시 숙련 정도에 따른 손가락 압력 및
+ *        운동학적 변인 비교 분석>, 한국운동역학회지 22(4):387-394, 2012 (DOI: 10.5103/KJSB.2012.22.4.387)
+ *        — 엘리트 8명(경력 6년 이상) vs 동호인 8명(1년 미만), 포핸드 헤어핀.
+ *        · 임팩트 구간 시간 0.06±0.04초 vs 0.17±0.11초(p = .028) — 숙련자는 뒤꿈치가 닿는 순간 칩니다.
+ *        · 임팩트 때 셔틀콕 높이 1.50±0.16m vs 1.04±0.08m(p < .001) — 네트 테이프 높이 근처에서 잡습니다.
+ *        · 중지 3.74 vs 0.43 N/cm²·약지 4.87 vs 2.75·손바닥 4.82 vs 2.59(p = .006/.022/.007) —
+ *          검지 중절골을 축으로 중지·약지로 라켓을 위에서 아래로 누릅니다.
+ *        · 몸통 전경각·측경각은 숙련자가 작고, 라켓 헤드 좌우 각은 큽니다(손목 벌림으로 방향을 맞춤).
+ * [ROSSI10] Rossi J., Foissac M., Baly L., Vigouroux L., Grélot L., <Poster Session II, July 14th 2010 —
+ *        Abstracts: grip force in badminton strokes>, Procedia Engineering 2(2), 2010
+ *        (DOI: 10.1016/j.proeng.2010.04.185) — 동호인 10명, 라켓 그립에 압력 센서.
+ *        최대 그립 힘 포핸드 117.0±45.7N · 백핸드 166.1±58.3N · 스매시 209.0±56.1N · 네트 롤 83.8±59.2N
+ *        → 네트 샷 그립은 스매시의 약 40%. 힘을 빼면 손목 가동 범위가 남아 정확도가 올라간다고 해석합니다.
  * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J., <Adjusted Landing Technique Reduces the
  *        Load on the Achilles Tendon in Badminton Players>, Journal of Sports Science and Medicine 21(2):224-232,
  *        2022 (DOI: 10.52082/jssm.2022.224 · PMC9157523) — 덴마크 남자 20명(동호인 10 · 엘리트 10), 3D 동작분석·힘판.
@@ -3364,6 +3391,404 @@
     };
   }
 
+  /* ---------- 복귀 위치 · 로테이션 — 단식 중앙 복귀 / 복식 전후↔좌우 전환 (bm-v1.197.0) ----------
+   * 일지 데이터와 이어지는 지점:
+   *   · 단식/복식 프로필 — 같은 '복귀'라도 단식은 한 곳(중앙), 복식은 두 사람의 구역과 전환 순간
+   *   · 약점(풋워크·수비·드라이브·클리어·리시브) — 위치가 늦어서 생기는 기술들
+   *   · 메모(복귀·센터·로테이션·전환·자리·빈 곳) — 그날 직접 적은 문제
+   *   · 오늘 경기 2경기 이상 — 실제로 위치가 흔들린 날 / 연속 훈련·고강도 — 위치 연습을 줄일 날(guarded)
+   *   · 오늘 하체 통증 — 카드 자체를 쉼(paused, pauseBlock 한 장이 안내)
+   * 화면에는 구역 이름·전환 순간·드릴만 두고, m·각도는 stats와 근거 한 줄에만 둡니다. */
+  var RECOVERY_ROTATION = {
+    title: '복귀 위치 · 로테이션',
+    minutes: 8,
+    weakWords: ['풋워크', '수비', '드라이브', '클리어', '리시브'],
+    noteWords: ['복귀', '리커버리', '센터', '중앙', '로테이션', '전환', '자리', '포지션', '빈 곳', '빈곳'],
+    gamesMin: 2,
+    hardIntensity: 8,
+    longMinutes: 90,
+    streakDays: 5,
+    /* [SHIS26] 단식 히트맵 수치 — 화면에는 '약 1m·45°'만 */
+    centerShiftM: 1,
+    centerRotateDeg: 45,
+    /* [XIE22] 복식 구역 이름 */
+    zones: { front: '네트 구역', mid: '킬·드롭 구역', side: '좌·우 수비 구역' },
+    tiers: {
+      low: { label: '초심·D조' },
+      mid: { label: 'C조·B조' },
+      high: { label: 'A조·선수부·자강' }
+    },
+    drills: {
+      '단식': [
+        { name: '센터 복귀 6점 랠리',
+          sets: { low: '6구 × 2세트', mid: '8구 × 3세트', high: '10구 × 3세트' },
+          how: '코치가 4코너로 6구를 보내고, 매 타구 뒤 코트 중앙(서브선 뒤 한 뼘)으로 돌아와 스플릿 스텝을 밟습니다. 6구 중 몇 번 중앙에 서서 다음 공을 받았는지 세어 두세요.' },
+        { name: '네트 → 뒤 코너 → 센터 3보',
+          sets: { low: '6회 × 2세트', mid: '8회 × 3세트', high: '10회 × 3세트' },
+          how: '네트 앞 헤어핀 뒤 곧바로 뒤 코너 클리어, 다시 센터. 앞뒤로 움직일 때 중앙을 지나가는 길을 몸에 익히는 드릴이에요.' },
+        { name: '대각 뒤 코너 → 센터 1초 정지',
+          sets: { low: '6회 × 2세트', mid: '8회 × 3세트', high: '10회 × 3세트' },
+          how: '가장 먼 대각 뒤 코너까지 갔다 돌아와 센터에서 1초 멈춰 섭니다. 멈춰 설 때 중심이 무너지지 않아야 다음 공이 빨라져요.' }
+      ],
+      '복식': [
+        { name: '들어올리면 좌우 — 전환',
+          sets: { low: '6구 × 2세트', mid: '8구 × 3세트', high: '10구 × 3세트' },
+          how: '리프트·클리어로 공을 띄우는 순간 파트너와 나란히(좌우) 서서 각자 반쪽을 맡습니다. 8구 중 몇 번 늦게 섰는지 세어 보세요.' },
+        { name: '내려 치면 전후 — 전환',
+          sets: { low: '6구 × 2세트', mid: '8구 × 3세트', high: '10구 × 3세트' },
+          how: '스매시·드롭·푸시로 아래로 보낸 순간 한 명은 네트 구역, 한 명은 킬·드롭 구역으로 전후 대형. 전위는 공격 방향 쪽으로 붙습니다.' },
+        { name: '직선 회전 — 빈 곳 메우기',
+          sets: { low: '6회 × 2세트', mid: '8회 × 3세트', high: '10회 × 3세트' },
+          how: '파트너가 뒤로 들어가면 나는 앞으로, 파트너가 옆으로 밀리면 나는 중앙 쪽으로. 둘 다 직선으로만 움직여 이동 거리를 줄이는 연습이에요.' }
+      ]
+    },
+    guardDrills: {
+      '단식': [
+        { name: '센터 복귀 4점 · 짧게', sets: '4구 × 1세트',
+          how: '코너를 4곳 중 두 곳만 써서 중앙 복귀만 확인합니다. 다리가 무거우면 이동 거리를 줄이고, 중앙에 서는 자리만 맞춰 보세요.' }
+      ],
+      '복식': [
+        { name: '좌우 전환만 4구', sets: '4구 × 1세트',
+          how: '들어올린 상황(좌우)만 4구 반복하고 세트는 늘리지 않습니다. 전후 전환은 몸이 가벼운 날 다시 넣으세요.' }
+      ]
+    }
+  };
+  var RECOVERY_ROTATION_STATS = {
+    minutes: RECOVERY_ROTATION.minutes,
+    gamesMin: RECOVERY_ROTATION.gamesMin,
+    hardIntensity: RECOVERY_ROTATION.hardIntensity,
+    longMinutes: RECOVERY_ROTATION.longMinutes,
+    streakDays: RECOVERY_ROTATION.streakDays,
+    centerShiftM: RECOVERY_ROTATION.centerShiftM,
+    centerRotateDeg: RECOVERY_ROTATION.centerRotateDeg,
+    tiers: 3
+  };
+  /* 급수 → 복귀·로테이션 단계 (low 초심·D조 / mid C·B조 / high A조·선수부·자강) */
+  function rotationTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 4 ? 'high' : 'mid');
+  }
+
+  /* recoveryRotationGuide(painList, weakSkills, ctx)
+   *   ctx: { discipline, note, level, games, intensity, minutes, streakDays, todayPains, todayWeak, pause }
+   *   → { on, level:'weak'|'note'|'match'|'load', mode:'단식'|'복식', today, title, label, minutes,
+   *       tier, tierLabel, why[], cue[], drills[], reason, advice, brief, short, line, guardLine,
+   *       rehabLine, note, source, sourceShort, stats }
+   * 켜지는 조건: 약점(풋워크·수비·드라이브·클리어·리시브, weak) · 메모(복귀·센터·로테이션·전환, note) ·
+   *   오늘 2경기 이상(match) · 강도 8+ 와 90분+ 또는 5일 연속(load, guarded).
+   * 단식/복식은 프로필을 따르고, 혼합복식은 좌우(수비)·전후(공격) 이야기가 같은 복식으로 안내합니다. */
+  function recoveryRotationGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var tier = rotationTierOf(ctx.level);
+    var t = RECOVERY_ROTATION.tiers[tier];
+    var mode = disciplineKey(ctx.discipline) === '단식' ? '단식' : '복식';
+    var noteText = String(ctx.note || '');
+    var games = ctx.games == null || ctx.games === '' ? null : Number(ctx.games);
+    var intensity = ctx.intensity == null || ctx.intensity === '' ? null : Number(ctx.intensity);
+    var minutes = ctx.minutes == null || ctx.minutes === '' ? null : Number(ctx.minutes);
+    var streak = ctx.streakDays == null || ctx.streakDays === '' ? null : Number(ctx.streakDays);
+
+    var word = '';
+    for (var i = 0; i < RECOVERY_ROTATION.noteWords.length; i++) {
+      if (noteText.indexOf(RECOVERY_ROTATION.noteWords[i]) >= 0) { word = RECOVERY_ROTATION.noteWords[i]; break; }
+    }
+    var weakHit = '';
+    var pool = weakSkills || [];
+    for (var w = 0; w < RECOVERY_ROTATION.weakWords.length; w++) {
+      if (pool.indexOf(RECOVERY_ROTATION.weakWords[w]) >= 0) { weakHit = RECOVERY_ROTATION.weakWords[w]; break; }
+    }
+    /* 오늘 직접 고른 약점인지 — 지난 기록으로만 켜진 날은 진단 앞자리를 차지하지 않습니다 */
+    var todayHit = '';
+    var todayPool = ctx.todayWeak || [];
+    for (var tw = 0; tw < RECOVERY_ROTATION.weakWords.length; tw++) {
+      if (todayPool.indexOf(RECOVERY_ROTATION.weakWords[tw]) >= 0) { todayHit = RECOVERY_ROTATION.weakWords[tw]; break; }
+    }
+    var manyGames = games != null && games >= RECOVERY_ROTATION.gamesMin;
+    var hardDay = intensity != null && intensity >= RECOVERY_ROTATION.hardIntensity;
+    var longDay = minutes != null && minutes >= RECOVERY_ROTATION.longMinutes;
+    var streakDay = streak != null && streak >= RECOVERY_ROTATION.streakDays;
+    var loadOn = (hardDay && (longDay || streakDay)) || (streakDay && longDay);
+    var on = !!weakHit || !!word || manyGames || loadOn;
+    var level = weakHit ? 'weak' : (word ? 'note' : (manyGames ? 'match' : (loadOn ? 'load' : '')));
+    var guarded = loadOn;
+
+    if (!on) {
+      return {
+        on: false, level: '', mode: mode, today: false, title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        why: [], cue: [], drills: [], reason: '', advice: '', brief: '', short: '', line: '',
+        guardLine: '', rehabLine: '', note: '', source: '', sourceShort: '', stats: RECOVERY_ROTATION_STATS
+      };
+    }
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (manyGames) why.push('오늘 ' + games + '경기');
+    if (hardDay) why.push('강도 ' + intensity);
+    if (longDay) why.push(minutes + '분');
+    if (streakDay) why.push(streak + '일 연속');
+
+    var line = '';
+    var cue = [];
+    if (mode === '단식') {
+      line = '단식은 타구 뒤 코트 중앙으로 돌아와 다음 공을 기다리는 게 기본이에요. 세계선수권 단식 영상에서 최상위 선수는 득점 랠리 내내 중앙을 중심으로 한 원형 분포를 지켰고, ' +
+        '고교 선수는 분포가 중앙보다 약 ' + RECOVERY_ROTATION.centerShiftM + 'm 네트 쪽으로 치우치고 좌우로 ' +
+        RECOVERY_ROTATION.centerRotateDeg + '° 기울어 있었습니다.';
+      cue = [
+        '① 타구 뒤 중앙 복귀 — 코트 중앙(서브선 뒤 한 뼘)으로 돌아와 스플릿 스텝. 앞에 서 있으면 뒤 코너까지 ' +
+          RECOVERY_ROTATION.centerShiftM + 'm가 더 멀어집니다.',
+        '② 앞으로 나가는 건 짧게, 뒤로 가는 건 길게 — 네트 앞은 한 걸음 반, 뒤 코너는 두 걸음 반으로 나눠 세어 보세요.',
+        '③ 복귀할 때 뒤꿈치부터, 스플릿 스텝은 상대 타구에 맞춰 — 중앙에 서서도 발이 늦으면 같은 거리를 두 번 갑니다.',
+        '④ 길어진 랠리일수록 중앙을 먼저 — 랠리 초반엔 속도 변화가 크고, 후반엔 평균 속도와 변동성이 함께 줄어요. ' +
+          '힘든 랠리 뒤일수록 화려한 코너가 아니라 중앙 자리부터 지키세요.'
+      ];
+      if (tier === 'low') cue.push('⑤ 초심·D조는 4코너 대신 앞뒤 두 곳만 — 중앙으로 돌아오는 습관부터 만들어요.');
+    } else {
+      line = '복식은 공을 띄우면 좌우(수비), 아래로 치면 전후(공격)가 기본이에요. ' +
+        '공격은 ' + RECOVERY_ROTATION.zones.front + '과 ' + RECOVERY_ROTATION.zones.mid + ', 수비는 ' +
+        RECOVERY_ROTATION.zones.side + '으로 나뉘고, 두 구역 경계를 잇는 회전 경로로 오가며 직선으로 움직이는 게 핵심입니다.';
+      cue = [
+        '① 들어올린 순간 좌우로 — 리프트·클리어를 치는 그 순간 파트너와 나란히. 늦으면 그 반 박자에 코트가 열립니다.',
+        '② 내려 친 순간 전후로 — 스매시·드롭·푸시를 넣으면 한 명은 ' + RECOVERY_ROTATION.zones.front +
+          ', 한 명은 ' + RECOVERY_ROTATION.zones.mid + '. 전위는 공격 방향 쪽으로 붙어요.',
+        '③ 전환은 직선으로 — 옆으로 돌아가지 말고 두 구역 경계를 가로질러 바로. 같은 상황에 이동 거리가 줄어요.',
+        '④ 빈 곳은 파트너가 아니라 내가 먼저 — 파트너가 밀린 쪽의 반대편이 비면 내가 중앙으로 들어와 메웁니다.'
+      ];
+      if (tier === 'low') cue.push('⑤ 초심·D조는 들어올리기(좌우)만 먼저 — 전후 대형은 좌우가 익은 뒤에 넣어요.');
+    }
+
+    var drills = (guarded ? RECOVERY_ROTATION.guardDrills[mode] : RECOVERY_ROTATION.drills[mode]).map(function (d) {
+      var sets = typeof d.sets === 'string' ? d.sets : (d.sets[tier] || d.sets.mid);
+      return { name: d.name, sets: sets, how: d.how };
+    });
+
+    var trigger = '';
+    if (level === 'weak') trigger = '오늘 약점으로 ‘' + weakHit + '’를 골랐어요. 약점이 위치에서 생기는 경우가 많아 복귀 자리부터 맞춥니다.';
+    else if (level === 'note') trigger = '오늘 메모에 ‘' + word + '’라고 적었어요.';
+    else if (level === 'match') trigger = '오늘 ' + games + '경기를 치렀어요. 경기가 여러 개인 날은 위치가 가장 먼저 흔들립니다.';
+    else trigger = '오늘 ' + [hardDay ? '강도 ' + intensity : '', longDay ? minutes + '분' : '', streakDay ? streak + '일 연속' : '']
+      .filter(Boolean).join(' · ') + '으로 다리에 부하가 쌓였어요.';
+
+    var reason = trigger + ' ' + line;
+    var guardLine = '';
+    if (guarded) {
+      guardLine = '오늘은 ' + (level === 'load'
+        ? [hardDay ? '강도 ' + intensity : '', longDay ? minutes + '분' : '', streakDay ? streak + '일 연속' : ''].filter(Boolean).join(' · ')
+        : '다리에 부하가 쌓인 날') + '이라 위치 연습을 짧게 줄입니다. 세트를 늘리지 말고, 중앙에 서는 자리만 확인하세요.';
+    }
+    var advice = guarded
+      ? (mode === '단식'
+        ? '센터 복귀 4~6구 1세트만 — 이동 거리를 줄이고 자리만 확인해요.'
+        : '좌우 전환만 4구 1세트 — 전후 전환은 몸이 가벼운 날 다시 넣어요.')
+      : (mode === '단식'
+        ? '타구 뒤 중앙 복귀 — ' + drills[0].sets + '로 시작해 중앙에 선 횟수를 세어 보세요.'
+        : '들어올리면 좌우 · 내려 치면 전후 — ' + drills[0].sets + '로 전환 순간만 확인해요.');
+    var brief = mode === '단식'
+      ? '복귀 위치 — 타구 뒤 센터 복귀(' + (guarded ? '짧게' : drills[0].sets) + '). 앞에 서면 뒤 코너가 ' +
+        RECOVERY_ROTATION.centerShiftM + 'm 더 멀어져요.'
+      : '로테이션 — 들어올리면 좌우, 내려 치면 전후(' + (guarded ? '짧게' : drills[0].sets) + '). 전환은 직선으로.';
+
+    return {
+      on: true,
+      level: level,
+      mode: mode,
+      today: !!todayHit || !!word,
+      title: RECOVERY_ROTATION.title,
+      label: (mode === '단식' ? '단식 중앙 복귀' : '복식 전후·좌우 전환') + ' · 약 ' + RECOVERY_ROTATION.minutes + '분',
+      minutes: RECOVERY_ROTATION.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: guardLine,
+      rehabLine: mode === '단식'
+        ? '복귀 위치 — 타구 뒤 센터로 돌아오기(스플릿 스텝)를 ' + (guarded ? '4구 1세트' : drills[0].sets) + '만 확인.'
+        : '로테이션 — 들어올리면 좌우·내려 치면 전후, 전환은 직선으로(' + (guarded ? '4구 1세트' : drills[0].sets) + ').',
+      note: '히트맵 연구는 세계선수권 단식 영상을 위치 좌표로 바꿔 시각화한 값이고, 존별 통계 검정은 하지 않았어요. ' +
+        '복식 구역·회전 경로는 결승 경기 속도 값으로 푼 수치 모델이라 팀마다 조금씩 다를 수 있습니다. ' +
+        '코트 크기·파트너 성향에 맞춰 자리를 조절하세요.',
+      source: RECOVERY_ROTATION.source,
+      sourceShort: RECOVERY_ROTATION.sourceShort,
+      stats: RECOVERY_ROTATION_STATS
+    };
+  }
+  RECOVERY_ROTATION.source = 'Shishido & Nishijima, Frontiers in Sports and Active Living, 2026 ' +
+    '(DOI: 10.3389/fspor.2026.1753118) · Xie, Xie, Xia & Zhao, Scientific Programming 2022:6422442 ' +
+    '(DOI: 10.1155/2022/6422442) · BWF Coach Education Level 1 Manual (Module 8 단식·복식 전술)';
+  RECOVERY_ROTATION.sourceShort = '참고 논문 · Shishido 2026 Front Sports Act Living (단식 중앙 복귀) · ' +
+    'Xie 2022 Scientific Programming (복식 구역·회전 경로)';
+
+  /* ---------- 네트 헤어핀 · 그립 전환 — 힘 빼기·라켓 헤드·임팩트 순간 (bm-v1.197.0) ----------
+   * 일지 데이터와 이어지는 지점:
+   *   · 약점 '헤어핀' — 가장 자주 고르는 네트 기술
+   *   · 메모(헤어핀·네트·그립·푸시·언더·라켓 헤드)
+   *   · 손목·팔꿈치·어깨·손가락 통증 — 그립 힘을 더 빼고 개수를 줄입니다(guarded)
+   * 화면에는 40%·0.06초·1.5m만 두고, N/cm²·p값은 stats와 근거 한 줄에만 둡니다. */
+  var NET_GRIP = {
+    title: '네트 헤어핀 · 그립 전환',
+    minutes: 8,
+    weakWords: ['헤어핀'],
+    noteWords: ['헤어핀', '네트', '넷', '그립', '푸시', '언더', '라켓 헤드', '라켓헤드'],
+    /* [ROSSI10] 네트 롤 83.8N / 스매시 209.0N = 약 40% */
+    gripPct: 40,
+    /* [LEE12] 임팩트 구간·셔틀 높이 */
+    impactSec: 0.06,
+    impactSecNovice: 0.17,
+    contactM: 1.5,
+    contactMNovice: 1.04,
+    painAreas: ['손목', '팔꿈치', '어깨', '손가락'],
+    tiers: {
+      low: { label: '초심·D조' },
+      mid: { label: 'C조·B조' },
+      high: { label: 'A조·선수부·자강' }
+    },
+    drills: [
+      { name: '라켓 헤드 세우고 제자리 헤어핀',
+        sets: { low: '8개 × 2세트', mid: '10개 × 3세트', high: '12개 × 3세트' },
+        how: '네트에서 30cm 앞에 서서 손목만으로 넘깁니다. 라켓 헤드를 셔틀 높이(약 1.5m)에서 세워 두고, 중지·약지로 위에서 아래로 눌러 넘기세요. 10개 중 몇 개가 네트 위로 낮게 넘어갔는지 세어 봅니다.' },
+      { name: '그립 전환 리듬 — 포핸드 5 · 백핸드 5',
+        sets: { low: '10개 × 2세트', mid: '10개 × 3세트', high: '12개 × 3세트' },
+        how: '라켓을 잡은 채 포핸드(베이직)와 백핸드(엄지) 그립을 번갈아 바꿉니다. 공이 오기 전에 그립이 바뀌어 있어야 헤어핀이 뜨지 않아요.' },
+      { name: '한 발 런지 헤어핀 — 뒤꿈치 소리',
+        sets: { low: '8개 × 2세트', mid: '10개 × 3세트', high: '12개 × 3세트' },
+        how: '앞발 뒤꿈치가 바닥에 닿는 소리와 함께 임팩트. 앞에서 기다리다 치면 라켓이 아래로 내려가 셔틀이 뜹니다.' }
+    ],
+    guardDrills: [
+      { name: '그립 힘 빼기 — 짧은 푸시 5개', sets: '5개 × 2세트',
+        how: '손목이 아픈 날은 헤어핀 대신 짧은 푸시만 5개씩. 그립은 스매시의 40%보다 더 가볍게 쥐고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.' }
+    ]
+  };
+  var NET_GRIP_STATS = {
+    minutes: NET_GRIP.minutes,
+    gripPct: NET_GRIP.gripPct,
+    impactSec: NET_GRIP.impactSec,
+    impactSecNovice: NET_GRIP.impactSecNovice,
+    contactM: NET_GRIP.contactM,
+    contactMNovice: NET_GRIP.contactMNovice,
+    gripSmashN: 209.0, gripNetN: 83.8,
+    middleN: 3.74, middleNoviceN: 0.43,
+    ringN: 4.87, ringNoviceN: 2.75,
+    tiers: 3
+  };
+  /* 급수 → 네트 그립 단계 (low 초심·D조 / mid C·B조 / high A조·선수부·자강) */
+  function netGripTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    return tier <= 1 ? 'low' : (tier >= 4 ? 'high' : 'mid');
+  }
+
+  /* netGripGuide(painList, weakSkills, ctx)
+   *   ctx: { note, level, todayPains, painLast }
+   *   → { on, level:'weak'|'note', title, label, minutes, tier, tierLabel, guarded, why[], cue[],
+   *       drills[], reason, advice, brief, short, line, guardLine, rehabLine, note, source, sourceShort, stats }
+   * 켜지는 조건: 약점 '헤어핀'(weak) · 메모(헤어핀·네트·그립·푸시·언더, note).
+   * 손목·팔꿈치·어깨·손가락 통증이 있으면 그립 힘을 더 빼고 개수를 줄입니다(guarded). */
+  function netGripGuide(painList, weakSkills, ctx) {
+    ctx = ctx || {};
+    var tier = netGripTierOf(ctx.level);
+    var t = NET_GRIP.tiers[tier];
+    var noteText = String(ctx.note || '');
+    var pains = U.uniq((painList || []).concat(ctx.todayPains || []));
+
+    var word = '';
+    for (var i = 0; i < NET_GRIP.noteWords.length; i++) {
+      if (noteText.indexOf(NET_GRIP.noteWords[i]) >= 0) { word = NET_GRIP.noteWords[i]; break; }
+    }
+    var weakHit = '';
+    (weakSkills || []).forEach(function (s) {
+      if (!weakHit && NET_GRIP.weakWords.indexOf(String(s)) >= 0) weakHit = String(s);
+    });
+    var on = !!weakHit || !!word;
+    var level = weakHit ? 'weak' : (word ? 'note' : '');
+    var painHit = '';
+    NET_GRIP.painAreas.forEach(function (a) { if (!painHit && pains.indexOf(a) >= 0) painHit = a; });
+    var guarded = !!painHit;
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label, guarded: false,
+        why: [], cue: [], drills: [], reason: '', advice: '', brief: '', short: '', line: '',
+        guardLine: '', rehabLine: '', note: '', source: '', sourceShort: '', stats: NET_GRIP_STATS
+      };
+    }
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (guarded) why.push(painHit + ' 통증');
+
+    var line = '헤어핀은 힘으로 치는 샷이 아니에요. 네트 롤 그립 힘은 스매시의 약 ' + NET_GRIP.gripPct +
+      '%였고, 엘리트는 임팩트를 뒤꿈치가 닿는 순간(' + NET_GRIP.impactSec + '초)에 끝내며 셔틀을 ' +
+      NET_GRIP.contactM + 'm 높이(네트 테이프 근처)에서 잡았습니다. 동호인은 ' + NET_GRIP.impactSecNovice +
+      '초·' + NET_GRIP.contactMNovice + 'm로 라켓이 아래로 내려가 셔틀이 뜨고요.';
+    var cue = [
+      '① 그립은 스매시의 ' + NET_GRIP.gripPct + '%만 — 손가락은 라켓을 떠받치기만 하고, 손목이 움직일 공간을 남깁니다.',
+      '② 포핸드는 베이직 그립, 백핸드는 엄지(썸) 그립 — 네트 앞에서 그립을 바꾸는 시간이 반 박자 늦으면 헤어핀이 뜹니다.',
+      '③ 임팩트는 뒤꿈치가 닿는 순간(' + NET_GRIP.impactSec + '초) — 앞에서 기다리다 치면 ' + NET_GRIP.impactSecNovice + '초가 되어 라켓이 아래로 내려갑니다.',
+      '④ 라켓 헤드는 셔틀 높이(' + NET_GRIP.contactM + 'm)에서 세워 두고, 중지·약지로 위에서 아래로 눌러 넘기기 — 검지 중절골은 축입니다.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + painHit + '이 아프니 그립을 더 가볍게(절반) 잡고 개수만 채우지 말고, 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var drills = (guarded ? NET_GRIP.guardDrills : NET_GRIP.drills).map(function (d) {
+      var sets = typeof d.sets === 'string' ? d.sets : (d.sets[tier] || d.sets.mid);
+      return { name: d.name, sets: sets, how: d.how };
+    });
+
+    var trigger = level === 'weak'
+      ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : '오늘 메모에 ‘' + word + '’라고 적었어요.';
+    var reason = trigger + ' ' + line;
+    var guardLine = guarded
+      ? painHit + ' 통증이 있어 오늘은 그립 힘을 절반으로 줄이고, 헤어핀 대신 짧은 푸시로 감각만 확인합니다.' : '';
+    var advice = guarded
+      ? '짧은 푸시 5개 × 2세트 — 그립 힘은 절반, 손목 통증 3/10 넘으면 멈추기.'
+      : '라켓 헤드 세우고 ' + drills[0].sets + ' — 그립은 스매시의 ' + NET_GRIP.gripPct + '%만.';
+    var brief = '네트 헤어핀 — 그립 힘 ' + NET_GRIP.gripPct + '% · 뒤꿈치 닿는 순간 임팩트 · 라켓 헤드는 셔틀 높이(' +
+      NET_GRIP.contactM + 'm)에서.';
+
+    return {
+      on: true,
+      level: level,
+      title: NET_GRIP.title,
+      label: '헤어핀 그립·라켓 헤드 · 약 ' + NET_GRIP.minutes + '분',
+      minutes: NET_GRIP.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: guardLine,
+      rehabLine: '네트 헤어핀 — 그립 힘을 스매시의 ' + NET_GRIP.gripPct + '%로 빼고, 라켓 헤드를 셔틀 높이에서 세우기(' +
+        drills[0].sets + ').',
+      note: '논문은 라켓만 들고 정해진 자리에서 포핸드 헤어핀을 한 실험이라, 실제 경기의 방향·속도·백핸드는 값이 다를 수 있어요. ' +
+        '백핸드는 엄지 그립으로 같은 원리(힘 빼기·라켓 헤드 세우기)만 가져옵니다.',
+      source: NET_GRIP.source,
+      sourceShort: NET_GRIP.sourceShort,
+      stats: NET_GRIP_STATS
+    };
+  }
+  NET_GRIP.source = 'Lee, Chae & Jung, Korean Journal of Sport Biomechanics 22(4):387-394, 2012 ' +
+    '(DOI: 10.5103/KJSB.2012.22.4.387) · Rossi et al., Procedia Engineering (ISB 2010), 2010 ' +
+    '(DOI: 10.1016/j.proeng.2010.04.185) · BWF Coach Education Level 1 Manual (기본 그립·네트 플레이)';
+  NET_GRIP.sourceShort = '참고 논문 · 이행섭 2012 한국운동역학회지 (헤어핀 임팩트·손가락 압력) · ' +
+    'Rossi 2010 Procedia Engineering (네트 샷 그립 힘) · BWF 코치 교재 L1';
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -6385,6 +6810,19 @@
       cond: cond, intensity: intensity, minutes: minutes, note: noteText, level: level,
       discipline: discipline, streakDays: streakDays, todayPains: painToday, pause: legPauseToday
     });
+    /* 복귀 위치 · 로테이션 (bm-v1.197.0) — 단식/복식 프로필 · 약점(풋워크·수비·드라이브·클리어·리시브) ·
+     * 메모(복귀·센터·로테이션·전환) · 오늘 2경기 · 고부하·5일 연속에 켜집니다.
+     * 같은 '위치'라도 단식은 중앙 복귀, 복식은 쳐서 좌우·전후 전환으로 드릴이 갈립니다. */
+    var rotation = recoveryRotationGuide(painList, realWeak, {
+      discipline: discipline, note: noteText, level: level, games: gsum.count,
+      intensity: intensity, minutes: minutes, streakDays: streakDays,
+      todayPains: painToday, todayWeak: todayWeak, pause: legPauseToday
+    });
+    /* 네트 헤어핀 · 그립 전환 (bm-v1.197.0) — 약점 '헤어핀'이나 메모(헤어핀·네트·그립·푸시·언더)에 켜지고,
+     * 손목·팔꿈치·어깨·손가락 통증이 있으면 그립 힘을 더 빼고 개수를 줄입니다(guarded). */
+    var netGrip = netGripGuide(painList, realWeak, {
+      note: noteText, level: level, todayPains: painToday, painLast: painLast
+    });
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -6398,6 +6836,7 @@
       if (splitStep.on) { splitStep.paused = true; pausedCards.push(SPLIT_STEP.title); }
       if (lunge.on) { lunge.paused = true; pausedCards.push(LUNGE_BRAKE.title); }
       if (interval.on) { interval.paused = true; pausedCards.push(INTERVAL_PACE.title); }
+      if (rotation.on) { rotation.paused = true; pausedCards.push(RECOVERY_ROTATION.title); }
       if (pausedCards.length) {
         pause = { on: true, areas: painToday.slice(0, 2), cards: pausedCards, landing: !!landing.paused };
       }
@@ -6653,6 +7092,19 @@
         frontAt = Math.max(frontAt, ivAt + 1);
       } else insights.push(ivIns);
     }
+    /* 복귀 위치 · 로테이션 (bm-v1.197.0) — 오늘 고른 약점(풋워크·수비·드라이브·클리어·리시브)이면 pin(3)으로 자리를 지키고,
+     * 메모·오늘 경기 수는 3번, 고부하는 2번으로 둡니다. 진단 여섯 줄이 차 있으면 pin이 빈자리를 찾아 올라갑니다.
+     * (오늘 통증·강도 줄을 밀어내지 않게 앞자리에 끼워 넣지 않습니다 — 2026-12-17 16시 점검에서 확인)
+     * 오늘 하체 통증으로 드릴을 쉬는 날은 진단에도 한 줄을 올리지 않습니다. */
+    if (rotation.on && !rotation.paused) {
+      insights.push({ icon: rotation.guarded ? 'alert' : (rotation.today ? 'weak' : 'gauge'),
+        label: RECOVERY_ROTATION.title, detail: rotation.brief });
+    }
+    /* 네트 헤어핀 · 그립 전환 (bm-v1.197.0) — 오늘 고른 약점 '헤어핀'이면 pin(3), 손목·팔꿈치 통증으로 그립을 줄이는 날은
+     * 경고 톤(pin 0)으로 두고, 메모로만 켜진 날은 뒤에 붙입니다. */
+    if (netGrip.on) {
+      insights.push({ icon: netGrip.guarded ? 'alert' : 'weak', label: NET_GRIP.title, detail: netGrip.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -6726,6 +7178,13 @@
     if (interval.on && !interval.paused) {
       pinAt(INTERVAL_PACE.title, interval.level === 'load' ? 2 : 3);
     }
+    /* 복귀·로테이션 카드 — 오늘 직접 적은 약점·메모는 3번, 오늘 경기 수는 3번, 고부하는 2번,
+     * 지난 기록으로만 켜진 날은 4번(기존 카드를 밀어내지 않게). */
+    if (rotation.on && !rotation.paused) {
+      pinAt(RECOVERY_ROTATION.title, rotation.level === 'load' ? 2 : (rotation.today ? 3 : 4));
+    }
+    /* 네트 그립 카드 — 오늘 고른 약점·메모는 3번, 손목·팔꿈치 통증은 0번 */
+    if (netGrip.on) pinAt(NET_GRIP.title, netGrip.guarded ? 0 : 3);
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
       pinAt(LANDING_ACHILLES.title,
@@ -6858,6 +7317,8 @@
     if (splitStep.on && !splitStep.paused) careAdd.push(splitStep.rehabLine);
     if (lunge.on && !lunge.paused) careAdd.push(lunge.rehabLine);
     if (interval.on && !interval.paused) careAdd.push(interval.rehabLine);
+    if (rotation.on && !rotation.paused) careAdd.push(rotation.rehabLine);
+    if (netGrip.on) careAdd.push(netGrip.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -6996,6 +7457,9 @@
       lunge: lunge,
       /* bm-v1.194.0 — 랠리-휴식 1:2 인터벌 페이스 (컨디션·훈련 강도별 회복 비율) */
       interval: interval,
+      /* bm-v1.197.0 — 복귀 위치·로테이션(단식 중앙 복귀 / 복식 전후↔좌우) · 네트 헤어핀·그립 전환 */
+      recoveryRotation: rotation,
+      netGrip: netGrip,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -7078,6 +7542,11 @@
     /* bm-v1.194.0 — 랠리-휴식 1:2 인터벌 페이스 (컨디션·강도별 회복 비율 AI 카드) */
     intervalGuide: intervalGuide, INTERVAL_PACE: INTERVAL_PACE, INTERVAL_PACE_STATS: INTERVAL_PACE_STATS,
     intervalTierOf: intervalTierOf,
+    /* bm-v1.197.0 — 복귀 위치·로테이션(단식 중앙 복귀 / 복식 전후↔좌우) · 네트 헤어핀·그립 전환 */
+    recoveryRotationGuide: recoveryRotationGuide, RECOVERY_ROTATION: RECOVERY_ROTATION,
+    RECOVERY_ROTATION_STATS: RECOVERY_ROTATION_STATS, rotationTierOf: rotationTierOf,
+    netGripGuide: netGripGuide, NET_GRIP: NET_GRIP, NET_GRIP_STATS: NET_GRIP_STATS,
+    netGripTierOf: netGripTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
