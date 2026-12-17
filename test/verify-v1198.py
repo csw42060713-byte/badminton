@@ -84,6 +84,15 @@ with sync_playwright() as p:
         pg.on('console', lambda m: console_errors.append('%dx%d %s' % (w, h, m.text[:180]))
               if m.type == 'error' and 'ERR_FAILED' not in m.text else None)
         pg.on('pageerror', lambda e: page_errors.append('%dx%d %s' % (w, h, str(e)[:300])))
+        bad_resp = []
+
+        def on_resp(r):
+            try:
+                if r.status >= 400:
+                    bad_resp.append('%d %s' % (r.status, r.url[:120]))
+            except Exception:
+                pass
+        pg.on('response', on_resp)
 
         info = bm198.boot(pg, BASE, tag=TAG)
         pg.wait_for_timeout(2600)
@@ -117,17 +126,27 @@ with sync_playwright() as p:
               {'app': ver.get('app'), 'push': ver.get('push'), 'rev': ver.get('rev')})
         check('%d ⓪ styles.css?v 한 곳 = 20261217-2' % w,
               ver.get('styles') == ['styles.css?v=20261217-2'], ver.get('styles'))
+        if bad_resp:
+            print('  .. 4xx/5xx 응답:', bad_resp[:4], flush=True)
         check('%d ⓪ TWA 1.198.0(194)' % w,
               ver.get('twaName') == '1.198.0' and ver.get('twaCode') == 194,
               {'name': ver.get('twaName'), 'code': ver.get('twaCode')})
         if IS_LIVE:
-            swc = pg.evaluate("""async () => {
-              if (!navigator.serviceWorker) return { na: true };
-              const reg = await navigator.serviceWorker.getRegistration();
-              const keys = await caches.keys();
-              return { keys: keys, active: !!(reg && reg.active),
-                state: reg && reg.active ? reg.active.state : '', controlled: !!navigator.serviceWorker.controller };
-            }""")
+            def sw_state():
+                return pg.evaluate("""async () => {
+                  if (!navigator.serviceWorker) return { na: true };
+                  const reg = await navigator.serviceWorker.getRegistration();
+                  const keys = await caches.keys();
+                  return { keys: keys, active: !!(reg && reg.active),
+                    state: reg && reg.active ? reg.active.state : '', controlled: !!navigator.serviceWorker.controller };
+                }""")
+            swc = sw_state()
+            # 첫 로드에는 등록 직후라 controll 되기 전일 수 있습니다 — 새로고침 한 번(실제 사용자도 앱을 다시 열면 그대로)
+            if not swc.get('controlled'):
+                pg.reload(wait_until='load')
+                pg.wait_for_function('() => window.BM && BM.app && BM.app.ctx', timeout=25000)
+                pg.wait_for_timeout(1200)
+                swc = sw_state()
             check('%d ⓪ 서비스워커 캐시가 bm-v1.198.0 하나 · activated · controlled' % w,
                   swc.get('keys') == ['bm-v1.198.0'] and swc.get('state') == 'activated' and swc.get('controlled'), swc)
 

@@ -97,6 +97,11 @@
    "detail": "['room198han', 'req_in_19', 'fr_37']"
   },
   {
+   "name": "390 대화 열린 채 탭 이동 → 그 탭 화면 · 대화 닫힘",
+   "ok": true,
+   "detail": "{'chat_first': True, 'after': {'tab': 'community', 'open': False, 'dmHidden': True, 'main': '🏸\\n분류\\n자유\\n욕설·비방은 자제해 주세요\\n올리기\\n전체\\n자유\\n경기 후기\\n'}}"
+  },
+  {
    "name": "390 커뮤니티 글 올리기",
    "ok": true,
    "detail": ""
@@ -212,6 +217,11 @@
    "detail": "['room198han', 'req_in_19', 'fr_37']"
   },
   {
+   "name": "360 대화 열린 채 탭 이동 → 그 탭 화면 · 대화 닫힘",
+   "ok": true,
+   "detail": "{'chat_first': True, 'after': {'tab': 'community', 'open': False, 'dmHidden': True, 'main': '🏸\\n분류\\n자유\\n욕설·비방은 자제해 주세요\\n올리기\\n전체\\n자유\\n경기 후기\\n'}}"
+  },
+  {
    "name": "360 커뮤니티 글 올리기",
    "ok": true,
    "detail": ""
@@ -325,6 +335,11 @@
    "name": "320 받은 요청 수락 → 대화방",
    "ok": true,
    "detail": "['room198han', 'req_in_19', 'fr_37']"
+  },
+  {
+   "name": "320 대화 열린 채 탭 이동 → 그 탭 화면 · 대화 닫힘",
+   "ok": true,
+   "detail": "{'chat_first': True, 'after': {'tab': 'community', 'open': False, 'dmHidden': True, 'main': '🏸\\n분류\\n자유\\n욕설·비방은 자제해 주세요\\n올리기\\n전체\\n자유\\n경기 후기\\n'}}"
   },
   {
    "name": "320 커뮤니티 글 올리기",
