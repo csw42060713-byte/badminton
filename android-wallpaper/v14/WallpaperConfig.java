@@ -360,11 +360,11 @@ public final class WallpaperConfig {
     static final String[][] FRAME_METAL = {
             {"onyx", "metal"}, {"gold", "metal"}, {"ice", "metal"}, {"emerald", "metal"},
             {"violet", "metal"}, {"rose", "metal"}, {"teal", "metal"}, {"copper", "metal"},
-            {"silver", "matte"}, {"forest", "matte"}, {"celestia", "irid"}
+            {"silver", "matte"}, {"forest", "matte"}, {"cobalt_carbon", "matte"}, {"celestia", "irid"}
     };
 
     static {
-        /* 프레임 15종 */
+        /* 프레임 17종 */
         FRAMES.put("matte", 0xFF23272B);
         FRAMES.put("carbon", 0xFF3E4A55);
         FRAMES.put("white", 0xFFEEF2F4);
@@ -380,6 +380,7 @@ public final class WallpaperConfig {
         FRAMES.put("copper", 0xFFA8653A);
         FRAMES.put("silver", 0xFFB7BEC6);
         FRAMES.put("forest", 0xFF1E4D3B);   /* bm-v1.170.0 — 포레스트 카본(짙은 숲빛 무광) */
+        FRAMES.put("cobalt_carbon", 0xFF1E4FA3);   /* bm-v1.196.0 — 코발트 카본(짙은 코발트 무광) */
         FRAMES.put("celestia", 0xFF3C3F8E);
 
         /* 거트 13종 */
@@ -535,6 +536,7 @@ public final class WallpaperConfig {
             {"gold", "챔피언 골드"}, {"ice", "글레이셔 블루"}, {"emerald", "에메랄드 티탄"},
             {"violet", "미드나잇 바이올렛"}, {"rose", "로즈 쿼츠"}, {"teal", "딥 틸 티탄"},
             {"copper", "코퍼 브론즈"}, {"silver", "매트 실버"}, {"forest", "포레스트 카본"},
+            {"cobalt_carbon", "코발트 카본"},
             {"celestia", "셀레스티얼 오팔"}
     };
     public static final String[][] STRING_PRESETS = {

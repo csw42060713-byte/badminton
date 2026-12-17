@@ -1305,7 +1305,19 @@
  *      B조~A조 이상)를 dashed 칩으로 더했습니다. 저장은 지금처럼 글자 하나('D조~C조')이고 카드에도 그대로
  *      보입니다(js/domain.js MEET.levelRanges · meetLevelValue, js/views/community.js·gyms.js).
  *   js·css 가 모두 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261216-6). */
-var VERSION = 'bm-v1.195.0';
+/* bm-v1.196.0 (2026-12-17 오전 · Day 28 Self-Review 첫 적용 + 커스텀 파츠 100품목)
+ *   ① Day 28 셀프 리뷰 고정 — 버전/캐시 키 일치 · 모바일 320·390px 넘침/겹침 0 · 기존 핵심 버튼 동작을
+ *      test/(test/ux1217-0900.test.js · test/verify-v1196.py)에 체크리스트로 고정하고 이번 배포에 그대로 돌렸습니다.
+ *   ② 커스텀 라켓 100품목 — 새 프레임 '코발트 카본(cobalt_carbon)' 3❤ 에픽(짙은 코발트 무광 카본,
+ *      #1e4fa3). 코발트 타월 그립·코발트 블루 거트와 세트로 맞출 수 있고, 2D 미니 라켓·공유 카드·
+ *      폰 바탕화면(Java 두 벌)까지 1:1 로 반영해 파츠 96 + 바디 4 = 100품목을 채웠습니다
+ *      (supabase/heart-rpc-v1.196-all.sql 도 100품목).
+ *   ③ Day 27 이어가기 — js/views/log.js(4,333줄)에 화면 그리기와 섞여 있던 순수 계산·요약을
+ *      js/log-logic.js(BM.logLogic)로 분리했습니다. 최근 훈련 요약 · '지난 운동 그대로' 채울 값 ·
+ *      파트너/상대 이름 집계 · 게임 점수 요약 · 메모·영상 접기 요약 12개 함수이며, 일지·AI 카드 동작은
+ *      값까지 예전 그대로입니다(이 파일은 DOM·저장소·네트워크를 만지지 않습니다).
+ *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261217-1). */
+var VERSION = 'bm-v1.196.0';
 var SHELL = [
   './',
   './index.html',
@@ -1344,6 +1356,7 @@ var SHELL = [
   './js/views/friends.js',
   './js/views/chat.js',
   './js/views/gyms.js',
+  './js/log-logic.js',
   './js/views/log.js',
   './js/views/matching.js',
   './js/views/letterfly.js',
