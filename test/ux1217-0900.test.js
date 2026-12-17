@@ -70,14 +70,14 @@
     includes(readRoot('js/push.js'), "version: 'v" + ver + "'", 'js/push.js 알림 버전');
     includes(readRoot('js/racket3d.js'), "var REV = '" + ver + "'", 'js/racket3d.js 3D 리비전');
     eq(styles.length, 1, 'index.html 스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261217-2', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261217-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, ver, 'TWA 버전 이름');
     eq(twa.appVersion, ver, 'TWA 버전');
     eq(twa.appVersionCode, 194, 'TWA 버전 코드(직전 191 + 1)');
     includes(readRoot('README.md'), 'bm-v1.198.0', 'README 기록');
     /* 서비스워커가 실제로 그 키를 설명하고, 프리캐시에 화면·스타일이 들어 있는지 */
-    includes(sw, 'v=20261217-2', 'sw.js 캐시 키 설명');
+    includes(sw, 'v=20261217-3', 'sw.js 캐시 키 설명');
     includes(sw, "'./styles.css'", '프리캐시 스타일');
     includes(sw, "'./index.html'", '프리캐시 화면');
     includes(sw, "'./js/log-logic.js'", '프리캐시 새 계산 파일');
@@ -368,7 +368,7 @@
     includes(readRoot('app.js'), "version: 'v1.198.0'", '앱');
     includes(readRoot('js/push.js'), "version: 'v1.198.0'", '푸시');
     includes(readRoot('js/racket3d.js'), "var REV = '1.198.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-2', '스타일 캐시');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.198.0', 'TWA 이름');
     eq(twa.appVersion, '1.198.0', 'TWA 버전');

@@ -394,7 +394,7 @@
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0';", 'sw 캐시 이름');
     includes(readRoot('sw.js'), "'./js/gear.js'", '새 파일도 오프라인 캐시에');
     includes(readRoot('app.js'), "version: 'v1.198.0'", 'app 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-2', '스타일 캐시');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-3', '스타일 캐시');
     includes(readRoot('index.html'), 'js/gear.js', 'index.html 로드');
     var twa = readJson('twa-manifest.json');
     eq(twa.appVersionName, '1.198.0', 'TWA 이름');

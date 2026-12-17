@@ -390,7 +390,7 @@
     if (!hasNode()) return;
     var index = readRoot('index.html');
     includes(index, 'id="notifbar"', '알림 배너 자리');
-    includes(index, 'styles.css?v=20261217-2', '스타일 캐시');
+    includes(index, 'styles.css?v=20261217-3', '스타일 캐시');
     var app = readRoot('app.js');
     includes(app, 'setInterval', '폴링');
     includes(app, 'Notification', '브라우저 알림');
@@ -412,7 +412,7 @@
     if (!hasNode()) return;
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0'", 'sw.js');
     includes(readRoot('app.js'), "version: 'v1.198.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-2', '스타일 캐시 키');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-3', '스타일 캐시 키');
     includes(readRoot('README.md'), 'v1.31.0', 'README 변경 이력');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.198.0', 'TWA 버전 이름');

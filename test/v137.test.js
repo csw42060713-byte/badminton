@@ -252,7 +252,7 @@
     if (!hasNode) return;
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0'", 'sw.js');
     includes(readRoot('app.js'), "version: 'v1.198.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-2', 'index.html 스타일 캐시');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-3', 'index.html 스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.198.0', 'TWA 버전 이름');
     eq(twa.appVersion, '1.198.0', 'TWA appVersion');

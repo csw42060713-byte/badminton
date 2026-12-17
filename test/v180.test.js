@@ -629,7 +629,7 @@
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시에 라켓 모듈');
     includes(readRoot('app.js'), "version: 'v1.198.0'", 'app.js');
     includes(readRoot('js/push.js'), "version: 'v1.198.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-2', '스타일 캐시 키');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.198.0', 'TWA 버전 이름');
     eq(twa.appVersion, '1.198.0', 'TWA appVersion');

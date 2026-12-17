@@ -126,7 +126,7 @@
     eq(twa.appVersionName, '1.198.0', 'TWA 이름');
     eq(twa.appVersion, '1.198.0', 'TWA appVersion');
     eq(twa.appVersionCode, 194, 'TWA 코드(직전 178 + 1)');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-2', 'CSS 는 그대로(이번엔 js 만)');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-3', 'CSS 는 그대로(이번엔 js 만)');
     includes(readRoot('test/run.js'), 'test/ux1214-0900.test.js', '테스트 목록');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 기록');
   });

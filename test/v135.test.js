@@ -403,7 +403,7 @@
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     includes(sw, "var VERSION = 'bm-v1.198.0'", 'sw.js');
     includes(app, "version: 'v1.198.0'", 'app.js');
-    includes(index, 'styles.css?v=20261217-2', 'styles.css 캐시 키');
+    includes(index, 'styles.css?v=20261217-3', 'styles.css 캐시 키');
     eq(twa.appVersionName, '1.198.0', 'twa appVersionName');
     eq(twa.appVersion, '1.198.0', 'twa appVersion');
     eq(twa.appVersionCode, 194, 'twa appVersionCode');
