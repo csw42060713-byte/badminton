@@ -101,12 +101,13 @@
   });
 
   /* ---------- ③~⑦ 좁은 화면·한국어 줄바꿈 ---------- */
-  test('v1.198 360px: 상단 제목이 잘리지 않게 작은 헤더 규칙을 384px까지 넓혔다', function () {
+  test('v1.198 360px: 상단 제목이 잘리지 않게 작은 헤더 규칙을 384px까지 넓혔다(한 곳에서만)', function () {
     var css = readRoot('styles.css');
     includes(css, '@media (max-width: 384px)', '작은 헤더 규칙');
     includes(css, '.hdr h1 { font-size: 14.6px;', '제목 크기');
-    /* 320px 은 예전 규칙(350px)과 같은 값을 그대로 씁니다 */
-    includes(css, '@media (max-width: 350px)', '예전 350px 규칙은 남아 있다');
+    /* 같은 .hdr 규칙을 두 곳에 복붙하지 않습니다 — 작은 헤더 블록은 한 개 */
+    eq((css.match(/\.hdr h1 \{ font-size: 14\.6px;/g) || []).length, 1, '작은 헤더 규칙은 한 곳');
+    includes(css, '.hdr__right .hedracket__art { width: 17px; height: 25px; }', '오른쪽 미니 라켓 크기');
   });
 
   test('v1.198 매칭 탭 줄: 좁은 화면에서도 이름은 한 줄', function () {
@@ -190,7 +191,7 @@
     includes(readRoot('js/racket3d.js'), "var REV = '1.198.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261217-2', '스타일 캐시 키(스타일 변경)');
+    eq(styles[0], 'styles.css?v=20261217-3', '스타일 캐시 키(스타일 변경)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.198.0', 'TWA 이름');
     eq(twa.appVersion, '1.198.0', 'TWA 버전');

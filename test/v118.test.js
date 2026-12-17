@@ -65,7 +65,7 @@
     if (!hasNode()) return;
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0'", 'sw.js');
     includes(readRoot('app.js'), "version: 'v1.198.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-2', '스타일 캐시 키');
+    includes(readRoot('index.html'), 'styles.css?v=20261217-3', '스타일 캐시 키');
     includes(readRoot('README.md'), 'v1.31.0', 'README 변경 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
