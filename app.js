@@ -1254,6 +1254,34 @@
   }
 
   function bindChrome() {
+    /* bm-v1.198.0 — 2026-12-17 전 기능 10회 점검에서 발견:
+     *  매칭을 수락하면 1:1 대화방이 바로 열리는데(편의 기능), 그 상태에서 아래 탭을 누르면
+     *  머리글만 '커뮤니티'로 바뀌고 대화 화면이 그대로 덮여 있었습니다(아래 탭 줄까지 가려
+     *  탭을 옮겼는데 화면이 그대로인 것처럼 보였습니다). 탭을 옮길 때는 대화를 먼저 닫고,
+     *  대화를 닫는 겹침 기록의 back이 끝난 뒤에 옮길 탭을 적용합니다(아래 탭에서 고른 탭이
+     *  back의 옛 hash 에 되돌려지지 않게 — 서랍 바로가기와 같은 방식). */
+    var navAfterChat = null;
+
+    function applyChatNav() {
+      var id = navAfterChat;
+      navAfterChat = null;
+      if (!id || !store) return;
+      store.actions.setTab(id);
+      try { history.replaceState(null, '', '#/' + id); } catch (e) { /* 무시 */ }
+      setTimeout(function () { if (store) store.actions.touchActivity(); }, 0);
+    }
+
+    /* 대화가 열려 있었으면 닫고 '나중에 옮길 탭'을 적어 둡니다. 닫을 게 없었으면 false */
+    function leaveChatForTab(id) {
+      if (!store || !store.state || !store.state.ui) return false;
+      if (!store.state.ui.chatOpen) return false;
+      navAfterChat = id;
+      store.actions.closeChats();
+      /* back이 오지 않는 경우(겹침 기록이 없을 때)를 대비해 한 박자 뒤에 마저 적용 */
+      setTimeout(function () { if (navAfterChat) applyChatNav(); }, 420);
+      return true;
+    }
+
     var nav = el('tabbar');
     if (nav) {
       nav.addEventListener('pointerdown', function (ev) {
@@ -1270,6 +1298,7 @@
         if (!btn || !store || gated) return;
         var id = btn.getAttribute('data-tab');
         UI.haptic(6);
+        if (leaveChatForTab(id)) return;      /* 대화를 닫은 back 뒤에 옮깁니다 */
         store.actions.setTab(id);
         /* '마지막 활동' 기록은 새 화면을 그린 다음 틱에 남깁니다.
          * (같은 순간에 부르면 방금 그린 화면을 한 번 더 계산하게 됩니다) */
@@ -1279,6 +1308,7 @@
     var heartsBtn = el('hdrHearts');
     if (heartsBtn) heartsBtn.addEventListener('click', function () {
       if (!store || gated) return;
+      if (leaveChatForTab('my')) return;
       store.actions.setTab('my');
     });
 
@@ -1336,6 +1366,8 @@
       var raw = (location.hash || '').replace('#/', '');
       var id = tabAlias(raw);
       if (!TABS.some(function (t) { return t.id === id; })) return;
+      /* 대화를 닫은 back 이면 옛 hash 로 탭을 되릴지 않고, 고른 탭을 적용합니다 */
+      if (navAfterChat) { applyChatNav(); return; }
       store.actions.setTab(id);
       /* #/match 처럼 줄여 쓴 주소도 정식 주소로 바꿔 둡니다(같은 탭에 머무는 경우 포함) */
       if (id !== raw) {

@@ -1,0 +1,406 @@
+{
+ "checks": [
+  {
+   "name": "R1 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R1 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R1 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R1 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R1 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R1 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R1 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R1 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R2 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R2 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R2 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R2 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R2 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R2 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R2 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R2 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R3 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R3 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R3 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R3 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R3 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R3 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R3 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R3 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R4 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R4 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R4 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R4 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R4 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R4 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R4 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R4 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R5 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R5 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R5 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R5 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R5 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R5 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R5 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R5 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R6 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R6 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R6 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R6 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R6 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R6 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R6 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R6 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R7 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R7 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R7 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R7 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R7 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R7 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R7 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R7 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R8 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R8 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R8 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R8 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R8 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R8 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R8 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R8 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R9 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R9 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R9 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R9 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R9 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R9 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R9 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R9 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "R10 새 요청 편지지 한 번",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "R10 log 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R10 matching 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R10 community 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R10 coach 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R10 my 넘침·겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "R10 일지 저장 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "R10 서비스워커 bm-v1.198.0 activated/controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.198.0'], 'active': True, 'controlled': True}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
