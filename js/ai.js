@@ -3789,6 +3789,390 @@
   NET_GRIP.sourceShort = '참고 논문 · 이행섭 2012 한국운동역학회지 (헤어핀 임팩트·손가락 압력) · ' +
     'Rossi 2010 Procedia Engineering (네트 샷 그립 힘) · BWF 코치 교재 L1';
 
+  /* ---------- 드라이브 · 백핸드 전환 — 팔뚝 회전(회내→회외)과 분절 순서 (bm-v1.200.0) ----------
+   * [PHOM20P] Phomsoupha, Jeuvrey & Laffaye, Human Sport Medicine 20(2):99-107, 2020
+   *   (DOI: 10.14529/hsm200212) — 숙련 8명·초심 14명, Vicon V8i 250Hz.
+   *   전완 회내가 팔꿈치 펴기만 쓰는 것보다 라켓 헤드 속도 +16%, 가속도 +8%, 끝점 최대 각속도 +70%
+   *   (회내 2,430°/s vs 팔꿈치 펴기 912.3°/s). → 백핸드는 반대 순서(회내=예비 스트레치 → 회외=임팩트)로
+   *   풀며 가속한다는 코칭 원리로 적용합니다. 논문은 포핸드 회내 비교 실험이라 백핸드 회외 순서는
+   *   코칭 적용임을 note에 밝힙니다.
+   * [WEI09] Wei (2009), 한국운동역학회지 19(1):77 (DOI: 10.5103/kjsb.2009.19.1.077) —
+   *   드라이브는 어깨→팔꿈치→손목(근위→원위) 분절 순서로 힘이 전달되고, 임팩트 뒤 팔로우스루가
+   *   자세 안정과 관절 상해 예방에 필요합니다.
+   * [LEE20] 이건희·임비오, 대한스포츠의학회지 38(1):37, 2020 (DOI: 10.5763/kjsm.2020.38.1.37) —
+   *   백핸드 푸시·드라이브·언더클리어가 하이클리어·스매시보다 전완 근활성도(위팔노근·긴노쪽손목폄근)
+   *   부하가 낮아 단계적 습득의 첫 단계로 적합합니다.
+   * 발동: 약점·메모·완료훈련에 드라이브·백핸드·푸시·전환·그립·평타 또는 주력종목 복식/혼복 +
+   *       컨디션·강도 기록.
+   * 가드: 컨디션 4 이하 또는 팔꿈치·손목·어깨 통증 → 세트 수·속도(60%) 하향.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var DRIVE_BACKHAND = {
+    title: '드라이브 · 백핸드 전환',
+    minutes: 9,
+    weakWords: ['드라이브', '백핸드', '푸시', '전환', '그립', '평타'],
+    noteWords: ['드라이브', '백핸드', '푸시', '전환', '그립', '평타'],
+    doneWords: ['드라이브', '백핸드', '푸시', '전환', '그립', '평타'],
+    doublesWords: ['복식', '혼복', '혼합'],
+    painAreas: ['팔꿈치', '손목', '어깨'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    followSec: 0.3,
+    headPct: 16,
+    angularPct: 70,
+    /* [PHOM20P] 원문 수치 — 화면 본문에는 +16%·+70%만, 나머지는 stats */
+    pronationAngular: 2430,
+    extensionAngular: 912.3,
+    tiers: {
+      low: {
+        label: '초심·D조',
+        sets: '6구 × 2세트',
+        line: '초심·D조는 팔꿈치 힘을 빼고 백핸드 엄지 그립 전환 + 짧은 푸시·드라이브 — 6구 × 2세트, 팔로우스루 0.3초 유지.',
+        drills: [
+          { name: '백핸드 엄지 그립 전환', sets: '10회 × 2세트',
+            how: '공 없이 라켓을 잡은 채 포핸드 그립 ↔ 백핸드 엄지 그립을 번갈아 10번 바꿉니다. 그다음 가슴 높이로 오는 공을 엄지 그립으로 짧은 푸시·드라이브로 6구 — 팔꿈치는 힘을 빼고 어깨 앞에서만 보내세요.' },
+          { name: '짧은 푸시·드라이브', sets: '6구 × 2세트',
+            how: '파트너가 가슴 높이로 던져 주는 공을 짧게 밀어 드라이브로 보냅니다. 맞힌 뒤 라켓을 바로 내리지 말고 0.3초 동안 방향을 유지 — 팔로우스루가 있어야 자세가 안정됩니다.' }
+        ]
+      },
+      mid: {
+        label: 'C조·B조',
+        sets: '8구 × 3세트',
+        line: 'C조·B조는 어깨 → 팔꿈치 → 손목 분절 순서 + 회내 → 회외 반구 콤보 — 8구 × 3세트.',
+        drills: [
+          { name: '어깨 → 팔꿈치 → 손목 드라이브', sets: '8구 × 3세트',
+            how: '파트너와 드라이브를 주고받습니다. 공이 오기 전에 어깨를 살짝 돌려 두고, 어깨 → 팔꿈치 → 손목 순서로 힘이 넘어가듯 치세요. 팔꿈치를 먼저 당기고 손목은 마지막 — 팔로우스루는 0.3초 유지.' },
+          { name: '회내 → 회외 반구 콤보', sets: '8구 × 3세트',
+            how: '포핸드 드라이브(회내 — 팔뚝을 안쪽으로 돌리기)와 백핸드 드라이브(회외 — 팔뚝을 바깥으로 풀기)를 번갈아 8구. 백핸드는 회내로 미리 감아 준비(예비 스트레치)했다가 임팩트에서 회외로 풀어 가속합니다.' }
+        ]
+      },
+      high: {
+        label: 'A조 이상',
+        sets: '10구 × 3세트',
+        line: 'A조 이상은 좌우 랜덤 드라이브 → 전위 푸시 전환 — 10구 × 3세트.',
+        drills: [
+          { name: '좌우 랜덤 드라이브 → 전위 푸시', sets: '10구 × 3세트',
+            how: '파트너가 좌우로 번갈아 드라이브를 보냅니다. 받아서 드라이브로 되보낸 뒤, 짧게 떨어진 공은 바로 전위 푸시로 전환하세요. 10구 중 몇 번을 끊김 없이 이었는지 셉니다.' },
+          { name: '드라이브 싸움 → 백핸드 전환', sets: '10구 × 3세트',
+            how: '복식 전위에서 빠른 드라이브를 주고받다가, 공이 몸쪽·왼쪽으로 오면 백핸드 엄지 그립으로 바로 바꿔 드라이브합니다. 그립 전환 속도와 팔로우스루 0.3초 유지가 목표입니다.' }
+        ]
+      }
+    },
+    guardDrills: [
+      { name: '가벼운 푸시·드라이브 (속도 60%)',
+        sets: { low: '6구 × 1세트', mid: '8구 × 2세트', high: '10구 × 2세트' },
+        how: '컨디션이 낮거나 팔꿈치·손목·어깨가 아픈 날은 속도를 60%로 줄이고 짧은 푸시·드라이브만 칩니다. 그립은 가볍게, 통증이 3/10을 넘으면 그 자리에서 멈추세요.' }
+    ]
+  };
+  var DRIVE_BACKHAND_STATS = {
+    minutes: DRIVE_BACKHAND.minutes,
+    headPct: DRIVE_BACKHAND.headPct,
+    angularPct: DRIVE_BACKHAND.angularPct,
+    pronationAngular: DRIVE_BACKHAND.pronationAngular,
+    extensionAngular: DRIVE_BACKHAND.extensionAngular,
+    followSec: DRIVE_BACKHAND.followSec,
+    guardSpeedPct: DRIVE_BACKHAND.guardSpeedPct,
+    condGuardMax: DRIVE_BACKHAND.condGuardMax,
+    tiers: 3
+  };
+  DRIVE_BACKHAND.source = 'Phomsoupha, Jeuvrey & Laffaye, Human Sport Medicine 20(2):99-107, 2020 ' +
+    '(DOI: 10.14529/hsm200212) · Wei, 한국운동역학회지 19(1):77, 2009 ' +
+    '(DOI: 10.5103/kjsb.2009.19.1.077) · 이건희·임비오, 대한스포츠의학회지 38(1):37, 2020 ' +
+    '(DOI: 10.5763/kjsm.2020.38.1.37)';
+  DRIVE_BACKHAND.sourceShort = '참고 논문 · Phomsoupha 2020 Human Sport Medicine (전완 회전과 라켓 헤드 속도) · ' +
+    'Wei 2009 한국운동역학회지 (드라이브 분절 순서·팔로우스루) · ' +
+    '이건희·임비오 2020 대한스포츠의학회지 (백핸드 전완 근부하)';
+
+  /* profile 은 { level, discipline } 객체이거나 급수 문자열 하나일 수 있습니다 */
+  function guideProfileOf(profile) {
+    if (profile == null) return {};
+    if (typeof profile === 'string') return { level: profile };
+    return profile;
+  }
+
+  /* 급수 → 드라이브·백핸드 단계 (low 초심·D조 / mid C조·B조 / high A조 이상) */
+  function driveTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* driveBackhandGuide(entry, profile)
+   *   entry: { weakness, note, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'train'|'doubles', title, label, minutes, tier, tierLabel, guarded,
+   *       why[], cue[], drills[], reason, advice, brief, short, line, guardLine, rehabLine, note,
+   *       source, sourceShort, stats }
+   * 켜지는 조건: 약점·메모·완료훈련에 드라이브·백핸드·푸시·전환·그립·평타가 있거나,
+   *   주력종목이 복식/혼복이면서 컨디션·강도 기록이 있을 때.
+   * 컨디션 4 이하이거나 팔꿈치·손목·어깨 통증이 있으면 세트 수·속도를 낮춥니다(guarded). */
+  function driveBackhandGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = driveTierOf(prof.level);
+    var t = DRIVE_BACKHAND.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var intensity = entry.intensity == null || entry.intensity === '' ? null : Number(entry.intensity);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      for (var a = 0; a < DRIVE_BACKHAND.weakWords.length; a++) {
+        if (weak[i].indexOf(DRIVE_BACKHAND.weakWords[a]) >= 0) { weakHit = weak[i]; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < DRIVE_BACKHAND.noteWords.length; k++) {
+      if (noteText.indexOf(DRIVE_BACKHAND.noteWords[k]) >= 0) { word = DRIVE_BACKHAND.noteWords[k]; break; }
+    }
+    var doneHit = '';
+    for (var d = 0; d < done.length && !doneHit; d++) {
+      for (var e = 0; e < DRIVE_BACKHAND.doneWords.length; e++) {
+        if (done[d].indexOf(DRIVE_BACKHAND.doneWords[e]) >= 0) { doneHit = DRIVE_BACKHAND.doneWords[e]; break; }
+      }
+    }
+    var isDoubles = false;
+    for (var dw = 0; dw < DRIVE_BACKHAND.doublesWords.length; dw++) {
+      if (discipline.indexOf(DRIVE_BACKHAND.doublesWords[dw]) >= 0) { isDoubles = true; break; }
+    }
+    var doublesHit = isDoubles && (cond != null || intensity != null) && !weakHit && !word && !doneHit;
+
+    var on = !!weakHit || !!word || !!doneHit || doublesHit;
+    var level = weakHit ? 'weak' : (word ? 'note' : (doneHit ? 'train' : (doublesHit ? 'doubles' : '')));
+
+    var painHit = '';
+    DRIVE_BACKHAND.painAreas.forEach(function (p) { if (!painHit && pains.indexOf(p) >= 0) painHit = p; });
+    var lowCond = cond != null && cond <= DRIVE_BACKHAND.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label, guarded: false,
+        why: [], cue: [], drills: [], reason: '', advice: '', brief: '', short: '', line: '', guardLine: '',
+        rehabLine: '', note: '', source: '', sourceShort: '', stats: DRIVE_BACKHAND_STATS
+      };
+    }
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (doneHit) why.push('완료훈련 ' + doneHit);
+    if (doublesHit) why.push((discipline.indexOf('혼') >= 0 ? '혼합복식' : '복식') + ' 주력 · 컨디션·강도 기록');
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '전완을 돌리면(회내) 팔꿈치만 펴는 것보다 라켓 헤드가 약 ' + DRIVE_BACKHAND.headPct +
+      '% 더 빨라지고 최대 각속도는 약 ' + DRIVE_BACKHAND.angularPct + '% 높았습니다. 드라이브는 어깨 → 팔꿈치 → 손목 순서로 ' +
+      '힘이 넘어가고, 임팩트 뒤 팔로우스루가 자세 안정과 관절 부상 예방에 꼭 필요해요.';
+    var cue = [
+      '① 백핸드는 엄지 그립으로 미리 바꿔 잡기 — 공이 온 뒤에 바꾸면 반 박자 늦습니다.',
+      '② 팔꿈치 힘은 빼고 어깨 → 팔꿈치 → 손목 순서로 — 몸쪽에서 먼 쪽으로 차례로 힘이 넘어가야 드라이브가 빨라집니다.',
+      '③ 백핸드는 회내(예비 스트레치) → 회외(임팩트) — 라켓 면을 살짝 감아 준비했다가 임팩트에서 바깥으로 풀며 가속합니다.',
+      '④ 맞힌 뒤 팔로우스루 ' + DRIVE_BACKHAND.followSec + '초 유지 — 팔로우스루가 있어야 자세가 안정되고 팔꿈치·손목 부상이 줄어듭니다.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 속도를 ' +
+        DRIVE_BACKHAND.guardSpeedPct + '%로 낮추고 세트를 줄입니다. 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var drills;
+    if (guarded) {
+      drills = DRIVE_BACKHAND.guardDrills.map(function (x) {
+        var sets = typeof x.sets === 'string' ? x.sets : (x.sets[tier] || x.sets.mid);
+        return { name: x.name, sets: sets, how: x.how };
+      });
+    } else {
+      drills = t.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : level === 'train' ? '오늘 완료훈련에 ‘' + doneHit + '’를 넣었어요.'
+          : (discipline.indexOf('혼') >= 0 ? '혼합복식' : '복식') + ' 주력이고 오늘 컨디션·강도 기록이 있어요.';
+    var reason = trigger + ' ' + line;
+    var guardLine = guarded
+      ? '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이라 세트를 줄이고 속도를 ' +
+        DRIVE_BACKHAND.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '')
+      : '';
+    var advice = guarded
+      ? '가벼운 푸시·드라이브 ' + drills[0].sets + ' — 속도 ' + DRIVE_BACKHAND.guardSpeedPct + '%, 팔로우스루 ' + DRIVE_BACKHAND.followSec + '초만.'
+      : t.line;
+    var brief = '드라이브·백핸드 — ' + (guarded ? '속도 ' + DRIVE_BACKHAND.guardSpeedPct + '% · ' : '') +
+      '엄지 그립 미리 · 어깨→팔꿈치→손목 · 백핸드는 회내→회외 · 팔로우스루 ' + DRIVE_BACKHAND.followSec + '초. ' +
+      drills[0].sets + '.';
+
+    return {
+      on: true,
+      level: level,
+      title: DRIVE_BACKHAND.title,
+      label: '분절 순서 · 회내→회외 · 약 ' + DRIVE_BACKHAND.minutes + '분',
+      minutes: DRIVE_BACKHAND.minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: t.line,
+      guardLine: guardLine,
+      rehabLine: guarded
+        ? '드라이브·백핸드 — 오늘은 속도 ' + DRIVE_BACKHAND.guardSpeedPct + '%로 낮춰 짧은 푸시·드라이브 ' + drills[0].sets + '만.'
+        : '드라이브·백핸드 — ' + drills[0].name + ' ' + drills[0].sets + ' + 팔로우스루 ' + DRIVE_BACKHAND.followSec + '초 유지.',
+      note: '회내·회외 수치는 포핸드 스매시를 비교한 실험이라 백핸드에서는 순서(회내로 감아 준비 → 회외로 풀며 임팩트)만 코칭 원리로 가져옵니다. ' +
+        '실제 코트에서는 공 속도·자세에 따라 느낌이 다를 수 있어요.',
+      source: DRIVE_BACKHAND.source,
+      sourceShort: DRIVE_BACKHAND.sourceShort,
+      stats: DRIVE_BACKHAND_STATS
+    };
+  }
+
+  /* ---------- 백핸드 엘보 · 어깨 보호 — 통증 날 백핸드 하이클리어·스매시 제한 (bm-v1.200.0) ----------
+   * [LEE20] 이건희·임비오, 대한스포츠의학회지 38(1):37, 2020 (DOI: 10.5763/kjsm.2020.38.1.37) —
+   *   백핸드 하이클리어·스매시는 푸시·드라이브보다 위팔노근·긴노쪽손목폄근 근활성도와
+   *   외측상과염(테니스 엘보) 위험이 유의하게 높음(p=0.046). 통증·피로 시 부하가 낮은 푸시·드라이브로
+   *   대체하고 리버스 손목컬·전완 스트레칭·휴식을 권합니다.
+   * [YANG25] Yang (2025), DOI: 10.54254/2753-8818/2025.au25371 —
+   *   백핸드 클리어 시 어깨 외회전 부족이 극상근 편심 과부하(회전근개 손상)를 유발하므로 무리한
+   *   백핸드 클리어 빈도를 줄이고 라운드 더 헤드 스텝·코어 회전을 보완합니다.
+   * 발동: 아픈 부위에 팔꿈치·손목·전완·어깨가 있거나, 약점에 백핸드·하이클리어가 있으면서
+   *       강도 8 이상(강) 또는 컨디션 5 이하.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var BACKHAND_ELBOW = {
+    title: '백핸드 엘보 · 어깨 보호',
+    minutes: 8,
+    painAreas: ['팔꿈치', '손목', '전완', '어깨'],
+    weakWords: ['백핸드', '하이클리어', '백클리어'],
+    hardIntensity: 8,
+    condGuardMax: 5,
+    painSafeMax: 3,
+    pValue: 0.046,
+    rules: [
+      '오늘 백핸드 하이클리어·스매시는 빼기 — 머리 위 백핸드 대신 몸을 돌려 포핸드로 치는 라운드 더 헤드 풋워크로 받습니다.',
+      '백핸드로 가야 하는 공은 낮게 — 백핸드 언더클리어·드라이브·푸시로 바꿔 팔꿈치·어깨 부담을 줄입니다.',
+      '백핸드 클리어를 억지로 반복하지 않기 — 어깨가 뒤로 돌아가는 힘이 부족하면 극상근(회전근개)에 부담이 쌓이니 스텝과 코어 회전으로 먼저 자리를 잡습니다.'
+    ],
+    routine: [
+      { name: '리버스 손목컬', sets: '10회 × 2세트',
+        how: '손에 0.5L 물병이나 셔틀통을 들고 손바닥이 아래로 향하게 합니다. 손목을 천천히 위로 올렸다 3초에 걸쳐 내리기를 10회 × 2세트 — 통증이 3/10을 넘으면 무게를 빼고 바로 멈추세요.' },
+      { name: '전완 스트레칭', sets: '30초 × 2회',
+        how: '팔을 앞으로 쭉 뻗고 손바닥을 위로 돌린 뒤 반대손으로 손끝을 부드럽게 당겨 전완 안쪽을 30초, 손바닥을 아래로 돌려 바깥쪽을 30초 늘립니다. 통증이 3/10을 넘으면 당기지 마세요.' },
+      { name: '휴식 · 냉찜질', sets: '오늘은 무리하지 않기',
+        how: '팔꿈치·어깨가 아픈 날은 백핸드 오버헤드 샷을 쉬고, 10분 정도 냉찜질로 가라앉히세요. 통증이 며칠 이어지면 진료를 받는 게 좋습니다.' }
+    ]
+  };
+  var BACKHAND_ELBOW_STATS = {
+    minutes: BACKHAND_ELBOW.minutes,
+    painSafeMax: BACKHAND_ELBOW.painSafeMax,
+    hardIntensity: BACKHAND_ELBOW.hardIntensity,
+    condGuardMax: BACKHAND_ELBOW.condGuardMax,
+    pValue: BACKHAND_ELBOW.pValue,
+    curlSets: '10회 × 2세트',
+    stretchSec: 30,
+    routineSteps: 3
+  };
+  BACKHAND_ELBOW.source = '이건희·임비오, 대한스포츠의학회지 38(1):37, 2020 (DOI: 10.5763/kjsm.2020.38.1.37) · ' +
+    'Yang 2025 (DOI: 10.54254/2753-8818/2025.au25371)';
+  BACKHAND_ELBOW.sourceShort = '참고 논문 · 이건희·임비오 2020 대한스포츠의학회지 (백핸드 전완 부하·테니스 엘보) · ' +
+    'Yang 2025 (백핸드 클리어 어깨 회전·극상근)';
+
+  /* backhandElbowGuide(entry, profile)
+   *   entry: { weakness, note, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline }
+   *   → { on, level:'pain'|'load', title, label, minutes, guarded, why[], rules[], routine[], reason,
+   *       advice, brief, short, line, guardLine, rehabLine, note, source, sourceShort, stats }
+   * 아픈 부위에 팔꿈치·손목·전완·어깨가 있거나, 약점에 백핸드·하이클리어가 있으면서
+   * 강도 8 이상(강) 또는 컨디션 5 이하일 때 켜집니다. */
+  function backhandElbowGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var intensity = entry.intensity == null || entry.intensity === '' ? null : Number(entry.intensity);
+
+    var painHit = pains.filter(function (p) { return BACKHAND_ELBOW.painAreas.indexOf(p) >= 0; });
+    var painTodayHit = todayPains.filter(function (p) { return BACKHAND_ELBOW.painAreas.indexOf(p) >= 0; });
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      for (var a = 0; a < BACKHAND_ELBOW.weakWords.length; a++) {
+        if (weak[i].indexOf(BACKHAND_ELBOW.weakWords[a]) >= 0) { weakHit = weak[i]; break; }
+      }
+    }
+    var hard = intensity != null && intensity >= BACKHAND_ELBOW.hardIntensity;
+    var lowCond = cond != null && cond <= BACKHAND_ELBOW.condGuardMax;
+    var loadHit = !!weakHit && (hard || lowCond);
+    var on = painHit.length > 0 || loadHit;
+    var level = painHit.length ? 'pain' : (loadHit ? 'load' : '');
+    var guarded = painHit.length > 0;
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, guarded: false,
+        why: [], rules: [], routine: [], reason: '', advice: '', brief: '', short: '', line: '', guardLine: '',
+        rehabLine: '', note: '', source: '', sourceShort: '', stats: BACKHAND_ELBOW_STATS
+      };
+    }
+
+    var why = [];
+    if (painTodayHit.length) why.push('오늘 ' + painTodayHit.join('·') + ' 통증');
+    else if (painHit.length) why.push('최근 일지 ' + painHit.join('·') + ' 통증');
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (hard) why.push('강도 ' + intensity);
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '백핸드 하이클리어·스매시는 푸시·드라이브보다 전완 근육(위팔노근·긴노쪽손목폄근) 부하와 ' +
+      '외측상과염(테니스 엘보) 위험이 유의하게 높았습니다. 어깨가 뒤로 돌아가는 힘이 부족한 백핸드 클리어는 극상근(회전근개)에 ' +
+      '부담을 주니, 통증·피로가 있는 날은 백핸드 오버헤드 샷을 줄이고 낮은 푸시·드라이브로 바꿔 주세요.';
+    var rules = BACKHAND_ELBOW.rules.slice();
+    var routine = BACKHAND_ELBOW.routine.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+    var trigger = painHit.length
+      ? (painTodayHit.length ? '오늘 ' : '최근 일지에서 ') + painHit.join('·') + '을 아픈 부위로 남겼어요.'
+      : '오늘 ' + withJosa(weakHit, '을', '를') + ' 약점으로 골랐고, ' + (hard ? '강도 ' + intensity : '컨디션 ' + cond) + '이라 부담이 큰 날이에요.';
+    var reason = trigger + ' ' + line;
+    var advice = '백핸드 하이클리어·스매시는 빼고 라운드 더 헤드·백핸드 푸시/드라이브로. ' +
+      '리버스 손목컬 10회 × 2세트 + 전완 스트레칭 30초 × 2회.';
+    var brief = '백핸드 엘보 — 오늘 백핸드 하이클리어·스매시는 빼고 라운드 더 헤드·백핸드 푸시/드라이브로 대체. ' +
+      '리버스 손목컬·전완 스트레칭.';
+    var guardLine = guarded
+      ? painHit.join('·') + ' 통증이 있어 오늘은 백핸드 하이클리어·스매시를 제한합니다. ' + PAIN_RULE.stop +
+        ' 통증이 ' + BACKHAND_ELBOW.painSafeMax + '/10 이하로 내려오면 낮은 백핸드 푸시·드라이브부터 다시 넣으세요.'
+      : '';
+
+    return {
+      on: true,
+      level: level,
+      title: BACKHAND_ELBOW.title,
+      label: '하이클리어·스매시 제한 · 약 ' + BACKHAND_ELBOW.minutes + '분',
+      minutes: BACKHAND_ELBOW.minutes,
+      guarded: guarded,
+      why: why,
+      rules: rules,
+      routine: routine,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: guardLine,
+      rehabLine: '백핸드 엘보 — 오늘 백핸드 하이클리어·스매시는 빼고 라운드 더 헤드·백핸드 푸시/드라이브로 대체 + 리버스 손목컬·전완 스트레칭.',
+      note: '논문은 근활성도 비교 연구라 사람마다 다를 수 있고, 어깨 연구도 백핸드 클리어 자세를 분석한 내용입니다. ' +
+        '통증이 3/10을 넘거나 며칠 이어지면 훈련을 멈추고 진료를 받으세요.',
+      source: BACKHAND_ELBOW.source,
+      sourceShort: BACKHAND_ELBOW.sourceShort,
+      stats: BACKHAND_ELBOW_STATS
+    };
+  }
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -6823,6 +7207,17 @@
     var netGrip = netGripGuide(painList, realWeak, {
       note: noteText, level: level, todayPains: painToday, painLast: painLast
     });
+    /* 드라이브 · 백핸드 전환 / 백핸드 엘보 · 어깨 보호 (bm-v1.200.0)
+     *   entry = 오늘 기록(약점·메모·완료훈련·컨디션·강도·통증), profile = { level, discipline }.
+     *   · 드라이브·백핸드 전환: 약점·메모·완료훈련 키워드 또는 복식/혼복 + 컨디션·강도 기록.
+     *   · 백핸드 엘보·어깨 보호: 팔꿈치·손목·전완·어깨 통증 또는 백핸드·하이클리어 약점 + 강도 8+·컨디션 5 이하. */
+    var guideEntry = {
+      weakness: realWeak, note: noteText, done: done, cond: cond, intensity: intensity,
+      pain: painList, todayPains: painToday
+    };
+    var guideProfile = { level: level, discipline: discipline };
+    var driveBackhand = driveBackhandGuide(guideEntry, guideProfile);
+    var backhandElbow = backhandElbowGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -7105,6 +7500,16 @@
     if (netGrip.on) {
       insights.push({ icon: netGrip.guarded ? 'alert' : 'weak', label: NET_GRIP.title, detail: netGrip.brief });
     }
+    /* 드라이브 · 백핸드 전환 — 오늘 고른 약점·메모·완료훈련이면 3번 자리, 복식 주력+기록만이면 뒤(4번)에 붙입니다. */
+    if (driveBackhand.on) {
+      insights.push({ icon: driveBackhand.guarded ? 'alert' : (driveBackhand.level === 'weak' ? 'weak' : 'gauge'),
+        label: DRIVE_BACKHAND.title, detail: driveBackhand.brief });
+    }
+    /* 백핸드 엘보 · 어깨 보호 — 통증 날은 경고 톤(pin 0)으로 앞에, 약점+고강도/저컨디션은 3번 자리에. */
+    if (backhandElbow.on) {
+      insights.push({ icon: backhandElbow.level === 'pain' ? 'alert' : 'weak',
+        label: BACKHAND_ELBOW.title, detail: backhandElbow.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -7185,6 +7590,12 @@
     }
     /* 네트 그립 카드 — 오늘 고른 약점·메모는 3번, 손목·팔꿈치 통증은 0번 */
     if (netGrip.on) pinAt(NET_GRIP.title, netGrip.guarded ? 0 : 3);
+    /* 드라이브·백핸드 전환 — 약점·메모·완료훈련은 3번, 복식 주력+기록만이면 4번, 가드(통증·저컨디션)는 2번 */
+    if (driveBackhand.on) {
+      pinAt(DRIVE_BACKHAND.title, driveBackhand.guarded ? 2 : (driveBackhand.level === 'doubles' ? 4 : 3));
+    }
+    /* 백핸드 엘보·어깨 보호 — 통증은 0번(안전), 약점+고강도·저컨디션은 3번 */
+    if (backhandElbow.on) pinAt(BACKHAND_ELBOW.title, backhandElbow.level === 'pain' ? 0 : 3);
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
       pinAt(LANDING_ACHILLES.title,
@@ -7319,6 +7730,8 @@
     if (interval.on && !interval.paused) careAdd.push(interval.rehabLine);
     if (rotation.on && !rotation.paused) careAdd.push(rotation.rehabLine);
     if (netGrip.on) careAdd.push(netGrip.rehabLine);
+    if (driveBackhand.on) careAdd.push(driveBackhand.rehabLine);
+    if (backhandElbow.on) careAdd.push(backhandElbow.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -7460,6 +7873,9 @@
       /* bm-v1.197.0 — 복귀 위치·로테이션(단식 중앙 복귀 / 복식 전후↔좌우) · 네트 헤어핀·그립 전환 */
       recoveryRotation: rotation,
       netGrip: netGrip,
+      /* bm-v1.200.0 — 드라이브·백핸드 전환 · 백핸드 엘보·어깨 보호 */
+      driveBackhand: driveBackhand,
+      backhandElbow: backhandElbow,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -7547,6 +7963,11 @@
     RECOVERY_ROTATION_STATS: RECOVERY_ROTATION_STATS, rotationTierOf: rotationTierOf,
     netGripGuide: netGripGuide, NET_GRIP: NET_GRIP, NET_GRIP_STATS: NET_GRIP_STATS,
     netGripTierOf: netGripTierOf,
+    /* bm-v1.200.0 — 드라이브·백핸드 전환 · 백핸드 엘보·어깨 보호 */
+    driveBackhandGuide: driveBackhandGuide, DRIVE_BACKHAND: DRIVE_BACKHAND,
+    DRIVE_BACKHAND_STATS: DRIVE_BACKHAND_STATS, driveTierOf: driveTierOf,
+    backhandElbowGuide: backhandElbowGuide, BACKHAND_ELBOW: BACKHAND_ELBOW,
+    BACKHAND_ELBOW_STATS: BACKHAND_ELBOW_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
