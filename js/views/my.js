@@ -695,8 +695,11 @@
         : '<p class="hint">아직 하트 내역이 없어요. 출석 체크로 시작해 보세요.</p>') +
       (histSum.count > 3
         ? '<button class="linkbtn" data-act="history">전체 내역 ' + histSum.count + '건 보기</button>' : '') +
-      '<p class="hint">광고는 ' + hearts.adCooldownSec + '초 간격 · 매칭 ' + hearts.matchCost + ' · 선물 ' + hearts.giftCost +
-      ' · 테마는 모두 무료예요</p>' +
+      /* bm-v1.199.0 (Day 29) — 소모처·쿨타임 안내도 js/ads.js 의 SPEND_ROWS 한 곳에서 (시트와 같은 숫자) */
+      '<p class="hint spendline">' + U.esc(BM.ads && typeof BM.ads.spendLineText === 'function'
+        ? BM.ads.spendLineText(live, true)
+        : ('광고는 ' + hearts.adCooldownSec + '초 간격 · 매칭 ' + hearts.matchCost + ' · 선물 ' + hearts.giftCost)) +
+      '</p>' +
       '</section>';
   }
 

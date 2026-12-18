@@ -1649,6 +1649,39 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .altcharge__n { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--accent-2); }
 .altcharge__f { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.45; }
 
+/* bm-v1.199.0 (Day 29) — 충전 시트 '오늘 남은 무료 적립 N회 · 쿨타임' 한 줄
+ *  · 하트 '개수'(freeline)와 '횟수'를 나눠 적어, 광고 5회를 다 본 날에도 무엇이 남았는지 바로 보입니다.
+ *  · 숫자가 1초마다 바뀌어도 폭이 흔들리지 않게 tabular-nums. 320px 에서는 문장만 줄바꿈. */
+.chanceline {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 8px; padding: 8px 10px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-size: 12px; font-weight: 700; color: var(--text-2); line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.chanceline .ico { width: 14px; height: 14px; color: var(--accent); flex: none; }
+.chanceline span { min-width: 0; overflow-wrap: anywhere; }
+.chanceline.is-done { background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--muted); }
+
+/* bm-v1.199.0 (Day 29) — 하트를 쓰는 곳(소모처) 목록 · 줄을 누르면 그 자리로 이동
+ *  · 이름 + 하트 값은 한 줄에 고정, 설명만 줄바꿈 — 320px 에서도 가로로 넘치지 않습니다. */
+.spendlist { margin-top: 12px; }
+.spendlist__h { font-size: 12px; font-weight: 800; color: var(--text-2); letter-spacing: -0.2px; }
+.spendlist__list { display: grid; gap: 6px; margin-top: 8px; list-style: none; padding: 0; }
+.spendrow {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 48px; padding: 8px 12px;
+  border-radius: 13px; border: 1px solid var(--line-2);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  text-align: left;
+}
+.spendrow:active { transform: scale(0.985); }
+.spendrow__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.spendrow__t { font-size: 13px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.spendrow__n { margin-left: 4px; font-size: 12.5px; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.spendrow__d { font-size: 11px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.spendrow__go { flex: none; font-size: 11.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+
 /* bm-v1.142.0 — 하트 충전 시트 아래 보조 링크(MY 하트 카드 보기 · MY에서 잔액 보기)도
  *  손가락으로 누를 수 있는 44px 영역으로 (작은 글씨 링크는 높이가 25px 남짓이었습니다). */
 .sheet .linkbtn[data-charge="my"] {

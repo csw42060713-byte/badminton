@@ -83,7 +83,7 @@ public class RenderWallpaperArt {
         grid(new File(out, "wp-art-04-grips.png"), WallpaperConfig.GRIP_PRESETS, "grip", 4, 5);
         /* ---------- 5) 참 9종 + 스텐실 9종 (bm-v1.154.0 깃털 아크까지) ---------- */
         grid(new File(out, "wp-art-05-charms.png"), WallpaperConfig.CHARM_PRESETS, "charm", 4, 3);
-        grid(new File(out, "wp-art-06-stencils.png"), WallpaperConfig.STENCIL_PRESETS, "stencil", 5, 2);
+        grid(new File(out, "wp-art-06-stencils.png"), WallpaperConfig.STENCIL_PRESETS, "stencil", 6, 2);
         /* ---------- 6) 프레임 15종 ---------- */
         grid(new File(out, "wp-art-07-frames.png"), WallpaperConfig.FRAME_PRESETS, "frame", 4, 4);
 

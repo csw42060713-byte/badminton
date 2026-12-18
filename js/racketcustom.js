@@ -176,7 +176,13 @@
          *  에메랄드 윙 참과 헤드까지 같은 에메랄드·화이트 세트로 맞출 수 있는 마크입니다.
          *  · color 는 방패 판(에메랄드), color2 는 테두리·날개 아크(화이트) — 3D 쇼룸은 두 색을
          *    모두 쓰고, 2D 미니 라켓·공유 카드·바탕화면(단색)은 에메랄드를 대표색으로 씁니다. */
-        { id: 'emerald_crest', name: '에메랄드 크레스트', color: '#1e7f5c', color2: '#e9fff6', heart: 2, rarity: 'rare', note: '에메랄드 방패에 화이트 V자 날개 아크' }
+        { id: 'emerald_crest', name: '에메랄드 크레스트', color: '#1e7f5c', color2: '#e9fff6', heart: 2, rarity: 'rare', note: '에메랄드 방패에 화이트 V자 날개 아크' },
+        /* bm-v1.199.0 — 코발트 크레스트: 짙은 코발트 방패 판 위에 아이스 실버 테두리와 V자 날개 아크 두 겹(레어 2❤).
+         *  · 최근 추가한 코발트 타월 그립(bm-v1.192.0)·코발트 카본 프레임(bm-v1.196.0)·코발트 블루 거트와
+         *    헤드 면까지 같은 코발트 세트로 맞추는 마크입니다(전체 101품목).
+         *  · 모양은 에메랄드 크레스트(EMERALD_CREST 좌표)를 그대로 쓰고 색만 코발트·아이스 실버입니다 —
+         *    2D 미니 라켓·공유 카드·3D 쇼룸·폰 바탕화면이 같은 한 벌의 좌표로 그립니다. */
+        { id: 'cobalt_crest', name: '코발트 크레스트', color: '#1e4fa3', color2: '#e8f3ff', heart: 2, rarity: 'rare', note: '코발트 방패에 아이스 실버 V자 날개 아크' }
       ]
     },
     charm: {
@@ -1194,14 +1200,16 @@
       /* bm-v1.108.0 — 별빛 왕관: 작은 왕관 + 정수리 하나의 반짝임 */
       s += '<path d="M23.5 33.5L23.5 23.5L27.8 27.4L32 21L36.2 27.4L40.5 23.5L40.5 33.5Z"/>' +
         '<path d="M32 15.6L32.8 17.9L35.1 18.7L32.8 19.5L32 21.8L31.2 19.5L28.9 18.7L31.2 17.9Z" fill="' + col + '" stroke="none"/>';
-    } else if (id === 'emerald_crest') {
-      /* bm-v1.178.0 — 에메랄드 크레스트: 에메랄드 방패 판(면) + 화이트 테두리 + V자 날개 아크 두 겹.
-       *  · 그룹이 stroke=col 이라 흰 선은 path 마다 색을 직접 지정합니다. */
-      var crestWhite = (itemOf('stencil', 'emerald_crest') || {}).color2 || '#e9fff6';
+    } else if (id === 'emerald_crest' || id === 'cobalt_crest') {
+      /* bm-v1.178.0 — 에메랄드 크레스트 / bm-v1.199.0 — 코발트 크레스트:
+       *  방패 판(면) + 밝은 테두리 + V자 날개 아크 두 겹. 두 스텐실이 같은 EMERALD_CREST 좌표를 쓰고
+       *  색만 각 파츠 값(코발트 #1e4fa3 · 아이스 실버 #e8f3ff)을 그대로 씁니다.
+       *  · 그룹이 stroke=col 이라 밝은 선은 path 마다 색을 직접 지정합니다. */
+      var crestLight = (itemOf('stencil', id) || {}).color2 || '#e9fff6';
       var ck = { cx: 32, cy: 27, wx: 19, wy: 22 };
-      s += '<path d="' + crestPlateSvg(ck) + '" fill="' + col + '" fill-opacity="0.86" stroke="' + crestWhite + '" stroke-width="0.9"/>';
+      s += '<path d="' + crestPlateSvg(ck) + '" fill="' + col + '" fill-opacity="0.86" stroke="' + crestLight + '" stroke-width="0.9"/>';
       EMERALD_CREST.wings.forEach(function (w) {
-        s += '<path d="' + crestWingSvg(w, ck) + '" fill="none" stroke="' + crestWhite + '" stroke-width="' + w.w + '"/>';
+        s += '<path d="' + crestWingSvg(w, ck) + '" fill="none" stroke="' + crestLight + '" stroke-width="' + w.w + '"/>';
       });
     }
     return s + '</g>';
@@ -1713,11 +1721,12 @@
         });
         g.strokeStyle = colorOf('stencil', st);
         g.lineWidth = 1.6;
-      } else if (st === 'emerald_crest') {
-        /* bm-v1.178.0 — 에메랄드 크레스트: 미니 라켓(SVG)과 같은 EMERALD_CREST 좌표를 캔버스로
+      } else if (st === 'emerald_crest' || st === 'cobalt_crest') {
+        /* bm-v1.178.0 — 에메랄드 크레스트 / bm-v1.199.0 — 코발트 크레스트:
+         *  미니 라켓(SVG)과 같은 EMERALD_CREST 좌표를 캔버스로
          *  (공유 카드·라켓 그림·영상 카드가 모두 이 길을 지나갑니다).
-         *  · 방패 판은 에메랄드 면(알파 0.86)으로 깔고, 화이트 테두리·V자 날개 아크를 얹습니다. */
-        var crestWhite2 = (itemOf('stencil', 'emerald_crest') || {}).color2 || '#e9fff6';
+         *  · 방패 판은 각 스텐실 색(알파 0.86)으로 깔고, 밝은 테두리·V자 날개 아크를 얹습니다. */
+        var crestLight2 = (itemOf('stencil', st) || {}).color2 || '#e9fff6';
         var ck2 = { cx: 32, cy: 27, wx: 19, wy: 22 };
         g.beginPath();
         EMERALD_CREST.plate.forEach(function (p, i) {
@@ -1729,12 +1738,12 @@
         g.globalAlpha = crestA0 * 0.86;
         g.fill();
         g.globalAlpha = crestA0;
-        g.strokeStyle = crestWhite2;
+        g.strokeStyle = crestLight2;
         g.lineWidth = 0.9;
         g.stroke();
         if ('lineCap' in g) g.lineCap = 'round';
         EMERALD_CREST.wings.forEach(function (w) {
-          g.strokeStyle = crestWhite2;
+          g.strokeStyle = crestLight2;
           g.lineWidth = w.w;
           g.beginPath();
           w.p.forEach(function (p, i) {
@@ -2396,8 +2405,9 @@
         }
         seg.push(line);
       });
-    } else if (id === 'emerald_crest') {
-      /* bm-v1.178.0 — 에메랄드 크레스트: 같은 EMERALD_CREST 를 선 폴리곤으로 (3D 텍스처가 없는 환경의 라켓 그림) */
+    } else if (id === 'emerald_crest' || id === 'cobalt_crest') {
+      /* bm-v1.178.0 — 에메랄드 크레스트 / bm-v1.199.0 — 코발트 크레스트:
+       *  같은 EMERALD_CREST 를 선 폴리곤으로 (3D 텍스처가 없는 환경의 라켓 그림) */
       var ckp = { cx: 0, cy: 0, wx: 86, wy: 98 };
       seg = [EMERALD_CREST.plate.map(function (p) { return crestPt(p, ckp); })];
       EMERALD_CREST.wings.forEach(function (w) {

@@ -29,7 +29,7 @@
 | `ShuttlixWallpaperService.java` | 라이브 배경화면. 엔진이 스스로 30fps(동작)/15fps(가만히)/4fps(안 보임)로 그리고, 터치·`onCommand` 로 스매시/돌리기. 실패하면 `safeFrameOn` 으로 원인을 화면에 |
 | `RacketScene.java` | **바탕화면과 설정 미리보기가 함께 쓰는 한 장면** — 어두운 스튜디오 배경(비트맵 한 번) + 빛가루 + 라켓 + 오라 + 효과 |
 | `RacketPreview.java` | 설정 화면의 미리보기 뷰. 같은 `RacketScene`, 터치하면 바탕화면과 똑같이 움직입니다 |
-| `WallpaperArt.java` | 라켓 한 벌(프레임 16 · 거트 16 · 그립 20 · 스텐실 10 · 참 10 · 효과 17 = 98품목). **거트 마모·끊김**은 이 파일이 그립니다(`drawStringBed`·`drawBreakOverlay`) |
+| `WallpaperArt.java` | 라켓 한 벌(프레임 16 · 거트 16 · 그립 20 · **스텐실 11** · 참 10 · 효과 17 = 99품목 · bm-v1.199.0 코발트 크레스트). **거트 마모·끊김**은 이 파일이 그립니다(`drawStringBed`·`drawBreakOverlay`) |
 | `WallpaperMotion.java` | 스매시 스윙 · 라켓 돌리기(앱 motionPose) · 임팩트 · 셔틀콕 |
 | `WallpaperConfig.java` | 앱(웹)이 넘긴 JSON → 색·바디 규격. **안드로이드 API 0개**(PC 시험 가능) |
 | `StringLife.java` | **거트 수명 시계** — `wear` 0→1 · `broken` · `remainingMs` · `renew`. 순수 자바 |
