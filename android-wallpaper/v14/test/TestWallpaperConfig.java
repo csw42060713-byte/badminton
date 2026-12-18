@@ -234,9 +234,12 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.nameOf("charm", "comet"), "프리즘 코멧", "코멧 이름");
 
         /* 9-5b) 스텐실 10종 — bm-v1.178.0 에메랄드 크레스트(에메랄드 방패·화이트 V자 날개 아크)까지 */
-        check(WallpaperConfig.STENCIL_PRESETS.length == 10, "스텐실 10종");
+        check(WallpaperConfig.STENCIL_PRESETS.length == 11, "스텐실 11종 (bm-v1.199.0 코발트 크레스트)");
         eqS(WallpaperConfig.nameOf("stencil", "emerald_crest"), "에메랄드 크레스트", "에메랄드 크레스트 이름");
         eq(WallpaperConfig.parse("{\"stencil\":\"emerald_crest\"}").stencilColor, 0xFF1E7F5C, "에메랄드 크레스트 대표색");
+        /* bm-v1.199.0 — 코발트 크레스트(101품목) */
+        eqS(WallpaperConfig.nameOf("stencil", "cobalt_crest"), "코발트 크레스트", "코발트 크레스트 이름");
+        eq(WallpaperConfig.parse("{\"stencil\":\"cobalt_crest\"}").stencilColor, 0xFF1E4FA3, "코발트 크레스트 대표색");
         eqS(WallpaperConfig.nameOf("stencil", "feather"), "깃털 아크", "깃털 아크 이름");
         eq(WallpaperConfig.parse("{\"stencil\":\"feather\"}").stencilColor, 0xFFF3F7EF, "깃털 아크 대표색 화이트");
         eqS(WallpaperConfig.nameOf("stencil", "wing"), "스피드 윙", "이전 스텐실 이름 유지");

@@ -441,6 +441,9 @@ public final class WallpaperConfig {
         /* bm-v1.178.0 — 에메랄드 크레스트(짙은 에메랄드 방패 판 + 화이트 V자 날개 아크).
          *  단색으로 그리는 곳은 에메랄드를 대표색으로 씁니다(웹앱 PARTS.stencil 과 같은 색). */
         STENCILS.put("emerald_crest", 0xFF1E7F5C);
+        /* bm-v1.199.0 — 코발트 크레스트(짙은 코발트 방패 판 #1e4fa3 + 아이스 실버 #e8f3ff V자 날개 아크).
+         *  단색으로 그리는 곳은 코발트를 대표색으로 씁니다(웹앱 PARTS.stencil 과 같은 색). */
+        STENCILS.put("cobalt_crest", 0xFF1E4FA3);
 
         /* 참 8종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참까지 */
         CHARMS.put("none", 0);
@@ -569,7 +572,8 @@ public final class WallpaperConfig {
             {"shuttle", "셔틀콕"}, {"star", "챔피언 스타"}, {"wing", "스피드 윙"},
             {"feather", "깃털 아크"},
             {"starcrown", "스타 크라운"},
-            {"emerald_crest", "에메랄드 크레스트"}
+            {"emerald_crest", "에메랄드 크레스트"},
+            {"cobalt_crest", "코발트 크레스트"}
     };
     public static final String[][] EFFECT_PRESETS = {
             {"none", "없음"}, {"speed", "스피드 링"}, {"spark", "스파크 전기"},

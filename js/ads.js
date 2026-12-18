@@ -106,6 +106,22 @@
     };
   }
 
+  /* ---------- 하트 적립·소모처 목록 한곳 관리 (bm-v1.199.0 · Day 29 Data-Driven UI) ----------
+   *  · 충전 시트(openHeartSheet)의 적립 줄과 '하트를 쓰는 곳' 목록을 데이터 배열 하나로 모았습니다.
+   *    예전에는 줄마다 HTML 을 손으로 붙여, 수치·문구가 화면과 안내 곳곳에 흩어져 있었습니다.
+   *  · 이제 문구·순서·바로가기는 EARN_ROWS · SPEND_ROWS 만 고치면 시트와 MY 하트 카드가 함께 바뀝니다.
+   *  · 수치(하트 개수)는 규칙(HEART_RULES)·지금 상태·라켓 가격표에서 그때그때 읽으므로,
+   *    가격표를 바꿔도 화면 숫자가 따로 놀지 않습니다. */
+  var EARN_ROWS = [
+    { k: 'checkin', t: '출석 체크', done: '오늘 완료', todo: '하루 1회' },
+    { k: 'ad', t: '광고 보고 받기' }
+  ];
+  var SPEND_ROWS = [
+    { k: 'match', t: '1:1 매칭 수락', d: '편지지로 온 매칭을 수락할 때', cost: 'match', go: 'matching', link: '매칭' },
+    { k: 'gift', t: '하트 선물', d: '매칭에서 마음에 드는 사람에게 보낼 때', cost: 'gift', go: 'matching', link: '매칭' },
+    { k: 'racket', t: '커스텀 라켓 해금', d: '프레임·거트·그립·스텐실 파츠를 열 때', cost: 'racket', go: 'racket', link: '꾸미기' }
+  ];
+
   function numVal(v, dflt) {
     var n = Number(v);
     return isFinite(n) ? n : dflt;
@@ -398,6 +414,139 @@
     if (numVal(s.dailyBoostLeft, 0) > 0) parts.push('첫 광고 보너스 ' + numVal(s.dailyBoostLeft, 0));
     if (s.freeHeartsLeft > 0) return '(' + parts.join(' + ') + ' = ' + s.freeHeartsLeft + '개)';
     return '(' + parts.join(' · ') + ')';
+  }
+
+  /* ---------- 적립 줄 (데이터 배열 → 화면) ----------
+   *  earnAmount: 줄마다 '지금 받으면 몇 개인지'를 한 곳에서 셉니다.
+   *  · 출석은 상태의 checkinReward(영구 부스트가 붙은 값), 광고는 adReward + 첫 광고 보너스입니다. */
+  function earnAmount(row, s) {
+    if (!row || !s) return 0;
+    var R = rules();
+    if (row.k === 'checkin') return Math.max(0, numVal(s.checkinReward, numVal(R.CHECKIN, 1)));
+    if (row.k === 'ad') return Math.max(0, numVal(s.adReward, numVal(R.AD_REWARD, 1)) + numVal(s.dailyBoostLeft, 0));
+    return 0;
+  }
+
+  /* 적립 줄 데이터 — 화면·시험·MY 카드가 같은 배열을 봅니다 */
+  function earnRows(s) {
+    return EARN_ROWS.map(function (row) {
+      var r = { k: row.k, t: row.t, n: '+' + earnAmount(row, s), d: '', off: false };
+      if (row.k === 'checkin') {
+        r.d = (s && s.checkedInToday) ? row.done : row.todo;
+        r.off = !(s && s.canCheckIn);
+      } else if (row.k === 'ad') {
+        r.d = adMeterText(s);
+        r.off = !(s && s.canWatchAd);
+      }
+      return r;
+    });
+  }
+
+  /* 적립 줄 HTML — 시트 본문의 두 줄(출석·광고)을 map 하나로 그립니다 */
+  function earnRowsHtml(s) {
+    return earnRows(s).map(function (r) {
+      var sub = r.k === 'checkin' ? ' data-checkin-sub' : ' data-ad-sub';
+      return '<button type="button" class="charge__row" data-earn="' + r.k + '" data-charge="' + r.k + '"' +
+        (r.k === 'ad' ? ' data-ad-row' : '') + (r.off ? ' disabled' : '') + '>' +
+        '<span class="charge__t">' + escText(r.t) + '</span>' +
+        '<span class="charge__d"' + sub + '>' + escText(r.d) + '</span>' +
+        '<b class="charge__n">' + escText(r.n) + '</b></button>';
+    }).join('');
+  }
+
+  /* ---------- 소모처 (데이터 배열 → 화면) ----------
+   *  · 커스텀 라켓 가격은 파츠마다 달라서(가격표 HEART_PRICE) 가장 싼 값~가장 비싼 값을 함께 적습니다.
+   *  · 가격표가 바뀌면 이 숫자도 저절로 따라갑니다. */
+  function racketHeartRange() {
+    var RC = BM.racketcustom;
+    var mn = Infinity, mx = 0;
+    if (RC && RC.PARTS) {
+      Object.keys(RC.PARTS).forEach(function (slot) {
+        var items = (RC.PARTS[slot] && RC.PARTS[slot].items) || [];
+        items.forEach(function (it) {
+          var h = numVal(it && it.heart, 0);
+          if (!(h > 0)) return;
+          if (h < mn) mn = h;
+          if (h > mx) mx = h;
+        });
+      });
+    }
+    if (!isFinite(mn) || mx <= 0) return { min: 1, max: 7 };
+    return { min: mn, max: mx };
+  }
+
+  /* 소모처 한 곳의 하트 값 — '2' 또는 '1~7' */
+  function spendHeartsText(kind, s) {
+    var R = rules();
+    if (kind === 'match') return String(Math.max(0, numVal(s && s.matchCost, numVal(R.MATCH_COST, 2))));
+    if (kind === 'gift') return String(Math.max(0, numVal(s && s.giftCost, numVal(R.GIFT_COST, 1))));
+    if (kind === 'racket') {
+      var r = racketHeartRange();
+      return r.min === r.max ? String(r.min) : r.min + '~' + r.max;
+    }
+    return '';
+  }
+
+  /* 소모처 데이터 — 화면·시험·MY 카드가 같은 배열을 봅니다 */
+  function spendRows(s) {
+    return SPEND_ROWS.map(function (row) {
+      return {
+        k: row.k, t: row.t, d: row.d, go: row.go, link: row.link,
+        hearts: spendHeartsText(row.cost, s)
+      };
+    });
+  }
+
+  /* 소모처 목록 HTML — 줄마다 [이름 + 하트 값] 한 줄, [설명 + 바로가기] 한 줄.
+   *  320px 폭에서도 이름·하트 값이 찌그러지지 않게 설명만 줄바꿈합니다(flex·min-width:0). */
+  function spendRowsHtml(s) {
+    var rows = spendRows(s);
+    if (!rows.length) return '';
+    return '<div class="spendlist" data-spend-list>' +
+      '<p class="spendlist__h">하트를 쓰는 곳</p>' +
+      '<ul class="spendlist__list">' +
+      rows.map(function (r) {
+        return '<li class="spendlist__li"><button type="button" class="spendrow" data-spend="' + r.k +
+          '" data-charge="go" data-go="' + r.go + '">' +
+          '<span class="spendrow__body">' +
+          '<span class="spendrow__t">' + escText(r.t) +
+          ' <b class="spendrow__n">' + escText(r.hearts) + '❤</b></span>' +
+          '<span class="spendrow__d">' + escText(r.d) + '</span>' +
+          '</span>' +
+          '<span class="spendrow__go">' + escText(r.link) + ' ›</span></button></li>';
+      }).join('') +
+      '</ul></div>';
+  }
+
+  /* 소모처 한 줄 요약 — MY 하트 카드 아래 안내가 시트와 같은 숫자를 씁니다
+   *  · withTheme: MY 카드에서는 테마가 모두 무료라는 예전 안내까지 같은 줄에 잇습니다(문구 한 곳 관리). */
+  function spendLineText(s, withTheme) {
+    var rows = spendRows(s);
+    var parts = rows.map(function (r) { return r.t + ' ' + r.hearts + '❤'; });
+    var cool = Math.max(0, numVal(s && s.adCooldownSec, numVal(rules().AD_COOLDOWN_SEC, 30)));
+    return '광고는 ' + cool + '초 간격 · ' + parts.join(' · ') + (withTheme ? ' · 테마는 모두 무료예요' : '');
+  }
+
+  /* 오늘 남은 무료 적립 '횟수' 한 줄 — 출석·광고를 합친 남은 기회와 쿨타임을 함께 (bm-v1.199.0)
+   *  · 하트 '개수'는 freeText 가, '몇 번 더 받을 수 있는지'는 이 줄이 맡습니다.
+   *  · AdMob 을 붙이기 전(미리보기)에도 같은 문구라, 연동 뒤 숫자만 그대로 이어집니다. */
+  function chanceMeterText(s) {
+    if (!s) return '';
+    var left = Math.max(0, numVal(s.freeChancesLeft, 0));
+    var limit = Math.max(0, numVal(s.adLimit, 0));
+    if (limit <= 0 && !s.canCheckIn) return '오늘은 무료 적립이 없어요';
+    if (left <= 0) return '오늘 무료 적립을 모두 받았어요 · 내일 0시 이후 다시 열려요';
+    var parts = ['오늘 남은 무료 적립 ' + left + '회'];
+    parts.push(s.canCheckIn ? '출석 1' : '출석 완료');
+    var ads = Math.max(0, numVal(s.adRemaining, 0));
+    if (ads > 0) parts.push('광고 ' + ads);
+    else parts.push('광고 완료');
+    var tail = ads <= 0
+      ? ''
+      : (numVal(s.nextAdInSec, 0) > 0
+        ? ' · 다음 광고까지 ' + numVal(s.nextAdInSec, 0) + '초'
+        : ' · 지금 바로 볼 수 있어요');
+    return parts.join(' · ') + tail;
   }
 
   /* ---------- 보상형 광고 재생 ---------- */
@@ -699,15 +848,10 @@
       return '오늘 무료로 더 받을 수 있는 하트는 ' + s.freeHeartsLeft + '개예요. ' + short + '개 중 그만큼만 채워져요.';
     }
 
+    /* bm-v1.199.0 (Day 29) — 출석·광고 두 줄은 EARN_ROWS 데이터 배열 하나를 map 으로 그립니다
+     *  (예전에는 줄마다 HTML 을 손으로 붙여 수치·문구를 두 번 적었습니다). */
     function rowsHtml(s) {
-      return '<button type="button" class="charge__row" data-charge="checkin"' + (s.canCheckIn ? '' : ' disabled') + '>' +
-        '<span class="charge__t">출석 체크</span>' +
-        '<span class="charge__d" data-checkin-sub>' + (s.checkedInToday ? '오늘 완료' : '하루 1회') + '</span>' +
-        '<b class="charge__n">+' + s.checkinReward + '</b></button>' +
-        '<button type="button" class="charge__row" data-charge="ad" data-ad-row' + (s.canWatchAd ? '' : ' disabled') + '>' +
-        '<span class="charge__t">광고 보고 받기</span>' +
-        '<span class="charge__d" data-ad-sub>' + escText(adMeterText(s)) + '</span>' +
-        '<b class="charge__n">+' + (s.adReward + numVal(s.dailyBoostLeft, 0)) + '</b></button>';
+      return earnRowsHtml(s);
     }
 
     function bodyHtml(s) {
@@ -733,9 +877,15 @@
         '<p class="freeline" data-free-line>' + UI.icon('spark') +
         '<span data-free>' + escText(freeText(s)) + '</span>' +
         '<span class="freeline__d" data-free-d>' + escText(freeDetail(s)) + '</span></p>' +
+        /* bm-v1.199.0 — 오늘 몇 번 더 받을 수 있는지(출석+광고)와 쿨타임을 한 줄로 또렷하게 */
+        '<p class="chanceline" data-chance>' + UI.icon('check') +
+        '<span data-chance-t>' + escText(chanceMeterText(s)) + '</span></p>' +
         '<div class="charge">' + rowsHtml(s) + '</div>' +
         /* bm-v1.146.0 — 오늘 광고 5회를 다 봤으면 대체 적립 경로(출석·후기 좋아요·연속 보너스)를 바로 아래에 */
         altEarnHtml(s) +
+        /* bm-v1.199.0 (Day 29) — 하트를 쓰는 곳 3곳도 SPEND_ROWS 데이터 배열 하나로 그립니다.
+         *  줄을 누르면 그 자리(매칭 탭 · 라켓 꾸미기)로 바로 갑니다. */
+        spendRowsHtml(s) +
         (streakText(s) ? '<p class="hint" data-streak-bonus>' + escText(streakText(s)) + '</p>' : '') +
         (dailyBoostText(s) ? '<p class="hint dailyline" data-daily-boost>' + escText(dailyBoostText(s)) + '</p>' : '') +
         (boostText(s) ? '<p class="hint" data-boost-line>' + escText(boostText(s)) + '</p>' : '') +
@@ -767,6 +917,11 @@
         if (sub) sub.textContent = adMeterText(s);
         var alt = wrap.querySelector('[data-ad-left-t]');
         if (alt) alt.textContent = adLeftText(s);
+        /* bm-v1.199.0 — 남은 무료 적립 '횟수'와 쿨타임도 1초마다 다시 */
+        var chance = wrap.querySelector('[data-chance-t]');
+        if (chance) chance.textContent = chanceMeterText(s);
+        var chanceRow = wrap.querySelector('[data-chance]');
+        if (chanceRow && chanceRow.classList) chanceRow.classList.toggle('is-done', s.freeChancesLeft <= 0);
         /* bm-v1.119.0 — '하트 K개 부족 · 광고 M번'과 맨 아래 안내 말도 초·횟수가 바뀔 때 함께 다시 쓴다
          *  (쿨타임이 줄어도 '광고 2번'처럼 지난 숫자가 남아 있지 않게) */
         var shortRow = wrap.querySelector('[data-ad-short]');
@@ -822,6 +977,33 @@
         if (actions.setTab) actions.setTab('my');
         if (ctx && typeof ctx.refresh === 'function') ctx.refresh();
         UI.toast('MY 하트 카드에서도 충전할 수 있어요');
+        return;
+      }
+
+      /* bm-v1.199.0 — 소모처 바로가기: 하트를 쓰는 자리로 이동합니다(결제·지출 없음).
+       *  · 시트를 닫으면 겹침 기록의 history.back 이 조금 뒤에 옛 hash(#/my 등)로 되돌립니다.
+       *    그 back 이 끝난 다음에 탭을 옮겨야, 잠깐 뒤 원래 탭으로 돌아가는 일이 없습니다
+       *    (서랍 바로가기(drawerTab)와 같은 이유 — 320ms 뒤에 적용). */
+      if (kind === 'go') {
+        var go = b.getAttribute('data-go');
+        stop();
+        UI.closeSheet();
+        var goLater = root && root.setTimeout;
+        var goRun = function () {
+          if (go === 'racket') {
+            if (actions.setTab) actions.setTab('my');
+            if (BM.racketcustom && typeof BM.racketcustom.openSheet === 'function') {
+              try { BM.racketcustom.openSheet(ctx); } catch (e) { /* MY 탭으로 */ }
+            }
+            if (UI.toast) UI.toast('라켓 꾸미기에서 파츠를 골라 보세요');
+          } else {
+            if (actions.setTab) actions.setTab('matching');
+            if (ctx && typeof ctx.refresh === 'function') ctx.refresh();
+            if (UI.toast) UI.toast('매칭 탭에서 편지지를 열어 보세요');
+          }
+        };
+        if (typeof goLater === 'function') goLater.call(root, goRun, 320);
+        else goRun();
         return;
       }
 
@@ -999,6 +1181,16 @@
     altEarnRows: altEarnRows,
     altEarnHtml: altEarnHtml,
     altEarnText: altEarnText,
+    EARN_ROWS: EARN_ROWS,
+    SPEND_ROWS: SPEND_ROWS,
+    earnRows: earnRows,
+    earnRowsHtml: earnRowsHtml,
+    spendRows: spendRows,
+    spendRowsHtml: spendRowsHtml,
+    spendHeartsText: spendHeartsText,
+    spendLineText: spendLineText,
+    racketHeartRange: racketHeartRange,
+    chanceMeterText: chanceMeterText,
     syncText: syncText,
     freeText: freeText,
     freeDetail: freeDetail,

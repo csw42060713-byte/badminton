@@ -621,10 +621,13 @@ public final class WallpaperArt {
                 }
             }
             p.setStyle(Paint.Style.FILL);
-        } else if ("emerald_crest".equals(st)) {
+        } else if ("emerald_crest".equals(st) || "cobalt_crest".equals(st)) {
             /* bm-v1.178.0 — 에메랄드 크레스트: 짙은 에메랄드 방패 판 위에 화이트 테두리 + V자 날개 아크 두 겹.
              *  앱 미니 라켓·3D 텍스처와 같은 정규화 좌표(헤드 중심 0,0 · 반폭·반높이 1)를 씁니다.
              *  판은 에메랄드로 반투명하게 깔고(col), 흰 선은 고정 화이트로 얹습니다. */
+            /* bm-v1.199.0 — 코발트 크레스트는 판 색만 코발트로 바뀌고 모양은 같습니다.
+             *  밝은 선은 코발트 쪽이 아이스 실버(#E8F3FF), 에메랄드 쪽이 화이트민트(#E9FFF6)입니다. */
+            int crestLight = "cobalt_crest".equals(st) ? 0xFFE8F3FF : 0xFFE9FFF6;
             float cx = k.rx * 0.95f, cy = k.ry * 0.95f;
             float[][] plate = {
                     {-0.44f, -0.50f}, {0.44f, -0.50f}, {0.44f, -0.06f}, {0.30f, 0.20f},
@@ -641,7 +644,7 @@ public final class WallpaperArt {
             c.drawPath(path, p);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1f, k.rx * 0.028f));
-            p.setColor(withAlpha(0xFFE9FFF6, 245));
+            p.setColor(withAlpha(crestLight, 245));
             c.drawPath(path, p);
             /* V자 날개 아크 두 겹 — 위쪽이 길고 굵으며, 아래쪽은 짧게 받칩니다 */
             float[][] wings = {
@@ -652,7 +655,7 @@ public final class WallpaperArt {
             for (int i = 0; i < wings.length; i++) {
                 float[] w = wings[i];
                 p.setStrokeWidth(Math.max(1.2f, k.rx * 0.048f * (w[6] / 1.7f)));
-                p.setColor(withAlpha(0xFFE9FFF6, 245));
+                p.setColor(withAlpha(crestLight, 245));
                 path.reset();
                 path.moveTo(w[0] * cx, w[1] * cy);
                 path.lineTo(w[2] * cx, w[3] * cy);

@@ -1,0 +1,287 @@
+{
+ "mode": "local",
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.199.0",
+   "ok": true,
+   "detail": "bm-v1.199.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.199.0",
+   "ok": true,
+   "detail": "{'app': 'v1.199.0', 'push': 'v1.199.0', 'rev': '1.199.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261218-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261218-1']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.199.0(195)",
+   "ok": true,
+   "detail": "{'name': '1.199.0', 'code': 195}"
+  },
+  {
+   "name": "390 ⓪ 3D 쇼룸 코드에 cobalt_crest 가 실려 있다",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "390 log 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 matching 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 community 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 coach 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 my 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 ⓐ 하트 시트가 적립 2줄(출석·광고)과 함께 선다",
+   "ok": true,
+   "detail": "['checkin', 'ad']"
+  },
+  {
+   "name": "390 ⓐ 남은 무료 적립 횟수·쿨타임 한 줄이 보인다",
+   "ok": true,
+   "detail": "오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 지금 바로 볼 수 있어요"
+  },
+  {
+   "name": "390 ⓑ 하트를 쓰는 곳 3줄이 선다",
+   "ok": true,
+   "detail": "['match', 'gift', 'racket']"
+  },
+  {
+   "name": "390 ⓑ 값이 규칙과 같다(매칭 2❤ · 선물 1❤ · 라켓 1~7❤)",
+   "ok": true,
+   "detail": "{'match': '1:1 매칭 수락 2❤', 'gift': '하트 선물 1❤', 'racket': '커스텀 라켓 해금 1~7❤'}"
+  },
+  {
+   "name": "390 ⓑ 320px 에서도 줄이 잘리지 않고 44px 이상",
+   "ok": true,
+   "detail": "[{'k': 'match', 'h': 55, 'clip': False, 'dclip': False}, {'k': 'gift', 'h': 55, 'clip': False, 'dclip': False}, {'k': 'racket', 'h': 55, 'clip': False, 'dclip': False}]"
+  },
+  {
+   "name": "390 ⓑ 시트 안 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390}"
+  },
+  {
+   "name": "390 ⓒ 쿨타임 초가 1초마다 줄어든다",
+   "ok": true,
+   "detail": "{'t0': '오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 다음 광고까지 8초', 't1': '오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 다음 광고까지 6초'}"
+  },
+  {
+   "name": "390 ⓓ 라켓 줄 → 라켓 꾸미기 시트 · 하트 그대로",
+   "ok": true,
+   "detail": "{'open': True, 'text': '🏸 내 커스텀 라켓\\n📝 내 라켓 기록 없음\\n\\n📝 라켓과 줄 간 날짜를 적으면 교체 주기를 챙겨 드려요\\n\\n🔊\\n⛶\\n전체화면\\n🎮\\n내 라켓으로 3D 랠리 치기\\n3D 배드민턴 치기 · SMASH RALLY 3D\\n›\\n', 'heart': 3}"
+  },
+  {
+   "name": "390 ⓓ 매칭 줄 → 매칭 탭 · 시트 닫힘 · 하트 그대로",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'sheet': False, 'heart': 3, 'text': '🏸\\n조환비\\nC조\\n\\n복식 · 올라운드\\n\\n수정\\n\\n급수·종목·지역을 등록하면'}"
+  },
+  {
+   "name": "390 ⓓ MY 하트 카드 안내도 같은 값(테마 무료 포함)",
+   "ok": true,
+   "detail": "광고는 30초 간격 · 1:1 매칭 수락 2❤ · 하트 선물 1❤ · 커스텀 라켓 해금 1~7❤ · 테마는 모두 무료예요"
+  },
+  {
+   "name": "390 일지 저장 → 기록 +1 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "390 받은 요청 수락 → 대화방",
+   "ok": true,
+   "detail": "['room198han', 'req_in_19', 'fr_37']"
+  },
+  {
+   "name": "390 대화 열린 채 탭 이동 → 그 탭 화면 · 대화 닫힘",
+   "ok": true,
+   "detail": "{'chat_first': True, 'after': {'tab': 'community', 'open': False, 'dmHidden': True}}"
+  },
+  {
+   "name": "390 커뮤니티 글 올리기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 커뮤니티 내 글 삭제",
+   "ok": true,
+   "detail": "{'p0': 6, 'p1': 6}"
+  },
+  {
+   "name": "390 코치 소개 시트(경력·수상·한마디·피드백 예시)",
+   "ok": true,
+   "detail": "코치 소개\n🏸\n정훈 코치\n\n체육관 코치\n로그인 필요\n\nA조 · 복식 · 경기\n\n나래울 배드민턴장\n경기 화성 동탄\n\n경력\n지도 8년 · 전국 대회 출전 12회\n수상\n시·도 대회 단식 3위\n한마디\n풋워크와 네트 앞 기술을 한 달 단위로 잡아 드려요.\n\n피드백 예시\n예시\n\n코치 한 줄 피드백"
+  },
+  {
+   "name": "390 인스타 공유 카드 PNG 저장",
+   "ok": true,
+   "detail": "badminton-share-20261218-today.png"
+  },
+  {
+   "name": "390 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.199.0",
+   "ok": true,
+   "detail": "bm-v1.199.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.199.0",
+   "ok": true,
+   "detail": "{'app': 'v1.199.0', 'push': 'v1.199.0', 'rev': '1.199.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261218-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261218-1']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.199.0(195)",
+   "ok": true,
+   "detail": "{'name': '1.199.0', 'code': 195}"
+  },
+  {
+   "name": "320 ⓪ 3D 쇼룸 코드에 cobalt_crest 가 실려 있다",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "320 log 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 matching 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 community 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 coach 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 my 탭: 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 ⓐ 하트 시트가 적립 2줄(출석·광고)과 함께 선다",
+   "ok": true,
+   "detail": "['checkin', 'ad']"
+  },
+  {
+   "name": "320 ⓐ 남은 무료 적립 횟수·쿨타임 한 줄이 보인다",
+   "ok": true,
+   "detail": "오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 지금 바로 볼 수 있어요"
+  },
+  {
+   "name": "320 ⓑ 하트를 쓰는 곳 3줄이 선다",
+   "ok": true,
+   "detail": "['match', 'gift', 'racket']"
+  },
+  {
+   "name": "320 ⓑ 값이 규칙과 같다(매칭 2❤ · 선물 1❤ · 라켓 1~7❤)",
+   "ok": true,
+   "detail": "{'match': '1:1 매칭 수락 2❤', 'gift': '하트 선물 1❤', 'racket': '커스텀 라켓 해금 1~7❤'}"
+  },
+  {
+   "name": "320 ⓑ 320px 에서도 줄이 잘리지 않고 44px 이상",
+   "ok": true,
+   "detail": "[{'k': 'match', 'h': 55, 'clip': False, 'dclip': False}, {'k': 'gift', 'h': 55, 'clip': False, 'dclip': False}, {'k': 'racket', 'h': 55, 'clip': False, 'dclip': False}]"
+  },
+  {
+   "name": "320 ⓑ 시트 안 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320}"
+  },
+  {
+   "name": "320 ⓒ 쿨타임 초가 1초마다 줄어든다",
+   "ok": true,
+   "detail": "{'t0': '오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 다음 광고까지 8초', 't1': '오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 다음 광고까지 6초'}"
+  },
+  {
+   "name": "320 ⓓ 라켓 줄 → 라켓 꾸미기 시트 · 하트 그대로",
+   "ok": true,
+   "detail": "{'open': True, 'text': '🏸 내 커스텀 라켓\\n📝 내 라켓 기록 없음\\n\\n📝 라켓과 줄 간 날짜를 적으면 교체 주기를 챙겨 드려요\\n\\n🔊\\n⛶\\n전체화면\\n🎮\\n내 라켓으로 3D 랠리 치기\\n3D 배드민턴 치기 · SMASH RALLY 3D\\n›\\n', 'heart': 3}"
+  },
+  {
+   "name": "320 ⓓ 매칭 줄 → 매칭 탭 · 시트 닫힘 · 하트 그대로",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'sheet': False, 'heart': 3, 'text': '🏸\\n조환비\\nC조\\n\\n복식 · 올라운드\\n\\n수정\\n\\n급수·종목·지역을 등록하면'}"
+  },
+  {
+   "name": "320 ⓓ MY 하트 카드 안내도 같은 값(테마 무료 포함)",
+   "ok": true,
+   "detail": "광고는 30초 간격 · 1:1 매칭 수락 2❤ · 하트 선물 1❤ · 커스텀 라켓 해금 1~7❤ · 테마는 모두 무료예요"
+  },
+  {
+   "name": "320 일지 저장 → 기록 +1 · AI 카드",
+   "ok": true,
+   "detail": "{'n0': 12, 'n1': 13, 'ai': True}"
+  },
+  {
+   "name": "320 받은 요청 수락 → 대화방",
+   "ok": true,
+   "detail": "['room198han', 'req_in_19', 'fr_37']"
+  },
+  {
+   "name": "320 대화 열린 채 탭 이동 → 그 탭 화면 · 대화 닫힘",
+   "ok": true,
+   "detail": "{'chat_first': True, 'after': {'tab': 'community', 'open': False, 'dmHidden': True}}"
+  },
+  {
+   "name": "320 커뮤니티 글 올리기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 커뮤니티 내 글 삭제",
+   "ok": true,
+   "detail": "{'p0': 6, 'p1': 6}"
+  },
+  {
+   "name": "320 코치 소개 시트(경력·수상·한마디·피드백 예시)",
+   "ok": true,
+   "detail": "코치 소개\n🏸\n정훈 코치\n\n체육관 코치\n로그인 필요\n\nA조 · 복식 · 경기\n\n나래울 배드민턴장\n경기 화성 동탄\n\n경력\n지도 8년 · 전국 대회 출전 12회\n수상\n시·도 대회 단식 3위\n한마디\n풋워크와 네트 앞 기술을 한 달 단위로 잡아 드려요.\n\n피드백 예시\n예시\n\n코치 한 줄 피드백"
+  },
+  {
+   "name": "320 인스타 공유 카드 PNG 저장",
+   "ok": true,
+   "detail": "badminton-share-20261218-today.png"
+  },
+  {
+   "name": "320 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}

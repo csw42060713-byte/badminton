@@ -53,7 +53,7 @@
     eq(RC.normalizeCustom({ frame: 'forest', unlocked: ['frame:forest'] }).frame, 'forest', '연 뒤에는 그대로');
     /* 셀레스티얼 오팔(👑 최상위)은 여전히 맨 끝 */
     eq(list[list.length - 1].id, 'celestia', '셀레스티얼은 맨 끝 그대로');
-    eq(list[list.length - 3].id, 'forest', '포레스트 카본');                     /* bm-v1.198.0 — 코발트 카본이 뒤에 붙음 */
+    eq(list[list.length - 3].id, 'forest', '포레스트 카본');                     /* bm-v1.199.0 — 코발트 카본이 뒤에 붙음 */
     eq(list[list.length - 2].id, 'cobalt_carbon', '그 뒤에 코발트 카본');
     /* 기존 15종은 순서·가격 그대로 */
     var before = ['matte', 'carbon', 'white', 'navy', 'red', 'onyx', 'gold', 'ice', 'emerald',
@@ -71,10 +71,10 @@
     var RC = BM.racketcustom;
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 96, '파츠 92종(모션 5 포함)');
+    eq(total, 97, '파츠 92종(모션 5 포함)');
     eq(Object.keys(RC.BODIES).length, 4, '바디 4종');
     eq(RC.MOTIONS.length, 5, '모션 5종');
-    eq(total + Object.keys(RC.BODIES).length, 100, '앱 96품목');
+    eq(total + Object.keys(RC.BODIES).length, 101, '앱 96품목');
   });
 
   test('v1.170 2D: 미니 라켓(SVG)이 포레스트 카본을 숲빛 무광으로 그린다', function () {
@@ -126,9 +126,9 @@
   test('v1.170 SQL: heart-rpc-v1.170-all.sql — 앱 가격표 95품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.196-all.sql');
-    includes(sql, 'heart-rpc-v1.196-all.sql — bm-v1.196.0', '파일 머리');
-    includes(sql, '100품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.199-all.sql');
+    includes(sql, 'heart-rpc-v1.199-all.sql — bm-v1.199.0', '파일 머리');
+    includes(sql, '101품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -150,8 +150,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 100, '앱 96품목');
-    eq(Object.keys(db).length, 100, '서버 96품목');
+    eq(Object.keys(app).length, 101, '앱 96품목');
+    eq(Object.keys(db).length, 101, '서버 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -279,14 +279,14 @@
    * ========================================================= */
 
   test('v1.170 버전: sw · app · push · 3D rev · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.198.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.198.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.198.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.199.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.199.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.199.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.199.0'", '3D 모듈 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.198.0', 'TWA 이름');
-    eq(twa.appVersion, '1.198.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 194, 'TWA 코드(직전 165 + 1)');
+    eq(twa.appVersionName, '1.199.0', 'TWA 이름');
+    eq(twa.appVersion, '1.199.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 195, 'TWA 코드(직전 165 + 1)');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1170.test.js', '테스트 목록');
   });

@@ -82,10 +82,10 @@
     var RC = BM.racketcustom;
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 96, '파츠 92종(모션 포함)');
+    eq(total, 97, '파츠 92종(모션 포함)');
     eq(Object.keys(RC.BODIES).length, 4, '바디 4종');
     eq(RC.MOTIONS.length, 5, '모션 5종');
-    eq(total + Object.keys(RC.BODIES).length, 100, '앱 96품목');
+    eq(total + Object.keys(RC.BODIES).length, 101, '앱 96품목');
   });
 
   test('v1.158 2D: 미니 라켓(SVG)이 네온 오렌지 줄을 그린다', function () {
@@ -135,9 +135,9 @@
   test('v1.158 SQL: heart-rpc-v1.158-all.sql — 앱 가격표 93품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.196-all.sql');
-    includes(sql, 'heart-rpc-v1.196-all.sql — bm-v1.196.0', '파일 머리');
-    includes(sql, '100품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.199-all.sql');
+    includes(sql, 'heart-rpc-v1.199-all.sql — bm-v1.199.0', '파일 머리');
+    includes(sql, '101품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -159,8 +159,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 100, '앱 96품목');
-    eq(Object.keys(db).length, 100, '서버 96품목');
+    eq(Object.keys(app).length, 101, '앱 96품목');
+    eq(Object.keys(db).length, 101, '서버 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -343,15 +343,15 @@
    * ========================================================= */
 
   test('v1.158 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.198.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.198.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.198.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.199.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.199.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.199.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.199.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261218-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.198.0', 'TWA 이름');
-    eq(twa.appVersion, '1.198.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 194, 'TWA 코드');
+    eq(twa.appVersionName, '1.199.0', 'TWA 이름');
+    eq(twa.appVersion, '1.199.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 195, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1158.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '20261209-6', 'sw 이력의 스타일 캐시 키');

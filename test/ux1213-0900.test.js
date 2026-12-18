@@ -75,9 +75,9 @@
 
   test('v1.178 파츠: 에메랄드 크레스트(레어 ❤2 · 에메랄드 방패 + 화이트 V자 날개 아크)가 스텐실 10번째로 더해졌다', function () {
     var list = RC.itemsOf('stencil');
-    eq(list.length, 10, '스텐실 10종');
+    eq(list.length, 11, '스텐실 10종');
     eq(list.map(function (it) { return it.id; }).join(','),
-      'none,x,bolt,crown,shuttle,star,wing,feather,starcrown,emerald_crest', '순서(기존 스텐실은 그대로, 새 스텐실은 맨 뒤)');
+      'none,x,bolt,crown,shuttle,star,wing,feather,starcrown,emerald_crest,cobalt_crest', '순서(기존 스텐실은 그대로, 새 스텐실은 맨 뒤)');
     var it = RC.itemOf('stencil', 'emerald_crest');
     ok(it, 'emerald_crest 파츠');
     eq(it.name, '에메랄드 크레스트', '이름');
@@ -108,9 +108,9 @@
   test('v1.178 파츠: 앱 전체 98품목 (파츠 93 + 바디 4)', function () {
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (k) { parts += RC.PARTS[k].items.length; });
-    eq(parts, 96, '파츠 94종(모션 5 포함)');
+    eq(parts, 97, '파츠 94종(모션 5 포함)');
     eq(RC.MOTIONS.length, 5, '모션 5종 그대로');
-    eq(parts + Object.keys(RC.BODIES).length, 100, '앱 99품목');
+    eq(parts + Object.keys(RC.BODIES).length, 101, '앱 99품목');
   });
 
   test('v1.178 2D: 미니 라켓(SVG)이 에메랄드 방패 판·화이트 테두리·V자 날개 아크를 그린다', function () {
@@ -148,15 +148,15 @@
   test('v1.178 3D: 쇼룸 텍스처가 방패 판 + 흰 V자 날개로 그리고, 두 색·같은 좌표를 받는다', function () {
     if (!hasNode) return;
     var r3 = readRoot('js/racket3d.js');
-    includes(r3, "} else if (id === 'emerald_crest') {", '3D 스텐실 텍스처 가지');
-    includes(r3, "var ecIt = REc && REc.itemOf ? REc.itemOf('stencil', 'emerald_crest') : null;", '화이트 보조색을 파츠에서 읽는다');
+    includes(r3, "} else if (id === 'emerald_crest' || id === 'cobalt_crest') {", '3D 스텐실 텍스처 가지');
+    includes(r3, "var ecIt = REc && REc.itemOf ? REc.itemOf('stencil', id) : null;", '화이트 보조색을 파츠에서 읽는다');
     includes(r3, 'if (REc && REc.EMERALD_CREST) crest = REc.EMERALD_CREST;', '같은 좌표 한 벌을 쓴다');
     includes(r3, 'var ck3 = { cx: 128, cy: 128, wx: 112, wy: 120 };', '텍스처 크기로 키우는 자');
     includes(r3, 'g.globalAlpha = 0.86;', '판은 살짝 비치게');
     /* 3D 텍스처가 없는 환경의 라켓 그림 — 같은 방패·날개 */
     var rc = readRoot('js/racketcustom.js');
     includes(rc, 'var EMERALD_CREST = {', '좌표 한 벌');
-    includes(rc, "} else if (id === 'emerald_crest') {", '소프트웨어 3D 스텐실 가지');
+    includes(rc, "} else if (id === 'emerald_crest' || id === 'cobalt_crest') {", '소프트웨어 3D 스텐실 가지');
     includes(rc, 'function crestPt(p, k)', '좌표 변환 함수');
     /* 기존 3D 스텐실 가지는 그대로 */
     ["'x'", "'bolt'", "'crown'", "'star'", "'starcrown'", "'shuttle'", "'wing'", "'feather'"].forEach(function (id) {
@@ -176,10 +176,10 @@
     var art = readRoot('android-wallpaper/v14/WallpaperArt.java');
     includes(art, '"emerald_crest".equals(st)', 'Java 그림 가지');
     includes(art, 'int col = k.stencilColor == 0 ? 0xFFF2C14E : k.stencilColor;', '그림도 대표색을 쓴다');
-    includes(art, 'p.setColor(withAlpha(0xFFE9FFF6, 245));', '화이트 테두리·날개 색');
+    includes(art, 'withAlpha(crestLight, 245)', '밝은 테두리·날개 색');
     includes(art, 'float[][] wings = {', 'V자 날개 좌표');
     var jt = readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java');
-    includes(jt, 'WallpaperConfig.STENCIL_PRESETS.length == 10', 'Java 시험도 10종');
+    includes(jt, 'WallpaperConfig.STENCIL_PRESETS.length == 11', 'Java 시험도 10종');
     includes(jt, 'WallpaperConfig.parse("{\\"stencil\\":\\"emerald_crest\\"}").stencilColor, 0xFF1E7F5C', 'Java 시험 팔레트');
     /* 웹과 Java 목록 순서가 같아야 같은 자리에서 찾습니다 */
     var at = java.indexOf('STENCIL_PRESETS = {');
@@ -192,9 +192,9 @@
 
   test('v1.178 SQL: heart-rpc-v1.196-all.sql 이 앱 가격표 98품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.196-all.sql');
-    includes(sql, 'heart-rpc-v1.196-all.sql — bm-v1.196.0', '파일 머리');
-    includes(sql, '100품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.199-all.sql');
+    includes(sql, 'heart-rpc-v1.199-all.sql — bm-v1.199.0', '파일 머리');
+    includes(sql, '101품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -218,8 +218,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 100, '앱 99품목');
-    eq(Object.keys(db).length, 100, '서버 98품목');
+    eq(Object.keys(app).length, 101, '앱 99품목');
+    eq(Object.keys(db).length, 101, '서버 98품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -313,14 +313,14 @@
 
   test('v1.178 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.198.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.198.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.198.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.198.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261217-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.199.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.199.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.199.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.199.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261218-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.198.0', 'TWA 이름');
-    eq(twa.appVersionCode, 194, 'TWA 코드');
+    eq(twa.appVersionName, '1.199.0', 'TWA 이름');
+    eq(twa.appVersionCode, 195, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1213-0900.test.js', '테스트 목록');
   });
