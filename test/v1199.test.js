@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1199.test.js — bm-v1.199.0 (2026-12-18 아침 · 09:00 정기 코드 수정)
+ * test/v1199.test.js — bm-v1.200.0 (2026-12-18 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) 하트 충전 시트(openHeartSheet) 적립 줄 — 출석·광고 두 줄을 데이터 배열(EARN_ROWS) 하나와
@@ -235,17 +235,17 @@
   /* ---------- 6. 버전 동기화 ---------- */
   test('v1.199 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.199.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.199.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.199.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.199.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261218-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.200.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.200.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.200.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.200.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261218-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.199.0', 'TWA 버전');
-    eq(twa.appVersionCode, 195, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.199.0', 'README');
+    eq(twa.appVersionName, '1.200.0', 'TWA 버전');
+    eq(twa.appVersionCode, 196, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.200.0', 'README');
     includes(readRoot('test/run.js'), "'test/v1199.test.js'", '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261218-1', '서비스워커 이력');
+    includes(readRoot('sw.js'), 'v=20261218-2', '서비스워커 이력');
   });
 
   test('v1.199 배선: 로컬·라이브 점검 스크립트와 캡처 스크립트가 저장소에 있다', function () {
