@@ -1,5 +1,27 @@
 # 배드민턴 앱 아이디어 노트
 
+## 2026-12-20 (07:00 아침 구상 · 오전 9시 코드 수정용)
+
+지금 상태: `bm-v1.203.0`(`f44c940f` — 배드민턴 AI `서브·3구 주도권` 및 `발목 염좌 예방·균형 훈련` 2종 추가, 단위 3,627/3,627·로컬 74/74·라이브 76/76 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.6`(`1297f50` / `64a34b4` — 야간 3차 다듬기: 사이드 샤세 무릎 굽힘 개선·백핸드 드롭/스매시·대각 런지 교정, `verify` 35/35·`qa1261` 19/19·`daily` 14/14 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건), 폰 바탕화면 APK v2(`shuttlix-wallpaper-v2-clean.apk`)는 실기기 확인 대기.
+
+### 1순위 [Day 31 코딩 팁 적용 × 사용성·수익화 동선] URL 해시(`#/탭`) ↔ `setTab` 양방향 동기화
+- **배경**: 어제(12-19) 저녁 도착한 Day 31 코딩 팁(`탭 전환을 변수에만 두지 않고 URL 해시 #/matching 등에 함께 적어 새로고침·뒤로 가기 시 첫 화면으로 튕기지 않게 하는 습관`)을 적용할 차례. 현재 `js/store.js`의 `setTab`은 `state.ui.tab`만 바꾸고 URL 해시를 기록하지 않아, 매칭·커뮤니티·마이 탭에서 새로고침하면 무조건 첫 화면으로 튕김.
+- **작업**:
+  1. `js/store.js`의 `setTab`에서 `history.replaceState`로 `#/log`·`#/matching`·`#/community`·`#/coach`·`#/my` 등 유효 탭 해시를 기록하고, 앱 초기 로드·`hashchange` 시 해당 탭으로 복원.
+  2. **필수 안전 가드**: `auth.js` OAuth 콜백 해시(`access_token`, `error`, `refresh_token`)는 건드리지 않고 무시, `ui.js`의 오버레이 뒤로 가기(`bmOverlay`) 스택과 충돌하지 않게 `replaceState` 사용.
+  3. 390×844·320×568에서 각 탭 새로고침 유지와 `#/matching`·`#/my`(하트 지갑 진입 동선) 직접 열기 동작 검증.
+
+### 2순위 [커스텀 라켓 103품목 × 크림슨 세트 확장] 신규 프레임 `크림슨 카본(crimson_carbon)` 추가 & `heart-rpc-v1.204-all.sql` 갱신
+- **배경**: 코발트 5종 세트(`cobalt_carbon`·`cobalt`·`cobalt_towel`·`cobalt_crest`·`cobalt_wing`)는 완성됨. 반면 기존 `crimson` 스트링·그립과 짝을 맞출 프레임이 아직 없어, 짙은 크림슨 무광 카본 프레임 `crimson_carbon`('크림슨 카본', `#9e1f24`, shine `#ffd0d2`, 3❤ 에픽)을 추가해 레드/블랙 세트 선택지를 넓히고 전체 **103품목**으로 확장.
+- **작업**:
+  1. `js/racketcustom.js`·`js/racket3d.js`·2D 미니 라켓·공유/영상 카드(`sharecard.js`/`sharevideo.js`)·`android-wallpaper` Java 두 벌에 `crimson_carbon` 동시 반영.
+  2. `supabase/heart-rpc-v1.204-all.sql`(103:103 일치) 생성.
+
+### 3순위 [3D 게임 × 셔틀릭스 파츠 1:1 동기화] `SMASH RALLY 3D`에 `crimson_carbon` 프레임 동기화
+- **배경**: `SMASH RALLY 3D`에서도 커스텀 라켓 파츠가 1:1로 연동되도록 `js/config.js` `PARTS.frame`에 `crimson_carbon`을 함께 반영.
+- **작업**:
+  1. `work/badminton-rally-3d/badminton-rally-3d/js/config.js`에 `crimson_carbon` 추가 후 `verify-v1280`·`qa1261`·`daily1272` 회귀 통과 및 배포.
+
 ## 2026-12-19 (07:00 아침 구상 · 오전 9시 코드 수정용)
 
 지금 상태: `bm-v1.200.0`(`95a63ca4` — 배드민턴 AI `드라이브·백핸드 전환` 및 `백핸드 엘보·어깨 보호` 2종 추가, 단위 3,576/3,576·로컬 62/62·라이브 64/64 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.4`(`51fc0eb` — 언더·하이클리어·백핸드·사이드 샤세 교정 및 해변 스킨 낙하지점 링 대비 보강, `verify` 35/35·`qa1261` 19/19·`daily` 14/14 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건), 폰 바탕화면 APK v2(`shuttlix-wallpaper-v2-clean.apk`)는 실기기 확인 대기.
