@@ -1350,7 +1350,17 @@
  *      라운드 더 헤드·백핸드 푸시/드라이브 대체 + 리버스 손목컬·전완 스트레칭 루틴.
  *   두 카드 모두 일지 AI '자세히 보기' 안 네트 그립 바로 뒤에 접힌 카드로 붙습니다.
  *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261218-2). */
-var VERSION = 'bm-v1.200.0';
+/* bm-v1.201.0 (2026-12-19 아침 · Day 30 하트 상태 한곳 관리 + 코발트 윙 102품목)
+ *   ① 하트 상태 요약 한곳 관리(Day 30 Single Source of Truth) — js/ads.js 의 heartSummary(storeOrHearts)가
+ *      잔액(balance) · 매칭 수락 비용(matchCost) · 남은 광고 횟수(adRemaining) · 출석 가능 여부(canCheckIn) ·
+ *      남은 무료 적립 횟수·하트(freeChancesLeft·freeHeartsLeft) · 지금 광고 가능 여부(canWatchAd) ·
+ *      다음 광고까지 남은 초(cooldownLeft) · canAfford(n) · shortOf(n) 을 한 벌로 계산합니다.
+ *      매칭 탭(하트 잔액 7곳) · MY 하트 카드 · 라켓 꾸미기 · 충전 시트가 각자 숫자를 세지 않고 이 하나만 읽습니다.
+ *   ② 커스텀 라켓 새 참 '코발트 윙(cobalt_wing)' 2❤ 레어 — 짙은 코발트 메탈 태그(#1e4fa3) + 아이스 실버
+ *      깃털 날개(#e8f3ff). 2D 미니 라켓·공유 카드·3D 쇼룸·폰 바탕화면(Java 두 벌)까지 반영해
+ *      파츠 98 + 바디 4 = 102품목(supabase/heart-rpc-v1.201-all.sql 도 102품목).
+ *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261219-1). */
+var VERSION = 'bm-v1.201.0';
 var SHELL = [
   './',
   './index.html',

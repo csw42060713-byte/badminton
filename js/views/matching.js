@@ -243,11 +243,27 @@
   }
 
   /* ---------- 목록 카드 ---------- */
+  /* bm-v1.201.0 (Day 30) — 하트 숫자는 js/ads.js heartSummary 한곳에서만 셉니다.
+   *  · 예전에는 이 파일에서만 잔액을 7번 읽고, 화면마다 '몇 개 부족'을 따로 계산했습니다.
+   *  · ads 모듈을 못 읽은 아주 오래된 캐시에서도 화면이 멈추지 않게 같은 값을 그대로 세는 대비책만 둡니다. */
+  function heartSummaryOf(src) {
+    if (BM.ads && typeof BM.ads.heartSummary === 'function') return BM.ads.heartSummary(src);
+    var st = (src && src.state) || src || {};
+    var h = (st.data && st.data.hearts) || st.hearts || st || {};
+    var cost = Math.max(1, Number(D.HEART_RULES.MATCH_COST) || 2);
+    var gift = Math.max(1, Number(D.HEART_RULES.GIFT_COST) || 1);
+    var bal = Math.max(0, Number(h.balance) || 0);
+    return {
+      balance: bal, matchCost: cost, giftCost: gift,
+      canAfford: function (n) { return bal >= Math.max(0, Number(n) || cost); },
+      shortOf: function (n) { return Math.max(0, (Math.max(0, Number(n) || cost)) - bal); }
+    };
+  }
+
   function heartBuyText(state) {
-    var hearts = state.data.hearts || {};
-    var cost = D.HEART_RULES.MATCH_COST;
-    var balance = hearts.balance || 0;
-    return { cost: cost, balance: balance, short: balance < cost };
+    var sum = heartSummaryOf(state);
+    var cost = sum.matchCost;
+    return { cost: cost, balance: sum.balance, short: !sum.canAfford(cost) };
   }
   /* bm-v1.80.0 — 다른 사람의 커스텀 라켓 한 자루 (급수·지역 옆에 작게)
    *  bm-v1.87.0 — 탭하면 그 사람 라켓 구경 시트(응원 · 1:1 매칭)로 이어집니다 */
@@ -848,12 +864,12 @@
     var st = statusOf(state, p);
     var mp = myProfile(state);
     var scored = D.matchScore(mp, p, mp);
-    var hearts = state.data.hearts || { balance: 0, matchCost: D.HEART_RULES.MATCH_COST };
-    var cost = D.HEART_RULES.MATCH_COST;
-    var balance = hearts.balance || 0;
+    var sum = heartSummaryOf(state);
+    var cost = sum.matchCost;
+    var balance = sum.balance;
     var key = U.esc(p.userKey);
     var sent = st.mine && st.mine.status !== '거절' && st.mine.status !== '취소' ? st.mine : null;
-    var short = balance < cost;
+    var short = !sum.canAfford(cost);
     var canRequest = !st.incoming && !st.canChat && !sent;
     /* 편지지 형식을 꺼 둔 사람은 한마디만 적어 바로 보내는 일반 요청 카드로 */
     var letterOn = !(state.prefs && state.prefs.letter === false);
@@ -981,8 +997,9 @@
   /* 봉투 모양 미리보기 — 적는 즉시 미리보기에 반영됩니다. */
   function letterComposeBody(state, p, note) {
     var me = myProfile(state);
-    var cost = D.HEART_RULES.MATCH_COST;
-    var balance = (state.data.hearts && state.data.hearts.balance) || 0;
+    var sum = heartSummaryOf(state);
+    var cost = sum.matchCost;
+    var balance = sum.balance;
     var key = U.esc(p.userKey);
     return '<div class="env" data-env>' +
       '<div class="env__top"><span class="env__stamp">매칭 요청</span>' +
@@ -1102,8 +1119,8 @@
         onContinue: function () { cheerSend(ctx, p, opts); }
       });
     }
-    var hearts = (ctx.store.state.data && ctx.store.state.data.hearts) || {};
-    if ((hearts.balance || 0) < need) { charge(); return null; }
+    /* bm-v1.201.0 — 잔액 판단도 heartSummary 한곳에서(예전에는 이 자리에서만 잔액을 셈) */
+    if (!heartSummaryOf(ctx.store.state).canAfford(need)) { charge(); return null; }
     var r = ctx.actions.giftHeart(p.userKey);
     return U.when(r, function (res) {
       res = res || { ok: false, reason: 'error' };
@@ -1496,9 +1513,9 @@
    * 매칭뿐 아니라 하트 선물·유료 테마·프레임/배지 해금에서도 같은 시트가 열립니다. */
   function openHeartSheet(ctx, backKey, opts) {
     opts = opts || {};
-    var hearts = (ctx.store.state.data && ctx.store.state.data.hearts) || {};
-    var balance = hearts.balance || 0;
-    var need = Math.max(1, Math.round(Number(opts.need) || D.HEART_RULES.MATCH_COST));
+    var sum = heartSummaryOf(ctx.store.state);
+    var balance = sum.balance;
+    var need = Math.max(1, Math.round(Number(opts.need) || sum.matchCost));
     var back = backKey || '';
     var p = back ? profileOf(ctx.store.state, back) : null;
     var short = Math.max(0, need - balance);
@@ -1527,16 +1544,16 @@
   /* ---------- 내 매칭 카드 ---------- */
   function myCardSig(state) {
     var mp = myProfile(state);
-    return [state.data.hearts ? state.data.hearts.balance : 0, mp.level, mp.discipline,
+    return [heartSummaryOf(state).balance, mp.level, mp.discipline,
       mp.region, D.normalizeGender(mp.gender), (state.me && state.me.nick) || ''].join('|');
   }
 
   function myCardInner(state) {
     var mp = myProfile(state);
     var me = state.me || {};
-    var hearts = state.data.hearts || { balance: 0 };
-    var balance = hearts.balance || 0;
-    var cost = D.HEART_RULES.MATCH_COST;
+    var sum = heartSummaryOf(state);
+    var balance = sum.balance;
+    var cost = sum.matchCost;
     var ready = !!(mp.level && mp.discipline && mp.region);
     var meta = [D.normalizeGender(mp.gender) === '비공개' ? '' : D.normalizeGender(mp.gender),
       mp.discipline, D.normalizeStyle(mp.style), mp.region].filter(Boolean);

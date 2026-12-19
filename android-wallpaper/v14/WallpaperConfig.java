@@ -458,6 +458,8 @@ public final class WallpaperConfig {
         CHARMS.put("bolt_tag", 0xFFF2C14E);
         /* bm-v1.174.0 — 에메랄드 윙: 대표색은 에메랄드 태그, 화이트 깃털(WallpaperArt 고정색) */
         CHARMS.put("wing_tag", 0xFF1E7F5C);
+        /* bm-v1.201.0 — 코발트 윙: 대표색은 코발트 태그, 아이스 실버 깃털(WallpaperArt 가 파츠 색으로 그림) */
+        CHARMS.put("cobalt_wing", 0xFF1E4FA3);
 
             /* 그립 감김 결 — 웹앱 PARTS.grip 의 weave 값 */
         GRIP_WEAVE.put("towel", "towel");
@@ -565,7 +567,8 @@ public final class WallpaperConfig {
             {"none", "없음"}, {"medal", "체전 메달"}, {"attend30", "30일 출석"},
             {"streak", "연속 7일"}, {"ace", "에이스"}, {"pearl", "심해 진주"},
             {"comet", "프리즘 코멧"}, {"goldshuttle", "골드 셔틀 참"},
-            {"bolt_tag", "번개 태그"}, {"wing_tag", "에메랄드 윙"}
+            {"bolt_tag", "번개 태그"}, {"wing_tag", "에메랄드 윙"},
+            {"cobalt_wing", "코발트 윙"}
     };
     public static final String[][] STENCIL_PRESETS = {
             {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},

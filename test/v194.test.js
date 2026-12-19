@@ -186,7 +186,7 @@
   test('v1.94 셔틀: 공개 API 로 셔틀 모델을 그대로 만들 수 있다', function () {
     eq(typeof R3.buildShuttle, 'function', 'buildShuttle 공개');
     eq(typeof R3.brokenStringPlan, 'function', 'brokenStringPlan 공개');
-    eq(R3.rev, '1.200.0', '3D 모듈 리비전');
+    eq(R3.rev, '1.201.0', '3D 모듈 리비전');
   });
 
   /* ============================================================
@@ -317,14 +317,14 @@
 
   test('v1.94 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.200.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.200.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.200.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261218-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.201.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.201.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.201.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261219-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.200.0', 'TWA 이름');
-    eq(twa.appVersion, '1.200.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 196, 'TWA 코드');
+    eq(twa.appVersionName, '1.201.0', 'TWA 이름');
+    eq(twa.appVersion, '1.201.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 197, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v194.test.js', '테스트 목록');
   });

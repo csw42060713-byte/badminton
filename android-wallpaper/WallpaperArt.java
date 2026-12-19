@@ -1151,16 +1151,19 @@ public final class WallpaperArt {
             p.setColor(withAlpha(0xFFFFF3C4, 150));
             r.set(-4.2f, -3.8f, -3.5f, 6.0f);
             c.drawRoundRect(r, 0.6f, 0.6f, p);
-        } else if ("wing_tag".equals(id)) {
+        } else if ("wing_tag".equals(id) || "cobalt_wing".equals(id)) {
             /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 메탈 태그 위에 화이트 깃털 세 장씩.
              *  · 고리 → 태그(세로로 긴 카드) → 흰 깃 여섯 장. 미니 라켓(js/racketcustom.js)과 같은 비율입니다. */
-            int feather = 0xFFE9FFF6;
+            /* bm-v1.201.0 — 코발트 윙은 같은 모양에 태그 코발트(#1e4fa3) · 깃 아이스 실버(#e8f3ff)입니다.
+             *  단색 설정창이 보내는 charmColor 는 태그 대표색이므로, 깃은 여기서 파츠별로 정합니다. */
+            int feather = "cobalt_wing".equals(id) ? 0xFFE8F3FF : 0xFFE9FFF6;
+            int tagEdge = "cobalt_wing".equals(id) ? 0xFF0E2A5C : 0xFF0E4534;
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1.1f);
             p.setColor(col);
             c.drawCircle(0f, -6.2f, 1.4f, p);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(withAlpha(0xFF0E4534, 235));
+            p.setColor(withAlpha(tagEdge, 235));
             r.set(-4.3f, -5.6f, 4.3f, 6.6f);
             c.drawRoundRect(r, 2.4f, 2.4f, p);
             r.set(-3.8f, -5.1f, 3.8f, 6.1f);

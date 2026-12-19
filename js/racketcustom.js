@@ -207,7 +207,13 @@
         /* bm-v1.174.0 — 에메랄드 윙: 짙은 에메랄드 메탈 태그에 화이트 깃털 날개가 좌우로 뻗은 참(레어 2❤)
          *  · color 는 에메랄드 태그, color2 는 화이트 깃털 — 3D 쇼룸은 두 색을 모두 쓰고,
          *    2D 미니 라켓·공유 카드·바탕화면(단색 태그)은 에메랄드를 대표색으로 씁니다. */
-        { id: 'wing_tag', name: '에메랄드 윙', color: '#1e7f5c', color2: '#e9fff6', heart: 2, rarity: 'rare', note: '에메랄드 메탈 태그에 화이트 깃털 날개' }
+        { id: 'wing_tag', name: '에메랄드 윙', color: '#1e7f5c', color2: '#e9fff6', heart: 2, rarity: 'rare', note: '에메랄드 메탈 태그에 화이트 깃털 날개' },
+        /* bm-v1.201.0 — 코발트 윙: 짙은 코발트 메탈 태그에 아이스 실버 깃털 날개가 좌우로 뻗은 참(레어 2❤)
+         *  · 모양은 에메랄드 윙과 같은 한 벌 좌표(태그 · 고리 · 깃 여섯 장)를 쓰고 색만 바꿉니다.
+         *  · color 는 코발트 태그(#1e4fa3), color2 는 아이스 실버 깃털(#e8f3ff) — 3D 쇼룸은 두 색을 모두 쓰고,
+         *    2D 미니 라켓·공유 카드·바탕화면(단색 태그)은 코발트를 대표색으로 씁니다.
+         *  · 코발트 카본 프레임 · 코발트 타월 그립 · 코발트 블루 거트 · 코발트 크레스트와 코발트 4종 세트. */
+        { id: 'cobalt_wing', name: '코발트 윙', color: '#1e4fa3', color2: '#e8f3ff', heart: 2, rarity: 'rare', note: '코발트 메탈 태그에 아이스 실버 깃털 날개' }
       ]
     },
     /* 색이 아니라 '연출' — 3D 라켓 캔버스에서 움직입니다 */
@@ -919,18 +925,25 @@
 
   /* ---------- 하트 잔액 (bm-v1.84.0 — 포인트 폐지) ----------
    * 앱 전체와 같은 원장(store.state.data.hearts)을 그대로 읽습니다.
-   * 화면은 '보유 하트 ❤ N'과 '부족하면 출석·광고로 충전'만 보여 줍니다. */
+   * 화면은 '보유 하트 ❤ N'과 '부족하면 출석·광고로 충전'만 보여 줍니다.
+   *  · bm-v1.201.0 (Day 30) — 잔액도 js/ads.js heartSummary 한곳에서만 셉니다(시트·매칭·MY 와 같은 숫자). */
   function heartNow(state) {
+    if (BM.ads && typeof BM.ads.heartSummary === 'function') {
+      return Math.max(0, Number(BM.ads.heartSummary(state).balance) || 0);
+    }
     var h = state && state.data && state.data.hearts;
     return Math.max(0, Number(h && h.balance) || 0);
   }
 
   /* 오늘 광고 상태 — 남은 횟수·쿨타임을 지금 시각으로 다시 계산합니다 (bm-v1.112.0)
    *  · '하트 N개 부족 · 광고 M번 보면 바로 해금 (오늘 K/5회 남음)' 줄이
-   *    파츠 카드·모션 칩·충전 시트에서 같은 숫자를 쓰도록 한 곳에서 꺼내 씁니다. */
+   *    파츠 카드·모션 칩·충전 시트에서 같은 숫자를 쓰도록 한 곳에서 꺼내 씁니다.
+   *  · bm-v1.201.0 — heartSummary 가 정한 값을 그대로 받습니다. */
   function statusNow(state) {
-    if (!BM.ads || typeof BM.ads.getStatus !== 'function') return null;
-    return BM.ads.getStatus(state && state.data && state.data.hearts);
+    if (!BM.ads) return null;
+    if (typeof BM.ads.heartSummary === 'function') return BM.ads.heartSummary(state);
+    if (typeof BM.ads.getStatus === 'function') return BM.ads.getStatus(state && state.data && state.data.hearts);
+    return null;
   }
 
   /* 오늘 새로 모은 것 — 포인트가 없어져 화면의 '+P' 표시는 더 쓰지 않습니다 */
@@ -1256,13 +1269,15 @@
         '<rect x="36.1" y="62.2" width="7.8" height="9" rx="2.1" fill="' + col + '" fill-opacity="0.92" stroke="#8a5a12" stroke-width="0.7"/>' +
         '<path d="M41.6 63.3L38.1 67.3H40.2L38.7 70.5L42.4 66.4H40.3Z" fill="' + boltLime + '" stroke="none"/>' +
         '<path d="M37.4 63.4L37.4 70" stroke="#fff3c4" stroke-width="0.8" opacity="0.55"/>';
-    } else if (id === 'wing_tag') {
-      /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 메탈 태그 + 좌우로 뻗은 화이트 깃털 세 장씩 + 고리.
+    } else if (id === 'wing_tag' || id === 'cobalt_wing') {
+      /* bm-v1.174.0 — 에메랄드 윙 / bm-v1.201.0 — 코발트 윙:
+       * 메탈 태그 + 좌우로 뻗은 깃털 세 장씩 + 고리. 모양은 같고 태그·깃 색만 파츠에서 읽습니다.
        *  · 태그는 오른쪽(40~44)으로 조금 비켜 세워 왼쪽 깃털이 그립(28.6~35.4)을 덮지 않게 합니다.
        *  · 깃털 좌표는 캔버스(drawRacket)·3D 텍스처 없는 라켓 그림과 같은 도형입니다. */
-      var wingWhite = (itemOf('charm', 'wing_tag') || {}).color2 || '#e9fff6';
+      var wingWhite = (itemOf('charm', id) || {}).color2 || '#e9fff6';
+      var wingEdge = id === 'cobalt_wing' ? '#0e2a5c' : '#0e4534';
       s += '<circle cx="41" cy="62.4" r="1.15" fill="none" stroke="' + col + '" stroke-width="1.1"/>' +
-        '<rect x="37.6" y="63.1" width="6.8" height="8.6" rx="2" fill="' + col + '" fill-opacity="0.95" stroke="#0e4534" stroke-width="0.7"/>' +
+        '<rect x="37.6" y="63.1" width="6.8" height="8.6" rx="2" fill="' + col + '" fill-opacity="0.95" stroke="' + wingEdge + '" stroke-width="0.7"/>' +
         '<path d="M39.2 64.2L39.2 70.6" stroke="#ffffff" stroke-width="0.8" opacity="0.4"/>' +
         '<g stroke="' + wingWhite + '" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M37.8 65.6L34 62.6"/><path d="M37.7 67.2L33.6 66.6"/><path d="M37.8 68.8L34.2 70.6"/>' +
@@ -1783,13 +1798,14 @@
         g.moveTo(41.6, 63.3); g.lineTo(38.1, 67.3); g.lineTo(40.2, 67.3);
         g.lineTo(38.7, 70.5); g.lineTo(42.4, 66.4); g.lineTo(40.3, 66.4);
         g.closePath(); g.fill();
-      } else if (ch === 'wing_tag') {
-        /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 태그 + 화이트 깃털 세 장씩 (미니 라켓 SVG 와 같은 좌표) */
-        var wingC = (itemOf('charm', 'wing_tag') || {}).color2 || '#e9fff6';
+      } else if (ch === 'wing_tag' || ch === 'cobalt_wing') {
+        /* bm-v1.174.0 에메랄드 윙 / bm-v1.201.0 코발트 윙 — 메탈 태그 + 깃털 세 장씩 (미니 라켓 SVG 와 같은 좌표) */
+        var wingC = (itemOf('charm', ch) || {}).color2 || '#e9fff6';
+        var wingEdgeC = ch === 'cobalt_wing' ? '#0e2a5c' : '#0e4534';
         g.beginPath(); g.arc(41, 62.4, 1.15, 0, Math.PI * 2); g.stroke();
         roundRectPath(g, 37.6, 63.1, 6.8, 8.6, 2);
         g.fill();
-        g.strokeStyle = '#0e4534'; g.lineWidth = 0.7;
+        g.strokeStyle = wingEdgeC; g.lineWidth = 0.7;
         g.beginPath(); roundRectPath(g, 37.6, 63.1, 6.8, 8.6, 2); g.stroke();
         g.strokeStyle = wingC; g.lineWidth = 1.15;
         if ('lineCap' in g) g.lineCap = 'round';
@@ -2695,8 +2711,8 @@
       T.forEach(function (p) { out.push({ x: cx + p[0], y: cy + p[1], z: z }); });
       return out;
     }
-    if (kind === 'wing_tag') {
-      /* bm-v1.174.0 — 에메랄드 윙: 번개 태그보다 폭이 조금 좁은 메탈 태그(세로가 긴 카드 모양) */
+    if (kind === 'wing_tag' || kind === 'cobalt_wing') {
+      /* bm-v1.174.0 — 에메랄드 윙 / bm-v1.201.0 — 코발트 윙: 번개 태그보다 폭이 조금 좁은 메탈 태그(세로가 긴 카드 모양) */
       var wCorner = r * 0.42, wHalf = r * 0.79, wHg = r;
       [
         [-wHalf + wCorner, -wHg], [wHalf - wCorner, -wHg], [wHalf, -wHg + wCorner], [wHalf, wHg - wCorner],
@@ -2747,7 +2763,9 @@
     prims.push({
       z: endZ + 1,
       pts: charmPts(c.charm, end.x, end.y, endZ + 1, Math.max(2.6, 4.2)).map(function (p) { return project3(p, v); }),
-      fill: c.charm === 'bolt_tag' ? '#8a5a12' : c.charm === 'wing_tag' ? '#0e4534' : shade(col, 0.45), alpha: 0.85
+      fill: c.charm === 'bolt_tag' ? '#8a5a12'
+        : c.charm === 'cobalt_wing' ? '#0e2a5c'
+          : c.charm === 'wing_tag' ? '#0e4534' : shade(col, 0.45), alpha: 0.85
     });
     if (c.charm === 'bolt_tag') {
       /* bm-v1.145.0 — 태그 위 라임 번개 (3D 텍스처가 없는 환경의 라켓 그림) */
@@ -2758,9 +2776,9 @@
         fill: boltCol, alpha: 0.95
       });
     }
-    if (c.charm === 'wing_tag') {
-      /* bm-v1.174.0 — 태그 좌우로 뻗은 화이트 깃털 세 장씩 (미니 라켓과 같은 비율) */
-      var wingCol = (itemOf('charm', 'wing_tag') || {}).color2 || '#e9fff6';
+    if (c.charm === 'wing_tag' || c.charm === 'cobalt_wing') {
+      /* bm-v1.174.0 에메랄드 윙 / bm-v1.201.0 코발트 윙 — 태그 좌우로 뻗은 깃털 세 장씩 (미니 라켓과 같은 비율) */
+      var wingCol = (itemOf('charm', c.charm) || {}).color2 || '#e9fff6';
       var wr = Math.max(5, 8.6);          /* 태그 반높이 */
       var ws = wr / 4.3;                  /* 미니 라켓 좌표(반높이 4.3) → 이 그림 좌표 */
       WING_TAG_FEATHERS.forEach(function (fe) {
@@ -5699,7 +5717,7 @@
     var admin = isAdminUser(state);
     var adLeft = '';
     if (BM.ads && typeof BM.ads.adLeftText === 'function') {
-      adLeft = BM.ads.adLeftText(BM.ads.getStatus(state && state.data && state.data.hearts));
+      adLeft = BM.ads.adLeftText(statusNow(state));
     }
     var spent = 0;
     customOf(state && state.me).unlocked.forEach(function (k) {

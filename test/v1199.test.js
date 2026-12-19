@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1199.test.js — bm-v1.200.0 (2026-12-18 아침 · 09:00 정기 코드 수정)
+ * test/v1199.test.js — bm-v1.201.0 (2026-12-18 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) 하트 충전 시트(openHeartSheet) 적립 줄 — 출석·광고 두 줄을 데이터 배열(EARN_ROWS) 하나와
@@ -144,7 +144,7 @@
   test('v1.199 MY 카드: 소모처·쿨타임 안내도 ads.js 한 곳(시트와 같은 숫자)', function () {
     if (!hasNode) return;
     var my = readRoot('js/views/my.js');
-    includes(my, 'BM.ads.spendLineText(live, true)', 'MY 는 공용 함수만 본다');
+    includes(my, 'BM.ads.spendLineText(sum, true)', 'MY 는 공용 함수만 본다');
     excludes(my, "' · 매칭 ' + hearts.matchCost", '예전 손으로 붙인 숫자 없음');
     includes(BM.ads.spendLineText(BM.ads.getStatus({ adCooldownSec: 30 }), true), '30초 간격', '쿨타임 문구');
     includes(BM.ads.spendLineText(BM.ads.getStatus({ adCooldownSec: 30 }), true), '테마는 모두 무료예요', '테마 무료 안내 유지');
@@ -189,11 +189,11 @@
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 97, '파츠 97(모션 5 포함)');
-    eq(parts + Object.keys(RC.BODIES).length, 101, '전체 101품목');
-    var sql = readRoot('supabase/heart-rpc-v1.199-all.sql');
-    includes(sql, 'heart-rpc-v1.199-all.sql — bm-v1.199.0', '파일 머리');
-    includes(sql, '101품목', '품목 수');
+    eq(parts, 98, '파츠 97(모션 5 포함)');
+    eq(parts + Object.keys(RC.BODIES).length, 102, '전체 101품목');
+    var sql = readRoot('supabase/heart-rpc-v1.201-all.sql');
+    includes(sql, 'heart-rpc-v1.201-all.sql — bm-v1.201.0', '파일 머리');
+    includes(sql, '102품목', '품목 수');
     includes(sql, "when 'stencil:cobalt_crest' then 2", '서버 가격 2❤');
     var app = {}, db = {};
     Object.keys(RC.PARTS).forEach(function (slot) {
@@ -204,8 +204,8 @@
       var mm = line.match(/when '([^']+)'\s+then (\d+)/);
       db[mm[1]] = Number(mm[2]);
     });
-    eq(Object.keys(app).length, 101, '앱 101품목');
-    eq(Object.keys(db).length, 101, '서버 101품목');
+    eq(Object.keys(app).length, 102, '앱 101품목');
+    eq(Object.keys(db).length, 102, '서버 101품목');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
     ok(readRoot('supabase/heart-rpc-v1.196-all.sql').indexOf('bm_racket_price') > 0, '지난 가격표 유지');
   });
@@ -235,17 +235,17 @@
   /* ---------- 6. 버전 동기화 ---------- */
   test('v1.199 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.200.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.200.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.200.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.200.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261218-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.201.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.201.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.201.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.201.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261219-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.200.0', 'TWA 버전');
-    eq(twa.appVersionCode, 196, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.200.0', 'README');
+    eq(twa.appVersionName, '1.201.0', 'TWA 버전');
+    eq(twa.appVersionCode, 197, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.201.0', 'README');
     includes(readRoot('test/run.js'), "'test/v1199.test.js'", '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261218-2', '서비스워커 이력');
+    includes(readRoot('sw.js'), 'v=20261219-1', '서비스워커 이력');
   });
 
   test('v1.199 배선: 로컬·라이브 점검 스크립트와 캡처 스크립트가 저장소에 있다', function () {
@@ -262,7 +262,7 @@
   /* ---------- 7. 안전 ---------- */
   test('v1.199 안전: 새 코드·문구에 실존 선수 이름과 시트 ID 가 없다', function () {
     if (!hasNode) return;
-    var add = readRoot('js/ads.js') + readRoot('supabase/heart-rpc-v1.199-all.sql') + BM.ads.spendRowsHtml(hearts());
+    var add = readRoot('js/ads.js') + readRoot('supabase/heart-rpc-v1.201-all.sql') + BM.ads.spendRowsHtml(hearts());
     ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(add, n, '실존 선수 이름'); });
     excludes(add, 'script.google.com', '시트 주소');
     excludes(add, 'AKfycb', '시트 배포 ID');
