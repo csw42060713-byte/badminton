@@ -6721,6 +6721,9 @@
     if (!today) return out;
     var acute = 0, prior = 0, past = 0, pastSessions = 0;
     var pastWeeks = {};
+    /* 2026-12-18 18:00 점검 — 최근 7일 기록·오늘 일지에 운동 시간(분)이 비어 있으면
+     *   계산할 시간이 없는데도 '0배 · 적음'으로 보였습니다. 그런 날은 zone='missing'으로 구분합니다. */
+    var recentLogged = 0, recentTimed = 0;
 
     (records || []).forEach(function (r) {
       var d = U.parseYmd(r.date);
@@ -6728,12 +6731,24 @@
       var diff = Math.round((today - d) / 86400000);
       if (diff < 0 || diff > 34) return;
       var load = sessionLoad(r);
-      if (diff <= 6) acute += load;
+      if (diff <= 6) {
+        recentLogged++;
+        if (load > 0) recentTimed++;
+        acute += load;
+      }
       else if (diff <= 13) { prior += load; pastSessions++; pastWeeks['w1'] = 1; }
       else { past += load; pastSessions++; pastWeeks['w' + Math.ceil(diff / 7)] = 1; }
     });
     /* 오늘 작성 중인 일지도 이번 주 부하에 넣습니다 */
     var todayLoad = sessionLoad(draft);
+    var todayHasLog = !!(draft && (
+      (draft.minutes != null && draft.minutes !== '') || (draft.intensity != null && draft.intensity !== '') ||
+      (draft.cond != null && draft.cond !== '') || (draft.pain && draft.pain.length) ||
+      (draft.weakness && draft.weakness.length) || (draft.done && draft.done.length) ||
+      String(draft.note || '').trim() ||
+      (draft.games || []).some(function (g) { return g && ((g.a !== '' && g.a != null) || (g.b !== '' && g.b != null)); })
+    ));
+    if (todayHasLog) { recentLogged++; if (todayLoad > 0) recentTimed++; }
     if (todayLoad) acute += todayLoad;
     out.acute = Math.round(acute);
     /* 4주 평균을 말하려면 최소 2주·3세션은 있어야 합니다 */
@@ -6744,6 +6759,11 @@
     if (!out.chronic) return out;
     out.ratio = Math.round((acute / out.chronic) * 10) / 10;
     out.change = prior ? Math.round(((acute - prior) / prior) * 100) : 0;
+    /* 최근 7일 기록·오늘 일지는 있는데 운동 시간이 모두 비어 부하를 계산할 수 없을 때 */
+    if (acute === 0 && recentLogged > 0 && recentTimed === 0) {
+      out.zone = 'missing';
+      return out;
+    }
     out.zone = out.ratio >= 1.5 ? 'spike' : out.ratio > 1.3 ? 'watch' : out.ratio < 0.8 ? 'low' : 'ok';
     out.tips = loadTips(out);
     return out;
@@ -7386,7 +7406,13 @@
         detail: '최근 30일 기록 기준이에요. 아래 추천드릴이 이 기술에 맞춰져 있습니다.'
       });
     }
-    if (load.zone) {
+    if (load.zone === 'missing') {
+      insights.push({
+        icon: 'clock',
+        label: '주간 부하 · 시간 미입력',
+        detail: '운동 시간(분)을 적으면 최근 7일 부하를 직전 4주 평균과 비교해 계산해 드려요.'
+      });
+    } else if (load.zone) {
       insights.push({
         icon: 'clock',
         label: '주간 부하 ' + load.ratio + '배 (' + (load.zone === 'spike' ? '급증' : load.zone === 'watch' ? '조금 높음' : load.zone === 'low' ? '적음' : '적정') + ')',
@@ -7444,20 +7470,31 @@
     if (serveReturn.on && !serveReturn.paused && serveReturn.level === 'skill') {
       insights.splice(frontAt++, 0, { icon: 'weak', label: '리시브 첫발', detail: serveReturn.brief });
     }
-    /* 기만 — 같은 자세, 다른 타구 (bm-v1.169.0) — 오늘 직접 고른 약점(드롭·클리어)일 때만 앞쪽에. */
-    if (deception.on && deception.level === 'skill') {
+    /* 기만 — 같은 자세, 다른 타구 (bm-v1.169.0) — 오늘 직접 고른 약점(드롭·클리어)일 때만 앞쪽에.
+     * 2026-12-18 18:00 점검 — 지난 일지의 약점(realWeak)으로 켜진 날까지 '오늘 고른 약점'처럼
+     *   앞·상단에 올라오면 정작 오늘 고른 약점 카드를 밀어냅니다. 오늘 기록(todayWeak·메모)으로
+     *   켜졌는지 따로 봅니다. */
+    var deceptionToday = !!(deception.on && (
+      todayWeak.some(function (w) { return DECEPTION.skillWords.some(function (k) { return String(w).indexOf(k) >= 0; }); }) ||
+      DECEPTION.noteWords.some(function (k) { return noteText.indexOf(k) >= 0; }
+    )));
+    if (deception.on && deceptionToday) {
       insights.splice(frontAt++, 0, { icon: 'weak', label: '기만 — 같은 자세, 다른 타구', detail: deception.brief });
     }
-    if (deception.on && deception.level !== 'skill') {
+    if (deception.on && !deceptionToday) {
       insights.push({ icon: 'weak', label: '기만 — 같은 자세, 다른 타구', detail: deception.brief });
     }
     /* 백핸드 하이클리어 (bm-v1.175.0) — 오늘 고른 약점이면 앞쪽에 한 줄, 메모로 켜진 날은 뒤에.
-     * 같은 클리어·드롭 약점에 기만 카드도 함께 켜질 수 있어 두 줄이 겹치지 않게 짧게 적습니다. */
-    if (backhand.on && backhand.level === 'weak' && !backhand.guarded) {
+     * 같은 클리어·드롭 약점에 기만 카드도 함께 켜질 수 있어 두 줄이 겹치지 않게 짧게 적습니다.
+     * 2026-12-18 18:00 점검 — 손목·팔꿈치·어깨 통증으로 가드된 날(guarded)에는
+     *   '백핸드 하이클리어'를 요약 태그·진단에 올리지 않습니다. '백핸드 엘보·어깨 보호'가
+     *   오늘 백핸드 하이클리어·스매시를 빼라고 안내하는데 같은 줄이 추천처럼 보이면 서로 부딪힙니다.
+     *   가드된 카드는 '자세히 보기'의 동작·드릴 카드(가벼운 폼·감각)에만 남습니다. */
+    if (backhand.on && !backhand.guarded && backhand.level === 'weak') {
       insights.splice(frontAt++, 0, { icon: 'weak', label: BACKHAND_CLEAR.title, detail: backhand.brief });
     }
-    if (backhand.on && (backhand.level !== 'weak' || backhand.guarded)) {
-      insights.push({ icon: backhand.guarded ? 'alert' : 'weak', label: BACKHAND_CLEAR.title, detail: backhand.brief });
+    if (backhand.on && !backhand.guarded && backhand.level !== 'weak') {
+      insights.push({ icon: 'weak', label: BACKHAND_CLEAR.title, detail: backhand.brief });
     }
     /* 스플릿 스텝 타이밍 (bm-v1.180.0) — 기존 '스플릿 스텝 첫발'(반대발 밀기)과는 다른 라벨로 한 줄.
      * 진단은 여섯 줄이라 앞자리를 밀지 않고 뒤에 붙입니다(pin으로 오늘 카드 자리를 지킴) —
@@ -7566,10 +7603,10 @@
       var serveToday = hasWeakWord(todayWeak, SERVE_RETURN.skillWords) || hasWeakWord(todayWeak, SERVE_RETURN.driveWords);
       pinAt('리시브 첫발', serveReturn.level === 'note' ? 3 : (serveToday ? 3 : 4));
     }
-    /* 기만 카드 — 오늘 고른 약점·메모 둘 다 '오늘 적은 것'이라 3번 자리(오늘 고른 약점)로 둡니다 */
-    if (deception.on) pinAt('기만 — 같은 자세, 다른 타구', 3);
-    /* 백핸드 카드 — 오늘 고른 약점·메모·통증 모두 '오늘 적은 것'이라 3번 자리 */
-    if (backhand.on) pinAt(BACKHAND_CLEAR.title, backhand.guarded ? 0 : 3);
+    /* 기만 카드 — 오늘 고른 약점·메모면 3번 자리, 지난 기록으로만 켜졌으면 4번(지난 기록) 자리 */
+    if (deception.on) pinAt('기만 — 같은 자세, 다른 타구', deceptionToday ? 3 : 4);
+    /* 백핸드 카드 — 오늘 고른 약점·메모는 3번 자리. 통증으로 가드된 날은 진단에 올리지 않습니다 */
+    if (backhand.on && !backhand.guarded) pinAt(BACKHAND_CLEAR.title, 3);
     /* 스플릿 스텝 타이밍 카드 — 오늘 고른 약점·메모는 3번, 오늘 풋워크 고강도는 2번, 지난 기록·통증은 4번 */
     if (splitStep.on && !splitStep.paused) {
       pinAt(SPLIT_STEP.title, splitStep.today ? 3 : (splitStep.level === 'load' ? 2 : (splitStep.level === 'note' ? 3 : 4)));
@@ -7590,9 +7627,16 @@
     }
     /* 네트 그립 카드 — 오늘 고른 약점·메모는 3번, 손목·팔꿈치 통증은 0번 */
     if (netGrip.on) pinAt(NET_GRIP.title, netGrip.guarded ? 0 : 3);
-    /* 드라이브·백핸드 전환 — 약점·메모·완료훈련은 3번, 복식 주력+기록만이면 4번, 가드(통증·저컨디션)는 2번 */
+    /* 드라이브·백핸드 전환 — 약점·메모·완료훈련은 3번, 복식 주력+기록만이면 4번, 가드(통증·저컨디션)는 2번.
+     * 2026-12-18 18:00 점검 — 오늘 직접 고른 약점(드라이브 등)이 통증으로 가드된 날은
+     *   위로 올려 요약 태그·진단 상단에 '드라이브·백핸드 전환'이 함께 서게 합니다. */
     if (driveBackhand.on) {
-      pinAt(DRIVE_BACKHAND.title, driveBackhand.guarded ? 2 : (driveBackhand.level === 'doubles' ? 4 : 3));
+      var driveToday = hasWeakWord(todayWeak, DRIVE_BACKHAND.weakWords) ||
+        DRIVE_BACKHAND.noteWords.some(function (k) { return noteText.indexOf(k) >= 0; }) ||
+        done.some(function (x) { return DRIVE_BACKHAND.doneWords.some(function (k) { return String(x).indexOf(k) >= 0; }); });
+      pinAt(DRIVE_BACKHAND.title, driveBackhand.guarded
+        ? (driveToday ? 1 : 2)
+        : (driveBackhand.level === 'doubles' ? 4 : 3));
     }
     /* 백핸드 엘보·어깨 보호 — 통증은 0번(안전), 약점+고강도·저컨디션은 3번 */
     if (backhandElbow.on) pinAt(BACKHAND_ELBOW.title, backhandElbow.level === 'pain' ? 0 : 3);
@@ -7618,17 +7662,22 @@
       return 3;
     };
     var topIns = insights.slice(0, 6);
-    insights.slice(6).filter(function (it) {
-      /* 오늘 통증·오늘 고른 약점·오늘 강도 브레이크만 자리를 바꿉니다 (컨디션·운동 같은 기본 줄은 그대로) */
-      var r = insRank(it);
-      return r <= 1 || (r === 3 && pin[it.label] != null);
-    }).forEach(function (cand) {
-      var spot = -1;
-      for (var fi = topIns.length - 1; fi >= 0; fi--) {
-        if (insRank(topIns[fi]) >= 4) { spot = fi; break; }
-      }
-      if (spot >= 0) topIns[spot] = cand;
-    });
+    /* 2026-12-18 18:00 점검 — 밀려난 후보가 여럿일 때 순위(r)가 높은(숫자가 작은) 후보부터
+     *   자리를 잡게 합니다. 예전에는 뒤에 붙은 순서대로라 낮은 순위 후보가 빈 자리를 먼저 차지해
+     *   오늘 통증(백핸드 엘보)·오늘 고른 약점(드라이브 전환) 카드가 한 장만 들어오고 잘렸습니다. */
+    insights.slice(6).map(function (it, i) { return { it: it, r: insRank(it), i: i }; })
+      .filter(function (c) {
+        /* 오늘 통증·오늘 고른 약점·오늘 강도 브레이크만 자리를 바꿉니다 */
+        return c.r <= 1 || (c.r === 3 && pin[c.it.label] != null);
+      })
+      .sort(function (a, b) { return (a.r - b.r) || (a.i - b.i); })
+      .forEach(function (cand) {
+        var spot = -1;
+        for (var fi = topIns.length - 1; fi >= 0; fi--) {
+          if (insRank(topIns[fi]) >= 4) { spot = fi; break; }
+        }
+        if (spot >= 0) topIns[spot] = cand.it;
+      });
     insights = topIns.map(function (it, i) { it.at = i; return it; })
       .sort(function (a, b) { return (insRank(a) - insRank(b)) || (a.at - b.at); })
       .map(function (it) { delete it.at; return it; });
