@@ -698,6 +698,9 @@
     /* 드라이브·백핸드 전환 / 백핸드 엘보·어깨 보호 — bm-v1.200.0 카드. 네트 그립 바로 뒤 */
     addCard('드라이브·백핸드', driveBackhandBlock(an && an.driveBackhand));
     addCard('백핸드 엘보', backhandElbowBlock(an && an.backhandElbow));
+    /* 서브·3구 주도권 / 발목 염좌 예방·균형 훈련 — bm-v1.203.0 카드. 백핸드 엘보 바로 뒤 */
+    addCard('서브·3구 주도권', serveThirdShotBlock(an && an.serveThirdShot));
+    addCard('발목 균형', ankleBalanceBlock(an && an.ankleBalance));
 
     /* 2026-12-18 18:00 점검 — 오늘 팔꿈치·어깨 통증을 남긴 날은 그 안전 카드(백핸드 엘보)와
      * 오늘 고른 약점 카드(드라이브·백핸드)가 목록 맨 아래 두 장(예: 11개 중 10~11번째)으로
@@ -1524,6 +1527,64 @@
       (e.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(e.reason) + '</p>' : '') +
       (e.note ? '<p class="planbox__v">' + U.esc(e.note) + '</p>' : '') +
       '<p class="planbox__src">' + U.esc(e.sourceShort || e.source) + '</p></div></details></div>';
+  }
+
+  /* 서브 · 3구 주도권 (bm-v1.203.0)
+   *   복식은 T라인(SI)·중앙(SC) 숏 백핸드 서브 + 전위 3구 압박, 단식은 숏·롱 서브 섞기 + 리시브 후 중앙 복귀.
+   *   컨디션 4 이하·어깨·손목·무릎 통증이면 세트·강도(60%) 폼 체크로 자동 하향(guarded). */
+  function serveThirdShotBlock(g) {
+    if (!g || !g.on) return '';
+    var cue = (g.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (g.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (g.drills || []).length;
+    return '<div class="planbox mt8" data-serve-third-shot="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-serve-third-shot-guard="on"' : '') +
+      ' data-serve-third-shot-mode="' + U.esc(g.mode || '') + '">' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-serve-third-shot-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="serve-third-shot">' +
+      '<summary class="fold__sum"><span>서브 위치 · 3구 패턴 <small>' + U.esc(g.tierLabel || '') +
+      (g.disciplineLabel ? ' · ' + U.esc(g.disciplineLabel) : '') + (nDrill ? ' · 드릴 ' + nDrill + '개' : '') +
+      '</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-serve-third-shot-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(g.tierLabel || '') + ' · ' + U.esc(g.disciplineLabel || '') +
+        ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
+  }
+
+  /* 발목 염좌 예방 · 균형 훈련 (bm-v1.203.0)
+   *   급성(오늘 발목·아킬레스 통증, 붓기·접질림 직후)은 점프·외발 균형 중단 + 냉찜질·거상·진료 안내,
+   *   평소에는 주 3회 5~10분 균형 루틴을 단계 배열로 map 렌더링합니다. */
+  function ankleBalanceBlock(g) {
+    if (!g || !g.on) return '';
+    var steps = (g.steps || []).map(function (x, i) {
+      return '<li><b>' + (i + 1) + '. ' + U.esc(x.name) + '</b> — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nStep = (g.steps || []).length;
+    return '<div class="planbox mt8" data-ankle-balance="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-ankle-balance-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-ankle-balance-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="ankle-balance">' +
+      '<summary class="fold__sum"><span>' + (g.guarded ? '급성 발목 보호' : '균형 루틴') +
+      ' <small>' + (g.guarded ? '점프·외발 균형 중단' : '주 3회 · 5~10분') +
+      (nStep ? ' · 단계 ' + nStep + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-ankle-balance-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (steps ? '<p class="planbox__t mt8">' + (g.guarded ? '지금 이렇게' : '단계별 루틴') +
+        '</p><ul class="bullets">' + steps + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
   }
 
   /* 어깨 안쪽 회전 & 감속 프로그램 (bm-v1.162.0)
