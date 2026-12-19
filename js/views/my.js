@@ -441,10 +441,11 @@
     return null;
   }
 
+  /* bm-v1.201.0 — 하트 숫자는 js/ads.js heartSummary 한 벌만 읽습니다(getStatus 를 그대로 넓힌 값).
+   *  · MY 하트 카드·미리보기 시트가 각자 잔액·부족분을 세지 않아, 같은 하트를 화면마다 다르게 말하지 않습니다. */
   function liveHearts(hearts) {
-    return (BM.ads && typeof BM.ads.getStatus === 'function')
-      ? BM.ads.getStatus(hearts)
-      : hearts;
+    if (BM.ads && typeof BM.ads.heartSummary === 'function') return BM.ads.heartSummary(hearts);
+    return (BM.ads && typeof BM.ads.getStatus === 'function') ? BM.ads.getStatus(hearts) : hearts;
   }
 
   /* 광고 버튼 아래 한 줄 — '남은 3/5회 · 다음 광고까지 12초' (bm-v1.47.0)
@@ -624,36 +625,36 @@
   }
 
   function heartCard(hearts) {
-    var live = liveHearts(hearts);
+    var sum = liveHearts(hearts);
     /* 한도·게이지·내역 정리는 js/my-logic.js 가 셉니다(화면은 그리기만) */
     var lim = L.heartLimits(hearts);
     var histSum = L.ledgerSummary(hearts.history);
     var adPct = lim.adPct;
-    var adDisabled = !live.canWatchAd ? ' disabled' : '';
-    var checkDisabled = !lim.canCheckIn ? ' disabled' : '';
+    var adDisabled = !sum.canWatchAd ? ' disabled' : '';
+    var checkDisabled = !sum.canCheckIn ? ' disabled' : '';
     var recent = L.ledgerRows(hearts.history, 3);
-    var free = (BM.ads && typeof BM.ads.freeText === 'function') ? BM.ads.freeText(live) : '';
-    var freeD = (BM.ads && typeof BM.ads.freeDetail === 'function') ? BM.ads.freeDetail(live) : '';
+    var free = (BM.ads && typeof BM.ads.freeText === 'function') ? BM.ads.freeText(sum) : '';
+    var freeD = (BM.ads && typeof BM.ads.freeDetail === 'function') ? BM.ads.freeDetail(sum) : '';
     /* bm-v1.124.0 — 출시 전 축소 정리(기획 제안 ①): 하트 카드 첫 화면은
      *  출석 · 광고 · 부스트 한 줄만 남기고, 나머지 적립 안내(무료 하트 풀 · 오늘의 부스트 ·
      *  연속 출석 보너스 · 후기 좋아요)는 '적립 안내 더 보기' 접기 안으로 모읍니다.
      *  값·1초 갱신(data-free · data-ad-can)·문구는 그대로라 기능은 하나도 줄지 않습니다. */
     return '<section class="card card--heart" data-region="heart">' +
       '<header class="card__head"><h2>' + UI.icon('heart') + '하트</h2>' +
-      '<span class="heartchip">' + hearts.balance + '</span></header>' +
+      '<span class="heartchip">' + sum.balance + '</span></header>' +
 
       '<div class="heartstats">' +
       '<div><strong class="up">+' + (hearts.todayEarned || 0) + '</strong><span>오늘 얻음</span></div>' +
-      '<div><strong>' + hearts.balance + '</strong><span>잔액</span></div>' +
+      '<div><strong>' + sum.balance + '</strong><span>잔액</span></div>' +
       '<div><strong data-ad-stat>' + lim.adStat + '</strong><span>오늘 광고</span></div>' +
       '</div>' +
       /* bm-v1.87.0 — 오늘 남은 광고 시청 횟수를 한 줄로 또렷하게('오늘 N/5회 남음') */
       '<p class="adleft" data-ad-left>' +
       '<span data-ad-left-t>' + U.esc(BM.ads && typeof BM.ads.adLeftText === 'function'
-        ? BM.ads.adLeftText(live) : ('오늘 ' + live.adRemaining + '/' + live.adLimit + '회 남음')) + '</span></p>' +
+        ? BM.ads.adLeftText(sum) : ('오늘 ' + sum.adRemaining + '/' + sum.adLimit + '회 남음')) + '</span></p>' +
       /* bm-v1.145.0 — 오늘 광고 5회를 다 쓴 날에는, 그 아래에 실제 대체 적립 경로를 한 줄로 */
-      (BM.ads && typeof BM.ads.altEarnText === 'function' && BM.ads.altEarnText(live)
-        ? '<p class="hint altline" data-alt-earn>' + U.esc(BM.ads.altEarnText(live)) + '</p>' : '') +
+      (BM.ads && typeof BM.ads.altEarnText === 'function' && BM.ads.altEarnText(sum)
+        ? '<p class="hint altline" data-alt-earn>' + U.esc(BM.ads.altEarnText(sum)) + '</p>' : '') +
 
       '<div class="heartacts">' +
       '<button class="btn btn--ghost grow heartact" data-act="checkin"' + checkDisabled + '>' +
@@ -673,12 +674,12 @@
       '<span>출석 보너스 · 무료 하트 안내</span><i class="heartmore__chev" aria-hidden="true"></i></summary>' +
       '<div class="heartmore__body">' +
       /* 오늘 남은 무료 적립분 — 광고 쿨타임과 함께 1초마다 갱신됩니다 */
-      '<p class="freeline" data-free-line' + (live.freeHeartsLeft > 0 ? '' : ' is-done') + '>' + UI.icon('spark') +
+      '<p class="freeline" data-free-line' + (sum.freeHeartsLeft > 0 ? '' : ' is-done') + '>' + UI.icon('spark') +
       '<span data-free>' + U.esc(free) + '</span>' +
       '<span class="freeline__d" data-free-d>' + U.esc(freeD) + '</span></p>' +
       /* bm-v1.112.0 — '오늘 광고로 하트 몇 개까지 모을 수 있는지' */
-      (BM.ads && typeof BM.ads.adCanEarnText === 'function' && BM.ads.adCanEarnText(live)
-        ? '<p class="hint" data-ad-can>' + U.esc(BM.ads.adCanEarnText(live)) + '</p>' : '') +
+      (BM.ads && typeof BM.ads.adCanEarnText === 'function' && BM.ads.adCanEarnText(sum)
+        ? '<p class="hint" data-ad-can>' + U.esc(BM.ads.adCanEarnText(sum)) + '</p>' : '') +
       '<p class="streakline">' + UI.icon('check') + '<span>' + U.esc(streakLine(hearts)) + '</span></p>' +
       (streakBonusLine(hearts)
         ? '<p class="streakbonus">' + UI.icon('spark') + '<span>' + U.esc(streakBonusLine(hearts)) + '</span></p>'
@@ -697,7 +698,7 @@
         ? '<button class="linkbtn" data-act="history">전체 내역 ' + histSum.count + '건 보기</button>' : '') +
       /* bm-v1.199.0 (Day 29) — 소모처·쿨타임 안내도 js/ads.js 의 SPEND_ROWS 한 곳에서 (시트와 같은 숫자) */
       '<p class="hint spendline">' + U.esc(BM.ads && typeof BM.ads.spendLineText === 'function'
-        ? BM.ads.spendLineText(live, true)
+        ? BM.ads.spendLineText(sum, true)
         : ('광고는 ' + hearts.adCooldownSec + '초 간격 · 매칭 ' + hearts.matchCost + ' · 선물 ' + hearts.giftCost)) +
       '</p>' +
       '</section>';
@@ -1880,15 +1881,15 @@
   }
 
   function balanceOf(ctx) {
-    var h = (ctx.store.state.data && ctx.store.state.data.hearts) || {};
-    return Math.max(0, Number(h.balance) || 0);
+    var sum = liveHearts((ctx.store.state.data && ctx.store.state.data.hearts) || {});
+    return Math.max(0, Number(sum.balance) || 0);
   }
 
   /* 미리보기 시트 본문 — shown:'now' 이면 지금 모습, 'next' 이면 적용 후 */
   function decoPreviewBody(ctx, d, draft, me, shown) {
-    var live = liveHearts((ctx.store.state.data && ctx.store.state.data.hearts) || {});
+    var sum = liveHearts((ctx.store.state.data && ctx.store.state.data.hearts) || {});
     var view = shown === 'now' ? draft : decoSim(draft, d.kind, d.value);
-    var have = balanceOf(ctx);
+    var have = Math.max(0, Number(sum.balance) || 0);
     var money = L.afford(have, d.price);
     var short = money.short;
     var name = D.decoName(d.id) || '꾸미기';
@@ -1907,7 +1908,7 @@
       main = '<button type="button" class="btn btn--primary grow" data-dpv-act="unlock">' +
         '하트 ' + d.price + '개로 열기</button>';
       hint = '지금 하트 <b>' + have + '개</b> — 한 번 열면 계속 써요.';
-    } else if (live.adRemaining <= 0) {
+    } else if (sum.adRemaining <= 0) {
       main = '<button type="button" class="btn btn--ghost grow" disabled>오늘 광고를 모두 봤어요</button>';
       hint = '하트 <b>' + short + '개</b>가 모자라요. 내일 다시 채우거나 출석으로 모아 주세요.';
     } else {

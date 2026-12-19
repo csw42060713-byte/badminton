@@ -1,0 +1,267 @@
+{
+ "mode": "local",
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.201.0",
+   "ok": true,
+   "detail": "bm-v1.201.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.201.0",
+   "ok": true,
+   "detail": "{'app': 'v1.201.0', 'push': 'v1.201.0', 'rev': '1.201.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261219-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261219-1']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.201.0(197)",
+   "ok": true,
+   "detail": "{'name': '1.201.0', 'code': 197}"
+  },
+  {
+   "name": "390 하트: summary 함수가 heartSummary · summary 두 이름으로 있다",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "390 하트: 잔액 · 매칭 비용 · 선물 비용(5 · 2 · 1)",
+   "ok": true,
+   "detail": "{'balance': 5, 'match': 2, 'gift': 1}"
+  },
+  {
+   "name": "390 하트: 남은 광고 3 · 남은 무료 횟수 4 · 남은 무료 하트 4 · 출석 가능",
+   "ok": true,
+   "detail": "{'ad': 3, 'chances': 4, 'hearts': 4, 'checkin': True}"
+  },
+  {
+   "name": "390 하트: 쿨타임 8초면 canWatchAd false · cooldownLeft 8",
+   "ok": true,
+   "detail": "{'canWatchAd': False, 'cooldownLeft': 8}"
+  },
+  {
+   "name": "390 하트: canAfford/shortOf (2 가능 · 3 가능 · 9 불가 · 9는 4개 부족 · 2는 0개 부족)",
+   "ok": true,
+   "detail": "{'a2': True, 'a3': True, 'a9': False, 's9': 4, 's2': 0}"
+  },
+  {
+   "name": "390 하트: store 를 넣으면 화면 잔액과 같은 값",
+   "ok": true,
+   "detail": "{'summary': 3, 'store': 3}"
+  },
+  {
+   "name": "390 하트: 다 쓴 날(광고 5/5 · 출석 완료) canWatchAd false · 남은 0 · 9는 9개 부족",
+   "ok": true,
+   "detail": "{'canWatchAd': False, 'freeChancesLeft': 0, 'freeHeartsLeft': 0, 'canCheckIn': False, 'short9': 9}"
+  },
+  {
+   "name": "390 화면: 매칭 내 카드 · 카드 하트 안내가 summary 잔액과 같다",
+   "ok": true,
+   "detail": "{'mycard': '하트 3· 수락하면 보낸 분 하트 2개 차감', 'pcard': '수락 시 하트 2개 차감 · 보유 3개', 'balance': 3, 'matchCost': 2}"
+  },
+  {
+   "name": "390 매칭 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 화면: MY 하트 카드 숫자 = summary 잔액 · 오늘 광고 N/5",
+   "ok": true,
+   "detail": "{'balance': 3, 'adRemaining': 5, 'adLimit': 5, 'chip': '3', 'stat': '0/5', 'left': '오늘 5/5회 남음', 'free': '오늘 받을 수 있는 무료 하트 7개 남음', 'canWatchAd': True, 'ad': False}"
+  },
+  {
+   "name": "390 화면: 하트 시트 안내·남은 적립 줄이 summary 값과 같다",
+   "ok": true,
+   "detail": "{'open': True, 'balance': 3, 'matchCost': 2, 'intro': '이번엔 하트 5개가 필요해요. 지금 3개 있어요. 2개 부족', 'chance': '오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 지금 바로 볼 수 있어요', 'checkin': True, 'spend': 3, 'spendText': '하트를 쓰는 곳1:1 매칭 수락 2❤편지지로 온 매칭을 수락할 때매칭 ›하트 선물 1❤매칭에서 마음에 드는 사람에게 보낼 때매칭 ›커스텀 라켓 해금 1~7❤프레임·거트·그립·스텐실 파츠를 열 때꾸미기 ›'}"
+  },
+  {
+   "name": "390 참: 11종 · 코발트 윙이 맨 뒤",
+   "ok": true,
+   "detail": "['none', 'medal', 'attend30', 'streak', 'ace', 'pearl', 'comet', 'goldshuttle', 'bolt_tag', 'wing_tag', 'cobalt_wing']"
+  },
+  {
+   "name": "390 참: 코발트 윙 = #1e4fa3 / #e8f3ff / 2❤ 레어",
+   "ok": true,
+   "detail": "{'name': '코발트 윙', 'color': '#1e4fa3', 'color2': '#e8f3ff', 'heart': 2, 'rarity': 'rare'}"
+  },
+  {
+   "name": "390 참: 2D 미니 라켓 SVG 가 태그·깃 두 색을 함께 그린다",
+   "ok": true,
+   "detail": "{'count': 11, 'last': 'cobalt_wing', 'order': ['none', 'medal', 'attend30', 'streak', 'ace', 'pearl', 'comet', 'goldshuttle', 'bolt_tag', 'wing_tag', 'cobalt_wing'], 'it': {'name': '코발트 윙', 'color': '#1e4fa3', 'color2': '#e8f3ff', 'heart': 2, 'rarity': 'rare'}, 'price': 2, 'svgHasTag': True, 'svgHasFeather': True, 'parts': 98, 'total': 102, 'cobaltPx': 654, 'featherPx': 369}"
+  },
+  {
+   "name": "390 참: 캔버스(공유 카드)에도 코발트 태그·아이스 실버 깃 픽셀",
+   "ok": true,
+   "detail": "{'cobaltPx': 654, 'featherPx': 369}"
+  },
+  {
+   "name": "390 품목: 파츠 98 + 바디 4 = 102",
+   "ok": true,
+   "detail": "{'parts': 98, 'total': 102}"
+  },
+  {
+   "name": "390 꾸미기: 참 탭에 코발트 윙 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'found': True, 'chips': 93, 'text': '코발트 윙코발트 메탈 태그에 아이스 실버 깃털 날개미리보기 ❤ 2레어', 'inView': True}"
+  },
+  {
+   "name": "390 꾸미기: 코발트 윙을 미리보기한 뒤 [❤ 2개로 열기]로 실제로 입는다",
+   "ok": true,
+   "detail": "{'wear': {'charm': 'cobalt_wing', 'unlocked': True, 'heart': 1}, 'buy': True}"
+  },
+  {
+   "name": "390 MY 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'clientW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 핵심 버튼: 일지 저장 (12 → 13)",
+   "ok": true,
+   "detail": "{'before': 12, 'after': 13}"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.201.0",
+   "ok": true,
+   "detail": "bm-v1.201.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.201.0",
+   "ok": true,
+   "detail": "{'app': 'v1.201.0', 'push': 'v1.201.0', 'rev': '1.201.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261219-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261219-1']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.201.0(197)",
+   "ok": true,
+   "detail": "{'name': '1.201.0', 'code': 197}"
+  },
+  {
+   "name": "320 하트: summary 함수가 heartSummary · summary 두 이름으로 있다",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "320 하트: 잔액 · 매칭 비용 · 선물 비용(5 · 2 · 1)",
+   "ok": true,
+   "detail": "{'balance': 5, 'match': 2, 'gift': 1}"
+  },
+  {
+   "name": "320 하트: 남은 광고 3 · 남은 무료 횟수 4 · 남은 무료 하트 4 · 출석 가능",
+   "ok": true,
+   "detail": "{'ad': 3, 'chances': 4, 'hearts': 4, 'checkin': True}"
+  },
+  {
+   "name": "320 하트: 쿨타임 8초면 canWatchAd false · cooldownLeft 8",
+   "ok": true,
+   "detail": "{'canWatchAd': False, 'cooldownLeft': 8}"
+  },
+  {
+   "name": "320 하트: canAfford/shortOf (2 가능 · 3 가능 · 9 불가 · 9는 4개 부족 · 2는 0개 부족)",
+   "ok": true,
+   "detail": "{'a2': True, 'a3': True, 'a9': False, 's9': 4, 's2': 0}"
+  },
+  {
+   "name": "320 하트: store 를 넣으면 화면 잔액과 같은 값",
+   "ok": true,
+   "detail": "{'summary': 3, 'store': 3}"
+  },
+  {
+   "name": "320 하트: 다 쓴 날(광고 5/5 · 출석 완료) canWatchAd false · 남은 0 · 9는 9개 부족",
+   "ok": true,
+   "detail": "{'canWatchAd': False, 'freeChancesLeft': 0, 'freeHeartsLeft': 0, 'canCheckIn': False, 'short9': 9}"
+  },
+  {
+   "name": "320 화면: 매칭 내 카드 · 카드 하트 안내가 summary 잔액과 같다",
+   "ok": true,
+   "detail": "{'mycard': '하트 3· 수락하면 보낸 분 하트 2개 차감', 'pcard': '수락 시 하트 2개 차감 · 보유 3개', 'balance': 3, 'matchCost': 2}"
+  },
+  {
+   "name": "320 매칭 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 화면: MY 하트 카드 숫자 = summary 잔액 · 오늘 광고 N/5",
+   "ok": true,
+   "detail": "{'balance': 3, 'adRemaining': 5, 'adLimit': 5, 'chip': '3', 'stat': '0/5', 'left': '오늘 5/5회 남음', 'free': '오늘 받을 수 있는 무료 하트 7개 남음', 'canWatchAd': True, 'ad': False}"
+  },
+  {
+   "name": "320 화면: 하트 시트 안내·남은 적립 줄이 summary 값과 같다",
+   "ok": true,
+   "detail": "{'open': True, 'balance': 3, 'matchCost': 2, 'intro': '이번엔 하트 5개가 필요해요. 지금 3개 있어요. 2개 부족', 'chance': '오늘 남은 무료 적립 6회 · 출석 1 · 광고 5 · 지금 바로 볼 수 있어요', 'checkin': True, 'spend': 3, 'spendText': '하트를 쓰는 곳1:1 매칭 수락 2❤편지지로 온 매칭을 수락할 때매칭 ›하트 선물 1❤매칭에서 마음에 드는 사람에게 보낼 때매칭 ›커스텀 라켓 해금 1~7❤프레임·거트·그립·스텐실 파츠를 열 때꾸미기 ›'}"
+  },
+  {
+   "name": "320 참: 11종 · 코발트 윙이 맨 뒤",
+   "ok": true,
+   "detail": "['none', 'medal', 'attend30', 'streak', 'ace', 'pearl', 'comet', 'goldshuttle', 'bolt_tag', 'wing_tag', 'cobalt_wing']"
+  },
+  {
+   "name": "320 참: 코발트 윙 = #1e4fa3 / #e8f3ff / 2❤ 레어",
+   "ok": true,
+   "detail": "{'name': '코발트 윙', 'color': '#1e4fa3', 'color2': '#e8f3ff', 'heart': 2, 'rarity': 'rare'}"
+  },
+  {
+   "name": "320 참: 2D 미니 라켓 SVG 가 태그·깃 두 색을 함께 그린다",
+   "ok": true,
+   "detail": "{'count': 11, 'last': 'cobalt_wing', 'order': ['none', 'medal', 'attend30', 'streak', 'ace', 'pearl', 'comet', 'goldshuttle', 'bolt_tag', 'wing_tag', 'cobalt_wing'], 'it': {'name': '코발트 윙', 'color': '#1e4fa3', 'color2': '#e8f3ff', 'heart': 2, 'rarity': 'rare'}, 'price': 2, 'svgHasTag': True, 'svgHasFeather': True, 'parts': 98, 'total': 102, 'cobaltPx': 654, 'featherPx': 369}"
+  },
+  {
+   "name": "320 참: 캔버스(공유 카드)에도 코발트 태그·아이스 실버 깃 픽셀",
+   "ok": true,
+   "detail": "{'cobaltPx': 654, 'featherPx': 369}"
+  },
+  {
+   "name": "320 품목: 파츠 98 + 바디 4 = 102",
+   "ok": true,
+   "detail": "{'parts': 98, 'total': 102}"
+  },
+  {
+   "name": "320 꾸미기: 참 탭에 코발트 윙 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'found': True, 'chips': 93, 'text': '코발트 윙코발트 메탈 태그에 아이스 실버 깃털 날개미리보기 ❤ 2레어', 'inView': True}"
+  },
+  {
+   "name": "320 꾸미기: 코발트 윙을 미리보기한 뒤 [❤ 2개로 열기]로 실제로 입는다",
+   "ok": true,
+   "detail": "{'wear': {'charm': 'cobalt_wing', 'unlocked': True, 'heart': 1}, 'buy': True}"
+  },
+  {
+   "name": "320 MY 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'clientW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 핵심 버튼: 일지 저장 (12 → 13)",
+   "ok": true,
+   "detail": "{'before': 12, 'after': 13}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}

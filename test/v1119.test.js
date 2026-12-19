@@ -100,7 +100,7 @@
   test('v1.119 SQL: heart-rpc-v1.119-all.sql 이 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.199-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.201-all.sql');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -117,7 +117,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 101, '앱 96품목');
+    eq(Object.keys(app).length, 102, '앱 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     includes(sql, "when 'grip:neon2tone' then 2", 'SQL 네온 투톤 2❤');
@@ -431,15 +431,15 @@
 
   test('v1.119 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.200.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.200.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.200.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.200.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261218-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.201.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.201.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.201.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.201.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261219-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.200.0', 'TWA 이름');
-    eq(twa.appVersion, '1.200.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 196, 'TWA 코드');
+    eq(twa.appVersionName, '1.201.0', 'TWA 이름');
+    eq(twa.appVersion, '1.201.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 197, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1119.test.js', '테스트 목록');
   });
@@ -457,7 +457,7 @@
       });
     });
     /* 공개 저장소에 비밀값(시트 ID·키)이 없다 */
-    var sql = readRoot('supabase/heart-rpc-v1.199-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.201-all.sql');
     excludes(sql, 'service_role', '서비스 키 없음');
     excludes(sql, 'sk_live', '결제 키 없음');
   });

@@ -209,6 +209,61 @@
     };
   }
 
+  /* ---------- 하트 상태 요약 — 한곳에서만 세기 (bm-v1.201.0 · Day 30 Single Source of Truth) ----------
+   *  · bm-v1.199.0 의 getStatus 는 '지금 시각' 기준 값을 계산했지만, 잔액·매칭 비용·남은 광고 횟수·
+   *    출석 가능 여부는 매칭 탭(hearts.balance 7곳)·MY 하트 카드·충전 시트가 각자 세고 있었습니다.
+   *    화면마다 '몇 개 부족'을 따로 계산해, 같은 하트를 두 화면이 다르게 말할 수 있었습니다.
+   *  · 이제 화면은 이 함수 하나만 읽습니다. store(또는 state, 또는 hearts 객체)를 넣으면
+   *      balance         지금 잔액
+   *      matchCost       1:1 매칭 수락 비용(HEART_RULES.MATCH_COST)
+   *      giftCost        하트 선물 비용(HEART_RULES.GIFT_COST)
+   *      adRemaining     오늘 남은 광고 적립 횟수
+   *      canCheckIn      오늘 출석을 아직 안 했는지
+   *      freeChancesLeft 오늘 무료 적립 남은 횟수(출석+광고)
+   *      freeHeartsLeft  오늘 무료로 더 받을 수 있는 하트
+   *      canWatchAd      지금 광고를 볼 수 있는지(한도·쿨타임 모두)
+   *      cooldownLeft    다음 광고까지 남은 초(nextAdInSec 과 같은 값)
+   *      canAfford(n)    하트 n개를 지금 낼 수 있는지
+   *      shortOf(n)      n개까지 몇 개 모자란지
+   *    를 한 벌로 돌려줍니다(getStatus 의 값도 그대로 함께 들어 있습니다).
+   *  · nowMs 를 넣으면 그 시각 기준으로 계산합니다 — 시험이 시계에 기대지 않게.
+   *  · 저장·DOM·네트워크를 만지지 않는 순수 계산입니다. */
+  function heartsOf(src) {
+    if (!src || typeof src !== 'object') return {};
+    if (src.state && src.state.data && src.state.data.hearts) return src.state.data.hearts;
+    if (src.data && src.data.hearts) return src.data.hearts;
+    return src;
+  }
+
+  function heartSummary(src, nowMs) {
+    var h = heartsOf(src);
+    var st = getStatus(h, nowMs);
+    var R = rules();
+    var matchCost = Math.max(1, Math.round(numVal(h.matchCost, R.MATCH_COST)));
+    var giftCost = Math.max(1, Math.round(numVal(h.giftCost, numVal(R.GIFT_COST, 1))));
+
+    var out = {};
+    Object.keys(st).forEach(function (k) { out[k] = st[k]; });
+    out.balance = st.balance;
+    out.matchCost = matchCost;
+    out.giftCost = giftCost;
+    out.adRemaining = st.adRemaining;
+    out.canCheckIn = st.canCheckIn;
+    out.freeChancesLeft = st.freeChancesLeft;
+    out.freeHeartsLeft = st.freeHeartsLeft;
+    out.canWatchAd = st.canWatchAd;
+    out.cooldownLeft = st.nextAdInSec;
+    out.canAfford = function (cost) {
+      var need = Math.max(0, numVal(cost, matchCost));
+      return st.balance >= need;
+    };
+    out.shortOf = function (cost) {
+      var need = Math.max(0, numVal(cost, matchCost));
+      return Math.max(0, need - st.balance);
+    };
+    return out;
+  }
+
   /* ---------- 오늘 광고 5회를 다 봤을 때의 대체 적립 경로 (bm-v1.146.0) ----------
    *  · 승우 님 지적: 하트 충전 시트에서 '일일 광고 5회'를 다 쓰면 광고 줄만 잠겨 막막해집니다.
    *  · 실제로 하트가 들어오는 길만 적습니다 — 출석 체크, 다른 사람이 내 체육관 후기에 누른
@@ -816,8 +871,9 @@
      *  같은 말('하트가 모였어요')이 유지됩니다. */
     var filledNow = false;
 
-    function hearts() { return (store.state.data && store.state.data.hearts) || {}; }
-    function live() { return getStatus(hearts()); }
+    /* bm-v1.201.0 — 시트 안에서도 숫자를 따로 세지 않고 heartSummary 한 벌만 읽습니다 */
+    function hearts() { return heartsOf(store); }
+    function live() { return heartSummary(hearts()); }
 
     function stop() {
       if (stopTicker) { stopTicker(); stopTicker = null; }
@@ -1171,6 +1227,9 @@
     newTxId: newTxId,
     busy: busy,
     getStatus: getStatus,
+    heartsOf: heartsOf,
+    heartSummary: heartSummary,
+    summary: heartSummary,
     pressRow: pressRow,
     adText: adText,
     adMeterText: adMeterText,

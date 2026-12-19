@@ -1,5 +1,5 @@
 /* ============================================================
- * test/v1198.test.js — bm-v1.200.0 (2026-12-17 밤 · 전 기능 10회 반복 점검)
+ * test/v1198.test.js — bm-v1.201.0 (2026-12-17 밤 · 전 기능 10회 반복 점검)
  *
  *   이번 점검에서 실제로 화면을 10번씩 쓰며 찾아 고친 것
  *   ① 매칭 궁합 — 내 매칭 카드를 만들기 전에는 목록이 모두 '35'로 같고
@@ -185,18 +185,18 @@
   /* ---------- 버전 ---------- */
   test('v1.198 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.200.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.200.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.200.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.200.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.201.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.201.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.201.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.201.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261218-2', '스타일 캐시 키(스타일 변경)');
+    eq(styles[0], 'styles.css?v=20261219-1', '스타일 캐시 키(스타일 변경)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.200.0', 'TWA 이름');
-    eq(twa.appVersion, '1.200.0', 'TWA 버전');
-    eq(twa.appVersionCode, 196, 'TWA 코드(직전 193 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.200.0', 'README');
+    eq(twa.appVersionName, '1.201.0', 'TWA 이름');
+    eq(twa.appVersion, '1.201.0', 'TWA 버전');
+    eq(twa.appVersionCode, 197, 'TWA 코드(직전 193 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.201.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1198.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

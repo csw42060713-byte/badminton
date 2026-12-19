@@ -319,7 +319,7 @@
     includes(r3, "kit.kind === 'water'", '물결 정타 애니메이션');
     includes(r3, "kit.kind === 'lava'", '용암 정타 애니메이션');
     /* 서버 가격표 */
-    var sql = readRoot('supabase/heart-rpc-v1.199-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.201-all.sql');
     ["effect:riptide", "effect:ember", "frame:teal", "frame:copper", "string:aqua", "grip:aqua", "charm:pearl"].forEach(function (k) {
       includes(sql, "when '" + k + "'", 'SQL ' + k);
     });
@@ -352,14 +352,14 @@
   });
 
   test('v1.106 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.200.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.200.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.200.0'", 'push 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261218-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.201.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.201.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.201.0'", 'push 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261219-1', '스타일 캐시 키');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.200.0', 'TWA 이름');
-    eq(twa.appVersion, '1.200.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 196, 'TWA 코드');
+    eq(twa.appVersionName, '1.201.0', 'TWA 이름');
+    eq(twa.appVersion, '1.201.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 197, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1106.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'bm-v1.168.0', 'sw 캐시 설명');

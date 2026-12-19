@@ -159,7 +159,8 @@
       eq(res.reason, 'hearts', '이유는 하트 부족(토스트가 아니라 충전으로 이어짐)');
       if (hasNode) {
         var code = readRoot('js/views/matching.js');
-        includes(code, "if ((hearts.balance || 0) < need) { charge(); return null; }", '누르기 전에 잔액을 보고 충전 시트');
+        /* bm-v1.201.0 — 잔액 판단도 js/ads.js heartSummary 한곳(같은 뜻을 화면마다 다시 세지 않음) */
+        includes(code, 'if (!heartSummaryOf(ctx.store.state).canAfford(need)) { charge(); return null; }', '누르기 전에 잔액을 보고 충전 시트');
         includes(code, "if (res.reason === 'hearts') { charge(); return res; }", '서버가 모자라다고 하면 충전 시트');
       }
       /* 출석 한 번이면 다시 보낼 수 있다 */
@@ -432,14 +433,14 @@
 
   test('v1.79 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.200.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.200.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.200.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261218-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.201.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.201.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.201.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261219-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.200.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.200.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 196, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.201.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.201.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 197, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v179.test.js', '테스트 목록 배선');
     includes(readRoot('styles.css'), '.cheerbtn', '응원 버튼 스타일');

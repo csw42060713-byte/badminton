@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.200.0';
+  var REV = '1.201.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -1652,9 +1652,10 @@
           seg.rotation.z = b.rot;
           ch.add(seg);
         });
-      } else if (look.charm.id === 'wing_tag') {
-        /* bm-v1.174.0 — 에메랄드 윙: 에메랄드 메탈 태그 위에 화이트 깃털 날개가 좌우로 뻗은 참.
-         *  · 세로로 긴 금속 태그 + 고리 + 흰 깃 여섯 장(위·가운데·아래로 부챗살처럼 벌어짐).
+      } else if (look.charm.id === 'wing_tag' || look.charm.id === 'cobalt_wing') {
+        /* bm-v1.174.0 — 에메랄드 윙 / bm-v1.201.0 — 코발트 윙: 메탈 태그 위에 깃털 날개가 좌우로 뻗은 참.
+         *  · 세로로 긴 금속 태그 + 고리 + 깃 여섯 장(위·가운데·아래로 부챗살처럼 벌어짐).
+         *  · 태그 색은 파츠의 color(에메랄드·코발트), 깃 색은 color2(화이트민트·아이스 실버)를 그대로 씁니다.
          *  · 깃은 끝으로 갈수록 벌어지되 태그에 가까운 쪽은 겹치지 않게 떠 있습니다. */
         ch = new T.Group();
         var wingWhite3 = look.charm.color2 || '#e9fff6';
