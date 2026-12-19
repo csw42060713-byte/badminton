@@ -4173,6 +4173,530 @@
     };
   }
 
+  /* ---------- 서브 · 3구 주도권 — 숏 백핸드 서브 SI/SC + 3구 압박 (bm-v1.203.0) ----------
+   * [LIAO22] Liao (2022), 2022 Tokyo World Championships Men's Doubles Semi-finals & Finals
+   *   notational analysis (DOI: 10.29011/2576-9596.100192) — 상위권 복식 조는 숏 백핸드 서브를
+   *   안쪽(SI)·중앙(SC)에 집중시켜 리시브 반응 시간을 줄이고 3구 주도권을 선점합니다.
+   *   전·중위 코트 주도 팀의 득점률이 높습니다.
+   * [CARB20] Carboch & Kolářová (2020), Tactical variants in the beginning of the badminton rally
+   *   between the genders, Studia Sportiva (DOI: 10.32725/sk.2020.032) — 남자 단·복식 숏 백핸드
+   *   서브 비중 88%, 왼쪽 코트 서브 효율 약 3% 우위(남 53.4% vs 50.5% · 여 50.5% vs 47.7%),
+   *   네트 리턴 후 후위 로브·3구 패턴 정리.
+   * [GAW15] Gawin, Beyer & Seidler (2015), A competition analysis of the single and double
+   *   disciplines in world-class badminton, IJPAS 15(1) (DOI: 10.1080/24748668.2015.11868846) —
+   *   남복·혼복 평균 랠리 5.6~6.7초, 운동 시간 비중 약 20% → 6~10초 고밀도 3구 패턴 드릴.
+   * 발동: 약점·메모·완료훈련에 서브·3구·주도권·숏서브·롱서브.
+   * 분기: 종목(단식/복식)에 따라 서브 위치·3구 패턴·드릴 시간이 갈리고, 급수 3단계.
+   * 가드: 컨디션 4 이하 또는 어깨·손목·무릎 통증 → 세트·강도(60%) 하향·폼 체크 전환.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var SERVE_THIRD_SHOT = {
+    title: '서브 · 3구 주도권',
+    minutes: { singles: 9, doubles: 7 },
+    weakWords: ['서브', '3구', '주도권', '숏서브', '롱서브', '숏 서브', '롱 서브'],
+    noteWords: ['서브', '3구', '주도권', '숏서브', '롱서브', '숏 서브', '롱 서브'],
+    doneWords: ['서브', '3구', '주도권'],
+    doublesWords: ['복식', '혼복', '혼합', 'doubles'],
+    singlesWords: ['단식', 'singles'],
+    painAreas: ['어깨', '손목', '무릎'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    shortServePct: 88,
+    leftAdvPct: 3,
+    leftMenPct: 53.4, rightMenPct: 50.5,
+    leftWomenPct: 50.5, rightWomenPct: 47.7,
+    rallySecMin: 5.6, rallySecMax: 6.7,
+    workPct: 20,
+    drillSecMin: 6, drillSecMax: 10,
+    tiers: {
+      low: {
+        label: '초심~D조',
+        doubles: {
+          sets: '8개 × 2세트',
+          line: '초심~D조 복식은 숏 백핸드 서브를 T라인(SI)·중앙(SC)에 몰고, 서브 후 전위로 붙어 3구를 앞에서 누르는 것부터 — 8개 × 2세트.',
+          advice: '숏 백핸드 서브 8개 × 2세트(SI·SC) → 서브 후 전위 3구 압박 8구 × 2세트.',
+          drills: [
+            { name: '숏 백핸드 서브 — T라인(SI)·중앙(SC)', sets: '8개 × 2세트',
+              how: '네트 위 10cm 안으로 떨어지는 숏 백핸드 서브를 T라인(SI)과 중앙(SC)에 번갈아 8개. 8개 중 6개가 두 곳에 떨어지면 성공이에요. 서브는 몸 앞에서 일정한 높이로 넣습니다.' },
+            { name: '서브 → 전위 3구 압박', sets: '8구 × 2세트',
+              how: '서브를 넣고 바로 전위(서비스 라인 부근)로 붙어 섭니다. 파트너가 리턴을 보내면 네트보다 10cm 위에서 첫 3구를 내려 치세요. 서브 후 제자리에 남지 않는 게 목표입니다.' }
+          ]
+        },
+        singles: {
+          sets: '10개 × 2세트',
+          line: '초심~D조 단식은 숏·롱 서브를 반반 섞어 리시버를 흔들고, 리시브를 보낸 뒤 바로 중앙으로 복귀하세요 — 10개 × 2세트.',
+          advice: '숏·롱 서브 번갈아 10개 × 2세트 → 리시브 후 중앙 복귀 10구 × 2세트.',
+          drills: [
+            { name: '숏·롱 서브 번갈아 — 5개씩', sets: '10개 × 2세트',
+              how: '숏 서브 5개, 롱 서브(백코트 라인까지) 5개를 번갈아 넣습니다. 같은 준비 자세에서 출발해 상대가 숏인지 롱인지 알기 전에 움직이게 하세요.' },
+            { name: '리시브 후 중앙 복귀', sets: '10구 × 2세트',
+              how: '파트너가 서브를 넣으면 리시브를 되보낸 뒤 곧바로 중앙(센터)으로 돌아와 섭니다. 리시브를 보낸 자리에서 기다리지 말고, 상대가 칠 타이밍에 중앙에서 준비 자세를 만드세요.' }
+          ]
+        }
+      },
+      mid: {
+        label: 'C~B조',
+        doubles: {
+          sets: '10개 × 3세트',
+          line: 'C~B조 복식은 숏 백핸드 서브를 T라인(SI)·중앙(SC) 두 곳에 10개 중 7개 이상 — 리시버의 반응 시간을 줄이고, 서브 후 전위로 붙어 3구를 앞에서 내려 치고 후위 전환까지 이어 가세요.',
+          advice: 'SI·SC 숏 서브 10개 × 3세트 → 서브 후 전위 3구 압박 10구 × 3세트.',
+          drills: [
+            { name: 'SI·SC 숏 백핸드 서브 — 두 곳만', sets: '10개 × 3세트',
+              how: '숏 백핸드 서브를 T라인(SI)과 중앙(SC)만 본으로 넣습니다. 10개 중 7개 이상이 두 곳에 떨어지면 안쪽·중앙으로 리시버의 반응 시간을 줄이는 서브가 됩니다. 같은 자세에서 두 곳을 섞어 읽히지 않게 하세요.' },
+            { name: '서브 → 전위 3구 압박 → 후위 전환', sets: '10구 × 3세트',
+              how: '서브 후 전위로 붙어 3구를 앞에서 내려 치고, 파트너가 후위로 밀리면 바로 좌우 반씩 나눠 서세요. 3구를 내려 치지 못했을 때는 곧바로 수비 대형으로 돌아갑니다.' }
+          ]
+        },
+        singles: {
+          sets: '12개 × 3세트',
+          line: 'C~B조 단식은 같은 준비 자세에서 숏·롱을 섞고, 왼쪽 코트에서 서브 효율이 약 3% 높았어요(남자 기준 53.4% vs 50.5%) — 리시브 후 중앙으로 복귀해 첫 3구를 잡으세요.',
+          advice: '숏·롱 서브 12개 × 3세트 → 리시브 후 중앙 복귀 12구 × 3세트.',
+          drills: [
+            { name: '숏·롱 서브 — 같은 자세로 섞기', sets: '12개 × 3세트',
+              how: '같은 준비 자세에서 숏 서브와 롱 서브를 6개씩 섞습니다. 라켓을 미리 뒤로 젖히지 말고 임팩트 직전에 힘을 조절해, 리시버가 출발 전에 길이를 읽지 못하게 하세요.' },
+            { name: '리시브 후 중앙 복귀 → 첫 3구', sets: '12구 × 3세트',
+              how: '파트너의 서브를 리시브로 되보낸 뒤 중앙으로 복귀합니다. 파트너의 3구가 오면 왼쪽 코트에서는 먼저 앞으로, 오른쪽 코트에서는 먼저 중앙으로 붙어 4구를 만들 준비를 하세요.' }
+          ]
+        }
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        doubles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 복식은 6~10초 안에 끝나는 고밀도 3구 패턴 — SI·SC 숏 서브로 시작해 3구를 앞에서 누르고, 리턴이 올 곳을 먼저 읽어 전위에서 마무리하세요.',
+          advice: '6~10초 3구 패턴 12구 × 3세트 — SI·SC 숏 서브 + 전위 3구 마무리.',
+          drills: [
+            { name: '6~10초 고밀도 3구 패턴 — 서브→전위 압박', sets: '12구 × 3세트',
+              how: '서브 넣고 전위로 붙어 3구를 내려 치는 한 패턴을 6~10초 안에 끝냅니다. 실제 남복·혼복 평균 랠리가 5.6~6.7초라 짧게 몰아치고 쉬어 가며 12구 중 몇 번을 주도권으로 이었는지 셉니다.' },
+            { name: '리턴 코스 예측 → 전위 마무리', sets: '12구 × 3세트',
+              how: 'SI·SC 서브를 섞으면서 상대 리시버가 직선·대각 중 어디로 고정하는지 읽고, 한 발 먼저 그 자리로 전위를 옮겨 3구를 끊습니다. 서브 두 곳이 번갈아 읽히지 않게 해야 예측이 통합니다.' }
+          ]
+        },
+        singles: {
+          sets: '12개 × 3세트',
+          line: 'A조~자강·선수부 단식은 숏·롱에 스핀·드라이브 서브까지 섞어 리시브 패턴을 무너뜨리고, 리시브를 보낸 뒤 중앙으로 복귀해 첫 3구를 결정구로 가져가세요.',
+          advice: '서브 12개 × 3세트(숏·롱·스핀 섞기) → 리시브 후 중앙 복귀 12구 × 3세트.',
+          drills: [
+            { name: '숏·롱 + 스핀·드라이브 서브 섞기', sets: '12개 × 3세트',
+              how: '숏·롱·스핀·드라이브 서브를 3개씩 번갈아 12개. 같은 동작에서 셔틀의 궤적만 다르게 만들고, 리시버가 네트에서 얼마나 늦게 떨어지는지로 품질을 확인하세요.' },
+            { name: '리시브 후 중앙 복귀 → 첫 3구 결정구', sets: '12구 × 3세트',
+              how: '리시브를 되보낸 뒤 중앙으로 복귀하고, 상대가 짧게 띄우면 바로 3구 결정구를 칩니다. 리시브 후 제자리에 남아 먼 쪽을 뛰는 습관을 없애는 게 목표입니다.' }
+          ]
+        }
+      }
+    },
+    guardDrills: {
+      doubles: {
+        name: '폼 체크 — SI·SC 숏 서브만 (강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '컨디션이 낮거나 어깨·손목·무릎이 아픈 날은 서브 위치만 확인하고 힘은 60%로 줄입니다. 서브를 T라인(SI)·중앙(SC)에 넣어 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '폼 체크 — 숏·롱 서브 3개씩 (강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '컨디션이 낮거나 어깨·손목·무릎이 아픈 날은 서브 폼만 확인하고 힘은 60%로 줄입니다. 숏·롱 서브를 3개씩 넣어 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
+    }
+  };
+  var SERVE_THIRD_SHOT_STATS = {
+    minutesDoubles: SERVE_THIRD_SHOT.minutes.doubles,
+    minutesSingles: SERVE_THIRD_SHOT.minutes.singles,
+    shortServePct: SERVE_THIRD_SHOT.shortServePct,
+    leftAdvPct: SERVE_THIRD_SHOT.leftAdvPct,
+    leftMenPct: SERVE_THIRD_SHOT.leftMenPct,
+    rightMenPct: SERVE_THIRD_SHOT.rightMenPct,
+    leftWomenPct: SERVE_THIRD_SHOT.leftWomenPct,
+    rightWomenPct: SERVE_THIRD_SHOT.rightWomenPct,
+    rallySecMin: SERVE_THIRD_SHOT.rallySecMin,
+    rallySecMax: SERVE_THIRD_SHOT.rallySecMax,
+    workPct: SERVE_THIRD_SHOT.workPct,
+    drillSecMin: SERVE_THIRD_SHOT.drillSecMin,
+    drillSecMax: SERVE_THIRD_SHOT.drillSecMax,
+    condGuardMax: SERVE_THIRD_SHOT.condGuardMax,
+    guardSpeedPct: SERVE_THIRD_SHOT.guardSpeedPct,
+    tiers: 3, disciplines: 2
+  };
+  SERVE_THIRD_SHOT.source = 'Liao (2022), 2022 Tokyo World Championships Men\'s Doubles Semi-finals & Finals notational analysis ' +
+    '(DOI: 10.29011/2576-9596.100192) · Carboch & Kolářová, Studia Sportiva 2020 ' +
+    '(DOI: 10.32725/sk.2020.032) · Gawin, Beyer & Seidler, International Journal of Performance Analysis in Sport 15(1), 2015 ' +
+    '(DOI: 10.1080/24748668.2015.11868846)';
+  SERVE_THIRD_SHOT.sourceShort = '참고 논문 · Liao 2022 도쿄 세계선수권 남자복식 준결승·결승 분석 · ' +
+    'Carboch & Kolářová 2020 Studia Sportiva (서브 전술·왼쪽 코트 우위) · ' +
+    'Gawin 2015 IJPAS (랠리 시간·운동 비중)';
+
+  /* 급수 → 서브·3구 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function serveThirdTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* 종목 문자열 → 'doubles' | 'singles' (혼합복식·혼복·doubles 포함) */
+  function serveThirdModeOf(discipline) {
+    var s = String(discipline || '').toLowerCase();
+    if (s.indexOf('단식') >= 0 || s.indexOf('single') >= 0) return 'singles';
+    for (var i = 0; i < SERVE_THIRD_SHOT.doublesWords.length; i++) {
+      if (s.indexOf(String(SERVE_THIRD_SHOT.doublesWords[i]).toLowerCase()) >= 0) return 'doubles';
+    }
+    return 'singles';
+  }
+
+  /* serveThirdShotGuide(entry, profile)
+   *   entry: { weakness, note, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'train', title, label, minutes, tier, tierLabel, mode, disciplineLabel,
+   *       guarded, why[], cue[], drills[], reason, advice, brief, short, line, guardLine, rehabLine, note,
+   *       source, sourceShort, stats }
+   * 켜지는 조건: 약점·메모·완료훈련에 서브·3구·주도권·숏서브·롱서브.
+   * 복식은 SI/SC 숏 서브 + 전위 3구 압박, 단식은 숏/롱 서브 섞기 + 리시브 후 중앙 복귀.
+   * 컨디션 4 이하이거나 어깨·손목·무릎 통증이 있으면 세트·강도(60%)를 낮춥니다(guarded). */
+  function serveThirdShotGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = serveThirdTierOf(prof.level);
+    var t = SERVE_THIRD_SHOT.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var mode = serveThirdModeOf(discipline);
+    var disciplineLabel = mode === 'doubles' ? '복식' : '단식';
+    var minutes = SERVE_THIRD_SHOT.minutes[mode];
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      for (var a = 0; a < SERVE_THIRD_SHOT.weakWords.length; a++) {
+        if (weak[i].indexOf(SERVE_THIRD_SHOT.weakWords[a]) >= 0) { weakHit = weak[i]; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < SERVE_THIRD_SHOT.noteWords.length; k++) {
+      if (noteText.indexOf(SERVE_THIRD_SHOT.noteWords[k]) >= 0) { word = SERVE_THIRD_SHOT.noteWords[k]; break; }
+    }
+    var doneHit = '';
+    for (var d = 0; d < done.length && !doneHit; d++) {
+      for (var e = 0; e < SERVE_THIRD_SHOT.doneWords.length; e++) {
+        if (done[d].indexOf(SERVE_THIRD_SHOT.doneWords[e]) >= 0) { doneHit = SERVE_THIRD_SHOT.doneWords[e]; break; }
+      }
+    }
+    var on = !!weakHit || !!word || !!doneHit;
+    var level = weakHit ? 'weak' : (word ? 'note' : (doneHit ? 'train' : ''));
+
+    var painHit = '';
+    SERVE_THIRD_SHOT.painAreas.forEach(function (p) { if (!painHit && pains.indexOf(p) >= 0) painHit = p; });
+    var lowCond = cond != null && cond <= SERVE_THIRD_SHOT.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        mode: mode, disciplineLabel: disciplineLabel, guarded: false,
+        why: [], cue: [], drills: [], reason: '', advice: '', brief: '', short: '', line: '', guardLine: '',
+        rehabLine: '', note: '', source: '', sourceShort: '', stats: SERVE_THIRD_SHOT_STATS
+      };
+    }
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (doneHit) why.push('완료훈련 ' + doneHit);
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '복식 상위권은 숏 백핸드 서브를 T라인(SI)·중앙(SC)에 집중시켜 리시브 반응 시간을 줄이고 3구 주도권을 먼저 가져갔어요. ' +
+      '남자 단·복식 서브의 ' + SERVE_THIRD_SHOT.shortServePct + '%가 숏 백핸드 서브였고, 왼쪽 코트 서브 효율은 약 ' +
+      SERVE_THIRD_SHOT.leftAdvPct + '% 더 높았습니다. 실제 랠리는 ' + SERVE_THIRD_SHOT.rallySecMin + '~' +
+      SERVE_THIRD_SHOT.rallySecMax + '초로 짧으니 ' + SERVE_THIRD_SHOT.drillSecMin + '~' + SERVE_THIRD_SHOT.drillSecMax +
+      '초 안에 끝나는 3구 패턴으로 연습하세요.';
+    var cue = [
+      '① 숏 백핸드 서브가 기본 — 남자 단·복식 서브의 ' + SERVE_THIRD_SHOT.shortServePct + '%가 숏 백핸드 서브였습니다. 롱 서브부터 익히지 말고 숏 서브를 먼저 반복하세요.',
+      '② 복식 서브 목표는 T라인(SI)·중앙(SC) 두 곳 — 안쪽과 중앙으로 몰아야 리시버가 방향을 늦게 읽습니다.',
+      '③ 서브 후에는 바로 전위로 붙어 3구를 네트보다 10cm 위에서 내려 치기 — 3구 주도권이 그 랠리의 흐름을 정합니다.',
+      '④ 단식은 같은 준비 자세에서 숏·롱을 섞기 — 왼쪽 코트 서브 효율이 약 ' + SERVE_THIRD_SHOT.leftAdvPct + '% 높았습니다(남자 53.4% vs 50.5%).',
+      '⑤ 랠리 평균 ' + SERVE_THIRD_SHOT.rallySecMin + '~' + SERVE_THIRD_SHOT.rallySecMax + '초 · 운동 시간 비중 약 ' + SERVE_THIRD_SHOT.workPct + '% — 짧게 몰아치고 쉬어 가며 ' + SERVE_THIRD_SHOT.drillSecMin + '~' + SERVE_THIRD_SHOT.drillSecMax + '초 3구 패턴으로 연습하세요.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 세트를 줄이고 강도를 ' +
+        SERVE_THIRD_SHOT.guardSpeedPct + '%로 낮춥니다. 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var d = t[mode];
+    var drills;
+    if (guarded) {
+      var gd = SERVE_THIRD_SHOT.guardDrills[mode];
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+    } else {
+      drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : '오늘 완료훈련에 ‘' + doneHit + '’를 넣었어요.';
+    var reason = trigger + ' ' + line;
+    var guardLine = guarded
+      ? '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이라 세트를 줄이고 강도를 ' +
+        SERVE_THIRD_SHOT.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '')
+      : '';
+    var advice = guarded
+      ? '오늘은 ' + drills[0].name + ' ' + drills[0].sets + ' — 강도 ' + SERVE_THIRD_SHOT.guardSpeedPct + '%, 통증 3/10 넘으면 멈추기.'
+      : d.advice;
+    var brief = '서브·3구 — ' + (guarded ? '강도 ' + SERVE_THIRD_SHOT.guardSpeedPct + '% · ' : '') +
+      (mode === 'doubles' ? 'SI·SC 숏 서브 + 전위 3구 압박' : '숏·롱 서브 섞기 + 리시브 후 중앙 복귀') +
+      ' · ' + t.label + ' · ' + drills[0].sets + '.';
+
+    return {
+      on: true,
+      level: level,
+      title: SERVE_THIRD_SHOT.title,
+      label: (mode === 'doubles' ? 'SI·SC 숏 서브 · 3구 압박' : '숏·롱 서브 · 중앙 복귀') + ' · 약 ' + minutes + '분',
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      mode: mode,
+      disciplineLabel: disciplineLabel,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: d.line,
+      guardLine: guardLine,
+      rehabLine: guarded
+        ? '서브·3구 — 오늘은 강도 ' + SERVE_THIRD_SHOT.guardSpeedPct + '% 폼 체크 ' + drills[0].sets + '만.'
+        : '서브·3구 — ' + drills[0].name + ' ' + drills[0].sets + ' → ' + (mode === 'doubles' ? '서브 후 전위 3구 압박.' : '리시브 후 중앙 복귀.'),
+      note: '논문들은 국제대회 상위권 복식·단식 경기 분석이라 동호인 경기에서는 비중이 조금 다를 수 있어요. ' +
+        '서브 위치와 3구 패턴은 몸에 무리 없는 범위에서 반복하세요.',
+      source: SERVE_THIRD_SHOT.source,
+      sourceShort: SERVE_THIRD_SHOT.sourceShort,
+      stats: SERVE_THIRD_SHOT_STATS
+    };
+  }
+
+  /* ---------- 발목 염좌 예방 · 균형 훈련 — 주 3회 5~10분 신경근 루틴 (bm-v1.203.0) ----------
+   * [PARK16] Park (2016), Journal of Korean Physical Therapy 28(4):243 (DOI: 10.18857/jkpt.2016.28.4.243) —
+   *   만성 발목 불안정 배드민턴 동호인 20명 RCT: 신경근 훈련(주 3회, 6주)이 단순 균형 훈련보다 하지
+   *   근활성도와 정적·동적 균형을 유의하게 향상.
+   * [VASC18] de Vasconcelos et al. (2018), Clinical Rehabilitation (PMID 29996668, DOI: 10.1177/0269215518788683) —
+   *   8편 RCT 메타분석(n=1,722): 고유수용감각/균형 훈련이 발목 염좌 발생률을 38% 감소(RR 0.62,
+   *   95% CI 0.43~0.90), 동적 균형 도달거리(SEBT 후외측 +4.22cm, 후내측 +3.65cm) 개선.
+   * [RIV17] Rivera et al. (2017), Journal of Athletic Training (DOI: 10.4085/1062-6050-52.11.16) —
+   *   7편 RCT 체계적 문헌고찰(n=3,726): 재발(RR 0.64) 및 초발(RR 0.57) 염좌 위험 모두 유의미하게 감소.
+   * [SUMA21] Sumartiningsih (2021), ACPES Journal (DOI: 10.15294/ajpesh.v1i1.46300) —
+   *   배드민턴 선수 대상 주 3회 5~10분 균형 훈련 적용 근거.
+   * 발동: 발목·아킬레스·염좌·접질림·착지·스텝 관련 키워드, 또는 컨디션 4 이하.
+   * 급성 가드: 오늘 발목·아킬레스 통증 또는 붓기·접질림 직후 키워드면 점프·외발 균형을 즉시 중단하고
+   *   냉찜질/거상/정형외과 진료로 분기(guarded: true).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var ANKLE_BALANCE = {
+    title: '발목 염좌 예방 · 균형 훈련',
+    label: '주 3회 · 5~10분',
+    minutes: 8,
+    durationMin: 5,
+    durationMax: 10,
+    perWeek: 3,
+    weeks: 6,
+    condGuardMax: 4,
+    painSafeMax: 3,
+    lightSteps: 2,
+    acuteWords: ['접질렀', '접질림', '방금 접질', '삐끗', '삐었', '부었', '붓기', '부어', '급성'],
+    words: ['발목', '아킬레스', '염좌', '접질', '삐끗', '삐었', '착지', '스텝', '랜딩', '균형'],
+    painAreas: ['발목', '아킬레스건'],
+    steps: [
+      { name: '한 발 서기 30초 × 좌우 2회',
+        how: '한 발로 서서 30초 버티기, 좌우 2번입니다. 발바닥 전체로 디디고 무릎은 살짝 굽힌 채, 흔들리면 손을 짚어도 됩니다.' },
+      { name: '눈 감고 한 발 서기 15초 × 좌우 2회',
+        how: '1단계가 30초 동안 안 흔들리면 눈을 감고 15초입니다. 무서우면 벽 옆에서 하세요. 눈을 감으면 발목이 스스로 균형을 잡는 연습이 됩니다.' },
+      { name: '한 발로 앞·옆·뒤로 뻗었다 돌아오기 — 각 방향 5회',
+        how: '한 발로 서서 반대발을 앞·옆·뒤로 살짝 뻗었다가 발바닥 전체로 돌아옵니다. 최대한 멀리 뻗은 거리를 셋 중 한 곳만 기억해 두고, 주마다 조금씩 늘었는지 보세요.' },
+      { name: '밴드로 발목 바깥으로 버티기 12회 × 좌우 2세트',
+        how: '의자 다리에 밴드를 걸고 발끝을 몸 바깥으로 천천히 밀었다 돌아옵니다. 접질림을 막는 발목 바깥 근육을 채워요. 밴드가 없으면 벽을 짚고 발끝으로 바닥을 옆으로 미는 것만으로도 됩니다.' }
+    ],
+    acuteSteps: [
+      { name: '즉시 중단 — 점프·외발 균형은 오늘 하지 않기',
+        how: '방금 접질렀거나 붓기가 있으면 균형 훈련도 멈춥니다. 발목을 짓누르거나 돌리지 말고 편하게 올려 두세요.' },
+      { name: '냉찜질 — 10~15분씩 하루 2~3회',
+        how: '얼음주머니를 수건에 싸서 발목 바깥쪽에 10~15분 올립니다. 피부에 직접 대지 말고, 1~2시간 간격을 두고 반복하세요.' },
+      { name: '거상 — 발을 심장보다 높게',
+        how: '눕거나 앉아서 발목을 심장보다 높게 올려 붓기를 가라앉힙니다. 발목을 바닥에 대고 버티지 않는 게 좋습니다.' },
+      { name: '정형외과 진료 — 붓기·체중 부하 기준',
+        how: '붓기가 크거나 체중을 실을 수 없을 만큼 아프면, 며칠 기다리지 말고 정형외과에서 확인을 받으세요. 통증이 ' + 3 + '/10 이하로 내려오면 그때 1단계 한 발 서기부터 다시 시작합니다.' }
+    ]
+  };
+  var ANKLE_BALANCE_STATS = {
+    minutes: ANKLE_BALANCE.minutes,
+    durationMin: ANKLE_BALANCE.durationMin,
+    durationMax: ANKLE_BALANCE.durationMax,
+    perWeek: ANKLE_BALANCE.perWeek,
+    weeks: ANKLE_BALANCE.weeks,
+    condGuardMax: ANKLE_BALANCE.condGuardMax,
+    painSafeMax: ANKLE_BALANCE.painSafeMax,
+    lightSteps: ANKLE_BALANCE.lightSteps,
+    steps: ANKLE_BALANCE.steps.length,
+    acuteSteps: ANKLE_BALANCE.acuteSteps.length,
+    incidenceDropPct: 38,
+    rr: 0.62, ciLow: 0.43, ciHigh: 0.90,
+    sebtPostLatCm: 4.22, sebtPostMedCm: 3.65,
+    recurrenceRR: 0.64, firstRR: 0.57,
+    metaRcts: 8, metaN: 1722, reviewRcts: 7, reviewN: 3726, rctN: 20
+  };
+  ANKLE_BALANCE.source = 'Park, Journal of Korean Physical Therapy 28(4):243, 2016 (DOI: 10.18857/jkpt.2016.28.4.243) · ' +
+    'de Vasconcelos et al., Clinical Rehabilitation 2018 (PMID 29996668, DOI: 10.1177/0269215518788683) · ' +
+    'Rivera et al., Journal of Athletic Training 2017 (DOI: 10.4085/1062-6050-52.11.16) · ' +
+    'Sumartiningsih, ACPES Journal 2021 (DOI: 10.15294/ajpesh.v1i1.46300)';
+  ANKLE_BALANCE.sourceShort = '참고 논문 · Park 2016 한국물리치료학회지 (배드민턴 만성 발목 불안정 RCT) · ' +
+    'de Vasconcelos 2018 Clinical Rehabilitation (발목 염좌 38%↓) · ' +
+    'Rivera 2017 J Athl Train (재발·초발 위험 감소) · Sumartiningsih 2021 ACPES (주 3회 5~10분)';
+
+  /* ankleBalanceGuide(entry, profile)
+   *   entry: { weakness, note, done, cond, pain, todayPains }
+   *   → { on, level:'acute'|'keyword'|'lowcond', title, label, minutes, guarded, why[], steps[],
+   *       reason, advice, brief, short, line, guardLine, rehabLine, note, source, sourceShort, stats }
+   * 발목·아킬레스·염좌·접질림·착지·스텝 키워드 또는 컨디션 4 이하일 때 켜집니다.
+   * 오늘 발목·아킬레스 통증이나 급성 키워드(접질렀·삐끗·붓기 등)면 점프·외발 균형을 즉시 중단하고
+   * 냉찜질·거상·정형외과 진료로 분기합니다(guarded). */
+  function ankleBalanceGuide(entry, profile) {
+    entry = entry || {};
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var painAll = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+
+    var acutePain = '';
+    ANKLE_BALANCE.painAreas.forEach(function (p) { if (!acutePain && todayPains.indexOf(p) >= 0) acutePain = p; });
+    var pastPain = '';
+    ANKLE_BALANCE.painAreas.forEach(function (p) { if (!pastPain && painAll.indexOf(p) >= 0) pastPain = p; });
+    var acuteWord = '';
+    for (var i = 0; i < ANKLE_BALANCE.acuteWords.length; i++) {
+      if (noteText.indexOf(ANKLE_BALANCE.acuteWords[i]) >= 0) { acuteWord = ANKLE_BALANCE.acuteWords[i]; break; }
+    }
+    var word = '';
+    var weakHit = '';
+    for (var j = 0; j < weak.length && !weakHit; j++) {
+      for (var a = 0; a < ANKLE_BALANCE.words.length; a++) {
+        if (weak[j].indexOf(ANKLE_BALANCE.words[a]) >= 0) { weakHit = weak[j]; word = ANKLE_BALANCE.words[a]; break; }
+      }
+    }
+    var doneHit = '';
+    for (var d = 0; d < done.length && !doneHit; d++) {
+      for (var e = 0; e < ANKLE_BALANCE.words.length; e++) {
+        if (done[d].indexOf(ANKLE_BALANCE.words[e]) >= 0) { doneHit = ANKLE_BALANCE.words[e]; break; }
+      }
+    }
+    var noteWord = '';
+    for (var k = 0; k < ANKLE_BALANCE.words.length; k++) {
+      if (noteText.indexOf(ANKLE_BALANCE.words[k]) >= 0) { noteWord = ANKLE_BALANCE.words[k]; break; }
+    }
+    var lowCond = cond != null && cond <= ANKLE_BALANCE.condGuardMax;
+    var acute = !!acutePain || !!acuteWord;
+    var keywordHit = !acute && (!!weakHit || !!doneHit || !!noteWord || !!pastPain);
+    var on = acute || keywordHit || lowCond;
+    var level = acute ? 'acute' : (keywordHit ? 'keyword' : (lowCond ? 'lowcond' : ''));
+    var guarded = acute;
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, guarded: false,
+        why: [], steps: [], reason: '', advice: '', brief: '', short: '', line: '', guardLine: '',
+        rehabLine: '', note: '', source: '', sourceShort: '', stats: ANKLE_BALANCE_STATS
+      };
+    }
+
+    var why = [];
+    if (acutePain) why.push('오늘 ' + acutePain + ' 통증');
+    else if (pastPain) why.push('최근 일지 ' + pastPain + ' 통증');
+    if (acuteWord) why.push('메모 ‘' + acuteWord + '’');
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (doneHit) why.push('완료훈련 ' + doneHit);
+    if (noteWord && !acuteWord) why.push('메모 ‘' + noteWord + '’');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '균형 감각 훈련은 발목 염좌 발생을 ' + ANKLE_BALANCE_STATS.incidenceDropPct +
+      '% 줄였고(논문 8편을 묶은 분석), 재발 위험은 ' + Math.round((1 - ANKLE_BALANCE_STATS.recurrenceRR) * 100) +
+      '%·초발 위험은 ' + Math.round((1 - ANKLE_BALANCE_STATS.firstRR) * 100) +
+      '% 낮췄습니다. 배드민턴 동호인 대상 연구에서도 주 ' + ANKLE_BALANCE.perWeek + '회 ' +
+      ANKLE_BALANCE.weeks + '주 균형·자세 훈련이 단순 균형 훈련보다 균형을 더 좋게 했어요.';
+
+    if (acute) {
+      var aSteps = ANKLE_BALANCE.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = acutePain ? '오늘 ' + acutePain + '을 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + acuteWord + '’라고 적었어요.';
+      var aReason = aTrigger + ' 방금 접질렀거나 붓기가 있을 때는 균형 훈련보다 발목을 보호하는 게 먼저예요. ' +
+        '점프·외발 균형은 즉시 멈추고 냉찜질·거상으로 붓기를 가라앉힌 뒤, 붓기가 크거나 체중을 못 실으면 정형외과 진료를 받으세요.';
+      return {
+        on: true,
+        level: level,
+        title: ANKLE_BALANCE.title,
+        label: '급성 발목 — 점프·균형 중단 · 냉찜질·거상',
+        minutes: 0,
+        guarded: true,
+        why: why,
+        steps: aSteps,
+        reason: aReason,
+        advice: '오늘은 점프·외발 균형을 멈추고 냉찜질 10~15분 + 거상. 붓기가 크거나 체중을 못 실으면 정형외과 진료.',
+        brief: '발목 급성 — 점프·외발 균형 중단, 냉찜질·거상·정형외과 진료.',
+        short: '발목 급성 — 점프·외발 균형 중단, 냉찜질·거상·정형외과 진료.',
+        line: line,
+        guardLine: (acutePain ? acutePain + ' 통증' : '메모 ‘' + acuteWord + '’') + '이 있어 오늘은 점프·외발 균형을 즉시 중단합니다. ' +
+          PAIN_RULE.stop + ' 냉찜질 10~15분·거상으로 붓기를 가라앉히고, 붓기가 크거나 체중을 못 실으면 정형외과 진료를 받으세요.',
+        rehabLine: '발목 급성 — 오늘 점프·외발 균형 중단, 냉찜질·거상, 붓기 크면 정형외과 진료.',
+        note: '보호 단계에서는 발목을 짓누르거나 돌리지 말고 냉찜질·거상만 하세요. 통증이 ' + ANKLE_BALANCE.painSafeMax +
+          '/10 이하로 내려오고 붓기가 가라앉으면 한 발 서기 1단계부터 다시 시작합니다.',
+        source: ANKLE_BALANCE.source,
+        sourceShort: ANKLE_BALANCE.sourceShort,
+        stats: ANKLE_BALANCE_STATS
+      };
+    }
+
+    var list = lowCond && !keywordHit ? ANKLE_BALANCE.steps.slice(0, ANKLE_BALANCE.lightSteps) : ANKLE_BALANCE.steps;
+    var steps = list.map(function (s) { return { name: s.name, how: s.how }; });
+    var trigger2 = weakHit ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : doneHit ? '오늘 완료훈련에 ‘' + doneHit + '’를 넣었어요.'
+        : noteWord ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요.'
+          : pastPain ? '최근 일지에서 ' + pastPain + '을 아픈 부위로 남겼어요.'
+            : '오늘 컨디션이 ' + cond + '로 낮아요.';
+    var reason = trigger2 + ' 한 번 접질린 발목은 같은 쪽을 또 접질리기 쉬워서, 방향을 바꾸기 직전 발이 버텨 주는 균형 감각을 채우는 게 먼저예요.';
+    var advice = lowCond && !keywordHit
+      ? '오늘은 1~2단계만 5분 — 한 발 서기 30초 × 좌우 2회부터.'
+      : '한 발 서기 30초 × 좌우 2회부터 — 주 ' + ANKLE_BALANCE.perWeek + '회, 한 번에 ' +
+        ANKLE_BALANCE.durationMin + '~' + ANKLE_BALANCE.durationMax + '분, ' + ANKLE_BALANCE.weeks + '주.';
+    var brief = '발목 균형 — 한 발 서기부터 주 ' + ANKLE_BALANCE.perWeek + '회 ' +
+      ANKLE_BALANCE.durationMin + '~' + ANKLE_BALANCE.durationMax + '분, ' + ANKLE_BALANCE.weeks +
+      '주. 균형 훈련으로 발목 염좌 발생 ' + ANKLE_BALANCE_STATS.incidenceDropPct + '% 감소.';
+
+    return {
+      on: true,
+      level: level,
+      title: ANKLE_BALANCE.title,
+      label: ANKLE_BALANCE.label,
+      minutes: ANKLE_BALANCE.minutes,
+      guarded: false,
+      why: why,
+      steps: steps,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: '',
+      rehabLine: '발목 균형 — 한 발 서기 30초부터 주 ' + ANKLE_BALANCE.perWeek + '회 ' +
+        ANKLE_BALANCE.durationMin + '~' + ANKLE_BALANCE.durationMax + '분.',
+      note: '논문들은 균형 훈련을 주 ' + ANKLE_BALANCE.perWeek + '회 이상 ' + ANKLE_BALANCE.weeks +
+        '주 내외로 적용했습니다. 통증이 ' + ANKLE_BALANCE.painSafeMax +
+        '/10을 넘거나 붓기가 있으면 훈련하지 말고 진료를 먼저 받으세요.',
+      source: ANKLE_BALANCE.source,
+      sourceShort: ANKLE_BALANCE.sourceShort,
+      stats: ANKLE_BALANCE_STATS
+    };
+  }
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -7238,6 +7762,11 @@
     var guideProfile = { level: level, discipline: discipline };
     var driveBackhand = driveBackhandGuide(guideEntry, guideProfile);
     var backhandElbow = backhandElbowGuide(guideEntry, guideProfile);
+    /* 서브 · 3구 주도권 / 발목 염좌 예방 · 균형 훈련 (bm-v1.203.0)
+     *   · 서브·3구 주도권: 약점·메모·완료훈련에 서브·3구·주도권·숏서브·롱서브. 단식/복식 분기 + 급수 3단계.
+     *   · 발목 균형: 발목·아킬레스·염좌·접질림·착지·스텝 키워드 또는 컨디션 4 이하. 급성 통증·붓기는 중단·진료 안내. */
+    var serveThirdShot = serveThirdShotGuide(guideEntry, guideProfile);
+    var ankleBalance = ankleBalanceGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -7547,6 +8076,15 @@
       insights.push({ icon: backhandElbow.level === 'pain' ? 'alert' : 'weak',
         label: BACKHAND_ELBOW.title, detail: backhandElbow.brief });
     }
+    /* 서브 · 3구 주도권 / 발목 염좌 예방 · 균형 훈련 (bm-v1.203.0) */
+    if (serveThirdShot.on) {
+      insights.push({ icon: serveThirdShot.guarded ? 'alert' : (serveThirdShot.level === 'weak' ? 'weak' : 'gauge'),
+        label: SERVE_THIRD_SHOT.title, detail: serveThirdShot.brief });
+    }
+    if (ankleBalance.on) {
+      insights.push({ icon: ankleBalance.level === 'acute' ? 'alert' : 'gauge',
+        label: ANKLE_BALANCE.title, detail: ankleBalance.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -7640,6 +8178,10 @@
     }
     /* 백핸드 엘보·어깨 보호 — 통증은 0번(안전), 약점+고강도·저컨디션은 3번 */
     if (backhandElbow.on) pinAt(BACKHAND_ELBOW.title, backhandElbow.level === 'pain' ? 0 : 3);
+    /* 서브·3구 주도권 — 약점·메모·완료훈련은 3번, 가드(통증·저컨디션)는 2번 */
+    if (serveThirdShot.on) pinAt(SERVE_THIRD_SHOT.title, serveThirdShot.guarded ? 2 : 3);
+    /* 발목 균형 — 급성 통증은 0번(안전), 키워드는 3번, 저컨디션은 2번 */
+    if (ankleBalance.on) pinAt(ANKLE_BALANCE.title, ankleBalance.level === 'acute' ? 0 : (ankleBalance.level === 'lowcond' ? 2 : 3));
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
       pinAt(LANDING_ACHILLES.title,
@@ -7781,6 +8323,8 @@
     if (netGrip.on) careAdd.push(netGrip.rehabLine);
     if (driveBackhand.on) careAdd.push(driveBackhand.rehabLine);
     if (backhandElbow.on) careAdd.push(backhandElbow.rehabLine);
+    if (serveThirdShot.on) careAdd.push(serveThirdShot.rehabLine);
+    if (ankleBalance.on) careAdd.push(ankleBalance.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -7925,6 +8469,9 @@
       /* bm-v1.200.0 — 드라이브·백핸드 전환 · 백핸드 엘보·어깨 보호 */
       driveBackhand: driveBackhand,
       backhandElbow: backhandElbow,
+      /* bm-v1.203.0 — 서브·3구 주도권 · 발목 염좌 예방·균형 훈련 */
+      serveThirdShot: serveThirdShot,
+      ankleBalance: ankleBalance,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -8017,6 +8564,12 @@
     DRIVE_BACKHAND_STATS: DRIVE_BACKHAND_STATS, driveTierOf: driveTierOf,
     backhandElbowGuide: backhandElbowGuide, BACKHAND_ELBOW: BACKHAND_ELBOW,
     BACKHAND_ELBOW_STATS: BACKHAND_ELBOW_STATS,
+    /* bm-v1.203.0 — 서브·3구 주도권 · 발목 염좌 예방·균형 훈련 */
+    serveThirdShotGuide: serveThirdShotGuide, SERVE_THIRD_SHOT: SERVE_THIRD_SHOT,
+    SERVE_THIRD_SHOT_STATS: SERVE_THIRD_SHOT_STATS, serveThirdTierOf: serveThirdTierOf,
+    serveThirdModeOf: serveThirdModeOf,
+    ankleBalanceGuide: ankleBalanceGuide, ANKLE_BALANCE: ANKLE_BALANCE,
+    ANKLE_BALANCE_STATS: ANKLE_BALANCE_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
