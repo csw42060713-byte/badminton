@@ -755,8 +755,8 @@
 
   /* ---------- 저장 버튼(연타 잠금 + 즉시 피드백) ---------- */
   function saveLogWithFeedback(btn) {
-    if (!store) return;
-    if (!btn) { store.actions.saveLog(); return; }
+    if (!store) return { ok: false, reason: 'no_store' };
+    if (!btn) return store.actions.saveLog();
     if (btn.dataset.busy === '1') return;         /* 손가락 연타: 즉시 무시 */
     btn.dataset.busy = '1';
     btn.classList.add('is-busy');
@@ -795,6 +795,7 @@
         var an = el('main') && el('main').querySelector('[data-region="analysis"]');
         if (an && an.scrollIntoView) an.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
+      return res;
     } else {
       btn.dataset.busy = '0';
       btn.classList.remove('is-busy');
@@ -806,6 +807,7 @@
       else if (res.reason === 'minutes') UI.toast('운동 시간은 5~300분 사이로 적어 주세요');
       else if (res.reason === 'note') UI.toast('메모는 300자까지 적을 수 있어요');
     }
+    return res;
   }
 
   /* ---------- 저장소 고르기 (v1.24) ----------
@@ -1451,7 +1453,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.201.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.202.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

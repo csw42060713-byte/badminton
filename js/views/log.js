@@ -646,6 +646,8 @@
 
   function loadLine(load) {
     if (!load || !load.zone) return '';
+    /* 2026-12-18 18:00 점검 — 운동 시간(분)이 비어 계산할 수 없을 때는 '0배 · 적음' 대신 '시간 미입력' */
+    if (load.zone === 'missing') return '최근 7일 부하 · 시간 미입력';
     var zone = load.zone === 'spike' ? '급증' : load.zone === 'watch' ? '조금 높음' : load.zone === 'low' ? '적음' : '적정';
     return '최근 7일 부하 ' + load.ratio + '배 · ' + zone;
   }
@@ -697,6 +699,24 @@
     addCard('드라이브·백핸드', driveBackhandBlock(an && an.driveBackhand));
     addCard('백핸드 엘보', backhandElbowBlock(an && an.backhandElbow));
 
+    /* 2026-12-18 18:00 점검 — 오늘 팔꿈치·어깨 통증을 남긴 날은 그 안전 카드(백핸드 엘보)와
+     * 오늘 고른 약점 카드(드라이브·백핸드)가 목록 맨 아래 두 장(예: 11개 중 10~11번째)으로
+     * 밀려 있었습니다. 오늘 통증으로 켜진 날은 이 두 장을 맨 앞으로 올립니다(하체 드릴 쉼이 있으면 그다음). */
+    var elbowToday = !!(an && an.backhandElbow && an.backhandElbow.on && an.backhandElbow.level === 'pain' &&
+      String(((an.backhandElbow.why || [])[0]) || '').indexOf('오늘 ') === 0);
+    if (elbowToday && cards.length) {
+      var frontCards = [], restCards = [];
+      cards.forEach(function (c) {
+        if (c.name === '백핸드 엘보' || c.name === '드라이브·백핸드') frontCards.push(c);
+        else restCards.push(c);
+      });
+      frontCards.sort(function (a, b) {
+        return (a.name === '백핸드 엘보' ? 0 : 1) - (b.name === '백핸드 엘보' ? 0 : 1);
+      });
+      if (restCards.length && restCards[0].name === '하체 드릴 쉼') frontCards.unshift(restCards.shift());
+      cards = frontCards.concat(restCards);
+    }
+
     /* 제목 한 줄 — 지금 접힌 화면과 같은 재료로 셈 */
     var bits = [];
     if (rows.length) bits.push('진단 ' + rows.length);
@@ -721,7 +741,9 @@
     body += (an.load && an.load.zone
         ? '<h3 class="sec-title">' + UI.icon('clock') + '부하 점검</h3>' +
           '<div class="planbox"><p class="planbox__t">' + U.esc(loadLine(an.load)) + '</p>' +
-          '<p class="planbox__v">운동 시간 × 강도로 계산한 내부 부하예요. 직전 4주 평균과 비교합니다.</p>' +
+          (an.load.zone === 'missing'
+            ? '<p class="planbox__v">운동 시간(분)을 적으면 최근 7일 부하를 직전 4주 평균과 비교해 계산해 드려요. 지금은 운동 시간이 비어 있어 부하를 계산하지 않았어요.</p>'
+            : '<p class="planbox__v">운동 시간 × 강도로 계산한 내부 부하예요. 직전 4주 평균과 비교합니다.</p>') +
           bulletList(an.load.tips) + '</div>' : '');
     body += (an.rhythm && an.rhythm.on
         ? '<div class="planbox mt8"><p class="planbox__t">주간 부하 리듬 · 단조로움</p>' +
@@ -3752,7 +3774,16 @@
         }
         if (ev.target.closest('[data-act="save-log"]')) {
           ev.preventDefault();
-          ctx.saveLog(ev.target.closest('[data-act="save-log"]'));
+          var saveRes = ctx.saveLog(ev.target.closest('[data-act="save-log"]'));
+          /* 2026-12-18 18:00 점검 — 저장이 끝나면 펼쳐 둔 '메모 · 영상' 접기도 함께 접습니다.
+           * 저장 후 초안이 비워지면 값이 있을 때만 접히던 예전 규칙 때문에, 메모가 비어 있는
+           * 채로 펼쳐 두었던(또는 메모를 적었어도) 입력칸이 그대로 열려 AI 결과까지 스크롤이 길었습니다.
+           * detailOpen=null 은 기본(값이 있으면 펼침 · 빈 초안은 닫힘) 상태입니다. */
+          if (saveRes && saveRes.ok) {
+            detailOpen = null;
+            var savedFold = root.querySelector('[data-fold="detail"]');
+            if (savedFold) savedFold.open = false;
+          }
           return;
         }
       });

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1218-1600.test.js — bm-v1.201.0 (2026-12-18 16:00)
+ * test/ux1218-1600.test.js — bm-v1.202.0 (2026-12-18 16:00)
  *
  *   ① 배드민턴 AI › '드라이브 · 백핸드 전환'(DRIVE_BACKHAND / driveBackhandGuide)
  *      · 약점·메모·완료훈련에 드라이브·백핸드·푸시·전환·그립·평타가 있거나
@@ -15,7 +15,7 @@
  *   ③ 화면 — '자세히 보기' 안 네트 그립 뒤에 두 카드가 접혀 서고, 카드 수 제목과 실제 카드 수가 같다
  *   ④ 진단(여섯 줄) — 오늘 통증 줄을 밀어내지 않는다
  *   ⑤ 근거·안전 — 실존 선수 이름·시트 ID 없음, 같은 입력이면 같은 결과(순수 함수)
- *   ⑥ 버전 — sw bm-v1.201.0 · app/push v1.201.0 · 3D REV 1.201.0 · TWA 1.201.0(196) · 테스트 목록
+ *   ⑥ 버전 — sw bm-v1.202.0 · app/push v1.202.0 · 3D REV 1.202.0 · TWA 1.202.0(196) · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -303,7 +303,7 @@
    * 4. 화면 — 두 카드가 접혀 서고, 제목 숫자와 실제 카드 수가 같다
    * ========================================================= */
 
-  test('12-18 16시 화면: 두 카드가 네트 그립 뒤에 접혀 선다', function () {
+  test('12-18 16시 화면: 두 카드가 접혀 서고, 오늘 팔꿈치 통증 날은 맨 앞에 선다', function () {
     var draft = { cond: 5, intensity: 7, minutes: 60, weakness: ['드라이브', '헤어핀'], done: ['드라이브'], pain: ['팔꿈치'], note: '그립 전환' };
     var an = analyze(draft, { discipline: '복식' });
     ok(an.driveBackhand.on && an.backhandElbow.on, '두 카드 모두 켜짐');
@@ -311,8 +311,11 @@
     var netAt = html.indexOf('data-net-grip=');
     var drAt = html.indexOf('data-drive-backhand=');
     var elAt = html.indexOf('data-backhand-elbow=');
-    ok(netAt >= 0 && drAt > netAt, '네트 그립 다음이 드라이브·백핸드');
-    ok(elAt > drAt, '드라이브·백핸드 다음이 백핸드 엘보');
+    /* 2026-12-18 18:00 점검 — 오늘 팔꿈치·어깨 통증 날은 백핸드 엘보 → 드라이브·백핸드가 맨 앞 카드 */
+    ok(elAt >= 0 && drAt > elAt, '백핸드 엘보 다음이 드라이브·백핸드');
+    ok(netAt >= 0 && elAt < netAt, '오늘 통증 카드가 네트 그립보다 먼저');
+    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow)=/);
+    ok(firstCard && firstCard[0] === 'data-backhand-elbow=', '첫 카드는 백핸드 엘보: ' + (firstCard && firstCard[0]));
     includes(html, 'data-fold="drive-backhand"', '드라이브 접기');
     includes(html, 'data-fold="backhand-elbow"', '백핸드 엘보 접기');
     excludes(html, '드라이브 · 백핸드 전환 · 드라이브·백핸드 전환', '카드 제목 중복 없음');
@@ -465,18 +468,18 @@
 
   test('v1.200 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.201.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.201.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.201.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.201.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.202.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.202.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.202.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.202.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261219-1', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261219-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.201.0', 'TWA 이름');
-    eq(twa.appVersion, '1.201.0', 'TWA 버전');
-    eq(twa.appVersionCode, 197, 'TWA 코드(직전 195 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.201.0', 'README');
+    eq(twa.appVersionName, '1.202.0', 'TWA 이름');
+    eq(twa.appVersion, '1.202.0', 'TWA 버전');
+    eq(twa.appVersionCode, 198, 'TWA 코드(직전 195 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.202.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1218-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
