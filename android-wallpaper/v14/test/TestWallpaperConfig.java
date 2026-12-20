@@ -108,6 +108,10 @@ public class TestWallpaperConfig {
         eq(WallpaperConfig.parse("{\"frame\":\"forest\"}").frameColor, 0xFF1E4D3B, "포레스트 카본 팔레트");
         eqS(WallpaperConfig.frameFinish("forest"), "matte", "포레스트 카본 무광 마감");
         eqS(WallpaperConfig.nameOf("frame", "forest"), "포레스트 카본", "포레스트 카본 설정창 이름");
+        /* bm-v1.204.0 — 크림슨 카본(짙은 크림슨 무광) */
+        eq(WallpaperConfig.parse("{\"frame\":\"crimson_carbon\"}").frameColor, 0xFF9E1F24, "크림슨 카본 팔레트");
+        eqS(WallpaperConfig.frameFinish("crimson_carbon"), "matte", "크림슨 카본 무광 마감");
+        eqS(WallpaperConfig.nameOf("frame", "crimson_carbon"), "크림슨 카본", "크림슨 카본 설정창 이름");
         eq(WallpaperConfig.parse("{\"string\":\"starlight\"}").stringColor, 0xFFDBE6FF, "스타라이트 팔레트");
         eq(WallpaperConfig.parse("{\"string\":\"aqua\"}").stringColor, 0xFF7FF0E6, "아쿠아 거트 팔레트");
         eq(WallpaperConfig.parse("{\"grip\":\"royalaurora\"}").gripColor, 0xFF4B45B5, "로열 오로라 팔레트");

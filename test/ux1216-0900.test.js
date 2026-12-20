@@ -248,26 +248,26 @@
 
   test('v1.192 라켓 집계: 99품목 중 기본 7개 · 코발트 타월을 열면 8개 · 남은 하트 합계', function () {
     var base = L.racketCollection(RC.blankCustom(), RC);
-    eq(base.total, 102, '앱 100품목');
+    eq(base.total, 103, '앱 100품목');
     eq(base.owned, 7, '기본 파츠·바디·모션 무료분');
-    eq(base.locked, 95, '아직 잠긴 수');
-    eq(base.hearts, 255, '다 열려면 필요한 하트 합계');
+    eq(base.locked, 96, '아직 잠긴 수');
+    eq(base.hearts, 258, '다 열려면 필요한 하트 합계');
     eq(base.bySlot.grip.total, 21, '그립 21종');
     eq(base.bySlot.motion.total, 5, '모션 5종');
     eq(base.bySlot.body.total, 4, '바디 4종');
     var open = L.racketCollection({ unlocked: ['grip:cobalt_towel'] }, RC);
     eq(open.owned, 8, '코발트 타월을 열면 8개');
-    eq(open.hearts, 253, '남은 하트는 2개 줄어든다');
+    eq(open.hearts, 256, '남은 하트는 2개 줄어든다');
     var all = L.racketCollection({ unlocked: [] }, null);
-    eq(all.total, 102, 'RC 를 넘기지 않아도 BM.racketcustom 을 쓴다');
-    eq(L.racketCollection(RC.blankCustom(), null).total, 102, '같은 값');
+    eq(all.total, 103, 'RC 를 넘기지 않아도 BM.racketcustom 을 쓴다');
+    eq(L.racketCollection(RC.blankCustom(), null).total, 103, '같은 값');
   });
 
   test('v1.192 MY 첫 화면: 게임 입구 아래에 라켓 파츠 한 줄이 서고, 다 모으면 그렇게 말한다', function () {
     var html = BM.views.my.render(stateOf());
-    includes(html, 'data-racket-col="13/102"', '몇 개 중 몇 개');
-    includes(html, '내 라켓 파츠 <b>13</b>/102 보유', '보유 줄');
-    includes(html, '다 열려면 하트 <b>243개</b>', '남은 하트');
+    includes(html, 'data-racket-col="13/103"', '몇 개 중 몇 개');
+    includes(html, '내 라켓 파츠 <b>13</b>/103 보유', '보유 줄');
+    includes(html, '다 열려면 하트 <b>246개</b>', '남은 하트');
     var iGame = html.indexOf('class="gameentry"');
     var iCol = html.indexOf('data-racket-col');
     var iGear = html.indexOf('data-region="gear"');
@@ -351,9 +351,9 @@
 
   test('v1.192 가격표: supabase/heart-rpc-v1.196-all.sql(99품목)이 앱 가격표와 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.201-all.sql');
-    includes(sql, 'heart-rpc-v1.201-all.sql — bm-v1.201.0', '파일 머리');
-    includes(sql, '102품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.204-all.sql');
+    includes(sql, 'heart-rpc-v1.204-all.sql — bm-v1.204.0', '파일 머리');
+    includes(sql, '103품목', '품목 수');
     includes(sql, "when 'grip:cobalt_towel' then 2", '서버 가격 2❤');
     includes(sql, "when 'grip:mintcushion' then 2", '지난 그립 가격 그대로');
     includes(sql, 'bm_racket_price', '가격표 함수');
@@ -372,8 +372,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 102, '앱 99품목');
-    eq(Object.keys(db).length, 102, '서버 99품목');
+    eq(Object.keys(app).length, 103, '앱 99품목');
+    eq(Object.keys(db).length, 103, '서버 99품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 남겨 둡니다(되돌리기 쉽게) */
@@ -386,16 +386,16 @@
 
   test('v1.192 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.203.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.203.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.203.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.203.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261219-3', '스타일 캐시(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.204.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.204.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.204.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.204.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261220-1', '스타일 캐시(CSS 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.203.0', 'TWA 이름');
-    eq(twa.appVersion, '1.203.0', 'TWA 버전');
-    eq(twa.appVersionCode, 199, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.203.0', 'README');
+    eq(twa.appVersionName, '1.204.0', 'TWA 이름');
+    eq(twa.appVersion, '1.204.0', 'TWA 버전');
+    eq(twa.appVersionCode, 200, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.204.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1216-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

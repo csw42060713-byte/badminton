@@ -265,9 +265,10 @@
     if (!nav || !store) return;
     if (nav.matchTab) store.actions.setMatchTab(nav.matchTab);
     store.actions.setTab(nav.tab);
-    /* 되돌림 back이 남긴 옛 hash를 지금 탭으로 맞춥니다 */
+    /* 되돌림 back이 남긴 옛 hash를 지금 탭으로 맞춥니다 (bm-v1.204.0 — 겹침 기록 보존·OAuth 해시 차단) */
     if (location.hash !== '#/' + nav.tab) {
-      try { history.replaceState(null, '', '#/' + nav.tab); } catch (e) { /* 무시 */ }
+      if (BM.tabHash) BM.tabHash.sync(nav.tab);
+      else { try { history.replaceState(null, '', '#/' + nav.tab); } catch (e) { /* 무시 */ } }
     }
   }
 
@@ -720,7 +721,9 @@
       if (booting) return;    /* 진입 중에는 아래 enterApp 의 mountView 가 한 번만 그립니다 */
       mountView(state.ui.tab);
       if (location.hash !== '#/' + state.ui.tab) {
-        try { history.replaceState(null, '', '#/' + state.ui.tab); } catch (e) { /* 무시 */ }
+        /* bm-v1.204.0 — OAuth 해시는 덮어쓰지 않고, 겹침 기록(bmOverlay)은 그대로 보존 */
+        if (BM.tabHash) BM.tabHash.sync(state.ui.tab);
+        else { try { history.replaceState(null, '', '#/' + state.ui.tab); } catch (e) { /* 무시 */ } }
       }
       return;
     }
@@ -978,8 +981,8 @@
     document.body.classList.remove('is-onboarding');
     setNav(false);
     hideSplash();
-    /* 시작화면은 특정 탭의 주소를 남기지 않습니다 */
-    if (location.hash && location.hash !== '#/') {
+    /* 시작화면은 특정 탭의 주소를 남기지 않습니다 (bm-v1.204.0 — OAuth 콜백 해시는 건드리지 않음) */
+    if (location.hash && location.hash !== '#/' && !(BM.tabHash && BM.tabHash.isOAuthHash(location.hash))) {
       try { history.replaceState(null, '', '#/'); } catch (e) { /* 무시 */ }
     }
     var host = el('main');
@@ -1036,7 +1039,8 @@
         gated = false;
         paintChrome(store.state);
         mountView('log');
-        try { history.replaceState(null, '', '#/log'); } catch (e) { /* 무시 */ }
+        if (BM.tabHash) BM.tabHash.sync('log');
+        else { try { history.replaceState(null, '', '#/log'); } catch (e) { /* 무시 */ } }
         U.writeJSON('bm_seen_v1', true);
         UI.haptic(16);
         UI.toast(patch.nick + '님, 준비됐어요! ' + (roleDef
@@ -1087,6 +1091,8 @@
     store.subscribe(onChange);
 
     var startRaw = (location.hash || '').replace('#/', '') || 'log';
+    /* bm-v1.204.0 — OAuth 콜백 해시(#access_token=…·#error=…)는 탭으로 오해하지 않고 주소도 건드리지 않습니다 */
+    if (BM.tabHash && BM.tabHash.isOAuthHash(location.hash)) startRaw = 'log';
     var startTab = tabAlias(startRaw);
     var startAliased = startTab !== startRaw;
     /* bm-v1.77.0 — 푸시 알림이 '#/chat/<방>' 으로 열어 준 경우: 채팅 목록 + 그 방까지 연다 */
@@ -1095,9 +1101,13 @@
     if (roomHit) { startRoom = roomHit[1]; startTab = 'matching'; startAliased = false; }
     if (!TABS.some(function (t) { return t.id === startTab; })) { startTab = 'log'; startAliased = false; }
     store.state.ui.tab = startTab;
-    /* 줄여 쓴 주소(#/match)는 매칭 탭으로 열고, 주소도 정식 이름으로 맞춥니다 */
-    if (startAliased) {
-      try { history.replaceState(null, '', '#/' + startTab); } catch (e) { /* 무시 */ }
+    /* 줄여 쓴 주소(#/match)는 매칭 탭으로 열고, 주소도 정식 이름으로 맞춥니다.
+     * bm-v1.204.0 — OAuth 해시는 덮어쓰지 않고, 겹침 기록(bmOverlay)이 있으면 그대로 보존합니다. */
+    if (startAliased && !(BM.tabHash && BM.tabHash.isOAuthHash(location.hash))) {
+      if (BM.tabHash && history.state && history.state.bmOverlay) BM.tabHash.sync(startTab);
+      else {
+        try { history.replaceState(null, '', '#/' + startTab); } catch (e) { /* 무시 */ }
+      }
     }
 
     store.actions.init().then(function () {
@@ -1269,7 +1279,8 @@
       navAfterChat = null;
       if (!id || !store) return;
       store.actions.setTab(id);
-      try { history.replaceState(null, '', '#/' + id); } catch (e) { /* 무시 */ }
+      if (BM.tabHash) BM.tabHash.sync(id);
+      else { try { history.replaceState(null, '', '#/' + id); } catch (e) { /* 무시 */ } }
       setTimeout(function () { if (store) store.actions.touchActivity(); }, 0);
     }
 
@@ -1365,6 +1376,8 @@
 
     window.addEventListener('hashchange', function () {
       if (!store || gated) return;
+      /* bm-v1.204.0 — OAuth 콜백 해시(#access_token=…·#error=…)는 탭으로 오해하지 않습니다 */
+      if (BM.tabHash && BM.tabHash.isOAuthHash(location.hash)) return;
       var raw = (location.hash || '').replace('#/', '');
       var id = tabAlias(raw);
       if (!TABS.some(function (t) { return t.id === id; })) return;
@@ -1373,7 +1386,8 @@
       store.actions.setTab(id);
       /* #/match 처럼 줄여 쓴 주소도 정식 주소로 바꿔 둡니다(같은 탭에 머무는 경우 포함) */
       if (id !== raw) {
-        try { history.replaceState(null, '', '#/' + id); } catch (e) { /* 무시 */ }
+        if (BM.tabHash) BM.tabHash.sync(id);
+        else { try { history.replaceState(null, '', '#/' + id); } catch (e) { /* 무시 */ } }
       }
     });
   }
@@ -1453,7 +1467,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.203.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.204.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

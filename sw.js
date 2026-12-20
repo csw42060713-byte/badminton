@@ -1379,7 +1379,18 @@
  *      키워드는 점프·외발 균형 즉시 중단 + 냉찜질·거상·정형외과 진료로 분기(guarded).
  *   두 카드 모두 일지 AI '자세히 보기' 안 백핸드 엘보 바로 뒤에 접힌 카드로 붙습니다.
  *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261219-3). */
-var VERSION = 'bm-v1.203.0';
+/* bm-v1.204.0 (2026-12-20 아침 · Day 31 URL 해시 탭 동기화 · 크림슨 카본 103품목)
+ *   ① URL 해시(#/탭) ↔ 탭 상태 양방향 동기화(Day 31) — 새 파일 js/tabhash.js(BM.tabHash).
+ *      실제 하단 탭 5개(log·matching·community·coach·my)만 허용하고, 줄여 쓴 주소(#/match 등)는 정식 이름으로 풉니다.
+ *      js/store.js setTab · app.js 첫 진입/hashchange 가 history.replaceState 로 '#/탭' 을 기록해
+ *      새로고침·직접 접속(#/matching·#/my)에서도 그 탭이 유지됩니다.
+ *      안전 가드 — auth.js OAuth 콜백 해시(#access_token=…·#error=…)는 탭으로 오해하거나 덮어쓰지 않고,
+ *      ui.js 겹침 기록(history.state.bmOverlay)은 첫 인자로 그대로 넘겨 뒤로 가기 한 번에 시트가 닫히게 합니다.
+ *   ② 커스텀 라켓 새 프레임 '크림슨 카본(crimson_carbon)' 3❤ 에픽 — 짙은 크림슨 무광 카본(#9e1f24 · shine #ffd0d2).
+ *      2D 미니 라켓·공유 카드·3D 쇼룸·폰 바탕화면(Java 두 벌)까지 반영해 파츠 99 + 바디 4 = 103품목
+ *      (supabase/heart-rpc-v1.204-all.sql 도 103품목).
+ *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261220-1). */
+var VERSION = 'bm-v1.204.0';
 var SHELL = [
   './',
   './index.html',
@@ -1427,6 +1438,7 @@ var SHELL = [
   './js/my-logic.js',
   './js/views/my.js',
   './js/views/start.js',
+  './js/tabhash.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
