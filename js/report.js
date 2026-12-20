@@ -243,6 +243,16 @@
       repeatedPains: pains.filter(function (p) { return p.n >= 2; }),
       role: opts.role || '',
       level: opts.level || '',
+      /* 2026-12-20 06:00 점검 — 메인 '최근 기록'은 최신 8건만 보여 주는데
+       *  리포트는 이 기간 기록 전체를 셉니다. 달라 보이지 않게 이번 기간 기록 중
+       *  목록에 안 보이는 건수(hiddenInPeriod)를 함께 담아 화면에서 풀어 말합니다. */
+      recentLimit: 8,
+      hiddenInPeriod: U.sortBy(records || [], function (r) {
+        return ((r && r.date) || '') + ((r && r.createdAt) || '');
+      }, true).slice(8).filter(function (r) {
+        var key = D.dayKey(r && r.date);
+        return key && key >= w.from && key <= w.to;
+      }).length,
       empty: cur.sessions === 0
     };
     out.direction = out.empty ? [] : direction(out);
@@ -339,10 +349,17 @@
         '. 다음에 3점차 이내 접전이 나오면 그때 쓴 서브와 첫 공을 한 줄 적어 보세요.');
     } else if (c.sessions) {
       /* 2026-12-15 06:00 점검 — 시간을 안 적은 일지만 있으면 '훈련은 5번 · 0분이에요'가
-       *  운동을 하나도 안 한 것처럼 읽혔습니다. 적은 게 없으면 그렇다고 말합니다. */
-      out.push(c.minutes
-        ? '훈련은 ' + c.sessions + '번 · ' + c.minutes + '분이에요. 게임 점수를 같이 남기면 승률과 접전 승률도 볼 수 있어요.'
-        : '훈련은 ' + c.sessions + '번 남겼어요. 운동 시간(분)을 같이 적으면 분 단위 비교도 같이 볼 수 있어요.');
+       *  운동을 하나도 안 한 것처럼 읽혔습니다. 적은 게 없으면 그렇다고 말합니다.
+       * 2026-12-20 06:00 점검 — 일부 일지에만 시간을 적었으면 '훈련 2번 · 5분'처럼
+       *  한 줄로 뭉치지 않고 몇 번 중 몇 번만 적었는지 나눠 말합니다. */
+      if (c.minuteSessions && c.minuteSessions < c.sessions) {
+        out.push('훈련은 ' + c.sessions + '번 남겼고, 그중 ' + c.minuteSessions + '번만 운동 시간을 적었어요(' + c.minutes +
+          '분). 나머지는 시간 없이 센 거예요. 게임 점수를 같이 남기면 승률과 접전 승률도 볼 수 있어요.');
+      } else if (c.minutes) {
+        out.push('훈련은 ' + c.sessions + '번 · ' + c.minutes + '분이에요. 게임 점수를 같이 남기면 승률과 접전 승률도 볼 수 있어요.');
+      } else {
+        out.push('훈련은 ' + c.sessions + '번 남겼어요. 운동 시간(분)을 같이 적으면 분 단위 비교도 같이 볼 수 있어요.');
+      }
     }
 
     /* 3) 유형 맞춤 한 줄 — 이번 기간에 아픈 부위가 있으면 회복 안내로 */
@@ -411,7 +428,23 @@
         '훈련 <b>' + c.sessions + '번</b> 중 운동 시간을 적은 일지는 없어요 · 시간을 비운 ‘0분’이 아니라 <b>미입력</b>이에요.</p>';
     }
     return '<p class="rpt__note rpt__mnote" data-rpt-mnote="some">' +
-      '훈련 <b>' + c.sessions + '번</b> 중 <b>' + c.minuteSessions + '번</b>만 운동 시간을 적었어요 · 나머지는 시간 없이 센 거예요.</p>';
+      '훈련 <b>' + c.sessions + '번</b> 중 <b>' + c.minuteSessions + '번</b>만 운동 시간을 적었어요(' + c.minutes +
+      '분) · 나머지 ' + (c.sessions - c.minuteSessions) + '번은 시간 없이 센 거예요.</p>';
+  }
+
+  /* 2026-12-20 06:00 점검 — 리포트 첫 칸(훈련 N회)은 '이번 주/달 전체 기록'을 센 숫자이고,
+   *  일지 & AI 메인의 '최근 기록'은 최신 8건만 보여 준다는 차이를 숫자 바로 아래에 적습니다. */
+  function scopeNote(r) {
+    var c = r.current;
+    if (!c.sessions) return '';
+    var scope = r.mode === 'month' ? '이번 달' : '이번 주';
+    var hidden = r.hiddenInPeriod || 0;
+    return '<p class="rpt__note rpt__mnote rpt__scope" data-rpt-scope="' + r.mode + '">' +
+      U.esc(scope) + ' 전체 기록 <b>' + c.sessions + '회</b>를 세었어요' +
+      (hidden > 0
+        ? ' · 일지 &amp; AI의 ‘최근 기록’은 최신 ' + (r.recentLimit || 8) + '건만 보여서 목록에 안 보이는 <b>' + hidden + '건</b>도 함께 들어가요.'
+        : ' · 일지 &amp; AI의 ‘최근 기록’에 보이는 기록도 빠짐없이 들어가요.') +
+      '</p>';
   }
 
   function volumeHtml(r) {
@@ -419,11 +452,12 @@
     return '<section class="rpt__sec" data-rpt-sec="volume">' +
       '<h3 class="rpt__h">운동량 &amp; 승률 <small>' + U.esc(r.compareShort || (r.prevPeriodLabel + ' 대비')) + '</small></h3>' +
       '<div class="rpt__stats">' +
-      statCell(c.sessions + '회', '훈련', deltaHtml(r.volumeDiff, '회')) +
+      statCell(c.sessions + '회', r.mode === 'month' ? '이번 달 전체 기록' : '이번 주 전체 기록', deltaHtml(r.volumeDiff, '회')) +
       minutesCell(r) +
       statCell(c.rate == null ? '—' : c.rate + '%', '전체 승률', rateDeltaHtml(c.rate, r.prev.rate, r, '%p', 'rate')) +
       statCell(c.close.rate == null ? '—' : c.close.rate + '%', '접전 승률', rateDeltaHtml(c.close.rate, r.prev.close.rate, r, '%p', 'close')) +
       '</div>' +
+      scopeNote(r) +
       minutesNote(c) +
       '<p class="rpt__note">' + U.esc(gamesNote(c)) + '</p>' +
       /* bm-v1.151.0 — 경기 점수가 없어 승률·접전 승률이 비었을 때, 안내만 남기지 않고

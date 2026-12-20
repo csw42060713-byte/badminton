@@ -182,7 +182,21 @@
     return new Date();
   }
 
-  function homeOf(m) { return (m && m.home) || N().home(m && m.scope); }
+  function homeOf(m) { return (m && m.home) || N().home(m && m.scope, m && m.profile); }
+
+  /* 내 집을 따로 정하지 않았을 때 기준으로 삼을 프로필 — 내 매칭 카드의 주 체육관·동네가
+   * 먼저고, 없으면 계정 프로필(me)의 주 체육관·지역입니다(2026-12-19 12:00 점검 ②). */
+  function homeProfileOf(state, scope) {
+    var me = (state && state.me) || {};
+    var key = scope || me.key || '';
+    var card = ((state && state.data && state.data.matchProfiles) || []).filter(function (p) {
+      return p && p.userKey === key;
+    })[0] || null;
+    return {
+      club: (card && card.club) || me.club || '',
+      region: (card && card.region) || me.region || ''
+    };
+  }
 
   /* 목록 정렬에 쓰는 '내 집' — 예시 기준점(망원동)도 기준 위치로 씁니다.
    * 2026-12-02 점검: '내 집 · 망원동'(예시)을 잡아 둔 상태에서 목록이 등록 순(광장동부터)으로
@@ -238,11 +252,17 @@
   function homeRowHtml(m) {
     var h = homeOf(m);
     var label = (h && h.label) || '기준 위치';
-    return '<section class="gymhome" data-gymhome>' +
+    var auto = !!(h && !h.demo && (h.basis === 'club' || h.basis === 'region'));
+    var badge = h && h.demo ? '<span class="gymhome__demo">예시</span>'
+      : (auto ? '<span class="gymhome__auto" data-home-basis="' + U.esc(h.basis) + '">' +
+        (h.basis === 'club' ? '주 체육관 기준' : '프로필 동네 기준') + '</span>' : '');
+    var sub = auto && h.basis === 'club' && h.venueName
+      ? '주 체육관 <b>' + U.esc(h.venueName) + '</b> 근처 · 반경 <b>5km</b>'
+      : (auto ? '프로필 지역 기준 · 반경 <b>5km</b>' : '이 집 반경 <b>5km</b> · 지도에 원으로 표시');
+    return '<section class="gymhome' + (auto ? ' is-auto' : '') + '" data-gymhome>' +
       '<span class="gymhome__ic" aria-hidden="true">🏠</span>' +
-      '<div class="gymhome__t"><b>내 집 · ' + U.esc(label) + ' ' +
-      (h && h.demo ? '<span class="gymhome__demo">예시</span>' : '') + '</b>' +
-      '<p>이 집 반경 <b>5km</b> · 지도에 원으로 표시</p></div>' +
+      '<div class="gymhome__t"><b>내 집 · ' + U.esc(label) + ' ' + badge + '</b>' +
+      '<p>' + sub + '</p></div>' +
       '<button type="button" class="btn btn--ghost btn--sm gymhome__b" data-gym-home>내 집 바꾸기</button>' +
       '</section>';
   }
@@ -915,7 +935,8 @@
   function listSortHtml(m, rv) {
     var list = (rv && rv.list) || visible(m);
     var h = m.geo ? null : sortHome(m);
-    var homeName = h ? (h.demo ? '예시 내 집(' + (h.label || '망원동') + ')' : '내 집') : '';
+    var homeName = h ? (h.demo ? '예시 내 집(' + (h.label || '망원동') + ')' :
+      ((h.basis === 'club' || h.basis === 'region') && h.label ? '내 집(' + h.label + ')' : '내 집')) : '';
     var label;
     var limited = !!(rv && rv.active && !m.radiusAll && !rv.capped);
     if (m.geo) label = limited ? '내 위치 반경 ' + rv.km + 'km 이내' : '내 위치에서 가까운 순';
@@ -1128,7 +1149,7 @@
       region: (m && m.region) || 'all',
       geo: (m && m.geo) || null, geoState: (m && m.geoState) || 'idle',
       focus: (m && m.focus) || '',
-      home: (m && m.home) || null, posts: (m && m.posts) || [],
+      home: (m && m.home) || null, profile: (m && m.profile) || null, posts: (m && m.posts) || [],
       profiles: (m && m.profiles) || [], idx: (m && m.idx) || null,
       now: (m && m.now) || null, onlyLit: !!(m && m.onlyLit),
       recruitOpen: !!(m && m.recruitOpen),
@@ -1895,10 +1916,13 @@
     var focusVenue = focusId ? G().get(focusId) : null;
     /* v1.132 — 후기 이름으로 열면 검색창에도 그 이름이 보이게 */
     var reviewInit = String(optsRef.review || '').trim();
+    var scopeNow = scoped(me.key);
+    /* 2026-12-19 12:00 점검 ② — 내 집을 따로 정하지 않았으면 프로필의 주 체육관·동네 기준 */
+    var homeProfile = homeProfileOf(st, me.key);
     model = {
-      scope: scoped(me.key), onlyFav: false, query: reviewInit, region: 'all', club: me.club || '',
+      scope: scopeNow, onlyFav: false, query: reviewInit, region: 'all', club: homeProfile.club || me.club || '',
       geo: null, geoState: 'idle', focus: focusId,
-      home: N().home(scoped(me.key)),
+      home: N().home(scopeNow, homeProfile), profile: homeProfile,
       posts: (st && st.data && st.data.posts) || [],
       profiles: (st && st.data && st.data.matchProfiles) || [],
       idx: (st && st.data && st.data.idx) || null,

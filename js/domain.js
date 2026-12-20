@@ -386,6 +386,47 @@
     return s;
   }
 
+  /* ---------- 커스텀 라켓 파츠 이름 (2026-12-19 12:00 점검 ①) ----------
+   * '꾸미기구매' 행의 target 은 프로필 꾸미기(frame:gold · badge:star)와
+   * 커스텀 라켓 파츠(slot:id — charm:wing_tag · frame:cobalt_carbon …)가 같은 칸을 씁니다.
+   * 하트 내역에 '꾸미기 구매 · charm:wing_tag'처럼 내부 ID 가 그대로 보이던 것을
+   * '꾸미기 구매 · 에메랄드 윙 참' 같은 한글 파츠 이름으로 읽게 바꿉니다.
+   *  · 스매시 이펙트(effect:)는 기존 '스매시 이펙트 해금' 문구를 그대로 씁니다.
+   *  · 'frame:gold'처럼 프로필 프레임과 이름이 겹치는 대상은 낸 하트 수(가격)로 가려냅니다. */
+  var RACKET_SLOT_KO = {
+    frame: '프레임', string: '거트', grip: '그립', stencil: '스텐실',
+    charm: '참', effect: '효과', motion: '모션', body: '바디'
+  };
+
+  function racketPartTarget(target, row) {
+    var s = String(target || '');
+    var at = s.indexOf(':');
+    if (at < 1) return null;
+    var slot = s.slice(0, at), id = s.slice(at + 1);
+    if (!id || !RACKET_SLOT_KO[slot] || slot === 'effect') return null;
+    var RC = (typeof BM !== 'undefined' && BM && BM.racketcustom) ? BM.racketcustom : null;
+    if (!RC || typeof RC.itemOf !== 'function') return null;
+    var item = null;
+    try { item = RC.itemOf(slot, id); } catch (e) { item = null; }
+    if (!item) return null;
+    /* 프로필 프레임과 라켓 프레임이 같은 'frame:gold' 를 씁니다 — 낸 하트로 구분 */
+    if (slot === 'frame' && frameById(id)) {
+      var deco = decoPrice(s);
+      if (deco > 0) {
+        var paid = Number(row && row.likes) || 0;
+        var rkPrice = (typeof RC.priceOf === 'function' ? RC.priceOf('frame', id) : (item.heart || 0)) || 0;
+        if (!(paid && rkPrice && paid === rkPrice && paid !== deco)) return null;
+      }
+    }
+    return { slot: slot, id: id, name: String(item.name || ''), label: RACKET_SLOT_KO[slot] };
+  }
+
+  /* 하트 내역 한 줄에 붙일 파츠 이름 — '에메랄드 윙 참' */
+  function racketPartName(part) {
+    if (!part) return '';
+    return part.name ? part.name + ' ' + part.label : part.label;
+  }
+
   /* 연속 출석으로 무료 해금된 꾸미기 ID 목록 */
   function streakUnlocked(days) {
     var d = Math.max(0, Number(days) || 0);
@@ -2249,8 +2290,15 @@
     });
     listOf(idx, '꾸미기구매', userKey).forEach(function (h) {
       var target = String(h.target || '');
-      var price = h.likes || decoPrice(target) || R.THEME_PRICES[target] || 0;
+      /* 2026-12-19 12:00 점검 ① — 커스텀 라켓 파츠는 내부 ID 대신 한글 파츠 이름으로 */
+      var racketPart = racketPartTarget(target, h);
+      var racketPrice = 0;
+      if (racketPart && typeof BM !== 'undefined' && BM.racketcustom && BM.racketcustom.priceOf) {
+        racketPrice = BM.racketcustom.priceOf(racketPart.slot, racketPart.id) || 0;
+      }
+      var price = Number(h.likes || 0) || racketPrice || decoPrice(target) || R.THEME_PRICES[target] || 0;
       if (price <= 0) return;                 /* 무료 테마·무료 꾸미기 구매 기록은 원장에서 제외 */
+      if (racketPart) { add('deco-part', '꾸미기 구매', -price, h, racketPartName(racketPart)); return; }
       if (target.indexOf('frame:') === 0) { add('deco-frame', '프레임 해금', -price, h, frameName(target.slice(6))); return; }
       if (target.indexOf('badge:') === 0) { add('deco-badge', '배지 해금', -price, h, badgeLabel(target.slice(6))); return; }
       if (target === BOOST_ID) { add('deco-boost', '하트 부스트 해금', -price, h, '출석·광고 +1'); return; }
@@ -4104,6 +4152,7 @@
     normalizeAvatar: normalizeAvatar, avatarOf: avatarOf,
     DECO_PRICES: DECO_PRICES, STREAK_UNLOCKS: STREAK_UNLOCKS,
     decoId: decoId, decoPrice: decoPrice, decoName: decoName, ownsDeco: ownsDeco,
+    racketPartTarget: racketPartTarget, racketPartName: racketPartName,
     frameById: frameById, frameName: frameName, badgeEmoji: badgeEmoji, badgeLabel: badgeLabel,
     streakUnlocked: streakUnlocked, checkinStreak: checkinStreak, nextStreakMilestone: nextStreakMilestone, streakBonusLeft: streakBonusLeft,
     /* bm-v1.64.0 — 연속 출석 보너스(3·7·14일) · 하트 부스트 */

@@ -532,6 +532,9 @@
         : '<p class="members__empty">' + (st.ended
           ? '지난 모집이라 지금은 신청을 받지 않아요. 새 모집 글을 올리면 다시 모일 수 있어요.'
           : '아직 받은 신청이 없어요. 정원이 차면 이 글이 커뮤니티에서 내려가고, 한 명이 나가면 다시 올라옵니다.') + '</p>') +
+      /* 2026-12-20 06:00 점검 — 지난 모집 안내 아래에서 바로 새 게스트 모집 글쓰기로 이어집니다 */
+      (st.ended ? '<div class="members__cta"><button type="button" class="btn btn--primary btn--sm members__new" data-meet-new="1">' +
+        UI.icon('edit') + '새 모집 글 쓰기</button></div>' : '') +
       closeFootHtml(st) +
       '</div>';
     return body;
@@ -574,6 +577,32 @@
       body: body,
       onMount: function (wrap) {
         wrap.addEventListener('click', function (ev) {
+          /* 2026-12-20 06:00 점검 — 지난 모집 명단의 [새 모집 글 쓰기]는 시트를 닫고
+           *  커뮤니티의 게스트 모집 작성 폼으로 바로 이어 줍니다. */
+          if (ev.target.closest('[data-meet-new]')) {
+            ev.preventDefault();
+            UI.closeSheet();
+            /* 단체방(채팅 서랍)에서 명단을 열었다면 서랍도 닫아 작성 폼이 가려지지 않게 */
+            if (ctx.store && ctx.store.state && ctx.store.state.ui && ctx.store.state.ui.chatOpen && ctx.actions.closeChats) {
+              ctx.actions.closeChats();
+            }
+            ctx.actions.setComposerTopic(D.MEET.topic);
+            if (ctx.actions.setTab && ctx.store && ctx.store.state && ctx.store.state.ui.tab !== 'community') {
+              ctx.actions.setTab('community');
+            }
+            UI.haptic(8);
+            var goWrite = function () {
+              var card = document.querySelector('[data-view="community"] .card--composer');
+              var ta = document.querySelector('[data-view="community"] [data-composer]');
+              if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              if (ta && ta.focus) {
+                try { ta.focus({ preventScroll: true }); } catch (e2) { ta.focus(); }
+              }
+            };
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { requestAnimationFrame(goWrite); });
+            else setTimeout(goWrite, 0);
+            return;
+          }
           /* 2026-12-10 12:00 점검 — 정원이 차기 전에도 글쓴이가 모집을 끝낼 수 있습니다 */
           var closeBtn = ev.target.closest('[data-meet-close],[data-meet-reopen]');
           if (closeBtn) {
@@ -935,6 +964,16 @@
       '<div class="chips boltform__chips" data-boltwhen>' + boltWhenChips(b.when, now) + '</div>' +
       '<p class="boltform__lab">어디서</p>' +
       '<div class="chips boltform__chips" data-boltgyms>' + boltGymChips(state, b.place) + '</div>' +
+      /* 2026-12-19 18:00 점검 — 내 체육관 칩 하나만 떠서 다른 구장이나 직접 장소를 고를 길이 없었습니다.
+       *  · 칩 아래에 직접 입력칸(등록 체육관 추천 포함)과 '다른 체육관 찾기'(체육관 지도 고르기)를 둡니다.
+       *  · 칩·입력칸·지도 고르기 모두 같은 composerBolt.place 하나를 고칩니다. */
+      '<div class="boltform__place">' +
+      '<input type="text" class="boltform__inp" maxlength="30" data-boltplace enterkeyhint="next"' +
+      ' autocomplete="off" list="bm-gym-names" placeholder="다른 체육관·장소 직접 입력"' +
+      ' aria-label="어디서 직접 입력" value="' + U.esc(b.place || '') + '">' +
+      '<button type="button" class="boltform__pick" data-act="pick-bolt-gym" aria-label="다른 체육관 찾기">' +
+      UI.icon('pin') + '다른 체육관 찾기</button>' +
+      '</div>' +
       /* 2026-12-11 12:00 점검 — 인원·급수 원터치 칩 */
       '<p class="boltform__lab">몇 명</p>' +
       '<div class="chips boltform__chips" data-boltcaps>' + boltCapChips(b.cap) + '</div>' +
@@ -974,6 +1013,10 @@
       out.textContent = boltOutText(n);
       out.classList.toggle('is-empty', !D.boltFilled(n));
     }
+    /* '어디서' 직접 입력칸도 칩·지도 고르기와 같은 값을 보여 줍니다(입력 중 커서는 건드리지 않음) */
+    var placeInp = root.querySelector('[data-boltplace]');
+    var activeNow = typeof document !== 'undefined' ? document.activeElement : null;
+    if (placeInp && activeNow !== placeInp && placeInp.value !== n.place) placeInp.value = n.place;
   }
 
   function meetFields(picked, state, now) {
@@ -1217,6 +1260,25 @@
         var inp = root.querySelector('[data-vitefield="place"]');
         if (inp) inp.value = v.name;
         syncGuestGymChips(root, v.name);
+        var last = v.name.charCodeAt(v.name.length - 1);
+        var josa = (last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0) ? '을' : '를';
+        UI.toast('‘' + v.name + '’' + josa + ' 넣었어요');
+        UI.haptic(8);
+      }
+    });
+  }
+
+  /* ⚡ 번개의 '다른 체육관 찾기' — 체육관 고르기 지도를 열어 고른 곳을 composerBolt.place에 넣습니다 */
+  function openBoltGymPicker(ctx, root) {
+    if (!BM.views || !BM.views.gyms) return;
+    BM.views.gyms.open(ctx, {
+      onPick: function (v) {
+        if (!v) return;
+        var cur = D.normalizeBolt((ctx.store.state.ui && ctx.store.state.ui.composerBolt) || {});
+        ctx.actions.setComposerBolt('place', v.name);
+        var inp = root.querySelector('[data-boltplace]');
+        if (inp) inp.value = v.name;
+        paintBolt(root, { when: cur.when, place: v.name, cap: cur.cap, level: cur.level });
         var last = v.name.charCodeAt(v.name.length - 1);
         var josa = (last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0) ? '을' : '를';
         UI.toast('‘' + v.name + '’' + josa + ' 넣었어요');
@@ -1479,6 +1541,12 @@
         if (ev.target.closest('[data-act="pick-gym"]')) {
           ev.preventDefault();
           openGymPicker(ctx, root);
+          return;
+        }
+        /* ⚡ 번개의 '다른 체육관 찾기' — 지도에서 고른 곳을 '어디서'에 넣습니다 (2026-12-19 18:00 점검) */
+        if (ev.target.closest('[data-act="pick-bolt-gym"]')) {
+          ev.preventDefault();
+          openBoltGymPicker(ctx, root);
           return;
         }
 
@@ -2001,6 +2069,14 @@
         if (vf && vf.getAttribute('data-vitefield') === 'fee') syncFeeChips(root, vf.value);
         /* '어디 체육관'을 손으로 고쳐도 내 체육관·즐겨찾기 칩의 켜짐이 따라갑니다 (2026-12-06 저녁) */
         if (vf && vf.getAttribute('data-vitefield') === 'place') syncGuestGymChips(root, vf.value);
+        /* ⚡ 번개 '어디서' 직접 입력 — 화면을 다시 그리지 않고 칩 켜짐·미리보기 한 줄을 맞춥니다 */
+        var bpInp = ev.target.closest('[data-boltplace]');
+        if (bpInp) {
+          var bpCur = D.normalizeBolt((ctx.store.state.ui && ctx.store.state.ui.composerBolt) || {});
+          ctx.actions.setComposerBolt('place', bpInp.value);
+          paintBolt(root, { when: bpCur.when, place: bpInp.value, cap: bpCur.cap, level: bpCur.level });
+          return;
+        }
         /* 체육관 후기의 체육관 이름 — 화면을 다시 그리지 않고 값만 담아 둡니다 */
         var gfInp = ev.target.closest('[data-gymfield]');
         if (gfInp) {
@@ -2113,6 +2189,11 @@
     _paintPastNote: paintPastNote,
     _guestGymQuick: guestGymQuick,
     _syncGuestGymChips: syncGuestGymChips,
+    /* 2026-12-19 18:00 — ⚡ 번개 '어디서' 직접 입력·다른 체육관 찾기 (점검용) */
+    _boltFields: boltFields,
+    _boltGymChips: boltGymChips,
+    _paintBolt: paintBolt,
+    _openBoltGymPicker: openBoltGymPicker,
     _syncWhen: syncWhen,
     _paintWhen: paintWhen,
     _meetStatus: D.meetStatus,
