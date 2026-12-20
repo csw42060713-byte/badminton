@@ -11508,6 +11508,15 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 .coachcard__login .ico { width: 12px; height: 12px; flex: none; color: var(--accent); }
 .coachcard__login .coachcard__login-ar { margin-left: -1px; }
 .coachcard__login:active { transform: scale(0.99); }
+/* 2026-12-20 18:00 점검 — 코치 체험 모드 상단: [오늘 일지 남기기] 옆에 [로그인하기] 바로가기 */
+.coachacts { display: flex; gap: 8px; margin-top: 16px; }
+.coachacts .btn { flex: 1 1 0; min-width: 0; width: auto; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+.coachacts__login {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent); font-weight: 800;
+}
+.coachacts__login .ico { width: 15px; height: 15px; flex: none; }
 .vitelevel__lab, .rform__lab-inline {
   align-self: center; margin-left: 2px; padding-left: 8px;
   border-left: 1px solid var(--line); font-size: 10.5px; font-weight: 800;

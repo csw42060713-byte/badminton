@@ -488,7 +488,9 @@
       if (!games.length && d.score) games = D.cleanGames([d.score]);
       var gsum = D.gamesSummary(games);
       var score = gsum.first;
-      var result = gsum.result || d.result || '';
+      /* 2026-12-20 18:00 점검 — 점수를 모두 지우고(게임 연습 경기 체크 끄고 저장)도 예전에 골라 둔
+       * 초안 result('승')가 남아 '결과: 승'으로 저장됐습니다. 승패는 남은 게임 점수에서만 계산합니다. */
+      var result = gsum.result || '';
       var scoreRaw = games.length ? D.formatGames(games, d.gameMode) : '';
       var draftForAi = JSON.parse(JSON.stringify(d));
       draftForAi.games = games;
