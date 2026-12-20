@@ -1,0 +1,467 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.204.0",
+   "ok": true,
+   "detail": "bm-v1.204.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.204.0",
+   "ok": true,
+   "detail": "{'app': 'v1.204.0', 'push': 'v1.204.0', 'rev': '1.204.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261220-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261220-1']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.204.0(200)",
+   "ok": true,
+   "detail": "{'name': '1.204.0', 'code': 200}"
+  },
+  {
+   "name": "390 ⓪ js/tabhash.js 로드 · 서비스워커 SHELL",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.204.0', 'app': 'v1.204.0', 'push': 'v1.204.0', 'rev': '1.204.0', 'styles': ['styles.css?v=20261220-1'], 'hasTabHash': True, 'shellTabHash': True, 'twaName': '1.204.0', 'twaCode': 200}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.204.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.204.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 B tabHash 허용 탭 5개 · #/my · OAuth 판별",
+   "ok": true,
+   "detail": "{'tabs': ['log', 'matching', 'community', 'coach', 'my'], 'my': '#/my', 'oauth': True, 'bad': ''}"
+  },
+  {
+   "name": "390 B 탭 클릭 log → 주소 #/log",
+   "ok": true,
+   "detail": "{'tab': 'log', 'hash': '#/log', 'title': '일지 & AI'}"
+  },
+  {
+   "name": "390 B 새로고침(log) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'log', 'hash': '#/log'}"
+  },
+  {
+   "name": "390 B log 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B 탭 클릭 matching → 주소 #/matching",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching', 'title': '1:1 매칭'}"
+  },
+  {
+   "name": "390 B 새로고침(matching) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching'}"
+  },
+  {
+   "name": "390 B matching 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B 탭 클릭 community → 주소 #/community",
+   "ok": true,
+   "detail": "{'tab': 'community', 'hash': '#/community', 'title': '커뮤니티'}"
+  },
+  {
+   "name": "390 B 새로고침(community) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'community', 'hash': '#/community'}"
+  },
+  {
+   "name": "390 B community 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B 탭 클릭 coach → 주소 #/coach",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/coach', 'title': '코치'}"
+  },
+  {
+   "name": "390 B 새로고침(coach) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/coach'}"
+  },
+  {
+   "name": "390 B coach 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B 탭 클릭 my → 주소 #/my",
+   "ok": true,
+   "detail": "{'tab': 'my', 'hash': '#/my', 'title': 'MY'}"
+  },
+  {
+   "name": "390 B 새로고침(my) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'my', 'hash': '#/my'}"
+  },
+  {
+   "name": "390 B my 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B #/my 직접 접속 → MY 탭",
+   "ok": true,
+   "detail": "{'tab': 'my', 'hash': '#/my', 'hasHeart': True}"
+  },
+  {
+   "name": "390 B #/matching 직접 접속 → 매칭 탭",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching'}"
+  },
+  {
+   "name": "390 B #/match 줄여 쓴 주소 → matching · #/matching 정식화",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching'}"
+  },
+  {
+   "name": "390 B hashchange #/coach → 코치 탭",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/coach'}"
+  },
+  {
+   "name": "390 B 모르는 주소 #/nonexistent → 탭 그대로(coach)",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/nonexistent'}"
+  },
+  {
+   "name": "390 B OAuth 오류 해시로 열면 탭은 log · 해시는 그대로",
+   "ok": true,
+   "detail": "{'tab': 'log', 'hash': '#error=access_denied&error_description=cancelled'}"
+  },
+  {
+   "name": "390 B OAuth 해시가 남아 있으면 setTab 도 주소를 덮지 않는다",
+   "ok": true,
+   "detail": "{'tab': 'community', 'hash': '#error=access_denied&error_description=cancelled'}"
+  },
+  {
+   "name": "390 B #access_token 해시도 탭으로 오해하지 않는다",
+   "ok": true,
+   "detail": "{'oa3': {'oauth': True, 'parseTab': ''}, 'oa4': {'tab': 'community', 'hash': '#access_token=abc&refresh_token=def&expires_in=3600', 'oauth': True}}"
+  },
+  {
+   "name": "390 B 시트를 열면 history.state.bmOverlay = 1 · depth 1",
+   "ok": true,
+   "detail": "{'state': {'bmOverlay': 1}, 'depth': 1, 'hash': '#/matching'}"
+  },
+  {
+   "name": "390 B 겹침 중 탭 변경 → bmOverlay 기록 보존 · 해시 #/community",
+   "ok": true,
+   "detail": "{'state': {'bmOverlay': 1}, 'hash': '#/community', 'tab': 'community', 'depth': 1}"
+  },
+  {
+   "name": "390 B 시트를 닫으면 겹침 기록이 정리된다(뒤로 가기 back)",
+   "ok": true,
+   "detail": "{'state': None, 'depth': 0, 'sheet': False, 'hash': '#/matching'}"
+  },
+  {
+   "name": "390 C 프레임 18종 · crimson_carbon 이 셀레스티얼 바로 앞(뒤에서 2번째)",
+   "ok": true,
+   "detail": "['matte', 'carbon', 'white', 'navy', 'red', 'onyx', 'gold', 'ice', 'emerald', 'violet', 'rose', 'teal', 'copper', 'silver', 'forest', 'cobalt_carbon', 'crimson_carbon', 'celestia']"
+  },
+  {
+   "name": "390 C 크림슨 카본 = #9e1f24 · 3❤ · epic · matte · shine #ffd0d2",
+   "ok": true,
+   "detail": "{'name': '크림슨 카본', 'color': '#9e1f24', 'heart': 3, 'rarity': 'epic', 'finish': 'matte', 'shine': '#ffd0d2', 'note': '짙은 크림슨 무광 카본'}"
+  },
+  {
+   "name": "390 C 2D SVG 에 크림슨(#9e1f24) · 코발트색 없음",
+   "ok": true,
+   "detail": "{'svgHas': True, 'svgCobalt': False}"
+  },
+  {
+   "name": "390 C 캔버스(공유/영상 카드) 크림슨 픽셀 6935",
+   "ok": true,
+   "detail": "{'crimsonPx': 6935, 'totalPx': 13346}"
+  },
+  {
+   "name": "390 C 공유 카드 모델 프레임 = 크림슨 카본 #9e1f24",
+   "ok": true,
+   "detail": "{'name': '크림슨 카본', 'color': '#9e1f24'}"
+  },
+  {
+   "name": "390 C 폰 바탕화면 웹 설정 = crimson_carbon · #9e1f24",
+   "ok": true,
+   "detail": "{'frame': 'crimson_carbon', 'frameColor': '#9e1f24'}"
+  },
+  {
+   "name": "390 C 파츠 99 + 바디 4 = 103품목",
+   "ok": true,
+   "detail": "{'parts': 99, 'total': 103}"
+  },
+  {
+   "name": "390 C 꾸미기 프레임 탭에 크림슨 카본 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'tabClick': {'tabs': 6, 'clicked': True}, 'chip': {'found': True, 'slot': 'frame', 'text': '크림슨 카본짙은 크림슨 무광 카본미리보기 ❤ 3에픽', 'inView': True}}"
+  },
+  {
+   "name": "390 C 미리보기 → [❤ 3개로 열기]로 실제 착용 (하트 3→0)",
+   "ok": true,
+   "detail": "{'wear': {'frame': 'crimson_carbon', 'unlocked': True, 'heart': 0}, 'buy': '❤ 3개로 열기', 'before': 3}"
+  },
+  {
+   "name": "390 C 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'sheetOver': 989}"
+  },
+  {
+   "name": "390 D CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 D 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 D MY 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.204.0",
+   "ok": true,
+   "detail": "bm-v1.204.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.204.0",
+   "ok": true,
+   "detail": "{'app': 'v1.204.0', 'push': 'v1.204.0', 'rev': '1.204.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261220-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261220-1']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.204.0(200)",
+   "ok": true,
+   "detail": "{'name': '1.204.0', 'code': 200}"
+  },
+  {
+   "name": "320 ⓪ js/tabhash.js 로드 · 서비스워커 SHELL",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.204.0', 'app': 'v1.204.0', 'push': 'v1.204.0', 'rev': '1.204.0', 'styles': ['styles.css?v=20261220-1'], 'hasTabHash': True, 'shellTabHash': True, 'twaName': '1.204.0', 'twaCode': 200}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.204.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.204.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 B tabHash 허용 탭 5개 · #/my · OAuth 판별",
+   "ok": true,
+   "detail": "{'tabs': ['log', 'matching', 'community', 'coach', 'my'], 'my': '#/my', 'oauth': True, 'bad': ''}"
+  },
+  {
+   "name": "320 B 탭 클릭 log → 주소 #/log",
+   "ok": true,
+   "detail": "{'tab': 'log', 'hash': '#/log', 'title': '일지 & AI'}"
+  },
+  {
+   "name": "320 B 새로고침(log) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'log', 'hash': '#/log'}"
+  },
+  {
+   "name": "320 B log 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B 탭 클릭 matching → 주소 #/matching",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching', 'title': '1:1 매칭'}"
+  },
+  {
+   "name": "320 B 새로고침(matching) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching'}"
+  },
+  {
+   "name": "320 B matching 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B 탭 클릭 community → 주소 #/community",
+   "ok": true,
+   "detail": "{'tab': 'community', 'hash': '#/community', 'title': '커뮤니티'}"
+  },
+  {
+   "name": "320 B 새로고침(community) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'community', 'hash': '#/community'}"
+  },
+  {
+   "name": "320 B community 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B 탭 클릭 coach → 주소 #/coach",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/coach', 'title': '코치'}"
+  },
+  {
+   "name": "320 B 새로고침(coach) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/coach'}"
+  },
+  {
+   "name": "320 B coach 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B 탭 클릭 my → 주소 #/my",
+   "ok": true,
+   "detail": "{'tab': 'my', 'hash': '#/my', 'title': 'MY'}"
+  },
+  {
+   "name": "320 B 새로고침(my) → 같은 탭 유지",
+   "ok": true,
+   "detail": "{'tab': 'my', 'hash': '#/my'}"
+  },
+  {
+   "name": "320 B my 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B #/my 직접 접속 → MY 탭",
+   "ok": true,
+   "detail": "{'tab': 'my', 'hash': '#/my', 'hasHeart': True}"
+  },
+  {
+   "name": "320 B #/matching 직접 접속 → 매칭 탭",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching'}"
+  },
+  {
+   "name": "320 B #/match 줄여 쓴 주소 → matching · #/matching 정식화",
+   "ok": true,
+   "detail": "{'tab': 'matching', 'hash': '#/matching'}"
+  },
+  {
+   "name": "320 B hashchange #/coach → 코치 탭",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/coach'}"
+  },
+  {
+   "name": "320 B 모르는 주소 #/nonexistent → 탭 그대로(coach)",
+   "ok": true,
+   "detail": "{'tab': 'coach', 'hash': '#/nonexistent'}"
+  },
+  {
+   "name": "320 B OAuth 오류 해시로 열면 탭은 log · 해시는 그대로",
+   "ok": true,
+   "detail": "{'tab': 'log', 'hash': '#error=access_denied&error_description=cancelled'}"
+  },
+  {
+   "name": "320 B OAuth 해시가 남아 있으면 setTab 도 주소를 덮지 않는다",
+   "ok": true,
+   "detail": "{'tab': 'community', 'hash': '#error=access_denied&error_description=cancelled'}"
+  },
+  {
+   "name": "320 B #access_token 해시도 탭으로 오해하지 않는다",
+   "ok": true,
+   "detail": "{'oa3': {'oauth': True, 'parseTab': ''}, 'oa4': {'tab': 'community', 'hash': '#access_token=abc&refresh_token=def&expires_in=3600', 'oauth': True}}"
+  },
+  {
+   "name": "320 B 시트를 열면 history.state.bmOverlay = 1 · depth 1",
+   "ok": true,
+   "detail": "{'state': {'bmOverlay': 1}, 'depth': 1, 'hash': '#/matching'}"
+  },
+  {
+   "name": "320 B 겹침 중 탭 변경 → bmOverlay 기록 보존 · 해시 #/community",
+   "ok": true,
+   "detail": "{'state': {'bmOverlay': 1}, 'hash': '#/community', 'tab': 'community', 'depth': 1}"
+  },
+  {
+   "name": "320 B 시트를 닫으면 겹침 기록이 정리된다(뒤로 가기 back)",
+   "ok": true,
+   "detail": "{'state': None, 'depth': 0, 'sheet': False, 'hash': '#/matching'}"
+  },
+  {
+   "name": "320 C 프레임 18종 · crimson_carbon 이 셀레스티얼 바로 앞(뒤에서 2번째)",
+   "ok": true,
+   "detail": "['matte', 'carbon', 'white', 'navy', 'red', 'onyx', 'gold', 'ice', 'emerald', 'violet', 'rose', 'teal', 'copper', 'silver', 'forest', 'cobalt_carbon', 'crimson_carbon', 'celestia']"
+  },
+  {
+   "name": "320 C 크림슨 카본 = #9e1f24 · 3❤ · epic · matte · shine #ffd0d2",
+   "ok": true,
+   "detail": "{'name': '크림슨 카본', 'color': '#9e1f24', 'heart': 3, 'rarity': 'epic', 'finish': 'matte', 'shine': '#ffd0d2', 'note': '짙은 크림슨 무광 카본'}"
+  },
+  {
+   "name": "320 C 2D SVG 에 크림슨(#9e1f24) · 코발트색 없음",
+   "ok": true,
+   "detail": "{'svgHas': True, 'svgCobalt': False}"
+  },
+  {
+   "name": "320 C 캔버스(공유/영상 카드) 크림슨 픽셀 6935",
+   "ok": true,
+   "detail": "{'crimsonPx': 6935, 'totalPx': 13346}"
+  },
+  {
+   "name": "320 C 공유 카드 모델 프레임 = 크림슨 카본 #9e1f24",
+   "ok": true,
+   "detail": "{'name': '크림슨 카본', 'color': '#9e1f24'}"
+  },
+  {
+   "name": "320 C 폰 바탕화면 웹 설정 = crimson_carbon · #9e1f24",
+   "ok": true,
+   "detail": "{'frame': 'crimson_carbon', 'frameColor': '#9e1f24'}"
+  },
+  {
+   "name": "320 C 파츠 99 + 바디 4 = 103품목",
+   "ok": true,
+   "detail": "{'parts': 99, 'total': 103}"
+  },
+  {
+   "name": "320 C 꾸미기 프레임 탭에 크림슨 카본 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'tabClick': {'tabs': 6, 'clicked': True}, 'chip': {'found': True, 'slot': 'frame', 'text': '크림슨 카본짙은 크림슨 무광 카본미리보기 ❤ 3에픽', 'inView': True}}"
+  },
+  {
+   "name": "320 C 미리보기 → [❤ 3개로 열기]로 실제 착용 (하트 3→0)",
+   "ok": true,
+   "detail": "{'wear': {'frame': 'crimson_carbon', 'unlocked': True, 'heart': 0}, 'buy': '❤ 3개로 열기', 'before': 3}"
+  },
+  {
+   "name": "320 C 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'sheetOver': 989}"
+  },
+  {
+   "name": "320 D CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 D 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 D MY 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
