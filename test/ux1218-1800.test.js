@@ -97,7 +97,7 @@
     var rotAt = html.indexOf('data-rotation=');
     ok(elAt >= 0 && drAt > elAt, '백핸드 엘보 다음이 드라이브·백핸드');
     ok(rotAt >= 0 && drAt < rotAt, '드라이브·백핸드가 다른 카드(복귀·로테이션)보다 먼저');
-    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance)=/);
+    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar)=/);
     ok(firstCard && firstCard[0] === 'data-backhand-elbow=', '첫 카드는 백핸드 엘보: ' + (firstCard && firstCard[0]));
   });
 

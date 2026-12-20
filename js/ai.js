@@ -4697,6 +4697,566 @@
     };
   }
 
+  /* ---------- 드롭 · 클리어 동일 폼 위장 — 임팩트 직전까지 같은 폼 (bm-v1.205.0) ----------
+   * [PARK19] Park et al. (2019), Perception (DOI: 10.1177/0301006619837874, PMID 30895874) —
+   *   숙련자는 시선·고개 같은 비운동학적 정보보다 어깨·팔·라켓 운동학적 단서로 구질을 읽습니다.
+   *   → 임팩트 직전까지 같은 폼을 유지하는 것이 핵심입니다.
+   * [SONG03] Song (2003), Korean Journal of Sport Biomechanics (DOI: 10.5103/kjsb.2003.13.3.217) —
+   *   드롭과 클리어는 단계별 소요시간·팔꿈치/손목 각도 곡선이 비슷하고, 드롭은 클리어보다
+   *   타점이 살짝 앞쪽(85.6° vs 87.7°)·상체 전경(80.7° vs 85.0°)이라 임팩트에서 감속·각도로 구분합니다.
+   * [KJSB05] Korean Journal of Sport Biomechanics (2005) (DOI: 10.5103/kjsb.2005.15.1.221) —
+   *   상위권 선수는 수직 중심 이동을 줄이고 라켓 헤드 속도를 유지합니다.
+   * 발동: 약점·메모·완료훈련에 드롭·클리어·위장·같은 폼·동일 폼·슬로우드롭·패스트드롭·어택클리어.
+   * 분기: 급수 3단계(초심~D조 / C~B조 / A조~자강·선수부) × 종목(단식 하이클리어·슬로우드롭 깊이 /
+   *   복식 패스트드롭·어택클리어 전위 압박).
+   * 가드: 컨디션 4 이하 또는 어깨·팔꿈치·손목 통증 → 풀파워 클리어·오버헤드 스윙 횟수를 줄이고
+   *   강도 60% 폼 체크로 하향(guarded).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var DROP_CLEAR_DISGUISE = {
+    title: '드롭 · 클리어 위장',
+    minutes: { singles: 10, doubles: 8 },
+    weakWords: ['드롭', '클리어', '위장', '같은 폼', '동일 폼', '슬로우드롭', '패스트드롭', '어택클리어'],
+    noteWords: ['드롭', '클리어', '위장', '같은 폼', '동일 폼', '슬로우드롭', '패스트드롭', '어택클리어'],
+    doneWords: ['드롭', '클리어', '위장'],
+    doublesWords: ['복식', '혼복', '혼합', 'doubles'],
+    singlesWords: ['단식', 'singles'],
+    painAreas: ['어깨', '팔꿈치', '손목'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    contactClearDeg: 87.7, contactDropDeg: 85.6,
+    trunkClearDeg: 85.0, trunkDropDeg: 80.7,
+    tiers: {
+      low: {
+        label: '초심~D조',
+        doubles: {
+          sets: '8개 × 2세트',
+          line: '초심~D조 복식은 같은 백스윙에서 패스트드롭과 어택클리어를 반반 섞어요 — 8개 × 2세트, 임팩트 순간에만 힘을 빼거나 더 싣습니다.',
+          advice: '같은 폼 패스트드롭·어택클리어 8개 × 2세트 → 전위 압박 8구 × 2세트.',
+          drills: [
+            { name: '같은 백스윙 — 패스트드롭·어택클리어 번갈아', sets: '8개 × 2세트',
+              how: '파트너가 띄운 공을 같은 백스윙 자세로 받아 패스트드롭 4개, 어택클리어 4개를 번갈아 칩니다. 라켓을 젖히는 각도와 팔꿈치 높이를 똑같이 유지하고, 임팩트 순간에만 힘을 뺄지 실을지 정하세요.' },
+            { name: '패스트드롭 → 전위 압박 3구', sets: '8구 × 2세트',
+              how: '패스트드롭을 네트 앞쪽으로 떨어뜨린 뒤 바로 전위로 붙어 3구를 내려 칩니다. 어택클리어를 섞어 상대를 뒤로 밀어 놓고 다시 패스트드롭으로 전위를 노리세요.' }
+          ]
+        },
+        singles: {
+          sets: '10개 × 2세트',
+          line: '초심~D조 단식은 같은 폼에서 하이클리어와 슬로우드롭을 번갈아 — 깊이 차이로 상대를 앞뒤로 움직이게 하세요. 10개 × 2세트.',
+          advice: '하이클리어·슬로우드롭 같은 폼 10개 × 2세트 → 앞뒤 이동 강요 10구 × 2세트.',
+          drills: [
+            { name: '같은 폼 — 하이클리어·슬로우드롭 번갈아', sets: '10개 × 2세트',
+              how: '같은 백스윙에서 하이클리어 5개, 슬로우드롭 5개를 번갈아 넣습니다. 하이클리어는 백코트 라인까지, 슬로우드롭은 네트 앞에 떨어뜨리세요. 임팩트 직전까지 팔과 라켓 모양을 똑같이 유지하는 게 핵심입니다.' },
+            { name: '하이클리어 → 슬로우드롭 앞뒤 이동', sets: '10구 × 2세트',
+              how: '하이클리어로 상대를 뒤로 밀어 놓고, 다음 공은 슬로우드롭으로 네트 앞에 떨어뜨립니다. 상대가 뒤에서 앞으로 뛰어오는 거리를 늘리는 연습이에요.' }
+          ]
+        }
+      },
+      mid: {
+        label: 'C~B조',
+        doubles: {
+          sets: '10개 × 3세트',
+          line: 'C~B조 복식은 같은 백스윙에서 패스트드롭·어택클리어를 10개 중 7개 이상 같은 폼으로 — 임팩트 순간 각도만 살짝 바꿔 전위 압박을 유지하세요.',
+          advice: '같은 폼 패스트드롭·어택클리어 10개 × 3세트 → 전위 압박 10구 × 3세트.',
+          drills: [
+            { name: '같은 폼 — 패스트드롭·어택클리어 7/10', sets: '10개 × 3세트',
+              how: '패스트드롭과 어택클리어를 같은 백스윙에서 섞습니다. 10개 중 7개 이상이 상대에게 같은 준비 동작으로 보이면 성공이에요. 임팩트 순간에만 라켓을 감속하거나 손목을 더 세우세요.' },
+            { name: '어택클리어 → 패스트드롭 전위 압박', sets: '10구 × 3세트',
+              how: '어택클리어로 상대 후위를 밀어 낸 뒤 패스트드롭으로 전위를 흔들고, 바로 전위로 붙어 3구를 내려 치세요. 두 구질이 같은 폼에서 나오면 상대 첫발이 늦어집니다.' }
+          ]
+        },
+        singles: {
+          sets: '12개 × 3세트',
+          line: 'C~B조 단식은 임팩트 직전까지 같은 폼을 유지하고, 드롭은 클리어보다 타점을 살짝 앞(85.6° vs 87.7°)·상체를 조금 더 기울여(80.7° vs 85.0°) 각도로 구분하세요.',
+          advice: '하이클리어·슬로우드롭 같은 폼 12개 × 3세트 → 앞뒤 이동 강요 12구 × 3세트.',
+          drills: [
+            { name: '같은 폼 — 하이클리어·슬로우드롭 12개', sets: '12개 × 3세트',
+              how: '같은 백스윙에서 하이클리어와 슬로우드롭을 6개씩 번갈아 칩니다. 타점은 드롭을 살짝 앞에서 잡고, 임팩트 순간 라켓을 감속해 각도로만 구질을 나누세요.' },
+            { name: '앞뒤 이동 강요 — 클리어 후 드롭 연결', sets: '12구 × 3세트',
+              how: '하이클리어로 상대를 뒤로 보낸 뒤 다음 공을 슬로우드롭으로 떨어뜨립니다. 상대가 뒤에서 앞으로 뛰는지, 앞에서 뒤로 뛰는지 세어 보며 앞뒤 이동을 강요하세요.' }
+          ]
+        }
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        doubles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 복식은 임팩트 직전까지 어깨·팔·라켓 궤적을 똑같이 유지 — 라켓 헤드 속도를 떨어뜨리지 않고 패스트드롭·어택클리어로 전위 압박을 이어 가세요.',
+          advice: '같은 폼 패스트드롭·어택클리어 12구 × 3세트 — 전위 압박 유지.',
+          drills: [
+            { name: '같은 폼 — 패스트드롭·어택클리어 12구', sets: '12구 × 3세트',
+              how: '상대 후위가 어느 쪽으로 출발하는지 보며 패스트드롭과 어택클리어를 같은 폼으로 섞습니다. 라켓 헤드 속도는 끝까지 유지하고, 임팩트 순간에만 각도와 감속으로 구질을 정하세요.' },
+            { name: '전위 압박 유지 — 드롭 후 3구 마무리', sets: '12구 × 3세트',
+              how: '패스트드롭으로 상대 전위를 끌어낸 뒤 곧바로 전위로 붙어 3구를 내려 치고, 어택클리어를 섞어 상대 수비 대형을 무너뜨립니다. 두 구질이 같은 폼에서 나와야 상대가 먼저 움직입니다.' }
+          ]
+        },
+        singles: {
+          sets: '12개 × 3세트',
+          line: 'A조~자강·선수부 단식은 수직 중심 이동을 줄이고 라켓 헤드 속도를 유지한 채, 같은 폼에서 하이클리어·슬로우드롭을 임팩트 순간에만 갈라요.',
+          advice: '하이클리어·슬로우드롭 같은 폼 12개 × 3세트 → 앞뒤 이동 강요 12구 × 3세트.',
+          drills: [
+            { name: '같은 폼 — 하이클리어·슬로우드롭 12개', sets: '12개 × 3세트',
+              how: '같은 백스윙에서 하이클리어와 슬로우드롭을 6개씩 번갈아 칩니다. 수직 중심 이동을 줄이고 라켓 헤드 속도를 유지해, 상대가 임팩트 직전까지 구질을 읽지 못하게 하세요.' },
+            { name: '앞뒤 이동 강요 — 깊이로 흔들기', sets: '12구 × 3세트',
+              how: '하이클리어는 백코트 라인까지 깊게, 슬로우드롭은 네트 바로 앞에 떨어뜨립니다. 두 구질의 깊이 차이를 크게 만드는 것이 목표예요.' }
+          ]
+        }
+      }
+    },
+    guardDrills: {
+      doubles: {
+        name: '폼 체크 — 같은 폼 패스트드롭만 (강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '컨디션이 낮거나 어깨·팔꿈치·손목이 아픈 날은 풀파워 클리어와 오버헤드 스윙 횟수를 줄이고 강도 60%로 폼만 확인합니다. 같은 백스윙에서 패스트드롭을 가볍게 넣어 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '폼 체크 — 같은 폼 슬로우드롭만 (강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '컨디션이 낮거나 어깨·팔꿈치·손목이 아픈 날은 풀파워 클리어·오버헤드 스윙 횟수를 줄이고 강도 60%로 폼만 확인합니다. 같은 백스윙에서 슬로우드롭을 가볍게 넣어 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
+    }
+  };
+  var DROP_CLEAR_DISGUISE_STATS = {
+    minutesSingles: DROP_CLEAR_DISGUISE.minutes.singles,
+    minutesDoubles: DROP_CLEAR_DISGUISE.minutes.doubles,
+    contactClearDeg: DROP_CLEAR_DISGUISE.contactClearDeg,
+    contactDropDeg: DROP_CLEAR_DISGUISE.contactDropDeg,
+    trunkClearDeg: DROP_CLEAR_DISGUISE.trunkClearDeg,
+    trunkDropDeg: DROP_CLEAR_DISGUISE.trunkDropDeg,
+    condGuardMax: DROP_CLEAR_DISGUISE.condGuardMax,
+    guardSpeedPct: DROP_CLEAR_DISGUISE.guardSpeedPct,
+    tiers: 3, disciplines: 2, doiCount: 3
+  };
+  DROP_CLEAR_DISGUISE.source = 'Park et al., Perception 2019 (DOI: 10.1177/0301006619837874, PMID 30895874) · ' +
+    'Song, Korean Journal of Sport Biomechanics 2003 (DOI: 10.5103/kjsb.2003.13.3.217) · ' +
+    'Korean Journal of Sport Biomechanics 2005 (DOI: 10.5103/kjsb.2005.15.1.221)';
+  DROP_CLEAR_DISGUISE.sourceShort = '참고 논문 · Park 2019 Perception (숙련자는 어깨·팔·라켓 운동학 단서로 구질 읽기) · ' +
+    'Song 2003 한국운동역학회지 (드롭·클리어 타점·상체 각도) · ' +
+    '한국운동역학회지 2005 (수직 이동↓·라켓 헤드 속도 유지)';
+
+  /* 급수 → 드롭·클리어 위장 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function dropClearTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* 종목 문자열 → 'doubles' | 'singles' (혼합복식·혼복·doubles 포함) */
+  function dropClearModeOf(discipline) {
+    var s = String(discipline || '').toLowerCase();
+    if (s.indexOf('단식') >= 0 || s.indexOf('single') >= 0) return 'singles';
+    for (var i = 0; i < DROP_CLEAR_DISGUISE.doublesWords.length; i++) {
+      if (s.indexOf(String(DROP_CLEAR_DISGUISE.doublesWords[i]).toLowerCase()) >= 0) return 'doubles';
+    }
+    return 'singles';
+  }
+
+  /* dropClearDisguiseGuide(entry, profile)
+   *   entry: { weakness, note, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'train', title, label, minutes, tier, tierLabel, mode, disciplineLabel,
+   *       guarded, why[], cue[], drills[], reason, advice, brief, short, line, guardLine, rehabLine, note,
+   *       source, sourceShort, stats }
+   * 켜지는 조건: 약점·메모·완료훈련에 드롭·클리어·위장·같은 폼·동일 폼·슬로우드롭·패스트드롭·어택클리어.
+   * 복식은 패스트드롭·어택클리어 전위 압박, 단식은 하이클리어·슬로우드롭 깊이로 앞뒤 이동 강요.
+   * 컨디션 4 이하이거나 어깨·팔꿈치·손목 통증이 있으면 풀파워 클리어·오버헤드 스윙을 줄입니다(guarded). */
+  function dropClearDisguiseGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = dropClearTierOf(prof.level);
+    var t = DROP_CLEAR_DISGUISE.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var mode = dropClearModeOf(discipline);
+    var disciplineLabel = mode === 'doubles' ? '복식' : '단식';
+    var minutes = DROP_CLEAR_DISGUISE.minutes[mode];
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      for (var a = 0; a < DROP_CLEAR_DISGUISE.weakWords.length; a++) {
+        if (weak[i].indexOf(DROP_CLEAR_DISGUISE.weakWords[a]) >= 0) { weakHit = weak[i]; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < DROP_CLEAR_DISGUISE.noteWords.length; k++) {
+      if (noteText.indexOf(DROP_CLEAR_DISGUISE.noteWords[k]) >= 0) { word = DROP_CLEAR_DISGUISE.noteWords[k]; break; }
+    }
+    var doneHit = '';
+    for (var d = 0; d < done.length && !doneHit; d++) {
+      for (var e = 0; e < DROP_CLEAR_DISGUISE.doneWords.length; e++) {
+        if (done[d].indexOf(DROP_CLEAR_DISGUISE.doneWords[e]) >= 0) { doneHit = DROP_CLEAR_DISGUISE.doneWords[e]; break; }
+      }
+    }
+    var on = !!weakHit || !!word || !!doneHit;
+    var level = weakHit ? 'weak' : (word ? 'note' : (doneHit ? 'train' : ''));
+
+    var painHit = '';
+    DROP_CLEAR_DISGUISE.painAreas.forEach(function (p) { if (!painHit && pains.indexOf(p) >= 0) painHit = p; });
+    var lowCond = cond != null && cond <= DROP_CLEAR_DISGUISE.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    if (!on) {
+      return {
+        on: false, level: '', title: '', label: '', minutes: 0, tier: tier, tierLabel: t.label,
+        mode: mode, disciplineLabel: disciplineLabel, guarded: false,
+        why: [], cue: [], drills: [], reason: '', advice: '', brief: '', short: '', line: '', guardLine: '',
+        rehabLine: '', note: '', source: '', sourceShort: '', stats: DROP_CLEAR_DISGUISE_STATS
+      };
+    }
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (doneHit) why.push('완료훈련 ' + doneHit);
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '숙련 선수는 시선·고개보다 어깨·팔·라켓 움직임으로 구질을 읽었어요. 그래서 드롭과 클리어는 임팩트 직전까지 같은 폼을 유지하는 게 핵심입니다. ' +
+      '두 구질은 단계별 시간과 팔꿈치·손목 각도 곡선이 비슷하고, 드롭은 클리어보다 타점을 살짝 앞에(85.6° vs 87.7°)·상체를 조금 더 기울여(80.7° vs 85.0°) 임팩트에서 감속과 각도로만 나눕니다. ' +
+      '상위권 선수는 수직 중심 이동을 줄이고 라켓 헤드 속도를 끝까지 유지했어요.';
+    var cue = [
+      '① 드롭·클리어 모두 같은 백스윙·같은 팔꿈치 높이에서 시작하세요. 상대는 어깨와 라켓 모양을 보고 먼저 출발합니다.',
+      '② 드롭은 타점을 살짝 앞에서(85.6° vs 87.7°) 잡고, 임팩트 순간 라켓을 감속해 각도로만 구질을 나누세요.',
+      '③ 상체 기울기는 클리어 85.0° · 드롭 80.7° 차이 — 임팩트 전까지 똑같이 유지하고 마지막에만 조절합니다.',
+      '④ 수직 중심 이동을 줄이고 라켓 헤드 속도를 끝까지 유지하면 상대가 임팩트 직전까지 구질을 읽지 못합니다.',
+      mode === 'doubles'
+        ? '⑤ 복식은 패스트드롭과 어택클리어를 섞어 전위 압박을 유지 — 드롭으로 상대를 앞으로 끌고, 클리어로 뒤로 밀어내는 왕복을 만드세요.'
+        : '⑤ 단식은 하이클리어와 슬로우드롭의 깊이 차이로 상대를 앞뒤로 뛰게 만드세요 — 클리어는 백코트 라인까지, 드롭은 네트 앞까지.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 풀파워 클리어와 오버헤드 스윙 횟수를 줄이고 강도를 ' +
+        DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다. 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var d = t[mode];
+    var drills;
+    if (guarded) {
+      var gd = DROP_CLEAR_DISGUISE.guardDrills[mode];
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+    } else {
+      drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : '오늘 완료훈련에 ‘' + doneHit + '’를 넣었어요.';
+    var reason = trigger + ' ' + line;
+    var guardLine = guarded
+      ? '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이라 풀파워 클리어·오버헤드 스윙 횟수를 줄이고 강도를 ' +
+        DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '')
+      : '';
+    var advice = guarded
+      ? '오늘은 ' + drills[0].name + ' ' + drills[0].sets + ' — 강도 ' + DROP_CLEAR_DISGUISE.guardSpeedPct + '%, 통증 3/10 넘으면 멈추기.'
+      : d.advice;
+    var brief = '드롭·클리어 위장 — ' + (guarded ? '강도 ' + DROP_CLEAR_DISGUISE.guardSpeedPct + '% · ' : '') +
+      (mode === 'doubles' ? '패스트드롭·어택클리어 전위 압박' : '하이클리어·슬로우드롭 앞뒤 이동') +
+      ' · ' + t.label + ' · ' + drills[0].sets + '.';
+
+    return {
+      on: true,
+      level: level,
+      title: DROP_CLEAR_DISGUISE.title,
+      label: (mode === 'doubles' ? '패스트드롭 · 어택클리어 전위 압박' : '하이클리어 · 슬로우드롭 앞뒤 이동') + ' · 약 ' + minutes + '분',
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      mode: mode,
+      disciplineLabel: disciplineLabel,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: d.line,
+      guardLine: guardLine,
+      rehabLine: guarded
+        ? '드롭·클리어 위장 — 오늘은 강도 ' + DROP_CLEAR_DISGUISE.guardSpeedPct + '% 폼 체크 ' + drills[0].sets + '만.'
+        : '드롭·클리어 위장 — ' + drills[0].name + ' ' + drills[0].sets + ' → ' + (mode === 'doubles' ? '패스트드롭·어택클리어 전위 압박.' : '하이클리어·슬로우드롭 앞뒤 이동.'),
+      note: '논문들은 상급·엘리트 선수의 동작 분석이라 동호인 경기에서는 차이가 조금 다를 수 있어요. ' +
+        '같은 폼을 유지해도 임팩트에서 무리하게 힘을 빼지 말고, 어깨·팔꿈치·손목이 아프면 강도를 낮추세요.',
+      source: DROP_CLEAR_DISGUISE.source,
+      sourceShort: DROP_CLEAR_DISGUISE.sourceShort,
+      stats: DROP_CLEAR_DISGUISE_STATS
+    };
+  }
+
+  /* ---------- 무릎 슬개건 · 착지 부하 관리 — 등척성 우선·착지 정렬·균형 (bm-v1.205.0) ----------
+   * [COUP12] Couppé et al. (2012), Scandinavian Journal of Medicine & Science in Sports
+   *   (DOI: 10.1111/sms.12023, PMID 23227947) — 엘리트 배드민턴 선수의 전방 런지 리드발
+   *   슬개건병증군은 반대발·건강군보다 원위 슬개건 응력이 유의하게 높음(32 vs 21 MPa, p < 0.01).
+   * [LIM18] Lim & Wong (2018), Physiotherapy Research International (DOI: 10.1002/pri.1721,
+   *   PMID 29972281) — 시즌 중·급성 통증 완화에는 등척성 운동(Grade A), 장기 힘줄 기능 개선에는
+   *   편심성·고부하 저속 운동(Grade B/C).
+   * [BUR22] Burton (2022), Physical Therapy in Sport (DOI: 10.1016/j.ptsp.2022.03.002,
+   *   PMID 35286941) — 25° 디클라인 원레그 스쿼트 및 단기 슬개건 스트랩 보조.
+   * [THEO23] Theodorou et al. (2023), Archives of Orthopaedic and Trauma Surgery
+   *   (DOI: 10.1007/s00402-023-04998-5, PMID 37542006) — 예방은 균형·고유수용감각 훈련 권장,
+   *   증상 악화 중엔 과도한 예방적 편심 부하 지양.
+   * 분기: 무릎·슬개건·대퇴사두·착지·런지 키워드나 무릎 통증 → 상세 안내 우선,
+   *   일반 상태 → 주 2~3회 예방 루틴(등척성 월싯/레그익스텐션 45초 × 3~5세트·착지 정렬·고유수용감각).
+   * 가드: 급성 붓기·열감·잠김·갑작스러운 극심한 통증, 또는 무릎 통증 심각 → 점프 스매시·깊은 런지
+   *   즉시 중단 + 냉찜질·거상·정형외과 진료(guarded).
+   * 시즌 중(컨디션 보통/훈련 강도 높음)엔 편심성 디클라인 스쿼트 대신 등척성 통증 완화 루틴 우선.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var KNEE_PATELLAR = {
+    title: '무릎 슬개건 · 착지 부하 관리',
+    label: '주 2~3회 · 8분',
+    minutes: 8,
+    perWeekMin: 2, perWeekMax: 3, perWeekLabel: '주 2~3회',
+    isoSec: 45, isoSetsMin: 3, isoSetsMax: 5,
+    condGuardMax: 4,
+    painSafeMax: 3,
+    words: ['무릎', '슬개건', '슬개골', '대퇴사두', '착지', '런지'],
+    acuteWords: ['붓기', '붓', '부었', '부어', '열감', '뜨거', '잠김', '잠겨', '잠긴', 'locking', '극심', '찌릿', '튀어나', '퍽'],
+    severeWords: ['심한', '심하게', '심각', '못 걷', '못 디뎌', '체중을 못', '체중 못'],
+    painAreas: ['무릎'],
+    steps: [
+      { name: '등척성 월싯 45초 × 3~5세트',
+        how: '벽에 등과 엉덩이를 대고 무릎을 45~60도 굽혀 앉은 자세를 45초 버티기, 3~5세트입니다. 무릎이 아플 때 통증을 가라앉히는 등척성 운동으로 논문 근거가 가장 높아요(Grade A).' },
+      { name: '등척성 레그익스텐션 45초 × 3~5세트',
+        how: '의자에 앉아 무릎을 편 채로 45초 동안 힘을 유지합니다. 무릎을 완전히 펴지 않고 통증이 없는 범위에서 45초 × 3~5세트 하세요.' },
+      { name: '착지 — 무릎 안쪽 무너짐 교정 8회 × 2세트',
+        how: '제자리에서 낮게 점프해 착지할 때 무릎이 안쪽으로 모이지 않고 둘째발가락 방향으로 정렬되게 8회 × 2세트. 착지 후 1초 버티며 무릎을 살짝 굽힌 채 엉덩이로 충격을 흡수하세요.' },
+      { name: '고유수용감각 밸런스 — 한 발 서기 30초 × 좌우 2회',
+        how: '한 발로 서서 30초 버티기 좌우 2회. 논문은 예방을 위해 균형·고유수용감각 훈련을 권장했어요. 익숙해지면 눈을 감고 15초로 늘려 보세요.' }
+    ],
+    detailSteps: [
+      { name: '등척성 월싯 45초 × 5세트 — 통증 완화 우선',
+        how: '벽에 등을 대고 무릎을 45~60도 굽힌 자세로 45초 × 5세트. 시즌 중 통증에는 등척성 운동이 통증을 바로 가라앉히는 가장 근거 높은 방법이에요(Grade A).' },
+      { name: '등척성 레그익스텐션 45초 × 5세트',
+        how: '의자에 앉아 무릎을 편 채 45초 동안 힘을 유지하기 5세트. 통증이 없는 각도에서만 하고, 무릎을 끝까지 펴서 잠그지 마세요.' },
+      { name: '25도 디클라인 원레그 스쿼트 15회 × 3세트 — 천천히 3초',
+        how: '발뒤꿈치를 25도 높인 경사판에 걸치고 한 발로 천천히 내려갔다 올라오기 15회 × 3세트. 내려가는 3초를 세며 편심성으로 힘줄을 키우는 장기 운동이에요(Grade B/C). 통증이 3/10을 넘으면 하지 마세요.' },
+      { name: '슬개건 스트랩 — 단기 보조',
+        how: '슬개건 바로 아래에 스트랩을 감아 통증을 줄이는 단기 보조로 쓸 수 있어요. 통증이 가라앉으면 스트랩에 기대지 말고 등척성·착지 훈련으로 넘어가세요.' }
+    ],
+    detailStepsSeason: [
+      { name: '등척성 월싯 45초 × 5세트 — 통증 완화 우선',
+        how: '시즌 중에는 편심성 디클라인 스쿼트보다 등척성 운동이 먼저예요. 벽에 등을 대고 무릎을 45~60도 굽힌 자세로 45초 × 5세트, 통증이 가라앉을 때까지 반복합니다(Grade A).' },
+      { name: '등척성 레그익스텐션 45초 × 5세트',
+        how: '의자에 앉아 무릎을 편 채 45초 동안 힘을 유지하기 5세트. 통증이 없는 각도에서만 하고, 무릎을 끝까지 펴서 잠그지 마세요.' },
+      { name: '슬개건 스트랩 — 단기 보조',
+        how: '시즌 중 통증이 있을 때는 편심성 디클라인 스쿼트를 넣지 말고 등척성 통증 완화 루틴과 함께 슬개건 스트랩을 단기 보조로 쓰세요. 통증이 3/10을 넘으면 점프 스매시·깊은 런지를 멈춥니다.' }
+    ],
+    acuteSteps: [
+      { name: '즉시 중단 — 점프 스매시·깊은 런지는 오늘 하지 않기',
+        how: '붓기·열감·잠김·갑작스러운 극심한 통증이 있으면 오늘은 점프 스매시와 깊은 런지를 멈춥니다. 무릎을 짓누르거나 접었다 펴지 말고 편하게 두세요.' },
+      { name: '냉찜질 — 10~15분씩 하루 2~3회',
+        how: '얼음주머니를 수건에 싸서 무릎에 10~15분 올립니다. 피부에 직접 대지 말고, 1~2시간 간격을 두고 반복하세요.' },
+      { name: '거상 — 무릎을 심장보다 높게',
+        how: '눕거나 앉아서 무릎을 심장보다 높게 올려 붓기를 가라앉힙니다.' },
+      { name: '정형외과 진료 — 붓기·잠김·열감 기준',
+        how: '붓기가 크거나 무릎이 잠기거나(잠김) 열감이 있고 체중을 실을 수 없을 만큼 아프면 며칠 기다리지 말고 정형외과에서 확인을 받으세요. 통증이 3/10 이하로 내려오면 1단계 월싯부터 다시 시작합니다.' }
+    ]
+  };
+  var KNEE_PATELLAR_STATS = {
+    minutes: KNEE_PATELLAR.minutes,
+    perWeekMin: KNEE_PATELLAR.perWeekMin,
+    perWeekMax: KNEE_PATELLAR.perWeekMax,
+    isoSec: KNEE_PATELLAR.isoSec,
+    isoSetsMin: KNEE_PATELLAR.isoSetsMin,
+    isoSetsMax: KNEE_PATELLAR.isoSetsMax,
+    condGuardMax: KNEE_PATELLAR.condGuardMax,
+    painSafeMax: KNEE_PATELLAR.painSafeMax,
+    tendonStressPatellar: 32,
+    tendonStressHealthy: 21,
+    declineDeg: 25,
+    declineReps: 15,
+    declineSets: 3,
+    steps: KNEE_PATELLAR.steps.length,
+    detailSteps: KNEE_PATELLAR.detailSteps.length,
+    detailStepsSeason: KNEE_PATELLAR.detailStepsSeason.length,
+    acuteSteps: KNEE_PATELLAR.acuteSteps.length,
+    doiCount: 4
+  };
+  KNEE_PATELLAR.source = 'Couppé et al., Scandinavian Journal of Medicine & Science in Sports 2012 (DOI: 10.1111/sms.12023, PMID 23227947) · ' +
+    'Lim & Wong, Physiotherapy Research International 2018 (DOI: 10.1002/pri.1721, PMID 29972281) · ' +
+    'Burton, Physical Therapy in Sport 2022 (DOI: 10.1016/j.ptsp.2022.03.002, PMID 35286941) · ' +
+    'Theodorou et al., Archives of Orthopaedic and Trauma Surgery 2023 (DOI: 10.1007/s00402-023-04998-5, PMID 37542006)';
+  KNEE_PATELLAR.sourceShort = '참고 논문 · Couppé 2012 SJMSS (런지 리드발 슬개건 응력 32 vs 21 MPa) · ' +
+    'Lim & Wong 2018 (등척성 Grade A · 편심성 Grade B/C) · ' +
+    'Burton 2022 (25° 디클라인 원레그 스쿼트 · 슬개건 스트랩) · ' +
+    'Theodorou 2023 (예방 균형·고유수용감각, 악화 중 편심 부하 지양)';
+
+  /* kneePatellarGuide(entry, profile)
+   *   entry: { weakness, note, done, cond, intensity, pain, todayPains }
+   *   → { on, level:'acute'|'pain'|'keyword'|'prevent', title, label, minutes, guarded, perWeekLabel,
+   *       inSeason, why[], steps[], reason, advice, brief, short, line, guardLine, rehabLine, note,
+   *       source, sourceShort, stats }
+   * 일반 상태에서도 주 2~3회 예방 루틴 카드가 서고, 무릎·슬개건·대퇴사두·착지·런지 키워드나
+   *   무릎 통증이 있으면 상세 안내를 우선합니다.
+   * 급성 붓기·열감·잠김·갑작스러운 극심한 통증 또는 무릎 통증이 심각하면 점프 스매시·깊은 런지를
+   *   즉시 중단하고 냉찜질·거상·정형외과 진료로 분기합니다(guarded). */
+  function kneePatellarGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var painAll = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var intensity = entry.intensity == null || entry.intensity === '' ? null : Number(entry.intensity);
+
+    var todayKnee = todayPains.indexOf('무릎') >= 0;
+    var pastKnee = painAll.indexOf('무릎') >= 0;
+
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      for (var a = 0; a < KNEE_PATELLAR.words.length; a++) {
+        if (weak[i].indexOf(KNEE_PATELLAR.words[a]) >= 0) { weakHit = weak[i]; break; }
+      }
+    }
+    var doneHit = '';
+    for (var d = 0; d < done.length && !doneHit; d++) {
+      for (var e = 0; e < KNEE_PATELLAR.words.length; e++) {
+        if (done[d].indexOf(KNEE_PATELLAR.words[e]) >= 0) { doneHit = KNEE_PATELLAR.words[e]; break; }
+      }
+    }
+    var noteWord = '';
+    for (var k = 0; k < KNEE_PATELLAR.words.length; k++) {
+      if (noteText.indexOf(KNEE_PATELLAR.words[k]) >= 0) { noteWord = KNEE_PATELLAR.words[k]; break; }
+    }
+    var acuteWord = '';
+    for (var q = 0; q < KNEE_PATELLAR.acuteWords.length; q++) {
+      if (noteText.indexOf(KNEE_PATELLAR.acuteWords[q]) >= 0) { acuteWord = KNEE_PATELLAR.acuteWords[q]; break; }
+    }
+    var severeWord = '';
+    for (var z = 0; z < KNEE_PATELLAR.severeWords.length; z++) {
+      if (noteText.indexOf(KNEE_PATELLAR.severeWords[z]) >= 0) { severeWord = KNEE_PATELLAR.severeWords[z]; break; }
+    }
+
+    var kneeContext = !!weakHit || !!doneHit || !!noteWord || !!pastKnee || !!todayKnee;
+    var acute = (kneeContext && !!acuteWord) || (todayKnee && !!severeWord);
+    var keywordHit = !acute && (!!weakHit || !!doneHit || !!noteWord || !!pastKnee);
+    var on = true;   /* 일반 상태에서도 주 2~3회 예방 루틴 카드가 섭니다 */
+    var level = acute ? 'acute' : (todayKnee ? 'pain' : (keywordHit ? 'keyword' : 'prevent'));
+    var guarded = acute;
+    var inSeason = (intensity != null && intensity >= 7) || (cond != null && cond >= 5 && cond <= 6);
+
+    var why = [];
+    if (todayKnee) why.push('오늘 무릎 통증');
+    else if (pastKnee) why.push('최근 일지 무릎 통증');
+    if (acuteWord) why.push('메모 ‘' + acuteWord + '’');
+    if (severeWord) why.push('메모 ‘' + severeWord + '’');
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (doneHit) why.push('완료훈련 ' + doneHit);
+    if (noteWord && !acuteWord) why.push('메모 ‘' + noteWord + '’');
+    if (cond != null && cond <= KNEE_PATELLAR.condGuardMax) why.push('컨디션 ' + cond);
+
+    var line = '엘리트 배드민턴 선수의 전방 런지 리드발 슬개건병증군은 반대발·건강군보다 원위 슬개건 응력이 ' +
+      KNEE_PATELLAR_STATS.tendonStressPatellar + ' vs ' + KNEE_PATELLAR_STATS.tendonStressHealthy +
+      ' MPa로 유의하게 높았어요. 급성 통증 완화에는 등척성 운동이 가장 근거가 높고(Grade A), ' +
+      '장기 힘줄 기능 개선에는 편심성·고부하 저속 운동(Grade B/C)을 씁니다. ' +
+      '예방은 균형·고유수용감각 훈련과 착지 정렬이 핵심이에요.';
+
+    if (acute) {
+      var aSteps = KNEE_PATELLAR.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = todayKnee ? '오늘 무릎을 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + (acuteWord || severeWord) + '’라고 적었어요.';
+      var aReason = aTrigger + ' 붓기·열감·잠김·갑작스러운 극심한 통증이 있을 때는 훈련보다 무릎을 보호하는 게 먼저예요. ' +
+        '점프 스매시·깊은 런지는 즉시 멈추고 냉찜질·거상으로 붓기를 가라앉힌 뒤, 붓기가 크거나 잠김·열감이 있으면 정형외과 진료를 받으세요.';
+      return {
+        on: true,
+        level: level,
+        title: KNEE_PATELLAR.title,
+        label: '급성 무릎 — 점프 스매시·깊은 런지 중단 · 냉찜질·거상',
+        minutes: 0,
+        guarded: true,
+        perWeekLabel: KNEE_PATELLAR.perWeekLabel,
+        inSeason: inSeason,
+        why: why,
+        steps: aSteps,
+        reason: aReason,
+        advice: '오늘은 점프 스매시·깊은 런지를 멈추고 냉찜질 10~15분 + 거상. 붓기·잠김·열감이 있으면 정형외과 진료.',
+        brief: '무릎 급성 — 점프 스매시·깊은 런지 중단, 냉찜질·거상·정형외과 진료.',
+        short: '무릎 급성 — 점프 스매시·깊은 런지 중단, 냉찜질·거상·정형외과 진료.',
+        line: line,
+        guardLine: (todayKnee ? '오늘 무릎 통증' : '메모 ‘' + (acuteWord || severeWord) + '’') +
+          '이 있어 오늘은 점프 스매시·깊은 런지를 즉시 중단합니다. ' + PAIN_RULE.stop +
+          ' 냉찜질 10~15분·거상으로 붓기를 가라앉히고, 붓기·잠김·열감이 있으면 정형외과 진료를 받으세요.',
+        rehabLine: '무릎 급성 — 오늘 점프 스매시·깊은 런지 중단, 냉찜질·거상, 붓기·잠김·열감 있으면 정형외과 진료.',
+        note: '보호 단계에서는 무릎을 짓누르거나 접었다 펴지 말고 냉찜질·거상만 하세요. 통증이 ' + KNEE_PATELLAR.painSafeMax +
+          '/10 이하로 내려오고 붓기가 가라앉으면 등척성 월싯 1단계부터 다시 시작합니다.',
+        source: KNEE_PATELLAR.source,
+        sourceShort: KNEE_PATELLAR.sourceShort,
+        stats: KNEE_PATELLAR_STATS
+      };
+    }
+
+    var detailed = level === 'pain' || level === 'keyword';
+    var srcSteps;
+    if (detailed) srcSteps = inSeason ? KNEE_PATELLAR.detailStepsSeason : KNEE_PATELLAR.detailSteps;
+    else srcSteps = KNEE_PATELLAR.steps;
+    var steps = srcSteps.map(function (s) { return { name: s.name, how: s.how }; });
+
+    var trigger2 = todayKnee ? '오늘 무릎을 아픈 부위로 남겼어요.'
+      : weakHit ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+        : doneHit ? '오늘 완료훈련에 ‘' + doneHit + '’를 넣었어요.'
+          : noteWord ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요.'
+            : pastKnee ? '최근 일지에서 무릎을 아픈 부위로 남겼어요.'
+              : '오늘은 무릎·슬개건에 특별한 메모가 없어요.';
+    var reason = detailed
+      ? trigger2 + ' 한 번 아픈 슬개건은 전방 런지 리드발에 부하가 다시 몰리기 쉬워서, 등척성 운동으로 통증을 가라앉히고 착지 정렬·균형을 함께 채우는 게 먼저예요.'
+      : trigger2 + ' 슬개건은 꾸준한 등척성 부하와 착지 정렬, 균형 훈련으로 미리 지켜 두는 게 좋아요.';
+    var advice;
+    if (level === 'pain') {
+      advice = inSeason
+        ? '시즌 중 무릎 통증 — 편심성 디클라인 스쿼트 대신 등척성 월싯 45초 × 5세트부터. 통증 3/10 넘으면 멈추기.'
+        : '등척성 월싯 45초 × 5세트부터 — 통증 3/10 이하일 때만 천천히 25도 디클라인 원레그 스쿼트.';
+    } else if (level === 'keyword') {
+      advice = inSeason
+        ? '시즌 중 — 등척성 월싯 45초 × 5세트부터, 편심성 디클라인 스쿼트는 통증이 가라앉은 뒤로.'
+        : '등척성 월싯 45초 × 5세트부터 — 주 2~3회 · 8분, 착지 정렬·균형까지.';
+    } else {
+      advice = '주 2~3회 · 8분 — 등척성 월싯 45초 × 3~5세트부터. 착지 무릎 안쪽 무너짐 교정·한 발 서기까지.';
+    }
+    var brief = detailed
+      ? '무릎 슬개건 — ' + (inSeason ? '시즌 중 등척성 우선 · ' : '') + steps[0].name + ' · ' + steps.length + '단계.'
+      : '무릎 슬개건 — 주 ' + KNEE_PATELLAR.perWeekMin + '~' + KNEE_PATELLAR.perWeekMax +
+        '회 ' + KNEE_PATELLAR.minutes + '분 예방 루틴(등척성 월싯 45초 × 3~5세트·착지 정렬·균형).';
+    var label = detailed
+      ? (inSeason ? '시즌 중 등척성 우선 · 약 ' + KNEE_PATELLAR.minutes + '분' : '상세 안내 · 약 ' + KNEE_PATELLAR.minutes + '분')
+      : KNEE_PATELLAR.label;
+
+    return {
+      on: true,
+      level: level,
+      title: KNEE_PATELLAR.title,
+      label: label,
+      minutes: KNEE_PATELLAR.minutes,
+      guarded: false,
+      perWeekLabel: KNEE_PATELLAR.perWeekLabel,
+      inSeason: inSeason,
+      why: why,
+      steps: steps,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: '',
+      rehabLine: detailed
+        ? '무릎 슬개건 — ' + steps[0].name + '부터 · ' + steps.length + '단계' + (inSeason ? ' (시즌 중 등척성 우선).' : '.')
+        : '무릎 슬개건 — 주 ' + KNEE_PATELLAR.perWeekMin + '~' + KNEE_PATELLAR.perWeekMax +
+          '회 ' + KNEE_PATELLAR.minutes + '분 예방 루틴(등척성 월싯 45초 × 3~5세트).',
+      note: '논문들은 주 2~3회 이상, 통증이 없는 범위에서 진행하도록 적용했습니다. ' +
+        '점프 스매시 후 착지에서 무릎 안쪽으로 무너지지 않게 정렬을 먼저 보고, 통증이 ' + KNEE_PATELLAR.painSafeMax +
+        '/10을 넘거나 붓기·잠김·열감이 있으면 훈련하지 말고 진료를 먼저 받으세요.',
+      source: KNEE_PATELLAR.source,
+      sourceShort: KNEE_PATELLAR.sourceShort,
+      stats: KNEE_PATELLAR_STATS
+    };
+  }
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -7767,6 +8327,11 @@
      *   · 발목 균형: 발목·아킬레스·염좌·접질림·착지·스텝 키워드 또는 컨디션 4 이하. 급성 통증·붓기는 중단·진료 안내. */
     var serveThirdShot = serveThirdShotGuide(guideEntry, guideProfile);
     var ankleBalance = ankleBalanceGuide(guideEntry, guideProfile);
+    /* 드롭·클리어 위장 / 무릎 슬개건 · 착지 부하 관리 (bm-v1.205.0)
+     *   · 드롭·클리어 위장: 약점·메모·완료훈련에 드롭·클리어·위장·같은 폼·슬로우드롭·패스트드롭·어택클리어. 단식/복식 분기 + 급수 3단계.
+     *   · 무릎 슬개건: 일반 상태는 주 2~3회 예방 루틴, 키워드·무릎 통증은 상세 안내, 급성 붓기·잠김·극심한 통증은 중단·진료 안내. */
+    var dropClearDisguise = dropClearDisguiseGuide(guideEntry, guideProfile);
+    var kneePatellar = kneePatellarGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -8085,6 +8650,15 @@
       insights.push({ icon: ankleBalance.level === 'acute' ? 'alert' : 'gauge',
         label: ANKLE_BALANCE.title, detail: ankleBalance.brief });
     }
+    /* 드롭·클리어 위장 / 무릎 슬개건 (bm-v1.205.0) — 무릎 예방 루틴(prevent)은 진단을 늘리지 않고 카드로만 */
+    if (dropClearDisguise.on) {
+      insights.push({ icon: dropClearDisguise.guarded ? 'alert' : (dropClearDisguise.level === 'weak' ? 'weak' : 'gauge'),
+        label: DROP_CLEAR_DISGUISE.title, detail: dropClearDisguise.brief });
+    }
+    if (kneePatellar.on && kneePatellar.level !== 'prevent') {
+      insights.push({ icon: kneePatellar.level === 'acute' ? 'alert' : 'gauge',
+        label: KNEE_PATELLAR.title, detail: kneePatellar.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -8182,6 +8756,12 @@
     if (serveThirdShot.on) pinAt(SERVE_THIRD_SHOT.title, serveThirdShot.guarded ? 2 : 3);
     /* 발목 균형 — 급성 통증은 0번(안전), 키워드는 3번, 저컨디션은 2번 */
     if (ankleBalance.on) pinAt(ANKLE_BALANCE.title, ankleBalance.level === 'acute' ? 0 : (ankleBalance.level === 'lowcond' ? 2 : 3));
+    /* 드롭·클리어 위장 — 약점·메모·완료훈련은 3번, 가드(통증·저컨디션)는 2번 */
+    if (dropClearDisguise.on) pinAt(DROP_CLEAR_DISGUISE.title, dropClearDisguise.guarded ? 2 : 3);
+    /* 무릎 슬개건 — 급성은 0번(안전), 통증·키워드는 3번 (일반 예방 루틴은 진단 줄 없음) */
+    if (kneePatellar.on && kneePatellar.level !== 'prevent') {
+      pinAt(KNEE_PATELLAR.title, kneePatellar.level === 'acute' ? 0 : 3);
+    }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
       pinAt(LANDING_ACHILLES.title,
@@ -8325,6 +8905,8 @@
     if (backhandElbow.on) careAdd.push(backhandElbow.rehabLine);
     if (serveThirdShot.on) careAdd.push(serveThirdShot.rehabLine);
     if (ankleBalance.on) careAdd.push(ankleBalance.rehabLine);
+    if (dropClearDisguise.on) careAdd.push(dropClearDisguise.rehabLine);
+    if (kneePatellar.on && kneePatellar.level !== 'prevent') careAdd.push(kneePatellar.rehabLine);
     if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -8472,6 +9054,9 @@
       /* bm-v1.203.0 — 서브·3구 주도권 · 발목 염좌 예방·균형 훈련 */
       serveThirdShot: serveThirdShot,
       ankleBalance: ankleBalance,
+      /* bm-v1.205.0 — 드롭·클리어 동일 폼 위장 · 무릎 슬개건 착지 부하 관리 */
+      dropClearDisguise: dropClearDisguise,
+      kneePatellar: kneePatellar,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -8570,6 +9155,12 @@
     serveThirdModeOf: serveThirdModeOf,
     ankleBalanceGuide: ankleBalanceGuide, ANKLE_BALANCE: ANKLE_BALANCE,
     ANKLE_BALANCE_STATS: ANKLE_BALANCE_STATS,
+    /* bm-v1.205.0 — 드롭·클리어 동일 폼 위장 · 무릎 슬개건 착지 부하 관리 */
+    dropClearDisguiseGuide: dropClearDisguiseGuide, DROP_CLEAR_DISGUISE: DROP_CLEAR_DISGUISE,
+    DROP_CLEAR_DISGUISE_STATS: DROP_CLEAR_DISGUISE_STATS, dropClearTierOf: dropClearTierOf,
+    dropClearModeOf: dropClearModeOf,
+    kneePatellarGuide: kneePatellarGuide, KNEE_PATELLAR: KNEE_PATELLAR,
+    KNEE_PATELLAR_STATS: KNEE_PATELLAR_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
