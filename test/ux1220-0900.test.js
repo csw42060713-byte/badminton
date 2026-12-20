@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1220-0900.test.js — bm-v1.204.0 (2026-12-20 아침 · 09:00 정기 코드 수정)
+ * test/ux1220-0900.test.js — bm-v1.205.0 (2026-12-20 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) URL 해시(#/탭) ↔ 탭 상태 양방향 동기화 (Day 31) — 새 js/tabhash.js(BM.tabHash).
@@ -13,7 +13,7 @@
  *     3) 커스텀 라켓 새 프레임 '크림슨 카본(crimson_carbon)' — 짙은 크림슨 #9e1f24 · 무광 카본 ·
  *        3❤ 에픽 · shine #ffd0d2. 2D 미니 라켓·공유 카드·3D 쇼룸·폰 바탕화면(Java 두 벌) 반영,
  *        파츠 99 + 바디 4 = 103품목, supabase/heart-rpc-v1.204-all.sql 도 103품목과 1:1.
- *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 · TWA 1.204.0/200 · README · 테스트 목록)
+ *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 · TWA 1.205.0/200 · README · 테스트 목록)
  *     5) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -310,7 +310,7 @@
   });
 
   /* ---------- 3. 기존 보존 + 안전 ---------- */
-  test('12-20 09시 보존: v1.204.0 AI·v1.201.0 하트 요약·코발트 세트가 그대로', function () {
+  test('12-20 09시 보존: v1.205.0 AI·v1.201.0 하트 요약·코발트 세트가 그대로', function () {
     if (!hasNode) return;
     var ai = readRoot('js/ai.js');
     includes(ai, 'serveThirdShotGuide', '서브·3구 주도권');
@@ -333,18 +333,18 @@
 
   test('12-20 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.204.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.204.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.204.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.204.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261220-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.205.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.205.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.205.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.205.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261220-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.204.0', 'TWA 버전');
-    eq(twa.appVersionCode, 200, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.204.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.204.0', 'README');
+    eq(twa.appVersionName, '1.205.0', 'TWA 버전');
+    eq(twa.appVersionCode, 201, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.205.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.205.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1220-0900.test.js'", '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261220-1', '서비스워커 이력');
+    includes(readRoot('sw.js'), 'v=20261220-2', '서비스워커 이력');
     includes(readRoot('test/run.js'), "'js/tabhash.js'", 'tabhash 로드');
   });
 
