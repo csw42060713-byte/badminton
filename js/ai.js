@@ -1069,8 +1069,11 @@
 
     var advice = '';
     if (calfPain.length) {
+      /* 2026-12-19 18:00 점검 — 오늘 고른 부위가 발목뿐일 때 '아킬레스건은…' 문구가 다른 부위 처방처럼
+       * 보이지 않게, 실제로 고른 부위 이름으로 적습니다(아킬레스건이 있으면 예전 문구 그대로). */
+      var calfWord = calfPain.indexOf('아킬레스건') >= 0 ? '아킬레스건' : calfPain.join('·');
       advice = (heavyWeek ? '이번 주 누적 훈련량이 많아요 — ' : '') +
-        '아킬레스건은 주당 훈련 시간이 많을수록 통증이 늘었어요. 오늘은 강도를 한 칸 낮추고 점프·급정지 개수를 줄이세요.';
+        calfWord + '은 주당 훈련 시간이 많을수록 통증이 늘었어요. 오늘은 강도를 한 칸 낮추고 점프·급정지 개수를 줄이세요.';
     } else if (heavyWeek) {
       advice = '이번 주 훈련량이 이미 높아요 — 오늘은 강도를 한 칸 낮추고 마무리 5분을 꼭 남기세요.';
     }
@@ -8169,6 +8172,17 @@
     var repeatedPain = painCounts.filter(function (p) { return p.n >= 2; }).map(function (p) { return p.name; });
     /* 통증 묶음 — 오늘 통증 + 최근 30일 3회 이상. 어깨 브레이크와 맞춤처방·드릴이 함께 씁니다 */
     var painList = U.uniq(painToday.concat(painCounts.filter(function (p) { return p.n >= 3; }).map(function (p) { return p.name; })));
+    /* 2026-12-19 18:00 점검 — 오늘 아픈 부위를 골랐으면 '저장된 처방'(회복·스트레칭)은 그 부위·오늘 이유 위주로만.
+     * 예전에는 최근 30일 3회 이상 반복된 다른 부위(painList)의 처방까지 함께 저장돼, 발목만 고른 날에도
+     * 허리·무릎·아킬레스건 처방이 섞였습니다. AI 진단·자세히 보기 카드의 '최근 일지' 안내는 그대로 두고
+     * 처방 목록(care)에만, 오늘 이유 없이 지난 일지만으로 켜진 줄을 뺍니다. */
+    var carePains = painToday.length ? U.uniq(painToday) : painList;
+    function carePastOnly(guide) {
+      if (!painToday.length) return false;
+      if (guide && guide.level === 'past') return true;
+      var why = (guide && guide.why) || [];
+      return why.length > 0 && why.every(function (w) { return String(w).indexOf('최근 일지') === 0; });
+    }
     /* 최근 일지에서 가져온 통증은 어느 날이었는지 함께 넘깁니다 (bm-v1.153.0)
      * — 오늘 고른 부위와 구분해 "최근 일지(12/5)에서 어깨 통증을 남겼어요"로 적기 위해서입니다. */
     var painLast = {};
@@ -8843,7 +8857,7 @@
     var balance = proBalance(history, draft);
     var rhythm = loadRhythm(history, draft);
     var loadGuide = disciplineLoadGuide(discipline, level);
-    painList.slice(0, 2).forEach(function (p) {
+    carePains.slice(0, 2).forEach(function (p) {
       var box = INJURY[p];
       if (box) {
         care.rehab = care.rehab.concat(box.rehab);
@@ -8859,14 +8873,21 @@
     if (painToday.length) care.rehab = U.uniq([PAIN_RULE.stop].concat(care.rehab)).slice(0, 5);
     else care.rehab = care.rehab.slice(0, 4);
     care.stretch = U.uniq(care.stretch).slice(0, 4);
-    /* 무릎·허리 연쇄 예방은 스트레칭 처방에도 한 줄로 함께 넣습니다 (bm-v1.83.0) */
-    if (guard.chain && guard.chain.on) {
+    /* 무릎·허리 연쇄 예방은 스트레칭 처방에도 한 줄로 함께 넣습니다 (bm-v1.83.0)
+     * — 오늘 다른 부위를 골랐으면 지난 일지의 무릎·허리 때문에 넣지는 않습니다(2026-12-19 18:00 점검) */
+    if (guard.chain && guard.chain.on && (!painToday.length || (guard.chain.painToday || []).length)) {
       care.stretch = U.uniq([FATIGUE_JUMP.chainStretch].concat(care.stretch)).slice(0, 4);
     }
-    /* 종아리·아킬레스 쿨다운은 스트레칭·회복 처방에도 한 줄씩 들어갑니다 (bm-v1.91.0) */
-    if (cool.on) {
-      care.stretch = U.uniq(care.stretch.concat([cool.stretchLine])).slice(0, 5);
-      if (cool.advice) care.rehab = U.uniq(care.rehab.concat([cool.advice])).slice(0, 6);
+    /* 종아리·아킬레스 쿨다운은 스트레칭·회복 처방에도 한 줄씩 들어갑니다 (bm-v1.91.0)
+     * — 2026-12-19 18:00 점검: 오늘 아픈 부위를 골랐으면 처방용 쿨다운도 오늘 고른 부위(carePains) 기준으로
+     *   다시 봅니다. 지난 일지의 종아리·아킬레스건만으로 켜지거나, 발목만 고른 날 '아킬레스건은…' 문구가
+     *   섞이지 않게 합니다(AI 카드 an.cool 은 지난 기록 안내를 그대로 유지). */
+    var careCool = painToday.length
+      ? coolDown(carePains, { minutes: minutes, intensity: intensity, load: load })
+      : cool;
+    if (careCool.on) {
+      care.stretch = U.uniq(care.stretch.concat([careCool.stretchLine])).slice(0, 5);
+      if (careCool.advice) care.rehab = U.uniq(care.rehab.concat([careCool.advice])).slice(0, 6);
     }
     /* 스매시 타점·점프 힘 (bm-v1.144.0) — 회복 처방에 '타점 되찾기' 한 줄.
      * 오늘 직접 적은 기술 문제라 어깨 브레이크 안내보다 앞에 두어, 통증 날 6줄이 차도 남습니다. */
@@ -8876,7 +8897,7 @@
     /* 어깨 브레이크 (bm-v1.143.0) — 스트레칭 처방에는 세 동작, 회복 처방에는 그날 강도 안내.
      * 어깨 통증 날은 기존 부위별 회복처방(절반으로 줄이기·냉찜질·진료 기준)을 밀어내지 않게
      * 스트레칭·진단·관절 카드에만 남깁니다. */
-    if (shoulderBrake.on) {
+    if (shoulderBrake.on && !carePastOnly(shoulderBrake)) {
       care.stretch = U.uniq(care.stretch.concat([shoulderBrake.stretchLine])).slice(0, 6);
       if (shoulderBrake.level !== 'pain') {
         care.rehab = U.uniq(care.rehab.concat([shoulderBrake.rehabLine])).slice(0, 6);
@@ -8884,7 +8905,7 @@
     }
     /* 몸통 코어·허리 보호 (bm-v1.156.0) — 스트레칭 처방은 '허리를 뒤로 젖히는 스트레칭 대신 버티기'로
      * 앞에 두고, 회복 처방에는 그날 강도 안내를 한 줄 더합니다. */
-    if (trunk.on) {
+    if (trunk.on && !carePastOnly(trunk)) {
       care.stretch = U.uniq([trunk.stretchLine].concat(care.stretch)).slice(0, 6);
       care.rehab = U.uniq(care.rehab.concat([trunk.rehabLine])).slice(0, 6);
     }
@@ -8892,26 +8913,26 @@
      * 기존 여섯 줄(멈춤 기준·부위별 관리·강도 안내)을 밀어내지 않게, 자리가 있을 때만 한 줄 더합니다.
      * 처방 내용은 카드(일지 화면)가 그대로 보여 주고, 통증·부하가 겹쳐 자리가 없으면 카드만 남깁니다. */
     var careAdd = [];
-    if (landing.on && !landing.paused) careAdd.push(landing.rehabLine);
+    if (landing.on && !landing.paused && !carePastOnly(landing)) careAdd.push(landing.rehabLine);
     if (serveReturn.on && !serveReturn.paused) careAdd.push(serveReturn.rehabLine);
     if (deception.on) careAdd.push(deception.rehabLine);
     if (backhand.on) careAdd.push(backhand.rehabLine);
-    if (splitStep.on && !splitStep.paused) careAdd.push(splitStep.rehabLine);
-    if (lunge.on && !lunge.paused) careAdd.push(lunge.rehabLine);
+    if (splitStep.on && !splitStep.paused && !carePastOnly(splitStep)) careAdd.push(splitStep.rehabLine);
+    if (lunge.on && !lunge.paused && !carePastOnly(lunge)) careAdd.push(lunge.rehabLine);
     if (interval.on && !interval.paused) careAdd.push(interval.rehabLine);
     if (rotation.on && !rotation.paused) careAdd.push(rotation.rehabLine);
     if (netGrip.on) careAdd.push(netGrip.rehabLine);
     if (driveBackhand.on) careAdd.push(driveBackhand.rehabLine);
-    if (backhandElbow.on) careAdd.push(backhandElbow.rehabLine);
+    if (backhandElbow.on && !carePastOnly(backhandElbow)) careAdd.push(backhandElbow.rehabLine);
     if (serveThirdShot.on) careAdd.push(serveThirdShot.rehabLine);
-    if (ankleBalance.on) careAdd.push(ankleBalance.rehabLine);
+    if (ankleBalance.on && !carePastOnly(ankleBalance)) careAdd.push(ankleBalance.rehabLine);
     if (dropClearDisguise.on) careAdd.push(dropClearDisguise.rehabLine);
     if (kneePatellar.on && kneePatellar.level !== 'prevent') careAdd.push(kneePatellar.rehabLine);
-    if (gird.on && gird.level !== 'pain') careAdd.push(gird.rehabLine);
+    if (gird.on && gird.level !== 'pain' && !carePastOnly(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
     }
-    if (gird.on && care.stretch.length < 6) {
+    if (gird.on && !carePastOnly(gird) && care.stretch.length < 6) {
       care.stretch = U.uniq(care.stretch.concat([gird.stretchLine])).slice(0, 6);
     }
     care.stop = painToday.length ? PAIN_RULE.stop : '';

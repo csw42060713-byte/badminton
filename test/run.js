@@ -137,6 +137,9 @@ const files = [
   'test/ux1218-1800.test.js',
   'test/ux1219-0900.test.js',
   'test/ux1219-1600.test.js',
+  'test/ux1219-1200.test.js',
+  'test/ux1219-1800.test.js',
+  'test/ux1220-0600.test.js',
   'test/ux1220-0900.test.js',
   'test/ux1220-1600.test.js'
 ];

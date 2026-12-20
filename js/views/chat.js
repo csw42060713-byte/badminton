@@ -266,7 +266,10 @@
     var st = post ? D.meetStatus(state.data.idx, post, me) : null;
     var mine = !!(st && st.mine);
     var inRoom = post ? D.guestMember(state.data.idx, post, me) : false;
-    var canChat = !!me && inRoom;
+    /* 2026-12-20 06:00 점검 — 일시가 지난('종료') 모집 방은 종료 배지와 안내를 띄우고
+     *  새 메시지 입력창을 닫습니다(대화 내역은 그대로 볼 수 있어요). */
+    var ended = !!(st && st.ended);
+    var canChat = !!me && inRoom && !ended;
     var confirming = !!st && String(roomConfirm.roomId) === String(postId) && !!roomConfirm.kind;
     var avatars = members.slice(0, 3).map(function (m) {
       return '<span class="dmhead__av">' + UI.avatar(UI.person(state, m.key), 24) + '</span>';
@@ -283,9 +286,10 @@
     var bar = '';
     if (st) {
       var capTxt = st.cap ? '참여 ' + st.count + '/' + st.cap + '명' : '참여 ' + st.count + '명';
-      bar = '<div class="dm__meetbar"' + (st.closed ? ' data-closed="1"' : '') + '>' +
+      bar = '<div class="dm__meetbar"' + (st.closed ? ' data-closed="1"' : '') + (ended ? ' data-ended="1"' : '') + '>' +
         UI.icon('users') + '<span>' + U.esc(capTxt) + '</span>' +
         (st.closed ? '<b class="dm__meetbar-b">' + U.esc(D.MEET.closedLabel) + '</b>' : '') +
+        (ended ? '<b class="dm__meetbar-b dm__meetbar-b--ended">' + U.esc(D.MEET.endedLabel) + '</b>' : '') +
         (mine && st.pending.length ? '<b class="dm__meetbar-n">신청 ' + st.pending.length + '건</b>' : '') +
         (post ? '<button type="button" class="linkbtn dm__meetbar-m" data-vite-members="' + U.esc(postId) + '">명단</button>' : '') +
         '</div>';
@@ -321,18 +325,25 @@
         ? '<div class="dm__groupnote">' + UI.icon('bolt') + U.esc(note || title) + '</div>' +
           '<div class="dm__msgs">' + messagesHtml(messages, state, '', true) + '</div>'
         : '<div class="dm__start"><span class="dmgroupav dmgroupav--big" aria-hidden="true">' + UI.icon('users') + '</span>' +
-          '<p class="dm__start-t">' + U.esc(title) + '</p>' +
-          '<p class="dm__start-s">' + (note ? U.esc(note) + '<br>' : '') +
-          (mine ? '수락한 게스트와 여기서 이야기해요.' : '첫 인사를 남겨 보세요.') + '</p></div>') +
+          '<p class="dm__start-t">' + U.esc(title) + '</p>\n' +
+          /* 2026-12-20 06:00 점검 — 모집 한 줄(note)과 안내 문장을 한 덩어리로 붙이지 않고
+           *  각각 줄을 나눠(간격을 둬) 읽기 쉽게 합니다. */
+          (note ? '<p class="dm__start-note">' + UI.icon('bolt') + '<span>' + U.esc(note) + '</span></p>\n' : '') +
+          '<p class="dm__start-s">' + (ended
+            ? '일시가 지난 모집이에요 \u00b7 대화는 그대로 볼 수 있어요.'
+            : (mine ? '수락한 게스트와 여기서 이야기해요.' : '첫 인사를 남겨 보세요.')) + '</p></div>') +
       '</div>' +
-      (canChat
-        ? '<form class="dm__composer" data-dm-form>' +
-          '<input type="text" autocomplete="off" enterkeyhint="send" maxlength="300" data-dm-input' +
-          ' value="' + U.esc(state.ui.chatDraft || '') + '"' +
-          ' placeholder="참여 인사를 남겨 보세요" aria-label="메시지 입력">' +
-          '<button class="btn btn--send" type="submit" aria-label="보내기">' + UI.icon('send') + '</button>' +
-          '</form>'
-        : '<div class="dm__locked">' + UI.icon('clock') + '로그인하고, 글쓴이가 수락하면 단체방에서 대화할 수 있어요</div>');
+      (ended
+        ? '<div class="dm__locked dm__locked--ended" data-dm-ended="1">' + UI.icon('clock') +
+          '<span>종료된 모집이에요 \u00b7 새 메시지는 남길 수 없어요</span></div>'
+        : (canChat
+          ? '<form class="dm__composer" data-dm-form>' +
+            '<input type="text" autocomplete="off" enterkeyhint="send" maxlength="300" data-dm-input' +
+            ' value="' + U.esc(state.ui.chatDraft || '') + '"' +
+            ' placeholder="참여 인사를 남겨 보세요" aria-label="메시지 입력">' +
+            '<button class="btn btn--send" type="submit" aria-label="보내기">' + UI.icon('send') + '</button>' +
+            '</form>'
+          : '<div class="dm__locked">' + UI.icon('clock') + '로그인하고, 글쓴이가 수락하면 단체방에서 대화할 수 있어요</div>'));
   }
 
   /* ---------- 코트 약속 카드 (bm-v1.73.0) ----------

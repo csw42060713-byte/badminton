@@ -3450,6 +3450,19 @@
       '</section>';
   }
 
+  /* 2026-12-20 06:00 점검 — 메인 '최근 기록'은 최신 8건만 보여 주고,
+   *  상세 리포트는 기간 안 기록 전체를 셉니다. 건수가 달라 보이지 않게
+   *  전체 건수가 더 있을 때는 '최신 8건 · 전체 N건'으로 함께 적습니다. */
+  var RECENT_LIMIT = 8;
+  function recentHeaderHtml(state) {
+    var all = (state.data.records || []).length;
+    var shown = Math.min(all, RECENT_LIMIT);
+    var label = all > RECENT_LIMIT
+      ? '최신 ' + shown + '건 · 전체 ' + all + '건'
+      : shown + '건';
+    return '<header class="card__head"><h2>최근 기록</h2><span class="muted">' + label + '</span></header>';
+  }
+
   var view = {
     title: '일지 & AI',
     /* bm-v1.149.0 — 저장 전 검증(테스트가 경계값을 직접 넣어 봄) */
@@ -3462,7 +3475,7 @@
       var editing = !!(state.ui && state.ui.editLogId);
       var iss = logIssues(d);          /* bm-v1.149.0 — 저장 전 검증(칸 안내·버튼 잠금) */
       var locked = iss.blocking.length > 0;
-      var recent = (state.data.records || []).slice(0, 8);
+      var recent = (state.data.records || []).slice(0, RECENT_LIMIT);
       var stats = state.data.stats || {};
       return '' +
         heroBlock(state) +
@@ -3549,7 +3562,7 @@
         rivalBlock(state) +
 
         '<section class="card" data-region="recent">' +
-        '<header class="card__head"><h2>최근 기록</h2><span class="muted">' + recent.length + '건</span></header>' +
+        recentHeaderHtml(state) +
         (recent.length ? '<ul class="loglist">' + recent.map(function (r) { return recentRow(r, state); }).join('') + '</ul>'
           : recentEmptyHtml()) +
         '</section>';
@@ -4340,8 +4353,8 @@
       }
       var recent = root.querySelector('[data-region="recent"]');
       if (recent) {
-        var list = (state.data.records || []).slice(0, 8);
-        recent.innerHTML = '<header class="card__head"><h2>최근 기록</h2><span class="muted">' + list.length + '건</span></header>' +
+        var list = (state.data.records || []).slice(0, RECENT_LIMIT);
+        recent.innerHTML = recentHeaderHtml(state) +
           (list.length ? '<ul class="loglist">' + list.map(function (r) { return recentRow(r, state); }).join('') + '</ul>'
             : recentEmptyHtml());
       }

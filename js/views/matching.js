@@ -276,12 +276,28 @@
 
   /* 2026-12-13 06:00 — 목록 카드와 프로필 모달이 같은 말을 쓰도록 한 곳에서 만듭니다.
    *  · '전체 선수 보기'에서 함께 볼 때는 '휴식 중'
-   *  · 친구·대화 중이라 기본 목록에 남은 카드(그리고 그 프로필)는 '오래전' */
+   *  · 친구·대화 중이라 기본 목록에 남은 카드(그리고 그 프로필)는 '오래전'
+   * 2026-12-19 12:00 점검 ③ — '오래전'인데도 왜 목록에 있는지 배지 옆에 이유를 붙입니다
+   *  (친구는 이미 '친구' 배지가 있고, 1:1 대화 중·요청 중만 덧붙입니다). */
+  function keepTag(state, p) {
+    if (!state || !p) return '';
+    var idx = state.data && state.data.idx;
+    var fs = (idx && D.friendState) ? D.friendState(idx, meKey(state), p.userKey) : null;
+    if (fs && fs.state === 'friends') return '';        /* '친구' 배지가 이미 이유를 말합니다 */
+    var st = statusOf(state, p);
+    if (st.canChat || st.room) return '<span class="pill pill--keep" title="1:1 대화 중인 상대라 활동이 오래돼도 함께 보여요">대화 중</span>';
+    if (st.incoming) return '<span class="pill pill--keep" title="받은 매칭 요청이 있어 활동이 오래돼도 함께 보여요">받은 요청</span>';
+    if (st.mine && st.mine.status && st.mine.status !== '거절' && st.mine.status !== '취소') {
+      return '<span class="pill pill--keep" title="보낸 매칭 요청이 있어 활동이 오래돼도 함께 보여요">요청 중</span>';
+    }
+    return '';
+  }
+
   function restBadge(state, p) {
     if (!D.isInactiveProfile(p)) return '';
     return showsResting(state)
       ? '<span class="pill pill--rest" title="최근 ' + D.INACTIVE_HIDE_DAYS + '일 넘게 새 활동이 없어요">휴식 중</span>'
-      : '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없어요">오래전</span>';
+      : '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요">오래전</span>' + keepTag(state, p);
   }
 
   function playerCard(p, state) {
@@ -417,6 +433,15 @@
       sortSeg(state) + '</div>';
   }
 
+  /* 추천 목록을 '최근 활동'과 '오래전이지만 친구·대화 중이라 함께 보여 주는 분'으로 나눕니다 */
+  function splitRecommended(state, list) {
+    var active = [], kept = [];
+    (list || []).forEach(function (p) {
+      (D.isInactiveProfile(p) ? kept : active).push(p);
+    });
+    return { active: active, kept: kept };
+  }
+
   /* 조건을 고르기 전 첫 화면 — 추천 선수 목록 (없을 때만 안내) */
   function defaultHtml(state) {
     var list = recommendPlayers(state, 6);
@@ -434,16 +459,30 @@
           '<button type="button" class="btn btn--ghost btn--sm mt8" data-act="reset-filter">조건 초기화</button>')) +
         '<p class="resultbar__quiet">조건을 고르면 그 조건에 맞춰 다시 찾아드려요.</p>';
     }
-    return recommendBar(state, list.length) + inactiveNote(state) +
-      '<div class="pcards pcards--rec">' + list.map(function (p) { return playerCard(p, state); }).join('') + '</div>' +
+    /* 2026-12-19 12:00 점검 ③ — '최근 14일 안에 활동한 분들만 보여 드려요' 안내 바로 아래
+     * 추천 2명이 모두 '오래전' 배지가 붙은 경우가 있었습니다. 두 기준을 섞지 않도록
+     * 최근 활동한 추천을 먼저 보여 주고, 오래전이지만 함께 남은 친구·대화 중인 분은
+     * 따로 묶어 제목을 붙입니다. */
+    var groups = splitRecommended(state, list);
+    var cards = groups.active.map(function (p) { return playerCard(p, state); }).join('');
+    if (groups.kept.length) {
+      cards += '<p class="pcardgroup" data-rec-group="kept"><b>친구 · 대화 중인 분</b>' +
+        '<span>활동이 오래돼도 함께 보여요</span></p>' +
+        groups.kept.map(function (p) { return playerCard(p, state); }).join('');
+    }
+    return recommendBar(state, list.length) + inactiveNote(state, groups) +
+      '<div class="pcards pcards--rec">' + cards + '</div>' +
       '<p class="resultbar__quiet">내 동네 · 비슷한 급수를 먼저 보여 드려요 · ‘전체 선수 보기’를 누르면 쉬고 있는 선수까지 모두 볼 수 있어요</p>';
   }
 
   /* bm-v1.59.0 — 14일 미접속으로 숨긴 사람이 있으면 목록 아래에 조용히 알려 줍니다.
    * (숨김은 탐색 목록에서만 — 친구·대화방은 그대로)
    * 2026-12-04 — '전체 선수 보기'에서는 감추지 않고 함께 보여 주므로, 안내도
-   * '감추었다'가 아니라 '함께 보고 있고 휴식 중 표시가 붙는다'로 바뀝니다. */
-  function inactiveNote(state) {
+   * '감추었다'가 아니라 '함께 보고 있고 휴식 중 표시가 붙는다'로 바뀝니다.
+   * 2026-12-19 12:00 — 첫 추천 화면에 남은 추천이 모두 오래전 친구·대화 중인 분일 때는
+   * '최근 14일 안에 활동한 분들만 보여 드려요'를 먼저 적지 않습니다(바로 아래 카드와
+   * 어긋나 보이던 문제). 최근 활동한 추천이 있을 때는 기존 안내 그대로입니다. */
+  function inactiveNote(state, rec) {
     var hidden = D.inactiveHiddenCount(matchedPlayers(state), state.data.idx, meKey(state));
     var days = D.INACTIVE_HIDE_DAYS;
     /* 친구·대화 중인 분은 대화가 끼지 않게 계속 보여 주므로, 안내도 그 예외까지 적습니다 */
@@ -452,9 +491,18 @@
         (hidden ? ' · 오래 쉬고 있는 <b>' + hidden + '명</b>은 이름 옆에 <b>휴식 중</b> 표시가 붙어요' : '') +
         '</p>';
     }
+    if (rec && groupsAllKept(rec)) {
+      return '<p class="resultbar__quiet" data-rec-note="kept">최근 ' + days + '일 안에 새로 활동한 추천 선수는 없어요' +
+        ' · 친구·대화 중인 분은 오래전이어도 함께 보여요' +
+        (hidden ? ' · 쉬고 있는 ' + hidden + '명은 잠시 감춰 뒀어요' : '') + '</p>';
+    }
     return '<p class="resultbar__quiet">최근 ' + days + '일 안에 활동한 분들만 보여 드려요' +
       ' · 친구·대화 중인 분은 오래전이어도 함께 보여요' +
       (hidden ? ' · 쉬고 있는 ' + hidden + '명은 잠시 감춰 뒀어요' : '') + '</p>';
+  }
+
+  function groupsAllKept(rec) {
+    return !!(rec && rec.kept && rec.kept.length && !(rec.active && rec.active.length));
   }
 
   function resultsHtml(state) {
@@ -766,9 +814,12 @@
         (!group && rp.level ? ' <span class="pill pill--grade">' + U.esc(rp.level) + '</span>' : '') + '</strong>' +
         '<p' + (nu ? ' class="is-new"' : '') + '>' +
         U.esc(U.truncate(D.chatTextPreview((r.last && r.last.text) || '대화를 시작해 보세요'), 34)) + '</p>' +
-        /* 새 메시지가 있으면 그 줄에 '새 메시지 N개'를 (활동 시각 대신), 없으면 예전처럼 활동 표시 */
+        /* 새 메시지가 있으면 그 줄에 '새 메시지 N개'를 (활동 시각 대신), 없으면 활동 표시.
+         * 2026-12-19 18:00 점검 — 대화 목록은 마지막 말풍선 시각을 보여 주는데 배지툴팁만 사람의
+         * 최근 활동 시각(11/17)을 보여 줘 기준이 어긋났습니다. 1:1 서랍·대화방 상단과
+         * 같은 규칙(D.chatPresenceOf — 방 안 마지막 말풍선까지 함께 봅니다)으로 맞춥니다. */
         (nu ? '<span class="room__new">새 메시지 ' + nu + '개</span>'
-          : (group ? '' : UI.presence(D.presenceOf(state.data.idx, r.other), { cls: 'presence--row' }))) + '</div>' +
+          : (group ? '' : UI.presence(D.chatPresenceOf(state.data.idx, r.other, r.messages, meKey(state)), { cls: 'presence--row' }))) + '</div>' +
         '<div class="room__right"><time>' + U.esc(D.chatListTime(r.at)) + '</time>' +
         (nu ? '<span class="badge">' + (nu > 9 ? '9+' : nu) + '</span>' : '') + '</div></li>';
     }).join('') + '</ul>';

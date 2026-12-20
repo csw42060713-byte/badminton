@@ -237,21 +237,65 @@
     };
   }
 
-  /* ---------- 내 집 ---------- */
-  function home(scope) {
+  /* ---------- 내 집 ----------
+   * 2026-12-19 12:00 점검 ② — 내 집을 따로 정하지 않은 사람은
+   * '내 집 · 망원동 예시'(서울 마포)가 아니라 자기 프로필의 주 체육관·동네를
+   * 기준점으로 씁니다('경기 화성 동탄 · 나래울 배드민턴장'을 쓰는 사람이 체육관
+   * 지도를 열면 서울 마포 반경 5km 가 뜨던 어긋남).
+   *  · 저장한 내 집이 있으면 언제나 그것이 먼저입니다(사람이 고른 기준).
+   *  · 주 체육관 이름이 등록된 체육관과 이어지면 그 위치·동네를,
+   *    이름이 없으면 프로필 지역 이름으로 체육관을 찾아 기준점으로 씁니다.
+   *  · 둘 다 못 찾으면 예전처럼 망원동 예시 기준점입니다. */
+  function homeFromProfile(profile) {
+    if (!profile || typeof profile !== 'object') return null;
+    var G = BM.gyms;
+    if (!G || typeof G.matchVenue !== 'function') return null;
+    var club = String(profile.club || '').trim();
+    if (club) {
+      var v = G.matchVenue(club);
+      if (v) {
+        return {
+          name: '내 집', label: String(v.area || v.name || '').slice(0, 20),
+          lat: v.lat, lng: v.lng, demo: false, basis: 'club', venueId: v.id, venueName: v.name
+        };
+      }
+    }
+    var region = String(profile.region || '').trim();
+    if (region) {
+      var rv = G.matchVenue(region);
+      if (rv) {
+        return {
+          name: '내 집', label: String(rv.area || region).slice(0, 20),
+          lat: rv.lat, lng: rv.lng, demo: false, basis: 'region', venueId: rv.id, venueName: rv.name
+        };
+      }
+    }
+    return null;
+  }
+
+  function home(scope, profile) {
     var raw = U.readJSON(homeKey(scope), null);
-    if (!raw || typeof raw !== 'object') return cloneHome(DEFAULT_HOME);
-    var lat = Number(raw.lat), lng = Number(raw.lng);
-    if (!isFinite(lat) || !isFinite(lng) || lat < 33 || lat > 39 || lng < 124 || lng > 132) return cloneHome(DEFAULT_HOME);
-    return {
-      name: String(raw.name || '내 집'),
-      label: String(raw.label || '').slice(0, 20),
-      lat: lat, lng: lng, demo: false
-    };
+    if (raw && typeof raw === 'object') {
+      var lat = Number(raw.lat), lng = Number(raw.lng);
+      if (isFinite(lat) && isFinite(lng) && lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132) {
+        return {
+          name: String(raw.name || '내 집'),
+          label: String(raw.label || '').slice(0, 20),
+          lat: lat, lng: lng, demo: false, basis: 'saved'
+        };
+      }
+    }
+    var from = homeFromProfile(profile);
+    if (from) return from;
+    return cloneHome(DEFAULT_HOME);
   }
 
   function cloneHome(h) {
-    return { name: h.name, label: h.label, lat: h.lat, lng: h.lng, demo: !!h.demo };
+    var out = { name: h.name, label: h.label, lat: h.lat, lng: h.lng, demo: !!h.demo };
+    if (h.basis) out.basis = h.basis;
+    if (h.venueId) out.venueId = h.venueId;
+    if (h.venueName) out.venueName = h.venueName;
+    return out;
   }
 
   function saveHome(scope, point) {
@@ -269,9 +313,9 @@
     return out;
   }
 
-  function resetHome(scope) {
+  function resetHome(scope, profile) {
     U.storage.removeItem(homeKey(scope));
-    return home(scope);
+    return home(scope, profile);
   }
 
   /* ---------- 기준 위치 찾기 (2026-12-12 아침 점검 ②) ----------
@@ -396,9 +440,16 @@
     }).length;
   }
 
-  /* 화면용 한 묶음 — 반경 안 사람(상태 포함)·불 켜진 수·밖 사람 수 */
+  /* 화면용 한 묶음 — 반경 안 사람(상태 포함)·불 켜진 수·밖 사람 수
+   *  · 프로필 기준점(내 매칭 카드의 주 체육관·동네)은 매칭 프로필 카드에서 꺼냅니다.
+   *    카드가 없는 사람은 예전처럼 저장한 내 집·망원동 예시 기준입니다. */
   function summary(state, now, scope) {
-    var origin = home(scope || (state && state.me && state.me.key));
+    var me = (state && state.me) || {};
+    var key = scope || me.key || '';
+    var card = ((state && state.data && state.data.matchProfiles) || []).filter(function (p) {
+      return p && p.userKey === key;
+    })[0] || null;
+    var origin = home(key, card ? { club: card.club || '', region: card.region || '' } : null);
     var people = all(state);
     var inside = near(people, origin).map(function (p) {
       var st = statusOf(p, now);
@@ -419,7 +470,7 @@
   BM.nearby = {
     RADIUS_KM: RADIUS_KM, DEMO: DEMO, PLACES: PLACES, RANGES: RANGES, DEFAULT_HOME: DEFAULT_HOME,
     homeKey: homeKey, availKey: availKey,
-    home: home, saveHome: saveHome, resetHome: resetHome,
+    home: home, homeFromProfile: homeFromProfile, saveHome: saveHome, resetHome: resetHome,
     myStatus: myStatus, saveMyStatus: saveMyStatus, meAsPerson: meAsPerson,
     statusOf: statusOf, availableAt: availableAt, rangeLabel: rangeLabel, rangeOf: rangeOf, sameDays: sameDays, toMin: toMin,
     searchPlaces: searchPlaces, normPlaceQuery: normPlaceQuery, placeLabel: placeLabel,

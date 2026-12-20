@@ -55,7 +55,7 @@
     eq(list[list.length - 1].id, 'celestia', '셀레스티얼은 맨 끝 그대로');
     eq(list[list.length - 4].id, 'forest', '포레스트 카본');
     eq(list[list.length - 3].id, 'cobalt_carbon', '그 뒤에 코발트 카본');
-    eq(list[list.length - 2].id, 'crimson_carbon', '그 뒤에 크림슨 카본(bm-v1.205.0)');
+    eq(list[list.length - 2].id, 'crimson_carbon', '그 뒤에 크림슨 카본(bm-v1.206.0)');
     /* 기존 15종은 순서·가격 그대로 */
     var before = ['matte', 'carbon', 'white', 'navy', 'red', 'onyx', 'gold', 'ice', 'emerald',
       'violet', 'rose', 'teal', 'copper', 'silver',
@@ -280,14 +280,14 @@
    * ========================================================= */
 
   test('v1.170 버전: sw · app · push · 3D rev · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.205.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.205.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.205.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.205.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.206.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.206.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.206.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.206.0'", '3D 모듈 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.205.0', 'TWA 이름');
-    eq(twa.appVersion, '1.205.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 201, 'TWA 코드(직전 165 + 1)');
+    eq(twa.appVersionName, '1.206.0', 'TWA 이름');
+    eq(twa.appVersion, '1.206.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 202, 'TWA 코드(직전 165 + 1)');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1170.test.js', '테스트 목록');
   });

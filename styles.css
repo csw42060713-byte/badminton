@@ -2406,7 +2406,17 @@ body.is-onboarding .main { padding: calc(var(--safe-t) + 10px) 18px calc(var(--s
   text-align: center;
 }
 .dm__start-t { font-weight: 800; margin-top: 8px; }
-.dm__start-s { font-size: 12.5px; color: var(--muted); }
+/* 2026-12-20 06:00 점검 — 단체방 안내를 모집 한 줄과 문장으로 나눠 읽기 쉽게 */
+.dm__start-note {
+  display: inline-flex; align-items: center; gap: 5px;
+  max-width: 100%; padding: 5px 11px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-size: 11.5px; font-weight: 700; color: var(--text-2);
+  line-height: 1.4; text-align: center;
+}
+.dm__start-note .ico { flex: none; width: 12px; height: 12px; color: var(--accent); }
+.dm__start-s { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
 .dm__composer {
   display: flex; gap: 8px; align-items: center;
@@ -2423,6 +2433,12 @@ body.is-onboarding .main { padding: calc(var(--safe-t) + 10px) 18px calc(var(--s
   font-size: 12px; color: var(--muted);
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }
+/* 2026-12-20 06:00 점검 — 일시가 지난 모집 단체방은 입력창 대신 종료 안내 */
+.dm__locked--ended {
+  background: color-mix(in srgb, var(--text) 4%, var(--bg));
+  color: var(--text-2); font-weight: 700; line-height: 1.45;
+}
+.dm__locked--ended .ico { flex: none; width: 14px; height: 14px; color: var(--muted); }
 
 /* 친구 상태 · 친구 버튼 */
 .pill--friend {
@@ -3257,6 +3273,23 @@ summary { display: list-item; }
   letter-spacing: -0.2px; word-break: keep-all;
 }
 .boltform__out.is-empty { font-weight: 700; color: var(--muted); }
+/* 2026-12-19 18:00 점검 — ⚡ 번개 '어디서' 직접 입력칸·다른 체육관 찾기 */
+.boltform__place { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.boltform__inp {
+  flex: 1 1 auto; min-width: 0; min-height: 38px; padding: 7px 10px;
+  border-radius: 10px; background: var(--card-2);
+  font-size: 12px; font-weight: 700; color: var(--text);
+}
+.boltform__inp::placeholder { color: var(--muted); font-weight: 600; }
+.boltform__pick {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  min-height: 38px; padding: 0 9px; border-radius: 10px;
+  border: 1px solid var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.boltform__pick .ico { width: 13px; height: 13px; flex: none; }
+.boltform__place .boltform__inp { margin: 0; }
 .viteform__t {
   display: flex; align-items: center; gap: 6px;
   font-size: 11.5px; font-weight: 800; color: var(--text-2); letter-spacing: -0.1px;
@@ -4677,6 +4710,10 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 .members__who strong { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.25px; }
 .members__who small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
 .members__empty { font-size: 12px; color: var(--muted); line-height: 1.55; }
+/* 2026-12-20 06:00 점검 — 지난 모집 명단에서 새 모집 글쓰기로 이어지는 버튼 */
+.members__cta { display: flex; }
+.members__new { min-height: 38px; }
+.members__new .ico { width: 14px; height: 14px; margin-right: 5px; }
 
 /* ---------- 17.16 코트 점수판 · 드릴 타이머 (bm-v1.30.0) ---------- */
 /* 일지 첫머리의 입구 — 코트에서 한 손으로 바로 열도록 한 줄 전체가 버튼 */
@@ -6381,6 +6418,10 @@ body {
   padding: 1px 7px; border-radius: 999px;
   background: color-mix(in srgb, var(--bad) 14%, transparent);
   color: var(--bad); font-size: 10.5px; font-weight: 800;
+}
+.dm__meetbar-b--ended {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text-2);
 }
 .dm__meetbar-n {
   padding: 1px 7px; border-radius: 999px;
@@ -11513,3 +11554,29 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+/* ============================================================
+ * 2026-12-19 12:00 사용성 점검 3건 (로컬 미리보기)
+ *  ① 하트 내역 꾸미기 구매(커스텀 라켓 파츠) 아이콘 색
+ *  ② 체육관 지도 — 내 집 미설정 시 프로필 주 체육관·동네 기준 배지
+ *  ③ 1:1 매칭 추천 — '친구·대화 중인 분' 묶음 제목과 이유 배지
+ * ============================================================ */
+.ledger__k--deco-part { background: color-mix(in srgb, var(--bad) 13%, transparent); color: var(--bad); }
+
+.gymhome__auto {
+  margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 800; letter-spacing: -0.2px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line-2));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent); vertical-align: 1px; white-space: nowrap;
+}
+
+.pcardgroup {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;
+  margin: 12px 2px 2px; padding-top: 2px;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+}
+.pcardgroup:first-child { margin-top: 6px; }
+.pcardgroup b { font-size: 12px; font-weight: 800; color: var(--text-2); letter-spacing: -0.2px; }
+.pcardgroup span { font-size: 11px; color: var(--muted); }
+.pill--keep { background: color-mix(in srgb, var(--accent-2) 15%, transparent); color: var(--accent-2); font-weight: 700; }
