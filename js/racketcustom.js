@@ -69,6 +69,12 @@
          *  그립니다. 2D 미니 라켓·공유 카드·폰 바탕화면은 같은 코발트를 대표색으로 씁니다.
          *  (id 는 이미 있는 '로열 네이비(navy)'·'코발트 블루(cobalt)' 거트와 겹치지 않게 cobalt_carbon) */
         { id: 'cobalt_carbon', name: '코발트 카본', color: '#1e4fa3', heart: 3, rarity: 'epic', finish: 'matte', shine: '#bfe0ff', note: '짙은 코발트 무광 카본' },
+        /* bm-v1.204.0 — 크림슨 카본: 기존 크림슨 거트(string)·크림슨 그립(grip)과 짝을 이루는
+         *  짙은 크림슨 무광 카본(3❤ 에픽). 포레스트·코발트 카본과 같은 무광(finish: 'matte') 계열이라
+         *  유광 카본(carbon)처럼 번쩍이지 않고, 3D 쇼룸은 매트 실버와 같은 무광 재질(거친 정도↑·반사↓)로
+         *  그립니다. 2D 미니 라켓·공유 카드·폰 바탕화면은 같은 크림슨을 대표색으로 씁니다.
+         *  (id 는 이미 있는 '크림슨(crimson)' 스트링·그립과 겹치지 않게 crimson_carbon) */
+        { id: 'crimson_carbon', name: '크림슨 카본', color: '#9e1f24', heart: 3, rarity: 'epic', finish: 'matte', shine: '#ffd0d2', note: '짙은 크림슨 무광 카본' },
         /* bm-v1.108.0 — 👑 카테고리 1위 최상위 레전드 프레임
          *  짙은 미드나잇 오팔 금속에 각도마다 무지갯빛이 도는 프리즘 코팅(irid).
          *  3D 는 실제 박막 간섭(iridescence) 재질로 그려, 돌릴 때마다 색이 흐릅니다. */

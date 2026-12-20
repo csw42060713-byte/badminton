@@ -1126,8 +1126,14 @@
         return { ok: true, role: id, saved: true };
       },
 
+      /* bm-v1.204.0 (Day 31) — 탭 전환을 URL 해시(#/탭)에도 함께 적습니다.
+       *  · js/tabhash.js 의 허용 탭 5개만 '#/log'·'#/matching'… 으로 replaceState(뒤로 가기 기록을 새로 쌓지 않음).
+       *  · OAuth 콜백 해시(#access_token=…·#error=…)는 건드리지 않고, 겹침 화면 기록(bmOverlay)은 그대로 보존합니다.
+       *  · history 가 없는 환경(Node 테스트)에서는 sync 가 조용히 false 를 돌려줍니다. */
       setTab: function (tab) {
-        state.ui.tab = tab; emit();
+        state.ui.tab = tab;
+        if (BM.tabHash && typeof BM.tabHash.sync === 'function') BM.tabHash.sync(tab);
+        emit();
       },
 
       /* ---------- v1.20: 사용자 설정 (알림 · 편지지) ---------- */
