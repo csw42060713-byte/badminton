@@ -4714,6 +4714,8 @@
    *   복식 패스트드롭·어택클리어 전위 압박).
    * 가드: 컨디션 4 이하 또는 어깨·팔꿈치·손목 통증 → 풀파워 클리어·오버헤드 스윙 횟수를 줄이고
    *   강도 60% 폼 체크로 하향(guarded).
+   *   2026-12-20 18:00 점검 — 무릎 통증도 가드에 넣습니다. 전위 압박·앞뒤 이동 드릴은 빼고
+   *   제자리에서 하는 같은 폼 폼 체크(강도 60%)로 바꿉니다(하체 드릴 쉼 안내와 어긋나지 않게).
    * 같은 입력이면 항상 같은 결과(순수 함수). */
   var DROP_CLEAR_DISGUISE = {
     title: '드롭 · 클리어 위장',
@@ -4816,6 +4818,19 @@
         sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
         how: '컨디션이 낮거나 어깨·팔꿈치·손목이 아픈 날은 풀파워 클리어·오버헤드 스윙 횟수를 줄이고 강도 60%로 폼만 확인합니다. 같은 백스윙에서 슬로우드롭을 가볍게 넣어 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
       }
+    },
+    /* 2026-12-20 18:00 점검 — 무릎 통증 가드: 전위 압박·앞뒤 이동 없이 제자리 폼 체크만 */
+    guardDrillsKnee: {
+      doubles: {
+        name: '제자리 폼 체크 — 같은 폼 패스트드롭만 (이동 없음 · 강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '무릎이 아픈 날은 전위로 붙는 이동과 앞뒤 압박은 빼고 제자리에 서서 같은 백스윙에서 패스트드롭만 강도 60%로 가볍게 넣어 봅니다. 무릎이 안쪽으로 무너지지 않게 발바닥 정렬을 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '제자리 폼 체크 — 같은 폼 슬로우드롭만 (이동 없음 · 강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '무릎이 아픈 날은 앞뒤로 뛰어오는 이동은 빼고 제자리에 서서 같은 백스윙에서 슬로우드롭만 강도 60%로 가볍게 넣어 봅니다. 무릎이 안쪽으로 무너지지 않게 발바닥 정렬을 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
     }
   };
   var DROP_CLEAR_DISGUISE_STATS = {
@@ -4900,8 +4915,11 @@
 
     var painHit = '';
     DROP_CLEAR_DISGUISE.painAreas.forEach(function (p) { if (!painHit && pains.indexOf(p) >= 0) painHit = p; });
+    /* 2026-12-20 18:00 점검 — 무릎 통증이 있으면 하체 드릴을 쉬는 날인데도 전위 압박·앞뒤 이동
+     * 드릴이 그대로 나갔습니다. 무릎 통증도 가드(제자리 폼 체크·이동 없음)로 묶습니다. */
+    var kneePain = pains.indexOf('무릎') >= 0;
     var lowCond = cond != null && cond <= DROP_CLEAR_DISGUISE.condGuardMax;
-    var guarded = !!painHit || lowCond;
+    var guarded = !!painHit || kneePain || lowCond;
 
     if (!on) {
       return {
@@ -4917,6 +4935,7 @@
     if (word) why.push('메모 ‘' + word + '’');
     if (doneHit) why.push('완료훈련 ' + doneHit);
     if (painHit) why.push(painHit + ' 통증');
+    if (kneePain) why.push('무릎 통증');
     if (lowCond) why.push('컨디션 ' + cond);
 
     var line = '숙련 선수는 시선·고개보다 어깨·팔·라켓 움직임으로 구질을 읽었어요. 그래서 드롭과 클리어는 임팩트 직전까지 같은 폼을 유지하는 게 핵심입니다. ' +
@@ -4932,14 +4951,20 @@
         : '⑤ 단식은 하이클리어와 슬로우드롭의 깊이 차이로 상대를 앞뒤로 뛰게 만드세요 — 클리어는 백코트 라인까지, 드롭은 네트 앞까지.'
     ];
     if (guarded) {
-      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 풀파워 클리어와 오버헤드 스윙 횟수를 줄이고 강도를 ' +
-        DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다. 통증이 3/10을 넘으면 멈추세요.');
+      if (kneePain && !painHit) {
+        cue.push('오늘은 무릎 통증이 있어 전위 압박·앞뒤 이동은 빼고 제자리에서 같은 폼 드릴만 강도를 ' +
+          DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다. 통증이 3/10을 넘으면 멈추세요.');
+      } else {
+        cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 풀파워 클리어와 오버헤드 스윙 횟수를 줄이고 강도를 ' +
+          DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다.' +
+          (kneePain ? ' 무릎 통증도 있어 전위 압박·앞뒤 이동은 빼세요.' : '') + ' 통증이 3/10을 넘으면 멈추세요.');
+      }
     }
 
     var d = t[mode];
     var drills;
     if (guarded) {
-      var gd = DROP_CLEAR_DISGUISE.guardDrills[mode];
+      var gd = kneePain ? DROP_CLEAR_DISGUISE.guardDrillsKnee[mode] : DROP_CLEAR_DISGUISE.guardDrills[mode];
       drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
     } else {
       drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
@@ -4950,8 +4975,12 @@
         : '오늘 완료훈련에 ‘' + doneHit + '’를 넣었어요.';
     var reason = trigger + ' ' + line;
     var guardLine = guarded
-      ? '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이라 풀파워 클리어·오버헤드 스윙 횟수를 줄이고 강도를 ' +
-        DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '')
+      ? (kneePain && !painHit
+        ? '오늘은 무릎 통증이 있어 전위 압박·앞뒤 이동은 빼고 제자리에서 같은 폼 드릴만 강도를 ' +
+          DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다. ' + PAIN_RULE.stop
+        : '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이라 풀파워 클리어·오버헤드 스윙 횟수를 줄이고 강도를 ' +
+          DROP_CLEAR_DISGUISE.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '') +
+          (kneePain ? ' 무릎 통증도 있어 전위 압박·앞뒤 이동은 빼세요.' : ''))
       : '';
     var advice = guarded
       ? '오늘은 ' + drills[0].name + ' ' + drills[0].sets + ' — 강도 ' + DROP_CLEAR_DISGUISE.guardSpeedPct + '%, 통증 3/10 넘으면 멈추기.'
@@ -4984,7 +5013,7 @@
         ? '드롭·클리어 위장 — 오늘은 강도 ' + DROP_CLEAR_DISGUISE.guardSpeedPct + '% 폼 체크 ' + drills[0].sets + '만.'
         : '드롭·클리어 위장 — ' + drills[0].name + ' ' + drills[0].sets + ' → ' + (mode === 'doubles' ? '패스트드롭·어택클리어 전위 압박.' : '하이클리어·슬로우드롭 앞뒤 이동.'),
       note: '논문들은 상급·엘리트 선수의 동작 분석이라 동호인 경기에서는 차이가 조금 다를 수 있어요. ' +
-        '같은 폼을 유지해도 임팩트에서 무리하게 힘을 빼지 말고, 어깨·팔꿈치·손목이 아프면 강도를 낮추세요.',
+        '같은 폼을 유지해도 임팩트에서 무리하게 힘을 빼지 말고, 어깨·팔꿈치·손목·무릎이 아프면 강도를 낮추세요.',
       source: DROP_CLEAR_DISGUISE.source,
       sourceShort: DROP_CLEAR_DISGUISE.sourceShort,
       stats: DROP_CLEAR_DISGUISE_STATS
@@ -9025,6 +9054,10 @@
       focus: focus,
       insights: insights,
       weakness: weakSkills,
+      /* 2026-12-20 18:00 점검 — 오늘 직접 고른 약점·통증(최근 기록과 구분). 화면이 오늘 코칭 카드를
+       * 목록 앞에 세울 때 씁니다. */
+      todayWeak: todayWeak.slice(),
+      todayPain: painToday.slice(),
       grade: gradeOf(level) || '',
       gradePlan: gp,
       playbook: playbook(discipline, level),

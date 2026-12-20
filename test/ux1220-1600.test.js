@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1220-1600.test.js — bm-v1.206.0 (2026-12-20 16:00)
+ * test/ux1220-1600.test.js — bm-v1.207.0 (2026-12-20 16:00)
  *
  *   ① 배드민턴 AI › '드롭 · 클리어 위장'(DROP_CLEAR_DISGUISE / dropClearDisguiseGuide)
  *      · 약점·메모·완료훈련에 드롭·클리어·위장·같은 폼·동일 폼·슬로우드롭·패스트드롭·어택클리어가 있으면 켜진다
@@ -14,7 +14,7 @@
  *   ③ 화면 — 두 카드가 '자세히 보기' 안 발목 균형 바로 뒤에 접혀 서고, 제목 숫자와 실제 카드 수가 같다
  *   ④ 진단 — 무릎 예방 루틴(prevent)은 진단 줄을 늘리지 않고 카드로만, 급성은 오늘 통증 줄을 밀어내지 않는다
  *   ⑤ 근거·안전 — DOI 7편 명시, 실존 선수 이름·시트 ID 없음, 같은 입력이면 같은 결과(순수 함수)
- *   ⑥ 버전 — sw bm-v1.206.0 · app/push v1.206.0 · 3D REV 1.206.0 · TWA 1.206.0(201) · 테스트 목록
+ *   ⑥ 버전 — sw bm-v1.207.0 · app/push v1.207.0 · 3D REV 1.207.0 · TWA 1.207.0(201) · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -186,8 +186,14 @@
       includes(g.drills[0].name, '슬로우드롭', p + ' 단식 가드는 슬로우드롭만');
       includes(g.drills[0].how, '60%', p + ' 가드 설명');
     });
+    /* 2026-12-20 18:00 점검 — 무릎 통증도 '드롭·클리어 위장' 가드(전위 압박·앞뒤 이동 제외) */
     var knee = AI.dropClearDisguiseGuide(guideEntry({ weakness: ['드롭'], pain: ['무릎'] }), { level: 'C조', discipline: '복식' });
-    eq(knee.guarded, false, '무릎 통증은 이 카드의 가드가 아님');
+    eq(knee.guarded, true, '무릎 통증도 가드');
+    includes(knee.guardLine, '무릎', '무릎 가드 줄');
+    includes(knee.guardLine, '60%', '무릎 가드 60%');
+    includes(knee.drills[0].name, '이동 없음', '무릎 가드는 제자리 폼 체크');
+    includes(knee.drills[0].name, '패스트드롭', '복식 무릎 가드는 패스트드롭만');
+    eq(knee.drills[0].sets, '8개 × 2세트', 'mid 무릎 가드 8개 × 2세트');
     eq(AI.dropClearDisguiseGuide(guideEntry({ weakness: ['드롭'], cond: 3 }), { level: '초심', discipline: '복식' }).drills[0].sets, '6개 × 1세트', 'low 가드 6개 × 1세트');
     eq(AI.dropClearDisguiseGuide(guideEntry({ weakness: ['드롭'], cond: 3 }), { level: '선수부', discipline: '복식' }).drills[0].sets, '10개 × 2세트', 'high 가드 10개 × 2세트');
   });
@@ -394,8 +400,10 @@
     var m = sum.match(/동작·드릴 (\d+)/);
     ok(m, '제목에 동작·드릴 수: ' + sum);
     eq(Number(m[1]), cardCount(html), '제목 숫자 = 실제 카드 수');
-    includes(sum, '드롭·클리어 위장', '카드 이름이 제목에(드롭·클리어)');
-    includes(sum, '무릎 슬개건', '카드 이름이 제목에(무릎)');
+    /* 2026-12-20 18:00 점검 — '자세히 보기' 요약은 카드가 많으면 앞 3개 + '외 N개'로 줄입니다 */
+    includes(sum, '외 ', '카드가 많으면 외 N개로 줄임');
+    includes(html, 'data-drop-clear=', '드롭·클리어 위장 카드는 본문에');
+    includes(html, 'data-knee-patellar=', '무릎 슬개건 카드는 본문에');
   });
 
   test('12-20 16시 화면: 급수·종목에 따라 드롭·클리어 카드 본문이 갈린다', function () {
@@ -576,18 +584,18 @@
 
   test('v1.205 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.206.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.206.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.206.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.206.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.207.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.207.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.207.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.207.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261220-3', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261221-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.206.0', 'TWA 이름');
-    eq(twa.appVersion, '1.206.0', 'TWA 버전');
-    eq(twa.appVersionCode, 202, 'TWA 코드(직전 200 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.206.0', 'README');
+    eq(twa.appVersionName, '1.207.0', 'TWA 이름');
+    eq(twa.appVersion, '1.207.0', 'TWA 버전');
+    eq(twa.appVersionCode, 203, 'TWA 코드(직전 200 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.207.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1220-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

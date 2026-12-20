@@ -338,7 +338,9 @@
     includes(html, '10초 랠리 → 휴식 20~30초 → 세트 사이 5분', '가드 요약 페이스');
     includes(html, 'C·B·A조·동호인 드릴', '급수 드릴 이름표');
     includes(html, '참고 논문', '근거 한 줄');
-    includes(detailSummary(html), '인터벌 페이스', '자세히 보기 요약에 인터벌 페이스');
+    /* 2026-12-20 18:00 점검 — '자세히 보기' 요약은 카드가 많으면 앞 3개 + '외 N개'로 줄입니다 */
+    includes(detailSummary(html), '동작·드릴 ', '자세히 보기 요약에 동작·드릴 수');
+    includes(detailSummary(html), '외 ', '카드가 많으면 외 N개로 줄임');
     var detailAt = html.indexOf('data-fold="ai-detail"');
     var ivAt = html.indexOf('data-interval=');
     var lungeAt = html.indexOf('data-lunge=');
@@ -383,16 +385,16 @@
   });
 
   test('v1.194 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.206.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.206.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.206.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.206.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261220-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.207.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.207.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.207.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.207.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261221-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.206.0', 'TWA 이름');
-    eq(twa.appVersion, '1.206.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 202, 'TWA 코드(직전 189 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.206.0', 'README 변경 이력');
+    eq(twa.appVersionName, '1.207.0', 'TWA 이름');
+    eq(twa.appVersion, '1.207.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 203, 'TWA 코드(직전 189 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.207.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1216-1600.test.js', '테스트 목록');
     includes(readRoot('sw.js'), '랠리-휴식 1:2 인터벌 페이스', 'sw 이력에 이번 변경');
   });

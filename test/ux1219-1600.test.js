@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1219-1600.test.js — bm-v1.206.0 (2026-12-19 16:00)
+ * test/ux1219-1600.test.js — bm-v1.207.0 (2026-12-19 16:00)
  *
  *   ① 배드민턴 AI › '서브 · 3구 주도권'(SERVE_THIRD_SHOT / serveThirdShotGuide)
  *      · 약점·메모·완료훈련에 서브·3구·주도권·숏서브·롱서브가 있을 때 켜진다
@@ -15,7 +15,7 @@
  *   ③ 화면 — 두 카드가 '자세히 보기' 안 백핸드 엘보 뒤에 접혀 서고, 제목 숫자와 실제 카드 수가 같다
  *   ④ 진단(여섯 줄) — 오늘 통증 줄을 밀어내지 않는다
  *   ⑤ 근거·안전 — DOI 7편 명시, 실존 선수 이름·시트 ID 없음, 같은 입력이면 같은 결과(순수 함수)
- *   ⑥ 버전 — sw bm-v1.206.0 · app/push v1.206.0 · 3D REV 1.206.0 · TWA 1.206.0(200) · 테스트 목록
+ *   ⑥ 버전 — sw bm-v1.207.0 · app/push v1.207.0 · 3D REV 1.207.0 · TWA 1.207.0(200) · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -437,8 +437,10 @@
     var m = sum.match(/동작·드릴 (\d+)/);
     ok(m, '제목에 동작·드릴 수: ' + sum);
     eq(Number(m[1]), cardCount(html), '제목 숫자 = 실제 카드 수');
-    includes(sum, '서브·3구 주도권', '카드 이름이 제목에(서브)');
-    includes(sum, '발목 균형', '카드 이름이 제목에(발목)');
+    /* 2026-12-20 18:00 점검 — '자세히 보기' 요약은 카드가 많으면 앞 3개 + '외 N개'로 줄입니다 */
+    includes(sum, '외 ', '카드가 많으면 외 N개로 줄임');
+    includes(html, 'data-serve-third-shot=', '서브·3구 주도권 카드는 본문에');
+    includes(html, 'data-ankle-balance=', '발목 균형 카드는 본문에');
   });
 
   test('12-19 16시 화면: 급수·종목에 따라 카드 본문이 갈린다', function () {
@@ -575,18 +577,18 @@
 
   test('v1.203 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.206.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.206.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.206.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.206.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.207.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.207.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.207.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.207.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261220-3', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261221-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.206.0', 'TWA 이름');
-    eq(twa.appVersion, '1.206.0', 'TWA 버전');
-    eq(twa.appVersionCode, 202, 'TWA 코드(직전 198 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.206.0', 'README');
+    eq(twa.appVersionName, '1.207.0', 'TWA 이름');
+    eq(twa.appVersion, '1.207.0', 'TWA 버전');
+    eq(twa.appVersionCode, 203, 'TWA 코드(직전 198 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.207.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1219-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

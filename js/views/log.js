@@ -669,12 +669,13 @@
   function analysisDetails(an, partners) {
     var drills = (an.drills && an.drills.drills) || [];
     var rows = (an.insights || []);
-    /* 동작·드릴 카드 — 실제로 그려지는 것만 목록에 담습니다(제목 숫자와 같은 곳에서 셈) */
+    /* 동작·드릴 카드 — 실제로 그려지는 것만 목록에 담습니다(제목 숫자와 같은 곳에서 셈).
+     * guide 는 그 카드를 켠 판단 결과(why·level)로, 오늘 선택과 맞닿은 카드를 앞에 세우는 데 씁니다. */
     var cards = [];
-    function addCard(name, html) { if (html) cards.push({ name: name, html: html }); }
-    addCard('하체 드릴 쉼', pauseBlock(an && an.pause));
-    addCard('스매시 타점', smashPointBlock(an && an.smashPoint));
-    addCard('착지 발끝', landingBlock(an && an.landing));
+    function addCard(name, html, guide) { if (html) cards.push({ name: name, html: html, guide: guide || null }); }
+    addCard('하체 드릴 쉼', pauseBlock(an && an.pause), an && an.pause);
+    addCard('스매시 타점', smashPointBlock(an && an.smashPoint), an && an.smashPoint);
+    addCard('착지 발끝', landingBlock(an && an.landing), an && an.landing);
     /* 스플릿 스텝 — 2026-12-13 18:00 점검: '반대발 0.3초 밀기(약 8분)'와 '스플릿 타이밍(약 7분)'이
      *  카드 두 장·드릴 두 개로 나란해 어느 것을 해야 할지 혼동됐습니다.
      *  두 카드가 같이 켜지는 날은 한 장으로 합치고, 실전 드릴은 하나만 남깁니다. */
@@ -682,53 +683,79 @@
     var split = an && an.splitStep;
     var bothSplit = !!(push && push.on && !push.paused && split && split.on && !split.paused);
     /* 자리는 예전 '반대발 0.3초 밀기' 카드 자리(착지 → 첫발 순서)입니다 */
-    if (bothSplit) addCard('스플릿 스텝', splitStepBlock(split, push));
-    else addCard('스플릿 스텝', pushOffBlock(push));
-    addCard('리시브 첫발', serveReturnBlock(an && an.serveReturn));
-    addCard('기만', deceptionBlock(an && an.deception));
-    addCard('백핸드', backhandBlock(an && an.backhand));
-    if (!bothSplit) addCard('스플릿 타이밍', splitStepBlock(split));
+    if (bothSplit) addCard('스플릿 스텝', splitStepBlock(split, push), split);
+    else addCard('스플릿 스텝', pushOffBlock(push), push);
+    addCard('리시브 첫발', serveReturnBlock(an && an.serveReturn), an && an.serveReturn);
+    addCard('기만', deceptionBlock(an && an.deception), an && an.deception);
+    addCard('백핸드', backhandBlock(an && an.backhand), an && an.backhand);
+    if (!bothSplit) addCard('스플릿 타이밍', splitStepBlock(split), split);
     /* 전위 런지 착지 — bm-v1.184.0 카드. 스플릿 카드 바로 뒤(마지막 스플릿 카드 다음)에 그대로 둡니다 */
-    addCard('런지 착지', lungeBlock(an && an.lunge));
+    addCard('런지 착지', lungeBlock(an && an.lunge), an && an.lunge);
     /* 랠리-휴식 1:2 인터벌 페이스 — bm-v1.194.0 카드. 런지 착지 바로 뒤 */
-    addCard('인터벌 페이스', intervalBlock(an && an.interval));
+    addCard('인터벌 페이스', intervalBlock(an && an.interval), an && an.interval);
     /* 복귀 위치 · 로테이션 / 네트 헤어핀 · 그립 전환 — bm-v1.197.0 카드. 인터벌 페이스 바로 뒤 */
-    addCard('복귀·로테이션', rotationBlock(an && an.recoveryRotation));
-    addCard('네트 그립', netGripBlock(an && an.netGrip));
+    addCard('복귀·로테이션', rotationBlock(an && an.recoveryRotation), an && an.recoveryRotation);
+    addCard('네트 그립', netGripBlock(an && an.netGrip), an && an.netGrip);
     /* 드라이브·백핸드 전환 / 백핸드 엘보·어깨 보호 — bm-v1.200.0 카드. 네트 그립 바로 뒤 */
-    addCard('드라이브·백핸드', driveBackhandBlock(an && an.driveBackhand));
-    addCard('백핸드 엘보', backhandElbowBlock(an && an.backhandElbow));
+    addCard('드라이브·백핸드', driveBackhandBlock(an && an.driveBackhand), an && an.driveBackhand);
+    addCard('백핸드 엘보', backhandElbowBlock(an && an.backhandElbow), an && an.backhandElbow);
     /* 서브·3구 주도권 / 발목 염좌 예방·균형 훈련 — bm-v1.203.0 카드. 백핸드 엘보 바로 뒤 */
-    addCard('서브·3구 주도권', serveThirdShotBlock(an && an.serveThirdShot));
-    addCard('발목 균형', ankleBalanceBlock(an && an.ankleBalance));
+    addCard('서브·3구 주도권', serveThirdShotBlock(an && an.serveThirdShot), an && an.serveThirdShot);
+    addCard('발목 균형', ankleBalanceBlock(an && an.ankleBalance), an && an.ankleBalance);
     /* 드롭·클리어 위장 / 무릎 슬개건 · 착지 부하 관리 — bm-v1.205.0 카드. 발목 균형 바로 뒤 */
-    addCard('드롭·클리어 위장', dropClearDisguiseBlock(an && an.dropClearDisguise));
-    addCard('무릎 슬개건', kneePatellarBlock(an && an.kneePatellar));
+    addCard('드롭·클리어 위장', dropClearDisguiseBlock(an && an.dropClearDisguise), an && an.dropClearDisguise);
+    addCard('무릎 슬개건', kneePatellarBlock(an && an.kneePatellar), an && an.kneePatellar);
 
-    /* 2026-12-18 18:00 점검 — 오늘 팔꿈치·어깨 통증을 남긴 날은 그 안전 카드(백핸드 엘보)와
-     * 오늘 고른 약점 카드(드라이브·백핸드)가 목록 맨 아래 두 장(예: 11개 중 10~11번째)으로
-     * 밀려 있었습니다. 오늘 통증으로 켜진 날은 이 두 장을 맨 앞으로 올립니다(하체 드릴 쉼이 있으면 그다음). */
-    var elbowToday = !!(an && an.backhandElbow && an.backhandElbow.on && an.backhandElbow.level === 'pain' &&
-      String(((an.backhandElbow.why || [])[0]) || '').indexOf('오늘 ') === 0);
-    if (elbowToday && cards.length) {
+    /* 2026-12-18 18:00 점검(팔꿈치 통증 날 두 카드가 맨 아래) → 2026-12-20 18:00 점검에서
+     * 오늘 통증 카드(why[0]이 '오늘 …')가 있는 날은 오늘 고른 약점 이름이 제목인 카드까지 함께 앞으로 올립니다.
+     * 무릎 + 드롭·클리어처럼 오늘 고른 코칭(무릎 슬개건·드롭·클리어 위장)이 지난 기록 카드 뒤 맨 끝
+     * (10~11번째)에 묻혔습니다. 평소(오늘 통증 없음)의 카드 순서는 그대로 둡니다.
+     *   순서: 하체 드릴 쉼 → 오늘 통증이 첫 이유인 안전 카드(무릎 슬개건·백핸드 엘보 …)
+     *        → 오늘 고른 약점 이름이 제목인 카드(드롭·클리어 위장·드라이브·백핸드 …) → 나머지(원래 순서) */
+    var todayWeak = (an && an.todayWeak) || [];
+    function whyTodayPain(c) {
+      var why = (c && c.guide && c.guide.why) || [];
+      return why.length > 0 && String(why[0]).indexOf('오늘 ') === 0;
+    }
+    function todayWeakCard(c) {
+      var g = (c && c.guide) || {};
+      var why = (g.why || []).map(String);
+      var title = String(c.name || '') + ' ' + String(g.title || '');
+      return todayWeak.some(function (t) { return t && title.indexOf(t) >= 0; }) &&
+        why.some(function (w) { return todayWeak.some(function (t) { return t && w.indexOf(t) >= 0 && w.indexOf('약점') >= 0; }); });
+    }
+    if (cards.length && cards.some(whyTodayPain)) {
       var frontCards = [], restCards = [];
       cards.forEach(function (c) {
-        if (c.name === '백핸드 엘보' || c.name === '드라이브·백핸드') frontCards.push(c);
+        if (c.name === '하체 드릴 쉼' || whyTodayPain(c) || todayWeakCard(c)) frontCards.push(c);
         else restCards.push(c);
       });
+      /* 오늘 약점 이름이 제목인 카드가 여러 장이면 오늘 약점을 더 많이 담은 제목(드롭·클리어 위장)을 먼저 */
+      function weakTitleHits(c) {
+        var g = (c && c.guide) || {};
+        var title = String(c.name || '') + ' ' + String(g.title || '');
+        var n = 0;
+        todayWeak.forEach(function (t) { if (t && title.indexOf(t) >= 0) n++; });
+        return n;
+      }
       frontCards.sort(function (a, b) {
-        return (a.name === '백핸드 엘보' ? 0 : 1) - (b.name === '백핸드 엘보' ? 0 : 1);
+        var ra = a.name === '하체 드릴 쉼' ? 0 : (whyTodayPain(a) ? 1 : 2);
+        var rb = b.name === '하체 드릴 쉼' ? 0 : (whyTodayPain(b) ? 1 : 2);
+        if (ra !== rb) return ra - rb;
+        if (ra === 2) return weakTitleHits(b) - weakTitleHits(a);
+        return 0;
       });
-      if (restCards.length && restCards[0].name === '하체 드릴 쉼') frontCards.unshift(restCards.shift());
       cards = frontCards.concat(restCards);
     }
 
-    /* 제목 한 줄 — 지금 접힌 화면과 같은 재료로 셈 */
+    /* 제목 한 줄 — 지금 접힌 화면과 같은 재료로 셈.
+     * 2026-12-20 18:00 점검 — 카드가 많으면 이름을 11개까지 줄줄이 붙이지 않고 앞 3개 + '외 N개'로 줄입니다. */
     var bits = [];
     if (rows.length) bits.push('진단 ' + rows.length);
     if (cards.length) {
       bits.push('동작·드릴 ' + cards.length);
-      bits.push(cards.map(function (c) { return c.name; }).join(' · '));
+      var topNames = cards.slice(0, 3).map(function (c) { return c.name; }).join(' · ');
+      bits.push(topNames + (cards.length > 3 ? ' 외 ' + (cards.length - 3) + '개' : ''));
     }
     if (!bits.length) bits.push('오늘 기록');
 
@@ -2313,7 +2340,10 @@
     var scoreTxt = games.length
       ? (games.length > 1 ? games.length + '경기' : games[0].a + ':' + games[0].b)
       : '';
-    var tagTxt = [].concat(r.pain || [], r.weakness || []).slice(0, 2).join(' · ');
+    /* 2026-12-20 18:00 점검 — 아픈 부위 + 약점을 합쳐 2개까지만 잘라 '무릎 · 드롭'처럼 뒤 약점(클리어)이
+     * 가려졌습니다. 5개까지 보여 주고 넘으면 '+N'으로 남깁니다. */
+    var allTags = [].concat(r.pain || [], r.weakness || []).filter(Boolean);
+    var tagTxt = allTags.slice(0, 5).join(' · ') + (allTags.length > 5 ? ' +' + (allTags.length - 5) : '');
     var doneTxt = (r.done || []).slice(0, 3).join('·');
     var meta = D.logMeta(r);
     var sub = [meta.partner ? '함께 ' + meta.partner : '', meta.rival ? 'vs ' + meta.rival : '', tagTxt, doneTxt].filter(Boolean).join(' · ');

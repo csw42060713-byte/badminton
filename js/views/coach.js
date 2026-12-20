@@ -717,7 +717,16 @@
         : '<p class="coachintro">' + (hasLog
             ? '이미 남긴 일지로 바로 요청할 수 있어요 · 카드의 <b>피드백 요청</b>을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열립니다.'
             : '일지를 남긴 뒤 카드의 <b>피드백 요청</b>을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열립니다.') + '</p>') +
-      '<button class="btn btn--primary btn--big mt16" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>' +
+      /* 2026-12-20 18:00 점검 — 체험 모드에서는 '로그인하면 열려요' 안내 바로 옆에 [오늘 일지 남기기]만 있어
+       * 로그인 화면으로 가는 길이 아래 코치 카드 맨 밑에만 보였습니다. 안내 배너 바로 아래에
+       * [로그인하기] 바로가기를 나란히 둡니다(누르면 MY › 계정 [로그인]과 같은 시작 화면 로그인 게이트). */
+      (guestNow()
+        ? '<div class="coachacts" data-coach-acts>' +
+            '<button class="btn btn--primary btn--big" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>' +
+            '<button type="button" class="btn btn--ghost btn--big coachacts__login" data-coach-gologin' +
+              ' aria-label="로그인 화면으로 이동">' + UI.icon('lock') + '로그인하기</button>' +
+          '</div>'
+        : '<button class="btn btn--primary btn--big mt16" data-act="go-log">' + UI.icon('log') + '오늘 일지 남기기</button>') +
       (coaches.length
         ? '<ul class="coachcards mt16">' + coaches.slice(0, 6).map(function (c) { return coachCard(c, state); }).join('') + '</ul>'
         : '<p class="hint">아직 활동 중인 코치가 없어요. 코치가 활동을 시작하면 여기에서 피드백을 받을 수 있어요.</p>') +
@@ -927,8 +936,9 @@
         }
 
         /* 2026-12-16 점심 점검 ① — 체험 모드 잠금 안내를 누르면 로그인 화면으로 바로.
-         *  MY › 계정의 [로그인]과 같은 동작(시작 화면 로그인 게이트)입니다. */
-        if (ev.target.closest('[data-coach-login]')) {
+         *  MY › 계정의 [로그인]과 같은 동작(시작 화면 로그인 게이트)입니다.
+         *  2026-12-20 18:00 점검 — 상단 배너 옆 [로그인하기] 바로가기(data-coach-gologin)도 같은 동작. */
+        if (ev.target.closest('[data-coach-gologin]') || ev.target.closest('[data-coach-login]')) {
           ev.preventDefault();
           UI.haptic(6);
           if (ctx.signOut) ctx.signOut();
