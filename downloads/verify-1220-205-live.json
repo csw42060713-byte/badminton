@@ -1,0 +1,397 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.205.0",
+   "ok": true,
+   "detail": "bm-v1.205.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.205.0",
+   "ok": true,
+   "detail": "{'app': 'v1.205.0', 'push': 'v1.205.0', 'rev': '1.205.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261220-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261220-2']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.205.0(201)",
+   "ok": true,
+   "detail": "{'name': '1.205.0', 'code': 201}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.205.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.205.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 드롭 복식 C조: doubles · mid · 8분 · 10개 × 3세트",
+   "ok": true,
+   "detail": "{'on': True, 'mode': 'doubles', 'tier': 'mid', 'minutes': 8, 'sets': '10개 × 3세트', 'guarded': False, 'label': '패스트드롭 · 어택클리어 전위 압박 · 약 8분'}"
+  },
+  {
+   "name": "390 드롭 단식 초심: singles · low · 10분 · 10개 × 2세트",
+   "ok": true,
+   "detail": "{'on': True, 'mode': 'singles', 'tier': 'low', 'minutes': 10, 'sets': '10개 × 2세트', 'label': '하이클리어 · 슬로우드롭 앞뒤 이동 · 약 10분'}"
+  },
+  {
+   "name": "390 드롭 선수부 + 손목 통증: guarded · 드릴 1개 · 10개 × 2세트 · 60%",
+   "ok": true,
+   "detail": "{'guarded': True, 'drills': 1, 'sets': '10개 × 2세트', 'name': '폼 체크 — 같은 폼 패스트드롭만 (강도 60%)', 'guardLine': '오늘은 손목 통증이라 풀파워 클리어·오버헤드 스윙 횟수를 줄이고 강도를 60%로 낮춥니다. 조금이라도 아픈 느낌이 들면 바로 코트를 멈추고 쉬면서 상태를 보는 게 제일 안전해요.'}"
+  },
+  {
+   "name": "390 무릎 일반 상태: prevent · 4단계 · 주 2~3회 · 8분",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'prevent', 'steps': 4, 'guarded': False, 'label': '주 2~3회 · 8분'}"
+  },
+  {
+   "name": "390 무릎 키워드(비시즌): keyword · 4단계 · 등척성 월싯 45초 × 5세트",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'keyword', 'steps': 4, 'inSeason': False, 'first': '등척성 월싯 45초 × 5세트 — 통증 완화 우선'}"
+  },
+  {
+   "name": "390 무릎 키워드(시즌 중): 3단계 · 디클라인 스쿼트 제외",
+   "ok": true,
+   "detail": "{'level': 'keyword', 'steps': 3, 'inSeason': True, 'names': ['등척성 월싯 45초 × 5세트 — 통증 완화 우선', '등척성 레그익스텐션 45초 × 5세트', '슬개건 스트랩 — 단기 보조']}"
+  },
+  {
+   "name": "390 무릎 급성: acute · guarded · 4단계 · 점프 스매시·깊은 런지 중단·정형외과",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'acute', 'guarded': True, 'steps': 4, 'brief': '무릎 급성 — 점프 스매시·깊은 런지 중단, 냉찜질·거상·정형외과 진료.', 'advice': '오늘은 점프 스매시·깊은 런지를 멈추고 냉찜질 10~15분 + 거상. 붓기·잠김·열감이 있으면 정형외과 진료.'}"
+  },
+  {
+   "name": "390 출처 DOI: 드롭·클리어 3편 · 무릎 4편",
+   "ok": true,
+   "detail": "{'drop': 'Park et al., Perception 2019 (DOI: 10.1177/0301006619837874, PMID 30895874) · Song, Korean Journal of Sport Biomechanics', 'knee': 'Couppé et al., Scandinavian Journal of Medicine & Science in Sports 2012 (DOI: 10.1111/sms.12023, PMID 23227947) · Lim &'}"
+  },
+  {
+   "name": "390 C 드롭 카드 켜짐: weak · doubles · mid · 비가드 · 드릴 2",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'weak', 'mode': 'doubles', 'tier': 'mid', 'guarded': False, 'minutes': 8, 'drills': 2}"
+  },
+  {
+   "name": "390 C 드롭 카드 속성: data-drop-clear=weak · mode=doubles · 기본 접힘",
+   "ok": true,
+   "detail": "{'attr': 'weak', 'mode': 'doubles', 'fold': False}"
+  },
+  {
+   "name": "390 C 드롭 접기 요약: C~B조 · 복식 · 드릴 2개",
+   "ok": true,
+   "detail": "같은 폼 드릴 C~B조 · 복식 · 드릴 2개"
+  },
+  {
+   "name": "390 C 드롭 펼침: 패스트드롭·어택클리어·전위·85.6° vs 87.7°",
+   "ok": true,
+   "detail": "같은 폼 드릴 C~B조 · 복식 · 드릴 2개코치 포인트① 드롭·클리어 모두 같은 백스윙·같은 팔꿈치 높이에서 시작하세요. 상대는 어깨와 라켓 모양을 보고 먼저 출발합니다.② 드롭은 타점을 살짝 앞에서(85.6° vs 87.7°) 잡고, 임팩트 순간 라켓을 감속해 각도로만 구질을 나누세요.③ 상체 기울기는 클리어 85.0° · 드롭 80.7° 차이 — 임팩트 전까지 똑같이 유지하고 마지막에만 조절합니다.④ 수직 중심 이동을 줄"
+  },
+  {
+   "name": "390 C 드롭 드릴: 10개 × 3세트 · 참고 논문 · 무릎 예방 카드도 기본 접힘",
+   "ok": true,
+   "detail": "논문들은 상급·엘리트 선수의 동작 분석이라 동호인 경기에서는 차이가 조금 다를 수 있어요. 같은 폼을 유지해도 임팩트에서 무리하게 힘을 빼지 말고, 어깨·팔꿈치·손목이 아프면 강도를 낮추세요.참고 논문 · Park 2019 Perception (숙련자는 어깨·팔·라켓 운동학 단서로 구질 읽기) · Song 2003 한국운동역학회지 (드롭·클리어 타점·상체 각도) · 한국운동역학회지 2005 (수직 이동↓·라켓 헤드 속도 유지)"
+  },
+  {
+   "name": "390 C 제목 동작·드릴 수 = 실제 카드 수 (10)",
+   "ok": true,
+   "detail": "자세히 보기 진단 6 · 동작·드릴 10 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 복귀·로테이션 · 드라이브·백핸드 · 드롭·클리어 위장 · 무릎 슬개건"
+  },
+  {
+   "name": "390 C 카드 순서: 발목 균형 뒤에 drop-clear, 그 뒤 knee-patellar",
+   "ok": true,
+   "detail": "['landing', 'pushoff', 'split-step', 'serve-return', 'deception', 'backhand', 'lunge', 'rotation', 'drive-backhand', 'drop-clear', 'knee-patellar']"
+  },
+  {
+   "name": "390 C 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 C CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 D 메모 입력이 초안에 들어갔다",
+   "ok": true,
+   "detail": "무릎 슬개건이 뻐근해요"
+  },
+  {
+   "name": "390 D 무릎 카드 켜짐: keyword · 비시즌 상세 · 4단계",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'keyword', 'guarded': False, 'steps': 4, 'inSeason': False}"
+  },
+  {
+   "name": "390 D 무릎 카드 속성: data-knee-patellar=keyword · 기본 접힘",
+   "ok": true,
+   "detail": "{'attr': 'keyword', 'fold': False}"
+  },
+  {
+   "name": "390 D 무릎 접기 요약: 상세 안내 · 주 2~3회 · 8분 · 단계 4개",
+   "ok": true,
+   "detail": "상세 안내 주 2~3회 · 8분 · 단계 4개"
+  },
+  {
+   "name": "390 D 무릎 펼침: 등척성 월싯 45초 × 5세트 · 25도 디클라인 · 슬개건 스트랩",
+   "ok": true,
+   "detail": "상세 안내 주 2~3회 · 8분 · 단계 4개상세 루틴1. 등척성 월싯 45초 × 5세트 — 통증 완화 우선 — 벽에 등을 대고 무릎을 45~60도 굽힌 자세로 45초 × 5세트. 시즌 중 통증에는 등척성 운동이 통증을 바로 가라앉히는 가장 근거 높은 방법이에요(Grade A).2. 등척성 레그익스텐션 45초 × 5세트 — 의자에 앉아 무릎을 편 채 45초 동안 힘을 유지하기 5세트. 통증이 없는 각도에서만 하고, 무릎을 끝까"
+  },
+  {
+   "name": "390 D 무릎 근거 문구: 32 vs 21 MPa · 등척성 · 편심성",
+   "ok": true,
+   "detail": "범위에서 진행하도록 적용했습니다. 점프 스매시 후 착지에서 무릎 안쪽으로 무너지지 않게 정렬을 먼저 보고, 통증이 3/10을 넘거나 붓기·잠김·열감이 있으면 훈련하지 말고 진료를 먼저 받으세요.참고 논문 · Couppé 2012 SJMSS (런지 리드발 슬개건 응력 32 vs 21 MPa) · Lim & Wong 2018 (등척성 Grade A · 편심성 Grade B/C) · Burton 2022 (25° 디클라인 원레그 스쿼트 · 슬개건 스트랩) · Theodorou 2023 (예방 균형·고유수용감각, 악화 중 편심 부하 지양)"
+  },
+  {
+   "name": "390 D 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 D CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 E 급성 카드: acute · guarded · 4단계",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'acute', 'guarded': True, 'steps': 4, 'inSeason': True}"
+  },
+  {
+   "name": "390 E 급성 속성: data-knee-patellar=acute · guard=on",
+   "ok": true,
+   "detail": "{'attr': 'acute', 'guard': 'on'}"
+  },
+  {
+   "name": "390 E 급성 본문: 급성 무릎 보호 · 즉시 중단 · 냉찜질 · 거상 · 정형외과 진료",
+   "ok": true,
+   "detail": "무릎 슬개건 · 착지 부하 관리 · 급성 무릎 — 점프 스매시·깊은 런지 중단 · 냉찜질·거상오늘 이렇게 — 점프 스매시·깊은 런지를 멈추고 냉찜질 10~15분 + 거상. 붓기·잠김·열감이 있으면 정형외과 진료.급성 무릎 보호 점프 스매시·깊은 런지 중단 · 단계 4개오늘 무릎 통증이 있어 오늘은 점프 스매시·깊은 런지를 즉시 중단합니다. 조금이라도 아픈 느낌이 들면 바로 코트를 멈추고 쉬면서 상태를 보는 게 제일 안전해요. 냉찜질 10~15분·거상으로 붓기를 "
+  },
+  {
+   "name": "390 E 급성 제목 동작·드릴 수 = 실제 카드 수 (3)",
+   "ok": true,
+   "detail": "자세히 보기 진단 6 · 동작·드릴 3 · 하체 드릴 쉼 · 드라이브·백핸드 · 무릎 슬개건"
+  },
+  {
+   "name": "390 E 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 E 핵심 버튼: 일지 저장 (6 → 7)",
+   "ok": true,
+   "detail": "{'id': '1797751121134336', 'records': 7}"
+  },
+  {
+   "name": "390 E 테스트용 저장 일지 삭제 → 기록 수 복구 (6)",
+   "ok": true,
+   "detail": "{'ok': True, 'records': 6}"
+  },
+  {
+   "name": "390 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.205.0",
+   "ok": true,
+   "detail": "bm-v1.205.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.205.0",
+   "ok": true,
+   "detail": "{'app': 'v1.205.0', 'push': 'v1.205.0', 'rev': '1.205.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261220-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261220-2']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.205.0(201)",
+   "ok": true,
+   "detail": "{'name': '1.205.0', 'code': 201}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.205.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.205.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 드롭 복식 C조: doubles · mid · 8분 · 10개 × 3세트",
+   "ok": true,
+   "detail": "{'on': True, 'mode': 'doubles', 'tier': 'mid', 'minutes': 8, 'sets': '10개 × 3세트', 'guarded': False, 'label': '패스트드롭 · 어택클리어 전위 압박 · 약 8분'}"
+  },
+  {
+   "name": "320 드롭 단식 초심: singles · low · 10분 · 10개 × 2세트",
+   "ok": true,
+   "detail": "{'on': True, 'mode': 'singles', 'tier': 'low', 'minutes': 10, 'sets': '10개 × 2세트', 'label': '하이클리어 · 슬로우드롭 앞뒤 이동 · 약 10분'}"
+  },
+  {
+   "name": "320 드롭 선수부 + 손목 통증: guarded · 드릴 1개 · 10개 × 2세트 · 60%",
+   "ok": true,
+   "detail": "{'guarded': True, 'drills': 1, 'sets': '10개 × 2세트', 'name': '폼 체크 — 같은 폼 패스트드롭만 (강도 60%)', 'guardLine': '오늘은 손목 통증이라 풀파워 클리어·오버헤드 스윙 횟수를 줄이고 강도를 60%로 낮춥니다. 조금이라도 아픈 느낌이 들면 바로 코트를 멈추고 쉬면서 상태를 보는 게 제일 안전해요.'}"
+  },
+  {
+   "name": "320 무릎 일반 상태: prevent · 4단계 · 주 2~3회 · 8분",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'prevent', 'steps': 4, 'guarded': False, 'label': '주 2~3회 · 8분'}"
+  },
+  {
+   "name": "320 무릎 키워드(비시즌): keyword · 4단계 · 등척성 월싯 45초 × 5세트",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'keyword', 'steps': 4, 'inSeason': False, 'first': '등척성 월싯 45초 × 5세트 — 통증 완화 우선'}"
+  },
+  {
+   "name": "320 무릎 키워드(시즌 중): 3단계 · 디클라인 스쿼트 제외",
+   "ok": true,
+   "detail": "{'level': 'keyword', 'steps': 3, 'inSeason': True, 'names': ['등척성 월싯 45초 × 5세트 — 통증 완화 우선', '등척성 레그익스텐션 45초 × 5세트', '슬개건 스트랩 — 단기 보조']}"
+  },
+  {
+   "name": "320 무릎 급성: acute · guarded · 4단계 · 점프 스매시·깊은 런지 중단·정형외과",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'acute', 'guarded': True, 'steps': 4, 'brief': '무릎 급성 — 점프 스매시·깊은 런지 중단, 냉찜질·거상·정형외과 진료.', 'advice': '오늘은 점프 스매시·깊은 런지를 멈추고 냉찜질 10~15분 + 거상. 붓기·잠김·열감이 있으면 정형외과 진료.'}"
+  },
+  {
+   "name": "320 출처 DOI: 드롭·클리어 3편 · 무릎 4편",
+   "ok": true,
+   "detail": "{'drop': 'Park et al., Perception 2019 (DOI: 10.1177/0301006619837874, PMID 30895874) · Song, Korean Journal of Sport Biomechanics', 'knee': 'Couppé et al., Scandinavian Journal of Medicine & Science in Sports 2012 (DOI: 10.1111/sms.12023, PMID 23227947) · Lim &'}"
+  },
+  {
+   "name": "320 C 드롭 카드 켜짐: weak · doubles · mid · 비가드 · 드릴 2",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'weak', 'mode': 'doubles', 'tier': 'mid', 'guarded': False, 'minutes': 8, 'drills': 2}"
+  },
+  {
+   "name": "320 C 드롭 카드 속성: data-drop-clear=weak · mode=doubles · 기본 접힘",
+   "ok": true,
+   "detail": "{'attr': 'weak', 'mode': 'doubles', 'fold': False}"
+  },
+  {
+   "name": "320 C 드롭 접기 요약: C~B조 · 복식 · 드릴 2개",
+   "ok": true,
+   "detail": "같은 폼 드릴 C~B조 · 복식 · 드릴 2개"
+  },
+  {
+   "name": "320 C 드롭 펼침: 패스트드롭·어택클리어·전위·85.6° vs 87.7°",
+   "ok": true,
+   "detail": "같은 폼 드릴 C~B조 · 복식 · 드릴 2개코치 포인트① 드롭·클리어 모두 같은 백스윙·같은 팔꿈치 높이에서 시작하세요. 상대는 어깨와 라켓 모양을 보고 먼저 출발합니다.② 드롭은 타점을 살짝 앞에서(85.6° vs 87.7°) 잡고, 임팩트 순간 라켓을 감속해 각도로만 구질을 나누세요.③ 상체 기울기는 클리어 85.0° · 드롭 80.7° 차이 — 임팩트 전까지 똑같이 유지하고 마지막에만 조절합니다.④ 수직 중심 이동을 줄"
+  },
+  {
+   "name": "320 C 드롭 드릴: 10개 × 3세트 · 참고 논문 · 무릎 예방 카드도 기본 접힘",
+   "ok": true,
+   "detail": "논문들은 상급·엘리트 선수의 동작 분석이라 동호인 경기에서는 차이가 조금 다를 수 있어요. 같은 폼을 유지해도 임팩트에서 무리하게 힘을 빼지 말고, 어깨·팔꿈치·손목이 아프면 강도를 낮추세요.참고 논문 · Park 2019 Perception (숙련자는 어깨·팔·라켓 운동학 단서로 구질 읽기) · Song 2003 한국운동역학회지 (드롭·클리어 타점·상체 각도) · 한국운동역학회지 2005 (수직 이동↓·라켓 헤드 속도 유지)"
+  },
+  {
+   "name": "320 C 제목 동작·드릴 수 = 실제 카드 수 (10)",
+   "ok": true,
+   "detail": "자세히 보기 진단 6 · 동작·드릴 10 · 착지 발끝 · 스플릿 스텝 · 리시브 첫발 · 기만 · 백핸드 · 런지 착지 · 복귀·로테이션 · 드라이브·백핸드 · 드롭·클리어 위장 · 무릎 슬개건"
+  },
+  {
+   "name": "320 C 카드 순서: 발목 균형 뒤에 drop-clear, 그 뒤 knee-patellar",
+   "ok": true,
+   "detail": "['landing', 'pushoff', 'split-step', 'serve-return', 'deception', 'backhand', 'lunge', 'rotation', 'drive-backhand', 'drop-clear', 'knee-patellar']"
+  },
+  {
+   "name": "320 C 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 C CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 D 메모 입력이 초안에 들어갔다",
+   "ok": true,
+   "detail": "무릎 슬개건이 뻐근해요"
+  },
+  {
+   "name": "320 D 무릎 카드 켜짐: keyword · 비시즌 상세 · 4단계",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'keyword', 'guarded': False, 'steps': 4, 'inSeason': False}"
+  },
+  {
+   "name": "320 D 무릎 카드 속성: data-knee-patellar=keyword · 기본 접힘",
+   "ok": true,
+   "detail": "{'attr': 'keyword', 'fold': False}"
+  },
+  {
+   "name": "320 D 무릎 접기 요약: 상세 안내 · 주 2~3회 · 8분 · 단계 4개",
+   "ok": true,
+   "detail": "상세 안내 주 2~3회 · 8분 · 단계 4개"
+  },
+  {
+   "name": "320 D 무릎 펼침: 등척성 월싯 45초 × 5세트 · 25도 디클라인 · 슬개건 스트랩",
+   "ok": true,
+   "detail": "상세 안내 주 2~3회 · 8분 · 단계 4개상세 루틴1. 등척성 월싯 45초 × 5세트 — 통증 완화 우선 — 벽에 등을 대고 무릎을 45~60도 굽힌 자세로 45초 × 5세트. 시즌 중 통증에는 등척성 운동이 통증을 바로 가라앉히는 가장 근거 높은 방법이에요(Grade A).2. 등척성 레그익스텐션 45초 × 5세트 — 의자에 앉아 무릎을 편 채 45초 동안 힘을 유지하기 5세트. 통증이 없는 각도에서만 하고, 무릎을 끝까"
+  },
+  {
+   "name": "320 D 무릎 근거 문구: 32 vs 21 MPa · 등척성 · 편심성",
+   "ok": true,
+   "detail": "범위에서 진행하도록 적용했습니다. 점프 스매시 후 착지에서 무릎 안쪽으로 무너지지 않게 정렬을 먼저 보고, 통증이 3/10을 넘거나 붓기·잠김·열감이 있으면 훈련하지 말고 진료를 먼저 받으세요.참고 논문 · Couppé 2012 SJMSS (런지 리드발 슬개건 응력 32 vs 21 MPa) · Lim & Wong 2018 (등척성 Grade A · 편심성 Grade B/C) · Burton 2022 (25° 디클라인 원레그 스쿼트 · 슬개건 스트랩) · Theodorou 2023 (예방 균형·고유수용감각, 악화 중 편심 부하 지양)"
+  },
+  {
+   "name": "320 D 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 D CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 E 급성 카드: acute · guarded · 4단계",
+   "ok": true,
+   "detail": "{'on': True, 'level': 'acute', 'guarded': True, 'steps': 4, 'inSeason': True}"
+  },
+  {
+   "name": "320 E 급성 속성: data-knee-patellar=acute · guard=on",
+   "ok": true,
+   "detail": "{'attr': 'acute', 'guard': 'on'}"
+  },
+  {
+   "name": "320 E 급성 본문: 급성 무릎 보호 · 즉시 중단 · 냉찜질 · 거상 · 정형외과 진료",
+   "ok": true,
+   "detail": "무릎 슬개건 · 착지 부하 관리 · 급성 무릎 — 점프 스매시·깊은 런지 중단 · 냉찜질·거상오늘 이렇게 — 점프 스매시·깊은 런지를 멈추고 냉찜질 10~15분 + 거상. 붓기·잠김·열감이 있으면 정형외과 진료.급성 무릎 보호 점프 스매시·깊은 런지 중단 · 단계 4개오늘 무릎 통증이 있어 오늘은 점프 스매시·깊은 런지를 즉시 중단합니다. 조금이라도 아픈 느낌이 들면 바로 코트를 멈추고 쉬면서 상태를 보는 게 제일 안전해요. 냉찜질 10~15분·거상으로 붓기를 "
+  },
+  {
+   "name": "320 E 급성 제목 동작·드릴 수 = 실제 카드 수 (3)",
+   "ok": true,
+   "detail": "자세히 보기 진단 6 · 동작·드릴 3 · 하체 드릴 쉼 · 드라이브·백핸드 · 무릎 슬개건"
+  },
+  {
+   "name": "320 E 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 E 핵심 버튼: 일지 저장 (6 → 7)",
+   "ok": true,
+   "detail": "{'id': '1797751142934772', 'records': 7}"
+  },
+  {
+   "name": "320 E 테스트용 저장 일지 삭제 → 기록 수 복구 (6)",
+   "ok": true,
+   "detail": "{'ok': True, 'records': 6}"
+  },
+  {
+   "name": "320 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
