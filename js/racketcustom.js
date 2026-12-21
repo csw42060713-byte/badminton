@@ -6096,7 +6096,7 @@
      *    숨기지 않습니다. 안드로이드가 아니면 누를 때 '안드로이드 앱 설치' 안내로 이어집니다.
      *  · 웹에서는 앱 안에서만 필요한 줄(제목·터치 칩·다시 고르기·앱 설정)을 숨기고,
      *    안드로이드 웹에는 「라켓 코드 복사」와 「배경화면 앱 받기」를 한 줄에 둡니다. */
-    var apkUrl = (W && W.APK_URL) || 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view';
+    var apkUrl = (W && W.APK_URL) || 'https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view';
     return '<div class="rkwp" data-rk-wp-env="' + (wpInApp ? 'app' : 'web') + '">' +
       '<div class="rkwp__top">' +
         '<span class="rkwp__t">📱 폰 바탕화면</span>' +

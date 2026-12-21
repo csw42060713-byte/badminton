@@ -49,7 +49,7 @@ os.makedirs(OUT, exist_ok=True)
 
 ANDROID_UA = ('Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
-APK_URL = 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view'
+APK_URL = 'https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view'
 HONEST_TOAST = '배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요'
 CFG_JSON = json.dumps({
     'body': 'power77', 'frame': 'matte', 'frameColor': '#23272b', 'string': 'lime',
@@ -300,7 +300,7 @@ with sync_playwright() as p:
             wpNew: wp.indexOf('shuttlixwp://wallpaper') >= 0 && wp.indexOf('intent://wallpaper') >= 0
                   && wp.indexOf('package=com.shuttlix.wallpaper') >= 0,
             wpCopy: wp.indexOf('라켓 코드 복사') >= 0,
-            wpApk: wp.indexOf('1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp') >= 0
+            wpApk: wp.indexOf('11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh') >= 0
           };
         }""")
         check('%d ⓪ sw.js VERSION = bm-v1.211.0' % W, ver.get('sw') == 'bm-v1.211.0', ver.get('sw'))

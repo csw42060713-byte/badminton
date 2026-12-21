@@ -32,7 +32,7 @@
   function RC() { return BM.racketcustom; }
   function countOf(s, needle) { return String(s).split(needle).length - 1; }
 
-  var APK_URL = 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view';
+  var APK_URL = 'https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view';
 
   function stateOf(custom) {
     var me = {

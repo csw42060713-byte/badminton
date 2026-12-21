@@ -117,11 +117,17 @@ public class Canvas {
     public void drawBitmap(Bitmap bmp, Rect src, RectF dst, Paint paint) {
         float alpha = alphaMul * ((paint == null ? 255 : paint.alpha) / 255f);
         Composite old = g.getComposite();
+        Object oldInterp = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         if (alpha < 1f) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        int sx0 = (src == null ? 0 : src.left), sy0 = (src == null ? 0 : src.top);
+        int sx1 = (src == null ? bmp.getWidth() : src.right), sy1 = (src == null ? bmp.getHeight() : src.bottom);
         g.drawImage(bmp.image(),
-                (int) dst.left, (int) dst.top, (int) dst.right, (int) dst.bottom,
-                0, 0, bmp.getWidth(), bmp.getHeight(), null);
+                (int) Math.floor(dst.left), (int) Math.floor(dst.top),
+                (int) Math.ceil(dst.right), (int) Math.ceil(dst.bottom),
+                sx0 + (sx0 > 0 ? 0 : 0), sy0, sx1, sy1, null);
         g.setComposite(old);
+        if (oldInterp != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterp);
     }
 
     public void drawRoundRect(RectF rect, float rx, float ry, Paint paint) {

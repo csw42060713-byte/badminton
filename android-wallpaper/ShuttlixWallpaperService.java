@@ -1,5 +1,5 @@
 /*
- * ShuttlixWallpaperService — 셔틀릭스 라켓 라이브 배경화면 (v2 · 2026-12-15, 처음부터 새로)
+ * ShuttlixWallpaperService — 셔틀릭스 라켓 라이브 배경화면 (v2.1 3D-Parity · 2026-12-21 · 뼈대는 v2 2026-12-15 그대로)
  *
  *  v7~v14 는 모두 실기기(삼성 안드로이드 16)에서 '검은 화면 + 4점 로딩'이었습니다.
  *  여덟 번의 공통점은 두 가지였습니다.
@@ -37,7 +37,7 @@ import android.view.SurfaceHolder;
 
 public class ShuttlixWallpaperService extends WallpaperService {
 
-    static final String BUILD = "v2.0.0 (200)";
+    static final String BUILD = "v2.1.0 (201)";
 
     @Override
     public void onCreate() {
