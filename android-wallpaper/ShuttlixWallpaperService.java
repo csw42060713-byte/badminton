@@ -37,7 +37,7 @@ import android.view.SurfaceHolder;
 
 public class ShuttlixWallpaperService extends WallpaperService {
 
-    static final String BUILD = "v2.1.0 (201)";
+    static final String BUILD = "v2.2.0 (202)";
 
     @Override
     public void onCreate() {

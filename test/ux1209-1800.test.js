@@ -72,7 +72,7 @@
     eq(countOf(html, 'data-rk-fold='), 1, '접힌 줄은 하나뿐');
     includes(html, '자랑 카드 · 공유', '제목');
     includes(html, '자랑 카드 · 인스타 공유 카드', '요약 한 줄');
-    excludes(html, '자랑 카드 · 인스타 공유 카드 · 폰 배경화면', '폰 배경화면은 접힘 밖으로 나갔다(bm-v1.212.0)');
+    excludes(html, '자랑 카드 · 인스타 공유 카드 · 폰 배경화면', '폰 배경화면은 접힘 밖으로 나갔다(bm-v1.213.0)');
   });
 
   test('12-09 라켓: 접힌 줄 안에 기존 항목이 그대로 살아 있다(동작·id 보존)', function () {
@@ -88,7 +88,7 @@
     ok(iBrag > iShare && iBrag < iPick, '자랑 카드는 저장·공유 접힘 안');
     ok(iPlay >= 0 && iPlay < iShare, '3D 랠리는 접힘 밖 — 3D 바로 아래·저장·공유 줄보다 위(bm-v1.168.0)');
     ok(iDl > iShare && iDl < iPick, '9:16 배경화면 단추도 저장·공유 접힘 안');
-    ok(iWall > i3d && iWall < iShare, '폰 바탕화면 카드는 3D 쇼룸 바로 아래·저장·공유 접힘 밖(bm-v1.212.0)');
+    ok(iWall > i3d && iWall < iShare, '폰 바탕화면 카드는 3D 쇼룸 바로 아래·저장·공유 접힘 밖(bm-v1.213.0)');
     excludes(html.slice(iShare, iPick), 'class="rkwp"', '접힘 안에 바탕화면 카드 중복 없음');
     includes(html, 'data-rk-brag="1"', '3D 라켓만 저장');
     includes(html, 'data-rk-share="1"', '기록 + 라켓 공유 카드');
@@ -115,7 +115,7 @@
     ok(iNow > 0, '저장·공유 요약 줄');
     var seg = html.slice(iNow, iNow + 160);
     includes(seg, '자랑 카드 · 인스타 공유 카드', '무엇이 들었는지');
-    excludes(seg, '폰 배경화면', '폰 배경화면은 접힘 밖 카드(bm-v1.212.0)');
+    excludes(seg, '폰 배경화면', '폰 배경화면은 접힘 밖 카드(bm-v1.213.0)');
     excludes(seg, '글귀', '글귀 이야기 없음');
     excludes(seg, '3D 랠리', '게임은 접힘 밖으로 나갔다');
   });

@@ -6096,7 +6096,7 @@
      *    숨기지 않습니다. 안드로이드가 아니면 누를 때 '안드로이드 앱 설치' 안내로 이어집니다.
      *  · 웹에서는 앱 안에서만 필요한 줄(제목·터치 칩·다시 고르기·앱 설정)을 숨기고,
      *    안드로이드 웹에는 「라켓 코드 복사」와 「배경화면 앱 받기」를 한 줄에 둡니다. */
-    var apkUrl = (W && W.APK_URL) || 'https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view';
+    var apkUrl = (W && W.APK_URL) || 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view';
     return '<div class="rkwp" data-rk-wp-env="' + (wpInApp ? 'app' : 'web') + '">' +
       '<div class="rkwp__top">' +
         '<span class="rkwp__t">📱 폰 바탕화면</span>' +
@@ -6108,7 +6108,7 @@
       '<div class="rkwp__links">' +
         /* bm-v1.189.0 — 앱이 안 열리는 기기의 마지막 길: 코드를 복사해 배경화면 앱에서 붙여넣기 */
         '<button type="button" class="rkwp__link rkwp__link--code" aria-label="라켓 코드 복사 (배경화면 앱에 붙여넣기)" title="라켓 코드를 복사해 「셔틀릭스 배경화면」 앱에 붙여넣어요"' + (wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper-code="1">라켓 코드 복사</button>' +
-        /* bm-v1.211.0 — 배경화면 앱(v2.1)을 바로 받을 수 있는 링크(안드로이드 웹에서만) */
+        /* bm-v1.213.0 — 배경화면 앱(v2.2)을 바로 받을 수 있는 링크(안드로이드 웹에서만) */
         '<a class="rkwp__link rkwp__link--apk"' + (wpAndroid && !wpInApp ? '' : ' hidden') +
           ' href="' + apkUrl + '" target="_blank" rel="noopener">배경화면 앱 받기</a>' +
         '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +

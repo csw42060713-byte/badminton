@@ -1,5 +1,5 @@
 /*
- * RacketScene — 바탕화면과 설정 미리보기가 **같은 그림**을 그리는 한 곳 (v2.1 3D-Parity · 2026-12-21)
+ * RacketScene — 바탕화면과 설정 미리보기가 **같은 그림**을 그리는 한 곳 (v2.2 3D-Closeup · 2026-12-22)
  *
  *  · v7~v14 는 바탕화면 서비스와 설정창 미리보기가 각자 그려서 모습이 어긋났습니다.
  *  · 이제 둘 다 이 클래스만 부릅니다.
@@ -200,25 +200,26 @@ public final class RacketScene {
             Canvas bc = new Canvas(b);
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
             /* 깔끔한 저녁빛 블랙 바탕 */
-            bc.drawColor(0xFF060A09);
-            /* ① 깊은 에메랄드 스튜디오 그라데이션 — 위쪽 가운데가 은은히 밝음 */
+            bc.drawColor(0xFF040807);
+            /* ① 깊은 에메랄드 스튜디오 그라데이션 — v2.2: 앱 3D처럼 더 어둡고 차분하게
+             *   (앱 실측 중심 (17,28,23) · 측면 (12,25,19) · 모서리 (6,12,9)) */
             p.setShader(new RadialGradient(w * 0.5f, h * 0.455f, Math.max(w, h) * 0.60f,
-                    new int[]{0xFF22342D, 0xFF172621, 0xFF0C1613, 0xFF060B0A},
+                    new int[]{0xFF182722, 0xFF101D18, 0xFF09110E, 0xFF040807},
                     new float[]{0f, 0.40f, 0.76f, 1f}, Shader.TileMode.CLAMP));
             bc.drawRect(0f, 0f, w, h, p);
-            /* ② 라켓 뒤 민트 헤일로 — 검은 실루엣이 배경에 묻히지 않게 */
+            /* ② 라켓 뒤 민트 헤일로 — 은은하게 */
             p.setShader(new RadialGradient(w * 0.5f, h * 0.40f, h * 0.36f,
-                    new int[]{0x2696DCCD, 0x0F96DCCD, 0x0096DCCD},
+                    new int[]{0x1C8FD6C8, 0x0A8FD6C8, 0x008FD6C8},
                     new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
             bc.drawRect(0f, 0f, w, h, p);
             /* ③ 비네트 — 가장자리로 갈수록 어둡게 */
             p.setShader(new RadialGradient(w * 0.5f, h * 0.47f, Math.max(w, h) * 0.80f,
-                    new int[]{0x00000000, 0x00000000, 0x66000000, 0xAA000000},
-                    new float[]{0f, 0.50f, 0.82f, 1f}, Shader.TileMode.CLAMP));
+                    new int[]{0x00000000, 0x00000000, 0x74000000, 0xBC000000},
+                    new float[]{0f, 0.46f, 0.80f, 1f}, Shader.TileMode.CLAMP));
             bc.drawRect(0f, 0f, w, h, p);
             /* ④ 아래쪽 바닥 그늘 */
             p.setShader(new LinearGradient(0f, h * 0.80f, 0f, h,
-                    new int[]{0x00000000, 0x55000000}, new float[]{0f, 1f}, Shader.TileMode.CLAMP));
+                    new int[]{0x00000000, 0x64000000}, new float[]{0f, 1f}, Shader.TileMode.CLAMP));
             bc.drawRect(0f, h * 0.80f, w, h, p);
             bg = b;
 
@@ -256,16 +257,16 @@ public final class RacketScene {
             float poolR = Math.max(8f, headPx * 1.78f * 1.75f);
             poolPaint.setStyle(Paint.Style.FILL);
             poolPaint.setShader(new RadialGradient(0f, 0f, poolR,
-                    new int[]{0x46D6FFDC, 0x1EB4F0C8, 0x0A8CD2B4, 0x008CD2B4},
+                    new int[]{0x36D6FFDC, 0x16B4F0C8, 0x068CD2B4, 0x008CD2B4},
                     new float[]{0f, 0.35f, 0.70f, 1f}, Shader.TileMode.CLAMP));
             float ringRx = Math.max(4f, headPx * 1.78f);
-            float rw = Math.max(1.1f, ringRx * 0.013f);
+            float rw = Math.max(1.05f, ringRx * 0.012f);
             ringPaint.setStyle(Paint.Style.STROKE);
             ringPaint.setStrokeWidth(rw);
-            ringPaint.setColor(0x3CD8FFD0);
+            ringPaint.setColor(0x30D8FFD0);
             ringGlowPaint.setStyle(Paint.Style.STROKE);
             ringGlowPaint.setStrokeWidth(rw * 4.2f);
-            ringGlowPaint.setColor(0x14D8FFD0);
+            ringGlowPaint.setColor(0x10D8FFD0);
         } catch (Throwable tr) {
             WpLog.e("scene", "바닥 셰이더 실패 — 바닥 없이 계속", tr);
         }

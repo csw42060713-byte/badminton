@@ -15,6 +15,7 @@
  */
 import com.shuttlix.wallpaper.RacketScene;
 import com.shuttlix.wallpaper.StringLife;
+import com.shuttlix.wallpaper.WallpaperArt;
 import com.shuttlix.wallpaper.WallpaperConfig;
 import com.shuttlix.wallpaper.WallpaperMotion;
 
@@ -158,8 +159,70 @@ public class TestRacketScene {
         }
         check(minLit > 8000, "애니메이션·스매시·돌리기 중에도 화면이 비지 않는다 (최소 밝은 픽셀 " + minLit + ")");
 
+        /* ---------- ⑥ v2.2 셔틀콕 스매시 연출 — 날아옴 → 스윗스팟 임팩트 → 반대 대각선 이탈 ---------- */
+        WallpaperConfig sCfg = WallpaperConfig.parse(BASE);
+        WallpaperMotion sm = new WallpaperMotion();
+        sm.setViewport(1080, 2400, 2.75f);
+        check(sm.shuttlesAlive() == 0 && !sm.incomingAlive(),
+                "평상시(스매시 전)에는 셔틀콕이 완전히 숨겨져 있다");
+        sm.start(WallpaperMotion.ACT_SMASH, sCfg, 540f, 960f);
+        float pShift = (WallpaperArt.topPad(sCfg) - WallpaperArt.bottomPad(sCfg)) / 2f;
+        sm.update(1f / 60f, sCfg, pShift, 540f, 1200f, 1.8f);
+        check(sm.incomingAlive(), "스매시 탭 → 셔틀콕이 날아오기 시작한다");
+        float d0 = dist(sm.incomingX(), sm.incomingY(), sm.headX(), sm.headY());
+        for (int i = 0; i < 5; i++) sm.update(1f / 60f, sCfg, pShift, 540f, 1200f, 1.8f);
+        float d1 = dist(sm.incomingX(), sm.incomingY(), sm.headX(), sm.headY());
+        check(d1 < d0, "날아오는 셔틀콕이 스윗스팟(헤드 정타 지점)에 가까워진다 ("
+                + Math.round(d0) + " → " + Math.round(d1) + " px)");
+        check(sm.impacts() == 0 && sm.shuttlesAlive() == 0,
+                "임팩트 전에는 튕겨 나가는 셔틀콕이 없다");
+        for (int i = 0; i < 8; i++) sm.update(1f / 60f, sCfg, pShift, 540f, 1200f, 1.8f);
+        check(sm.impacts() == 1, "스매시 임팩트가 터진다");
+        check(!sm.incomingAlive(), "임팩트 순간 들어오던 셔틀콕은 사라진다");
+        check(sm.impactFlashAlive(), "타격 플래시가 살아 있다");
+        check(sm.streaksAlive() >= 2, "스피드 스트릭이 2개 이상 (" + sm.streaksAlive() + ")");
+        check(sm.shuttlesAlive() >= 1, "튕겨 나가는 셔틀콕이 생긴다");
+        float sx0 = sm.shuttleX(0), sy0 = sm.shuttleY(0);
+        for (int i = 0; i < 12; i++) sm.update(1f / 60f, sCfg, pShift, 540f, 1200f, 1.8f);
+        float sx1 = sm.shuttleX(0), sy1 = sm.shuttleY(0);
+        check(sx1 >= 0f && sy1 >= 0f && sx1 < sx0 && sy1 > sy0,
+                "셔틀콕이 반대 대각선 아래·바깥으로 날아간다 ("
+                        + Math.round(sx0) + "," + Math.round(sy0) + " → "
+                        + Math.round(sx1) + "," + Math.round(sy1) + ")");
+        /* 실제 장면에서 날아옴 → 임팩트 → 이탈을 그려도 예외가 없고 화면이 비지 않는다 */
+        RacketScene shScene = new RacketScene(sCfg);
+        shScene.setDensity(2f);
+        for (int i = 0; i < 6; i++) shScene.advance(1f / 30f);
+        Bitmap sb = Bitmap.createBitmap(360, 780, Bitmap.Config.ARGB_8888);
+        Canvas scv = new Canvas(sb);
+        shScene.motion().start(WallpaperMotion.ACT_SMASH, sCfg, 180f, 300f);
+        boolean drewOk = true;
+        for (int f = 0; f < 20; f++) {
+            shScene.advance(1f / 30f);
+            try {
+                shScene.draw(scv, 360, 780, 0.5f, freshLife(), NOW, 1f / 30f);
+            } catch (Throwable t) {
+                drewOk = false;
+                check(false, "셔틀콕 장면 예외 f=" + f + " → " + t);
+                break;
+            }
+        }
+        check(drewOk && shScene.motion().impacts() == 1,
+                "셔틀콕 날아옴→임팩트→이탈 장면이 예외 없이 그려진다");
+        check(bright(sb.image()) > 5000, "셔틀콕 연출 중에도 화면이 비지 않는다");
+        /* 셔틀콕 수명이 끝나면 완전히 사라진다 */
+        for (int i = 0; i < 60; i++) shScene.motion().update(1f / 30f, sCfg, 0f, 180f, 390f, 0.9f);
+        check(shScene.motion().shuttlesAlive() == 0 && !shScene.motion().impactFlashAlive()
+                        && shScene.motion().streaksAlive() == 0 && !shScene.motion().incomingAlive(),
+                "연출이 끝나면 셔틀콕·플래시·스트릭이 모두 사라진다");
+
         System.out.println((fail == 0 ? "  ✓ " : "  ✗ ") + pass + "/" + (pass + fail) + " 통과");
         if (fail > 0) System.exit(1);
+    }
+
+    static float dist(float ax, float ay, float bx, float by) {
+        float dx = ax - bx, dy = ay - by;
+        return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
     static StringLife freshLife() {

@@ -65,7 +65,7 @@
   <a class="btn" id="go" href="#">배경화면 앱에서 열기</a>
   <div class="sub">
     <button type="button" id="copy">📋 라켓 코드 복사</button>
-    <a id="apk" class="apk" href="https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view" target="_blank" rel="noopener">⬇️ 셔틀릭스 배경화면 앱(v2.1) 받기</a>
+    <a id="apk" class="apk" href="https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view" target="_blank" rel="noopener">⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기</a>
     <a id="app" href="#">shuttlixwp:// 로 열기</a>
     <a id="old" class="quiet" href="#">옛 셔틀릭스 앱(v7~v14)으로 한 번 더 열기</a>
   </div>
@@ -73,7 +73,7 @@
   <textarea class="codebox hide" id="codebox" readonly rows="3" aria-label="라켓 코드 (직접 복사)"></textarea>
   <p class="note" id="note">
     앱이 열리지 않으면 <b>📋 라켓 코드 복사</b>를 누른 뒤 <b>「셔틀릭스 배경화면」 앱의 「붙여넣기 → 적용」</b>으로 마무리할 수 있어요.
-    앱이 없다면 <b>⬇️ 셔틀릭스 배경화면 앱(v2.1) 받기</b>로 설치해 주세요.
+    앱이 없다면 <b>⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기</b>로 설치해 주세요.
     예전에 설치한 셔틀릭스 앱(배경화면 v7~v14)이 남아 있다면 맨 아래 <b>옛 셔틀릭스 앱으로 한 번 더 열기</b>도 눌러 볼 수 있어요.
   </p>
 </div>
@@ -86,13 +86,13 @@
  *    「셔틀릭스 배경화면」 앱(WallpaperSetupActivity)을 바로 엽니다.
  *  · 앱이 없거나 막히면 이 안내 화면이 남고, 여기서
  *      ① 라켓 코드 복사 → 배경화면 앱에서 붙여넣기
- *      ② 셔틀릭스 배경화면 앱(v2.1) 받기
+ *      ② 셔틀릭스 배경화면 앱(v2.2) 받기
  *      ③ 옛 셔틀릭스 앱(shuttlix://, v7~v14)으로 한 번 더 시도
  *    로 막다른 길이 없게 합니다.
  *
  *  bm-v1.211.0 — 승우 님 제보(2026-12-21 23:15): 옛 앱 스킴(shuttlix://)만 남아 있었고
  *  라켓 코드 복사 버튼이 없었습니다. 새 앱 스킴(shuttlixwp://) · intent · 코드 복사 ·
- *  앱(v2.1) 받기 링크를 갖추고, 주소의 c·tap 은 textContent 로만 다룹니다(XSS 방지).
+ *  앱(v2.2) 받기 링크를 갖추고, 주소의 c·tap 은 textContent 로만 다룹니다(XSS 방지).
  * ============================================================ */
 (function () {
   'use strict';
@@ -191,7 +191,7 @@
   function showMissed() {
     if (document.visibilityState === 'hidden') return;
     title.textContent = '앱에서 열리지 않았어요';
-    desc.textContent = '아래 「📋 라켓 코드 복사」를 누른 뒤 「셔틀릭스 배경화면」 앱에 붙여넣고 「적용」을 눌러 주세요. 앱이 없다면 「⬇️ 셔틀릭스 배경화면 앱(v2.1) 받기」로 설치해 주세요.';
+    desc.textContent = '아래 「📋 라켓 코드 복사」를 누른 뒤 「셔틀릭스 배경화면」 앱에 붙여넣고 「적용」을 눌러 주세요. 앱이 없다면 「⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기」로 설치해 주세요.';
   }
 
   /* 안드로이드 브라우저에서만 자동으로 한 번 시도합니다(PC 미리보기에서는 소리 없이 대기). */
