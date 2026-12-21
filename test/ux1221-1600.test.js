@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1221-1600.test.js — bm-v1.211.0 (2026-12-21 16:00)
+ * test/ux1221-1600.test.js — bm-v1.212.0 (2026-12-21 16:00)
  *
  *   ① 배드민턴 AI › '스매시 수비 · 블로킹 & 리프트'(SMASH_DEFENSE / smashDefenseGuide)
  *      · 약점·메모·훈련계획에 수비·리시브·블로킹·블록·리프트·스매시 키워드가 있으면 weak/note/plan,
@@ -22,8 +22,8 @@
  *   ④ 진단 — base·prevent 기본 카드는 진단 줄을 늘리지 않고 카드로만, 키워드·통증·급성은 진단 줄
  *   ⑤ 보존 — bm-v1.209.0~bm-v1.208.0 기능(친구 코드 초대 줄·모달 Esc 가드·104품목·heart-rpc-v1.208-all.sql) 유지
  *   ⑥ 근거·안전 — DOI·PMID 명시, 실존 선수 이름·시트 ID 없음, 화면에 통계 기호 없음, 같은 입력이면 같은 결과
- *   ⑦ 버전 — sw bm-v1.211.0 · app/push v1.211.0 · 3D REV 1.211.0 · styles.css?v=20261221-4 ·
- *      TWA 1.211.0(205) · README · 테스트 목록 · verify-v1210.py
+ *   ⑦ 버전 — sw bm-v1.212.0 · app/push v1.212.0 · 3D REV 1.212.0 · styles.css?v=20261222-1 ·
+ *      TWA 1.212.0(205) · README · 테스트 목록 · verify-v1210.py
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -662,20 +662,20 @@
     includes(py, 'nocache=210', '라이브 캐시 키');
   });
 
-  test('v1.211.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
+  test('v1.212.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.211.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.211.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.211.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.211.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.212.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.212.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.212.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.212.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261221-4', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261222-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.211.0', 'TWA 이름');
-    eq(twa.appVersion, '1.211.0', 'TWA 버전');
-    eq(twa.appVersionCode, 206, 'TWA 코드(205 유지)');
-    includes(readRoot('README.md'), 'bm-v1.211.0', 'README');
+    eq(twa.appVersionName, '1.212.0', 'TWA 이름');
+    eq(twa.appVersion, '1.212.0', 'TWA 버전');
+    eq(twa.appVersionCode, 207, 'TWA 코드(205 유지)');
+    includes(readRoot('README.md'), 'bm-v1.212.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1221-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

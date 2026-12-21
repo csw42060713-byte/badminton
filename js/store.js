@@ -2121,6 +2121,8 @@
         if (String(post.userKey || '') === String(me)) return { ok: false, reason: 'mine' };
         if (!D.isGroupRoom(state.idx, key)) return { ok: false, reason: 'notfound' };
         var st = D.meetStatus(state.idx, post, me);
+        /* 2026-12-22 (Day 33) — 일시가 지난 모집에는 참여 신청을 받지 않습니다(화면 단추는 이미 잠김 + 행동도 막음) */
+        if (st.ended) return { ok: false, reason: 'ended' };
         if (st.closed) return { ok: false, reason: 'closed' };
         if (st.me.status === D.GUEST.pending || st.me.status === D.GUEST.accept) {
           return { ok: false, reason: st.me.status === D.GUEST.accept ? 'accepted' : 'pending', status: st.me.status };
@@ -2159,6 +2161,10 @@
         var st = D.guestState(state.idx, postId, applicant);
         if (st.status !== D.GUEST.pending) {
           return { ok: false, reason: 'done', status: st.status || '' };
+        }
+        if (accept && D.meetStatus(state.idx, post, me).ended) {
+          /* 2026-12-22 (Day 33) — 일시가 지난 모집의 신청은 더 이상 수락하지 않습니다 */
+          return { ok: false, reason: 'ended' };
         }
         if (accept && D.meetStatus(state.idx, post, me).closed) {
           /* 2026-12-10 12:00 점검 — 정원이 차서 막힌 것과 글쓴이가 직접 끝낸 것을 다른 말로 */
@@ -2287,6 +2293,9 @@
         if (!D.canChatWith(state.idx, state.me.key, otherKey)) return { ok: false, reason: 'not_allowed' };
         var text = D.apptText(appt || {});
         if (!text) return { ok: false, reason: 'empty' };
+        /* 2026-12-22 (Day 33) — 이미 지난 날짜·시간으로는 약속 카드를 보내지 않습니다 */
+        var apCheck = D.apptParse(text);
+        if (apCheck && D.apptPast(apCheck)) return { ok: false, reason: 'past' };
         if (!tryLock('chat:' + roomId, 450)) return { ok: false, reason: 'locked' };
         var entity = meEntity({
           type: '매칭채팅', id: U.uid(), clientId: U.clientId(), nick: state.me.nick,
@@ -2310,6 +2319,18 @@
         if (!D.canChatWith(state.idx, state.me.key, otherKey)) return { ok: false, reason: 'not_allowed' };
         var text = D.apptReplyText(cardId, kind === 'adjust' ? 'adjust' : 'ok');
         if (!text) return { ok: false, reason: 'empty' };
+        /* 2026-12-22 (Day 33) — 이미 지난 약속 카드에는 답하지 않습니다 */
+        var pastCard = false;
+        var apThreads = state.data.threads || [];
+        for (var ti = 0; ti < apThreads.length && !pastCard; ti++) {
+          if (String(apThreads[ti].roomId) !== String(roomId)) continue;
+          var apMsgs = apThreads[ti].messages || [];
+          for (var mi = 0; mi < apMsgs.length; mi++) {
+            var apCard = D.apptParse(apMsgs[mi] && apMsgs[mi].text);
+            if (apCard && apCard.id === String(cardId)) { if (D.apptPast(apCard)) pastCard = true; break; }
+          }
+        }
+        if (pastCard) return { ok: false, reason: 'past' };
         if (!tryLock('chat:' + roomId, 450)) return { ok: false, reason: 'locked' };
         pushRow(meEntity({
           type: '매칭채팅', id: U.uid(), clientId: U.clientId(), nick: state.me.nick,

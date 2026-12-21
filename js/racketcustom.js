@@ -6108,7 +6108,7 @@
       '<div class="rkwp__links">' +
         /* bm-v1.189.0 — 앱이 안 열리는 기기의 마지막 길: 코드를 복사해 배경화면 앱에서 붙여넣기 */
         '<button type="button" class="rkwp__link rkwp__link--code" aria-label="라켓 코드 복사 (배경화면 앱에 붙여넣기)" title="라켓 코드를 복사해 「셔틀릭스 배경화면」 앱에 붙여넣어요"' + (wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper-code="1">라켓 코드 복사</button>' +
-        /* bm-v1.211.0 — 배경화면 앱(v2)을 바로 받을 수 있는 링크(안드로이드 웹에서만) */
+        /* bm-v1.211.0 — 배경화면 앱(v2.1)을 바로 받을 수 있는 링크(안드로이드 웹에서만) */
         '<a class="rkwp__link rkwp__link--apk"' + (wpAndroid && !wpInApp ? '' : ' hidden') +
           ' href="' + apkUrl + '" target="_blank" rel="noopener">배경화면 앱 받기</a>' +
         '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +

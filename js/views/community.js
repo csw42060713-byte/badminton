@@ -397,6 +397,8 @@
     /* 2026-12-11 12:00 점검 — 일시가 이미 지난 모집은 '종료' 배지 + 흐림으로 진행 중인 글과 나눕니다.
      *  정원 마감·직접 마감(마감 배지)이 이미 있으면 그 표시를 그대로 둡니다. */
     var ended = !!st.ended && !st.closed;
+    /* 2026-12-22 (Day 33) — 일시가 지난 모집은 답하지 않은 신청을 활성 개수에서 빼고 '지난 기록'으로만 남깁니다 */
+    var pendOpen = st.ended ? 0 : st.pending.length;
     var joined = (state.data.threads || []).some(function (t) {
       return t.kind === 'group' && String(t.roomId) === String(p.id);
     });
@@ -424,11 +426,11 @@
         ? '<p class="vite__row vite__row--cap">' + UI.icon('users') + '<span>' + U.esc(capLine) + '</span>' +
           (mine && (st.members.length || st.pending.length)
             ? '<button type="button" class="linkbtn vite__members" data-vite-members="' + U.esc(p.id) + '"' +
-              ' aria-label="참여자 명단·받은 신청 보기">' + (st.pending.length ? '신청 ' + st.pending.length + '건 · 명단' : '명단 보기') + '</button>'
+              ' aria-label="참여자 명단·받은 신청 보기">' + (pendOpen ? '신청 ' + pendOpen + '건 · 명단' : '명단 보기') + '</button>'
             : '') + '</p>'
         : '') +
-      (mine && !capLine && st.pending.length
-        ? '<p class="vite__row vite__row--cap">' + UI.icon('mail') + '<span>신청 ' + st.pending.length + '건</span>' +
+      (mine && !capLine && pendOpen
+        ? '<p class="vite__row vite__row--cap">' + UI.icon('mail') + '<span>신청 ' + pendOpen + '건</span>' +
           '<button type="button" class="linkbtn vite__members" data-vite-members="' + U.esc(p.id) + '">명단 보기</button></p>'
         : '') +
       '</div>' +
@@ -513,18 +515,29 @@
     }).join('');
     var pending = st.pending.map(function (it) {
       var p2 = UI.person(state, it.key);
-      return '<li class="members__req" data-guest-apply="' + U.esc(it.applyId) + '">' +
+      return '<li class="members__req' + (st.ended ? ' members__req--ended' : '') + '" data-guest-apply="' + U.esc(it.applyId) + '">' +
         '<div class="members__req-top">' + UI.avatar(p2, 34) +
         '<span><strong>' + U.esc(it.nick || p2.nick) + '</strong>' +
         '<small>' + U.esc([it.level || p2.level, it.style].filter(Boolean).join(' · ') || '대기 중') + '</small></span>' +
         '<em class="members__req-day">' + U.esc(U.timeAgo(it.applyAt || it.at) || '방금') + '</em></div>' +
         (it.note ? '<p class="members__req-note">' + U.esc(it.note) + '</p>'
           : '<p class="members__req-note members__req-note--none">한마디 없이 신청했어요.</p>') +
-        '<div class="row gap8 members__req-act">' +
-        '<button type="button" class="btn btn--ghost btn--sm grow" data-guest-reject="' + U.esc(it.applyId) + '">거절</button>' +
-        '<button type="button" class="btn btn--primary btn--sm grow" data-guest-accept="' + U.esc(it.applyId) + '">수락</button>' +
-        '</div></li>';
+        /* 2026-12-22 (Day 33) — 일시가 지난 모집의 신청은 수락/거절 단추를 살려 두지 않고 지난 기록으로 보여 줍니다 */
+        (st.ended
+          ? '<p class="members__req-ended" data-guest-ended="1">' + UI.icon('clock') + '지난 모집 · 답하지 않은 신청이에요</p>'
+          : '<div class="row gap8 members__req-act">' +
+            '<button type="button" class="btn btn--ghost btn--sm grow" data-guest-reject="' + U.esc(it.applyId) + '">거절</button>' +
+            '<button type="button" class="btn btn--primary btn--sm grow" data-guest-accept="' + U.esc(it.applyId) + '">수락</button>' +
+            '</div>') +
+        '</li>';
     }).join('');
+    /* 일시가 지난 모집은 답하지 않은 신청을 활성 개수(대기)에서 빼고, 지난 신청으로 구역 이름을 바꿉니다 */
+    var pendOpen = st.ended ? 0 : st.pending.length;
+    var pendHead = st.ended
+      ? (st.pending.length
+        ? UI.icon('mail') + '지난 모집의 신청 <b>' + st.pending.length + '건</b>'
+        : UI.icon('mail') + '받은 게스트 신청 <b>0건</b>')
+      : UI.icon('mail') + '받은 게스트 신청 <b>' + st.pending.length + '건</b>';
     var body = '<div class="members">' +
       '<p class="members__t">' + UI.icon('users') + '참여자 <b>' + st.count + '명</b>' +
       (st.cap ? ' · 정원 ' + st.cap + '명' : '') +
@@ -532,10 +545,10 @@
         : (st.ended ? ' · <b>' + U.esc(D.MEET.endedLabel) + '</b>' : '')) + '</p>' +
       /* 2026-12-10 12:00 점검 — '참여자 1명'이 곧 '글쓴이 한 명'임을 바로 아래에 풀어 씁니다 */
       '<p class="members__sub">글쓴이 1명 + 수락한 게스트 <b>' + st.guests + '명</b>' +
-      (st.pending.length ? ' · 답 기다리는 신청 ' + st.pending.length + '건' : '') + '</p>' +
+      (pendOpen ? ' · 답 기다리는 신청 ' + pendOpen + '건' : '') + '</p>' +
       (rows ? '<ul class="members__list">' + rows + '</ul>' : '') +
       (st.guests ? '' : '<p class="members__empty">아직 수락한 게스트가 없어요. 받은 신청을 수락하면 여기에 함께 보여요.</p>') +
-      '<p class="members__t members__t--sec">' + UI.icon('mail') + '받은 게스트 신청 <b>' + st.pending.length + '건</b></p>' +
+      '<p class="members__t members__t--sec">' + pendHead + '</p>' +
       (pending ? '<ul class="members__list members__list--req">' + pending + '</ul>'
         /* 2026-12-14 아침 점검 ① — 종료된 글에는 미래형 안내('정원이 차면 …') 대신 지난 모집임을 알립니다 */
         : '<p class="members__empty">' + (st.ended
@@ -632,6 +645,7 @@
             ev.preventDefault();
             var okRes = ctx.actions.respondGuest(okBtn.getAttribute('data-guest-accept'), true);
             if (okRes && okRes.ok) { UI.toast('수락했어요 · 단체방에서 인사해 보세요'); UI.haptic(12); }
+            else if (okRes && okRes.reason === 'ended') UI.toast('일시가 지난 모집이에요 · 신청을 수락할 수 없어요', 'error');
             else if (okRes && okRes.reason === 'full') UI.toast('정원이 다 찼어요. 한 명이 나가면 다시 수락할 수 있어요', 'error');
             else if (okRes && okRes.reason === 'closed') UI.toast('마감한 모집이에요 · 다시 열면 수락할 수 있어요', 'error');
             else if (okRes && okRes.reason === 'done') UI.toast('이미 답한 신청이에요');
@@ -693,6 +707,7 @@
           }
           if (res && res.reason === 'pending') UI.toast('이미 신청했어요 · 글쓴이의 답을 기다리는 중이에요');
           else if (res && res.reason === 'accepted') UI.toast('이미 수락된 신청이에요 · 단체방으로 들어가세요');
+          else if (res && res.reason === 'ended') UI.toast('일시가 지난 모집이에요 · 참여 신청을 받지 않아요', 'error');
           else if (res && res.reason === 'closed') UI.toast('정원이 다 찼어요', 'error');
           else if (res && res.reason === 'mine') UI.toast('내 글에는 신청할 수 없어요');
           else if (res && res.reason === 'no_login') UI.toast('로그인하면 참여 신청을 보낼 수 있어요', 'error');
