@@ -290,7 +290,7 @@
         UI.icon('users') + '<span>' + U.esc(capTxt) + '</span>' +
         (st.closed ? '<b class="dm__meetbar-b">' + U.esc(D.MEET.closedLabel) + '</b>' : '') +
         (ended ? '<b class="dm__meetbar-b dm__meetbar-b--ended">' + U.esc(D.MEET.endedLabel) + '</b>' : '') +
-        (mine && st.pending.length ? '<b class="dm__meetbar-n">신청 ' + st.pending.length + '건</b>' : '') +
+        (mine && !ended && st.pending.length ? '<b class="dm__meetbar-n">신청 ' + st.pending.length + '건</b>' : '') +
         (post ? '<button type="button" class="linkbtn dm__meetbar-m" data-vite-members="' + U.esc(postId) + '">명단</button>' : '') +
         '</div>';
     }
@@ -353,12 +353,17 @@
   function apptCardHtml(m, ap, mine, answers, otherKey) {
     var ans = (answers && answers[ap.id]) || null;
     var when = D.apptWhen(ap.date, ap.time);
+    /* 2026-12-22 (Day 33) — 이미 지난 약속 카드는 '좋아요 / 시간 조정' 버튼을 살려 두지 않고 지난 약속으로 구분합니다 */
+    var past = !ans && D.apptPast(ap);
     var footer;
     if (ans) {
       var who = String(ans.by) === String((answers && answers.__me) || '') ? '내가' : '상대가';
       footer = '<p class="aptcard__st' + (ans.kind === 'ok' ? ' is-ok' : '') + '">' +
         (ans.kind === 'ok' ? '✅ 약속 확정' : '🕗 시간 조정 제안') +
         '<span>' + U.esc(who + (ans.kind === 'ok' ? ' 좋아요' : ' 조정 제안')) + '</span></p>';
+    } else if (past) {
+      footer = '<p class="aptcard__st is-past">🕘 지난 약속' +
+        '<span>' + (mine ? '답을 받지 못한 채 지났어요' : '답을 보낼 수 없어요') + '</span></p>';
     } else if (mine) {
       footer = '<p class="aptcard__st">답을 기다리는 중</p>';
     } else {
@@ -368,7 +373,7 @@
         ' data-apt-gym="' + U.esc(ap.gym) + '" data-apt-date="' + U.esc(ap.date) + '" data-apt-time="' + U.esc(ap.time) + '">시간 조정</button>' +
         '</div>';
     }
-    return '<div class="aptcard' + (mine ? ' is-me' : '') + '" data-apt-card="' + U.esc(ap.id) + '">' +
+    return '<div class="aptcard' + (mine ? ' is-me' : '') + (past ? ' aptcard--past' : '') + '" data-apt-card="' + U.esc(ap.id) + '">' +
       '<p class="aptcard__k">📅 코트 약속</p>' +
       '<p class="aptcard__gym">' + U.esc(ap.gym) + '</p>' +
       '<p class="aptcard__when">' + U.esc(when) + '</p>' +
@@ -386,7 +391,8 @@
     return out;
   }
 
-  /* 다음에 열 약속 시트의 기본값 — 마지막으로 보낸 약속이나 상대 체육관에서 */
+  /* 다음에 열 약속 시트의 기본값 — 마지막으로 보낸 약속이나 상대 체육관에서
+   *  2026-12-22 (Day 33) — 기본 날짜·시간이 이미 지난 시각이면 다음 날로 미리 놓습니다(지난 약속이 기본값이 되지 않게) */
   function apptDefaults(state, otherKey) {
     var me = state.me || {};
     var p = otherKey ? UI.person(state, otherKey) : {};
@@ -396,10 +402,14 @@
       var ap = D.apptParse(m.text);
       if (ap) last = ap;
     });
+    var today = new Date();
+    var date = U.ymd(today);
+    var time = (last && last.time) || '19:00';
+    if (D.apptPast({ date: date, time: time }, today)) date = U.ymd(U.addDays(today, 1));
     return {
       gym: (last && last.gym) || me.club || p.club || '',
-      date: U.ymd(),
-      time: (last && last.time) || '19:00',
+      date: date,
+      time: time,
       note: ''
     };
   }
@@ -541,6 +551,8 @@
           if (!ap.gym) { if (hint) hint.textContent = '체육관 이름을 적어 주세요.'; return; }
           if (!/^\d{4}-\d{2}-\d{2}$/.test(ap.date)) { if (hint) hint.textContent = '날짜를 골라 주세요.'; return; }
           if (!/^\d{2}:\d{2}$/.test(ap.time)) { if (hint) hint.textContent = '시간을 골라 주세요.'; return; }
+          /* 2026-12-22 (Day 33) — 이미 지난 날짜·시간이면 보내지 않고 그 자리에서 바꾸게 안내합니다 */
+          if (D.apptPast(ap)) { if (hint) hint.textContent = '이미 지난 날짜·시간이에요. 날짜나 시간을 바꿔 주세요.'; return; }
           var rid = roomId || state.ui.chatRoom;
           var res = ctx.actions.sendAppt(rid, otherKey, ap);
           if (res && res.ok) {
@@ -550,6 +562,7 @@
             return;
           }
           if (res && res.reason === 'not_allowed') UI.toast('친구이거나 매칭이 성사된 상대와만 약속을 잡을 수 있어요', 'error');
+          else if (res && res.reason === 'past') UI.toast('이미 지난 날짜·시간이에요. 날짜나 시간을 바꿔 주세요', 'error');
           else if (res && res.reason === 'locked') UI.toast('잠시만요, 처리 중이에요');
           else UI.toast('약속 카드를 보내지 못했어요', 'error');
         });
@@ -794,6 +807,7 @@
         var okOther = (okRoom && okRoom.other) || okState.ui.chatOther || '';
         var okRes = ctx.actions.respondAppt(okState.ui.chatRoom, okOther, aptOk.getAttribute('data-apt-ok'), 'ok');
         if (okRes && okRes.ok) { UI.haptic(12); UI.toast('👍 약속 좋아요를 보냈어요'); }
+        else if (okRes && okRes.reason === 'past') UI.toast('이미 지난 약속이에요 · 새 약속을 잡아 주세요', 'error');
         else if (okRes && okRes.reason === 'locked') UI.toast('잠시만요, 처리 중이에요');
         else UI.toast('답을 보내지 못했어요', 'error');
         return;
@@ -856,7 +870,8 @@
             ctx.actions.openChat(gaRoom, '');
             ctx.actions.markChatRead(gaRoom, '');
           }
-        } else if (gaRes && gaRes.reason === 'full') UI.toast('정원이 다 찼어요. 한 명이 나가면 다시 수락할 수 있어요', 'error');
+        } else if (gaRes && gaRes.reason === 'ended') UI.toast('일시가 지난 모집이에요 · 신청을 수락할 수 없어요', 'error');
+        else if (gaRes && gaRes.reason === 'full') UI.toast('정원이 다 찼어요. 한 명이 나가면 다시 수락할 수 있어요', 'error');
         else if (gaRes && gaRes.reason === 'done') UI.toast('이미 답한 신청이에요');
         else if (gaRes && gaRes.reason === 'locked') UI.toast('잠시만요');
         else UI.toast('수락하지 못했어요', 'error');

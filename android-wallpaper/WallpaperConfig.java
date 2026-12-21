@@ -76,6 +76,11 @@ public final class WallpaperConfig {
     public float gripR = 13.6f;
     public int shaftLen = 236;
     public int gripLen = 198;
+    /* v2.1 — 웹앱 BODIES 의 accent · decal · tJoint · cone (3D 쇼룸과 같은 포인트 색·T조인트·콘 길이) */
+    public int accent = 0xFFFF7A2F;
+    public String decal = "slash";
+    public float tJoint = 24f;
+    public float cone = 26f;
 
     public WallpaperConfig() {
     }
@@ -218,13 +223,17 @@ public final class WallpaperConfig {
     public void applyBody() {
         if ("aero".equals(body)) {
             rx = 97f; ry = 119f; hoop = 9.2f; shaftR = 3.4f; gripR = 13.2f; shaftLen = 241; gripLen = 196;
+            accent = 0xFF7FD8FF; decal = "ring"; tJoint = 18f; cone = 22f;
         } else if ("control".equals(body)) {
             rx = 97.5f; ry = 120f; hoop = 9.9f; shaftR = 3.5f; gripR = 13.5f; shaftLen = 231; gripLen = 204;
+            accent = 0xFFF2C14E; decal = "wing"; tJoint = 21f; cone = 26f;
         } else if ("smash".equals(body)) {
             rx = 95f; ry = 118f; hoop = 11.2f; shaftR = 3.8f; gripR = 13.9f; shaftLen = 245; gripLen = 190;
+            accent = 0xFFCFD8E4; decal = "block"; tJoint = 28f; cone = 28f;
         } else {
             body = "power77";
             rx = 98f; ry = 120.5f; hoop = 10.4f; shaftR = 3.6f; gripR = 13.6f; shaftLen = 236; gripLen = 198;
+            accent = 0xFFFF7A2F; decal = "slash"; tJoint = 24f; cone = 26f;
         }
         /* 이름은 웹앱이 보낸 라켓 이름을 그대로 씁니다. 비어 있거나 바디 기본 이름이면
          * 지금 바디 이름으로 맞춥니다(바디만 바꿨을 때 옛 이름이 남지 않게). */

@@ -376,7 +376,8 @@
       var mt = p && p.meet;
       if (!D.meetFilled(mt)) return;
       var v = mt.place ? G().matchVenue(mt.place) : null;
-      list.push({ post: p, meet: mt, venue: v, dist: v ? G().distanceKm(origin, v) : null });
+      /* 2026-12-22 (Day 33) — 일시가 지난 모집은 active 개수('모집 N건' · 카드 배지)에서 빼고 '종료'로 구분합니다 */
+      list.push({ post: p, meet: mt, venue: v, dist: v ? G().distanceKm(origin, v) : null, ended: D.meetEnded(mt) });
     });
     list.sort(function (a, b) { return String(b.post.createdAt || '').localeCompare(String(a.post.createdAt || '')); });
     return list;
@@ -388,6 +389,7 @@
     var mine = !!(p.userKey && meKey && String(p.userKey) === String(meKey));
     var st = D.meetStatus((m.idx || null), p, meKey);
     var closed = !!(st && st.closed);
+    var ended = !!r.ended && !closed;
     /* 2026-12-14 12:00 점검 ① — 모집 글 쓰기에서 고른 급수를 카드에서도 읽게 */
     var meta = [
       mt.level ? '급수 ' + mt.level : '',
@@ -401,14 +403,17 @@
       (r.dist != null ? '<span class="rcard__dist">' + U.esc(G().distLabel(r.dist)) + '</span>' : '') +
       /* 2026-12-10 12:00 점검 — 반경 밖(또는 등록 체육관과 이어지지 않는) 모집 글은 한 눈에 구분되게 */
       (far && r.dist == null ? '<span class="rcard__dist is-unknown">위치 미등록</span>' : '') +
-      (closed ? '<span class="pill pill--closed">마감</span>' : (mine ? '<span class="pill">내 글</span>' : '')) +
+      (closed ? '<span class="pill pill--closed">마감</span>' : (ended ? '<span class="pill pill--ended">' + U.esc(D.MEET.endedLabel) + '</span>' : (mine ? '<span class="pill">내 글</span>' : ''))) +
       '</div>' +
       '<p class="rcard__row">' + UI.icon('clock') + '<span>' + U.esc(mt.when || '일시는 문의해서 정해요') + '</span></p>' +
       (meta ? '<p class="rcard__row">' + UI.icon('users') + '<span>' + U.esc(meta) + '</span></p>' : '') +
       (p.text ? '<p class="rcard__text">' + U.esc(D.tidyDayGap(p.text)) + '</p>' : '') +
       '<div class="rcard__act">' +
-      '<button type="button" class="btn btn--primary btn--sm" data-gym-recruit-open="' + U.esc(p.id) + '">' +
-      (mine ? '단체방 열기' : (closed ? '대기 문의' : '참여 문의')) + '</button>' +
+      (ended && !mine
+        ? '<button type="button" class="btn btn--ghost btn--sm vite__btn--wait" data-gym-recruit-ended="' + U.esc(p.id) + '" disabled aria-disabled="true">' +
+          UI.icon('clock') + U.esc(D.MEET.endedLabel) + '</button>'
+        : '<button type="button" class="btn btn--primary btn--sm" data-gym-recruit-open="' + U.esc(p.id) + '">' +
+          (mine ? '단체방 열기' : (closed ? '대기 문의' : '참여 문의')) + '</button>') +
       (r.venue ? '<button type="button" class="btn btn--ghost btn--sm" data-gym-view="' + U.esc(r.venue.id) + '">지도에서 보기</button>' : '') +
       '</div></article>';
   }
@@ -470,10 +475,24 @@
     var all = recruitsOf(m);
     var inside = all.filter(function (r) { return r.venue && r.dist != null && r.dist <= N().RADIUS_KM; });
     var outside = all.filter(function (r) { return inside.indexOf(r) < 0; });
-    var far = outside.length;
-    var body = inside.length
-      ? '<div class="recruit__list">' + inside.map(function (r) { return recruitCardHtml(r, m); }).join('') + '</div>'
-      : '<p class="recruit__empty">' + UI.icon('bolt') + '<span>반경 5km 안에 올라온 모집 글이 아직 없어요. 첫 모집 글을 올려 보세요.</span></p>';
+    /* 2026-12-22 (Day 33) — active 모집과 지난 모집을 갈라, 개수('반경 5km 안 모집 N건')에는 active 만 세고
+     * 지난 모집은 접어 둔 '지난 모집 N건'으로 남깁니다 */
+    var insideOpen = inside.filter(function (r) { return !r.ended; });
+    var insidePast = inside.filter(function (r) { return r.ended; });
+    var outsideOpen = outside.filter(function (r) { return !r.ended; });
+    var far = outsideOpen.length;
+    var body = insideOpen.length
+      ? '<div class="recruit__list">' + insideOpen.map(function (r) { return recruitCardHtml(r, m); }).join('') + '</div>'
+      : (insidePast.length
+        ? '<p class="recruit__empty">' + UI.icon('bolt') + '<span>지금 모집 중인 글이 없어요. 첫 모집 글을 올려 보세요.</span></p>'
+        : '<p class="recruit__empty">' + UI.icon('bolt') + '<span>반경 5km 안에 올라온 모집 글이 아직 없어요. 첫 모집 글을 올려 보세요.</span></p>');
+    /* 지난 모집 — 지우지 않고 접어 둔 '지난 기록'으로 남깁니다 */
+    var pastHtml = insidePast.length
+      ? '<details class="recruit__past" data-recruit-past>' +
+        '<summary>지난 모집 ' + insidePast.length + '건</summary>' +
+        '<div class="recruit__list recruit__list--past">' +
+        insidePast.map(function (r) { return recruitCardHtml(r, m); }).join('') + '</div></details>'
+      : '';
     /* 2026-12-10 12:00 점검 — '그 밖 N건'을 숫자로만 두지 않고, 그 자리에서 펼쳐 봅니다.
      *  (커뮤니티 탭으로 나가지 않아도 반경 밖 모집을 확인하고 그 글의 방으로 바로 들어감) */
     var farHtml = '';
@@ -485,18 +504,18 @@
         (m.farOpen
           ? '<p class="recruit__farhead">반경 5km 밖 모집 · 가까운 곳부터 보여요</p>' +
             '<div class="recruit__list recruit__list--far" data-recruit-far>' +
-            outside.map(function (r) { return recruitCardHtml(r, m, true); }).join('') + '</div>'
+            outsideOpen.map(function (r) { return recruitCardHtml(r, m, true); }).join('') + '</div>'
           : '');
     }
     return '<section class="recruit" data-gymrecruit>' +
       '<div class="recruit__head"><h3>' + UI.icon('bolt') + '지도 안 게스트 모집</h3>' +
       '<button type="button" class="btn btn--primary btn--sm recruit__new" data-gym-recruit-new>' +
       (m.recruitOpen ? '닫기' : '모집 글 쓰기') + '</button></div>' +
-      '<p class="recruit__sum" data-recruit-sum>반경 5km 안 모집 <b>' + inside.length + '건</b>' +
-      (far ? ' · 그 밖 ' + far + '건' : '') + '</p>' +
+      '<p class="recruit__sum" data-recruit-sum>반경 5km 안 모집 <b>' + insideOpen.length + '건</b>' +
+      (far ? ' · 그 밖 ' + far + '건' : '') +
+      (insidePast.length ? ' · 지난 모집 ' + insidePast.length + '건' : '') + '</p>' +
       (m.recruitOpen ? recruitFormHtml(m) : '') +
-      body +
-      farHtml + '</section>';
+      body + pastHtml + farHtml + '</section>';
   }
 
   function segHtml(m) {
@@ -901,8 +920,8 @@
     }).join('');
     var myGym = m.club ? G().matchVenue(m.club) : null;
     if (myGym && myGym.id === v.id) tags = '<span class="pill">내 주 체육관</span>' + tags;
-    /* 이 체육관의 모집 글 수 — 카드에서 바로 모집을 열 수 있게 */
-    var recCount = recruitsOf(m).filter(function (r) { return r.venue && r.venue.id === v.id; }).length;
+    /* 이 체육관의 모집 글 수 — 카드에서 바로 모집을 열 수 있게 (일시가 지난 글은 빼고 셉니다) */
+    var recCount = recruitsOf(m).filter(function (r) { return !r.ended && r.venue && r.venue.id === v.id; }).length;
     if (recCount) tags = '<span class="pill pill--live">모집 ' + recCount + '</span>' + tags;
     return '<article class="gymcard' + (fav ? ' is-fav' : '') + (m.focus === v.id ? ' is-focus' : '') + '" data-gym-card="' + U.esc(v.id) + '">' +
       '<div class="gymcard__head">' +
@@ -1740,6 +1759,11 @@
     if (!st || !st.me || !st.me.key) { UI.toast('로그인하면 단체방에서 대화할 수 있어요', 'error'); return; }
     var post = ((st.data && st.data.posts) || []).filter(function (x) { return String(x.id) === String(id); })[0];
     if (!post) { UI.toast('모집 글을 찾지 못했어요', 'error'); return; }
+    /* 2026-12-22 (Day 33) — 일시가 지난 모집 글은 다른 사람은 열지 않고 지난 모집임을 알립니다(글쓴이는 단체방을 열 수 있음) */
+    if (post.meet && D.meetEnded(post.meet) && String(post.userKey || '') !== String(st.me.key)) {
+      UI.toast('일시가 지난 모집이에요 · 참여 신청을 받지 않아요');
+      return;
+    }
     var mine = String(post.userKey || '') === String(st.me.key);
     var draft = '';
     if (!mine) {

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1221-2300.test.js — bm-v1.211.0 (2026-12-21 23:30 · 긴급 UX/버그 수정)
+ * test/ux1221-2300.test.js — bm-v1.212.0 (2026-12-21 23:30 · 긴급 UX/버그 수정)
  *
  *   승우 님 제보: "바탕화면창이 안 떠" · "웹에서 누르는 버튼이 없어"
  *     1) 커스텀 라켓 시트 — 폰 바탕화면 카드를 '저장·공유' 접힘 안에서 꺼내
@@ -9,9 +9,9 @@
  *     2) [data-rk-wallpaper] 안내 — 앱 밖(웹)에서는 intent:// 를 쏜 것만으로 성공처럼 말하지 않고
  *        "배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요".
  *     3) wp.html — 새 앱 스킴 shuttlixwp:// + intent(scheme=shuttlixwp, package=com.shuttlix.wallpaper),
- *        「라켓 코드 복사」 버튼(성공 피드백), 「배경화면 앱(v2) 받기」 링크, 옛 shuttlix:// 보조 안내, XSS 방지.
- *     4) 버전 동기화 — sw bm-v1.211.0 · app/push v1.211.0 · 3D REV 1.211.0 ·
- *        styles.css?v=20261221-4 · TWA 1.211.0(206) · README · 테스트 목록.
+ *        「라켓 코드 복사」 버튼(성공 피드백), 「배경화면 앱(v2.1) 받기」 링크, 옛 shuttlix:// 보조 안내, XSS 방지.
+ *     4) 버전 동기화 — sw bm-v1.212.0 · app/push v1.212.0 · 3D REV 1.212.0 ·
+ *        styles.css?v=20261222-1 · TWA 1.212.0(207) · README · 테스트 목록.
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -32,7 +32,7 @@
   function RC() { return BM.racketcustom; }
   function countOf(s, needle) { return String(s).split(needle).length - 1; }
 
-  var APK_URL = 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view';
+  var APK_URL = 'https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view';
 
   function stateOf(custom) {
     var me = {
@@ -118,7 +118,7 @@
       var apkTag = (html.match(/<a[^>]*rkwp__link--apk[^>]*>/) || [''])[0];
       ok(apkTag.length > 0, '앱 받기 링크');
       excludes(apkTag, 'hidden', '안드로이드 웹에서 앱 받기 링크 보임');
-      includes(apkTag, APK_URL, '배경화면 앱(v2) 받기 주소');
+      includes(apkTag, APK_URL, '배경화면 앱(v2.1) 받기 주소');
       includes(html, '배경화면 앱 받기', '링크 이름');
       includes(html, 'rkwp__links', '링크 줄');
     });
@@ -184,7 +184,7 @@
     excludes(wp, "var scheme = 'shuttlix://wallpaper", '옛 스킴이 주소가 되지 않는다');
   });
 
-  test('12-21 23시 wp.html: 「라켓 코드 복사」 버튼·성공 피드백 · 「배경화면 앱(v2) 받기」 링크', function () {
+  test('12-21 23시 wp.html: 「라켓 코드 복사」 버튼·성공 피드백 · 「배경화면 앱(v2.1) 받기」 링크', function () {
     if (!hasNode) return;
     var wp = readRoot('wp.html');
     includes(wp, 'id="copy"', '코드 복사 버튼');
@@ -195,8 +195,8 @@
     includes(wp, "copyok.textContent", '복사 성공 피드백(textContent)');
     includes(wp, '라켓 코드를 복사했어요', '성공 문구');
     includes(wp, 'id="apk"', '앱 받기 링크');
-    includes(wp, APK_URL, '배경화면 앱(v2) 받기 주소');
-    includes(wp, '셔틀릭스 배경화면 앱(v2) 받기', '링크 이름');
+    includes(wp, APK_URL, '배경화면 앱(v2.1) 받기 주소');
+    includes(wp, '셔틀릭스 배경화면 앱(v2.1) 받기', '링크 이름');
     includes(wp, 'rel="noopener"', '새 창 noopener');
   });
 
@@ -220,19 +220,19 @@
 
   test('12-21 23시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.211.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.211.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.211.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.211.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261221-4', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.212.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.212.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.212.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.212.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-1', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.211.0', 'TWA 버전');
-    eq(twa.appVersionCode, 206, 'TWA 버전 코드(205 + 1)');
-    eq(twa.appVersion, '1.211.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.211.0', 'README');
+    eq(twa.appVersionName, '1.212.0', 'TWA 버전');
+    eq(twa.appVersionCode, 207, 'TWA 버전 코드(205 + 1)');
+    eq(twa.appVersion, '1.212.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.212.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1221-2300.test.js'", '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261221-4', '서비스워커 이력');
+    includes(readRoot('sw.js'), 'v=20261222-1', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '이전 버전 VERSION 없음');
   });
 

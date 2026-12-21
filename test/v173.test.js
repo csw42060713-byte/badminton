@@ -384,7 +384,9 @@
   test('v1.73 약속: 성사된 상대에게만 보낼 수 있고, 응답이 대화에 남는다', function () {
     return storeWith([]).then(function (store) {
       var room = 'v173match';
-      var res = store.actions.sendAppt(room, PEER, { gym: '나래울체육관', date: '2026-11-27', time: '19:00', note: '한 게임' });
+      /* 2026-12-22 (Day 33) — 약속 날짜는 오늘 기준 앞날이어야 살아 있는 카드로 남습니다 */
+      var FUT = U.ymd(U.addDays(new Date(), 7));
+      var res = store.actions.sendAppt(room, PEER, { gym: '나래울체육관', date: FUT, time: '19:00', note: '한 게임' });
       ok(res.ok, '친구·매칭 상대에게 보냄');
       ok(res.card && res.card.gym === '나래울체육관', '보낸 카드 돌려줌');
       var row = store.state.rows.map(function (r) { return Array.isArray(r) ? D.fromRow(r) : r; })
@@ -393,9 +395,11 @@
       eq(row.target, PEER, '상대');
       eq(row.userKey, ME, '보낸 사람');
       ok(D.apptParse(row.text), '글에 카드 표시');
-      eq(store.actions.sendAppt(room, PEER, { gym: '', date: '2026-11-27', time: '19:00' }).reason, 'empty', '빈 체육관 거절');
-      eq(store.actions.sendAppt(room, 'u_v173_stranger', { gym: '코트', date: '2026-11-27', time: '19:00' }).reason,
+      eq(store.actions.sendAppt(room, PEER, { gym: '', date: FUT, time: '19:00' }).reason, 'empty', '빈 체육관 거절');
+      eq(store.actions.sendAppt(room, 'u_v173_stranger', { gym: '코트', date: FUT, time: '19:00' }).reason,
         'not_allowed', '모르는 사람에게는 못 보냄');
+      eq(store.actions.sendAppt(room, PEER, { gym: '코트', date: '2026-11-27', time: '19:00' }).reason,
+        'past', '이미 지난 날짜의 약속은 보내지 않음');
 
       var ans = store.actions.respondAppt(room, PEER, res.card.id, 'ok');
       store.state.locks = {};
@@ -415,8 +419,10 @@
   });
 
   test('v1.73 약속: 대화방에 📅 약속 잡기 버튼과 카드(좋아요·시간 조정)가 그려진다', function () {
+    /* 2026-12-22 (Day 33) — 앞날 약속이어야 좋아요/시간 조정 단추가 살아 있습니다 */
+    var FUT = U.ymd(U.addDays(new Date(), 7));
     var msgs = [
-      { id: 'c1', userKey: PEER, nick: '콕집사', text: D.apptText({ id: 'p9', gym: '나래울체육관', date: '2026-11-27', time: '19:00', note: '한 게임' }),
+      { id: 'c1', userKey: PEER, nick: '콕집사', text: D.apptText({ id: 'p9', gym: '나래울체육관', date: FUT, time: '19:00', note: '한 게임' }),
         createdAt: '2026-11-25 09:00:00' }
     ];
     var state = {
@@ -437,7 +443,7 @@
     includes(html, '약속 잡기', '버튼 이름');
     includes(html, 'aptcard', '약속 카드');
     includes(html, '나래울체육관', '체육관');
-    includes(html, '11월 27일 (금) 19:00', '날짜·시간');
+    includes(html, D.apptWhen(FUT, '19:00'), '날짜·시간');
     includes(html, 'data-apt-ok="p9"', '좋아요 1탭');
     includes(html, 'data-apt-adjust="p9"', '시간 조정 1탭');
     includes(html, 'data-apt-gym="나래울체육관"', '조정할 때 값 채우기');
@@ -451,7 +457,7 @@
     excludes(html2, 'data-apt-ok="p9"', '확정 뒤에는 버튼이 없다');
 
     /* 내가 보낸 카드는 답을 기다리는 중 */
-    var mine = [{ id: 'c3', userKey: ME, text: D.apptText({ id: 'p10', gym: '코트', date: '2026-11-28', time: '10:00' }), createdAt: '2026-11-25 09:10:00' }];
+    var mine = [{ id: 'c3', userKey: ME, text: D.apptText({ id: 'p10', gym: '코트', date: FUT, time: '10:00' }), createdAt: '2026-11-25 09:10:00' }];
     state.data.threads[0].messages = mine;
     includes(BM.views.chat.roomHtml(state), '답을 기다리는 중', '기다리는 중');
   });
@@ -616,13 +622,13 @@
 
   test('v1.73 버전: sw · app · 스타일 캐시 · TWA · README · 테스트 목록이 함께', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.211.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.211.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261221-4', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.212.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.212.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.211.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.211.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 206, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.212.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.212.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 207, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.74.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v173.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'bm-v1.74.0', swIconCheck(readRoot('sw.js')));

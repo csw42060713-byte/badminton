@@ -13,7 +13,7 @@
      ⑤ 「라켓 코드 복사」 클릭 → 복사 안내 토스트
   D) PC(데스크톱 UA) — 웹에서도 주 단추는 hidden 없이 보이고, 누르면 안드로이드 앱 설치 안내
   E) wp.html?c=…&tap=smash — shuttlixwp:// + intent(scheme=shuttlixwp, package=com.shuttlix.wallpaper) ·
-     「라켓 코드 복사」 클릭 → 클립보드에 c 값 · 성공 피드백 · 「배경화면 앱(v2) 받기」 링크 ·
+     「라켓 코드 복사」 클릭 → 클립보드에 c 값 · 성공 피드백 · 「배경화면 앱(v2.1) 받기」 링크 ·
      옛 shuttlix:// 보조 안내 · 자동 시도 실패 뒤(textContent) 안내 전환 · XSS 무해
   F) 캡처(390) — live-1221-211-racket-wp-btn · live-1221-211-wp-html (320은 -320 짝)
 
@@ -49,7 +49,7 @@ os.makedirs(OUT, exist_ok=True)
 
 ANDROID_UA = ('Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
-APK_URL = 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view'
+APK_URL = 'https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view'
 HONEST_TOAST = '배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요'
 CFG_JSON = json.dumps({
     'body': 'power77', 'frame': 'matte', 'frameColor': '#23272b', 'string': 'lime',
@@ -300,7 +300,7 @@ with sync_playwright() as p:
             wpNew: wp.indexOf('shuttlixwp://wallpaper') >= 0 && wp.indexOf('intent://wallpaper') >= 0
                   && wp.indexOf('package=com.shuttlix.wallpaper') >= 0,
             wpCopy: wp.indexOf('라켓 코드 복사') >= 0,
-            wpApk: wp.indexOf('1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp') >= 0
+            wpApk: wp.indexOf('11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh') >= 0
           };
         }""")
         check('%d ⓪ sw.js VERSION = bm-v1.211.0' % W, ver.get('sw') == 'bm-v1.211.0', ver.get('sw'))
@@ -312,7 +312,7 @@ with sync_playwright() as p:
         check('%d ⓪ TWA 1.211.0(206)' % W,
               ver.get('twaName') == '1.211.0' and ver.get('twaCode') == 206,
               {'name': ver.get('twaName'), 'code': ver.get('twaCode')})
-        check('%d ⓪ 배포된 wp.html 이 shuttlixwp + intent + 코드 복사 + 앱(v2) 링크' % W,
+        check('%d ⓪ 배포된 wp.html 이 shuttlixwp + intent + 코드 복사 + 앱(v2.1) 링크' % W,
               ver.get('wpNew') and ver.get('wpCopy') and ver.get('wpApk'),
               {'new': ver.get('wpNew'), 'copy': ver.get('wpCopy'), 'apk': ver.get('wpApk')})
         if IS_LIVE:
@@ -441,8 +441,8 @@ with sync_playwright() as p:
         check('%d E 옛 shuttlix:// 보조 길(옛 앱 패키지 intent)이 남아 있다' % W,
               ('scheme=shuttlix;package=io.github.csw42060713_byte.badminton;' in wp.get('oldHref', '')),
               wp.get('oldHref')[:220])
-        check('%d E 「셔틀릭스 배경화면 앱(v2) 받기」 링크 = Drive 주소' % W,
-              wp.get('apkHref') == APK_URL and '배경화면 앱(v2) 받기' in wp.get('apkText', ''),
+        check('%d E 「셔틀릭스 배경화면 앱(v2.1) 받기」 링크 = Drive 주소' % W,
+              wp.get('apkHref') == APK_URL and '배경화면 앱(v2.1) 받기' in wp.get('apkText', ''),
               {'href': wp.get('apkHref'), 'text': wp.get('apkText')})
         check('%d E 「📋 라켓 코드 복사」 버튼이 보인다' % W,
               '라켓 코드 복사' in wp.get('copyText', ''), wp.get('copyText'))
@@ -470,9 +470,9 @@ with sync_playwright() as p:
                                           'got': (cp.get('clip') or '')[:60], 'err': cp.get('err')})
         pg.wait_for_timeout(1700)
         missed = pg.evaluate("() => ({ title: document.getElementById('title').textContent.trim(), desc: document.getElementById('desc').textContent })")
-        check('%d E 앱이 안 열리면 안내 문구로 바뀐다(textContent) — 라켓 코드 복사·앱(v2) 받기 안내' % W,
+        check('%d E 앱이 안 열리면 안내 문구로 바뀐다(textContent) — 라켓 코드 복사·앱(v2.1) 받기 안내' % W,
               missed.get('title') == '앱에서 열리지 않았어요'
-              and '라켓 코드 복사' in missed.get('desc', '') and '앱(v2) 받기' in missed.get('desc', ''),
+              and '라켓 코드 복사' in missed.get('desc', '') and '앱(v2.1) 받기' in missed.get('desc', ''),
               missed)
         mo = overflow(pg)
         csp_now = pg.evaluate('() => window.__csp || []')

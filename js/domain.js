@@ -1272,13 +1272,16 @@
     return !st.mine;
   }
 
-  /* 글쓴이의 신청함 — 아직 답하지 않은 게스트 신청 (최근 것부터) */
+  /* 글쓴이의 신청함 — 아직 답하지 않은 게스트 신청 (최근 것부터)
+   * 2026-12-22 (Day 33) — 일시가 이미 지난('종료') 모집 글의 신청은 활성 신청함·대기 배지에서 뺍니다.
+   *  (지난 기록은 글의 명단 시트에 그대로 남아 있어요) */
   function guestInbox(idx, meKey) {
     var me = String(meKey || '');
     if (!me) return [];
     var out = [];
     ((idx && idx.byType && idx.byType['소셜']) || []).forEach(function (post) {
       if (String(post.userKey || '') !== me) return;
+      if (meetEnded(meetOf(post) || post.meet || null)) return;
       var roster = guestRoster(idx, post, me);
       roster.pending.forEach(function (it) {
         out.push({
@@ -3581,6 +3584,22 @@
     return '답을 기다리는 중';
   }
 
+  /* 코트 약속이 이미 지났는지 (2026-12-22 · Day 33)
+   *  · 적힌 날짜(YYYY-MM-DD)와 시간(HH:MM)을 견줍니다. 날짜·시간을 읽지 못하면 false — 지났다고 단정하지 않습니다.
+   *  · 지난 약속 카드는 '좋아요 / 시간 조정' 버튼을 살려 두지 않고 '지난 약속'으로 구분합니다. */
+  function apptPast(ap, now) {
+    if (!ap) return false;
+    var key = String(ap.date || '').slice(0, 10);
+    var time = String(ap.time || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !/^\d{2}:\d{2}$/.test(time)) return false;
+    var d = U.parseYmd(key);
+    if (!d || U.ymd(d) !== key) return false;
+    var hm = time.split(':');
+    var base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+    var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hm[0], +hm[1]).getTime();
+    return at < base.getTime();
+  }
+
   /* ---------- 2) 활동 상태 ----------
    * 기준: 5분 이내 '활동 중' · 15분 이내 '방금 전 활동' · 1시간 이내 'N분 전 활동'
    *       오늘 '오늘 활동' · 7일 이내 'N일 전 활동' · 그 뒤 '오래전' · 기록 없음 '활동 정보 없음'
@@ -4257,7 +4276,7 @@
     /* bm-v1.73.0 — 코트 약속 카드 */
     APPT: APPT, apptText: apptText, apptParse: apptParse, apptReplyText: apptReplyText,
     apptReplyParse: apptReplyParse, apptAnswer: apptAnswer, apptWhen: apptWhen,
-    apptStatusLabel: apptStatusLabel, chatTextPreview: chatTextPreview,
+    apptStatusLabel: apptStatusLabel, apptPast: apptPast, chatTextPreview: chatTextPreview,
     presenceFromAt: presenceFromAt, lastActiveAt: lastActiveAt, presenceOf: presenceOf,
     chatPresenceOf: chatPresenceOf,
     INACTIVE_HIDE_DAYS: INACTIVE_HIDE_DAYS, INACTIVE_HIDE_MS: INACTIVE_HIDE_MS,

@@ -16,9 +16,9 @@
 import android.graphics.Canvas;
 import android.graphics.Paint;
 
-import io.github.csw42060713_byte.badminton.WallpaperArt;
-import io.github.csw42060713_byte.badminton.WallpaperConfig;
-import io.github.csw42060713_byte.badminton.WallpaperMotion;
+import com.shuttlix.wallpaper.WallpaperArt;
+import com.shuttlix.wallpaper.WallpaperConfig;
+import com.shuttlix.wallpaper.WallpaperMotion;
 
 import java.awt.image.BufferedImage;
 import java.io.File;

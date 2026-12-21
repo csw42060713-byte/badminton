@@ -4442,12 +4442,24 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 .switch.is-on i { background: var(--accent); border-color: transparent; }
 
 /* ---------- 편지지 미리보기(봉투) ---------- */
+/* 2026-12-22 (bm-v1.212.0) — 미리보기 봉투를 받는 편지(날아오는 편지지)와 같은 크림 종이 톤으로.
+ *  · 보내는 화면 · 날아오는 편지 · 받은 편지지가 한 벌의 편지처럼 보이게 맞춥니다. */
 .env {
+  --env-paper: #fdf7e8;
+  --env-paper-2: #f5ead4;
+  --env-ink: #3a3025;
+  --env-ink-2: #6d6150;
+  --env-gold: #9a835f;
+  --env-wax: #b3492f;
   position: relative;
   border-radius: 18px;
   padding: 16px 16px 14px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 13%, var(--card)), var(--card));
-  border: 1px solid var(--line-2);
+  color: var(--env-ink);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(178, 148, 96, 0.09) 27px 28px),
+    linear-gradient(180deg, var(--env-paper), var(--env-paper-2));
+  border: 1px solid #e6d7ba;
+  box-shadow: 0 8px 20px rgba(10, 8, 4, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   overflow: hidden;
 }
 /* 봉투는 테두리·모서리·우표로만 표현합니다 (글자 위를 지나는 선·띠는 두지 않음) */
@@ -4457,27 +4469,29 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
   left: 14px; right: 14px; top: 0;
   height: 1px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+  background: linear-gradient(90deg, transparent, #e2d0ad, transparent);
 }
 .env__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .env__stamp {
   font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px;
-  color: var(--accent-2);
-  border: 1px dashed color-mix(in srgb, var(--accent) 46%, transparent);
+  color: var(--env-wax);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px dashed rgba(179, 73, 47, 0.45);
   border-radius: 8px;
   padding: 3px 8px;
 }
-.env__to { font-size: 12px; font-weight: 800; color: var(--text-2); }
+.env__to { font-size: 12px; font-weight: 800; color: var(--env-ink); }
 .env__note {
   position: relative;
   margin: 16px 0 10px;
   min-height: 54px;
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.55;
+  color: var(--env-ink);
   white-space: pre-wrap;
-  word-break: break-word;
 }
-.env__foot { position: relative; font-size: 11px; color: var(--muted); text-align: right; }
+.env__note .muted { color: #8b7c63; }
+.env__foot { position: relative; font-size: 11px; color: var(--env-ink-2); opacity: 0.85; text-align: right; }
 
 /* ---------- 편지지 없이 보내는 일반 요청 카드 ---------- */
 .rqlist--simple { display: grid; gap: 8px; }
@@ -10297,6 +10311,8 @@ html, body {
   will-change: transform, opacity;
 }
 .lfly.is-open .lfly__paper { opacity: 1; transform: none; }
+/* 봉투가 날아와 펼쳐지기 전에는 보이지 않는 편지지가 클릭을 가로채지 않게 */
+.lfly:not(.is-open):not(.is-static) .lfly__paper { pointer-events: none; }
 
 /* 밀랍 인장 — 펼친 편지지에도 작게 남습니다 */
 .lfly__wax {
@@ -10350,14 +10366,16 @@ html, body {
 }
 .lfly__when svg { flex: none; width: 13px; height: 13px; margin-top: 1px; opacity: 0.8; }
 .lfly__note {
-  margin-top: 12px;
+  /* 2026-12-22 (bm-v1.212.0) — blockquote 기본 좌우 여백(40px)이 남아 메모가 좁게 접히던 것을 걷어 냅니다 */
+  margin: 12px 0 0;
   padding: 11px 13px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.62);
   border: 1px dashed #dcc9a4;
   font-size: 14px; line-height: 1.62; letter-spacing: -0.2px;
   color: var(--ink);
-  word-break: break-word;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .lfly__note.is-empty { color: #8b7c63; font-size: 13px; }
@@ -11590,7 +11608,8 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
  *    '괜찮/으세요?' '치/실' 처럼 낱말이 쪼개지던 자리를 낱말 경계로 모읍니다.
  *    긴 주소·영문은 자리가 모자랄 때만 끊습니다(overflow-wrap: anywhere). */
 .dbubble, .bubble p, .post__text, .letter__note, .fbask__msg, .safety__quote,
-.aptcard__note, .lettermail__body, .env__text {
+.aptcard__note, .lettermail__body, .env__text,
+.lettermail__note, .letter__note, .env__note {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -11620,3 +11639,55 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 .pcardgroup b { font-size: 12px; font-weight: 800; color: var(--text-2); letter-spacing: -0.2px; }
 .pcardgroup span { font-size: 11px; color: var(--muted); }
 .pill--keep { background: color-mix(in srgb, var(--accent-2) 15%, transparent); color: var(--accent-2); font-weight: 700; }
+
+/* ============================================================
+ * 2026-12-22 (bm-v1.212.0 · Day 33) — 지난 모집·약속은 '지난 기록'으로 구분
+ *  ① 명단 시트: 지난 모집의 신청은 수락/거절 단추 없이 지난 신청 표시만
+ *  ② 코트 약속 카드: 이미 지난 약속은 흐린 '지난 약속' 표시(좋아요/시간 조정 없음)
+ *  ③ 지도 안 게스트 모집: 지난 모집은 접어 둔 '지난 모집 N건'에 종료 카드로
+ * ============================================================ */
+.members__req--ended { background: color-mix(in srgb, var(--text) 3%, var(--card-2)); }
+.members__req--ended .members__req-note { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text-2); }
+.members__req-ended {
+  display: flex; align-items: center; gap: 5px;
+  margin: 0; font-size: 11px; font-weight: 700; color: var(--muted);
+}
+.members__req-ended .ico { flex: none; width: 12px; height: 12px; }
+
+.aptcard--past { background: color-mix(in srgb, var(--card) 82%, var(--bg-2)); border-color: var(--line); }
+.aptcard--past .aptcard__k { color: var(--muted); }
+.aptcard--past .aptcard__gym,
+.aptcard--past .aptcard__when { color: var(--text-2); }
+.aptcard__st.is-past { color: var(--muted); }
+
+.recruit__past { margin-top: 10px; }
+.recruit__past > summary {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+  border-radius: 999px; border: 1px dashed var(--line-2);
+  font-size: 11px; font-weight: 800; color: var(--muted); cursor: pointer;
+  list-style: none;
+}
+.recruit__past > summary::-webkit-details-marker { display: none; }
+.recruit__past[open] > summary { color: var(--text-2); border-style: solid; }
+.recruit__list--past { margin-top: 7px; opacity: 0.7; }
+.rcard--past .rcard__text { color: var(--muted); }
+
+/* 2026-12-22 (bm-v1.212.0) — 편지지 카드 이름 줄: 닉네임 4자 + 급수·성별 배지가 한 줄에 들어가게 미세 조정 */
+.letter__top { gap: 9px; }
+.letter__name { font-size: 14px; gap: 4px; }
+.letter__name .pill { font-size: 9.5px; padding: 1px 6px; }
+.letter__stamp { font-size: 9.5px; padding: 3px 7px; }
+
+/* 320px — 편지지 카드의 이름 줄이 세로로 흩어지지 않게 우표를 살짝 줄입니다 */
+@media (max-width: 350px) {
+  /* 우표(매칭 요청)를 이름 줄 오른쪽에 나란히 두면 이름 칸이 95px 로 좁아져
+   * 급수·성별 배지가 세로로 흩어집니다 → 우표를 이름·정보 아래 오른쪽 줄로 내립니다 */
+  .letter__top { gap: 8px; flex-wrap: wrap; row-gap: 6px; }
+  .letter__who { flex: 1 1 auto; }
+  .letter__stamp { order: 3; margin-left: auto; font-size: 9px; padding: 2px 5px; letter-spacing: 0; }
+  .letter__name { font-size: 13px; gap: 3px; }
+  .letter__name .pill { font-size: 9.5px; padding: 1px 5px; }
+  .letter__meta { font-size: 10.5px; }
+  .letter__acts .btn { min-height: 40px; }
+}
+

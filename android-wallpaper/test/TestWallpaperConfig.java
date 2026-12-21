@@ -6,8 +6,8 @@
  *
  * 웹앱(js/wallpaper.js)이 넘기는 JSON 을 그대로 넣어 배경화면이 쓰는 값을 확인합니다.
  */
-import io.github.csw42060713_byte.badminton.WallpaperArt;
-import io.github.csw42060713_byte.badminton.WallpaperConfig;
+import com.shuttlix.wallpaper.WallpaperArt;
+import com.shuttlix.wallpaper.WallpaperConfig;
 
 public class TestWallpaperConfig {
 
@@ -108,6 +108,10 @@ public class TestWallpaperConfig {
         eq(WallpaperConfig.parse("{\"frame\":\"forest\"}").frameColor, 0xFF1E4D3B, "포레스트 카본 팔레트");
         eqS(WallpaperConfig.frameFinish("forest"), "matte", "포레스트 카본 무광 마감");
         eqS(WallpaperConfig.nameOf("frame", "forest"), "포레스트 카본", "포레스트 카본 설정창 이름");
+        /* bm-v1.204.0 — 크림슨 카본(짙은 크림슨 무광) */
+        eq(WallpaperConfig.parse("{\"frame\":\"crimson_carbon\"}").frameColor, 0xFF9E1F24, "크림슨 카본 팔레트");
+        eqS(WallpaperConfig.frameFinish("crimson_carbon"), "matte", "크림슨 카본 무광 마감");
+        eqS(WallpaperConfig.nameOf("frame", "crimson_carbon"), "크림슨 카본", "크림슨 카본 설정창 이름");
         eq(WallpaperConfig.parse("{\"string\":\"starlight\"}").stringColor, 0xFFDBE6FF, "스타라이트 팔레트");
         eq(WallpaperConfig.parse("{\"string\":\"aqua\"}").stringColor, 0xFF7FF0E6, "아쿠아 거트 팔레트");
         eq(WallpaperConfig.parse("{\"grip\":\"royalaurora\"}").gripColor, 0xFF4B45B5, "로열 오로라 팔레트");
@@ -224,19 +228,28 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.frameFinish("silver"), "matte", "매트 실버 무광");
         eqS(WallpaperConfig.frameFinish("matte"), "matte", "매트 블랙");
 
-        /* 9-5) 참 목록 10종 — 설정창에서 이름으로 보인다 (bm-v1.174.0 에메랄드 윙까지) */
-        check(WallpaperConfig.CHARM_PRESETS.length == 10, "참 10종");
+        /* 9-5) 참 목록 11종 — 설정창에서 이름으로 보인다 (bm-v1.201.0 코발트 윙까지) */
+        check(WallpaperConfig.CHARM_PRESETS.length == 11, "참 11종 (bm-v1.201.0 코발트 윙)");
         eqS(WallpaperConfig.nameOf("charm", "bolt_tag"), "번개 태그", "번개 태그 이름");
         eqS(WallpaperConfig.nameOf("charm", "wing_tag"), "에메랄드 윙", "에메랄드 윙 이름");
+        /* bm-v1.201.0 — 코발트 윙(102품목) */
+        eqS(WallpaperConfig.nameOf("charm", "cobalt_wing"), "코발트 윙", "코발트 윙 이름");
+        eq(WallpaperConfig.parse("{\"charm\":\"cobalt_wing\"}").charmColor, 0xFF1E4FA3, "코발트 윙 대표색");
         eq(WallpaperConfig.parse("{\"charm\":\"wing_tag\"}").charmColor, 0xFF1E7F5C, "에메랄드 윙 대표색");
         eq(WallpaperConfig.parse("{\"charm\":\"bolt_tag\"}").charmColor, 0xFFF2C14E, "번개 태그 대표색 금빛");
         eqS(WallpaperConfig.nameOf("charm", "goldshuttle"), "골드 셔틀 참", "참 이름(기존 유지)");
         eqS(WallpaperConfig.nameOf("charm", "comet"), "프리즘 코멧", "코멧 이름");
 
-        /* 9-5b) 스텐실 10종 — bm-v1.178.0 에메랄드 크레스트(에메랄드 방패·화이트 V자 날개 아크)까지 */
-        check(WallpaperConfig.STENCIL_PRESETS.length == 10, "스텐실 10종");
+        /* 9-5b) 스텐실 12종 — bm-v1.178.0 에메랄드 크레스트 · bm-v1.199.0 코발트 크레스트 · bm-v1.208.0 크림슨 크레스트까지 */
+        check(WallpaperConfig.STENCIL_PRESETS.length == 12, "스텐실 12종 (bm-v1.208.0 크림슨 크레스트)");
         eqS(WallpaperConfig.nameOf("stencil", "emerald_crest"), "에메랄드 크레스트", "에메랄드 크레스트 이름");
         eq(WallpaperConfig.parse("{\"stencil\":\"emerald_crest\"}").stencilColor, 0xFF1E7F5C, "에메랄드 크레스트 대표색");
+        /* bm-v1.199.0 — 코발트 크레스트(101품목) */
+        eqS(WallpaperConfig.nameOf("stencil", "cobalt_crest"), "코발트 크레스트", "코발트 크레스트 이름");
+        eq(WallpaperConfig.parse("{\"stencil\":\"cobalt_crest\"}").stencilColor, 0xFF1E4FA3, "코발트 크레스트 대표색");
+        /* bm-v1.208.0 — 크림슨 크레스트(104품목 · 크림슨 4종 세트) */
+        eqS(WallpaperConfig.nameOf("stencil", "crimson_crest"), "크림슨 크레스트", "크림슨 크레스트 이름");
+        eq(WallpaperConfig.parse("{\"stencil\":\"crimson_crest\"}").stencilColor, 0xFF9E1F24, "크림슨 크레스트 대표색");
         eqS(WallpaperConfig.nameOf("stencil", "feather"), "깃털 아크", "깃털 아크 이름");
         eq(WallpaperConfig.parse("{\"stencil\":\"feather\"}").stencilColor, 0xFFF3F7EF, "깃털 아크 대표색 화이트");
         eqS(WallpaperConfig.nameOf("stencil", "wing"), "스피드 윙", "이전 스텐실 이름 유지");

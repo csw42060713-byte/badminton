@@ -657,8 +657,9 @@
     var other = r.userKey;
     var p = personOf(state, other);
     var note = (r.payload && r.payload.note) || '';
-    var meta = metaHtml(p);
-    var spec = [p.discipline, p.availability].filter(Boolean).join(' · ');
+    /* 2026-12-22 (bm-v1.212.0) — 목록 카드의 한 줄 정보는 지도 링크 없이 짧게(지역·체육관·종목·가능 시간).
+     *  지도 링크는 상세 편지지에서 그대로 누를 수 있고, 카드에서는 320px 에서도 글자가 덜 잘립니다. */
+    var meta = [p.region, p.club, p.discipline, p.availability].filter(Boolean).join(' · ');
     var cost = Number(r.payload && r.payload.heartCost) || D.HEART_RULES.MATCH_COST;
     var status = r.status || '대기';
     var accepted = status === '수락';
@@ -683,8 +684,7 @@
       '<span class="letter__av">' + UI.avatar(p, opts.compact ? 44 : 52) + '</span>' +
       '<div class="letter__who">' +
       '<div class="letter__name">' + U.esc(p.nick) + gradePill(p) + genderPill(p) + '</div>' +
-      '<p class="letter__meta">' + (meta || '지역 미입력') +
-      (spec ? ' · ' + U.esc(spec) : '') + '</p></div>' +
+      '<p class="letter__meta">' + U.esc(meta || '지역 미입력') + '</p></div>' +
       '<span class="letter__stamp">' + (accepted ? '수락함' : '매칭 요청') + '</span></div>' +
       (note
         ? '<p class="letter__note">' + U.esc(note) + '</p>'
@@ -1074,6 +1074,7 @@
     return U.when(res, function (res) {
       res = res || { ok: false, reason: 'error' };
       if (res.ok) {
+        delete noteDrafts[p.userKey];   /* 보낸 한마디는 임시 저장에서도 닦습니다 */
         UI.toast((opts.letter ? '편지지를 보냈어요. ' : '요청을 보냈어요. ') +
           '상대가 수락하면 하트 ' + (res.cost || D.HEART_RULES.MATCH_COST) + '개가 차감되고 대화가 열려요.');
       } else if (res.reason === 'hearts') {

@@ -1,4 +1,14 @@
-# 📱 셔틀릭스 배경화면 APK — v2 `2.0.0` (versionCode 200 · 2026-12-15 · 처음부터 새로)
+# 📱 셔틀릭스 배경화면 APK — v2.1 `2.1.0` (versionCode 201 · 2026-12-21 · 3D-Parity · 104품목)
+
+> **v2.1 (2026-12-21)** — 승우 님 "근데 너무달라 · 똑같이 해야해" 피드백으로 v2 의 평평한 2D 스티커 그림을 **앱 Three.js 3D 쇼룸(js/racket3d.js)급**으로 전면 교체했습니다.
+>   · 어두운 에메랄드 스튜디오 배경 + 라켓 뒤 민트 헤일로 + 비네트 · 바닥 스포트라이트 풀·가는 민트 링·접지 그림자
+>   · 프레임: 외경/내경 베벨 · 원통 하이라이트 · 금속/오팔(프리즘)/무광 카본 트윌 · 스펙큘러 아크 · 3시·9시 포인트 데칼
+>   · 그로밋(안쪽 고리) · 19×21 거트 격자 + 광택 코어 · 샤프트 은빛 스펙큘러 · 은색 메탈 콘 · 포인트 링 · 나선/타월/투톤/천공 그립 · 메탈 엔드캡
+>   · 스텐실 12종을 앱 3D 텍스처(256px 판)와 같은 좌표·비율로 다시 그려 크림슨·코발트·에메랄드 크레스트가 앱과 똑같은 크기
+>   · 정적인 라켓은 **슈퍼샘플 오프스크린 캐시 비트맵**(상한 1.9M px)으로 한 번만 굽고 매 프레임은 비트맵 1장 + 움직이는 것만 → 매 프레임 할당 0
+>   · 104품목(바디 4 + 파츠 95 + 모션 5) 전부 · `TestWallpaperConfig` 1,190/1,190 · `TestWallpaperMotion` 47/47 · `TestRacketScene` 128/128 · `TestStringLife` 72/72
+>   · APK: `downloads/shuttlix-wallpaper-v2.1-3d.apk` (246,799 B · SHA-256 `a09ed29fdf2b3b0df5c03ef2bfa7b4bd97cf2baeafab0dc08f394d99f1a08e38` · 같은 키 서명 → v2 위에 덮어 설치)
+>   · v2.0 `2.0.0` (versionCode 200 · 2026-12-15) 기록은 아래에 그대로 보존합니다.
 
 > **한 줄** — 셔틀릭스 앱 안에 얹혀 있던 라이브 배경화면(v7~v14)을 버리고, **별도 앱 하나**(`com.shuttlix.wallpaper`)로
 > 처음부터 다시 만들었습니다. 앱에서 꾸민 라켓이 그대로 뜨고, **정한 시간이 지나면 거트가 실제로 끊어집니다.**
@@ -29,7 +39,7 @@
 | `ShuttlixWallpaperService.java` | 라이브 배경화면. 엔진이 스스로 30fps(동작)/15fps(가만히)/4fps(안 보임)로 그리고, 터치·`onCommand` 로 스매시/돌리기. 실패하면 `safeFrameOn` 으로 원인을 화면에 |
 | `RacketScene.java` | **바탕화면과 설정 미리보기가 함께 쓰는 한 장면** — 어두운 스튜디오 배경(비트맵 한 번) + 빛가루 + 라켓 + 오라 + 효과 |
 | `RacketPreview.java` | 설정 화면의 미리보기 뷰. 같은 `RacketScene`, 터치하면 바탕화면과 똑같이 움직입니다 |
-| `WallpaperArt.java` | 라켓 한 벌(프레임 16 · 거트 16 · 그립 20 · **스텐실 11** · 참 10 · 효과 17 = 99품목 · bm-v1.199.0 코발트 크레스트). **거트 마모·끊김**은 이 파일이 그립니다(`drawStringBed`·`drawBreakOverlay`) |
+| `WallpaperArt.java` | v2.1 — 앱 3D 쇼룸급 재질(베벨·스펙큘러·카본 트윌·프리즘) · 정적 라켓 캐시 비트맵(`ensureCache`·`drawStatic`) · **거트 마모·끊김**(`drawStringBed`·`drawBreakOverlay`) · 104품목(바디 4 + 프레임 18 · 거트 16 · 그립 21 · 스텐실 12 · 참 11 · 효과 17 + 모션 5) |
 | `WallpaperMotion.java` | 스매시 스윙 · 라켓 돌리기(앱 motionPose) · 임팩트 · 셔틀콕 |
 | `WallpaperConfig.java` | 앱(웹)이 넘긴 JSON → 색·바디 규격. **안드로이드 API 0개**(PC 시험 가능) |
 | `StringLife.java` | **거트 수명 시계** — `wear` 0→1 · `broken` · `remainingMs` · `renew`. 순수 자바 |
@@ -42,6 +52,10 @@
 | `AndroidManifest.xml` | 서비스(`BIND_WALLPAPER` · `android.service.wallpaper` meta-data) · 설정 액티비티(런처) · 셋업 액티비티(`shuttlixwp`) · `<queries>` 3종 · `SET_WALLPAPER` |
 | `res/xml/shuttlix_wallpaper.xml` | 배경화면 정보 + `settingsActivity` + **진짜 PNG 썸네일**(실기기와 같은 코드로 구움) |
 | `test/TestStringLife.java` | 거트 수명 단독 시험 **72/72** |
+| `test/TestWallpaperConfig.java` | 설정·팔레트·목록 전수 시험 **1,190/1,190** (v2 `com.shuttlix.wallpaper` 패키지용) |
+| `test/TestWallpaperMotion.java` | 동작(스매시·돌리기·임팩트·셔틀콕) 시험 **47/47** |
+| `test/TestRacketScene.java` | v2.1 장면 렌더 시험 **128/128** — 크기 3종, 마모→끊김 변화, 캐시 재생성, 104품목 전부 그려짐 |
+| `test/RenderLooks.java` | 앱 쇼룸 비교용 룩 8종(540×960) PNG 로 굽기 |
 | `test/RenderStrings.java` | 안드로이드 없이 **실제 그림**을 PNG 로(새 거트 · 마모 · 끊김 · 확대) |
 | `test/RenderThumb.java` | 썸네일(360×780)을 같은 코드로 굽기 |
 | `test/shim/android/graphics/` | PC 시험용 AWT 대역(Canvas · Paint · Path · Bitmap · Rect …) |
@@ -62,8 +76,10 @@ apksigner sign --ks /workspace/work/keystore/shuttlix-upload.keystore \
   --out shuttlix-wallpaper-v2-clean.apk aligned.apk
 ```
 
-산출물: `downloads/shuttlix-wallpaper-v2-clean.apk` · **197,647바이트** · versionCode **200** / versionName **2.0.0**
-서명 `CN=Shuttlix` 지문 `EB:05:FE:F5:CC:…:0F:D0`
+산출물(v2.1): `downloads/shuttlix-wallpaper-v2.1-3d.apk` · **246,799바이트** · versionCode **201** / versionName **2.1.0** · SHA-256 `a09ed29fdf2b3b0df5c03ef2bfa7b4bd97cf2baeafab0dc08f394d99f1a08e38`
+서명 `CN=Shuttlix` 지문 `EB:05:FE:F5:CC:…:0F:D0` (v2 와 같은 키 → 덮어 설치 가능)
+Drive: 파일 ID `11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh` · https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view
+(v2.0 산출물: `downloads/shuttlix-wallpaper-v2-clean.apk` · 197,647바이트 · versionCode 200 / 2.0.0)
 
 ## 4. 검증
 
@@ -72,11 +88,18 @@ apksigner sign --ks /workspace/work/keystore/shuttlix-upload.keystore \
 javac -encoding UTF-8 -d out StringLife.java test/TestStringLife.java && java -cp out TestStringLife
 #   → TestStringLife: 72 / 72 통과
 
-# 그림 시트 → downloads/wp-v2/
+# 그림 시트 → downloads/wp-v21/final/
 javac -encoding UTF-8 -d out test/shim/android/graphics/*.java \
       WallpaperConfig.java WallpaperArt.java WallpaperMotion.java StringLife.java \
-      RacketScene.java WpLog.java test/RenderStrings.java
-java -Djava.awt.headless=true -cp out RenderStrings downloads/wp-v2
+      RacketScene.java WpLog.java test/RenderStrings.java test/RenderLooks.java
+java -Djava.awt.headless=true -cp out RenderStrings downloads/wp-v21/final
+java -Djava.awt.headless=true -cp out RenderLooks downloads/wp-v21/final
+
+# 단독 시험 (104품목 포함)
+java -cp out TestStringLife        # 72/72
+java -cp out TestWallpaperConfig   # 1,190/1,190
+java -cp out TestWallpaperMotion   # 47/47
+java -Djava.awt.headless=true -cp out TestRacketScene   # 128/128
 ```
 
 APK 안을 직접 확인:
