@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1219-0900.test.js — bm-v1.209.0 (2026-12-19 아침 · 09:00 정기 코드 수정)
+ * test/ux1219-0900.test.js — bm-v1.210.0 (2026-12-19 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) 하트 상태를 한곳에서만 셉니다 — js/ads.js heartSummary(storeOrHearts[, nowMs])가
@@ -254,15 +254,15 @@
   /* ---------- 4. 버전 ---------- */
   test('12-19 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.209.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.209.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.209.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.209.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.210.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.210.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.210.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261221-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.209.0', 'TWA 버전');
+    eq(twa.appVersionName, '1.210.0', 'TWA 버전');
     eq(twa.appVersionCode, 205, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.209.0', 'README');
+    includes(readRoot('README.md'), 'bm-v1.210.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1219-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261219-1', '서비스워커 이력');
   });

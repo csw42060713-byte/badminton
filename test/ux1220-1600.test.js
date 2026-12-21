@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1220-1600.test.js — bm-v1.209.0 (2026-12-20 16:00)
+ * test/ux1220-1600.test.js — bm-v1.210.0 (2026-12-20 16:00)
  *
  *   ① 배드민턴 AI › '드롭 · 클리어 위장'(DROP_CLEAR_DISGUISE / dropClearDisguiseGuide)
  *      · 약점·메모·완료훈련에 드롭·클리어·위장·같은 폼·동일 폼·슬로우드롭·패스트드롭·어택클리어가 있으면 켜진다
@@ -14,7 +14,7 @@
  *   ③ 화면 — 두 카드가 '자세히 보기' 안 발목 균형 바로 뒤에 접혀 서고, 제목 숫자와 실제 카드 수가 같다
  *   ④ 진단 — 무릎 예방 루틴(prevent)은 진단 줄을 늘리지 않고 카드로만, 급성은 오늘 통증 줄을 밀어내지 않는다
  *   ⑤ 근거·안전 — DOI 7편 명시, 실존 선수 이름·시트 ID 없음, 같은 입력이면 같은 결과(순수 함수)
- *   ⑥ 버전 — sw bm-v1.209.0 · app/push v1.209.0 · 3D REV 1.209.0 · TWA 1.209.0(201) · 테스트 목록
+ *   ⑥ 버전 — sw bm-v1.210.0 · app/push v1.210.0 · 3D REV 1.210.0 · TWA 1.210.0(201) · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -68,7 +68,7 @@
     return m ? plain(m[1]) : '';
   }
   function cardCount(html) {
-    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar)=/g) || []).length;
+    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin)=/g) || []).length;
   }
   function guideEntry(extra) {
     return Object.assign({ weakness: [], note: '', done: [], cond: 7, intensity: 5, pain: [], todayPains: [] }, extra || {});
@@ -584,18 +584,18 @@
 
   test('v1.205 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.209.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.209.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.209.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.209.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.210.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.210.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.210.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
     eq(styles[0], 'styles.css?v=20261221-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.209.0', 'TWA 이름');
-    eq(twa.appVersion, '1.209.0', 'TWA 버전');
+    eq(twa.appVersionName, '1.210.0', 'TWA 이름');
+    eq(twa.appVersion, '1.210.0', 'TWA 버전');
     eq(twa.appVersionCode, 205, 'TWA 코드(직전 200 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.209.0', 'README');
+    includes(readRoot('README.md'), 'bm-v1.210.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1220-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

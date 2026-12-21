@@ -705,6 +705,9 @@
     /* 드롭·클리어 위장 / 무릎 슬개건 · 착지 부하 관리 — bm-v1.205.0 카드. 발목 균형 바로 뒤 */
     addCard('드롭·클리어 위장', dropClearDisguiseBlock(an && an.dropClearDisguise), an && an.dropClearDisguise);
     addCard('무릎 슬개건', kneePatellarBlock(an && an.kneePatellar), an && an.kneePatellar);
+    /* 스매시 수비 · 블로킹 & 리프트 / 고관절 · 내전근 런지 보호 — bm-v1.210.0 카드. 무릎 슬개건 바로 뒤 */
+    addCard('스매시 수비', smashDefenseBlock(an && an.smashDefense), an && an.smashDefense);
+    addCard('고관절·내전근', hipGroinBlock(an && an.hipGroinAdductor), an && an.hipGroinAdductor);
 
     /* 2026-12-18 18:00 점검(팔꿈치 통증 날 두 카드가 맨 아래) → 2026-12-20 18:00 점검에서
      * 오늘 통증 카드(why[0]이 '오늘 …')가 있는 날은 오늘 고른 약점 이름이 제목인 카드까지 함께 앞으로 올립니다.
@@ -1673,6 +1676,74 @@
       UI.icon('arrow', 'fold__car') + '</summary>' +
       '<div class="fold__body">' +
       (g.guardLine ? '<p class="planbox__v" data-knee-patellar-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (steps ? '<p class="planbox__t mt8">' + listTitle + '</p><ul class="bullets">' + steps + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
+  }
+
+  /* 스매시 수비 · 블로킹 & 리프트 (bm-v1.210.0)
+   *   급수 3단계(초심~D조 낮은 스탠스+라켓 가슴 높이 앞 고정 정면 블로킹 / C~B조 백핸드 그립 전환·
+   *   짧은 블로킹·긴 리프트 / A조~자강·선수부 40ms 조기 큐·직선·대각 전환) × 단식(깊은 리프트) /
+   *   복식(짧은 블로킹·플랫 드라이브 반격). 컨디션 4 이하·어깨/팔꿈치/손목/무릎/발목 통증이면
+   *   제자리 가벼운 블로킹(강도 60%)으로 자동 하향(guarded). */
+  function smashDefenseBlock(g) {
+    if (!g || !g.on) return '';
+    var cue = (g.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (g.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (g.drills || []).length;
+    var head = g.guarded ? '가드 — 제자리 가벼운 블로킹' : (g.level === 'base' ? '스매시 수비 기본' : '블로킹 & 리프트');
+    return '<div class="planbox mt8" data-smash-defense="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-smash-defense-guard="on"' : '') +
+      ' data-smash-defense-mode="' + U.esc(g.mode || '') + '">' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-smash-defense-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="smash-defense">' +
+      '<summary class="fold__sum"><span>' + head + ' <small>' + U.esc(g.tierLabel || '') +
+      (g.disciplineLabel ? ' · ' + U.esc(g.disciplineLabel) : '') + (nDrill ? ' · 드릴 ' + nDrill + '개' : '') +
+      '</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-smash-defense-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(g.tierLabel || '') + ' · ' + U.esc(g.disciplineLabel || '') +
+        ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
+  }
+
+  /* 고관절 · 내전근 런지 보호 (bm-v1.210.0)
+   *   prevent — 주 2~3회 8분 예방 루틴(무릎 사이 볼 등척성 스쿼즈·사이드 플랭크·코펜하겐·스텝인 런지).
+   *   detail — 고관절·사타구니·내전근·서혜부·허벅지 안쪽·가랑이 키워드 4단계 상세 루틴.
+   *   pain(guarded) — 깊은 전위·대각 런지·사이드 셔틀 과신전 제한, 통증 없는 등척성 스쿼즈 위주.
+   *   acute(guarded) — 급성 파열 의심 시 즉시 중단·냉찜질·압박·거상·정형외과 진료. */
+  function hipGroinBlock(g) {
+    if (!g || !g.on) return '';
+    var steps = (g.steps || []).map(function (x, i) {
+      return '<li><b>' + (i + 1) + '. ' + U.esc(x.name) + '</b> — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nStep = (g.steps || []).length;
+    var head = g.guarded
+      ? (g.level === 'acute' ? '급성 사타구니 보호' : '통증 — 등척성 스쿼즈 위주')
+      : (g.level === 'detail' ? '상세 안내' : '주 2~3회 예방 루틴');
+    var sub = g.guarded
+      ? (g.level === 'acute' ? '즉시 중단 · 냉찜질·압박·거상' : '깊은 전위·대각 런지·사이드 셔틀 제한')
+      : (g.level === 'detail' ? '고관절·내전근 4단계' : '주 2~3회 8분');
+    var listTitle = g.guarded ? '지금 이렇게' : (g.level === 'detail' ? '상세 루틴' : '예방 루틴');
+    return '<div class="planbox mt8" data-hip-groin="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-hip-groin-guard="on"' : '') + '>' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-hip-groin-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="hip-groin">' +
+      '<summary class="fold__sum"><span>' + head + ' <small>' + sub +
+      (nStep ? ' · 단계 ' + nStep + '개' : '') + '</small></span>' +
+      UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-hip-groin-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
       (steps ? '<p class="planbox__t mt8">' + listTitle + '</p><ul class="bullets">' + steps + '</ul>' : '') +
       (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
       (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +

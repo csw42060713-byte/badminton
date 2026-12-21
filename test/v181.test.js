@@ -394,13 +394,13 @@
 
   test('v1.81 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.209.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시');
-    includes(readRoot('app.js'), "version: 'v1.209.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.209.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.210.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.210.0'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261221-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.209.0', 'TWA 이름');
+    eq(twa.appVersionName, '1.210.0', 'TWA 이름');
     eq(twa.appVersionCode, 205, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v181.test.js', '테스트 목록');
