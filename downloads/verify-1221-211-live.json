@@ -1,0 +1,387 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.211.0",
+   "ok": true,
+   "detail": "bm-v1.211.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.211.0",
+   "ok": true,
+   "detail": "{'app': 'v1.211.0', 'push': 'v1.211.0', 'rev': '1.211.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261221-4",
+   "ok": true,
+   "detail": "['styles.css?v=20261221-4']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.211.0(206)",
+   "ok": true,
+   "detail": "{'name': '1.211.0', 'code': 206}"
+  },
+  {
+   "name": "390 ⓪ 배포된 wp.html 이 shuttlixwp + intent + 코드 복사 + 앱(v2) 링크",
+   "ok": true,
+   "detail": "{'new': True, 'copy': True, 'apk': True}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.211.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.211.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 B 일지 화면: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 C 라켓 시트 열림 (경로: my-button)",
+   "ok": true,
+   "detail": "my-button"
+  },
+  {
+   "name": "390 C 카드는 한 장만 · 3D 쇼룸 바로 아래(.rk3d 다음 형제)",
+   "ok": true,
+   "detail": "{'count': 1, 'nextIsWp': True}"
+  },
+  {
+   "name": "390 C 저장·공유 접힘은 닫혀 있고 카드는 그 안에 없다",
+   "ok": true,
+   "detail": "{'foldOpen': False, 'inClosedFold': False}"
+  },
+  {
+   "name": "390 C 「📱 폰 바탕화면으로 설정하기」 단추 hidden 없음 · 바로 누를 수 있음",
+   "ok": true,
+   "detail": "{'hidden': False, 'visible': True, 'text': '📱 폰 바탕화면으로 설정하기'}"
+  },
+  {
+   "name": "390 C 웹 컴팩트 카드 — 제목 줄 숨김 · 높이 ≤ 150 (실측 140)",
+   "ok": true,
+   "detail": "{'env': 'web', 'top': 'none', 'cardRect': {'x': 18, 'y': 1006, 'w': 354, 'h': 140}}"
+  },
+  {
+   "name": "390 C 안드로이드 웹: 라켓 코드 복사 · 배경화면 앱 받기 링크가 보인다",
+   "ok": true,
+   "detail": "{'codeHidden': False, 'apkHidden': False, 'apk': 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view'}"
+  },
+  {
+   "name": "390 C 링크 두 개가 겹치지 않고 한 줄에 선다 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'links': [{'t': '라켓 코드 복사', 'x': 102, 'y': 1095, 'w': 83, 'h': 44}, {'t': '배경화면 앱 받기', 'x': 195, 'y': 1095, 'w': 94, 'h': 44}], 'body': [390, 390]}"
+  },
+  {
+   "name": "390 C 안내 줄에 바탕화면 안내가 있다",
+   "ok": true,
+   "detail": "지금 고른 색 그대로 「셔틀릭스 배경화면」 앱에서 폰 바탕화면으로 떠요 · 톡 치면 스매시!"
+  },
+  {
+   "name": "390 C 파츠 선택(rkpik)은 카드 뒤에 그대로 있다",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "390 C 스크롤 뒤 「📱 폰 바탕화면으로 설정하기」 단추가 화면 안에서 바로 누를 수 있는 자리에 있다 (미니3D 아래)",
+   "ok": true,
+   "detail": "{'vis': {'ok': True, 'rect': {'x': 30, 'y': 436, 'w': 330, 'h': 44}, 'hit': 'BUTTON.btn btn--ghost grow', 'inView': True}, 'scroll': {'scrollTop': 581, 'mini': True}}"
+  },
+  {
+   "name": "390 C 시트 화면: 가로 넘침 0 · CSP 위반 0 (미니3D=True)",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'sheet': {'bW': 390, 'bC': 390, 'cR': 372, 'cL': 18, 'iw': 390}, 'csp': []}"
+  },
+  {
+   "name": "390 C 단추 클릭 → \"배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요\"",
+   "ok": true,
+   "detail": "배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요"
+  },
+  {
+   "name": "390 C 앱 밖(웹) 환경으로 판별된다(appEnv=false)",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "390 C 「라켓 코드 복사」 클릭 → 복사 안내 토스트",
+   "ok": true,
+   "detail": "라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」"
+  },
+  {
+   "name": "390 C 시트 닫힘",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 E 제목 \"폰 바탕화면으로 보내는 중…\"",
+   "ok": true,
+   "detail": "폰 바탕화면으로 보내는 중…"
+  },
+  {
+   "name": "390 E 주 단추 href = intent://wallpaper?… #Intent;scheme=shuttlixwp;package=com.shuttlix.wallpaper;…end",
+   "ok": true,
+   "detail": "intent://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22string%22%3A%22lime%22%2C%22stringColor%22%3A%22%23c6f24e%22%2C%22grip%22%3A%22black%22%2C%22gripColor%22%3A%22%23111111%22%2C%22"
+  },
+  {
+   "name": "390 E 「shuttlixwp:// 로 열기」 href = shuttlixwp://wallpaper?…",
+   "ok": true,
+   "detail": "shuttlixwp://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22strin"
+  },
+  {
+   "name": "390 E 옛 shuttlix:// 보조 길(옛 앱 패키지 intent)이 남아 있다",
+   "ok": true,
+   "detail": "intent://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22string%22%3A%22lime%22%2C%22stringColor%22%3A%22%23c6f24e%22%2C%22grip%22%3A%22black%22%2"
+  },
+  {
+   "name": "390 E 「셔틀릭스 배경화면 앱(v2) 받기」 링크 = Drive 주소",
+   "ok": true,
+   "detail": "{'href': 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view', 'text': '⬇️ 셔틀릭스 배경화면 앱(v2) 받기'}"
+  },
+  {
+   "name": "390 E 「📋 라켓 코드 복사」 버튼이 보인다",
+   "ok": true,
+   "detail": "📋 라켓 코드 복사"
+  },
+  {
+   "name": "390 E 카드 버튼·링크 모두 손가락 크기(높이 ≥ 40)이고 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'t': '배경화면 앱에서 열기', 'w': 320, 'h': 49}, {'t': '📋 라켓 코드 복사', 'w': 320, 'h': 46}, {'t': '⬇️ 셔틀릭스 배경화면 앱(v2) 받', 'w': 320, 'h': 46}, {'t': 'shuttlixwp:// 로 열기', 'w': 320, 'h': 46}, {'t': '옛 셔틀릭스 앱(v7~v14)으로 한', 'w': 320, 'h': 42}]"
+  },
+  {
+   "name": "390 E wp.html 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 E 「라켓 코드 복사」 클릭 → 성공 안내가 보인다",
+   "ok": true,
+   "detail": "{'msg': '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」을 눌러 주세요.', 'btn': '✅ 라켓 코드 복사됨'}"
+  },
+  {
+   "name": "390 E 클립보드에 들어간 값 = 주소의 c (라켓 설정 JSON)",
+   "ok": true,
+   "detail": "{'same': True, 'got': '{\"body\":\"power77\",\"frame\":\"matte\",\"frameColor\":\"#23272b\",\"st', 'err': None}"
+  },
+  {
+   "name": "390 E 앱이 안 열리면 안내 문구로 바뀐다(textContent) — 라켓 코드 복사·앱(v2) 받기 안내",
+   "ok": true,
+   "detail": "{'title': '앱에서 열리지 않았어요', 'desc': '아래 「📋 라켓 코드 복사」를 누른 뒤 「셔틀릭스 배경화면」 앱에 붙여넣고 「적용」을 눌러 주세요. 앱이 없다면 「⬇️ 셔틀릭스 배경화면 앱(v2) 받기」로 설치해 주세요.'}"
+  },
+  {
+   "name": "390 E wp.html: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "390 E XSS: c·tap 에 태그가 들어와도 실행·주입 없음 (img 0 · __xss 없음 · href 인코딩)",
+   "ok": true,
+   "detail": "{'xss': None, 'imgs': 0, 'appHref': 'shuttlixwp://wallpaper?tap=smashimgsrcxonerrorwindowxss&c=%7B%22x%22%3A%22%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D1%3E%22%7D', 'oldHref': 'intent://wallpaper?tap=smashimgsrcxonerrorwindowxss&c=%7B%22x%22%3A%22%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D1%3E%22%7D#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;S.browser_fallback_url=https%3A%2F%2Fcsw42060713-byte.github.io%2Fbadminton%2Fwp.html%3Ftap%3Dsmashimgsrcxonerrorwindowxss%26c%3D%257B%2522x%2522%253A%2522%253Cimg%2520src%253Dx%2520onerror%253Dwindow.__xss%253D1%253E%2522%257D%26wp%3Dfallback;end', 'scripts': 1}"
+  },
+  {
+   "name": "390 E XSS: 악성 c 도 코드 복사 안내는 글자로만 · 실행 없음",
+   "ok": true,
+   "detail": "{'msg': '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」을 눌러 주세요.', 'imgs': 0, 'xss': None}"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.211.0",
+   "ok": true,
+   "detail": "bm-v1.211.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.211.0",
+   "ok": true,
+   "detail": "{'app': 'v1.211.0', 'push': 'v1.211.0', 'rev': '1.211.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261221-4",
+   "ok": true,
+   "detail": "['styles.css?v=20261221-4']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.211.0(206)",
+   "ok": true,
+   "detail": "{'name': '1.211.0', 'code': 206}"
+  },
+  {
+   "name": "320 ⓪ 배포된 wp.html 이 shuttlixwp + intent + 코드 복사 + 앱(v2) 링크",
+   "ok": true,
+   "detail": "{'new': True, 'copy': True, 'apk': True}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.211.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.211.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 B 일지 화면: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 C 라켓 시트 열림 (경로: my-button)",
+   "ok": true,
+   "detail": "my-button"
+  },
+  {
+   "name": "320 C 카드는 한 장만 · 3D 쇼룸 바로 아래(.rk3d 다음 형제)",
+   "ok": true,
+   "detail": "{'count': 1, 'nextIsWp': True}"
+  },
+  {
+   "name": "320 C 저장·공유 접힘은 닫혀 있고 카드는 그 안에 없다",
+   "ok": true,
+   "detail": "{'foldOpen': False, 'inClosedFold': False}"
+  },
+  {
+   "name": "320 C 「📱 폰 바탕화면으로 설정하기」 단추 hidden 없음 · 바로 누를 수 있음",
+   "ok": true,
+   "detail": "{'hidden': False, 'visible': True, 'text': '📱 폰 바탕화면으로 설정하기'}"
+  },
+  {
+   "name": "320 C 웹 컴팩트 카드 — 제목 줄 숨김 · 높이 ≤ 150 (실측 140)",
+   "ok": true,
+   "detail": "{'env': 'web', 'top': 'none', 'cardRect': {'x': 18, 'y': 1005, 'w': 284, 'h': 140}}"
+  },
+  {
+   "name": "320 C 안드로이드 웹: 라켓 코드 복사 · 배경화면 앱 받기 링크가 보인다",
+   "ok": true,
+   "detail": "{'codeHidden': False, 'apkHidden': False, 'apk': 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view'}"
+  },
+  {
+   "name": "320 C 링크 두 개가 겹치지 않고 한 줄에 선다 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'links': [{'t': '라켓 코드 복사', 'x': 67, 'y': 1094, 'w': 83, 'h': 44}, {'t': '배경화면 앱 받기', 'x': 160, 'y': 1094, 'w': 94, 'h': 44}], 'body': [320, 320]}"
+  },
+  {
+   "name": "320 C 안내 줄에 바탕화면 안내가 있다",
+   "ok": true,
+   "detail": "지금 고른 색 그대로 「셔틀릭스 배경화면」 앱에서 폰 바탕화면으로 떠요 · 톡 치면 스매시!"
+  },
+  {
+   "name": "320 C 파츠 선택(rkpik)은 카드 뒤에 그대로 있다",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "320 C 스크롤 뒤 「📱 폰 바탕화면으로 설정하기」 단추가 화면 안에서 바로 누를 수 있는 자리에 있다 (미니3D 아래)",
+   "ok": true,
+   "detail": "{'vis': {'ok': True, 'rect': {'x': 30, 'y': 403, 'w': 260, 'h': 44}, 'hit': 'BUTTON.btn btn--ghost grow', 'inView': True}, 'scroll': {'scrollTop': 612, 'mini': True}}"
+  },
+  {
+   "name": "320 C 시트 화면: 가로 넘침 0 · CSP 위반 0 (미니3D=True)",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'sheet': {'bW': 320, 'bC': 320, 'cR': 302, 'cL': 18, 'iw': 320}, 'csp': []}"
+  },
+  {
+   "name": "320 C 단추 클릭 → \"배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요\"",
+   "ok": true,
+   "detail": "배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요"
+  },
+  {
+   "name": "320 C 앱 밖(웹) 환경으로 판별된다(appEnv=false)",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "320 C 「라켓 코드 복사」 클릭 → 복사 안내 토스트",
+   "ok": true,
+   "detail": "라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」"
+  },
+  {
+   "name": "320 C 시트 닫힘",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 E 제목 \"폰 바탕화면으로 보내는 중…\"",
+   "ok": true,
+   "detail": "폰 바탕화면으로 보내는 중…"
+  },
+  {
+   "name": "320 E 주 단추 href = intent://wallpaper?… #Intent;scheme=shuttlixwp;package=com.shuttlix.wallpaper;…end",
+   "ok": true,
+   "detail": "intent://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22string%22%3A%22lime%22%2C%22stringColor%22%3A%22%23c6f24e%22%2C%22grip%22%3A%22black%22%2C%22gripColor%22%3A%22%23111111%22%2C%22"
+  },
+  {
+   "name": "320 E 「shuttlixwp:// 로 열기」 href = shuttlixwp://wallpaper?…",
+   "ok": true,
+   "detail": "shuttlixwp://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22strin"
+  },
+  {
+   "name": "320 E 옛 shuttlix:// 보조 길(옛 앱 패키지 intent)이 남아 있다",
+   "ok": true,
+   "detail": "intent://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22string%22%3A%22lime%22%2C%22stringColor%22%3A%22%23c6f24e%22%2C%22grip%22%3A%22black%22%2"
+  },
+  {
+   "name": "320 E 「셔틀릭스 배경화면 앱(v2) 받기」 링크 = Drive 주소",
+   "ok": true,
+   "detail": "{'href': 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view', 'text': '⬇️ 셔틀릭스 배경화면 앱(v2) 받기'}"
+  },
+  {
+   "name": "320 E 「📋 라켓 코드 복사」 버튼이 보인다",
+   "ok": true,
+   "detail": "📋 라켓 코드 복사"
+  },
+  {
+   "name": "320 E 카드 버튼·링크 모두 손가락 크기(높이 ≥ 40)이고 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'t': '배경화면 앱에서 열기', 'w': 250, 'h': 49}, {'t': '📋 라켓 코드 복사', 'w': 250, 'h': 46}, {'t': '⬇️ 셔틀릭스 배경화면 앱(v2) 받', 'w': 250, 'h': 46}, {'t': 'shuttlixwp:// 로 열기', 'w': 250, 'h': 46}, {'t': '옛 셔틀릭스 앱(v7~v14)으로 한', 'w': 250, 'h': 53}]"
+  },
+  {
+   "name": "320 E wp.html 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 E 「라켓 코드 복사」 클릭 → 성공 안내가 보인다",
+   "ok": true,
+   "detail": "{'msg': '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」을 눌러 주세요.', 'btn': '✅ 라켓 코드 복사됨'}"
+  },
+  {
+   "name": "320 E 클립보드에 들어간 값 = 주소의 c (라켓 설정 JSON)",
+   "ok": true,
+   "detail": "{'same': True, 'got': '{\"body\":\"power77\",\"frame\":\"matte\",\"frameColor\":\"#23272b\",\"st', 'err': None}"
+  },
+  {
+   "name": "320 E 앱이 안 열리면 안내 문구로 바뀐다(textContent) — 라켓 코드 복사·앱(v2) 받기 안내",
+   "ok": true,
+   "detail": "{'title': '앱에서 열리지 않았어요', 'desc': '아래 「📋 라켓 코드 복사」를 누른 뒤 「셔틀릭스 배경화면」 앱에 붙여넣고 「적용」을 눌러 주세요. 앱이 없다면 「⬇️ 셔틀릭스 배경화면 앱(v2) 받기」로 설치해 주세요.'}"
+  },
+  {
+   "name": "320 E wp.html: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 E XSS: c·tap 에 태그가 들어와도 실행·주입 없음 (img 0 · __xss 없음 · href 인코딩)",
+   "ok": true,
+   "detail": "{'xss': None, 'imgs': 0, 'appHref': 'shuttlixwp://wallpaper?tap=smashimgsrcxonerrorwindowxss&c=%7B%22x%22%3A%22%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D1%3E%22%7D', 'oldHref': 'intent://wallpaper?tap=smashimgsrcxonerrorwindowxss&c=%7B%22x%22%3A%22%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D1%3E%22%7D#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;S.browser_fallback_url=https%3A%2F%2Fcsw42060713-byte.github.io%2Fbadminton%2Fwp.html%3Ftap%3Dsmashimgsrcxonerrorwindowxss%26c%3D%257B%2522x%2522%253A%2522%253Cimg%2520src%253Dx%2520onerror%253Dwindow.__xss%253D1%253E%2522%257D%26wp%3Dfallback;end', 'scripts': 1}"
+  },
+  {
+   "name": "320 E XSS: 악성 c 도 코드 복사 안내는 글자로만 · 실행 없음",
+   "ok": true,
+   "detail": "{'msg': '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」을 눌러 주세요.', 'imgs': 0, 'xss': None}"
+  },
+  {
+   "name": "PC ① 웹(데스크톱 UA)에서도 「📱 폰 바탕화면으로 설정하기」 단추는 hidden 없음 · 보임",
+   "ok": true,
+   "detail": "{'hidden': False, 'visible': True}"
+  },
+  {
+   "name": "PC ② 데스크톱 UA 에서는 앱 전용 줄(다시 고르기·터치 칩·앱 설정) 숨김 · 코드 복사·앱 받기 숨김",
+   "ok": true,
+   "detail": "{'count': 1, 'wallCount': 1, 'nextIsWp': True, 'foldOpen': False, 'inClosedFold': False, 'btnHiddenAttr': False, 'btnVisible': True, 'btnText': '📱 폰 바탕화면으로 설정하기', 'cardRect': {'x': 18, 'y': 1007, 'w': 354, 'h': 96}, 'cardEnv': 'web', 'topDisplay': 'none', 'codeHidden': True, 'apkHidden': True, 'apkHref': 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view', 'linksText': '라켓 코드 복사배경화면 앱 받기앱에서 바탕화면 설정 열기', 'linkRects': [], 'linkOverlap': False, 'hint': '안드로이드 앱을 설치하면 사진이 아니라 톡 치면 스매시하는 움직이는 라이브 바탕화면으로도 쓸 수 있어요.', 'bodyScrollW': 390, 'bodyClientW': 390, 'docScrollW': 390, 'innerW': 390, 'pickCount': 1, 'pickTopDoc': 1176}"
+  },
+  {
+   "name": "PC ③ 단추가 화면 안에 보이고 클릭 가능",
+   "ok": true,
+   "detail": "{'ok': True, 'rect': {'x': 30, 'y': 436, 'w': 330, 'h': 44}, 'hit': 'BUTTON.btn btn--ghost grow', 'inView': True}"
+  },
+  {
+   "name": "PC ④ PC 에서 누르면 \"안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요\" 안내",
+   "ok": true,
+   "detail": "안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
