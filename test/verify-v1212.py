@@ -169,6 +169,8 @@ LFLY_INFO = r"""
                   bottom: Math.round(pr.bottom), right: Math.round(pr.right) } : null,
     env: er ? { w: Math.round(er.width), h: Math.round(er.height), x: Math.round(er.x), y: Math.round(er.y) } : null,
     envOpacity: env ? getComputedStyle(env).opacity : null,
+    envAnim: env ? (getComputedStyle(env).animationName || '') : '',
+    paperOpacity: p ? getComputedStyle(p).opacity : null,
     innerW: window.innerWidth, innerH: window.innerHeight,
     docW: document.documentElement.scrollWidth,
     btns: btns,
@@ -448,10 +450,11 @@ with sync_playwright() as p:
             pg.wait_for_timeout(240)
             fly = pg.evaluate(LFLY_INFO)
             shot('letter-fly')
-            check('%d C 날아올 때는 봉투가 보인다 (편지지는 아직 펼쳐지기 전)' % W,
+            check('%d C 날아올 때는 봉투가 날아오는 연출(lflyFly)로 보인다' % W,
                   fly.get('env') is not None and fly.get('env', {}).get('w', 0) > 150
-                  and 'is-open' not in (fly.get('cls') or ''),
-                  {'cls': fly.get('cls'), 'env': fly.get('env'), 'op': fly.get('envOpacity')})
+                  and 'lflyFly' in (fly.get('envAnim') or '')
+                  and ('is-open' not in (fly.get('cls') or '') or float(fly.get('envOpacity') or 0) > 0),
+                  {'cls': fly.get('cls'), 'env': fly.get('env'), 'op': fly.get('envOpacity'), 'anim': fly.get('envAnim')})
             pg.wait_for_timeout(1100)
             lf = pg.evaluate(LFLY_INFO)
             shot('letter-open')
