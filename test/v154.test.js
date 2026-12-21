@@ -511,12 +511,12 @@
   test('v1.54 버전: sw·app·TWA·styles.css가 bm-v1.74.0으로 맞는다', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js');
-    includes(sw, "var VERSION = 'bm-v1.209.0'", '서비스워커 버전');
+    includes(sw, "var VERSION = 'bm-v1.210.0'", '서비스워커 버전');
     includes(sw, 'bm-v1.74.0', '변경 이력');
-    includes(readRoot('app.js'), "version: 'v1.209.0'", '앱 버전');
+    includes(readRoot('app.js'), "version: 'v1.210.0'", '앱 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.209.0', 'TWA 이름');
-    eq(twa.appVersion, '1.209.0', 'TWA 버전');
+    eq(twa.appVersionName, '1.210.0', 'TWA 이름');
+    eq(twa.appVersion, '1.210.0', 'TWA 버전');
     eq(twa.appVersionCode, 205, '업로드 번호 +1');
     var html = readRoot('index.html');
     ok(/styles\.css\?v=2026\d{4}-\d+/.test(html), '스타일 캐시 키');

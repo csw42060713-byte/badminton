@@ -4565,7 +4565,8 @@
    * 냉찜질·거상·정형외과 진료로 분기합니다(guarded). */
   function ankleBalanceGuide(entry, profile) {
     entry = entry || {};
-    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var weakSrc = entry.todayWeak != null ? entry.todayWeak : (entry.weakness || entry.weakSkills || []);
+    var weak = weakSrc.filter(Boolean).map(String);
     var done = (entry.done || []).filter(Boolean).map(String);
     var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
     var painAll = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
@@ -5286,6 +5287,593 @@
       source: KNEE_PATELLAR.source,
       sourceShort: KNEE_PATELLAR.sourceShort,
       stats: KNEE_PATELLAR_STATS
+    };
+  }
+
+  /* ---------- 스매시 수비 · 블로킹 & 리프트 — 급수 3단계 × 단식/복식 (bm-v1.210.0) ----------
+   * [KIM14] Kim, Kim & Lee (2014), Journal of Sport and Leisure Studies
+   *   (DOI: 10.51979/kssls.2014.08.57.913) — 숙련자 vs 비숙련자 백핸드 스매시 리시브:
+   *   숙련자가 전체 소요 시간 0.11초 단축, 팔꿈치 각속도 2배 빠름, 몸통 숙임 9.03° vs 5.2°.
+   * [GIZ15] El-Gizawy & Akl (2015), Journal of Sports Research
+   *   (DOI: 10.18488/journal.90/2014.1.3/90.3.49.56) — 런던 올림픽 스매시 230개 분석:
+   *   일반 115.16ms vs 팔 기만 174.29ms vs 복합 기만 281.16ms → 셔틀만 보지 말고
+   *   상대 라켓·손목·몸통 각도를 함께 읽기.
+   * [PHO15] Phomsoupha & Laffaye (2015), Sports Medicine (PMID 25549780) — 배드민턴 스매시
+   *   동작·경기 특성 총론.
+   * 분기: 급수 3단계(초심~D조 낮은 스탠스+라켓 가슴 높이 전방 고정 정면 블로킹 /
+   *   C~B조 백핸드 그립 전환+짧은 블로킹·긴 리프트 선택 10구 중 8구 리턴 /
+   *   A조~자강·선수부 40ms 조기 큐 읽기+직선·대각 방향 전환) × 단식(깊은 리프트로 시간 벌기) /
+   *   복식(네트 앞 짧은 블로킹·플랫 드라이브 반격).
+   * 가드: 컨디션 4 이하 또는 어깨·팔꿈치·손목·무릎·발목 통증 → 강한 드라이브 반격·깊은 런지 수비
+   *   대신 제자리 가벼운 블로킹·볼륨 축소(60%, guarded).
+   * 노출: 약점·메모·훈련계획(plan)에 수비·리시브·블로킹·블록·리프트·스매시 키워드가 있으면
+   *   weak/note/plan 단계, 없어도 오늘 일지 기본 접힘 카드(base)로 열람 가능.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var SMASH_DEFENSE = {
+    title: '스매시 수비 · 블로킹 & 리프트',
+    minutes: { singles: 10, doubles: 8 },
+    guardMinutes: { singles: 6, doubles: 5 },
+    weakWords: ['수비', '리시브', '블로킹', '블록', '리프트', '스매시'],
+    noteWords: ['수비', '리시브', '블로킹', '블록', '리프트', '스매시'],
+    planWords: ['수비', '리시브', '블로킹', '블록', '리프트', '스매시'],
+    doublesWords: ['복식', '혼복', '혼합', 'doubles'],
+    singlesWords: ['단식', 'singles'],
+    painAreas: ['어깨', '팔꿈치', '손목', '무릎', '발목', '아킬레스건', '종아리', '허벅지', '고관절'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    returnGoal: 8,
+    cueLeadMs: 40,
+    tiers: {
+      low: {
+        label: '초심~D조',
+        doubles: {
+          sets: '8개 × 2세트',
+          line: '초심~D조 복식은 낮은 스탠스로 무릎을 굽히고 라켓을 가슴 높이 앞에 고정한 채 정면 수비 블로킹 위주로 — 8개 × 2세트.',
+          advice: '낮은 스탠스 + 라켓 가슴 높이 앞 고정 → 정면 블로킹 8개 × 2세트.',
+          drills: [
+            { name: '낮은 스탠스 정면 블로킹 — 벽치기', sets: '8개 × 2세트',
+              how: '무릎을 굽혀 낮게 서서 라켓을 가슴 높이 앞에 고정하고, 벽에 대고 정면으로 가볍게 블로킹 8개 × 2세트. 라켓을 뒤로 빼지 말고 셔틀을 맞아 튕겨 보내는 느낌으로 하세요.' },
+            { name: '파트너 스매시 정면 블로킹', sets: '8개 × 2세트',
+              how: '파트너가 가볍게 내려 주는 스매시를 정면으로 받아 블로킹 8개 × 2세트. 발을 어깨너비로 벌리고 무게중심을 낮게 두며, 공이 오는 방향으로 라켓면만 먼저 맞춰 두세요.' }
+          ]
+        },
+        singles: {
+          sets: '10개 × 2세트',
+          line: '초심~D조 단식은 낮은 스탠스에서 라켓을 가슴 높이 앞에 고정하고 정면 블로킹 10개 × 2세트 — 먼저 정면으로 공을 넘기는 감각부터.',
+          advice: '낮은 스탠스 + 라켓 가슴 높이 앞 고정 → 정면 블로킹 10개 × 2세트.',
+          drills: [
+            { name: '낮은 스탠스 정면 블로킹 — 벽치기', sets: '10개 × 2세트',
+              how: '무릎을 굽혀 낮게 서서 라켓을 가슴 높이 앞에 고정하고, 벽에 대고 정면 블로킹 10개 × 2세트. 셔틀을 강하게 치려 하지 말고 라켓면에 맞춰 가볍게 넘기세요.' },
+            { name: '파트너 스매시 정면 블로킹 → 제자리', sets: '10개 × 2세트',
+              how: '파트너의 가벼운 스매시를 정면으로 블로킹 10개 × 2세트. 치고 나서 바로 제자리로 돌아와 낮은 자세를 유지하세요.' }
+          ]
+        }
+      },
+      mid: {
+        label: 'C~B조',
+        doubles: {
+          sets: '10개 × 3세트',
+          line: 'C~B조 복식은 백핸드 그립으로 빠르게 전환해 짧은 블로킹과 긴 리프트를 섞고, 10구 중 8구 리턴을 목표로 — 10개 × 3세트.',
+          advice: '백핸드 그립 전환 + 짧은 블로킹/긴 리프트 선택 10개 × 3세트 — 10구 중 8구 리턴.',
+          drills: [
+            { name: '백핸드 그립 전환 — 짧은 블로킹·긴 리프트 번갈아', sets: '10개 × 3세트',
+              how: '파트너가 내려 주는 스매시를 백핸드 그립으로 받아 짧은 블로킹 5개, 긴 리프트 5개를 번갈아 칩니다. 그립은 라켓을 크게 돌리지 말고 엄지로 밀어 빠르게 바꾸세요.' },
+            { name: '네트 앞 짧은 블로킹 → 플랫 드라이브 반격', sets: '10구 × 3세트',
+              how: '짧은 블로킹으로 상대 전위를 끌어낸 뒤 바로 플랫 드라이브로 반격하는 연결 10구 × 3세트. 10구 중 8구를 넘겨 리턴하는 것이 목표입니다.' }
+          ]
+        },
+        singles: {
+          sets: '12개 × 3세트',
+          line: 'C~B조 단식은 백핸드 그립 전환 후 긴 리프트로 시간을 벌어 깊게 보내고, 10구 중 8구 리턴을 목표로 — 12개 × 3세트.',
+          advice: '백핸드 그립 전환 → 긴 리프트로 깊게 12개 × 3세트 — 10구 중 8구 리턴.',
+          drills: [
+            { name: '백핸드 그립 전환 — 긴 리프트 12개', sets: '12개 × 3세트',
+              how: '파트너의 스매시를 백핸드 그립으로 받아 상대 백코트 라인까지 긴 리프트 12개 × 3세트. 라켓면을 살짝 열어 깊게 보내세요.' },
+            { name: '긴 리프트 → 중앙 복귀 12구', sets: '12구 × 3세트',
+              how: '스매시를 긴 리프트로 넘긴 뒤 바로 중앙으로 복귀하고 다음 공을 정면 블로킹으로 받는 12구 × 3세트. 10구 중 8구를 넘기면 성공입니다.' }
+          ]
+        }
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        doubles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 복식은 상대 타구 전 라켓면·몸통을 40ms 먼저 읽고, 직선/대각으로 방향을 바꿔 짧은 블로킹·플랫 드라이브로 반격 — 12구 × 3세트.',
+          advice: '40ms 조기 큐 읽기 + 직선/대각 방향 전환 12구 × 3세트.',
+          drills: [
+            { name: '40ms 조기 큐 — 라켓면·몸통 보고 방향 예측', sets: '12구 × 3세트',
+              how: '파트너가 치기 전 라켓면과 몸통을 보며 스매시 방향을 먼저 읽고, 공이 날아오기 40ms 앞서 스텝을 시작하는 연습 12구 × 3세트. 셔틀만 보지 말고 상대의 라켓·손목·몸통 각도를 함께 보세요.' },
+            { name: '직선/대각 방향 전환 — 짧은 블로킹·플랫 드라이브', sets: '12구 × 3세트',
+              how: '상대 스매시를 직선·대각으로 번갈아 블로킹하고, 높게 뜨면 플랫 드라이브로 반격하는 12구 × 3세트. 짧은 블로킹과 플랫 드라이브를 같은 준비 자세에서 섞으세요.' }
+          ]
+        },
+        singles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 단식은 40ms 조기 큐로 라켓면·몸통을 먼저 읽고, 깊은 리프트로 시간을 번 뒤 직선/대각 방향 전환으로 반격 — 12구 × 3세트.',
+          advice: '40ms 조기 큐 읽기 → 깊은 리프트 → 직선/대각 전환 12구 × 3세트.',
+          drills: [
+            { name: '40ms 조기 큐 — 깊은 리프트 12구', sets: '12구 × 3세트',
+              how: '파트너가 스매시를 치기 전 라켓면·몸통을 보고 40ms 먼저 스텝을 시작해 깊은 리프트로 넘기는 12구 × 3세트. 공이 오기 전에 몸이 이미 준비되어 있어야 합니다.' },
+            { name: '깊은 리프트 → 직선/대각 전환 12구', sets: '12구 × 3세트',
+              how: '깊은 리프트로 상대를 뒤로 밀어 둔 뒤 다음 스매시를 직선·대각으로 방향을 바꿔 받아내는 12구 × 3세트. 방향 전환은 스텝과 라켓면을 함께 미리 준비하세요.' }
+          ]
+        }
+      }
+    },
+    guardDrills: {
+      doubles: {
+        name: '제자리 가벼운 블로킹만 (강도 60% · 이동 없음)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 1세트', high: '10개 × 1세트' },
+        how: '컨디션이 낮거나 어깨·팔꿈치·손목·무릎·발목이 아픈 날은 강한 드라이브 반격과 깊은 런지 수비는 빼고, 제자리에서 라켓을 가슴 높이 앞에 둔 가벼운 블로킹만 강도 60%로 합니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '제자리 가벼운 블로킹만 (강도 60% · 이동 없음)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 1세트', high: '10개 × 1세트' },
+        how: '컨디션이 낮거나 어깨·팔꿈치·손목·무릎·발목이 아픈 날은 강한 드라이브 반격과 깊은 런지 수비는 빼고, 제자리에서 라켓을 가슴 높이 앞에 둔 가벼운 블로킹만 강도 60%로 합니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
+    }
+  };
+  var SMASH_DEFENSE_STATS = {
+    minutesSingles: SMASH_DEFENSE.minutes.singles,
+    minutesDoubles: SMASH_DEFENSE.minutes.doubles,
+    guardMinutesSingles: SMASH_DEFENSE.guardMinutes.singles,
+    guardMinutesDoubles: SMASH_DEFENSE.guardMinutes.doubles,
+    condGuardMax: SMASH_DEFENSE.condGuardMax,
+    guardSpeedPct: SMASH_DEFENSE.guardSpeedPct,
+    returnGoal: SMASH_DEFENSE.returnGoal,
+    cueLeadMs: SMASH_DEFENSE.cueLeadMs,
+    timeSavedSec: 0.11,
+    elbowVelRatio: 2,
+    trunkSkilledDeg: 9.03,
+    trunkNoviceDeg: 5.2,
+    normalMs: 115.16,
+    armDeceiveMs: 174.29,
+    compoundDeceiveMs: 281.16,
+    smashesAnalyzed: 230,
+    tiers: 3, disciplines: 2, doiCount: 2, pmidCount: 1
+  };
+  SMASH_DEFENSE.source = 'Kim, Kim & Lee, Journal of Sport and Leisure Studies 2014 (DOI: 10.51979/kssls.2014.08.57.913) · ' +
+    'El-Gizawy & Akl, Journal of Sports Research 2015 (DOI: 10.18488/journal.90/2014.1.3/90.3.49.56) · ' +
+    'Phomsoupha & Laffaye, Sports Medicine 2015 (PMID 25549780)';
+  SMASH_DEFENSE.sourceShort = '참고 논문 · Kim, Kim & Lee 2014 한국스포츠레저학회지 (백핸드 스매시 리시브 0.11초↓·팔꿈치 각속도 2배) · ' +
+    'El-Gizawy & Akl 2015 Journal of Sports Research (일반 115.16ms vs 복합 기만 281.16ms) · ' +
+    'Phomsoupha & Laffaye 2015 Sports Medicine (스매시 동작·경기 특성)';
+
+  /* 급수 → 스매시 수비 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function smashDefenseTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* 종목 문자열 → 'doubles' | 'singles' */
+  function smashDefenseModeOf(discipline) {
+    var s = String(discipline || '').toLowerCase();
+    if (s.indexOf('단식') >= 0 || s.indexOf('single') >= 0) return 'singles';
+    for (var i = 0; i < SMASH_DEFENSE.doublesWords.length; i++) {
+      if (s.indexOf(String(SMASH_DEFENSE.doublesWords[i]).toLowerCase()) >= 0) return 'doubles';
+    }
+    return 'singles';
+  }
+
+  /* smashDefenseGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'plan'|'base', title, label, minutes, tier, tierLabel, mode,
+   *       disciplineLabel, guarded, why[], cue[], drills[], reason, advice, brief, short, line, guardLine,
+   *       rehabLine, note, source, sourceShort, stats }
+   * 약점·메모·훈련계획에 수비·리시브·블로킹·블록·리프트·스매시 키워드가 있으면 weak/note/plan,
+   * 없어도 기본 접힘 카드(base)로 오늘 일지에서 열람할 수 있습니다.
+   * 컨디션 4 이하 또는 어깨·팔꿈치·손목·무릎·발목 통증이면 강한 드라이브 반격·깊은 런지 수비를
+   * 빼고 제자리 가벼운 블로킹·볼륨 축소(강도 60%)로 제한합니다(guarded). */
+  function smashDefenseGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = smashDefenseTierOf(prof.level);
+    var t = SMASH_DEFENSE.tiers[tier];
+    var weakSrc = entry.todayWeak != null ? entry.todayWeak : (entry.weakness || entry.weakSkills || []);
+    var weak = weakSrc.filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var mode = smashDefenseModeOf(discipline);
+    var disciplineLabel = mode === 'doubles' ? '복식' : '단식';
+    var minutes = SMASH_DEFENSE.minutes[mode];
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      for (var a = 0; a < SMASH_DEFENSE.weakWords.length; a++) {
+        if (weak[i].indexOf(SMASH_DEFENSE.weakWords[a]) >= 0) { weakHit = weak[i]; break; }
+      }
+    }
+    var word = '';
+    for (var k = 0; k < SMASH_DEFENSE.noteWords.length; k++) {
+      if (noteText.indexOf(SMASH_DEFENSE.noteWords[k]) >= 0) { word = SMASH_DEFENSE.noteWords[k]; break; }
+    }
+    var planWord = '';
+    for (var pk = 0; pk < SMASH_DEFENSE.planWords.length; pk++) {
+      if (planText.indexOf(SMASH_DEFENSE.planWords[pk]) >= 0) { planWord = SMASH_DEFENSE.planWords[pk]; break; }
+    }
+    var level = weakHit ? 'weak' : (word ? 'note' : (planWord ? 'plan' : 'base'));
+    var on = true;   /* 기본 접힘 카드(base)로 오늘 일지에서 언제나 열람 가능 */
+
+    var todayPain = '';
+    SMASH_DEFENSE.painAreas.forEach(function (p) { if (!todayPain && todayPains.indexOf(p) >= 0) todayPain = p; });
+    var pastPain = '';
+    SMASH_DEFENSE.painAreas.forEach(function (p) { if (!pastPain && pains.indexOf(p) >= 0) pastPain = p; });
+    var notePain = '';
+    if (noteText) {
+      for (var pa = 0; pa < SMASH_DEFENSE.painAreas.length && !notePain; pa++) {
+        var area = SMASH_DEFENSE.painAreas[pa];
+        var areaAt = noteText.indexOf(area);
+        if (areaAt >= 0) {
+          var around = noteText.slice(areaAt, areaAt + area.length + 6);
+          if (/통증|아프|아파|아픈|뻐근|당김|당겨|쑤시/.test(around)) notePain = area;
+        }
+      }
+    }
+    var painHit = todayPain || notePain || pastPain;
+    var lowCond = cond != null && cond <= SMASH_DEFENSE.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '숙련자는 비숙련자보다 백핸드 스매시 리시브 전체 시간이 0.11초 짧고 팔꿈치 각속도가 2배 빨랐으며, 몸통을 9.03° vs 5.2° 더 숙였습니다. ' +
+      '런던 올림픽 스매시 230개를 분석한 결과 일반 스매시는 115.16ms, 팔 기만은 174.29ms, 복합 기만은 281.16ms로 공이 나오기까지 준비 동작이 길수록 늦게 출발합니다. ' +
+      '셔틀만 보지 말고 상대 라켓·손목·몸통 각도를 함께 읽으세요.';
+    var cue = [
+      '① 상대가 스매시를 치기 전 라켓면·손목·몸통 각도를 함께 보세요 — 일반 115.16ms vs 팔 기만 174.29ms vs 복합 기만 281.16ms.',
+      '② 백스윙을 작게 가져가고 팔꿈치를 먼저 움직이세요 — 숙련자는 리시브 시간을 0.11초 줄이고 팔꿈치 각속도를 2배 빠르게 씁니다.',
+      '③ 상체를 살짝 숙이고 시선을 고정하세요 — 몸통 숙임 9.03° vs 5.2°.',
+      '④ 낮은 스탠스 + 라켓 가슴 높이 앞 고정이 기본 — 라켓면을 미리 맞춰 두면 반응이 빨라집니다.',
+      tier === 'low' ? '⑤ 초심~D조는 정면 블로킹 위주로 — 무릎을 굽혀 낮게 서서 라켓을 가슴 높이 앞에 고정하고 정면으로 넘기세요.'
+        : tier === 'mid' ? '⑤ C~B조는 백핸드 그립으로 빠르게 전환해 짧은 블로킹과 긴 리프트를 선택하고, 10구 중 ' + SMASH_DEFENSE.returnGoal + '구 리턴을 목표로 하세요.'
+          : '⑤ A조~자강·선수부는 상대 타구 전 라켓면·몸통을 ' + SMASH_DEFENSE.cueLeadMs + 'ms 먼저 읽고 직선/대각으로 방향을 전환하세요.',
+      mode === 'doubles' ? '⑥ 복식은 네트 앞 짧은 블로킹·플랫 드라이브 반격을 먼저 — 상대 전위를 앞으로 끌어내고 플랫 드라이브로 반격하세요.'
+        : '⑥ 단식은 깊은 리프트로 시간을 버는 게 먼저 — 상대 백코트 라인까지 깊게 보내 중앙 복귀할 시간을 만드세요.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 강한 드라이브 반격과 깊은 런지 수비는 빼고, 제자리에서 가벼운 블로킹 위주로 강도를 ' +
+        SMASH_DEFENSE.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '') + ' 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var d = t[mode];
+    var drills, advice, label;
+    if (guarded) {
+      var gd = SMASH_DEFENSE.guardDrills[mode];
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+      minutes = SMASH_DEFENSE.guardMinutes[mode];
+      advice = '오늘은 ' + drills[0].name + ' ' + drills[0].sets + ' — 제자리 가벼운 블로킹, 통증 3/10 넘으면 멈추기.';
+      label = '가드 · 제자리 블로킹 · 약 ' + minutes + '분';
+    } else {
+      drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+      advice = d.advice;
+      label = (mode === 'doubles' ? '짧은 블로킹 · 플랫 드라이브 반격' : '깊은 리프트로 시간 벌기') + ' · 약 ' + minutes + '분';
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : level === 'plan' ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+          : '오늘은 수비·스매시 메모가 없어 기본 수비 가이드로 보여요.';
+    var reason = trigger + ' ' + line;
+    var guardLine = guarded
+      ? '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 강한 드라이브 반격·깊은 런지 수비는 빼고 제자리 가벼운 블로킹 위주로 강도를 ' +
+        SMASH_DEFENSE.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '')
+      : '';
+    var brief = '스매시 수비 — ' + (guarded ? '강도 ' + SMASH_DEFENSE.guardSpeedPct + '% · 제자리 블로킹 · ' : '') +
+      (mode === 'doubles' ? '짧은 블로킹·플랫 드라이브 반격' : '깊은 리프트로 시간 벌기') +
+      ' · ' + t.label + ' · ' + drills[0].sets + '.';
+
+    return {
+      on: true,
+      level: level,
+      title: SMASH_DEFENSE.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      mode: mode,
+      disciplineLabel: disciplineLabel,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: guarded
+        ? '오늘은 제자리 가벼운 블로킹으로 볼륨을 줄입니다 — 강한 드라이브 반격·깊은 런지 수비는 쉬고, 라켓을 가슴 높이 앞에 고정한 낮은 스탠스를 유지하세요.'
+        : d.line,
+      guardLine: guardLine,
+      rehabLine: guarded
+        ? '스매시 수비 — 오늘은 강도 ' + SMASH_DEFENSE.guardSpeedPct + '% 제자리 가벼운 블로킹 ' + drills[0].sets + '만.'
+        : '스매시 수비 — ' + drills[0].name + ' ' + drills[0].sets + ' → ' + (mode === 'doubles' ? '짧은 블로킹·플랫 드라이브 반격.' : '깊은 리프트로 시간 벌기.'),
+      note: '논문들은 엘리트·숙련 선수의 동작 분석이라 동호인 경기에서는 수치가 조금 다를 수 있어요. ' +
+        '라켓을 가슴 높이 앞에 두고 무릎을 굽힌 낮은 자세를 유지하되, 어깨·팔꿈치·손목·무릎·발목이 아프면 강도를 낮추고 통증이 3/10을 넘으면 멈추세요.',
+      source: SMASH_DEFENSE.source,
+      sourceShort: SMASH_DEFENSE.sourceShort,
+      stats: SMASH_DEFENSE_STATS
+    };
+  }
+
+  /* ---------- 고관절 · 내전근 런지 보호 — 예방·상세·통증·급성 4분기 (bm-v1.210.0) ----------
+   * [QUI24] Quintana-Cepedal et al. (2024), British Journal of Sports Medicine
+   *   (DOI: 10.1136/bjsports-2024-108836, PMID 39532315) — 13개 전향적 코호트 메타분석:
+   *   내전근 근력 약화가 사타구니 통증(SMD=-0.50)·훈련 결장 부상(SMD=-0.68)과 유의한 중등도 연관.
+   *   외전근·내외전 비율 자체는 유의하지 않음.
+   * [PEN25] Pengked et al. (2025), European Journal of General Medicine
+   *   (DOI: 10.29333/ejgm/15917) — 배드민턴 런지 피로가 고관절·발목 가동범위를 줄여
+   *   내전근·외전근 부상 위험 증가. 스텝인 런지와 충분한 고관절 굴곡 착지로 부하 분산.
+   * [SHO21] Short, MacDonald & Strack (2021), PMC7872466 — 부하 오류 방지 +
+   *   전신 신경근·단계적 근력 훈련 병행.
+   * [CHA17] Charlton et al. (2017), PMID 28497284 — 외부 부하 포함 운동치료의
+   *   증상 완화·복귀·재발 방지 효과.
+   * 분기: prevent(일반 예방 주 2~3회 8분) / detail(고관절·사타구니·내전근·서혜부·허벅지 안쪽·
+   *   가랑이 키워드 4단계 상세) / pain(guarded, 통증·뻐근·당김 — 깊은 전위·대각 런지·사이드 셔틀
+   *   과신전 제한, 통증 없는 등척성 스쿼즈 위주) / acute(guarded, 급성 파열 의심 — 즉시 중단·
+   *   냉찜질·압박·거상·정형외과 진료).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var HIP_GROIN_ADDUCTOR = {
+    title: '고관절 · 내전근 런지 보호',
+    label: '예방 루틴 · 주 2~3회 8분',
+    minutes: 8,
+    painMinutes: 6,
+    perWeekMin: 2, perWeekMax: 3, perWeekLabel: '주 2~3회',
+    painSafeMax: 3,
+    words: ['고관절', '사타구니', '내전근', '서혜부', '허벅지 안쪽', '허벅지안쪽', '가랑이'],
+    acuteWords: ['뚝', '찢어짐', '찢어', '찢김', '갑작스런 날카로운', '갑자기 날카로운', '날카로운 통증', '붓기', '붓', '부었', '부어', '멍', '걷기 불편', '걷기 힘들', '걸을 수 없'],
+    painWords: ['통증', '뻐근', '당김', '당겨', '아파', '아프'],
+    steps: [
+      { name: '무릎 사이 볼·쿠션 등척성 스쿼즈 10초 × 10회 × 2세트',
+        how: '무릎 사이에 볼이나 쿠션을 끼우고 10초 동안 힘껏 쥐었다 놓기 10회 × 2세트. 허벅지 안쪽(내전근)에 힘을 주는 가장 기본 등척성 운동이에요.' },
+      { name: '사이드 플랭크 20~30초 × 좌우 2세트',
+        how: '옆으로 누워 팔꿈치로 바닥을 짚고 몸을 일직선으로 들어 20~30초 버티기, 좌우 2세트. 허리가 꺾이지 않게 배에 힘을 주세요.' },
+      { name: '코펜하겐 사이드 플랭크 — 단계별 10초 × 좌우 2세트',
+        how: '벤치나 의자에 발목 안쪽을 걸고 사이드 플랭크로 버티기. 처음엔 무릎을 굽힌 짧은 레버 10초, 익숙해지면 다리를 편 긴 레버 10초로 늘려 좌우 2세트 하세요.' },
+      { name: '스텝인 런지 정렬 8회 × 좌우 2세트',
+        how: '앞발을 먼저 내디디며(스텝인) 런지로 내려가 앞무릎이 발끝 방향을 따라가게 정렬하고, 고관절을 충분히 굽혀 착지한 뒤 일어나기 8회 × 좌우 2세트.' }
+    ],
+    detailSteps: [
+      { name: '무릎 사이 볼 등척성 스쿼즈 10초 × 12회 × 2세트',
+        how: '무릎 사이에 볼이나 쿠션을 끼우고 10초 동안 힘껏 쥐었다 놓기 12회 × 2세트. 통증이 3/10을 넘지 않는 범위에서 허벅지 안쪽에 힘을 주세요.' },
+      { name: '코펜하겐 단계별 — 짧은 레버 15초 → 긴 레버 10초 × 좌우 2세트',
+        how: '벤치에 발목 안쪽을 걸고 사이드 플랭크로 버티기. 무릎을 굽힌 짧은 레버 15초부터 시작해 익숙해지면 다리를 편 긴 레버 10초로 늘려 좌우 2세트 하세요.' },
+      { name: '스텝인 런지 정렬 10회 × 좌우 2세트 — 고관절 충분히 굽혀 착지',
+        how: '앞발을 먼저 내디디며 내려가 앞무릎이 발끝 방향을 따라가게 정렬하고, 고관절을 충분히 굽혀 착지한 뒤 일어나기 10회 × 좌우 2세트. 무릎이 안쪽으로 무너지지 않게 하세요.' },
+      { name: '고관절 가동성 — 90/90 전환 10회 × 2세트 + 발목 펌프 20회',
+        how: '바닥에 앉아 양 무릎을 90도로 꺾어 좌우로 번갈아 넘기는 90/90 전환 10회 × 2세트에 발목 펌프 20회를 더해, 뻣뻣해진 고관절과 발목 가동범위를 먼저 풀어 줍니다.' }
+    ],
+    painSteps: [
+      { name: '오늘은 깊은 전위·대각 런지와 사이드 셔틀 과신전은 쉬기',
+        how: '사타구니가 뻐근하거나 당기는 날은 깊게 앞으로 내딛는 전위·대각 런지와 사이드 셔틀에서 과신전으로 미끄러지는 동작을 빼세요. 통증이 있는 동작은 참지 말고 멈춥니다.' },
+      { name: '무릎 사이 볼 등척성 스쿼즈 — 통증 없는 범위 10초 × 8회 × 2세트',
+        how: '볼이나 쿠션을 무릎 사이에 끼우고 통증이 3/10을 넘지 않는 범위에서 10초 쥐었다 놓기 8회 × 2세트. 아픈 쪽은 힘을 조금 덜 주세요.' },
+      { name: '등척성 사이드 어덕션 5초 × 8회 × 2세트',
+        how: '의자 옆에 서서 다리를 옆으로 살짝 밀어 5초 버티기 8회 × 2세트. 허벅지 안쪽으로 의자 다리를 미는 느낌으로, 통증이 없는 높이에서만 합니다.' },
+      { name: '통증 3/10 이하일 때만 스텝인 런지 정렬 6회 × 좌우 1세트',
+        how: '통증이 3/10 이하로 가라앉았을 때만 얕게 내려가는 스텝인 런지 정렬 6회 × 좌우 1세트. 깊게 내려가지 말고 고관절 굴곡과 무릎 정렬만 확인하세요.' }
+    ],
+    acuteSteps: [
+      { name: '즉시 중단 — 런지·사이드 셔틀·스매시 모두 멈추기',
+        how: '갑작스러운 날카로운 통증이나 ‘뚝’ 소리, 찢어지는 느낌이 있었으면 오늘 운동은 바로 멈춥니다. 아픈 다리로 버티거나 스트레칭하지 마세요.' },
+      { name: '냉찜질 — 10~15분씩 하루 2~3회',
+        how: '얼음주머니를 수건에 싸서 사타구니·허벅지 안쪽에 10~15분 올립니다. 피부에 직접 대지 말고 1~2시간 간격으로 반복하세요.' },
+      { name: '압박·거상 — 탄력붕대와 다리 올리기',
+        how: '탄력붕대나 압박대로 허벅지 안쪽을 적당히 감아 붓기를 줄이고, 눕거나 앉아서 다리를 심장보다 높게 올려 두세요.' },
+      { name: '정형외과 진료 — ‘뚝’ 소리·멍·붓기·걷기 불편 기준',
+        how: '‘뚝’ 소리가 났거나 멍·붓기가 있거나 걸을 때 불편하면 며칠 기다리지 말고 정형외과에서 확인을 받으세요. 가벼운 당김만 있고 통증이 3/10 이하로 내려오면 등척성 스쿼즈부터 다시 시작합니다.' }
+    ]
+  };
+  var HIP_GROIN_ADDUCTOR_STATS = {
+    minutes: HIP_GROIN_ADDUCTOR.minutes,
+    painMinutes: HIP_GROIN_ADDUCTOR.painMinutes,
+    perWeekMin: HIP_GROIN_ADDUCTOR.perWeekMin,
+    perWeekMax: HIP_GROIN_ADDUCTOR.perWeekMax,
+    painSafeMax: HIP_GROIN_ADDUCTOR.painSafeMax,
+    smdPain: -0.50,
+    smdInjury: -0.68,
+    cohorts: 13,
+    steps: HIP_GROIN_ADDUCTOR.steps.length,
+    detailSteps: HIP_GROIN_ADDUCTOR.detailSteps.length,
+    painSteps: HIP_GROIN_ADDUCTOR.painSteps.length,
+    acuteSteps: HIP_GROIN_ADDUCTOR.acuteSteps.length,
+    doiCount: 2, pmidCount: 2, pmcCount: 1
+  };
+  HIP_GROIN_ADDUCTOR.source = 'Quintana-Cepedal et al., British Journal of Sports Medicine 2024 (DOI: 10.1136/bjsports-2024-108836, PMID 39532315) · ' +
+    'Pengked et al., European Journal of General Medicine 2025 (DOI: 10.29333/ejgm/15917) · ' +
+    'Short, MacDonald & Strack 2021 (PMC7872466) · Charlton et al. 2017 (PMID 28497284)';
+  HIP_GROIN_ADDUCTOR.sourceShort = '참고 논문 · Quintana-Cepedal 2024 BJSM (내전근 약화–사타구니 통증·부상 SMD -0.50·-0.68) · ' +
+    'Pengked 2025 (런지 피로–고관절·발목 가동범위↓) · Short 2021 (부하 오류·전신 협응·근력 훈련) · Charlton 2017 (운동치료 재발 방지)';
+
+  /* hipGroinAdductorGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   → { on, level:'acute'|'pain'|'detail'|'prevent', title, label, minutes, guarded, perWeekLabel,
+   *       why[], steps[], reason, advice, brief, short, line, guardLine, rehabLine, note,
+   *       source, sourceShort, stats }
+   * 일반 상태는 주 2~3회 8분 예방 루틴(prevent) 카드가 섭니다.
+   * 아픈 부위·메모에 고관절·사타구니·내전근·서혜부·허벅지 안쪽·가랑이 키워드가 있으면 4단계 상세 루틴(detail).
+   * 통증·뻐근·당김을 동반하면 pain(guarded): 깊은 전위·대각 런지·사이드 셔틀 과신전을 제한하고
+   *   통증 없는 등척성 스쿼즈 위주로 안내합니다.
+   * 급성 파열 의심(‘뚝’·찢어짐·갑작스러운 날카로운 통증·붓기·멍·걷기 불편)은 acute(guarded):
+   *   즉시 중단·냉찜질·압박·거상·정형외과 진료. */
+  function hipGroinAdductorGuide(entry, profile) {
+    entry = entry || {};
+    guideProfileOf(profile);
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var pains = (entry.pain || []).filter(Boolean).map(String);
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean).map(String);
+    var painAll = U.uniq(pains.concat(todayPains));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    var todayHip = wordIn(todayPains.join(' '), HIP_GROIN_ADDUCTOR.words);
+    var pastHip = wordIn(painAll.join(' '), HIP_GROIN_ADDUCTOR.words);
+    var hipNoteWord = wordIn(noteText, HIP_GROIN_ADDUCTOR.words);
+    var hipWeak = '';
+    for (var i = 0; i < weak.length && !hipWeak; i++) {
+      var ww = wordIn(weak[i], HIP_GROIN_ADDUCTOR.words);
+      if (ww) hipWeak = weak[i];
+    }
+    var hipDone = '';
+    for (var d = 0; d < done.length && !hipDone; d++) {
+      var dd = wordIn(done[d], HIP_GROIN_ADDUCTOR.words);
+      if (dd) hipDone = done[d];
+    }
+    var planWord = wordIn(planText, HIP_GROIN_ADDUCTOR.words);
+    var acuteWord = wordIn(noteText, HIP_GROIN_ADDUCTOR.acuteWords);
+    var painWord = wordIn(noteText, HIP_GROIN_ADDUCTOR.painWords);
+
+    var hipContext = !!todayHip || !!pastHip || !!hipNoteWord || !!hipWeak || !!hipDone || !!planWord;
+    var acute = hipContext && !!acuteWord;
+    var painNow = !acute && (!!todayHip || (!!hipNoteWord && !!painWord));
+    var detail = !acute && !painNow && (!!pastHip || !!hipNoteWord || !!hipWeak || !!hipDone || !!planWord);
+    var on = true;   /* 일반 상태에서도 주 2~3회 예방 루틴 카드가 섭니다 */
+    var level = acute ? 'acute' : (painNow ? 'pain' : (detail ? 'detail' : 'prevent'));
+    var guarded = acute || painNow;
+    var minutes = acute ? 0 : (painNow ? HIP_GROIN_ADDUCTOR.painMinutes : HIP_GROIN_ADDUCTOR.minutes);
+
+    var why = [];
+    if (todayHip) why.push('오늘 ' + todayHip + ' 통증');
+    else if (hipNoteWord && (acuteWord || painWord)) why.push('메모 ‘' + hipNoteWord + '’');
+    else if (pastHip) why.push('최근 일지 ' + pastHip + ' 통증');
+    if (acuteWord) why.push('메모 ‘' + acuteWord + '’');
+    else if (painWord && hipNoteWord) why.push('메모 ‘' + painWord + '’');
+    if (hipWeak) why.push('약점 ' + hipWeak);
+    if (hipDone) why.push('완료훈련 ' + hipDone);
+    if (hipNoteWord && !acuteWord && !painWord) why.push('메모 ‘' + hipNoteWord + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (cond != null && cond <= HIP_GROIN_ADDUCTOR.painSafeMax) why.push('컨디션 ' + cond);
+
+    var line = '13개 전향적 코호트를 묶은 메타분석에서 내전근 근력 약화가 사타구니 통증(SMD=-0.50)과 훈련 결장 부상(SMD=-0.68)에 유의하게 연관됐고, 외전근이나 내·외전 비율 자체는 유의하지 않았어요. ' +
+      '배드민턴 런지 피로는 고관절·발목 가동범위를 줄여 내전근·외전근 부상 위험을 높이므로, 스텝인 런지와 충분한 고관절 굴곡 착지로 부하를 나눠 주세요. ' +
+      '외부 부하를 포함한 운동치료는 증상 완화·복귀·재발 방지에 효과가 있고, 부하 오류를 피하면서 전신 협응·단계적 근력 훈련을 함께하는 게 좋아요.';
+
+    if (acute) {
+      var aSteps = HIP_GROIN_ADDUCTOR.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = todayHip ? '오늘 ' + todayHip + '을 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + (hipNoteWord || acuteWord) + '’라고 적었어요.';
+      return {
+        on: true,
+        level: level,
+        title: HIP_GROIN_ADDUCTOR.title,
+        label: '급성 — 즉시 중단 · 냉찜질·압박·거상',
+        minutes: 0,
+        guarded: true,
+        perWeekLabel: HIP_GROIN_ADDUCTOR.perWeekLabel,
+        why: why,
+        steps: aSteps,
+        reason: aTrigger + ' 급성 파열이 의심될 때는 훈련보다 보호가 먼저예요. 즉시 중단하고 냉찜질·압박·거상 뒤 정형외과 진료를 받으세요.',
+        advice: '오늘은 런지·사이드 셔틀·스매시 즉시 중단 — 냉찜질 10~15분 + 압박·거상, ‘뚝’·멍·붓기·걷기 불편이면 정형외과 진료.',
+        brief: '고관절 급성 — 런지·사이드 셔틀 즉시 중단, 냉찜질·압박·거상·정형외과 진료.',
+        short: '고관절 급성 — 런지·사이드 셔틀 즉시 중단, 냉찜질·압박·거상·정형외과 진료.',
+        line: line,
+        guardLine: (todayHip ? '오늘 ' + todayHip + ' 통증' : '메모 ‘' + (acuteWord || hipNoteWord) + '’') +
+          '이 있어 오늘은 런지·사이드 셔틀·스매시를 즉시 중단합니다. ' + PAIN_RULE.stop +
+          ' 냉찜질 10~15분·압박·거상으로 붓기를 가라앉히고, ‘뚝’ 소리·멍·붓기·걷기 불편이 있으면 정형외과 진료를 받으세요.',
+        rehabLine: '고관절 급성 — 오늘 런지·사이드 셔틀 즉시 중단, 냉찜질·압박·거상, ‘뚝’·멍·붓기 있으면 정형외과 진료.',
+        note: '보호 단계에서는 아픈 다리로 버티거나 스트레칭하지 말고 냉찜질·압박·거상만 하세요. 가벼운 당김만 있고 통증이 ' +
+          HIP_GROIN_ADDUCTOR.painSafeMax + '/10 이하로 내려오면 등척성 스쿼즈부터 다시 시작합니다.',
+        source: HIP_GROIN_ADDUCTOR.source,
+        sourceShort: HIP_GROIN_ADDUCTOR.sourceShort,
+        stats: HIP_GROIN_ADDUCTOR_STATS
+      };
+    }
+
+    if (painNow) {
+      var pSteps = HIP_GROIN_ADDUCTOR.painSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var pTrigger = todayHip ? '오늘 ' + todayHip + '을 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + hipNoteWord + '’와 ‘' + painWord + '’가 적혀 있어요.';
+      return {
+        on: true,
+        level: level,
+        title: HIP_GROIN_ADDUCTOR.title,
+        label: '통증 — 등척성 스쿼즈 위주 · 약 ' + HIP_GROIN_ADDUCTOR.painMinutes + '분',
+        minutes: HIP_GROIN_ADDUCTOR.painMinutes,
+        guarded: true,
+        perWeekLabel: HIP_GROIN_ADDUCTOR.perWeekLabel,
+        why: why,
+        steps: pSteps,
+        reason: pTrigger + ' 사타구니 통증·뻐근함·당김이 있을 때는 깊은 전위·대각 런지와 사이드 셔틀 과신전을 피하고, 통증 없는 등척성 스쿼즈로 내전근을 지켜 주는 게 먼저예요.',
+        advice: '오늘은 통증 없는 범위에서 무릎 사이 볼 등척성 스쿼즈 10초 × 8회부터. 깊은 전위·대각 런지·사이드 셔틀 과신전은 쉬기.',
+        brief: '고관절·내전근 통증 — 깊은 전위·대각 런지·사이드 셔틀 과신전 제한, 통증 없는 등척성 스쿼즈 위주.',
+        short: '고관절·내전근 통증 — 깊은 전위·대각 런지·사이드 셔틀 과신전 제한, 통증 없는 등척성 스쿼즈 위주.',
+        line: line,
+        guardLine: (todayHip ? '오늘 ' + todayHip + ' 통증' : '메모의 ‘' + hipNoteWord + '’ ‘' + painWord + '’') +
+          '으로 오늘은 깊은 전위·대각 런지와 사이드 셔틀 과신전을 제한하고, 통증 없는 등척성 스쿼즈 위주로 합니다. ' + PAIN_RULE.stop +
+          ' 통증이 3/10을 넘으면 그 자리에서 멈추세요.',
+        rehabLine: '고관절·내전근 통증 — 오늘은 깊은 전위·대각 런지·사이드 셔틀 과신전 제한, 통증 없는 등척성 스쿼즈 10초 × 8회부터.',
+        note: '통증이 있는 날은 스트레칭으로 세게 늘이지 말고, 통증이 3/10 이하인 범위에서만 등척성 스쿼즈를 하세요. ' +
+          '통증이 3/10을 넘거나 붓기·멍이 생기면 훈련을 멈추고 진료를 먼저 받으세요.',
+        source: HIP_GROIN_ADDUCTOR.source,
+        sourceShort: HIP_GROIN_ADDUCTOR.sourceShort,
+        stats: HIP_GROIN_ADDUCTOR_STATS
+      };
+    }
+
+    var srcSteps = detail ? HIP_GROIN_ADDUCTOR.detailSteps : HIP_GROIN_ADDUCTOR.steps;
+    var steps = srcSteps.map(function (s) { return { name: s.name, how: s.how }; });
+    var trigger2 = hipWeak ? '오늘 약점으로 ‘' + hipWeak + '’를 골랐어요.'
+      : hipNoteWord ? '오늘 메모에 ‘' + hipNoteWord + '’라고 적었어요.'
+        : pastHip ? '최근 일지에서 ' + pastHip + '을 아픈 부위로 남겼어요.'
+          : hipDone ? '오늘 완료훈련에 ‘' + hipDone + '’를 넣었어요.'
+            : planWord ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+              : '오늘은 고관절·사타구니 메모가 없어요.';
+    var reason = trigger2 + (detail
+      ? ' 고관절·내전근 부위 메모가 있어 4단계 상세 루틴으로 — 주 2~3회 8분 등척성 스쿼즈·코펜하겐·스텝인 런지에 고관절 가동성까지 더합니다.'
+      : ' 내전근 근력 약화가 사타구니 통증·부상과 유의하게 연관돼 있어, 주 2~3회 8분 등척성 스쿼즈·코펜하겐·스텝인 런지로 미리 지켜 두는 게 좋아요.');
+    var advice = detail
+      ? '상세 루틴 4단계 — 무릎 사이 볼 스쿼즈 10초 × 12회부터. 코펜하겐·스텝인 런지·90/90 가동성.'
+      : '주 2~3회 8분 — 무릎 사이 볼 스쿼즈 10초 × 10회부터. 사이드 플랭크·코펜하겐·스텝인 런지 정렬까지.';
+    var brief = detail
+      ? '고관절·내전근 상세 — ' + steps[0].name + ' · ' + steps.length + '단계.'
+      : '고관절·내전근 — 주 ' + HIP_GROIN_ADDUCTOR.perWeekMin + '~' + HIP_GROIN_ADDUCTOR.perWeekMax +
+        '회 ' + HIP_GROIN_ADDUCTOR.minutes + '분 예방 루틴(무릎 사이 볼 등척성 스쿼즈·코펜하겐·스텝인 런지).';
+    var label = detail ? '상세 안내 · 약 ' + HIP_GROIN_ADDUCTOR.minutes + '분' : HIP_GROIN_ADDUCTOR.label;
+
+    return {
+      on: true,
+      level: level,
+      title: HIP_GROIN_ADDUCTOR.title,
+      label: label,
+      minutes: HIP_GROIN_ADDUCTOR.minutes,
+      guarded: false,
+      perWeekLabel: HIP_GROIN_ADDUCTOR.perWeekLabel,
+      why: why,
+      steps: steps,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: '',
+      rehabLine: detail
+        ? '고관절·내전근 상세 — ' + steps[0].name + '부터 · ' + steps.length + '단계.'
+        : '고관절·내전근 — 주 ' + HIP_GROIN_ADDUCTOR.perWeekMin + '~' + HIP_GROIN_ADDUCTOR.perWeekMax +
+          '회 ' + HIP_GROIN_ADDUCTOR.minutes + '분 예방 루틴(무릎 사이 볼 등척성 스쿼즈·코펜하겐·스텝인 런지).',
+      note: '논문들은 주 2~3회 이상, 통증이 없는 범위에서 진행하도록 적용했습니다. 깊은 런지 전에 고관절과 발목을 충분히 풀고, ' +
+        '통증이 ' + HIP_GROIN_ADDUCTOR.painSafeMax + '/10을 넘거나 ‘뚝’ 소리·멍·붓기·걷기 불편이 있으면 훈련하지 말고 진료를 먼저 받으세요.',
+      source: HIP_GROIN_ADDUCTOR.source,
+      sourceShort: HIP_GROIN_ADDUCTOR.sourceShort,
+      stats: HIP_GROIN_ADDUCTOR_STATS
     };
   }
 
@@ -8276,6 +8864,20 @@
      *   땀으로 빠지는 만큼(시간당 1L 안팎)과 머리부터 지친 날(반응 약 7% 느려짐)을 따로 봅니다.
      *   둘 다 '오늘 상태' 카드라서 분석 결과에 함께 담고, 화면은 한 접기('오늘 컨디션 케어')에 보여 줍니다. */
     var noteText = String(draft.note || '');
+    /* 훈련계획 칸(선수 7대 훈련 pro · 문자열 plan)의 메모도 가이드 키워드로 읽습니다 (bm-v1.210.0) */
+    var planText = '';
+    (function () {
+      var dpl = draft.plan;
+      if (dpl && typeof dpl === 'object') {
+        Object.keys(dpl).forEach(function (k) { planText += ' ' + k + ' ' + String(dpl[k] == null ? '' : dpl[k]); });
+      } else if (dpl) planText += ' ' + String(dpl);
+      if (draft.pro && typeof draft.pro === 'object') {
+        Object.keys(draft.pro).forEach(function (k) { planText += ' ' + k + ' ' + String(draft.pro[k] == null ? '' : draft.pro[k]); });
+      }
+      if (draft.trainingPlan) planText += ' ' + String(draft.trainingPlan);
+      if (draft.trainPlan) planText += ' ' + String(draft.trainPlan);
+      planText = planText.trim();
+    })();
     var hydration = hydrationGuide({
       minutes: minutes, intensity: intensity, games: gsum.count, note: noteText
     });
@@ -8359,8 +8961,8 @@
      *   · 드라이브·백핸드 전환: 약점·메모·완료훈련 키워드 또는 복식/혼복 + 컨디션·강도 기록.
      *   · 백핸드 엘보·어깨 보호: 팔꿈치·손목·전완·어깨 통증 또는 백핸드·하이클리어 약점 + 강도 8+·컨디션 5 이하. */
     var guideEntry = {
-      weakness: realWeak, note: noteText, done: done, cond: cond, intensity: intensity,
-      pain: painList, todayPains: painToday
+      weakness: realWeak, todayWeak: todayWeak, note: noteText, plan: planText, done: done,
+      cond: cond, intensity: intensity, pain: painList, todayPains: painToday
     };
     var guideProfile = { level: level, discipline: discipline };
     var driveBackhand = driveBackhandGuide(guideEntry, guideProfile);
@@ -8375,6 +8977,14 @@
      *   · 무릎 슬개건: 일반 상태는 주 2~3회 예방 루틴, 키워드·무릎 통증은 상세 안내, 급성 붓기·잠김·극심한 통증은 중단·진료 안내. */
     var dropClearDisguise = dropClearDisguiseGuide(guideEntry, guideProfile);
     var kneePatellar = kneePatellarGuide(guideEntry, guideProfile);
+    /* 스매시 수비 · 블로킹 & 리프트 / 고관절 · 내전근 런지 보호 (bm-v1.210.0)
+     *   · 스매시 수비: 약점·메모·훈련계획에 수비·리시브·블로킹·블록·리프트·스매시 → 급수 3단계 × 단식/복식,
+     *     없어도 base 단계 기본 접힘 카드로 열람 가능. 어깨·팔꿈치·손목·무릎·발목 통증·컨디션 4 이하는
+     *     제자리 가벼운 블로킹(강도 60%) 가드.
+     *   · 고관절·내전근: 일반 상태는 주 2~3회 8분 예방(prevent), 고관절·사타구니·내전근·서혜부·허벅지 안쪽·가랑이
+     *     키워드는 상세(detail), 통증·뻐근·당김은 등척성 스쿼즈 위주(pain·guarded), 급성 파열 의심은 즉시 중단·진료(acute·guarded). */
+    var smashDefense = smashDefenseGuide(guideEntry, guideProfile);
+    var hipGroinAdductor = hipGroinAdductorGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -8702,6 +9312,15 @@
       insights.push({ icon: kneePatellar.level === 'acute' ? 'alert' : 'gauge',
         label: KNEE_PATELLAR.title, detail: kneePatellar.brief });
     }
+    /* 스매시 수비 / 고관절 · 내전근 (bm-v1.210.0) — base·prevent 기본 카드는 진단을 늘리지 않고 카드로만 */
+    if (smashDefense.on && smashDefense.level !== 'base') {
+      insights.push({ icon: smashDefense.guarded ? 'alert' : (smashDefense.level === 'weak' ? 'weak' : 'gauge'),
+        label: SMASH_DEFENSE.title, detail: smashDefense.brief });
+    }
+    if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent') {
+      insights.push({ icon: (hipGroinAdductor.level === 'acute' || hipGroinAdductor.guarded) ? 'alert' : 'gauge',
+        label: HIP_GROIN_ADDUCTOR.title, detail: hipGroinAdductor.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -8804,6 +9423,14 @@
     /* 무릎 슬개건 — 급성은 0번(안전), 통증·키워드는 3번 (일반 예방 루틴은 진단 줄 없음) */
     if (kneePatellar.on && kneePatellar.level !== 'prevent') {
       pinAt(KNEE_PATELLAR.title, kneePatellar.level === 'acute' ? 0 : 3);
+    }
+    /* 스매시 수비 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
+    if (smashDefense.on && smashDefense.level !== 'base') {
+      pinAt(SMASH_DEFENSE.title, smashDefense.guarded ? 2 : 3);
+    }
+    /* 고관절·내전근 — 급성은 0번(안전), 통증 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent') {
+      pinAt(HIP_GROIN_ADDUCTOR.title, hipGroinAdductor.level === 'acute' ? 0 : (hipGroinAdductor.guarded ? 2 : 3));
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -8957,6 +9584,8 @@
     if (ankleBalance.on && !carePastOnly(ankleBalance)) careAdd.push(ankleBalance.rehabLine);
     if (dropClearDisguise.on) careAdd.push(dropClearDisguise.rehabLine);
     if (kneePatellar.on && kneePatellar.level !== 'prevent') careAdd.push(kneePatellar.rehabLine);
+    if (smashDefense.on && smashDefense.level !== 'base' && !carePastOnly(smashDefense)) careAdd.push(smashDefense.rehabLine);
+    if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent' && !carePastOnly(hipGroinAdductor)) careAdd.push(hipGroinAdductor.rehabLine);
     if (gird.on && gird.level !== 'pain' && !carePastOnly(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -9111,6 +9740,9 @@
       /* bm-v1.205.0 — 드롭·클리어 동일 폼 위장 · 무릎 슬개건 착지 부하 관리 */
       dropClearDisguise: dropClearDisguise,
       kneePatellar: kneePatellar,
+      /* bm-v1.210.0 — 스매시 수비·블로킹 & 리프트 · 고관절·내전근 런지 보호 */
+      smashDefense: smashDefense,
+      hipGroinAdductor: hipGroinAdductor,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -9215,6 +9847,12 @@
     dropClearModeOf: dropClearModeOf,
     kneePatellarGuide: kneePatellarGuide, KNEE_PATELLAR: KNEE_PATELLAR,
     KNEE_PATELLAR_STATS: KNEE_PATELLAR_STATS,
+    /* bm-v1.210.0 — 스매시 수비·블로킹 & 리프트 · 고관절·내전근 런지 보호 */
+    smashDefenseGuide: smashDefenseGuide, SMASH_DEFENSE: SMASH_DEFENSE,
+    SMASH_DEFENSE_STATS: SMASH_DEFENSE_STATS, smashDefenseTierOf: smashDefenseTierOf,
+    smashDefenseModeOf: smashDefenseModeOf,
+    hipGroinAdductorGuide: hipGroinAdductorGuide, HIP_GROIN_ADDUCTOR: HIP_GROIN_ADDUCTOR,
+    HIP_GROIN_ADDUCTOR_STATS: HIP_GROIN_ADDUCTOR_STATS,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
