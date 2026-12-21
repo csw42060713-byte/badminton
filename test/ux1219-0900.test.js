@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1219-0900.test.js — bm-v1.207.0 (2026-12-19 아침 · 09:00 정기 코드 수정)
+ * test/ux1219-0900.test.js — bm-v1.208.0 (2026-12-19 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) 하트 상태를 한곳에서만 셉니다 — js/ads.js heartSummary(storeOrHearts[, nowMs])가
@@ -10,7 +10,7 @@
  *     3) bm-v1.199.0~v1.200.0 기능(하트 시트 적립·소모처·쿨타임, AI 드라이브·엘보 카드, 코발트 크레스트)은 그대로.
  *     4) 커스텀 라켓 새 참 '코발트 윙(cobalt_wing)' — 짙은 코발트 #1e4fa3 · 아이스 실버 #e8f3ff · 2❤ 레어.
  *        2D 미니 라켓(SVG)·캔버스 공유 카드·3D 쇼룸·폰 바탕화면(Java 두 벌)까지 반영해
- *        파츠 99 + 바디 4 = 103품목, supabase/heart-rpc-v1.204-all.sql 도 103품목과 1:1.
+ *        파츠 99 + 바디 4 = 104품목, supabase/heart-rpc-v1.208-all.sql 도 104품목과 1:1.
  *     5) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록)
  *     6) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
@@ -158,7 +158,7 @@
     var ai = readRoot('js/ai.js');
     includes(ai, 'driveBackhandGuide', '드라이브·백핸드 전환 카드');
     includes(ai, 'backhandElbowGuide', '백핸드 엘보 카드');
-    includes(readRoot('js/racketcustom.js'), "id === 'emerald_crest' || id === 'cobalt_crest'", '코발트 크레스트 그리기');
+    includes(readRoot('js/racketcustom.js'), "id === 'emerald_crest' || id === 'cobalt_crest' || id === 'crimson_crest'", '코발트 크레스트 그리기');
   });
 
   /* ---------- 3. 코발트 윙 ---------- */
@@ -225,16 +225,16 @@
       'CHARM_PRESETS.length == 11', 'Java 시험 11종');
   });
 
-  test('12-19 09시 103품목: 앱(파츠 99 + 바디 4)과 서버 가격표가 1:1', function () {
+  test('12-19 09시 104품목: 앱(파츠 99 + 바디 4)과 서버 가격표가 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 99, '파츠 98(모션 5 포함)');
-    eq(parts + Object.keys(RC.BODIES).length, 103, '전체 103품목');
-    var sql = readRoot('supabase/heart-rpc-v1.204-all.sql');
-    includes(sql, 'heart-rpc-v1.204-all.sql — bm-v1.204.0', '파일 머리');
-    includes(sql, '103품목', '품목 수');
+    eq(parts, 100, '파츠 98(모션 5 포함)');
+    eq(parts + Object.keys(RC.BODIES).length, 104, '전체 104품목');
+    var sql = readRoot('supabase/heart-rpc-v1.208-all.sql');
+    includes(sql, 'heart-rpc-v1.208-all.sql — bm-v1.208.0', '파일 머리');
+    includes(sql, '104품목', '품목 수');
     includes(sql, "when 'charm:cobalt_wing' then 2", '서버 가격 2❤');
     var app = {}, db = {};
     Object.keys(RC.PARTS).forEach(function (slot) {
@@ -245,8 +245,8 @@
       var mm = line.match(/when '([^']+)'\s+then (\d+)/);
       db[mm[1]] = Number(mm[2]);
     });
-    eq(Object.keys(app).length, 103, '앱 103품목');
-    eq(Object.keys(db).length, 103, '서버 103품목');
+    eq(Object.keys(app).length, 104, '앱 104품목');
+    eq(Object.keys(db).length, 104, '서버 104품목');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
     ok(readRoot('supabase/heart-rpc-v1.199-all.sql').indexOf('bm_racket_price') > 0, '지난 가격표 유지');
   });
@@ -254,15 +254,15 @@
   /* ---------- 4. 버전 ---------- */
   test('12-19 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.207.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.207.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.207.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.207.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261221-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.208.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.208.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.208.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.208.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261221-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.207.0', 'TWA 버전');
-    eq(twa.appVersionCode, 203, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.207.0', 'README');
+    eq(twa.appVersionName, '1.208.0', 'TWA 버전');
+    eq(twa.appVersionCode, 204, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.208.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1219-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261219-1', '서비스워커 이력');
   });
