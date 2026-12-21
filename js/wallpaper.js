@@ -66,6 +66,8 @@
   /* 앱이 없어 되돌아올 때 쓸 기본 주소(지금 화면 주소를 못 읽는 환경에서만) */
   var APP_URL = 'https://csw42060713-byte.github.io/badminton/';
   var APP_ORIGIN = 'https://csw42060713-byte.github.io/badminton';
+  /* bm-v1.211.0 — 「셔틀릭스 배경화면」 앱(v2) 받기 링크 (wp.html · 시트 카드 공용) */
+  var APK_URL = 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view';
   /* 앱이 없어 돌아왔을 때 표시 — 주소에 이 표시가 있으면 한 번 안내합니다 */
   var NEED_APP = 'wp=needapp';
 
@@ -402,7 +404,7 @@
   }
 
   BM.wallpaper = {
-    PKG: PKG, SCHEME: SCHEME, TAPS: TAPS, APP_URL: APP_URL,
+    PKG: PKG, SCHEME: SCHEME, TAPS: TAPS, APP_URL: APP_URL, APK_URL: APK_URL,
     bridge: bridge, isAndroid: isAndroid, appEnv: appEnv,
     configOf: configOf, jsonOf: jsonOf, packed: packed, packedJson: packedJson,
     deepUrl: deepUrl, intentUrl: intentUrl, appLinkUrl: appLinkUrl, settingsUrl: settingsUrl,

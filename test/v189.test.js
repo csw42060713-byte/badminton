@@ -188,13 +188,13 @@
     includes(readRoot('js/racketcustom.js'), 'BM.wallpaper.apply', '모듈 연결');
   });
 
-  test('v1.89 시트: 단추는 공유 카드 단추와 같은 줄을 쓰지 않고 그 아래 한 줄을 쓴다', function () {
+  test('v1.89 시트: 바탕화면 단추는 3D 쇼룸 바로 아래 별도 카드로 서고 접힘 밖이다(bm-v1.211.0)', function () {
     var html = RC.sheetBody(stateWith(RC.blankCustom()));
     var share = html.indexOf('data-rk-share="1"');
     var wall = html.indexOf('data-rk-wallpaper="1"');
-    ok(share >= 0 && wall > share, '공유 단추 뒤');
-    var between = html.slice(share, wall);
-    ok(between.indexOf('</div><div class="rkwp">') > 0, '별도 줄');
+    ok(share >= 0 && wall >= 0, '주 단추 존재');
+    ok(wall < share, '저장·공유 접힘보다 위(밖) — 접힘을 열지 않아도 보인다');
+    ok(html.indexOf('</div><div class="rkwp"') > 0, '3D 쇼룸 바로 뒤 별도 카드 줄');
   });
 
   /* ============================================================
@@ -206,17 +206,17 @@
     ok(fileExists('js/wallpaper.js'), '파일');
     includes(readRoot('index.html'), 'js/wallpaper.js', 'index.html');
     includes(readRoot('sw.js'), "'./js/wallpaper.js'", 'sw SHELL');
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '캐시 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.211.0'", '캐시 버전');
   });
 
   test('v1.90 버전: 앱·서비스워커·TWA 가 같은 버전(1.94.0 / 코드 88)', function () {
     if (!hasNode) return;
-    includes(readRoot('app.js'), "version: 'v1.210.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.210.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.211.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.211.0'", 'push.js');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.210.0', 'TWA 이름');
-    eq(twa.appVersion, '1.210.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 205, 'TWA 코드');
+    eq(twa.appVersionName, '1.211.0', 'TWA 이름');
+    eq(twa.appVersion, '1.211.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 206, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
   });
 
