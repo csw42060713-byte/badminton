@@ -1,15 +1,15 @@
 /* ============================================================
- * test/ux1222-0000.test.js — bm-v1.212.0 (2026-12-22 00:00)
+ * test/ux1222-0000.test.js — bm-v1.213.0 (2026-12-22 00:00)
  *
  *   ① v2.1 바탕화면 APK 라이브 반영 — js/wallpaper.js APK_URL · wp.html #apk ·
- *      js/racketcustom.js 폴백이 모두 새 Drive 링크(v2.1), 안내 문구 「앱(v2.1) 받기」
+ *      js/racketcustom.js 폴백이 모두 새 Drive 링크(v2.2), 안내 문구 「앱(v2.2) 받기」
  *   ② Day 33 코딩 팁 — 기한 만료·상태 정리(Expire & Archive)
  *      · 지난 날짜('종료') 모집 글이 활성 개수·대기 배지·신청·수락·약속 응답에 섞이지 않는지
  *        (과거 날짜 테스트 픽스처 포함)
  *   ③ 1:1 매칭 편지지 — 날아오기·보내기 미리보기·받은 편지지 점검에서 고친 것들
  *      (메모 좌우 여백·한국어 단어 경계 줄바꿈·320 카드 이름 줄·크림 종이 톤·보낸 초안 정리)
- *   ④ 버전 동기화 — sw bm-v1.212.0 · app/push v1.212.0 · 3D REV 1.212.0 ·
- *      styles.css?v=20261222-1 · TWA 1.212.0(207) · README · 테스트 목록
+ *   ④ 버전 동기화 — sw bm-v1.213.0 · app/push v1.213.0 · 3D REV 1.213.0 ·
+ *      styles.css?v=20261222-1 · TWA 1.213.0(207) · README · 테스트 목록
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -28,7 +28,7 @@
     return fs.readFileSync(path.join(root.__REPO_ROOT__, file), 'utf8');
   }
 
-  var APK_URL = 'https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view';
+  var APK_URL = 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view';
   var ME = { key: BM.seed.ME, nick: '나래', level: 'C조', discipline: '복식', region: '경기', club: '나래울', theme: { theme: 'th_night', avatar: '🦋' } };
   var GUEST = { key: 'u_day33_guest', nick: '신청자', level: 'C조', discipline: '복식', style: '공격형' };
 
@@ -107,14 +107,14 @@
    * ① v2.1 바탕화면 APK 라이브 반영
    * ========================================================= */
 
-  test('12-22 v2.1: wallpaper APK_URL · wp.html #apk · racketcustom 폴백이 모두 새 Drive 링크(v2.1)', function () {
+  test('12-22 v2.1: wallpaper APK_URL · wp.html #apk · racketcustom 폴백이 모두 새 Drive 링크(v2.2)', function () {
     if (!hasNode) return;
     eq(BM.wallpaper.APK_URL, APK_URL, 'wallpaper.js APK_URL');
     var wp = readRoot('wp.html');
     var tag = (wp.match(/<a id="apk"[^>]*>/) || [''])[0];
     ok(tag.length > 0, 'wp.html #apk 링크 태그');
     includes(tag, 'href="' + APK_URL + '"', '#apk href = v2.1 Drive 링크');
-    includes(wp, '⬇️ 셔틀릭스 배경화면 앱(v2.1) 받기', '안내 문구 v2.1');
+    includes(wp, '⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기', '안내 문구 v2.1');
     excludes(wp, '배경화면 앱(v2) 받기', '예전 v2 문구 없음');
     includes(readRoot('js/racketcustom.js'), "|| '" + APK_URL + "'", 'racketcustom.js 폴백도 같은 링크');
   });
@@ -443,17 +443,17 @@
 
   test('12-22 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.212.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.212.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.212.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.212.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.213.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.213.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.213.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.213.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261222-1', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.212.0', 'TWA 버전');
-    eq(twa.appVersionCode, 207, 'TWA 버전 코드(206 + 1)');
-    eq(twa.appVersion, '1.212.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.212.0', 'README');
+    eq(twa.appVersionName, '1.213.0', 'TWA 버전');
+    eq(twa.appVersionCode, 208, 'TWA 버전 코드(206 + 1)');
+    eq(twa.appVersion, '1.213.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.213.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1222-0000.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-1', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.211.0'", '이전 버전 VERSION 없음');

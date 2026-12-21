@@ -105,7 +105,7 @@
   function cardCount(html) {
     /* 안에서 실제로 그려진 동작·드릴 카드 수 — 카드 시작 표식으로 셈(합친 카드는 한 번)
      *  · lunge 는 bm-v1.184.0 런지 착지 카드 — 제목 숫자와 같은 목록에서 세도록 함께 넣습니다.
-     *  · rotation(복귀·로테이션) · net-grip(네트 헤어핀) 은 bm-v1.212.0 카드 — 같은 이유로 함께 넣습니다. */
+     *  · rotation(복귀·로테이션) · net-grip(네트 헤어핀) 은 bm-v1.213.0 카드 — 같은 이유로 함께 넣습니다. */
     return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin)=/g) || []).length;
   }
 

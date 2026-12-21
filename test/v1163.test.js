@@ -176,7 +176,7 @@
     includes(css, '.hdr__titles { flex: 1 1 auto; }', '제목 칸도 유연하게');
     includes(css, '.hdr__left { display: flex; align-items: center; gap: 10px; min-width: 0; }', 'min-width: 0 유지(말줄임 전제)');
     includes(css, 'white-space: nowrap; overflow: hidden; text-overflow: ellipsis;', '제목 한 줄 + 말줄임 유지');
-    /* 좁은 화면(320px, bm-v1.212.0 부터는 384px 이하) — 헤더 여백·간격과 오른쪽 네 액션을 줄여 제목 자리를 만든다 */
+    /* 좁은 화면(320px, bm-v1.213.0 부터는 384px 이하) — 헤더 여백·간격과 오른쪽 네 액션을 줄여 제목 자리를 만든다 */
     var narrow = css.slice(css.indexOf('@media (max-width: 384px) {\n  .hdr {'));
     ok(narrow.indexOf('.hdr') >= 0, '좁은 화면 규칙');
     includes(narrow.slice(0, 1200), '.hdr { padding-left: 12px; padding-right: 12px; gap: 6px; }', '좌우 여백·간격 축소');

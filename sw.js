@@ -1439,6 +1439,16 @@
  *   ③ 이전 bm-v1.207.0(12/20 18시 동호인 사용성 점검 3건: 오늘 처방 최상단·최근 기록 약점 5개·코치 체험 로그인) ·
  *      bm-v1.206.0(동호인 사용성 점검 9건) · bm-v1.205.0(드롭·클리어 위장 / 무릎 슬개건) · bm-v1.204.0(tabhash·크림슨 카본) 보존.
  *   js 가 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261221-2). */
+/* bm-v1.213.0 (2026-12-22 00:45 · 바탕화면 v2.2 라이브 연결)
+ *   ① v2.2 APK 라이브 반영 — js/wallpaper.js APK_URL · wp.html #apk · js/racketcustom.js 폴백 모두
+ *      https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view (v2.2 · versionCode 202).
+ *      wp.html 안내 문구 「셔틀릭스 배경화면 앱(v2.2) 받기」.
+ *   ② android-wallpaper/ v2.2 소스 동기화 — WallpaperArt · WallpaperMotion · RacketScene ·
+ *      ShuttlixWallpaperService(BUILD "v2.2.0 (202)") · res/drawable/wallpaper_thumb.png ·
+ *      test/TestRacketScene(141/141) · test/RenderShuttle(신규) · README v2.2 요약 3줄.
+ *   ③ 버전만 올리는 릴리스 — sw bm-v1.213.0 · app/push v1.213.0 · 3D REV 1.213.0 ·
+ *      TWA 1.213.0(208) · styles.css?v=20261222-1 유지. ?nocache=213.
+ *   js·wp.html 이 바뀌어 이 VERSION 을 올립니다(기능 코드 변경 없음, v2.2 APK 링크·소스 동기화). */
 /* bm-v1.212.0 (2026-12-22 00:xx · v2.1 바탕화면 라이브 · Day 33 기한 만료/상태 정리 · 1:1 매칭 편지지 다듬기)
  *   ① v2.1 APK 라이브 반영 — js/wallpaper.js APK_URL · wp.html #apk · js/racketcustom.js 폴백 모두
  *      https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view (v2.1). wp.html 안내 문구
@@ -1494,7 +1504,7 @@
  *     '내 글엔 좋아요를 누를 수 없어요' 안내를 붙입니다. 내 체육관 후기의 하트 적립 문구는
  *     '다른 동호인에게 좋아요를 받으면 하트 +1'로 읽힙니다.
  *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261221-3). */
-var VERSION = 'bm-v1.212.0';
+var VERSION = 'bm-v1.213.0';
 var SHELL = [
   './',
   './index.html',
