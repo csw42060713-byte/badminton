@@ -234,8 +234,8 @@ public final class WallpaperArt {
         /* 그립 — 좌우 원통 음영 */
         int gc = k.gripColor;
         gripSh = new LinearGradient(-gr, 0f, gr, 0f,
-                new int[]{lighten(gc, 0.19f), lighten(gc, 0.06f), gc, darken(gc, 0.26f), darken(gc, 0.44f)},
-                new float[]{0f, 0.20f, 0.48f, 0.82f, 1f}, cl);
+                new int[]{lighten(gc, 0.14f), lighten(gc, 0.05f), gc, darken(gc, 0.24f), darken(gc, 0.42f)},
+                new float[]{0f, 0.20f, 0.50f, 0.82f, 1f}, cl);
         int gc2 = k.gripColor2 != 0 ? k.gripColor2 : 0xFF20252B;
         grip2Sh = new LinearGradient(-gr, 0f, gr, 0f,
                 new int[]{lighten(gc2, 0.28f), lighten(gc2, 0.08f), gc2, darken(gc2, 0.40f), darken(gc2, 0.62f)},
@@ -1088,10 +1088,10 @@ public final class WallpaperArt {
         /* 오른쪽 가장자리 그늘 · 왼쪽 세로 광택 — 원통 느낌 */
         p.setStyle(Paint.Style.FILL);
         p.setShader(null);
-        p.setColor(withAlpha(0x48000000, 255));
+        p.setColor(0x48000000);
         r.set(gB * 0.45f, top - 1f, gB + 1f, bot + 1f);
         c.drawRect(r, p);
-        p.setColor(withAlpha(0x10FFFFFF, 255));
+        p.setColor(0x0BFFFFFF);
         r.set(-gB * 0.72f, top - 1f, -gB * 0.42f, bot + 1f);
         c.drawRect(r, p);
         /* 위/아래 접힘 그늘 */
@@ -1114,7 +1114,7 @@ public final class WallpaperArt {
             c.save();
             c.translate(0f, top + hh * 0.5f);
             c.rotate(-90f);
-            p.setColor(withAlpha(0xCC000000, 255));
+            p.setColor(0xCC000000);
             c.drawText(ink, 0.45f, p.getTextSize() * 0.35f + 0.45f, p);
             p.setColor(withAlpha(inkColor, 232));
             c.drawText(ink, 0f, p.getTextSize() * 0.35f, p);

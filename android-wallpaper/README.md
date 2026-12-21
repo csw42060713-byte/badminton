@@ -7,7 +7,7 @@
 >   · 스텐실 12종을 앱 3D 텍스처(256px 판)와 같은 좌표·비율로 다시 그려 크림슨·코발트·에메랄드 크레스트가 앱과 똑같은 크기
 >   · 정적인 라켓은 **슈퍼샘플 오프스크린 캐시 비트맵**(상한 1.9M px)으로 한 번만 굽고 매 프레임은 비트맵 1장 + 움직이는 것만 → 매 프레임 할당 0
 >   · 104품목(바디 4 + 파츠 95 + 모션 5) 전부 · `TestWallpaperConfig` 1,190/1,190 · `TestWallpaperMotion` 47/47 · `TestRacketScene` 128/128 · `TestStringLife` 72/72
->   · APK: `downloads/shuttlix-wallpaper-v2.1-3d.apk` (246,799 B · SHA-256 `44cafe82d6dbb9e1d0dffc7e14345c87765a31855e5068251ee2259b410a7172` · 같은 키 서명 → v2 위에 덮어 설치)
+>   · APK: `downloads/shuttlix-wallpaper-v2.1-3d.apk` (246,799 B · SHA-256 `a09ed29fdf2b3b0df5c03ef2bfa7b4bd97cf2baeafab0dc08f394d99f1a08e38` · 같은 키 서명 → v2 위에 덮어 설치)
 >   · v2.0 `2.0.0` (versionCode 200 · 2026-12-15) 기록은 아래에 그대로 보존합니다.
 
 > **한 줄** — 셔틀릭스 앱 안에 얹혀 있던 라이브 배경화면(v7~v14)을 버리고, **별도 앱 하나**(`com.shuttlix.wallpaper`)로
@@ -76,7 +76,7 @@ apksigner sign --ks /workspace/work/keystore/shuttlix-upload.keystore \
   --out shuttlix-wallpaper-v2-clean.apk aligned.apk
 ```
 
-산출물(v2.1): `downloads/shuttlix-wallpaper-v2.1-3d.apk` · **246,799바이트** · versionCode **201** / versionName **2.1.0** · SHA-256 `44cafe82d6dbb9e1d0dffc7e14345c87765a31855e5068251ee2259b410a7172`
+산출물(v2.1): `downloads/shuttlix-wallpaper-v2.1-3d.apk` · **246,799바이트** · versionCode **201** / versionName **2.1.0** · SHA-256 `a09ed29fdf2b3b0df5c03ef2bfa7b4bd97cf2baeafab0dc08f394d99f1a08e38`
 서명 `CN=Shuttlix` 지문 `EB:05:FE:F5:CC:…:0F:D0` (v2 와 같은 키 → 덮어 설치 가능)
 Drive: 파일 ID `11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh` · https://drive.google.com/file/d/11qQGfOpU2XDZrHxv-xnFyUHjYwRzxshh/view
 (v2.0 산출물: `downloads/shuttlix-wallpaper-v2-clean.apk` · 197,647바이트 · versionCode 200 / 2.0.0)
