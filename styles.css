@@ -1767,7 +1767,7 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .post__delbar .btn--danger .ico { width: 13px; height: 13px; }
 .post__who strong { display: block; font-size: 13.5px; letter-spacing: -0.2px; }
 .post__text { font-size: 14px; margin-top: 10px; color: var(--text); line-height: 1.55; word-break: break-word; }
-.post__foot { display: flex; gap: 14px; margin-top: 12px; }
+.post__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
 .react {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 5px 10px;
@@ -1781,6 +1781,9 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .react:active { transform: scale(0.92); }
 .react.is-on { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
 .react.is-on .ico { fill: color-mix(in srgb, var(--bad) 30%, transparent); }
+/* 2026-12-21 06:00 점검 ③ — 내 글 좋아요 자리(누를 수 없음)와 안내 */
+.react--mine { pointer-events: none; }
+.post__minehint { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: -0.1px; }
 .replies { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
 .replies ul { display: grid; gap: 10px; }
 .replies__who { display: flex; align-items: baseline; gap: 6px; }
@@ -7902,17 +7905,33 @@ body {
 
 /* (2) 매칭 찾기 — 친구 코드 초대 줄 */
 .invitebar {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   padding: 10px 12px;
   border-radius: 16px; border: 1px solid var(--line);
   background: var(--card);
 }
+.invitebar__top { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .invitebar__l { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .invitebar__k { font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px; color: var(--muted); }
 .invitebar__v { font-size: 14px; font-weight: 900; letter-spacing: -0.2px; }
 .invitebar__v i { font-style: normal; color: var(--accent-2); letter-spacing: 0.8px; }
 .invitebar__s { font-size: 10.5px; line-height: 1.35; color: var(--muted); word-break: keep-all; }
 .invitebar .btn { flex: none; }
+/* 2026-12-21 06:00 점검 ① — 받은 친구 코드 입력칸 */
+.invitebar__form { flex: 1 1 100%; display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.invitebar__form input {
+  flex: 1; min-width: 0; min-height: 40px; padding: 8px 11px;
+  border-radius: 10px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 800;
+}
+.invitebar__form input::placeholder { letter-spacing: 0; text-transform: none; font-weight: 600; }
+.invitebar__form .btn { flex: none; min-height: 40px; }
+.invitebar__msg {
+  flex: 1 1 100%; margin: 0; font-size: 11px; line-height: 1.45;
+  font-weight: 700; color: var(--text-2); word-break: keep-all;
+}
+.invitebar__msg[hidden] { display: none; }
+.invitebar__msg.is-ok { color: var(--accent); }
+.invitebar__msg.is-warn { color: var(--warn); }
 
 /* (3) 일지 — '⚡ 지난 운동 그대로 채우기' */
 .quickfill { margin-top: 10px; }
