@@ -489,7 +489,9 @@
   /* ---------- Escape 키로 겹쳐 열린 화면 닫기 (2026-12-07 저녁 점검) ----------
    *  데스크톱 브라우저·키보드에서 1:1 채팅 서랍이 Escape 로 닫히지 않아
    *  마우스로만 닫을 수 있었습니다. 위에 열린 것부터 한 번에 하나씩 닫습니다.
-   *    ① 바텀시트 ② 대화방(방 → 목록) ③ 채팅 서랍
+   *    ① 바텀시트(js/ui.js 의 keydown 리스너가 닫음) ② 대화방(방 → 목록) ③ 채팅 서랍
+   *  bm-v1.208.0 — 바텀시트 Esc 닫기는 js/ui.js 한 곳으로 옮겨 입력칸·한글 조합 가드와
+   *  스크롤 복원을 같은 closeSheet 경로로 묶었습니다. 여기서는 그 밖의 겹침만 닫습니다.
    *  편지지·점수판처럼 자기 닫기를 스스로 관리하는 화면이 위에 있으면 건드리지 않습니다. */
   function bindEscapeClose() {
     if (typeof document === 'undefined' || bindEscapeClose.bound) return;
@@ -497,12 +499,6 @@
     document.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
       if (ev.defaultPrevented || !store || gated || !store.state.ready) return;
-      var sheet = document.getElementById('sheet');
-      if (sheet && sheet.classList.contains('is-on')) {
-        ev.preventDefault();
-        UI.closeSheet();
-        return;
-      }
       var lfly = document.getElementById('letterfly');
       if (lfly && lfly.classList.contains('is-open')) return;   /* 편지지는 자기 방식으로 닫힙니다 */
       var ui = store.state.ui || {};
@@ -1467,7 +1463,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.207.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.208.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

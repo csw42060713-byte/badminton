@@ -174,6 +174,31 @@
    * 1초 카운트다운처럼 시트가 사라진 뒤에도 도는 타이머를 여기서 끕니다. */
   var sheetCleanups = [];
 
+  /* bm-v1.208.0 — Day 32(모달 열기·닫기 Overlay & Back Guard):
+   *  시트를 처음 열기 전의 뒤 화면 스크롤 위치를 저장했다가, 닫기(✕)·바깥 클릭·Esc·뒤로 가기
+   *  어느 경로로 닫혀도 closeSheetDom 한 곳에서 그 위치를 그대로 되돌립니다.
+   *  시트가 열린 채 다른 시트로 교체(openSheet 재호출)될 때는 이미 저장해 둔 원래 위치를
+   *  덮어쓰지 않습니다(sheetScroll 이 남아 있으면 saveSheetScroll 는 아무것도 하지 않음). */
+  var sheetScroll = null;   /* { y: number, el: Element|null } — 시트가 닫혀 있을 때는 null */
+
+  function saveSheetScroll() {
+    if (sheetScroll) return;
+    var se = document.scrollingElement || document.documentElement || document.body || null;
+    var y = (typeof window !== 'undefined' && typeof window.scrollY === 'number')
+      ? window.scrollY : (se && typeof se.scrollTop === 'number' ? se.scrollTop : 0);
+    sheetScroll = { y: y, el: se };
+  }
+
+  function restoreSheetScroll() {
+    if (!sheetScroll) return;
+    var y = sheetScroll.y, se = sheetScroll.el;
+    sheetScroll = null;
+    try {
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, y);
+      if (se && typeof se.scrollTop === 'number' && Math.abs(se.scrollTop - y) > 1) se.scrollTop = y;
+    } catch (e) { /* 스크롤이 없는 환경 */ }
+  }
+
   function onSheetClose(fn) {
     if (typeof fn !== 'function') return function () {};
     sheetCleanups.push(fn);
@@ -193,10 +218,13 @@
   function closeSheetDom() {
     if (!hasDom) return;
     var root = $('#sheet');
-    if (!root) return;
-    root.classList.remove('is-on');
-    document.body.classList.remove('no-scroll');
-    setTimeout(function () { if (root && root.parentNode) root.parentNode.removeChild(root); }, 220);
+    if (root) {
+      root.classList.remove('is-on');
+      document.body.classList.remove('no-scroll');
+      setTimeout(function () { if (root && root.parentNode) root.parentNode.removeChild(root); }, 220);
+    }
+    /* bm-v1.208.0 — no-scroll 을 푼 뒤 원래 보던 위치로 되돌립니다(뒤로 가기 popstate 도 여기를 지납니다) */
+    restoreSheetScroll();
   }
 
   function closeSheet() {
@@ -215,6 +243,10 @@
 
   function openSheet(opts) {
     if (!hasDom) return null;
+    /* bm-v1.208.0 — 앞서 열린 시트가 있으면 교체입니다: 저장해 둔 원래 스크롤 위치와
+     *  겹침 기록(depth·bmOverlay)을 그대로 이어 쓰고 새로 쌓지 않습니다. */
+    var replacing = !!sheetScroll;
+    saveSheetScroll();
     /* 앞서 열려 있던 시트의 타이머 정리 → 기록은 건드리지 않고 화면만 교체합니다 */
     runSheetCleanups();
     removeSheetNow();
@@ -230,7 +262,7 @@
       '<div class="sheet__body">' + (opts.body || '') + '</div></div>';
     document.body.appendChild(wrap);
     document.body.classList.add('no-scroll');
-    overlayOpen();
+    if (!replacing) overlayOpen();
     requestAnimationFrame(function () { wrap.classList.add('is-on'); });
     wrap.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-close]')) closeSheet();
@@ -385,6 +417,33 @@
       overlayDepth = Math.max(0, overlayDepth - 1);
       runSheetCleanups();
       closeSheetDom();
+    });
+  }
+
+  /* bm-v1.208.0 — Day 32: PC Esc 키도 ✕·바깥 클릭·뒤로 가기와 같은 closeSheet 경로로 묶습니다.
+   *  · 시트가 열려 있지 않거나, 입력칸·글쓰기(contenteditable)에 커서가 있거나, 한글 조합 중이면 무시합니다.
+   *  · ev.preventDefault() 로 app.js 의 다른 Esc 동작(대화방·채팅 서랍)은 건드리지 않습니다. */
+  function isTypingEl(el) {
+    if (!el) return false;
+    var tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      var tp = String(el.type || 'text').toLowerCase();
+      return tp !== 'button' && tp !== 'submit' && tp !== 'reset' && tp !== 'checkbox' && tp !== 'radio';
+    }
+    return !!(el.isContentEditable || (el.getAttribute && el.getAttribute('contenteditable') === 'true'));
+  }
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || (ev.key !== 'Escape' && ev.key !== 'Esc')) return;
+      if (ev.defaultPrevented || ev.isComposing || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (!hasDom) return;
+      var sheet = document.getElementById('sheet');
+      if (!sheet || !sheet.classList.contains('is-on')) return;
+      if (isTypingEl(document.activeElement)) return;
+      ev.preventDefault();
+      closeSheet();
     });
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

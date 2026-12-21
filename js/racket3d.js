@@ -23,7 +23,7 @@
 
   var BM = root.BM = root.BM || {};
   var hasDom = typeof document !== 'undefined';
-  var REV = '1.207.0';
+  var REV = '1.208.0';
 
   var TEX = {};                 /* 캔버스 텍스처 캐시 (한 번만 굽습니다) */
   var webglProbe = null;        /* null = 아직 확인 전 */
@@ -622,8 +622,8 @@
           });
         });
         g.lineWidth = 15;
-      } else if (id === 'emerald_crest' || id === 'cobalt_crest') {
-        /* bm-v1.178.0 — 에메랄드 크레스트 / bm-v1.199.0 — 코발트 크레스트:
+      } else if (id === 'emerald_crest' || id === 'cobalt_crest' || id === 'crimson_crest') {
+        /* bm-v1.178.0 — 에메랄드 크레스트 / bm-v1.199.0 — 코발트 크레스트 / bm-v1.208.0 — 크림슨 크레스트:
          *  방패 판 + 밝은 테두리 + V자 날개 아크 두 겹.
          *  미니 라켓(SVG·캔버스)과 같은 EMERALD_CREST 정규화 좌표를 256 텍스처로 키웁니다.
          *  거트 위에 놓이므로 판은 살짝 비치는 정도(얼파 0.86)로 깔고 밝은 선을 또렷하게 얹습니다.

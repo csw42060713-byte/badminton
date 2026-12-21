@@ -427,7 +427,7 @@ public final class WallpaperConfig {
         GRIPS.put("mintcushion", 0xFF7FE3C4);
         GRIPS.put("cobalt_towel", 0xFF2356B8);   /* bm-v1.192.0 — 코발트 타월(딥 코발트 오버그립) */
 
-        /* 스텐실 7종 (none 은 색 없음) */
+        /* 스텐실 12종 (none 은 색 없음) */
         STENCILS.put("none", 0);
         STENCILS.put("x", 0xFFF2C14E);
         STENCILS.put("bolt", 0xFFC6F24E);
@@ -445,6 +445,9 @@ public final class WallpaperConfig {
         /* bm-v1.199.0 — 코발트 크레스트(짙은 코발트 방패 판 #1e4fa3 + 아이스 실버 #e8f3ff V자 날개 아크).
          *  단색으로 그리는 곳은 코발트를 대표색으로 씁니다(웹앱 PARTS.stencil 과 같은 색). */
         STENCILS.put("cobalt_crest", 0xFF1E4FA3);
+        /* bm-v1.208.0 — 크림슨 크레스트(짙은 크림슨 방패 판 #9e1f24 + 핑크 실버 #ffe4e6 V자 날개 아크).
+         *  단색으로 그리는 곳은 크림슨을 대표색으로 씁니다(웹앱 PARTS.stencil 과 같은 색). */
+        STENCILS.put("crimson_crest", 0xFF9E1F24);
 
         /* 참 8종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참까지 */
         CHARMS.put("none", 0);
@@ -578,7 +581,8 @@ public final class WallpaperConfig {
             {"feather", "깃털 아크"},
             {"starcrown", "스타 크라운"},
             {"emerald_crest", "에메랄드 크레스트"},
-            {"cobalt_crest", "코발트 크레스트"}
+            {"cobalt_crest", "코발트 크레스트"},
+            {"crimson_crest", "크림슨 크레스트"}
     };
     public static final String[][] EFFECT_PRESETS = {
             {"none", "없음"}, {"speed", "스피드 링"}, {"spark", "스파크 전기"},
