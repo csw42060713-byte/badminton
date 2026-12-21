@@ -1,0 +1,337 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.208.0",
+   "ok": true,
+   "detail": "bm-v1.208.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.208.0",
+   "ok": true,
+   "detail": "{'app': 'v1.208.0', 'push': 'v1.208.0', 'rev': '1.208.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261221-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261221-2']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.208.0(204)",
+   "ok": true,
+   "detail": "{'name': '1.208.0', 'code': 204}"
+  },
+  {
+   "name": "390 ⓪ js/ui.js 에 Esc 리스너 · scroll 복원 코드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.208.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.208.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 B 일지 화면이 스크롤 가능(최대 2121px)",
+   "ok": true,
+   "detail": "{'y': 0, 'max': 2121, 'sheet': False, 'on': False, 'noScroll': False, 'depth': 0, 'state': None}"
+  },
+  {
+   "name": "390 B 기준 스크롤 위치 340px 로 이동",
+   "ok": true,
+   "detail": "{'target': 340, 'y': 340}"
+  },
+  {
+   "name": "390 B 시트 열림: #sheet.is-on · no-scroll 잠금 · depth 1",
+   "ok": true,
+   "detail": "{'y': 0, 'max': 0, 'sheet': True, 'on': True, 'noScroll': True, 'depth': 1, 'state': {'bmOverlay': 1}}"
+  },
+  {
+   "name": "390 B Esc 닫기: 시트 사라짐 · no-scroll 해제 · scrollY 340→340 복원",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340, 's2': {'y': 340, 'max': 2121, 'sheet': False, 'on': False, 'noScroll': False, 'depth': 0, 'state': None}}"
+  },
+  {
+   "name": "390 B 바깥 배경 클릭 닫기: scrollY 복원 340→340",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340}"
+  },
+  {
+   "name": "390 B ✕ 버튼 닫기: scrollY 복원 340→340",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340}"
+  },
+  {
+   "name": "390 B 입력칸에 커서가 있으면 Esc 무시(시트 유지)",
+   "ok": true,
+   "detail": "{'y': 0, 'max': 0, 'sheet': True, 'on': True, 'noScroll': True, 'depth': 1, 'state': {'bmOverlay': 1}}"
+  },
+  {
+   "name": "390 B blur 뒤 Esc 닫힘: scrollY 복원 340→340",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340}"
+  },
+  {
+   "name": "390 B 연속 시트 교체: #sheet 하나만 · depth 1 유지",
+   "ok": true,
+   "detail": "{'s7': {'y': 0, 'max': 0, 'sheet': True, 'on': True, 'noScroll': True, 'depth': 1, 'state': {'bmOverlay': 1}}, 'swapped': {'overrideOk': True, 'restoredDesc': True, 'sheets': 1}}"
+  },
+  {
+   "name": "390 B 교체 뒤 Esc 닫기: 원래 scrollY 340→340 복원(덮어쓰기 없음)",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340, 'override': True}"
+  },
+  {
+   "name": "390 B 뒤로 가기: bmOverlay 상태 · 시트 닫힘 · scrollY 340→340 복원",
+   "ok": true,
+   "detail": "{'open': {'bmOverlay': 1}, 'base': 340, 'after': 340, 's9': {'y': 340, 'max': 2121, 'sheet': False, 'on': False, 'noScroll': False, 'depth': 0, 'state': None}}"
+  },
+  {
+   "name": "390 B 시트 없을 때 Esc 무시(탭·스크롤 그대로)",
+   "ok": true,
+   "detail": "{'pre': 340, 'post': 340}"
+  },
+  {
+   "name": "390 C 스텐실 12종 · 맨 끝이 crimson_crest(코발트 다음)",
+   "ok": true,
+   "detail": "{'count': 12, 'tail': ['emerald_crest', 'cobalt_crest', 'crimson_crest']}"
+  },
+  {
+   "name": "390 C 크림슨 크레스트 = #9e1f24 · #ffe4e6 · 2❤ · rare",
+   "ok": true,
+   "detail": "{'name': '크림슨 크레스트', 'color': '#9e1f24', 'color2': '#ffe4e6', 'heart': 2, 'rarity': 'rare', 'note': '크림슨 방패에 핑크 실버 V자 날개 아크'}"
+  },
+  {
+   "name": "390 C 2D SVG 에 크림슨·핑크 실버 · 코발트색 없음",
+   "ok": true,
+   "detail": "{'svgHas': True, 'svgPink': True, 'svgCobalt': False}"
+  },
+  {
+   "name": "390 C 캔버스(공유/영상 카드) 크림슨 2257px · 핑크 실버 1107px",
+   "ok": true,
+   "detail": "{'crimsonPx': 2257, 'pinkPx': 1107, 'totalPx': 15493}"
+  },
+  {
+   "name": "390 C 공유 카드 모델 스텐실 = 크림슨 크레스트 #9e1f24",
+   "ok": true,
+   "detail": "{'name': '크림슨 크레스트', 'color': '#9e1f24'}"
+  },
+  {
+   "name": "390 C 폰 바탕화면 웹 설정 = crimson_crest · #9e1f24",
+   "ok": true,
+   "detail": "{'stencil': 'crimson_crest', 'stencilColor': '#9e1f24'}"
+  },
+  {
+   "name": "390 C 파츠 100 + 바디 4 = 104품목",
+   "ok": true,
+   "detail": "{'parts': 100, 'total': 104}"
+  },
+  {
+   "name": "390 C 꾸미기 스텐실 탭에 크림슨 크레스트 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'tabClick': {'tabs': 6, 'clicked': True}, 'chip': {'found': True, 'slot': 'stencil', 'text': '크림슨 크레스트크림슨 방패에 핑크 실버 V자 날개 아크미리보기 ❤ 2레어', 'inView': True}}"
+  },
+  {
+   "name": "390 C 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'stencil': 'crimson_crest', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "390 C 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 173.453125, 'width': 352, 'height': 148, 'w': 528, 'h': 240}"
+  },
+  {
+   "name": "390 C 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "390 D CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 D 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 D MY 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "390 D 다섯 탭 가로 넘침 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.208.0",
+   "ok": true,
+   "detail": "bm-v1.208.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.208.0",
+   "ok": true,
+   "detail": "{'app': 'v1.208.0', 'push': 'v1.208.0', 'rev': '1.208.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261221-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261221-2']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.208.0(204)",
+   "ok": true,
+   "detail": "{'name': '1.208.0', 'code': 204}"
+  },
+  {
+   "name": "320 ⓪ js/ui.js 에 Esc 리스너 · scroll 복원 코드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.208.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.208.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 B 일지 화면이 스크롤 가능(최대 2569px)",
+   "ok": true,
+   "detail": "{'y': 0, 'max': 2569, 'sheet': False, 'on': False, 'noScroll': False, 'depth': 0, 'state': None}"
+  },
+  {
+   "name": "320 B 기준 스크롤 위치 340px 로 이동",
+   "ok": true,
+   "detail": "{'target': 340, 'y': 340}"
+  },
+  {
+   "name": "320 B 시트 열림: #sheet.is-on · no-scroll 잠금 · depth 1",
+   "ok": true,
+   "detail": "{'y': 0, 'max': 0, 'sheet': True, 'on': True, 'noScroll': True, 'depth': 1, 'state': {'bmOverlay': 1}}"
+  },
+  {
+   "name": "320 B Esc 닫기: 시트 사라짐 · no-scroll 해제 · scrollY 340→340 복원",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340, 's2': {'y': 340, 'max': 2569, 'sheet': False, 'on': False, 'noScroll': False, 'depth': 0, 'state': None}}"
+  },
+  {
+   "name": "320 B 바깥 배경 클릭 닫기: scrollY 복원 340→340",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340}"
+  },
+  {
+   "name": "320 B ✕ 버튼 닫기: scrollY 복원 340→340",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340}"
+  },
+  {
+   "name": "320 B 입력칸에 커서가 있으면 Esc 무시(시트 유지)",
+   "ok": true,
+   "detail": "{'y': 0, 'max': 0, 'sheet': True, 'on': True, 'noScroll': True, 'depth': 1, 'state': {'bmOverlay': 1}}"
+  },
+  {
+   "name": "320 B blur 뒤 Esc 닫힘: scrollY 복원 340→340",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340}"
+  },
+  {
+   "name": "320 B 연속 시트 교체: #sheet 하나만 · depth 1 유지",
+   "ok": true,
+   "detail": "{'s7': {'y': 0, 'max': 0, 'sheet': True, 'on': True, 'noScroll': True, 'depth': 1, 'state': {'bmOverlay': 1}}, 'swapped': {'overrideOk': True, 'restoredDesc': True, 'sheets': 1}}"
+  },
+  {
+   "name": "320 B 교체 뒤 Esc 닫기: 원래 scrollY 340→340 복원(덮어쓰기 없음)",
+   "ok": true,
+   "detail": "{'base': 340, 'after': 340, 'override': True}"
+  },
+  {
+   "name": "320 B 뒤로 가기: bmOverlay 상태 · 시트 닫힘 · scrollY 340→340 복원",
+   "ok": true,
+   "detail": "{'open': {'bmOverlay': 1}, 'base': 340, 'after': 340, 's9': {'y': 340, 'max': 2569, 'sheet': False, 'on': False, 'noScroll': False, 'depth': 0, 'state': None}}"
+  },
+  {
+   "name": "320 B 시트 없을 때 Esc 무시(탭·스크롤 그대로)",
+   "ok": true,
+   "detail": "{'pre': 340, 'post': 340}"
+  },
+  {
+   "name": "320 C 스텐실 12종 · 맨 끝이 crimson_crest(코발트 다음)",
+   "ok": true,
+   "detail": "{'count': 12, 'tail': ['emerald_crest', 'cobalt_crest', 'crimson_crest']}"
+  },
+  {
+   "name": "320 C 크림슨 크레스트 = #9e1f24 · #ffe4e6 · 2❤ · rare",
+   "ok": true,
+   "detail": "{'name': '크림슨 크레스트', 'color': '#9e1f24', 'color2': '#ffe4e6', 'heart': 2, 'rarity': 'rare', 'note': '크림슨 방패에 핑크 실버 V자 날개 아크'}"
+  },
+  {
+   "name": "320 C 2D SVG 에 크림슨·핑크 실버 · 코발트색 없음",
+   "ok": true,
+   "detail": "{'svgHas': True, 'svgPink': True, 'svgCobalt': False}"
+  },
+  {
+   "name": "320 C 캔버스(공유/영상 카드) 크림슨 2257px · 핑크 실버 1107px",
+   "ok": true,
+   "detail": "{'crimsonPx': 2257, 'pinkPx': 1107, 'totalPx': 15493}"
+  },
+  {
+   "name": "320 C 공유 카드 모델 스텐실 = 크림슨 크레스트 #9e1f24",
+   "ok": true,
+   "detail": "{'name': '크림슨 크레스트', 'color': '#9e1f24'}"
+  },
+  {
+   "name": "320 C 폰 바탕화면 웹 설정 = crimson_crest · #9e1f24",
+   "ok": true,
+   "detail": "{'stencil': 'crimson_crest', 'stencilColor': '#9e1f24'}"
+  },
+  {
+   "name": "320 C 파츠 100 + 바디 4 = 104품목",
+   "ok": true,
+   "detail": "{'parts': 100, 'total': 104}"
+  },
+  {
+   "name": "320 C 꾸미기 스텐실 탭에 크림슨 크레스트 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'tabClick': {'tabs': 6, 'clicked': True}, 'chip': {'found': True, 'slot': 'stencil', 'text': '크림슨 크레스트크림슨 방패에 핑크 실버 V자 날개 아크미리보기 ❤ 2레어', 'inView': True}}"
+  },
+  {
+   "name": "320 C 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'stencil': 'crimson_crest', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "320 C 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 139.84375, 'width': 282, 'height': 148, 'w': 423, 'h': 240}"
+  },
+  {
+   "name": "320 C 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320}"
+  },
+  {
+   "name": "320 D CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 D 핵심 버튼: 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 D MY 화면: 가로 넘침 0 · 겹침 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'overlap': []}"
+  },
+  {
+   "name": "320 D 다섯 탭 가로 넘침 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
