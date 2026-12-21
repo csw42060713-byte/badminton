@@ -8201,7 +8201,7 @@ body {
 /* bm-v1.89.0 — 폰 바탕화면(안드로이드 라이브 배경화면) 설정 줄 */
 /* ---------- bm-v1.117.0 — 📱 폰 바탕화면 카드 (터치 동작 칩 · 잠금/홈 다시 고르기) ---------- */
 .rkwp {
-  margin-top: 8px; padding: 12px 12px 9px; border-radius: 16px;
+  margin: 0; padding: 10px 12px 8px; border-radius: 16px;
   border: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(198,242,78,0.055), rgba(0,0,0,0));
 }
@@ -8223,12 +8223,24 @@ body {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .rkwp__chip:active { transform: scale(0.97); }
-.rkwp__hint { margin: 6px 2px 0; font-size: 12px; line-height: 1.45; color: var(--muted); text-align: center; word-break: keep-all; }
+.rkwp__hint { margin: 5px 2px 0; font-size: 11.5px; line-height: 1.42; color: var(--muted); text-align: center; word-break: keep-all; }
 .rkwp__link {
-  display: block; margin: 3px auto 0; border: 0; background: transparent; padding: 4px 6px;
+  display: block; margin: 2px auto 0; border: 0; background: transparent; padding: 4px 6px;
   font: inherit; font-size: 11px; font-weight: 700; color: var(--muted);
   text-decoration: underline; text-underline-offset: 2px;
 }
+.rkwp__links {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 0 10px; margin-top: 1px;
+}
+.rkwp__links .rkwp__link { margin: 0; }
+/* bm-v1.211.0 — 3D 쇼룸 바로 아래(접힘 밖)에 늘 서는 컴팩트 카드
+ *  · 웹(브라우저)에서는 제목 줄·터치 칩이 없으므로 숨기고, 주 단추+한 줄 안내+링크 줄만 남깁니다.
+ *  · 앱(APK·TWA) 안에서는 예전처럼 제목·다시 고르기·터치 칩까지 전부 보입니다. */
+.rkwp[data-rk-wp-env="web"] { padding: 9px 11px 6px; border-radius: 14px; }
+.rkwp[data-rk-wp-env="web"] .rkwp__top { display: none; }
+.rkwp[data-rk-wp-env="web"] .rkwp__hint { margin-top: 4px; font-size: 10.8px; line-height: 1.38; }
+.rkwp[data-rk-wp-env="web"] .rkwp__links .rkwp__link { font-size: 10.8px; }
 
 /* ---------- bm-v1.104.0 — 📸 내 라켓 자랑하기 (3D 바로 아래 · 인스타 카드) ---------- */
 .rkbrag { margin: 2px 0 10px; }

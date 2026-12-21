@@ -5991,9 +5991,16 @@
             ? '<b>거트 · 테두리 · 그립</b>을 눌러 바로 바꿔요'
             : '라켓을 <b>톡</b> 치면 스매시!') + '</p>' +
       '</div>' +
+      /* bm-v1.211.0 — 승우 님 제보(2026-12-21 23:15) "웹에서 누르는 버튼이 없어" · "바탕화면창이 안 떠"
+       *  · 폰 바탕화면 카드를 '저장·공유' 접힘 안에서 꺼내 **3D 쇼룸 바로 아래**(게임 버튼 아래)에
+       *    늘 보이게 둡니다. 접힘을 열지 않아도 「📱 폰 바탕화면으로 설정하기」 단추가 바로 보입니다.
+       *    (bm-v1.168.0 에서 게임 입구를 접힘 밖으로 꺼냈던 것과 같은 이유입니다.)
+       *  · 카드 자체는 웹에서 컴팩트하게 다듬어 파츠 선택이 너무 아래로 밀리지 않게 했습니다. */
+      wallpaperCardHtml(state) +
       /* 2026-12-09 18:00 점검 — 3D 쇼룸 아래가 너무 길어 파츠를 고르려면 한참 내려야 했습니다.
-       *  · 자랑 카드 · 인스타 공유 카드 · 폰 배경화면은 한 줄 요약으로 접고, 누르면 펼칩니다.
-       *  · bm-v1.167.0 — 각오 배경 줄은 없앴습니다(3D → 파츠 고르기로 바로 이어짐). */
+       *  · 자랑 카드 · 인스타 공유 카드는 한 줄 요약으로 접고, 누르면 펼칩니다.
+       *  · bm-v1.167.0 — 각오 배경 줄은 없앴습니다(3D → 파츠 고르기로 바로 이어짐).
+       *  · bm-v1.211.0 — 폰 바탕화면 카드는 접힘 밖(위)으로 나갔습니다(중복 렌더링 없음). */
       extrasFoldHtml(state) +
       /* bm-v1.98.0 — 거트·그립 선택창을 3D 바로 뒤로 당깁니다.
        *  예전엔 '조합 도감' 카드가 사이에 있어 파츠를 고르려면 1000px 넘게 내려가야 했고,
@@ -6063,9 +6070,11 @@
    *   → 저장·공유 접힘 안에 숨어 있던 게임 입구를 **3D 쇼룸 바로 아래**로 꺼냈습니다.
    *   3D에서 방금 돌려 본 그 라켓으로 바로 치러 갈 수 있습니다(?c= 스킨 그대로). */
   function extrasFoldHtml(state) {
+    /* bm-v1.211.0 — 폰 바탕화면 카드는 접힘 밖(3D 쇼룸 바로 아래)으로 꺼냈습니다.
+     *  접힘 요약에서도 '· 폰 배경화면'을 빼 두 곳에 있다고 헷갈리지 않게 합니다. */
     return foldHtml('share', '<span aria-hidden="true">📸</span> 자랑 카드 · 공유',
-      '자랑 카드 · 인스타 공유 카드 · 폰 배경화면',
-      bragHtml() + posterSaveHtml() + wallpaperCardHtml(state));
+      '자랑 카드 · 인스타 공유 카드',
+      bragHtml() + posterSaveHtml());
   }
 
   /* bm-v1.89.0 — 지금 고른 색 그대로 안드로이드 폰 바탕화면(라이브 배경화면)으로
@@ -6082,17 +6091,28 @@
     var W = BM.wallpaper;
     var wpInApp = !!(W && W.appEnv && W.appEnv());
     var wpAndroid = !!(W && W.isAndroid && W.isAndroid());
-    return '<div class="rkwp">' +
+    /* bm-v1.211.0 — 3D 쇼룸 바로 아래, 접힘 밖에 늘 서는 컴팩트 카드.
+     *  · 주 단추(「📱 폰 바탕화면으로 설정하기」)는 웹(PC·아이폰·안드로이드 데스크톱 모드 포함)에서도
+     *    숨기지 않습니다. 안드로이드가 아니면 누를 때 '안드로이드 앱 설치' 안내로 이어집니다.
+     *  · 웹에서는 앱 안에서만 필요한 줄(제목·터치 칩·다시 고르기·앱 설정)을 숨기고,
+     *    안드로이드 웹에는 「라켓 코드 복사」와 「배경화면 앱 받기」를 한 줄에 둡니다. */
+    var apkUrl = (W && W.APK_URL) || 'https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view';
+    return '<div class="rkwp" data-rk-wp-env="' + (wpInApp ? 'app' : 'web') + '">' +
       '<div class="rkwp__top">' +
         '<span class="rkwp__t">📱 폰 바탕화면</span>' +
         '<button type="button" class="rkwp__re"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-choose="1">잠금·홈 다시 고르기</button>' +
       '</div>' +
       '<div class="rkwp__taps" role="group" aria-label="바탕화면을 터치하면"' + (wpInApp ? '' : ' hidden') + '>' + wpChipsHtml() + '</div>' +
-      '<button type="button" class="btn btn--ghost grow"' + (wpInApp || wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
+      '<button type="button" class="btn btn--ghost grow" data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
       '<p class="rkwp__hint">' + U.esc(BM.wallpaper ? BM.wallpaper.hintText() : '안드로이드 셔틀릭스 앱에서 쓸 수 있어요.') + '</p>' +
-      /* bm-v1.189.0 — 앱이 안 열리는 기기의 마지막 길: 코드를 복사해 배경화면 앱에서 붙여넣기 */
-      '<button type="button" class="rkwp__link rkwp__link--code"' + (wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper-code="1">라켓 코드 복사 (배경화면 앱에 붙여넣기)</button>' +
-      '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
+      '<div class="rkwp__links">' +
+        /* bm-v1.189.0 — 앱이 안 열리는 기기의 마지막 길: 코드를 복사해 배경화면 앱에서 붙여넣기 */
+        '<button type="button" class="rkwp__link rkwp__link--code" aria-label="라켓 코드 복사 (배경화면 앱에 붙여넣기)" title="라켓 코드를 복사해 「셔틀릭스 배경화면」 앱에 붙여넣어요"' + (wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper-code="1">라켓 코드 복사</button>' +
+        /* bm-v1.211.0 — 배경화면 앱(v2)을 바로 받을 수 있는 링크(안드로이드 웹에서만) */
+        '<a class="rkwp__link rkwp__link--apk"' + (wpAndroid && !wpInApp ? '' : ' hidden') +
+          ' href="' + apkUrl + '" target="_blank" rel="noopener">배경화면 앱 받기</a>' +
+        '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
+      '</div>' +
       '</div>';
   }
 
@@ -7101,11 +7121,19 @@
           if (ev.target.closest('[data-rk-wallpaper]')) {
             ev.preventDefault();
             /* bm-v1.89.0 — 앱이 있으면 배경화면 선택창으로, 없으면 설치 안내만
-             * bm-v1.117.0 — 고른 터치 동작(tap)도 함께 넘깁니다 */
+             * bm-v1.117.0 — 고른 터치 동작(tap)도 함께 넘깁니다
+             * bm-v1.211.0 — 승우 님 제보 "바탕화면창이 안 떠": 웹에서는 intent:// 를 쏜 것만으로
+             *  성공처럼 말하지 않습니다. 앱이 없거나 브라우저가 막을 수 있으니 솔직하게 안내합니다. */
+            var wpInAppClick = !!(BM.wallpaper && BM.wallpaper.appEnv && BM.wallpaper.appEnv());
             var went = BM.wallpaper ? BM.wallpaper.apply(ctx.store.state, { tap: BM.wallpaper.tapOf() }) : false;
             if (BM.ui) {
-              if (went) BM.ui.toast('셔틀릭스 앱에서 바탕화면을 확인해 주세요');
-              else BM.ui.toast('안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요', 'error');
+              if (went) {
+                BM.ui.toast(wpInAppClick
+                  ? '셔틀릭스 앱에서 바탕화면을 확인해 주세요'
+                  : '배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요');
+              } else {
+                BM.ui.toast('안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요', 'error');
+              }
             }
             if (went && BM.ui && BM.ui.haptic) BM.ui.haptic(12);
             return;

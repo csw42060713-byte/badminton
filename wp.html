@@ -13,29 +13,45 @@
     margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(120% 90% at 50% 0%, #16302a 0%, #0a1418 55%, #05080a 100%);
     color: #EAF2F6; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-    padding: 24px; -webkit-tap-highlight-color: transparent;
+    padding: 24px 16px; -webkit-tap-highlight-color: transparent;
   }
   .card {
     width: 100%; max-width: 420px; background: rgba(20, 27, 32, .92);
-    border: 1px solid #243038; border-radius: 20px; padding: 22px 20px 20px;
+    border: 1px solid #243038; border-radius: 20px; padding: 22px 18px 18px;
     box-shadow: 0 24px 60px rgba(0,0,0,.45);
   }
-  h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.3px; }
-  p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: #93A3AD; }
-  .racket { font-size: 40px; text-align: center; margin: 2px 0 12px; }
+  h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.3px; text-align: center; }
+  p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: #93A3AD; word-break: keep-all; }
+  #desc { text-align: center; }
+  .racket { font-size: 40px; text-align: center; margin: 2px 0 10px; }
   a.btn, button.btn {
     display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
-    padding: 15px 16px; border-radius: 14px; border: 0; font-size: 15.5px; font-weight: 700;
-    background: #C6F24E; color: #08130A; font-family: inherit;
+    padding: 15px 16px; min-height: 48px; border-radius: 14px; border: 0; font-size: 15.5px; font-weight: 700;
+    background: #C6F24E; color: #08130A; font-family: inherit; line-height: 1.25;
   }
-  .sub { margin-top: 10px; }
+  .sub { margin-top: 10px; display: grid; gap: 8px; }
   .sub a, .sub button {
-    display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
-    padding: 13px 16px; border-radius: 14px; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 46px; text-align: center; text-decoration: none; cursor: pointer;
+    padding: 11px 14px; border-radius: 14px; font-size: 14px; font-weight: 700; line-height: 1.3;
     background: #141B20; color: #EAF2F6; border: 1px solid #243038; font-family: inherit;
   }
-  .note { margin-top: 14px; font-size: 12px; line-height: 1.5; color: #6F808A; }
+  .sub .quiet { font-size: 12.5px; font-weight: 600; color: #93A3AD; min-height: 42px; padding: 9px 12px; border-style: dashed; }
+  .sub .apk { background: #1B2A1E; border-color: #38553A; color: #DDF7B0; }
   .ok { color: #C6F24E; }
+  .copyok {
+    margin: 12px 0 0; padding: 10px 12px; border-radius: 12px;
+    background: rgba(198, 242, 78, .1); border: 1px solid rgba(198, 242, 78, .32);
+    font-size: 12.5px; line-height: 1.5; color: #E5F9B8;
+  }
+  .codebox {
+    width: 100%; margin-top: 8px; padding: 9px 10px; border-radius: 12px;
+    background: #0C1216; border: 1px solid #243038; color: #EAF2F6;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.45;
+    word-break: break-all; resize: vertical;
+  }
+  .note { margin: 14px 0 0; font-size: 12px; line-height: 1.55; color: #6F808A; word-break: keep-all; }
+  .note b { color: #93A3AD; }
   .hide { display: none !important; }
 </style>
 </head>
@@ -43,59 +59,150 @@
 <div class="card">
   <div class="racket" aria-hidden="true">🏸</div>
   <h1 id="title">폰 바탕화면으로 보내는 중…</h1>
-  <p id="desc">셔틀릭스 앱이 열리면 지금 고른 라켓 그대로 바탕화면이 바뀝니다.</p>
-  <a class="btn" id="go" href="#">셔틀릭스 앱에서 열기</a>
+  <p id="desc">셔틀릭스 배경화면 앱이 열리면 지금 고른 라켓 그대로 바탕화면이 바뀝니다.</p>
+  <!-- intent 기본형: intent://wallpaper?c=…&tap=…#Intent;scheme=shuttlixwp;package=com.shuttlix.wallpaper;end
+       (여기서는 앱이 없을 때 이 페이지로 돌아오도록 S.browser_fallback_url 을 덧붙입니다) -->
+  <a class="btn" id="go" href="#">배경화면 앱에서 열기</a>
   <div class="sub">
-    <a id="app" href="#">셔틀릭스 앱 열기</a>
+    <button type="button" id="copy">📋 라켓 코드 복사</button>
+    <a id="apk" class="apk" href="https://drive.google.com/file/d/1laK3S_Q_hyx-RSWLeXwIr9MTHCJnPmCp/view" target="_blank" rel="noopener">⬇️ 셔틀릭스 배경화면 앱(v2) 받기</a>
+    <a id="app" href="#">shuttlixwp:// 로 열기</a>
+    <a id="old" class="quiet" href="#">옛 셔틀릭스 앱(v7~v14)으로 한 번 더 열기</a>
   </div>
+  <p class="copyok hide" id="copyok" role="status" aria-live="polite"></p>
+  <textarea class="codebox hide" id="codebox" readonly rows="3" aria-label="라켓 코드 (직접 복사)"></textarea>
   <p class="note" id="note">
-    앱이 열리지 않으면 홈 화면의 <b>셔틀릭스 아이콘을 길게</b> 눌러 <b>바탕화면 설정</b>을 열어 주세요.
-    그 화면에서도 색·참·효과를 그대로 고를 수 있어요.
+    앱이 열리지 않으면 <b>📋 라켓 코드 복사</b>를 누른 뒤 <b>「셔틀릭스 배경화면」 앱의 「붙여넣기 → 적용」</b>으로 마무리할 수 있어요.
+    앱이 없다면 <b>⬇️ 셔틀릭스 배경화면 앱(v2) 받기</b>로 설치해 주세요.
+    예전에 설치한 셔틀릭스 앱(배경화면 v7~v14)이 남아 있다면 맨 아래 <b>옛 셔틀릭스 앱으로 한 번 더 열기</b>도 눌러 볼 수 있어요.
   </p>
 </div>
 <script>
 /* ============================================================
- * wp.html — 폰 바탕화면 설정 릴레이 (bm-v1.127.0)
+ * wp.html — 폰 바탕화면 설정 릴레이 (bm-v1.127.0 → bm-v1.211.0)
  *
- *  왜 있나: 크롬·삼성 인터넷이 intent:// 나 shuttlix:// 를 막는 기기가 있습니다.
- *  그래서 마지막 길로 **앱 링크(https)** 를 씁니다 — 매니페스트에
- *  /badminton/wp.html 경로를 WallpaperSetupActivity 가 받도록 등록해 두어,
- *  앱이 설치·확인돼 있으면 이 주소가 열리는 순간 앱이 바로 받습니다(이 화면은 안 보입니다).
- *  앱이 없거나 확인이 안 된 기기에서만 이 안내 화면이 보입니다.
+ *  왜 있나: 크롬·삼성 인터넷이 intent:// 나 shuttlixwp:// 를 막는 기기가 있습니다.
+ *  · 앱이 설치돼 있으면 intent:// (scheme=shuttlixwp, package=com.shuttlix.wallpaper) 로
+ *    「셔틀릭스 배경화면」 앱(WallpaperSetupActivity)을 바로 엽니다.
+ *  · 앱이 없거나 막히면 이 안내 화면이 남고, 여기서
+ *      ① 라켓 코드 복사 → 배경화면 앱에서 붙여넣기
+ *      ② 셔틀릭스 배경화면 앱(v2) 받기
+ *      ③ 옛 셔틀릭스 앱(shuttlix://, v7~v14)으로 한 번 더 시도
+ *    로 막다른 길이 없게 합니다.
  *
- *  주소의 c(설정 JSON)·tap 을 그대로 앱 스킴으로 넘겨 한 번 더 시도합니다.
+ *  bm-v1.211.0 — 승우 님 제보(2026-12-21 23:15): 옛 앱 스킴(shuttlix://)만 남아 있었고
+ *  라켓 코드 복사 버튼이 없었습니다. 새 앱 스킴(shuttlixwp://) · intent · 코드 복사 ·
+ *  앱(v2) 받기 링크를 갖추고, 주소의 c·tap 은 textContent 로만 다룹니다(XSS 방지).
  * ============================================================ */
 (function () {
   'use strict';
   var q = new URLSearchParams(location.search);
   var c = q.get('c') || '';
-  var tap = q.get('tap') || '';
-  var scheme = 'shuttlix://wallpaper?tap=' + encodeURIComponent(tap || 'smash') +
-    (c ? '&c=' + encodeURIComponent(c) : '');
+  var tap = (q.get('tap') || 'smash').replace(/[^a-z]/gi, '') || 'smash';
+  var fellBack = q.get('wp') === 'fallback';
+  var ua = String((navigator && navigator.userAgent) || '');
+  var isAndroid = /Android/i.test(ua);
+
+  var qs = 'tap=' + encodeURIComponent(tap) + (c ? '&c=' + encodeURIComponent(c) : '');
+  var scheme = 'shuttlixwp://wallpaper?' + qs;
+  var legacyScheme = 'shuttlix://wallpaper?' + qs;
+  /* 앱이 없을 때 이 화면으로 돌아오는 주소 — c·tap 을 그대로 들고 돌아옵니다(복사 버튼 유지) */
+  var fallbackUrl = location.origin + location.pathname + '?' + qs + '&wp=fallback';
+  var fb = 'S.browser_fallback_url=' + encodeURIComponent(fallbackUrl) + ';';
+  var intent = 'intent://wallpaper?' + qs + '#Intent;scheme=shuttlixwp;package=com.shuttlix.wallpaper;' + fb + 'end';
+  var legacyIntent = 'intent://wallpaper?' + qs + '#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;' + fb + 'end';
+
   var go = document.getElementById('go');
   var app = document.getElementById('app');
+  var old = document.getElementById('old');
+  var copyBtn = document.getElementById('copy');
+  var apk = document.getElementById('apk');
+  var copyok = document.getElementById('copyok');
+  var codebox = document.getElementById('codebox');
   var title = document.getElementById('title');
   var desc = document.getElementById('desc');
 
-  go.href = scheme;
+  go.href = isAndroid ? intent : scheme;
+  app.href = scheme;
+  old.href = isAndroid ? legacyIntent : legacyScheme;
   go.addEventListener('click', function (e) {
     e.preventDefault();
-    location.href = scheme;
+    try { location.href = isAndroid ? intent : scheme; } catch (err) {}
   });
-  app.href = scheme;
+  old.addEventListener('click', function (e) {
+    e.preventDefault();
+    try { location.href = isAndroid ? legacyIntent : legacyScheme; } catch (err) {}
+  });
 
-  /* 앱 링크로 이미 앱이 받았다면 이 화면은 보이지 않습니다.
-   *  여기까지 왔다면 한 번 더 시도하고, 안 되면 손으로 설정하는 길을 안내합니다. */
-  setTimeout(function () {
-    try { location.href = scheme; } catch (e) {}
+  /* 라켓 코드 복사 — c 파라미터를 그대로 복사합니다(없으면 안내만) */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, text.length);
+      var done = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+      return done;
+    } catch (err) { return false; }
+  }
+
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(
+          function () { return true; },
+          function () { return legacyCopy(text); }
+        );
+      }
+    } catch (err) { /* 아래 옛 방식으로 */ }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function sayCopy(text) {
+    copyok.textContent = text;
+    copyok.classList.remove('hide');
+  }
+
+  copyBtn.addEventListener('click', function () {
+    if (!c) {
+      sayCopy('라켓 코드가 없어요 — 셔틀릭스에서 「📱 폰 바탕화면으로 설정하기」를 다시 눌러 주세요.');
+      return;
+    }
+    copyText(c).then(function (done) {
+      if (done) {
+        sayCopy('라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」을 눌러 주세요.');
+        copyBtn.textContent = '✅ 라켓 코드 복사됨';
+        setTimeout(function () { copyBtn.textContent = '📋 라켓 코드 복사'; }, 2400);
+      } else {
+        codebox.value = c;
+        codebox.classList.remove('hide');
+        sayCopy('복사가 막혔어요 — 아래 코드를 길게 눌러 전체 선택 → 복사해 주세요.');
+      }
+    });
+  });
+
+  /* 앱이 열렸다면 이 화면이 보이지 않습니다(visibility hidden). */
+  function showMissed() {
+    if (document.visibilityState === 'hidden') return;
+    title.textContent = '앱에서 열리지 않았어요';
+    desc.textContent = '아래 「📋 라켓 코드 복사」를 누른 뒤 「셔틀릭스 배경화면」 앱에 붙여넣고 「적용」을 눌러 주세요. 앱이 없다면 「⬇️ 셔틀릭스 배경화면 앱(v2) 받기」로 설치해 주세요.';
+  }
+
+  /* 안드로이드 브라우저에서만 자동으로 한 번 시도합니다(PC 미리보기에서는 소리 없이 대기). */
+  if (fellBack) {
+    showMissed();
+  } else if (isAndroid) {
     setTimeout(function () {
-      if (document.visibilityState === 'hidden') return;
-      title.textContent = '앱에서 열리지 않았어요';
-      title.className = '';
-      desc.innerHTML = '셔틀릭스 앱을 설치한 뒤 다시 눌러 주세요. 이미 설치돼 있다면 ' +
-        '<b>홈 화면의 셔틀릭스 아이콘을 길게 → 바탕화면 설정</b>으로 들어가면 같은 라켓을 그대로 쓸 수 있어요.';
-    }, 1600);
-  }, 400);
+      try { location.href = intent; } catch (err) {}
+    }, 400);
+    setTimeout(showMissed, 1800);
+  }
 })();
 </script>
 </body>

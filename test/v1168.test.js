@@ -235,7 +235,7 @@
   test('v1.168 시트: 접힘은 자랑 카드·공유·배경화면만 — 무엇이 들었는지 한 줄로', function () {
     var html = BM.racketcustom.sheetBody(stateOf());
     includes(html, '자랑 카드 · 공유', '접힘 제목');
-    includes(html, '자랑 카드 · 인스타 공유 카드 · 폰 배경화면', '요약 한 줄');
+    includes(html, '자랑 카드 · 인스타 공유 카드', '요약 한 줄');
     includes(html, 'data-rk-brag="1"', '3D 라켓만 저장');
     includes(html, 'data-rk-share="1"', '기록 + 라켓 공유 카드');
     includes(html, 'data-rk-poster-save="1"', '9:16 배경화면 저장');
@@ -265,15 +265,15 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js'), r3 = readRoot('js/racket3d.js');
-    includes(sw, "var VERSION = 'bm-v1.210.0'", 'sw.js');
-    includes(app, "version: 'v1.210.0'", 'app.js');
-    includes(push, "version: 'v1.210.0'", 'push.js');
-    includes(r3, "var REV = '1.210.0'", 'racket3d REV');
-    includes(index, 'styles.css?v=20261221-3', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.211.0'", 'sw.js');
+    includes(app, "version: 'v1.211.0'", 'app.js');
+    includes(push, "version: 'v1.211.0'", 'push.js');
+    includes(r3, "var REV = '1.211.0'", 'racket3d REV');
+    includes(index, 'styles.css?v=20261221-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.210.0', 'TWA 이름');
-    eq(twa.appVersion, '1.210.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 205, 'TWA 버전 코드 +1');
+    eq(twa.appVersionName, '1.211.0', 'TWA 이름');
+    eq(twa.appVersion, '1.211.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 206, 'TWA 버전 코드 +1');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1168.test.js', '테스트 목록');
   });
