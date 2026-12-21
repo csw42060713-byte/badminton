@@ -161,8 +161,12 @@
       others.map(function (u) { return matchCard(state, u); }).join('');
   }
 
-  function body(state) {
+  function body(state, prefill) {
     var code = myCode(state);
+    /* 2026-12-21 06:00 — 매칭 친구 코드 초대 줄에서 넘어올 때는 받은 코드를
+     * 입력칸에 미리 채우고 찾은 결과를 바로 보여 줍니다. */
+    var typed = String(prefill == null ? '' : prefill).trim();
+    var found = typed ? D.friendCodeFind(idxOf(state), typed) : null;
     return '<div class="fcode" data-friends>' +
       '<div class="fcode__mine">' +
       '<div class="fcode__l"><span class="fcode__k">내 친구 코드</span>' +
@@ -172,10 +176,11 @@
       '<form class="fcode__form" data-code-form>' +
       '<label class="flabel">친구 코드' +
       '<input type="text" data-code-input autocomplete="off" spellcheck="false" autocapitalize="characters"' +
-      ' inputmode="text" maxlength="16" placeholder="예: A7K2" aria-label="친구 코드"></label>' +
+      ' inputmode="text" maxlength="16" placeholder="예: A7K2" aria-label="친구 코드"' +
+      (typed ? ' value="' + U.esc(typed) + '"' : '') + '></label>' +
       '<button type="submit" class="btn btn--primary">코드로 찾기</button>' +
       '</form>' +
-      '<div class="fcode__result" data-code-result>' + resultHtml(state, null) + '</div>' +
+      '<div class="fcode__result" data-code-result>' + resultHtml(state, found) + '</div>' +
       '</div>';
   }
 
@@ -187,13 +192,16 @@
     box.innerHTML = resultHtml(state, found);
   }
 
-  function open(ctx) {
+  function open(ctx, opts) {
+    opts = opts || {};
     var state = ctx.store.state;
+    var prefill = String(opts.prefill == null ? '' : opts.prefill).trim();
     UI.openSheet({
       title: '친구 추가',
-      body: body(state),
+      body: body(state, prefill),
       onMount: function (wrap) {
         var input = wrap.querySelector('[data-code-input]');
+        if (prefill && input) wrap.__codeFound = D.friendCodeFind(idxOf(ctx.store.state), prefill);
         wrap.addEventListener('click', function (ev) {
           var copy = ev.target.closest('[data-code-copy]');
           if (copy) {

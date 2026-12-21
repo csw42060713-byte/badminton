@@ -295,8 +295,11 @@
 
   function restBadge(state, p) {
     if (!D.isInactiveProfile(p)) return '';
+    /* 2026-12-21 06:00 점검 ② — '전체 선수 보기'에서도 이미 대화 중인 상대는
+     * '휴식 중'만 남기지 않고 '대화 중' 이유 배지를 함께 붙여, 기본 추천 화면과
+     * 같은 기준으로 대화 중인 상대를 알아볼 수 있게 합니다. */
     return showsResting(state)
-      ? '<span class="pill pill--rest" title="최근 ' + D.INACTIVE_HIDE_DAYS + '일 넘게 새 활동이 없어요">휴식 중</span>'
+      ? '<span class="pill pill--rest" title="최근 ' + D.INACTIVE_HIDE_DAYS + '일 넘게 새 활동이 없어요">휴식 중</span>' + keepTag(state, p)
       : '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요">오래전</span>' + keepTag(state, p);
   }
 
@@ -580,14 +583,61 @@
     if (!F) return '';
     var code = F.myCode(state);
     if (!code) return '';
+    /* 2026-12-21 06:00 점검 ① — 내 코드만 크게 보이던 줄에 받은 코드 입력칸을 붙여,
+     * 친구에게 받은 코드를 여기서 바로 넣어 친구 요청까지 보낼 수 있게 합니다.
+     * 코드 찾기·요청 규칙은 친구 추가 시트와 같은 store.sendFriendRequestByCode 를 씁니다. */
     return '<section class="invitebar" data-region="invite">' +
+      '<div class="invitebar__top">' +
       '<div class="invitebar__l">' +
       '<span class="invitebar__k">친구 코드 초대</span>' +
       '<b class="invitebar__v">' + U.esc((state.me && state.me.nick) || '나') + '<i>#' + U.esc(code) + '</i></b>' +
       '<span class="invitebar__s">코드로 친구가 되면 1:1 대화를 바로 할 수 있어요</span>' +
       '</div>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-code-copy="' + U.esc(F.myCodeText(state)) + '">복사</button>' +
+      '</div>' +
+      '<form class="invitebar__form" data-invite-form>' +
+      '<input type="text" data-invite-code autocomplete="off" spellcheck="false" autocapitalize="characters"' +
+      ' inputmode="text" maxlength="16" placeholder="받은 친구 코드 (예: A7K2)" aria-label="받은 친구 코드">' +
+      '<button type="submit" class="btn btn--primary btn--sm" data-invite-add>코드로 추가</button>' +
+      '</form>' +
+      '<p class="invitebar__msg" data-invite-msg role="status" aria-live="polite" hidden></p>' +
       '</section>';
+  }
+
+  /* 친구 코드로 요청한 결과를 초대 줄 안내 한 줄로 바꿉니다 (테스트·재사용) */
+  function inviteResultOutcome(state, res) {
+    var F = BM.views && BM.views.friends;
+    var who = (res && res.target && res.target.nick) ? res.target.nick + '님' : '친구';
+    if (res && res.ok) {
+      return { text: who + '에게 친구 요청을 보냈어요 · 수락하면 1:1 대화를 바로 할 수 있어요', tone: 'ok', openSheet: false };
+    }
+    switch (res && res.reason) {
+      case 'already':
+        return { text: '이미 친구예요 · 대화 목록에서 1:1 대화를 이어 가세요', tone: 'ok', openSheet: false };
+      case 'sent':
+        return { text: '이미 친구 요청을 보냈어요 · 상대의 수락을 기다리는 중이에요', tone: '', openSheet: false };
+      case 'received':
+        return { text: '상대가 먼저 친구 요청을 보냈어요 · 열린 창에서 수락해 주세요', tone: '', openSheet: true };
+      case 'ambiguous':
+        return { text: '같은 코드를 쓰는 회원이 여러 명이에요 · 열린 창에서 골라 주세요', tone: '', openSheet: true };
+      case 'self':
+        return { text: '내 코드예요 · 친구에게 ‘' + (F ? F.myCodeText(state) : '') + '’ 코드를 알려 주세요', tone: 'warn', openSheet: false };
+      case 'bad_code':
+        return { text: '코드는 영문·숫자 4자리예요 · 예: A7K2', tone: 'warn', openSheet: false };
+      case 'notfound':
+        return { text: (res && res.code ? '#' + res.code + ' ' : '') + '코드를 쓰는 회원을 찾지 못했어요 · 4자리를 다시 확인해 주세요', tone: 'warn', openSheet: false };
+      case 'locked':
+        return { text: '잠시 후 다시 시도해 주세요', tone: '', openSheet: false };
+      default:
+        return { text: '친구 요청을 보내지 못했어요 · 잠시 후 다시 시도해 주세요', tone: 'warn', openSheet: false };
+    }
+  }
+
+  function showInviteMsg(el, text, tone) {
+    if (!el) return;
+    el.hidden = !text;
+    el.textContent = text || '';
+    el.className = 'invitebar__msg' + (tone ? ' is-' + tone : '');
   }
 
   function findTab(state) {
@@ -1837,6 +1887,37 @@
         }
       });
 
+      /* 2026-12-21 06:00 점검 ① — 친구 코드 초대 줄에서 받은 코드로 바로 친구 요청 */
+      root.addEventListener('submit', function (ev) {
+        var form = ev.target && ev.target.closest ? ev.target.closest('[data-invite-form]') : null;
+        if (!form) return;
+        ev.preventDefault();
+        var input = form.querySelector('[data-invite-code]');
+        var typed = input ? String(input.value || '').trim() : '';
+        var msgEl = root.querySelector('[data-invite-msg]');
+        if (!typed) {
+          showInviteMsg(msgEl, '받은 친구 코드를 입력해 주세요 · 예: A7K2', 'warn');
+          if (input) { try { input.focus(); } catch (e) { /* 무시 */ } }
+          return;
+        }
+        var res = ctx.actions.sendFriendRequestByCode(typed);
+        var out = inviteResultOutcome(ctx.store.state, res);
+        showInviteMsg(msgEl, out.text, out.tone);
+        UI.haptic(res && res.ok ? 12 : 6);
+        if (out.openSheet) {
+          if (BM.views && BM.views.friends) BM.views.friends.open(ctx, { prefill: typed });
+          return;
+        }
+        if (input) {
+          if (res && (res.ok || res.reason === 'already' || res.reason === 'sent')) {
+            input.value = '';
+            try { input.blur(); } catch (e) { /* 무시 */ }
+          } else {
+            try { input.focus(); } catch (e) { /* 무시 */ }
+          }
+        }
+      });
+
       /* 검색은 한 글자씩 바로 반영합니다 (입력창은 다시 그리지 않아 포커스가 유지됩니다) */
       var search = root.querySelector('[data-search-input]');
       if (search) {
@@ -1963,6 +2044,8 @@
     openLetterSheet: openLetterSheet,
     statusOf: statusOf,
     resultsHtml: resultsHtml,
+    inviteBar: inviteBar,            /* 2026-12-21 06:00: 친구 코드 초대 줄(받은 코드 입력칸) */
+    inviteResultOutcome: inviteResultOutcome,
     resultsSig: resultsSig,          /* 2026-12-04: '전체 선수 보기' 상태까지 화면 서명에 포함(테스트·재사용) */
     showsResting: showsResting,
     recommendPlayers: recommendPlayers,

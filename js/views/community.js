@@ -282,8 +282,15 @@
       gymReviewCard(p, state) +
       ((p.meet || p.topic === D.MEET.topic) ? meetCard(p, state) : '') +
       '<footer class="post__foot">' +
-      '<button class="react' + (p.likedByMe ? ' is-on' : '') + '" data-like="' + U.esc(p.id) + '" aria-pressed="' + (p.likedByMe ? 'true' : 'false') + '">' +
-      UI.icon('heart') + '<span data-like-count>' + p.likes + '</span></button>' +
+      /* 2026-12-21 06:00 점검 ③ — 내 글에 타인용 좋아요 버튼이 그대로 붙어
+       * 셀프 좋아요 가능 여부가 헷갈리지 않도록, 내 글은 좋아요 수만 보여 주고
+       * 누를 수 없는 안내를 적습니다. 로그인 전(me 없음)에는 기존 버튼 그대로. */
+      ((mine)
+        ? '<span class="react react--mine" data-like-mine="1" aria-label="내 글에는 좋아요를 누를 수 없어요">' +
+          UI.icon('heart') + '<span data-like-count>' + p.likes + '</span></span>' +
+          '<span class="post__minehint">내 글엔 좋아요를 누를 수 없어요</span>'
+        : '<button class="react' + (p.likedByMe ? ' is-on' : '') + '" data-like="' + U.esc(p.id) + '" aria-pressed="' + (p.likedByMe ? 'true' : 'false') + '">' +
+          UI.icon('heart') + '<span data-like-count>' + p.likes + '</span></button>') +
       '<button class="react" data-toggle-reply="' + U.esc(p.id) + '">' + UI.icon('community') +
       '<span>' + (p.replies.length || '답글') + '</span></button>' +
       '</footer>' +
@@ -342,10 +349,12 @@
     var me = (state && state.me && state.me.key) || '';
     var mine = !!me && String(p.userKey || '') === String(me);
     var rl = state && state.data && state.data.hearts && state.data.hearts.reviewLike;
+    /* 2026-12-21 06:00 점검 ③ — 내 후기는 내가 누르는 것이 아니라 다른 동호인이
+     * 눌러 주는 것임을 분명히 적습니다(위 좋아요 자리도 누를 수 없는 표시로 바뀜). */
     var text = mine
       ? (rl
-        ? '❤️ 좋아요를 받으면 하트 +1 · 오늘 ' + rl.today + '/' + rl.perDay
-        : '❤️ 좋아요를 받으면 하트 +1 · 하루 3개까지')
+        ? '❤️ 다른 동호인에게 좋아요를 받으면 하트 +1 · 오늘 ' + rl.today + '/' + rl.perDay
+        : '❤️ 다른 동호인에게 좋아요를 받으면 하트 +1 · 하루 3개까지')
       : '❤️ 누르면 이 후기 주인에게 하트 +1';
     return '<p class="gymreview__hb">' + UI.icon('heart') + '<span>' + U.esc(text) + '</span></p>';
   }
