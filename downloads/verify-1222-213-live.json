@@ -1,0 +1,552 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.213.0",
+   "ok": true,
+   "detail": "bm-v1.213.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.213.0",
+   "ok": true,
+   "detail": "{'app': 'v1.213.0', 'push': 'v1.213.0', 'rev': '1.213.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261222-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261222-1']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.213.0(208)",
+   "ok": true,
+   "detail": "{'name': '1.213.0', 'code': 208}"
+  },
+  {
+   "name": "390 ⓪ 배포된 wp.html — shuttlixwp/intent · 코드 복사 · 「앱(v2.2) 받기」 · 새 Drive 링크",
+   "ok": true,
+   "detail": "{'new': True, 'copy': True, 'apk': True, 'v21': True, 'wal': True}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.213.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.213.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 C 앱에 들어오면 새 편지지가 날아온다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 C 날아올 때는 봉투가 날아오는 연출(lflyFly)로 보인다",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on', 'env': {'w': 248, 'h': 167, 'x': 70, 'y': 208}, 'op': '1', 'anim': 'lflyFly'}"
+  },
+  {
+   "name": "390 C 편지지가 펼쳐지고 발신자·한마디·외 1건 안내가 보인다",
+   "ok": true,
+   "detail": "새 1:1 매칭 요청🐧콕집사B조남성경기 · 나래울 · 복식78궁합둘 다 주말 · 같은 나래울토요일 오전 10시 나래울 배드민턴장에서 같이 치실 분 찾아요! 초보도 편하게 오세요 😊수락하면 보낸 분의 하트 2개가 차감되고 대화가 열려요.외 1건의 새 요청이 더 있어요정중히 거절수락하고 대화 시작나중에 보기받은 요청 탭에서 언제든 다시 볼 수 있어요"
+  },
+  {
+   "name": "390 C 편지지 메모는 좌우 여백 0 · 한국어 단어 경계 줄바꿈 · 종이 폭을 꽉 쓴다",
+   "ok": true,
+   "detail": "{'mL': '0px', 'mR': '0px', 'wb': 'keep-all', 'noteW': 310, 'headW': 310}"
+  },
+  {
+   "name": "390 C 편지지가 화면 안에 들어오고 버튼이 모두 보인다 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'paper': {'x': 21, 'y': 209, 'w': 348, 'h': 426, 'bottom': 635, 'right': 369}, 'btns': [{'t': '', 'w': 44, 'h': 44, 'y': 216, 'bottom': 260, 'dis': False}, {'t': '정중히 거절', 'w': 102, 'h': 48, 'y': 520, 'bottom': 568, 'dis': False}, {'t': '수락하고 대화 시작', 'w': 200, 'h': 48, 'y': 520, 'bottom': 568, 'dis': False}, {'t': '나중에 보기받은 요청 탭에서 언제든 다시 볼', 'w': 310, 'h': 44, 'y': 576, 'bottom': 620, 'dis': False}], 'docW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "390 C 띄운 편지(요청 2건)는 이 기기에 기록된다",
+   "ok": true,
+   "detail": "['req_in_1', 'req_in_2']"
+  },
+  {
+   "name": "390 C 편지지 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "390 C [나중에 보기] → 편지지가 닫히고 스크롤 잠금이 풀린다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 C 다시 켜도 같은 편지가 또 날아오지 않는다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 C 다시 켜도 데이터·화면이 정상 (콕집사 요청이 그대로 남아 있음)",
+   "ok": true,
+   "detail": "['req_in_1:대기', 'req_in_2:대기']"
+  },
+  {
+   "name": "390 C 받은 요청 탭 — 대기 편지지 2장(수락한 요청 0장) · 머리글 2건",
+   "ok": true,
+   "detail": "{'pending': 2, 'accepted': 0, 'head': '받은 요청2건'}"
+  },
+  {
+   "name": "390 C 편지지 카드 — 이름 줄·급수·성별 배지가 한 줄, 우표와 겹치지 않고, 지도 링크 없이 짧은 한 줄 정보",
+   "ok": true,
+   "detail": "{'text': '🐧콕집사B조남성경기 · 나래울 · 복식 · 주말매칭 요청토요일 오전 10시 나래울 배드민턴장에서 같이 치실 분 찾아요! 초보도 편하게 오세요 😊수락하면 보낸 분의 하트 2개가 차감되고 1:1 대화가 열려요.거절수', 'nameH': 20, 'metaText': '경기 · 나래울 · 복식 · 주말', 'metaH': 17, 'stampOverlap': False, 'accept': True, 'decline': True, 'open': True}"
+  },
+  {
+   "name": "390 C 받은 요청 목록: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 C 상세 편지지 — 받은 편지지 시트에 보낸 분 정보·한마디·수락/거절 버튼이 있다",
+   "ok": true,
+   "detail": "{'title': '받은 편지지', 'wb': 'keep-all', 'hasAcc': True, 'hasDec': True, 'btns': [{'t': '거절', 'w': 173, 'h': 44, 'bottom': 824}, {'t': '수락하고 대화하기', 'w': 173, 'h': 44, 'bottom': 824}]}"
+  },
+  {
+   "name": "390 C 상세 편지지: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'bw': 390, 'bc': 390}"
+  },
+  {
+   "name": "390 C 상세 편지지 [거절] → 요청 거절 토스트 · 받은 요청 1건 남음",
+   "ok": true,
+   "detail": "{'toast': '요청을 거절했어요.', 'left': 1}"
+  },
+  {
+   "name": "390 C 상세 편지지 [수락하고 대화하기] → 수락 · 1:1 대화방이 열린다",
+   "ok": true,
+   "detail": "{'status': '수락', 'chatOpen': True, 'dmShown': True, 'dmText': '🦊셔틀버스C조 · 매칭1일 전 활동같이 친 경기 어땠어요? 한 개만 골라 주세요한 줄 남기기시간 약속 정확배려 넘침실력이 비슷해요매너 굿🦊셔틀버스님과의 대화첫 메시지를 보내 보세요.📅 약속 잡기', 'toast': '수락했어요 · 보낸 분 하트 2개 차감'}"
+  },
+  {
+   "name": "390 C 선수 프로필 → 한마디 입력 + [요청 보내기](편지지 형식) 가 보인다",
+   "ok": true,
+   "detail": "{'hasProf': True, 'hasInput': True, 'hasSend': True, 'hint': True}"
+  },
+  {
+   "name": "390 C 한마디 입력 → 글자 수 표시(23자)",
+   "ok": true,
+   "detail": "23 / 60자"
+  },
+  {
+   "name": "390 C [요청 보내기] → 편지지로 요청 보내기 시트 — 봉투 미리보기에 이름·한마디·하트 규칙",
+   "ok": true,
+   "detail": "{'title': '편지지로 요청 보내기', 'note': '토요일 오전 10시 나래울에서 같이 쳐요!', 'text': '매칭 요청네트앞여우님에게토요일 오전 10시 나래울에서 같이 쳐요!나 · 수락 시 보낸 분의 하트 2개 차감'}"
+  },
+  {
+   "name": "390 C 봉투 미리보기는 받는 편지와 같은 크림 종이 톤이다",
+   "ok": true,
+   "detail": "repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 27px, rgba(178, 148, 96, 0.09) 27px, rgba(178, 148, 96, 0.09) 28px), linear-gradient(rgb(253, 2"
+  },
+  {
+   "name": "390 C 작성 시트: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 C 한마디를 비우면 미리보기에 안내 문구 · 보내기 버튼은 살아 있다(선택 입력)",
+   "ok": true,
+   "detail": "{'preview': '한마디를 적어 보내 보세요.', 'cnt': '0 / 60자', 'dis': False}"
+  },
+  {
+   "name": "390 C [편지 보내기] → 시트 닫힘 · 편지지를 보냈어요 토스트 · 대기 상태로 저장(한마디 포함)",
+   "ok": true,
+   "detail": "{'sheet': False, 'status': '대기', 'note': '토요일 오전 10시 나래울에서 같이 쳐요!', 'toast': '편지지를 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요.'}"
+  },
+  {
+   "name": "390 C 같은 상대에게 중복 전송은 already 로 막힌다",
+   "ok": true,
+   "detail": "{'ok': False, 'reason': 'already'}"
+  },
+  {
+   "name": "390 C 보낸 요청 탭 — 네트앞여우 · 대기 중 · [요청 취소] 버튼",
+   "ok": true,
+   "detail": "{'n': 1, 'has': True, 'text': '🦉네트앞여우C조혼합복식토요일 오전 10시 나래울에서 같이 쳐요!둘 다 주말방금 · 상대의 답을 기다려요대기 중요청 취소', 'cancel': True, 'toast': '편지지를 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요.'}"
+  },
+  {
+   "name": "390 C [요청 취소] → 한 번 더 묻는 확인 시트",
+   "ok": true,
+   "detail": "보낸 요청을 취소할까요? 네트앞여우님에게는 가지 않아요."
+  },
+  {
+   "name": "390 C [요청 취소] 확인 → 보낸 목록에서 사라지고(행은 취소로 보존) 토스트",
+   "ok": true,
+   "detail": "{'still': False, 'status': '취소', 'toast': '보낸 요청을 취소했어요'}"
+  },
+  {
+   "name": "390 D 커뮤니티 — 지난 모집 글: 종료 배지 + 흐림 + 참여 신청 잠금 (눌러도 신청 안 됨)",
+   "ok": true,
+   "detail": "{'ended': True, 'pill': True, 'txt': '게스트 모집4명종료12/19(토) 19:00~21:00모집 급수C조나래울 배드민턴장지도참여 1/4명종료', 'btnTxt': '종료', 'disabled': True, 'go': 'ended'}"
+  },
+  {
+   "name": "390 D 커뮤니티 — 진행 중 모집 글: 그대로 [참여 신청] 활성",
+   "ok": true,
+   "detail": "{'ended': False, 'btnTxt': '참여 신청', 'disabled': False, 'go': 'apply'}"
+  },
+  {
+   "name": "390 D 커뮤니티 화면: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390, 'over': []}"
+  },
+  {
+   "name": "390 D 지도 안 게스트 모집 — 활성 개수는 진행 중만 (반경 5km 안 모집 1건 · 지난 모집 1건)",
+   "ok": true,
+   "detail": "반경 5km 안 모집 1건 · 지난 모집 1건"
+  },
+  {
+   "name": "390 D 지난 모집은 접어 둔 기록(details) — 종료 배지 · 참여 버튼 잠금 · 활성 글만 문의 열기",
+   "ok": true,
+   "detail": "{'sum': '반경 5km 안 모집 1건 · 지난 모집 1건', 'pastOpen': False, 'pastSummary': '지난 모집 1건', 'pastPill': True, 'endedDisabled': True, 'actOpen': True, 'actDisabled': False, 'badges': ['모집 1'], 'recBtns': ['이 체육관에서 게스트 모집 · 1건', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집']}"
+  },
+  {
+   "name": "390 D 체육관 카드 모집 배지는 진행 중만 센다 (모집 1 · 지난 모집 미포함)",
+   "ok": true,
+   "detail": "{'badges': ['모집 1'], 'rec': ['이 체육관에서 게스트 모집 · 1건', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집']}"
+  },
+  {
+   "name": "390 D 체육관 지도 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "390 E 라켓 시트 — 폰 바탕화면 카드는 한 장 · 3D 쇼룸 바로 아래 · 접힘 밖 (경로 my-button)",
+   "ok": true,
+   "detail": "{'count': 1, 'nextIsWp': True, 'foldOpen': False}"
+  },
+  {
+   "name": "390 E 안드로이드 웹 — 컴팩트 카드 · 라켓 코드 복사 · 배경화면 앱 받기(v2.2 링크)",
+   "ok": true,
+   "detail": "{'env': 'web', 'apk': 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view', 'code': False, 'apkHid': False}"
+  },
+  {
+   "name": "390 E 「📱 폰 바탕화면으로 설정하기」 단추가 화면 안에서 바로 누를 수 있다",
+   "ok": true,
+   "detail": "{'ok': True, 'rect': {'x': 30, 'y': 436, 'w': 330, 'h': 44}, 'hit': 'BUTTON.btn btn--ghost grow', 'inView': True}"
+  },
+  {
+   "name": "390 E 시트 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'sheet': {'bW': 390, 'bC': 390, 'cR': 372, 'iw': 390}, 'csp': []}"
+  },
+  {
+   "name": "390 E 단추 클릭 → 앱 밖(웹) 솔직한 토스트",
+   "ok": true,
+   "detail": "배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요"
+  },
+  {
+   "name": "390 E 「라켓 코드 복사」 클릭 → 복사 안내 토스트",
+   "ok": true,
+   "detail": "라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」"
+  },
+  {
+   "name": "390 E 시트 닫힘",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 E wp.html — 「앱(v2.2) 받기」 링크 = Drive v2.2 · 안내 문구도 v2.2",
+   "ok": true,
+   "detail": "{'href': 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view', 'text': '⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기'}"
+  },
+  {
+   "name": "390 E wp.html — intent(shuttlixwp/com.shuttlix.wallpaper) · shuttlixwp:// · 옛 shuttlix:// 보조",
+   "ok": true,
+   "detail": "intent://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22string%22%3A%22lime%22%2C%22s"
+  },
+  {
+   "name": "390 E wp.html — 버튼·링크 높이 ≥ 40 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'t': '배경화면 앱에서 열기', 'w': 320, 'h': 49}, {'t': '📋 라켓 코드 복사', 'w': 320, 'h': 46}, {'t': '⬇️ 셔틀릭스 배경화면 앱(v2.2)', 'w': 320, 'h': 46}, {'t': 'shuttlixwp:// 로 열기', 'w': 320, 'h': 46}, {'t': '옛 셔틀릭스 앱(v7~v14)으로 한', 'w': 320, 'h': 42}]"
+  },
+  {
+   "name": "390 E 「라켓 코드 복사」 → 성공 안내 · 클립보드 값 = c JSON",
+   "ok": true,
+   "detail": "{'msg': '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」을 눌러 주세요.', 'same': True, 'err': None}"
+  },
+  {
+   "name": "390 E 앱이 안 열리면 안내 문구로 바뀐다 — 라켓 코드 복사·앱(v2.2) 받기 안내",
+   "ok": true,
+   "detail": "{'title': '앱에서 열리지 않았어요', 'desc': '아래 「📋 라켓 코드 복사」를 누른 뒤 「셔틀릭스 배경화면」 앱에 붙여넣고 「적용」을 눌러 주세요. 앱이 없다면 「⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기」로 설치해 주세요.'}"
+  },
+  {
+   "name": "390 E wp.html XSS: c·tap 태그가 들어와도 실행·주입 없음",
+   "ok": true,
+   "detail": "{'xss': None, 'imgs': 0, 'scripts': 1}"
+  },
+  {
+   "name": "390 E wp.html: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.213.0",
+   "ok": true,
+   "detail": "bm-v1.213.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.213.0",
+   "ok": true,
+   "detail": "{'app': 'v1.213.0', 'push': 'v1.213.0', 'rev': '1.213.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261222-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261222-1']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.213.0(208)",
+   "ok": true,
+   "detail": "{'name': '1.213.0', 'code': 208}"
+  },
+  {
+   "name": "320 ⓪ 배포된 wp.html — shuttlixwp/intent · 코드 복사 · 「앱(v2.2) 받기」 · 새 Drive 링크",
+   "ok": true,
+   "detail": "{'new': True, 'copy': True, 'apk': True, 'v21': True, 'wal': True}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.213.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.213.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 C 앱에 들어오면 새 편지지가 날아온다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 C 날아올 때는 봉투가 날아오는 연출(lflyFly)로 보인다",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on', 'env': {'w': 248, 'h': 167, 'x': 35, 'y': 55}, 'op': '1', 'anim': 'lflyFly'}"
+  },
+  {
+   "name": "320 C 편지지가 펼쳐지고 발신자·한마디·외 1건 안내가 보인다",
+   "ok": true,
+   "detail": "새 1:1 매칭 요청🐧콕집사B조남성경기 · 나래울 · 복식78궁합둘 다 주말 · 같은 나래울토요일 오전 10시 나래울 배드민턴장에서 같이 치실 분 찾아요! 초보도 편하게 오세요 😊수락하면 보낸 분의 하트 2개가 차감되고 대화가 열려요.외 1건의 새 요청이 더 있어요정중히 거절수락하고 대화 시작나중에 보기받은 요청 탭에서 언제든 다시 볼 수 있어요"
+  },
+  {
+   "name": "320 C 편지지 메모는 좌우 여백 0 · 한국어 단어 경계 줄바꿈 · 종이 폭을 꽉 쓴다",
+   "ok": true,
+   "detail": "{'mL': '0px', 'mR': '0px', 'wb': 'keep-all', 'noteW': 246, 'headW': 246}"
+  },
+  {
+   "name": "320 C 편지지가 화면 안에 들어오고 버튼이 모두 보인다 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'paper': {'x': 20, 'y': 56, 'w': 280, 'h': 456, 'bottom': 512, 'right': 300}, 'btns': [{'t': '', 'w': 44, 'h': 44, 'y': 63, 'bottom': 107, 'dis': False}, {'t': '정중히 거절', 'w': 88, 'h': 46, 'y': 401, 'bottom': 447, 'dis': False}, {'t': '수락하고 대화 시작', 'w': 152, 'h': 46, 'y': 401, 'bottom': 447, 'dis': False}, {'t': '나중에 보기받은 요청 탭에서 언제든 다시 볼', 'w': 246, 'h': 44, 'y': 455, 'bottom': 499, 'dis': False}], 'docW': 320, 'innerW': 320}"
+  },
+  {
+   "name": "320 C 띄운 편지(요청 2건)는 이 기기에 기록된다",
+   "ok": true,
+   "detail": "['req_in_1', 'req_in_2']"
+  },
+  {
+   "name": "320 C 편지지 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 C 날아온 편지지에서 [수락하고 대화 시작] → 요청 수락 · 1:1 대화방이 열린다",
+   "ok": true,
+   "detail": "{'status': '수락', 'chatOpen': True, 'dmShown': True, 'dmText': '🐧콕집사B조 · 매칭어제 활동🐧콕집사님과의 대화첫 메시지를 보내 보세요.📅 약속 잡기', 'lfly': False, 'toast': '수락했어요 · 보낸 분 하트 2개 차감'}"
+  },
+  {
+   "name": "320 C 받은 요청 탭 — 대기 편지지 1장(수락한 요청 1장) · 머리글 1건",
+   "ok": true,
+   "detail": "{'pending': 1, 'accepted': 1, 'head': '받은 요청1건'}"
+  },
+  {
+   "name": "320 C 편지지 카드 — 이름 줄·급수·성별 배지가 한 줄, 우표와 겹치지 않고, 지도 링크 없이 짧은 한 줄 정보",
+   "ok": true,
+   "detail": "{'text': '🦊셔틀버스C조남성경기 · 나래울 배드민턴장 · 복식 · 주말매칭 요청평일 저녁에 같이 랠리 하실 분!수락하면 보낸 분의 하트 2개가 차감되고 1:1 대화가 열려요.거절수락눌러서 편지지 열기', 'nameH': 19, 'metaText': '경기 · 나래울 배드민턴장 · 복식 · 주말', 'metaH': 15, 'stampOverlap': False, 'accept': True, 'decline': True, 'open': True}"
+  },
+  {
+   "name": "320 C 받은 요청 목록: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 C 상세 편지지 — 받은 편지지 시트에 보낸 분 정보·한마디·수락/거절 버튼이 있다",
+   "ok": true,
+   "detail": "{'title': '받은 편지지', 'wb': 'keep-all', 'hasAcc': True, 'hasDec': True, 'btns': [{'t': '거절', 'w': 138, 'h': 44, 'bottom': 782}, {'t': '수락하고 대화하기', 'w': 138, 'h': 44, 'bottom': 782}]}"
+  },
+  {
+   "name": "320 C 상세 편지지: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'bw': 320, 'bc': 320}"
+  },
+  {
+   "name": "320 C 선수 프로필 → 한마디 입력 + [요청 보내기](편지지 형식) 가 보인다",
+   "ok": true,
+   "detail": "{'hasProf': True, 'hasInput': True, 'hasSend': True, 'hint': True}"
+  },
+  {
+   "name": "320 C 한마디 입력 → 글자 수 표시(23자)",
+   "ok": true,
+   "detail": "23 / 60자"
+  },
+  {
+   "name": "320 C [요청 보내기] → 편지지로 요청 보내기 시트 — 봉투 미리보기에 이름·한마디·하트 규칙",
+   "ok": true,
+   "detail": "{'title': '편지지로 요청 보내기', 'note': '토요일 오전 10시 나래울에서 같이 쳐요!', 'text': '매칭 요청네트앞여우님에게토요일 오전 10시 나래울에서 같이 쳐요!나 · 수락 시 보낸 분의 하트 2개 차감'}"
+  },
+  {
+   "name": "320 C 봉투 미리보기는 받는 편지와 같은 크림 종이 톤이다",
+   "ok": true,
+   "detail": "repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 27px, rgba(178, 148, 96, 0.09) 27px, rgba(178, 148, 96, 0.09) 28px), linear-gradient(rgb(253, 2"
+  },
+  {
+   "name": "320 C 작성 시트: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 C 한마디를 비우면 미리보기에 안내 문구 · 보내기 버튼은 살아 있다(선택 입력)",
+   "ok": true,
+   "detail": "{'preview': '한마디를 적어 보내 보세요.', 'cnt': '0 / 60자', 'dis': False}"
+  },
+  {
+   "name": "320 C [편지 보내기] → 시트 닫힘 · 편지지를 보냈어요 토스트 · 대기 상태로 저장(한마디 포함)",
+   "ok": true,
+   "detail": "{'sheet': False, 'status': '대기', 'note': '토요일 오전 10시 나래울에서 같이 쳐요!', 'toast': '편지지를 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요.'}"
+  },
+  {
+   "name": "320 C 같은 상대에게 중복 전송은 already 로 막힌다",
+   "ok": true,
+   "detail": "{'ok': False, 'reason': 'already'}"
+  },
+  {
+   "name": "320 C 보낸 요청 탭 — 네트앞여우 · 대기 중 · [요청 취소] 버튼",
+   "ok": true,
+   "detail": "{'n': 1, 'has': True, 'text': '🦉네트앞여우C조혼합복식토요일 오전 10시 나래울에서 같이 쳐요!둘 다 주말방금 · 상대의 답을 기다려요대기 중요청 취소', 'cancel': True, 'toast': '편지지를 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요.'}"
+  },
+  {
+   "name": "320 C [요청 취소] → 한 번 더 묻는 확인 시트",
+   "ok": true,
+   "detail": "보낸 요청을 취소할까요? 네트앞여우님에게는 가지 않아요."
+  },
+  {
+   "name": "320 C [요청 취소] 확인 → 보낸 목록에서 사라지고(행은 취소로 보존) 토스트",
+   "ok": true,
+   "detail": "{'still': False, 'status': '취소', 'toast': '보낸 요청을 취소했어요'}"
+  },
+  {
+   "name": "320 D 커뮤니티 — 지난 모집 글: 종료 배지 + 흐림 + 참여 신청 잠금 (눌러도 신청 안 됨)",
+   "ok": true,
+   "detail": "{'ended': True, 'pill': True, 'txt': '게스트 모집4명종료12/19(토) 19:00~21:00모집 급수C조나래울 배드민턴장지도참여 1/4명종료', 'btnTxt': '종료', 'disabled': True, 'go': 'ended'}"
+  },
+  {
+   "name": "320 D 커뮤니티 — 진행 중 모집 글: 그대로 [참여 신청] 활성",
+   "ok": true,
+   "detail": "{'ended': False, 'btnTxt': '참여 신청', 'disabled': False, 'go': 'apply'}"
+  },
+  {
+   "name": "320 D 커뮤니티 화면: 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320, 'over': []}"
+  },
+  {
+   "name": "320 D 지도 안 게스트 모집 — 활성 개수는 진행 중만 (반경 5km 안 모집 1건 · 지난 모집 1건)",
+   "ok": true,
+   "detail": "반경 5km 안 모집 1건 · 지난 모집 1건"
+  },
+  {
+   "name": "320 D 지난 모집은 접어 둔 기록(details) — 종료 배지 · 참여 버튼 잠금 · 활성 글만 문의 열기",
+   "ok": true,
+   "detail": "{'sum': '반경 5km 안 모집 1건 · 지난 모집 1건', 'pastOpen': False, 'pastSummary': '지난 모집 1건', 'pastPill': True, 'endedDisabled': True, 'actOpen': True, 'actDisabled': False, 'badges': ['모집 1'], 'recBtns': ['이 체육관에서 게스트 모집 · 1건', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집']}"
+  },
+  {
+   "name": "320 D 체육관 카드 모집 배지는 진행 중만 센다 (모집 1 · 지난 모집 미포함)",
+   "ok": true,
+   "detail": "{'badges': ['모집 1'], 'rec': ['이 체육관에서 게스트 모집 · 1건', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집', '이 체육관에서 게스트 모집']}"
+  },
+  {
+   "name": "320 D 체육관 지도 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 E 라켓 시트 — 폰 바탕화면 카드는 한 장 · 3D 쇼룸 바로 아래 · 접힘 밖 (경로 my-button)",
+   "ok": true,
+   "detail": "{'count': 1, 'nextIsWp': True, 'foldOpen': False}"
+  },
+  {
+   "name": "320 E 안드로이드 웹 — 컴팩트 카드 · 라켓 코드 복사 · 배경화면 앱 받기(v2.2 링크)",
+   "ok": true,
+   "detail": "{'env': 'web', 'apk': 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view', 'code': False, 'apkHid': False}"
+  },
+  {
+   "name": "320 E 「📱 폰 바탕화면으로 설정하기」 단추가 화면 안에서 바로 누를 수 있다",
+   "ok": true,
+   "detail": "{'ok': True, 'rect': {'x': 30, 'y': 403, 'w': 260, 'h': 44}, 'hit': 'BUTTON.btn btn--ghost grow', 'inView': True}"
+  },
+  {
+   "name": "320 E 시트 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'sheet': {'bW': 320, 'bC': 320, 'cR': 302, 'iw': 320}, 'csp': []}"
+  },
+  {
+   "name": "320 E 단추 클릭 → 앱 밖(웹) 솔직한 토스트",
+   "ok": true,
+   "detail": "배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요"
+  },
+  {
+   "name": "320 E 「라켓 코드 복사」 클릭 → 복사 안내 토스트",
+   "ok": true,
+   "detail": "라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」"
+  },
+  {
+   "name": "320 E 시트 닫힘",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 E wp.html — 「앱(v2.2) 받기」 링크 = Drive v2.2 · 안내 문구도 v2.2",
+   "ok": true,
+   "detail": "{'href': 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view', 'text': '⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기'}"
+  },
+  {
+   "name": "320 E wp.html — intent(shuttlixwp/com.shuttlix.wallpaper) · shuttlixwp:// · 옛 shuttlix:// 보조",
+   "ok": true,
+   "detail": "intent://wallpaper?tap=smash&c=%7B%22body%22%3A%22power77%22%2C%22frame%22%3A%22matte%22%2C%22frameColor%22%3A%22%2323272b%22%2C%22string%22%3A%22lime%22%2C%22s"
+  },
+  {
+   "name": "320 E wp.html — 버튼·링크 높이 ≥ 40 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'t': '배경화면 앱에서 열기', 'w': 250, 'h': 49}, {'t': '📋 라켓 코드 복사', 'w': 250, 'h': 46}, {'t': '⬇️ 셔틀릭스 배경화면 앱(v2.2)', 'w': 250, 'h': 46}, {'t': 'shuttlixwp:// 로 열기', 'w': 250, 'h': 46}, {'t': '옛 셔틀릭스 앱(v7~v14)으로 한', 'w': 250, 'h': 53}]"
+  },
+  {
+   "name": "320 E 「라켓 코드 복사」 → 성공 안내 · 클립보드 값 = c JSON",
+   "ok": true,
+   "detail": "{'msg': '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」을 눌러 주세요.', 'same': True, 'err': None}"
+  },
+  {
+   "name": "320 E 앱이 안 열리면 안내 문구로 바뀐다 — 라켓 코드 복사·앱(v2.2) 받기 안내",
+   "ok": true,
+   "detail": "{'title': '앱에서 열리지 않았어요', 'desc': '아래 「📋 라켓 코드 복사」를 누른 뒤 「셔틀릭스 배경화면」 앱에 붙여넣고 「적용」을 눌러 주세요. 앱이 없다면 「⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기」로 설치해 주세요.'}"
+  },
+  {
+   "name": "320 E wp.html XSS: c·tap 태그가 들어와도 실행·주입 없음",
+   "ok": true,
+   "detail": "{'xss': None, 'imgs': 0, 'scripts': 1}"
+  },
+  {
+   "name": "320 E wp.html: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "PC ① 웹(데스크톱 UA)에서도 「📱 폰 바탕화면으로 설정하기」 단추는 hidden 없음 · 보임",
+   "ok": true,
+   "detail": "{'hidden': False, 'visible': True}"
+  },
+  {
+   "name": "PC ② 데스크톱 UA 에서는 코드 복사·앱 받기 숨김 · 컴팩트 카드",
+   "ok": true,
+   "detail": "{'count': 1, 'wallCount': 1, 'nextIsWp': True, 'foldOpen': False, 'btnHiddenAttr': False, 'btnVisible': True, 'btnText': '📱 폰 바탕화면으로 설정하기', 'cardRect': {'x': 18, 'y': 1007, 'w': 354, 'h': 96}, 'cardEnv': 'web', 'topDisplay': 'none', 'codeHidden': True, 'apkHidden': True, 'apkHref': 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view', 'linksText': '라켓 코드 복사배경화면 앱 받기앱에서 바탕화면 설정 열기', 'linkRects': [], 'linkOverlap': False, 'hint': '안드로이드 앱을 설치하면 사진이 아니라 톡 치면 스매시하는 움직이는 라이브 바탕화면으로도 쓸 수 있어요.', 'bodyScrollW': 390, 'bodyClientW': 390, 'docScrollW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "PC ③ PC 에서 누르면 \"안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요\" 안내",
+   "ok": true,
+   "detail": "안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
