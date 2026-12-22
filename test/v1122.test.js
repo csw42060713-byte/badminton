@@ -294,7 +294,7 @@
     var w = readRoot('js/wallpaper.js');
     excludes(w, 'storepass', '키스토어 비밀번호');
     excludes(w, 'keystore', '키스토어');
-    /* 공개 APK 다운로드 링크(Drive 파일 ID)는 비밀 값이 아니므로 빼고 봅니다(bm-v1.213.0 v2.2 Drive ID는 하이픈이 없음) */
+    /* 공개 APK 다운로드 링크(Drive 파일 ID)는 비밀 값이 아니므로 빼고 봅니다(bm-v1.214.0 v2.2 Drive ID는 하이픈이 없음) */
     var noDrive = w.replace(/https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view/g, '');
     ok(!/[A-Za-z0-9]{28,}/.test(noDrive), '긴 임의 문자열(비밀번호 모양) 없음');
     ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(w, n, '실존 선수 이름'); });
@@ -306,15 +306,15 @@
 
   test('v1.122 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.213.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.213.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.213.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.213.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.214.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.214.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.214.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.214.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.213.0', 'TWA 이름');
-    eq(twa.appVersion, '1.213.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 208, 'TWA 코드');
+    eq(twa.appVersionName, '1.214.0', 'TWA 이름');
+    eq(twa.appVersion, '1.214.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 209, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1122.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'bm-v1.168.0', 'sw 변경 이력');

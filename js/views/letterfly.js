@@ -307,6 +307,11 @@
       }
       if (ev.target.closest('[data-lfly-close]')) {
         ev.preventDefault();
+        /* bm-v1.214.0 — 봉투가 날아와 착지·펼침 전(초기 약 0.8초)에는 바깥 어두운 배경(scrim) 탭을 무시합니다.
+         *  실폰에서 놀라 화면을 누를 때 편지지가 사라지지 않게 하고, 펼친 뒤에는 ✕·나중에 보기·배경 모두 정상 동작합니다.
+         *  모션 줄이기(is-static)는 바로 펼친 상태라 예외 없이 닫힙니다. */
+        var onScrim = !!ev.target.closest('.lfly__scrim');
+        if (onScrim && node && !node.classList.contains('is-open') && !node.classList.contains('is-static')) return;
         close();
       }
     });

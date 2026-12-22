@@ -228,13 +228,16 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.frameFinish("silver"), "matte", "매트 실버 무광");
         eqS(WallpaperConfig.frameFinish("matte"), "matte", "매트 블랙");
 
-        /* 9-5) 참 목록 11종 — 설정창에서 이름으로 보인다 (bm-v1.201.0 코발트 윙까지) */
-        check(WallpaperConfig.CHARM_PRESETS.length == 11, "참 11종 (bm-v1.201.0 코발트 윙)");
+        /* 9-5) 참 목록 12종 — 설정창에서 이름으로 보인다 (bm-v1.214.0 크림슨 윙까지) */
+        check(WallpaperConfig.CHARM_PRESETS.length == 12, "참 12종 (bm-v1.214.0 크림슨 윙)");
         eqS(WallpaperConfig.nameOf("charm", "bolt_tag"), "번개 태그", "번개 태그 이름");
         eqS(WallpaperConfig.nameOf("charm", "wing_tag"), "에메랄드 윙", "에메랄드 윙 이름");
         /* bm-v1.201.0 — 코발트 윙(102품목) */
         eqS(WallpaperConfig.nameOf("charm", "cobalt_wing"), "코발트 윙", "코발트 윙 이름");
         eq(WallpaperConfig.parse("{\"charm\":\"cobalt_wing\"}").charmColor, 0xFF1E4FA3, "코발트 윙 대표색");
+        /* bm-v1.214.0 — 크림슨 윙(105품목 · 크림슨 5종 세트) */
+        eqS(WallpaperConfig.nameOf("charm", "crimson_wing"), "크림슨 윙", "크림슨 윙 이름");
+        eq(WallpaperConfig.parse("{\"charm\":\"crimson_wing\"}").charmColor, 0xFF9E1F24, "크림슨 윙 대표색");
         eq(WallpaperConfig.parse("{\"charm\":\"wing_tag\"}").charmColor, 0xFF1E7F5C, "에메랄드 윙 대표색");
         eq(WallpaperConfig.parse("{\"charm\":\"bolt_tag\"}").charmColor, 0xFFF2C14E, "번개 태그 대표색 금빛");
         eqS(WallpaperConfig.nameOf("charm", "goldshuttle"), "골드 셔틀 참", "참 이름(기존 유지)");
