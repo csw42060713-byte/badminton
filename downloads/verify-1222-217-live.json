@@ -1,0 +1,535 @@
+{
+  "checks": [
+    {
+      "name": "⓪ sw.js VERSION = bm-v1.217.0",
+      "ok": true,
+      "detail": "bm-v1.217.0"
+    },
+    {
+      "name": "⓪ 앱 · 푸시 · 3D REV = v1.217.0",
+      "ok": true,
+      "detail": "{'app': 'v1.217.0', 'push': 'v1.217.0', 'rev': '1.217.0'}"
+    },
+    {
+      "name": "⓪ styles.css?v 한 곳 = 20261222-5",
+      "ok": true,
+      "detail": "['styles.css?v=20261222-5']"
+    },
+    {
+      "name": "⓪ TWA 1.217.0(212)",
+      "ok": true,
+      "detail": "{'name': '1.217.0', 'ver': '1.217.0', 'code': 212}"
+    },
+    {
+      "name": "⓪ 서비스워커 캐시가 bm-v1.217.0 하나 · activated · controlled",
+      "ok": true,
+      "detail": "{'keys': ['bm-v1.217.0'], 'active': True, 'controlled': True, 'scope': 'https://csw42060713-byte.github.io/badminton/'}"
+    },
+    {
+      "name": "① 메인 주간 약점 챌린지는 달력 주(12/21~12/27)로 보인다",
+      "ok": true,
+      "detail": "12/21~12/27"
+    },
+    {
+      "name": "① 상세 리포트 주간 탭이 열린다",
+      "ok": true,
+      "detail": "📊 주간·월간 상세 리포트"
+    },
+    {
+      "name": "① 기간 줄: 최근 7일 · 12월 16일 ~ 12월 22일 (7일)",
+      "ok": true,
+      "detail": "최근 7일 · 12월 16일 ~ 12월 22일 (7일) 직전 7일(12월 9일 ~ 12월 15일)과 비교했어요"
+    },
+    {
+      "name": "① 비교 문구: 직전 7일(12월 9일 ~ 12월 15일)과 비교",
+      "ok": true,
+      "detail": "최근 7일 · 12월 16일 ~ 12월 22일 (7일) 직전 7일(12월 9일 ~ 12월 15일)과 비교했어요"
+    },
+    {
+      "name": "① 챌린지 기간 안내: 달력 주(월~일) 12/21~12/27 기준이라 최근 7일과 다름",
+      "ok": true,
+      "detail": "일지 & AI의 주간 약점 챌린지는 달력 주(월~일) 12/21~12/27 기준이라, 이 리포트의 최근 7일과는 세는 기간이 달라요."
+    },
+    {
+      "name": "① 첫 칸 이름 = 최근 7일 전체 기록 · 섹션 제목 = 직전 7일 대비",
+      "ok": true,
+      "detail": "{'volLabel': '최근 7일 전체 기록', 'volHead': '운동량 & 승률 직전 7일 대비'}"
+    },
+    {
+      "name": "① 다음 방향 제목 = 다음 7일에 이렇게",
+      "ok": true,
+      "detail": "다음 7일에 이렇게 맞춤 방향"
+    },
+    {
+      "name": "① 범위 안내 = 최근 7일 전체 기록 N회를 세었어요",
+      "ok": true,
+      "detail": "최근 7일 전체 기록 6회를 세었어요 · 일지 & AI의 ‘최근 기록’에 보이는 기록도 빠짐없이 들어가요."
+    },
+    {
+      "name": "① 약점 비교 문구도 직전 7일 기준",
+      "ok": true,
+      "detail": "직전 7일보다 2회 늘었어요 | 직전 7일과 같아요"
+    },
+    {
+      "name": "① 통증 머리말도 최근 7일",
+      "ok": true,
+      "detail": "반복된 통증 부위 최근 7일"
+    },
+    {
+      "name": "① 예전 이번 주/지난주/다음 주 혼용 문구 없음",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "① 리포트 패널 가로 넘침 0",
+      "ok": true,
+      "detail": "{'sw': 390, 'cw': 390}"
+    },
+    {
+      "name": "① 월간 탭은 그대로 — 이번 달 전체 기록 · 지난달 동기 대비 · 달력 주 안내 없음",
+      "ok": true,
+      "detail": "{'mode': 'month', 'cal': False}"
+    },
+    {
+      "name": "① 리포트 패널 닫힘",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "① 리포트 화면 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+      "name": "② 채우기 전: 지난 운동 그대로 채우기 버튼 있고 비우기 버튼은 없다",
+      "ok": true,
+      "detail": "{'clear': 0, 'btn': True}"
+    },
+    {
+      "name": "② 채우기 누르면 값(컨디션 7·강도 6·60분·스트록·드라이브)이 폼에 채워진다",
+      "ok": true,
+      "detail": "{'cond': 7, 'intensity': 6, 'minutes': 60, 'done': ['스트록'], 'weakness': ['드라이브']}"
+    },
+    {
+      "name": "② 채운 뒤 작은 [비우기] 버튼이 보인다 (data-act · 44px 높이 · 접근성 이름)",
+      "ok": true,
+      "detail": "{'clear': True, 'text': '비우기', 'visible': True, 'aria': '지난 운동에서 채운 값 비우기', 'draft': {'cond': 7, 'intensity': 6, 'minutes': 60, 'done': ['스트록'], 'weakness': ['드라이브']}, 'bandOn': 1, 'condOut': '7~8점', 'btnDisabled': False, 'saveVisible': True}"
+    },
+    {
+      "name": "② 컨디션 5단계 라디오에 7~8점 구간이 켜진다",
+      "ok": true,
+      "detail": "{'bandOn': 1, 'out': '7~8점'}"
+    },
+    {
+      "name": "② 채운 뒤 저장 버튼 활성화",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "② 스크린샷 자리: 비우기 버튼이 화면 안에 있고 하단 저장 바도 함께 보인다",
+      "ok": true,
+      "detail": "{'clearTop': 141, 'clearBottom': 198, 'clearH': 57, 'clearW': 62, 'inView': True, 'barVisible': True, 'toast': False}"
+    },
+    {
+      "name": "② 비우기: 컨디션·강도·시간·훈련·약점이 모두 비워진다 (날짜는 그대로)",
+      "ok": true,
+      "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': 0, 'weakness': 0, 'date': '2026-12-22'}"
+    },
+    {
+      "name": "② 비우기: 컨디션 라디오 선택 해제(켜진 구간 0 · 미입력)",
+      "ok": true,
+      "detail": "{'bandOn': 0, 'out': '미입력'}"
+    },
+    {
+      "name": "② 비우기 뒤 저장 버튼 잠금 + 비활성 안내 보인다",
+      "ok": true,
+      "detail": "운동 시간·컨디션 중 하나는 골라 주세요"
+    },
+    {
+      "name": "② 비우면 [비우기] 버튼도 사라진다",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "② 토스트에 [되돌리기]가 뜬다",
+      "ok": true,
+      "detail": "채운 값을 비웠어요 되돌리기"
+    },
+    {
+      "name": "② 되돌리기: 컨디션 7·강도 6·60분·스트록·드라이브와 라디오 선택이 그대로 복원",
+      "ok": true,
+      "detail": "{'cond': 7, 'intensity': 6, 'minutes': 60, 'done': ['스트록'], 'weakness': ['드라이브'], 'bandOn': 1, 'clear': 1, 'btnDisabled': False}"
+    },
+    {
+      "name": "② 일지 화면 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+      "name": "② 저장하면 최근 기록에 오늘 일지가 1건 늘어난다",
+      "ok": true,
+      "detail": "{'n': 11, 'first': '2026-12-22'}"
+    },
+    {
+      "name": "② 방금 저장한 일지 상세 시트에서 삭제 → 확인 시트가 뜬다",
+      "ok": true,
+      "detail": "{'sheet': '12월 22일 (화) 기록', 'conf': '확인 12/22 일지를 삭제할까요? 지우면 되돌릴 수 없어요. 취소 삭제'}"
+    },
+    {
+      "name": "② 삭제하면 최근 기록이 원래 건수로 돌아간다",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "② 삭제 직후 하단 [저장하고 AI 분석] 바가 화면 안에 그대로 보인다 (display≠none · savebar-away 없음)",
+      "ok": true,
+      "detail": "{'n': 10, 'barExists': True, 'barDisplay': 'block', 'barTop': 682, 'barBottom': 766, 'barInView': True, 'viewClass': 'view', 'formTop': 64, 'btnText': '저장하고 AI 분석', 'btnDisabled': True, 'btnInView': True, 'need': '운동 시간·컨디션 중 하나는 골라 주세요', 'needInView': True, 'scrollY': 525}"
+    },
+    {
+      "name": "② 삭제 직후 입력 카드로 돌아가 버튼·비활성 안내가 화면에 보인다",
+      "ok": true,
+      "detail": "{'btn': '저장하고 AI 분석', 'disabled': True, 'need': '운동 시간·컨디션 중 하나는 골라 주세요', 'needInView': True}"
+    },
+    {
+      "name": "② 삭제 직후 일지 입력 카드가 화면 위쪽에 자리한다",
+      "ok": true,
+      "detail": "64"
+    },
+    {
+      "name": "② 삭제 직후 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+      "name": "③ ⚡ 번개를 고르면 기존 빠른 칩 5개가 그대로 있다",
+      "ok": true,
+      "detail": "['오늘 18시', '오늘 19시', '오늘 20시', '오늘 21시', '내일 19시']"
+    },
+    {
+      "name": "③ 옆에 직접 고르기 — 날짜(date)·시간(time) 입력칸이 보인다",
+      "ok": true,
+      "detail": "{'formExists': True, 'hidden': False, 'chips': ['오늘 18시', '오늘 19시', '오늘 20시', '오늘 21시', '내일 19시'], 'hasCustom': True, 'label': '직접 고르기 주말·다른 시간도 날짜·시간으로', 'hasDate': True, 'hasTime': True, 'typeDate': 'date', 'typeTime': 'time', 'dVal': '2026-12-22', 'dMin': '2026-12-22', 'tVal': '', 'dVisible': True, 'tVisible': True, 'dHeight': 44, 'tHeight': 44, 'sameRow': True, 'formText': '⚡ 번개 시간·장소·인원만 골라도 올라가요 언제 오늘 18시 지남 오늘 19시 지남 오늘 20시 오늘 21시 내일 19시 직접 고르기 주말·다른 시간도 날짜·시간으로 어디서 MY › 내 체육관을 정해 두면 여기서 한 번에 골라요 다른 체육관 찾기 몇 명 2명 4명 6명 급수 무관 초심 D조 C조 B조 A조 이상 시간·체육관·인원·급수를 고르면 글 앞에 한 줄로 붙어요'}"
+    },
+    {
+      "name": "③ 날짜칸은 오늘부터 고를 수 있고 기본은 오늘 · 시간칸은 비어 있다",
+      "ok": true,
+      "detail": "{'min': '2026-12-22', 'val': '2026-12-22', 'time': ''}"
+    },
+    {
+      "name": "③ 날짜·시간 칸이 한 줄에 나란히 선다 (좁은 화면에서도 한 줄)",
+      "ok": true,
+      "detail": "{'sameRow': True}"
+    },
+    {
+      "name": "③ 두 입력칸 높이 44px 이상 (손가락 터치)",
+      "ok": true,
+      "detail": "{'d': 44, 't': 44}"
+    },
+    {
+      "name": "③ 번개 칸 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+      "name": "③ 날짜 2026-12-26 + 시간 19:00 → when = \"12/26(토) 19:00\"",
+      "ok": true,
+      "detail": "12/26(토) 19:00"
+    },
+    {
+      "name": "③ 미리보기 한 줄에 12/26(토) 19:00 이 뜨고 빠른 칩은 꺼진다",
+      "ok": true,
+      "detail": "{'when': '12/26(토) 19:00', 'out': '⚡ 12/26(토) 19:00', 'onChips': [], 'pastHidden': True, 'dVal': '2026-12-26', 'tVal': '19:00'}"
+    },
+    {
+      "name": "③ 앞날이라 지난 시간 안내는 숨김",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "③ 주말 번개 미리보기: 12/26(토) 19:00 · 체육관 · 4명 · 급수 C조",
+      "ok": true,
+      "detail": "{'when': '12/26(토) 19:00', 'out': '⚡ 12/26(토) 19:00 · 4명 · 급수 C조', 'place': ''}"
+    },
+    {
+      "name": "③ 번개 입력 화면 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+      "name": "③ 올리기: 주말 직접 고른 번개 글이 앞머리와 함께 올라간다",
+      "ok": true,
+      "detail": "{'found': True, 'text': '12/26(토) 19:00 · 4명 · 급수 C조 · 한 게임 하실 분?', 'topic': '번개 모임', 'cleared': ''}"
+    },
+    {
+      "name": "③ 올린 뒤 번개 입력값은 비워진다",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "③ 오늘 이미 지난 시각을 직접 고르면 안내 한 줄이 뜬다",
+      "ok": true,
+      "detail": "{'when': '12/22(화) 00:00', 'noteHidden': False, 'note': '이미 지난 시간이에요 · 다른 시간이나 날짜를 골라 주세요', 'nBefore': 1}"
+    },
+    {
+      "name": "③ 지난 시각 번개는 올리지 못하고 토스트로 알려 준다",
+      "ok": true,
+      "detail": "{'nAfter': 1, 'toast': '이미 지난 시간이에요 · 날짜나 시간을 바꿔 주세요'}"
+    },
+    {
+      "name": "① 메인 주간 약점 챌린지는 달력 주(12/21~12/27)로 보인다",
+      "ok": true,
+      "detail": "12/21~12/27"
+    },
+    {
+      "name": "① 상세 리포트 주간 탭이 열린다",
+      "ok": true,
+      "detail": "📊 주간·월간 상세 리포트"
+    },
+    {
+      "name": "① 기간 줄: 최근 7일 · 12월 16일 ~ 12월 22일 (7일)",
+      "ok": true,
+      "detail": "최근 7일 · 12월 16일 ~ 12월 22일 (7일) 직전 7일(12월 9일 ~ 12월 15일)과 비교했어요"
+    },
+    {
+      "name": "① 비교 문구: 직전 7일(12월 9일 ~ 12월 15일)과 비교",
+      "ok": true,
+      "detail": "최근 7일 · 12월 16일 ~ 12월 22일 (7일) 직전 7일(12월 9일 ~ 12월 15일)과 비교했어요"
+    },
+    {
+      "name": "① 챌린지 기간 안내: 달력 주(월~일) 12/21~12/27 기준이라 최근 7일과 다름",
+      "ok": true,
+      "detail": "일지 & AI의 주간 약점 챌린지는 달력 주(월~일) 12/21~12/27 기준이라, 이 리포트의 최근 7일과는 세는 기간이 달라요."
+    },
+    {
+      "name": "① 첫 칸 이름 = 최근 7일 전체 기록 · 섹션 제목 = 직전 7일 대비",
+      "ok": true,
+      "detail": "{'volLabel': '최근 7일 전체 기록', 'volHead': '운동량 & 승률 직전 7일 대비'}"
+    },
+    {
+      "name": "① 다음 방향 제목 = 다음 7일에 이렇게",
+      "ok": true,
+      "detail": "다음 7일에 이렇게 맞춤 방향"
+    },
+    {
+      "name": "① 범위 안내 = 최근 7일 전체 기록 N회를 세었어요",
+      "ok": true,
+      "detail": "최근 7일 전체 기록 6회를 세었어요 · 일지 & AI의 ‘최근 기록’에 보이는 기록도 빠짐없이 들어가요."
+    },
+    {
+      "name": "① 약점 비교 문구도 직전 7일 기준",
+      "ok": true,
+      "detail": "직전 7일보다 2회 늘었어요 | 직전 7일과 같아요"
+    },
+    {
+      "name": "① 통증 머리말도 최근 7일",
+      "ok": true,
+      "detail": "반복된 통증 부위 최근 7일"
+    },
+    {
+      "name": "① 예전 이번 주/지난주/다음 주 혼용 문구 없음",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "① 리포트 패널 가로 넘침 0",
+      "ok": true,
+      "detail": "{'sw': 320, 'cw': 320}"
+    },
+    {
+      "name": "① 월간 탭은 그대로 — 이번 달 전체 기록 · 지난달 동기 대비 · 달력 주 안내 없음",
+      "ok": true,
+      "detail": "{'mode': 'month', 'cal': False}"
+    },
+    {
+      "name": "① 리포트 패널 닫힘",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "① 리포트 화면 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+      "name": "② 채우기 전: 지난 운동 그대로 채우기 버튼 있고 비우기 버튼은 없다",
+      "ok": true,
+      "detail": "{'clear': 0, 'btn': True}"
+    },
+    {
+      "name": "② 채우기 누르면 값(컨디션 7·강도 6·60분·스트록·드라이브)이 폼에 채워진다",
+      "ok": true,
+      "detail": "{'cond': 7, 'intensity': 6, 'minutes': 60, 'done': ['스트록'], 'weakness': ['드라이브']}"
+    },
+    {
+      "name": "② 채운 뒤 작은 [비우기] 버튼이 보인다 (data-act · 44px 높이 · 접근성 이름)",
+      "ok": true,
+      "detail": "{'clear': True, 'text': '비우기', 'visible': True, 'aria': '지난 운동에서 채운 값 비우기', 'draft': {'cond': 7, 'intensity': 6, 'minutes': 60, 'done': ['스트록'], 'weakness': ['드라이브']}, 'bandOn': 1, 'condOut': '7~8점', 'btnDisabled': False, 'saveVisible': True}"
+    },
+    {
+      "name": "② 컨디션 5단계 라디오에 7~8점 구간이 켜진다",
+      "ok": true,
+      "detail": "{'bandOn': 1, 'out': '7~8점'}"
+    },
+    {
+      "name": "② 채운 뒤 저장 버튼 활성화",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "② 스크린샷 자리: 비우기 버튼이 화면 안에 있고 하단 저장 바도 함께 보인다",
+      "ok": true,
+      "detail": "{'clearTop': 141, 'clearBottom': 216, 'clearH': 76, 'clearW': 62, 'inView': True, 'barVisible': True, 'toast': False}"
+    },
+    {
+      "name": "② 비우기: 컨디션·강도·시간·훈련·약점이 모두 비워진다 (날짜는 그대로)",
+      "ok": true,
+      "detail": "{'cond': None, 'intensity': None, 'minutes': None, 'done': 0, 'weakness': 0, 'date': '2026-12-22'}"
+    },
+    {
+      "name": "② 비우기: 컨디션 라디오 선택 해제(켜진 구간 0 · 미입력)",
+      "ok": true,
+      "detail": "{'bandOn': 0, 'out': '미입력'}"
+    },
+    {
+      "name": "② 비우기 뒤 저장 버튼 잠금 + 비활성 안내 보인다",
+      "ok": true,
+      "detail": "운동 시간·컨디션 중 하나는 골라 주세요"
+    },
+    {
+      "name": "② 비우면 [비우기] 버튼도 사라진다",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "② 토스트에 [되돌리기]가 뜬다",
+      "ok": true,
+      "detail": "채운 값을 비웠어요 되돌리기"
+    },
+    {
+      "name": "② 되돌리기: 컨디션 7·강도 6·60분·스트록·드라이브와 라디오 선택이 그대로 복원",
+      "ok": true,
+      "detail": "{'cond': 7, 'intensity': 6, 'minutes': 60, 'done': ['스트록'], 'weakness': ['드라이브'], 'bandOn': 1, 'clear': 1, 'btnDisabled': False}"
+    },
+    {
+      "name": "② 일지 화면 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+      "name": "② 저장하면 최근 기록에 오늘 일지가 1건 늘어난다",
+      "ok": true,
+      "detail": "{'n': 11, 'first': '2026-12-22'}"
+    },
+    {
+      "name": "② 방금 저장한 일지 상세 시트에서 삭제 → 확인 시트가 뜬다",
+      "ok": true,
+      "detail": "{'sheet': '12월 22일 (화) 기록', 'conf': '확인 12/22 일지를 삭제할까요? 지우면 되돌릴 수 없어요. 취소 삭제'}"
+    },
+    {
+      "name": "② 삭제하면 최근 기록이 원래 건수로 돌아간다",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "② 삭제 직후 하단 [저장하고 AI 분석] 바가 화면 안에 그대로 보인다 (display≠none · savebar-away 없음)",
+      "ok": true,
+      "detail": "{'n': 10, 'barExists': True, 'barDisplay': 'block', 'barTop': 406, 'barBottom': 490, 'barInView': True, 'viewClass': 'view', 'formTop': 64, 'btnText': '저장하고 AI 분석', 'btnDisabled': True, 'btnInView': True, 'need': '운동 시간·컨디션 중 하나는 골라 주세요', 'needInView': True, 'scrollY': 590}"
+    },
+    {
+      "name": "② 삭제 직후 입력 카드로 돌아가 버튼·비활성 안내가 화면에 보인다",
+      "ok": true,
+      "detail": "{'btn': '저장하고 AI 분석', 'disabled': True, 'need': '운동 시간·컨디션 중 하나는 골라 주세요', 'needInView': True}"
+    },
+    {
+      "name": "② 삭제 직후 일지 입력 카드가 화면 위쪽에 자리한다",
+      "ok": true,
+      "detail": "64"
+    },
+    {
+      "name": "② 삭제 직후 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+      "name": "③ ⚡ 번개를 고르면 기존 빠른 칩 5개가 그대로 있다",
+      "ok": true,
+      "detail": "['오늘 18시', '오늘 19시', '오늘 20시', '오늘 21시', '내일 19시']"
+    },
+    {
+      "name": "③ 옆에 직접 고르기 — 날짜(date)·시간(time) 입력칸이 보인다",
+      "ok": true,
+      "detail": "{'formExists': True, 'hidden': False, 'chips': ['오늘 18시', '오늘 19시', '오늘 20시', '오늘 21시', '내일 19시'], 'hasCustom': True, 'label': '직접 고르기 주말·다른 시간도 날짜·시간으로', 'hasDate': True, 'hasTime': True, 'typeDate': 'date', 'typeTime': 'time', 'dVal': '2026-12-22', 'dMin': '2026-12-22', 'tVal': '', 'dVisible': True, 'tVisible': True, 'dHeight': 44, 'tHeight': 44, 'sameRow': True, 'formText': '⚡ 번개 시간·장소·인원만 골라도 올라가요 언제 오늘 18시 지남 오늘 19시 지남 오늘 20시 오늘 21시 내일 19시 직접 고르기 주말·다른 시간도 날짜·시간으로 어디서 MY › 내 체육관을 정해 두면 여기서 한 번에 골라요 다른 체육관 찾기 몇 명 2명 4명 6명 급수 무관 초심 D조 C조 B조 A조 이상 시간·체육관·인원·급수를 고르면 글 앞에 한 줄로 붙어요'}"
+    },
+    {
+      "name": "③ 날짜칸은 오늘부터 고를 수 있고 기본은 오늘 · 시간칸은 비어 있다",
+      "ok": true,
+      "detail": "{'min': '2026-12-22', 'val': '2026-12-22', 'time': ''}"
+    },
+    {
+      "name": "③ 날짜·시간 칸이 한 줄에 나란히 선다 (좁은 화면에서도 한 줄)",
+      "ok": true,
+      "detail": "{'sameRow': True}"
+    },
+    {
+      "name": "③ 두 입력칸 높이 44px 이상 (손가락 터치)",
+      "ok": true,
+      "detail": "{'d': 44, 't': 44}"
+    },
+    {
+      "name": "③ 번개 칸 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+      "name": "③ 날짜 2026-12-26 + 시간 19:00 → when = \"12/26(토) 19:00\"",
+      "ok": true,
+      "detail": "12/26(토) 19:00"
+    },
+    {
+      "name": "③ 미리보기 한 줄에 12/26(토) 19:00 이 뜨고 빠른 칩은 꺼진다",
+      "ok": true,
+      "detail": "{'when': '12/26(토) 19:00', 'out': '⚡ 12/26(토) 19:00', 'onChips': [], 'pastHidden': True, 'dVal': '2026-12-26', 'tVal': '19:00'}"
+    },
+    {
+      "name": "③ 앞날이라 지난 시간 안내는 숨김",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "③ 주말 번개 미리보기: 12/26(토) 19:00 · 체육관 · 4명 · 급수 C조",
+      "ok": true,
+      "detail": "{'when': '12/26(토) 19:00', 'out': '⚡ 12/26(토) 19:00 · 4명 · 급수 C조', 'place': ''}"
+    },
+    {
+      "name": "③ 번개 입력 화면 가로 넘침 0",
+      "ok": true,
+      "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+      "name": "③ 올리기: 주말 직접 고른 번개 글이 앞머리와 함께 올라간다",
+      "ok": true,
+      "detail": "{'found': True, 'text': '12/26(토) 19:00 · 4명 · 급수 C조 · 한 게임 하실 분?', 'topic': '번개 모임', 'cleared': ''}"
+    },
+    {
+      "name": "③ 올린 뒤 번개 입력값은 비워진다",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "③ 오늘 이미 지난 시각을 직접 고르면 안내 한 줄이 뜬다",
+      "ok": true,
+      "detail": "{'when': '12/22(화) 00:00', 'noteHidden': False, 'note': '이미 지난 시간이에요 · 다른 시간이나 날짜를 골라 주세요', 'nBefore': 1}"
+    },
+    {
+      "name": "③ 지난 시각 번개는 올리지 못하고 토스트로 알려 준다",
+      "ok": true,
+      "detail": "{'nAfter': 1, 'toast': '이미 지난 시간이에요 · 날짜나 시간을 바꿔 주세요'}"
+    }
+  ],
+  "ok": 105,
+  "total": 105,
+  "failed": 0,
+  "console_errors": [],
+  "page_errors": [],
+  "csp_errors": []
+}
