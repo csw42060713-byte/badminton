@@ -11,7 +11,7 @@
  *     3) wp.html — 새 앱 스킴 shuttlixwp:// + intent(scheme=shuttlixwp, package=com.shuttlix.wallpaper),
  *        「라켓 코드 복사」 버튼(성공 피드백), 「배경화면 앱(v2.2) 받기」 링크, 옛 shuttlix:// 보조 안내, XSS 방지.
  *     4) 버전 동기화 — sw bm-v1.214.0 · app/push v1.214.0 · 3D REV 1.214.0 ·
- *        styles.css?v=20261222-2 · TWA 1.214.0(207) · README · 테스트 목록.
+ *        styles.css?v=20261222-3 · TWA 1.214.0(207) · README · 테스트 목록.
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -220,17 +220,17 @@
 
   test('12-21 23시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.214.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.214.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.214.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.214.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.215.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.215.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-3', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.214.0', 'TWA 버전');
-    eq(twa.appVersionCode, 209, 'TWA 버전 코드(205 + 1)');
-    eq(twa.appVersion, '1.214.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.214.0', 'README');
+    eq(twa.appVersionName, '1.215.0', 'TWA 버전');
+    eq(twa.appVersionCode, 210, 'TWA 버전 코드(205 + 1)');
+    eq(twa.appVersion, '1.215.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.215.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1221-2300.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '이전 버전 VERSION 없음');
