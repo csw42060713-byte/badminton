@@ -9153,9 +9153,14 @@
     if (!out.chronic) return out;
     out.ratio = Math.round((acute / out.chronic) * 10) / 10;
     out.change = prior ? Math.round(((acute - prior) / prior) * 100) : 0;
-    /* 최근 7일 기록·오늘 일지는 있는데 운동 시간이 모두 비어 부하를 계산할 수 없을 때 */
-    if (acute === 0 && recentLogged > 0 && recentTimed === 0) {
+    /* 2026-12-21 18:00 점검 — 최근 7일에 작은 기록(예: 5분)이 하나 있어도, 오늘 저장한 일지에
+     *   운동 시간이 비어 있으면 오늘 기록이 빠진 채로 '0.1배 · 적음'(반올림하면 0배)으로 보였습니다.
+     *   오늘 일지에 운동 시간을 적지 않은 날도 시간 미입력으로 구분해 부하를 단정하지 않습니다. */
+    var todayUntimed = todayHasLog && !todayLoad;
+    if (todayUntimed || (acute === 0 && recentLogged > 0 && recentTimed === 0)) {
       out.zone = 'missing';
+      out.ratio = 0;
+      out.change = 0;
       return out;
     }
     out.zone = out.ratio >= 1.5 ? 'spike' : out.ratio > 1.3 ? 'watch' : out.ratio < 0.8 ? 'low' : 'ok';

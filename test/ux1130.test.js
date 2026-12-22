@@ -76,11 +76,12 @@
   test('11-30 코치방: 매너 카드 자체도 코치 방이면 그리지 않는다', function () {
     var st = coachChatState();
     eq(BM.views.chat.mannerHtml(st, 'ux_coach', true, 'coach', []), '', '코치 방은 빈 값');
-    /* 2026-12-09 12:00 점검 — 매너 카드는 대화가 오간 뒤에만 뜨므로 메시지 한 건을 넘깁니다 */
-    ok(BM.views.chat.mannerHtml(st, 'ux_coach', true, 'match', [{ text: '안녕하세요' }]).indexOf('같이 친 경기') >= 0, '매칭 방에는 그대로');
+    /* 2026-12-09 12:00 점검 — 매너 카드는 대화가 오간 뒤에만 뜨므로 메시지 한 건을 넘깁니다
+     * 2026-12-21 18:00 점검 — 상대가 남긴 말이 있어야 뜨므로 userKey 를 상대로 넘깁니다 */
+    ok(BM.views.chat.mannerHtml(st, 'ux_coach', true, 'match', [{ text: '안녕하세요', userKey: 'ux_coach' }]).indexOf('같이 친 경기') >= 0, '매칭 방에는 그대로');
   });
 
-  test('11-30 코치방: 일반 1:1 방에는 ✕ 닫기 버튼을 새로 붙이지 않는다', function () {
+  test('11-30 코치방: 12-21 18:00 점검부터 일반 1:1 방 헤더에도 ✕ 바로 닫기를 둔다', function () {
     var rows = [
       { type: '프로필', id: 'p1', userKey: ME, nick: '나래', level: 'C조', theme: { avatar: '🦋' }, createdAt: NOW + ' 09:00:00' },
       { type: '프로필', id: 'p2', userKey: 'ux_friend', nick: '콕집사', level: 'B조', theme: { avatar: '🐧' }, createdAt: NOW + ' 09:00:00' },
@@ -94,7 +95,10 @@
       ui: { chatRoom: 'fr1', chatOther: 'ux_friend' }
     };
     var html = BM.views.chat.roomHtml(st);
-    excludes(html, 'data-dm-close', '친구 방은 헤더 그대로');
+    /* 2026-12-21 18:00 점검 — 친구 방도 '대화 목록 → 채팅 닫기' 두 단계 없이 헤더 ✕로 바로 닫습니다 */
+    eq((html.match(/data-dm-close/g) || []).length, 1, '헤더에 ✕ 닫기 버튼 하나');
+    includes(html, 'aria-label="채팅 닫기"', '무슨 버튼인지 읽어 줌');
+    includes(html, 'data-dm-back', '대화 목록으로 가는 길은 그대로');
     includes(html, '같이 친 경기 어땠어요?', '친구 방 매너 카드는 그대로');
   });
 
@@ -349,15 +353,15 @@
 
   test('v1.116 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.215.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.215.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.216.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.216.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.216.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.216.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
-    eq(twa.appVersion, '1.215.0', 'TWA 버전');
-    eq(twa.appVersionCode, 210, 'TWA 코드');
+    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
+    eq(twa.appVersion, '1.216.0', 'TWA 버전');
+    eq(twa.appVersionCode, 211, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1130.test.js', '테스트 목록');
   });

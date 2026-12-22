@@ -287,7 +287,7 @@
     ok(an.insights.length <= 6, '진단 여섯 줄 이하');
   });
 
-  test('v1.184 화면: 카드는 자세히 보기 안, 스플릿 스텝 카드 바로 뒤에 접혀 있다', function () {
+  test('v1.184 화면: 카드는 자세히 보기 안, 오늘 약점(런지) 카드로 맨 앞에 접혀 있다', function () {
     var draft = { date: TODAY, cond: 6, intensity: 6, minutes: 60, done: ['풋워크'], pain: [], weakness: ['풋워크', '런지'], note: '' };
     var an = analyze(draft);
     var html = BM.views.log.render(logState(an, draft));
@@ -305,7 +305,8 @@
     var cardAt = html.indexOf('data-lunge=');
     var splitAt = html.indexOf('data-split-step=');
     ok(detailAt >= 0 && cardAt > detailAt, '자세히 보기 안');
-    ok(splitAt >= 0 && cardAt > splitAt, '스플릿 스텝 카드 뒤');
+    /* 2026-12-21 18:00 점검 — 오늘 고른 약점(런지) 카드는 통증 유무와 상관없이 맨 앞으로 올라갑니다 */
+    ok(splitAt >= 0 && cardAt < splitAt, '오늘 약점(런지) 카드가 스플릿 스텝보다 앞');
     var seg = cardSeg(html);
     ok(seg.indexOf('<details class="fold fold--smash" data-fold="lunge">') >= 0, 'details 는 open 없이');
     includes(seg, '코치 포인트', '코치 포인트 제목');
@@ -358,15 +359,15 @@
    * ========================================================= */
 
   test('v1.184 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.215.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.215.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.216.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.216.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.216.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.216.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
-    eq(twa.appVersion, '1.215.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 210, 'TWA 코드(직전 179 + 1)');
+    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
+    eq(twa.appVersion, '1.216.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 211, 'TWA 코드(직전 179 + 1)');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1214-1600.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261214-2', 'sw 이력의 스타일 캐시 키');

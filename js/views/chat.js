@@ -318,7 +318,10 @@
       '<div><strong>' + U.esc(title) + '</strong>' +
       '<span>단체방 · ' + (members.length ? members.length + '명 참여' : '아직 대화가 없어요') + '</span></div>' +
       (avatars ? '<span class="dmhead__avs">' + avatars + '</span>' : '') +
-      '</div>' + headAct + '</header>' +
+      '</div>' + headAct +
+      /* 2026-12-21 18:00 점검 — 단체방에서도 '대화 목록'을 거치지 않고 ✕로 바로 채팅 서랍을 닫습니다 */
+      '<button class="iconbtn dmhead__close" data-dm-close aria-label="채팅 닫기" title="채팅 닫기">' + UI.icon('close') + '</button>' +
+      '</header>' +
       bar + confirmBar +
       '<div class="dm__scroll dm__scroll--chat" data-dm-scroll>' +
       (messages.length
@@ -647,14 +650,13 @@
        * bm-v1.165.0 — 1:1 방은 방 안 마지막 말풍선까지 보고 '방금 보냄'·'어제 답장'으로 적습니다. */
       (coachAsk ? '' : UI.presence(D.chatPresenceOf(state.data.idx, other, messages, state.me && state.me.key), { cls: 'presence--head' })) +
       '</div></button>' +
-      /* 2026-11-30 — 코치 방은 '대화 목록 → 채팅 닫기' 두 단계를 거치지 않고 한 번에 닫습니다 */
-      (coachRoom
-        ? '<button class="iconbtn dmhead__close" data-dm-close aria-label="채팅 닫기" title="채팅 닫기">' + UI.icon('close') + '</button>'
-        : '') +
       /* v1.55 — 1:1 대화방에서도 상대를 신고·차단 (구글 Play UGC 심사 요건) */
       (other
         ? '<button class="iconbtn dmhead__more" data-dm-safety="' + U.esc(other) + '" aria-label="신고·차단" title="신고·차단">' + UI.icon('more') + '</button>'
         : '') +
+      /* 2026-11-30 — 코치 방은 '대화 목록 → 채팅 닫기' 두 단계를 거치지 않고 한 번에 닫습니다
+       * 2026-12-21 18:00 점검 — 코치 방뿐 아니라 모든 1:1 대화방 헤더에서 ✕로 바로 서랍을 닫습니다 */
+      '<button class="iconbtn dmhead__close" data-dm-close aria-label="채팅 닫기" title="채팅 닫기">' + UI.icon('close') + '</button>' +
       '</header>' +
       /* 코치 피드백 대화 안내 — '누구와의 매칭 대화인지' 대신 '무엇을 보고 보낸 대화인지'를 먼저 */
       (coachAsk

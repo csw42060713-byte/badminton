@@ -239,7 +239,7 @@
    * 3. 화면 — 두 카드가 접혀 서고, 제목 숫자와 실제 카드 수가 같다
    * ========================================================= */
 
-  test('12-17 16시 화면: 두 카드가 인터벌 페이스 뒤에 접혀 선다', function () {
+  test('12-17 16시 화면: 오늘 약점(헤어핀) 카드가 먼저 서고, 인터벌 → 복귀·로테이션 순서는 그대로', function () {
     var draft = { cond: 4, intensity: 7, minutes: 60, weakness: ['헤어핀', '풋워크'], note: '', pain: [] };
     var an = analyze(draft);
     ok(an.interval.on && an.recoveryRotation.on && an.netGrip.on, '세 카드 모두 켜짐');
@@ -247,8 +247,9 @@
     var ivAt = html.indexOf('data-interval=');
     var rotAt = html.indexOf('data-rotation=');
     var netAt = html.indexOf('data-net-grip=');
+    /* 2026-12-21 18:00 점검 — 오늘 고른 약점(헤어핀) 카드인 네트 그립이 동작·드릴 맨 앞으로 올라갑니다 */
+    ok(netAt >= 0 && ivAt > netAt, '오늘 약점(헤어핀) 카드인 네트 그립이 먼저');
     ok(ivAt >= 0 && rotAt > ivAt, '인터벌 다음이 복귀·로테이션');
-    ok(netAt > rotAt, '복귀·로테이션 다음이 네트 그립');
     includes(html, 'data-fold="rotation"', '복귀·로테이션 접기');
     includes(html, 'data-fold="net-grip"', '네트 그립 접기');
     includes(html, '오늘 이렇게 — ', '한 줄 처방');
@@ -396,18 +397,18 @@
 
   test('v1.197 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.215.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.215.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.216.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.216.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.216.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.216.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261222-3', '스타일 캐시 키(스타일 변경 없음)');
+    eq(styles[0], 'styles.css?v=20261222-4', '스타일 캐시 키(스타일 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
-    eq(twa.appVersion, '1.215.0', 'TWA 버전');
-    eq(twa.appVersionCode, 210, 'TWA 코드(직전 192 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.215.0', 'README');
+    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
+    eq(twa.appVersion, '1.216.0', 'TWA 버전');
+    eq(twa.appVersionCode, 211, 'TWA 코드(직전 192 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.216.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1217-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

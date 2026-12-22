@@ -838,12 +838,30 @@
   }
 
   /* ---------- 대화 탭 ---------- */
+  /* 2026-12-22 점심 점검 ① — 1:1 채팅 서랍(views/chat.js threadRow)과 같은 배지·미리보기·삭제 규칙.
+   *  서랍에선 내 메시지에 '나: ' 접두어와 '매칭' 배지, 단체방 인원(N명)·방 삭제가 보이는데
+   *  매칭 → 대화 탭에는 빠져 두 목록이 다른 말을 했습니다. */
+  var listConfirm = { roomId: '' };   /* 대화 목록 안 인라인 삭제 확인 (서랍 listConfirm 과 같은 규칙) */
+
+  function roomKindPill(kind) {
+    if (kind === 'friend') return '<span class="pill pill--friend">친구</span>';
+    if (kind === 'match') return '<span class="pill pill--ghost">매칭</span>';
+    if (kind === 'coach') return '<span class="pill pill--ok">코치</span>';
+    if (kind === 'group') return '<span class="pill pill--ok dmroom__group">단체</span>';
+    return '';
+  }
+
+  function postOf(state, postId) {
+    return (state.data.posts || []).filter(function (p) { return String(p.id) === String(postId); })[0] || null;
+  }
+
   function roomList(state) {
     var rooms = state.data.threads || [];
     if (!rooms.length) {
       return UI.emptyState('community', '대화가 없어요', '매칭이 성사되면 여기서 바로 대화할 수 있어요.',
         '<button type="button" class="btn btn--ghost btn--sm mt8" data-match-tab="find">플레이어 찾기</button>');
     }
+    var me = meKey(state);
     return '<ul class="roomlist">' + rooms.map(function (r) {
       var group = r.kind === 'group';
       var rp = group ? null : personOf(state, r.other);
@@ -851,6 +869,16 @@
        *  예전에는 오른쪽 숫자 배지만 있어 목록만 훑어서는 알기 어려웠습니다. */
       var nu = r.unread || 0;
       var who = group ? (r.title || D.MEET.roomLabel) : (rp && rp.nick) || '회원';
+      /* 서랍과 같은 미리보기 — 내가 보낸 말은 '나: ', 단체방 다른 사람 말은 '닉: ' */
+      var last = r.last || null;
+      var preview = last
+        ? (last.userKey === me ? '나: ' : (group ? (last.nick || '') + ': ' : '')) + D.chatTextPreview(last.text)
+        : '대화를 시작해 보세요';
+      /* 글쓴이(모집 글 작성자)만 단체방을 목록에서 지울 수 있습니다 — 서랍과 같은 인라인 확인 */
+      var gpost = group ? postOf(state, r.postId || r.roomId) : null;
+      var mineGroup = !!(group && gpost && String(gpost.userKey || '') === String(me));
+      var confirming = mineGroup && String(listConfirm.roomId) === String(r.roomId);
+      var kp = roomKindPill(r.kind);
       return '<li class="room' + (group ? ' room--group' : '') + (nu ? ' is-new' : '') + '"' +
         ' data-open-chat="' + U.esc(r.roomId) + '" data-other="' + U.esc(r.other) + '"' +
         (nu ? ' aria-label="' + U.esc(who + ' · 새 메시지 ' + nu + '개 · 눌러서 읽기') + '"' : '') + '>' +
@@ -860,18 +888,32 @@
         '<div class="room__mid"><strong>' +
         (nu ? '<i class="room__dot" aria-hidden="true"></i>' : '') +
         U.esc(who) +
-        (group ? ' <span class="pill pill--ok">단체</span>' : '') +
-        (!group && rp.level ? ' <span class="pill pill--grade">' + U.esc(rp.level) + '</span>' : '') + '</strong>' +
+        (group ? ' <span class="dmroom__n">' + (r.memberCount || 0) + '명</span>' : '') +
+        (!group && rp.level ? ' <span class="pill pill--grade">' + U.esc(rp.level) + '</span>' : '') +
+        (kp ? ' ' + kp : '') + '</strong>' +
         '<p' + (nu ? ' class="is-new"' : '') + '>' +
-        U.esc(U.truncate(D.chatTextPreview((r.last && r.last.text) || '대화를 시작해 보세요'), 34)) + '</p>' +
+        U.esc(U.truncate(preview, 34)) + '</p>' +
         /* 새 메시지가 있으면 그 줄에 '새 메시지 N개'를 (활동 시각 대신), 없으면 활동 표시.
          * 2026-12-19 18:00 점검 — 대화 목록은 마지막 말풍선 시각을 보여 주는데 배지툴팁만 사람의
          * 최근 활동 시각(11/17)을 보여 줘 기준이 어긋났습니다. 1:1 서랍·대화방 상단과
          * 같은 규칙(D.chatPresenceOf — 방 안 마지막 말풍선까지 함께 봅니다)으로 맞춥니다. */
         (nu ? '<span class="room__new">새 메시지 ' + nu + '개</span>'
-          : (group ? '' : UI.presence(D.chatPresenceOf(state.data.idx, r.other, r.messages, meKey(state)), { cls: 'presence--row' }))) + '</div>' +
+          : (group ? '' : UI.presence(D.chatPresenceOf(state.data.idx, r.other, r.messages, meKey(state)), { cls: 'presence--row' }))) +
+        (confirming
+          ? '<div class="dmroom__delbar" data-roomdel-bar>' +
+            '<p class="dmroom__delbar-t">단체방을 삭제할까요? <b>모집 글도 함께</b> 내려가고 되돌릴 수 없어요.</p>' +
+            '<div class="row gap8">' +
+            '<button type="button" class="btn btn--ghost btn--sm grow" data-roomdel-no>' + U.esc(D.MEET.deleteNoLabel) + '</button>' +
+            '<button type="button" class="btn btn--danger btn--sm grow" data-roomdel-yes="' + U.esc(r.roomId) + '">' +
+            UI.icon('trash') + U.esc(D.MEET.deleteLabel) + '</button>' +
+            '</div></div>'
+          : '') + '</div>' +
         '<div class="room__right"><time>' + U.esc(D.chatListTime(r.at)) + '</time>' +
-        (nu ? '<span class="badge">' + (nu > 9 ? '9+' : nu) + '</span>' : '') + '</div></li>';
+        (nu ? '<span class="badge">' + (nu > 9 ? '9+' : nu) + '</span>' : '') +
+        (mineGroup && !confirming
+          ? '<button type="button" class="dmroom__del" data-room-del="' + U.esc(r.roomId) + '"' +
+            ' aria-label="' + U.esc(D.MEET.deleteLabel) + '" title="' + U.esc(D.MEET.deleteLabel) + '">' + UI.icon('trash') + '</button>'
+          : '') + '</div></li>';
     }).join('') + '</ul>';
   }
 
@@ -888,8 +930,9 @@
 
   function roomsSig(state) {
     return (state.data.threads || []).map(function (r) {
-      return r.roomId + ':' + r.unread + ':' + r.at + ':' + ((r.last && r.last.text) || '');
-    }).join(',');
+      return r.roomId + ':' + r.unread + ':' + r.at + ':' + (r.kind || '') + ':' + (r.memberCount || 0) +
+        ':' + ((r.last && r.last.userKey) || '') + ':' + ((r.last && r.last.nick) || '') + ':' + ((r.last && r.last.text) || '');
+    }).join(',') + '|del:' + listConfirm.roomId;
   }
 
   /* ---------- 탭 줄 ---------- */
@@ -1827,6 +1870,35 @@
         if (decline) {
           ev.preventDefault();
           declineRequest(ctx, decline.getAttribute('data-decline'));
+          return;
+        }
+
+        /* 대화 목록의 단체방 삭제 — 1:1 채팅 서랍과 같은 인라인 확인 (2026-12-22 점심 점검 ①).
+         *  행(li)이 [data-open-chat] 이라 방 열기보다 먼저 처리합니다. */
+        var roomDel = ev.target.closest('[data-room-del]');
+        if (roomDel) {
+          ev.preventDefault();
+          listConfirm = { roomId: String(roomDel.getAttribute('data-room-del') || '') };
+          if (ctx.refresh) ctx.refresh();
+          UI.haptic(6);
+          return;
+        }
+        if (ev.target.closest('[data-roomdel-no]')) {
+          ev.preventDefault();
+          listConfirm = { roomId: '' };
+          if (ctx.refresh) ctx.refresh();
+          return;
+        }
+        var roomDelYes = ev.target.closest('[data-roomdel-yes]');
+        if (roomDelYes) {
+          ev.preventDefault();
+          var delRoom = String(roomDelYes.getAttribute('data-roomdel-yes') || '');
+          listConfirm = { roomId: '' };
+          var delRes = ctx.actions.deleteGroupRoom(delRoom);
+          if (delRes && delRes.ok) { UI.haptic(16); UI.toast('단체방을 삭제했어요 · 모집 글도 함께 내려갔어요'); }
+          else if (delRes && delRes.reason === 'not_owner') UI.toast('글쓴이만 단체방을 삭제할 수 있어요', 'error');
+          else UI.toast('단체방을 삭제하지 못했어요', 'error');
+          if (ctx.refresh) ctx.refresh();
           return;
         }
 

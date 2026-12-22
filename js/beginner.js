@@ -405,10 +405,23 @@
     var node = panelEl;
     panelEl = null;
     if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('popstate', onPop);
+    if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('keydown', onKey);
     node.classList.remove('is-on');
     if (document.body) document.body.classList.remove('no-scroll');
     setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 220);
     if (BM.ui && BM.ui.overlay) BM.ui.overlay.close();
+  }
+
+  /* 2026-12-21 12:00 점검 — 전체화면 초보자 가이드 패널도 Esc 키로 닫힙니다.
+   *  · 바텀시트(js/ui.js)의 Esc 닫기와 같은 가드(이미 처리됨·한글 조합 중·보조키)만 지킵니다.
+   *  · 열려 있을 때만 document 에 붙이고, ✕·배경·뒤로 가기·Esc 어느 경로로 닫아도 똑같이 뗍니다.
+   *  · 검색칸(용어 사전)에 커서가 있어도 닫힙니다 — 저장하는 입력이 아니라 걸러 보는 칸이기 때문입니다. */
+  function onKey(ev) {
+    if (!panelEl) return;
+    if (!ev || (ev.key !== 'Escape' && ev.key !== 'Esc')) return;
+    if (ev.defaultPrevented || ev.isComposing || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    ev.preventDefault();
+    close();
   }
 
   /* 뒤로 가기: 패널만 닫고 앱은 나가지 않습니다 */
@@ -422,6 +435,7 @@
       setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 220);
     }
     if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('popstate', onPop);
+    if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('keydown', onKey);
     if (BM.ui && BM.ui.overlay) BM.ui.overlay.close();
   }
 
@@ -468,6 +482,7 @@
       node.addEventListener('click', onClick);
       node.addEventListener('input', onInput);
       if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('popstate', onPop);
+      if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onKey);
       if (BM.ui && BM.ui.overlay) BM.ui.overlay.open();
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { node.classList.add('is-on'); });
       else node.classList.add('is-on');
