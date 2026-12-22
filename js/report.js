@@ -219,20 +219,30 @@
     var out = {
       mode: mode,
       modeLabel: mode === 'month' ? '월간' : '주간',
-      periodLabel: mode === 'month' ? '이번 달' : '이번 주',
+      /* 2026-12-22 저녁 점검 ① — 리포트 '주간' 탭은 굴러가는 최근 7일(오늘 포함 7일) 기준입니다.
+       *  예전엔 기간은 최근 7일인데 문구는 '이번 주'·'지난주'·'다음 주'라서
+       *  달력 주(월~일) 기준인 일지 & AI의 '주간 약점 챌린지'와 숫자가 달라 보였습니다.
+       *  기간 계산(최근 7일 vs 직전 7일)은 그대로 두고 문구만 '최근 7일'·'직전 7일'·'다음 7일'로 맞춥니다. */
+      periodLabel: mode === 'month' ? '이번 달' : '최근 7일',
       /* 월간은 '지난달 한 달'이 아니라 '지난달 같은 날짜까지'와 비교합니다 (bm-v1.135.0) */
-      prevPeriodLabel: mode === 'month' ? '지난달 동기' : '지난주',
-      nextLabel: mode === 'month' ? '다음 달' : '다음 주',
+      prevPeriodLabel: mode === 'month' ? '지난달 동기' : '직전 7일',
+      nextLabel: mode === 'month' ? '다음 달' : '다음 7일',
       from: w.from, to: w.to, days: w.days,
       prevFrom: w.prevFrom, prevTo: w.prevTo, prevDays: w.prevDays,
       rangeText: mode === 'month'
         ? monthOf(w.from) + ' ' + (+w.from.slice(8, 10)) + '일 ~ ' + shortOf(w.to)
-        : shortOf(w.from) + ' ~ ' + shortOf(w.to) + ' (' + w.days + '일)',
+        : '최근 7일 · ' + shortOf(w.from) + ' ~ ' + shortOf(w.to) + ' (' + w.days + '일)',
       /* 비교 기간을 화면에서 한눈에 — 예: '지난달 동기(11/1~11/3) 대비' */
-      compareShort: mode === 'month' ? '지난달 동기 대비' : '지난주 대비',
+      compareShort: mode === 'month' ? '지난달 동기 대비' : '직전 7일 대비',
       compareText: mode === 'month'
         ? '지난달 동기(' + mdRangeOf(w.prevFrom, w.prevTo) + ') 대비 · 같은 날짜까지 비교했어요'
-        : '지난 7일(' + shortOf(w.prevFrom) + ' ~ ' + shortOf(w.prevTo) + ')과 비교했어요',
+        : '직전 7일(' + shortOf(w.prevFrom) + ' ~ ' + shortOf(w.prevTo) + ')과 비교했어요',
+      /* 일지 & AI의 '주간 약점 챌린지'가 세는 달력 주(월~일) — 주간 탭에서 기간이 다르다고 알려 줄 때 씁니다 */
+      calendarWeekText: (function () {
+        var t = dateOf(opts.now);
+        var ws = (D.weekStartOf ? D.weekStartOf(t) : null);
+        return ws ? mdRangeOf(U.ymd(ws), U.ymd(U.addDays(ws, 6))) : '';
+      })(),
       current: cur, prev: prev,
       volumeDiff: cur.sessions - prev.sessions,
       minutesDiff: cur.minutes - prev.minutes,
@@ -328,7 +338,11 @@
     /* 2) 통증이 먼저, 없으면 접전·승률 */
     var rep = r.repeatedPains[0];
     if (rep) {
-      out.push(PAIN_NEXT[rep.name] || (iga(rep.name) + ' ' + r.periodLabel + ' ' + rep.n + '번 나왔어요. 다음에는 강도를 한 단계 낮춰 보세요.'));
+      /* PAIN_NEXT 는 '다음 주'라고 적혀 있습니다 — 주간은 최근 7일 기준이므로 '다음 7일',
+       * 월간은 '다음 달'로 바꿔 같은 뜻의 기간 이름을 씁니다. */
+      var pn = PAIN_NEXT[rep.name];
+      if (pn) pn = pn.replace('다음 주', r.mode === 'month' ? '다음 달' : '다음 7일');
+      out.push(pn || (iga(rep.name) + ' ' + r.periodLabel + ' ' + rep.n + '번 나왔어요. 다음에는 강도를 한 단계 낮춰 보세요.'));
     } else if (c.close.games) {
       /* 지난 기간보다 접전 승률이 떨어졌는데도 칭찬하던 모순 수정 (bm-v1.72.0)
        * — 2026-11-24 18시 점검: "-33%p 낮아요. 지금처럼 마지막까지 집중하는 게 잘 되고 있어요." */
@@ -437,7 +451,7 @@
   function scopeNote(r) {
     var c = r.current;
     if (!c.sessions) return '';
-    var scope = r.mode === 'month' ? '이번 달' : '이번 주';
+    var scope = r.mode === 'month' ? '이번 달' : '최근 7일';
     var hidden = r.hiddenInPeriod || 0;
     return '<p class="rpt__note rpt__mnote rpt__scope" data-rpt-scope="' + r.mode + '">' +
       U.esc(scope) + ' 전체 기록 <b>' + c.sessions + '회</b>를 세었어요' +
@@ -452,7 +466,7 @@
     return '<section class="rpt__sec" data-rpt-sec="volume">' +
       '<h3 class="rpt__h">운동량 &amp; 승률 <small>' + U.esc(r.compareShort || (r.prevPeriodLabel + ' 대비')) + '</small></h3>' +
       '<div class="rpt__stats">' +
-      statCell(c.sessions + '회', r.mode === 'month' ? '이번 달 전체 기록' : '이번 주 전체 기록', deltaHtml(r.volumeDiff, '회')) +
+      statCell(c.sessions + '회', r.mode === 'month' ? '이번 달 전체 기록' : '최근 7일 전체 기록', deltaHtml(r.volumeDiff, '회')) +
       minutesCell(r) +
       statCell(c.rate == null ? '—' : c.rate + '%', '전체 승률', rateDeltaHtml(c.rate, r.prev.rate, r, '%p', 'rate')) +
       statCell(c.close.rate == null ? '—' : c.close.rate + '%', '접전 승률', rateDeltaHtml(c.close.rate, r.prev.close.rate, r, '%p', 'close')) +
@@ -472,7 +486,7 @@
     if (!it.prev) return r.prevPeriodLabel + '엔 없던 약점이에요';
     if (it.diff < 0) return r.prevPeriodLabel + '보다 ' + Math.abs(it.diff) + '회 줄었어요';
     if (it.diff > 0) return r.prevPeriodLabel + '보다 ' + it.diff + '회 늘었어요';
-    return r.prevPeriodLabel + '와 같아요';
+    return r.prevPeriodLabel + (hasJong(r.prevPeriodLabel) ? '과' : '와') + ' 같아요';
   }
 
   function weakHtml(r) {
@@ -495,7 +509,7 @@
   function painWarn(r) {
     var rep = r.repeatedPains[0];
     if (!rep) return '';
-    var when = r.mode === 'month' ? '이번 달에' : '이번 주에';
+    var when = r.mode === 'month' ? '이번 달에' : '최근 7일에';
     var tail = r.mode === 'month'
       ? ' 이렇게 반복되면 코트를 하루 쉬고 병원에서 한 번 봐 주세요.'
       : ' 2주 넘게 이어지면 코트를 하루 쉬고 병원에서 한 번 봐 주세요.';
@@ -536,10 +550,20 @@
       '</div>';
   }
 
+  /* 2026-12-22 저녁 점검 ① — 리포트 '주간' 탭(최근 7일)과 일지 & AI의 '주간 약점 챌린지'(달력 주 월~일)는
+   *  세는 기간이 다릅니다. 두 숫자가 어긋나 보이지 않게 기간이 다르다고 이 자리에서 한 번 알려 줍니다. */
+  function challengeNote(r) {
+    if (!r || r.mode !== 'week') return '';
+    return '<p class="rpt__note rpt__cal" data-rpt-calnote="week">일지 &amp; AI의 <b>주간 약점 챌린지</b>는 달력 주(월~일)' +
+      (r.calendarWeekText ? ' ' + U.esc(r.calendarWeekText) : '') +
+      ' 기준이라, 이 리포트의 <b>최근 7일</b>과는 세는 기간이 달라요.</p>';
+  }
+
   function bodyHtml(r) {
     if (!r) return '';
     if (r.empty) return emptyHtml(r);
     return '<p class="rpt__range"><b>' + U.esc(r.rangeText) + '</b><span>' + U.esc(r.compareText) + '</span></p>' +
+      challengeNote(r) +
       actionsHtml(r) +
       volumeHtml(r) + weakHtml(r) + painHtml(r) + nextHtml(r) +
       '<p class="rpt__foot">일지에 남긴 기록만 세었어요. 같은 기간이면 언제 열어도 같은 숫자가 나와요.</p>';
@@ -841,7 +865,7 @@
     return '<button type="button" class="rptbtn" data-act="open-report" aria-haspopup="dialog">' +
       '<span class="rptbtn__ico" aria-hidden="true">📊</span>' +
       '<span class="rptbtn__t"><b>주간·월간 상세 리포트 보기</b>' +
-      '<small>이번 주 vs 지난 주 · 승률 · 약점 · 통증 · 다음 방향</small></span>' +
+      '<small>최근 7일 vs 직전 7일 · 승률 · 약점 · 통증 · 다음 방향</small></span>' +
       UI.icon('arrow', 'rptbtn__car') + '</button>';
   }
 

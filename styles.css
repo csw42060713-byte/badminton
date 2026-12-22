@@ -3293,6 +3293,31 @@ summary { display: list-item; }
 }
 .boltform__pick .ico { width: 13px; height: 13px; flex: none; }
 .boltform__place .boltform__inp { margin: 0; }
+/* 2026-12-22 저녁 점검 ③ — ⚡ 번개 '직접 고르기' 날짜·시간 입력칸 (주말·다른 시간대)
+ *  빠른 칩은 그대로 두고 그 아래에 달력·시간 칸을 둡니다. 좁은 화면에서도 두 칸이 넘치지 않게
+ *  minmax(0, …) 그리드로 나눠 날짜 칸이 조금 더 넓게, 시간 칸은 남는 폭만큼만 씁니다. */
+.boltform__custom { margin-top: 2px; }
+.boltform__whenrow {
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 6px;
+  margin-top: 5px;
+}
+.boltform__whenrow input {
+  min-height: 40px; min-width: 0; width: 100%; padding: 8px 8px;
+  border-radius: 10px; background: var(--card-2);
+  font-size: 12.5px; font-weight: 700; letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+}
+.boltform__past {
+  margin: 6px 0 0; padding: 7px 10px; border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, #e2483d 46%, var(--line));
+  background: color-mix(in srgb, #e2483d 8%, var(--card));
+  font-size: 11.4px; font-weight: 800; letter-spacing: -0.2px; color: var(--text);
+  word-break: keep-all;
+}
+.boltform__past[hidden] { display: none; }
+@media (pointer: coarse) {
+  .boltform__date, .boltform__time { min-height: 44px; }
+}
 .viteform__t {
   display: flex; align-items: center; gap: 6px;
   font-size: 11.5px; font-weight: 800; color: var(--text-2); letter-spacing: -0.1px;
@@ -7980,6 +8005,20 @@ body {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .quickfill__car { flex: none; width: 15px; height: 15px; color: var(--accent); }
+/* 2026-12-22 저녁 점검 ② — '지난 운동 그대로 채우기'로 채운 값을 한 번에 비우는 작은 버튼.
+ *  채우기 버튼 옆(한 줄)에 두되, 좁은 화면에서도 버튼 둘이 넘치지 않게 채우기 버튼만 줄어듭니다. */
+.quickfill__row { display: flex; align-items: stretch; gap: 6px; }
+.quickfill__row .quickfill__btn { flex: 1 1 auto; min-width: 0; }
+.quickfill__row--clear, .quickfill__row--end { justify-content: flex-end; }
+.quickfill__row--clear { margin-top: 6px; }
+.quickfill__clear {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 12px;
+  border-radius: var(--r-sm); border: 1px solid var(--line-2);
+  background: var(--card-2); color: var(--text-2);
+  font-size: 11.5px; font-weight: 800; letter-spacing: -0.1px; white-space: nowrap;
+}
+.quickfill__clear:active { transform: scale(0.98); }
 
 /* (4) 커뮤니티 — '🏟️ 체육관 후기' 작성 칸 */
 .gymform {

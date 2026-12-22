@@ -214,7 +214,7 @@
     var all = r.direction.join(' ');
     excludes(all, '훈련은 2번 · 5분이에요', '뭉쳐서 말하지 않는다');
     includes(all, '그중 1번만 운동 시간을 적었어요(5분)', '방향 줄도 나눠 말한다');
-    includes(html, '이번 주 전체 기록 <b>2회</b>를 세었어요', '주간에도 범위 안내');
+    includes(html, '최근 7일 전체 기록 <b>2회</b>를 세었어요', '주간에도 범위 안내');
     includes(html, 'data-rpt-scope="week"', '주간 범위 안내 자리');
   });
 
@@ -223,7 +223,7 @@
     var w = BM.report.build(st.data.records, { mode: 'week', now: '2026-12-20', role: 'club', level: 'C조' });
     eq(w.hiddenInPeriod, 0, '주간 2건은 최신 8건 안에 있다');
     var html = BM.report.bodyHtml(w);
-    includes(html, '이번 주 전체 기록 <b>2회</b>를 세었어요', '주간 전체 기록');
+    includes(html, '최근 7일 전체 기록 <b>2회</b>를 세었어요', '주간 전체 기록');
     includes(html, '빠짐없이 들어가요', '보이는 기록 그대로');
     var text = BM.report.textOf(w);
     includes(text, '훈련 2번', '복사 글 훈련 횟수 그대로');
