@@ -1,0 +1,287 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.214.0",
+   "ok": true,
+   "detail": "bm-v1.214.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.214.0",
+   "ok": true,
+   "detail": "{'app': 'v1.214.0', 'push': 'v1.214.0', 'rev': '1.214.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261222-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261222-2']"
+  },
+  {
+   "name": "390 A TWA 1.214.0(209)",
+   "ok": true,
+   "detail": "{'name': '1.214.0', 'code': 209}"
+  },
+  {
+   "name": "390 A wp.html v2.2 링크 유지",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.214.0', 'app': 'v1.214.0', 'push': 'v1.214.0', 'rev': '1.214.0', 'styles': ['styles.css?v=20261222-2'], 'twaName': '1.214.0', 'twaCode': 209, 'wpV22': True, 'wpApk': True}"
+  },
+  {
+   "name": "390 A 서비스워커 캐시가 bm-v1.214.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.214.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 B 앱에 들어오면 새 편지지가 날아온다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 B 편지지 비행 타이밍 재현(같은 요청 다시 열기)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 B 날아오는 중에는 아직 펼쳐지지 않았다(is-open 전 · lflyFly)",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on', 'anim': 'lflyFly'}"
+  },
+  {
+   "name": "390 B 비행 중 바깥 배경(scrim)을 눌러도 편지지가 닫히지 않는다",
+   "ok": true,
+   "detail": "{'missing': False, 'wasOpen': False, 'existsAfter': True, 'clsAfter': 'lfly is-on'}"
+  },
+  {
+   "name": "390 B 0.8초 안 두 번째 바깥 클릭도 무시한다",
+   "ok": true,
+   "detail": "{'existsAfter': True}"
+  },
+  {
+   "name": "390 B 0.8초 뒤 편지지가 펼쳐지고 내용이 보인다",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on is-open', 'text': '새 1:1 매칭 요청🐧콕집사B조남성경기 · 나래울 · 복식78궁합둘 다 주말 · 같은 나래울토요일 오전 10시 나래울 배드민턴장에서 같이 치실 분 찾아요! 초보도 편하게 오세요 😊수락하면 보낸 분의 하트 2개가 차감'}"
+  },
+  {
+   "name": "390 B 편지지 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "390 B 펼친 뒤 ✕ → 편지지가 닫힌다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 B 펼친 뒤 [나중에 보기] → 편지지가 닫힌다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 B 펼친 뒤 바깥 배경 클릭 → 편지지가 닫힌다(가드가 영구 차단이 아님)",
+   "ok": true,
+   "detail": "{'clsAfter': 'lfly is-open'}"
+  },
+  {
+   "name": "390 C 참 12종 · 맨 끝 crimson_wing(코발트 윙 다음)",
+   "ok": true,
+   "detail": "{'count': 12, 'tail': ['wing_tag', 'cobalt_wing', 'crimson_wing']}"
+  },
+  {
+   "name": "390 C 크림슨 윙 = #9e1f24 · #ffe4e6 · 2❤ · rare",
+   "ok": true,
+   "detail": "{'name': '크림슨 윙', 'color': '#9e1f24', 'color2': '#ffe4e6', 'heart': 2, 'rarity': 'rare', 'note': '크림슨 메탈 태그에 핑크 실버 깃털 날개'}"
+  },
+  {
+   "name": "390 C 2D SVG 에 크림슨·핑크 실버·짙은 크림슨 테두리 · 코발트색 없음",
+   "ok": true,
+   "detail": "{'crimson': True, 'pink': True, 'edge': True, 'cobalt': False}"
+  },
+  {
+   "name": "390 C 캔버스(공유/영상 카드) 크림슨 910px · 핑크 실버 473px",
+   "ok": true,
+   "detail": "{'crimsonPx': 910, 'pinkPx': 473, 'totalPx': 14644}"
+  },
+  {
+   "name": "390 C 공유 카드 모델 참 = 크림슨 윙 #9e1f24",
+   "ok": true,
+   "detail": "{'name': '크림슨 윙', 'color': '#9e1f24'}"
+  },
+  {
+   "name": "390 C 폰 바탕화면 웹 설정 = crimson_wing · #9e1f24",
+   "ok": true,
+   "detail": "{'charm': 'crimson_wing', 'charmColor': '#9e1f24'}"
+  },
+  {
+   "name": "390 C 파츠 101 + 바디 4 = 105품목",
+   "ok": true,
+   "detail": "{'parts': 101, 'total': 105}"
+  },
+  {
+   "name": "390 C 꾸미기 참 탭에 크림슨 윙 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'tabClick': {'tabs': 6, 'clicked': True}, 'chip': {'found': True, 'text': '크림슨 윙크림슨 메탈 태그에 핑크 실버 깃털 날개미리보기 ❤ 2레어', 'inView': True}}"
+  },
+  {
+   "name": "390 C 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'charm': 'crimson_wing', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "390 C 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 173.375, 'width': 352, 'height': 148, 'w': 528, 'h': 240}"
+  },
+  {
+   "name": "390 C 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "390 D 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 D 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.214.0",
+   "ok": true,
+   "detail": "bm-v1.214.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.214.0",
+   "ok": true,
+   "detail": "{'app': 'v1.214.0', 'push': 'v1.214.0', 'rev': '1.214.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261222-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261222-2']"
+  },
+  {
+   "name": "320 A TWA 1.214.0(209)",
+   "ok": true,
+   "detail": "{'name': '1.214.0', 'code': 209}"
+  },
+  {
+   "name": "320 A wp.html v2.2 링크 유지",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.214.0', 'app': 'v1.214.0', 'push': 'v1.214.0', 'rev': '1.214.0', 'styles': ['styles.css?v=20261222-2'], 'twaName': '1.214.0', 'twaCode': 209, 'wpV22': True, 'wpApk': True}"
+  },
+  {
+   "name": "320 A 서비스워커 캐시가 bm-v1.214.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.214.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 B 앱에 들어오면 새 편지지가 날아온다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 B 편지지 비행 타이밍 재현(같은 요청 다시 열기)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 B 날아오는 중에는 아직 펼쳐지지 않았다(is-open 전 · lflyFly)",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on', 'anim': 'lflyFly'}"
+  },
+  {
+   "name": "320 B 비행 중 바깥 배경(scrim)을 눌러도 편지지가 닫히지 않는다",
+   "ok": true,
+   "detail": "{'missing': False, 'wasOpen': False, 'existsAfter': True, 'clsAfter': 'lfly is-on'}"
+  },
+  {
+   "name": "320 B 0.8초 안 두 번째 바깥 클릭도 무시한다",
+   "ok": true,
+   "detail": "{'existsAfter': True}"
+  },
+  {
+   "name": "320 B 0.8초 뒤 편지지가 펼쳐지고 내용이 보인다",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on is-open', 'text': '새 1:1 매칭 요청🐧콕집사B조남성경기 · 나래울 · 복식78궁합둘 다 주말 · 같은 나래울토요일 오전 10시 나래울 배드민턴장에서 같이 치실 분 찾아요! 초보도 편하게 오세요 😊수락하면 보낸 분의 하트 2개가 차감'}"
+  },
+  {
+   "name": "320 B 편지지 화면: 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 B 펼친 편지지 [수락하고 대화 시작] → 수락 · 대화방 열림",
+   "ok": true,
+   "detail": "{'status': '수락', 'chatOpen': True, 'dmShown': True, 'lfly': False, 'toast': '수락했어요 · 보낸 분 하트 2개 차감'}"
+  },
+  {
+   "name": "320 C 참 12종 · 맨 끝 crimson_wing(코발트 윙 다음)",
+   "ok": true,
+   "detail": "{'count': 12, 'tail': ['wing_tag', 'cobalt_wing', 'crimson_wing']}"
+  },
+  {
+   "name": "320 C 크림슨 윙 = #9e1f24 · #ffe4e6 · 2❤ · rare",
+   "ok": true,
+   "detail": "{'name': '크림슨 윙', 'color': '#9e1f24', 'color2': '#ffe4e6', 'heart': 2, 'rarity': 'rare', 'note': '크림슨 메탈 태그에 핑크 실버 깃털 날개'}"
+  },
+  {
+   "name": "320 C 2D SVG 에 크림슨·핑크 실버·짙은 크림슨 테두리 · 코발트색 없음",
+   "ok": true,
+   "detail": "{'crimson': True, 'pink': True, 'edge': True, 'cobalt': False}"
+  },
+  {
+   "name": "320 C 캔버스(공유/영상 카드) 크림슨 910px · 핑크 실버 473px",
+   "ok": true,
+   "detail": "{'crimsonPx': 910, 'pinkPx': 473, 'totalPx': 14644}"
+  },
+  {
+   "name": "320 C 공유 카드 모델 참 = 크림슨 윙 #9e1f24",
+   "ok": true,
+   "detail": "{'name': '크림슨 윙', 'color': '#9e1f24'}"
+  },
+  {
+   "name": "320 C 폰 바탕화면 웹 설정 = crimson_wing · #9e1f24",
+   "ok": true,
+   "detail": "{'charm': 'crimson_wing', 'charmColor': '#9e1f24'}"
+  },
+  {
+   "name": "320 C 파츠 101 + 바디 4 = 105품목",
+   "ok": true,
+   "detail": "{'parts': 101, 'total': 105}"
+  },
+  {
+   "name": "320 C 꾸미기 참 탭에 크림슨 윙 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'tabClick': {'tabs': 6, 'clicked': True}, 'chip': {'found': True, 'text': '크림슨 윙크림슨 메탈 태그에 핑크 실버 깃털 날개미리보기 ❤ 2레어', 'inView': True}}"
+  },
+  {
+   "name": "320 C 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'charm': 'crimson_wing', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "320 C 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 139.796875, 'width': 282, 'height': 148, 'w': 423, 'h': 240}"
+  },
+  {
+   "name": "320 C 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320}"
+  },
+  {
+   "name": "320 D 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 D 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}

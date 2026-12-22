@@ -331,27 +331,46 @@ with sync_playwright() as p:
             arrived = False
         check('%d B 앱에 들어오면 새 편지지가 날아온다' % W, arrived, '')
         if arrived:
-            pg.wait_for_timeout(120)
+            # 자동으로 뜬 편지지는 접고, 같은 요청을 바로 열어 0.8초 비행 타이밍을 정확히 잰다
+            pg.evaluate("""() => {
+              try { BM.letterFly.close(); } catch (e) {}
+              BM.letterFly.reset();
+            }""")
+            # 앞선 자동 표시의 0.8초 타이머가 끝난 뒤 새로 열어야 비행 시간을 정확히 잴 수 있다
+            pg.wait_for_timeout(950)
+            reopened = reopen_letter(pg)
+            check('%d B 편지지 비행 타이밍 재현(같은 요청 다시 열기)' % W, reopened, '')
+            pg.wait_for_timeout(90)
             f0 = pg.evaluate(LFLY_INFO)
             shot('letter-fly-guard')
             check('%d B 날아오는 중에는 아직 펼쳐지지 않았다(is-open 전 · lflyFly)' % W,
                   f0.get('missing') is not True and not f0.get('isOpen')
                   and 'lflyFly' in (f0.get('envAnim') or ''),
                   {'cls': f0.get('cls'), 'anim': f0.get('envAnim')})
-            # 1) 비행 중 바깥 배경(scrim) 클릭 → 닫히면 안 된다
-            click_scrim(pg, W, H)
-            pg.wait_for_timeout(120)
-            f1 = pg.evaluate(LFLY_INFO)
+            # 1) 비행 중 바깥 배경(scrim) 클릭 → 닫히면 안 된다 (같은 evaluate 안에서 즉시 눌러 지연 0)
+            g1 = pg.evaluate("""() => {
+              const n = document.getElementById('letterfly');
+              if (!n) return { missing: true };
+              const scrim = n.querySelector('.lfly__scrim');
+              const wasOpen = n.classList.contains('is-open');
+              if (scrim) scrim.click();
+              return { missing: false, wasOpen: wasOpen,
+                existsAfter: !!document.getElementById('letterfly'),
+                clsAfter: (document.getElementById('letterfly') || {}).className || '' };
+            }""")
             check('%d B 비행 중 바깥 배경(scrim)을 눌러도 편지지가 닫히지 않는다' % W,
-                  f1.get('missing') is not True and not f1.get('isOpen'),
-                  {'cls': f1.get('cls'), 'exists': True})
+                  g1.get('existsAfter') is True and not g1.get('wasOpen')
+                  and 'is-open' not in (g1.get('clsAfter') or ''),
+                  g1)
             # 2) 아직 0.8초 안 — 한 번 더 눌러도 그대로
-            pg.wait_for_timeout(150)
             if pg.evaluate("() => { const n = document.getElementById('letterfly'); return !!(n && !n.classList.contains('is-open')); }"):
-                click_scrim(pg, W, H)
-                pg.wait_for_timeout(100)
-                f2 = pg.evaluate(LFLY_INFO)
-                check('%d B 0.8초 안 두 번째 바깥 클릭도 무시한다' % W, f2.get('missing') is not True, f2.get('cls'))
+                g2 = pg.evaluate("""() => {
+                  const n = document.getElementById('letterfly');
+                  const scrim = n ? n.querySelector('.lfly__scrim') : null;
+                  if (scrim) scrim.click();
+                  return { existsAfter: !!document.getElementById('letterfly') };
+                }""")
+                check('%d B 0.8초 안 두 번째 바깥 클릭도 무시한다' % W, g2.get('existsAfter') is True, g2)
             # 3) 0.8초가 지나면 펼쳐진다
             try:
                 pg.wait_for_function("() => { const n = document.getElementById('letterfly'); return n && n.classList.contains('is-open'); }", timeout=2500)
@@ -384,10 +403,17 @@ with sync_playwright() as p:
                       pg.evaluate("!document.getElementById('letterfly')"))
                 reopen_letter(pg)
                 pg.wait_for_timeout(1100)
-                click_scrim(pg, 390, 844)
+                g3 = pg.evaluate("""() => {
+                  const n = document.getElementById('letterfly');
+                  const scrim = n ? n.querySelector('.lfly__scrim') : null;
+                  if (scrim) scrim.click();
+                  const after = document.getElementById('letterfly');
+                  return { clsAfter: after ? after.className : '' };
+                }""")
                 pg.wait_for_timeout(350)
                 check('390 B 펼친 뒤 바깥 배경 클릭 → 편지지가 닫힌다(가드가 영구 차단이 아님)',
-                      pg.evaluate("!document.getElementById('letterfly')"))
+                      'is-on' not in (g3.get('clsAfter') or '')
+                      and pg.evaluate("!document.getElementById('letterfly')"), g3)
             else:
                 # 320: 펼친 편지지에서 바로 수락 → 1:1 대화방
                 pg.click('[data-lfly-accept]')
