@@ -32,6 +32,11 @@
    "detail": ""
   },
   {
+   "name": "390 B 편지지 비행 타이밍 재현(같은 요청 다시 열기)",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "390 B 날아오는 중에는 아직 펼쳐지지 않았다(is-open 전 · lflyFly)",
    "ok": true,
    "detail": "{'cls': 'lfly is-on', 'anim': 'lflyFly'}"
@@ -39,7 +44,12 @@
   {
    "name": "390 B 비행 중 바깥 배경(scrim)을 눌러도 편지지가 닫히지 않는다",
    "ok": true,
-   "detail": "{'cls': 'lfly is-on', 'exists': True}"
+   "detail": "{'missing': False, 'wasOpen': False, 'existsAfter': True, 'clsAfter': 'lfly is-on'}"
+  },
+  {
+   "name": "390 B 0.8초 안 두 번째 바깥 클릭도 무시한다",
+   "ok": true,
+   "detail": "{'existsAfter': True}"
   },
   {
    "name": "390 B 0.8초 뒤 편지지가 펼쳐지고 내용이 보인다",
@@ -64,7 +74,7 @@
   {
    "name": "390 B 펼친 뒤 바깥 배경 클릭 → 편지지가 닫힌다(가드가 영구 차단이 아님)",
    "ok": true,
-   "detail": ""
+   "detail": "{'clsAfter': 'lfly is-open'}"
   },
   {
    "name": "390 C 참 12종 · 맨 끝 crimson_wing(코발트 윙 다음)",
@@ -162,6 +172,11 @@
    "detail": ""
   },
   {
+   "name": "320 B 편지지 비행 타이밍 재현(같은 요청 다시 열기)",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "320 B 날아오는 중에는 아직 펼쳐지지 않았다(is-open 전 · lflyFly)",
    "ok": true,
    "detail": "{'cls': 'lfly is-on', 'anim': 'lflyFly'}"
@@ -169,12 +184,12 @@
   {
    "name": "320 B 비행 중 바깥 배경(scrim)을 눌러도 편지지가 닫히지 않는다",
    "ok": true,
-   "detail": "{'cls': 'lfly is-on', 'exists': True}"
+   "detail": "{'missing': False, 'wasOpen': False, 'existsAfter': True, 'clsAfter': 'lfly is-on'}"
   },
   {
    "name": "320 B 0.8초 안 두 번째 바깥 클릭도 무시한다",
    "ok": true,
-   "detail": "lfly is-on is-open"
+   "detail": "{'existsAfter': True}"
   },
   {
    "name": "320 B 0.8초 뒤 편지지가 펼쳐지고 내용이 보인다",
