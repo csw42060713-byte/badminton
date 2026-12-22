@@ -1,0 +1,1095 @@
+{
+ "version": "bm-v1.216.0",
+ "url": "https://csw42060713-byte.github.io/badminton/?nocache=216",
+ "mode": "live",
+ "groups": [
+  {
+   "name": "12/21 점심 — 공유 카드 대회 인증·sticky·초보자 가이드 Esc·지도 지난 모집",
+   "total": 78,
+   "passed": 78,
+   "failed": 0,
+   "consoleErrors": 0,
+   "pageErrors": 0,
+   "cspViolations": 0,
+   "checks": [
+    {
+     "ok": true,
+     "name": "① 공유 카드 시트가 열린다",
+     "detail": "인스타 공유 카드"
+    },
+    {
+     "ok": true,
+     "name": "① 오늘 운동 탭: 오늘 프리셋 5종 그대로 · 설명 시간·승패까지",
+     "detail": "{'chips': [{'id': 'mintern', 'text': '셔틀릭스', 'on': True}, {'id': 'today', 'text': '오늘도, 배드민턴', 'on': False}, {'id': 'record', 'text': '민턴기록', 'on': False}, {'id': 'growth', 'text': '민턴성장기', 'on': False}, {'id': 'court', 'text': 'COURT TIME', 'on': False}], 'look': '시간·승패까지', 'input': '셔틀릭스'}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 안에 sticky 무대(.sc__stage) · position sticky · top 0",
+     "detail": "{'stage': True, 'pos': 'sticky', 'top': '0px'}"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 인증 탭: 대회용 프리셋 5종만 (우승 인증·입상 기념·대회 완주·첫 대회 도전·함께 뛴 대회)",
+     "detail": "['우승 인증', '입상 기념', '대회 완주', '첫 대회 도전', '함께 뛴 대회']"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 탭에 오늘 운동 프리셋 없음 (민턴기록·민턴성장기·셔틀릭스·오늘도, 배드민턴·COURT TIME)",
+     "detail": "우승 인증"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 기본 제목 = 우승 인증 · 첫 칩 켜짐",
+     "detail": "{'input': '우승 인증', 'chips': [{'id': 'win', 'text': '우승 인증', 'on': True}, {'id': 'award', 'text': '입상 기념', 'on': False}, {'id': 'finish', 'text': '대회 완주', 'on': False}, {'id': 'debut', 'text': '첫 대회 도전', 'on': False}, {'id': 'duo', 'text': '함께 뛴 대회', 'on': False}]}"
+    },
+    {
+     "ok": true,
+     "name": "① 숫자 표시 옆 설명 = 성적·종목까지 (대회 탭)",
+     "detail": "성적·종목까지"
+    },
+    {
+     "ok": true,
+     "name": "① 숫자 표시 툴팁도 대회 기준 (성적·종목)",
+     "detail": "[{'id': 'show', 'title': '성적·종목', 'on': True}, {'id': 'hide', 'title': '감성만', 'on': False}]"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 탭 숫자 숨기기 설명 = 사진·대회명·한 줄만",
+     "detail": "사진·대회명·한 줄만"
+    },
+    {
+     "ok": true,
+     "name": "① 입상 기념 칩 클릭 → 제목·미리보기 요약에 반영",
+     "detail": "{'phraseComp': '입상 기념', 'input': '입상 기념', 'summary': '입상 기념 / 오늘의 대회 / 우승 / 12/22 (화) / 매거진 · 피드 4:5 · 나이트'}"
+    },
+    {
+     "ok": true,
+     "name": "② 스크롤 후 미리보기가 본문 위에 붙어 있다 (is-stuck · 무대 상단 = 본문 내용 상단)",
+     "detail": "{'stuck': True, 'bodyTop': 173, 'stickLine': 189, 'stageTopPx': 189, 'stageBottomPx': 464, 'scrollTop': 295, 'canvasH': 219, 'stageH': 276}"
+    },
+    {
+     "ok": true,
+     "name": "② 붙은 미리보기가 화면 안에 보인다 (위·아래 모두 본문 안)",
+     "detail": "{'stageTopPx': 189, 'stageBottomPx': 464, 'bodyBottom': 844, 'vh': 844}"
+    },
+    {
+     "ok": true,
+     "name": "① 가로 넘침 0 (대회 인증 프리셋 화면)",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "② 맨 아래(도발 멘트·카드 색)까지 내려도 미리보기 sticky 유지",
+     "detail": "{'stuck': True, 'scrollTop': 1960, 'bodyTop': 172, 'stickLine': 188, 'stageTopPx': 188}"
+    },
+    {
+     "ok": true,
+     "name": "② 붙으면 미리보기가 조금 작아져 옵션 자리를 남긴다 (26dvh·최소 170px)",
+     "detail": "{'canvasH': 219, 'limit': 219.4}"
+    },
+    {
+     "ok": true,
+     "name": "② 미리보기와 저장 버튼이 겹치지 않는다 (무대 아래 ≤ 저장 버튼 위)",
+     "detail": "{'stageBottom': 464, 'saveTop': 776}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 본문 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "② 카드 색을 눌러도 미리보기 sticky 유지 · 팔레트 반영",
+     "detail": "{'pal': {'palette': 'gold', 'pressed': 'true'}, 'stuck': True, 'stageTop': 188, 'stickLine': 188}"
+    },
+    {
+     "ok": true,
+     "name": "② 가로 넘침 0 (하단 옵션 화면)",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "공유 카드 시트가 닫힌다",
+     "detail": ""
+    },
+    {
+     "ok": true,
+     "name": "③ 초보자 가이드 패널이 열린다",
+     "detail": "{'open': True, 'title': '🏸 처음이라면', 'tab': '튜토리얼', 'w': 390, 'h': 844, 'noScroll': True}"
+    },
+    {
+     "ok": true,
+     "name": "③ Esc 키로 초보자 가이드가 닫힌다 (#beginnerPanel 제거 · no-scroll 해제)",
+     "detail": "{'panel': False, 'noScroll': False, 'open': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 용어 사전 검색칸에 입력할 수 있다",
+     "detail": "True"
+    },
+    {
+     "ok": true,
+     "name": "③ 검색칸에 커서가 있어도 Esc 로 닫힌다",
+     "detail": "{'panel': False, 'open': False, 'noScroll': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 체육관 지도: 12/10 지난 모집은 활성 0건 · 접힌 지난 모집 1건으로 분리",
+     "detail": "{'open': True, 'sum': '반경 5km 안 모집 0건 · 지난 모집 1건', 'hasPast': True, 'pastOpen': True, 'pastSummary': '지난 모집 1건', 'pastCount': 1, 'pastCardText': ['나래울 배드민턴장 약 0.1 km 종료 12/10(목) 19:00~21:00 급수 C조 · 4명 · 1/4 12월 10일 목요일 저녁 같이 치실 분 구해요 종료 '], 'pastPills': [['종료']], 'pastEndedBtn': [True], 'activeCount': 0, 'naraeulFound'"
+    },
+    {
+     "ok": true,
+     "name": "③ 지난 모집 카드: 종료 배지 + 끝난 모집 표시, 나래울 구장 카드에 모집 배지 없음",
+     "detail": "{'open': True, 'sum': '반경 5km 안 모집 0건 · 지난 모집 1건', 'hasPast': True, 'pastOpen': True, 'pastSummary': '지난 모집 1건', 'pastCount': 1, 'pastCardText': ['나래울 배드민턴장 약 0.1 km 종료 12/10(목) 19:00~21:00 급수 C조 · 4명 · 1/4 12월 10일 목요일 저녁 같이 치실 분 구해요 종료 '], 'pastPills': [['종료']], 'pastEndedBtn': [True], 'activeCount': 0, 'naraeulFound'"
+    },
+    {
+     "ok": true,
+     "name": "① 공유 카드 시트가 열린다",
+     "detail": "인스타 공유 카드"
+    },
+    {
+     "ok": true,
+     "name": "① 오늘 운동 탭: 오늘 프리셋 5종 그대로 · 설명 시간·승패까지",
+     "detail": "{'chips': [{'id': 'mintern', 'text': '셔틀릭스', 'on': True}, {'id': 'today', 'text': '오늘도, 배드민턴', 'on': False}, {'id': 'record', 'text': '민턴기록', 'on': False}, {'id': 'growth', 'text': '민턴성장기', 'on': False}, {'id': 'court', 'text': 'COURT TIME', 'on': False}], 'look': '시간·승패까지', 'input': '셔틀릭스'}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 안에 sticky 무대(.sc__stage) · position sticky · top 0",
+     "detail": "{'stage': True, 'pos': 'sticky', 'top': '0px'}"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 인증 탭: 대회용 프리셋 5종만 (우승 인증·입상 기념·대회 완주·첫 대회 도전·함께 뛴 대회)",
+     "detail": "['우승 인증', '입상 기념', '대회 완주', '첫 대회 도전', '함께 뛴 대회']"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 탭에 오늘 운동 프리셋 없음 (민턴기록·민턴성장기·셔틀릭스·오늘도, 배드민턴·COURT TIME)",
+     "detail": "우승 인증"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 기본 제목 = 우승 인증 · 첫 칩 켜짐",
+     "detail": "{'input': '우승 인증', 'chips': [{'id': 'win', 'text': '우승 인증', 'on': True}, {'id': 'award', 'text': '입상 기념', 'on': False}, {'id': 'finish', 'text': '대회 완주', 'on': False}, {'id': 'debut', 'text': '첫 대회 도전', 'on': False}, {'id': 'duo', 'text': '함께 뛴 대회', 'on': False}]}"
+    },
+    {
+     "ok": true,
+     "name": "① 숫자 표시 옆 설명 = 성적·종목까지 (대회 탭)",
+     "detail": "성적·종목까지"
+    },
+    {
+     "ok": true,
+     "name": "① 숫자 표시 툴팁도 대회 기준 (성적·종목)",
+     "detail": "[{'id': 'show', 'title': '성적·종목', 'on': True}, {'id': 'hide', 'title': '감성만', 'on': False}]"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 탭 숫자 숨기기 설명 = 사진·대회명·한 줄만",
+     "detail": "사진·대회명·한 줄만"
+    },
+    {
+     "ok": true,
+     "name": "① 입상 기념 칩 클릭 → 제목·미리보기 요약에 반영",
+     "detail": "{'phraseComp': '입상 기념', 'input': '입상 기념', 'summary': '입상 기념 / 오늘의 대회 / 우승 / 12/22 (화) / 매거진 · 피드 4:5 · 나이트'}"
+    },
+    {
+     "ok": true,
+     "name": "② 스크롤 후 미리보기가 본문 위에 붙어 있다 (is-stuck · 무대 상단 = 본문 내용 상단)",
+     "detail": "{'stuck': True, 'bodyTop': 139, 'stickLine': 155, 'stageTopPx': 155, 'stageBottomPx': 396, 'scrollTop': 317, 'canvasH': 170, 'stageH': 241}"
+    },
+    {
+     "ok": true,
+     "name": "② 붙은 미리보기가 화면 안에 보인다 (위·아래 모두 본문 안)",
+     "detail": "{'stageTopPx': 155, 'stageBottomPx': 396, 'bodyBottom': 568, 'vh': 568}"
+    },
+    {
+     "ok": true,
+     "name": "① 가로 넘침 0 (대회 인증 프리셋 화면)",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "② 맨 아래(도발 멘트·카드 색)까지 내려도 미리보기 sticky 유지",
+     "detail": "{'stuck': True, 'scrollTop': 2250, 'bodyTop': 139, 'stickLine': 155, 'stageTopPx': 155}"
+    },
+    {
+     "ok": true,
+     "name": "② 붙으면 미리보기가 조금 작아져 옵션 자리를 남긴다 (26dvh·최소 170px)",
+     "detail": "{'canvasH': 170, 'limit': 170}"
+    },
+    {
+     "ok": true,
+     "name": "② 미리보기와 저장 버튼이 겹치지 않는다 (무대 아래 ≤ 저장 버튼 위)",
+     "detail": "{'stageBottom': 396, 'saveTop': 500}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 본문 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "② 카드 색을 눌러도 미리보기 sticky 유지 · 팔레트 반영",
+     "detail": "{'pal': {'palette': 'gold', 'pressed': 'true'}, 'stuck': True, 'stageTop': 155, 'stickLine': 155}"
+    },
+    {
+     "ok": true,
+     "name": "② 가로 넘침 0 (하단 옵션 화면)",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "공유 카드 시트가 닫힌다",
+     "detail": ""
+    },
+    {
+     "ok": true,
+     "name": "③ 초보자 가이드 패널이 열린다",
+     "detail": "{'open': True, 'title': '🏸 처음이라면', 'tab': '튜토리얼', 'w': 320, 'h': 568, 'noScroll': True}"
+    },
+    {
+     "ok": true,
+     "name": "③ Esc 키로 초보자 가이드가 닫힌다 (#beginnerPanel 제거 · no-scroll 해제)",
+     "detail": "{'panel': False, 'noScroll': False, 'open': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 용어 사전 검색칸에 입력할 수 있다",
+     "detail": "True"
+    },
+    {
+     "ok": true,
+     "name": "③ 검색칸에 커서가 있어도 Esc 로 닫힌다",
+     "detail": "{'panel': False, 'open': False, 'noScroll': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 체육관 지도: 12/10 지난 모집은 활성 0건 · 접힌 지난 모집 1건으로 분리",
+     "detail": "{'open': True, 'sum': '반경 5km 안 모집 0건 · 지난 모집 1건', 'hasPast': True, 'pastOpen': True, 'pastSummary': '지난 모집 1건', 'pastCount': 1, 'pastCardText': ['나래울 배드민턴장 약 0.1 km 종료 12/10(목) 19:00~21:00 급수 C조 · 4명 · 1/4 12월 10일 목요일 저녁 같이 치실 분 구해요 종료 '], 'pastPills': [['종료']], 'pastEndedBtn': [True], 'activeCount': 0, 'naraeulFound'"
+    },
+    {
+     "ok": true,
+     "name": "③ 지난 모집 카드: 종료 배지 + 끝난 모집 표시, 나래울 구장 카드에 모집 배지 없음",
+     "detail": "{'open': True, 'sum': '반경 5km 안 모집 0건 · 지난 모집 1건', 'hasPast': True, 'pastOpen': True, 'pastSummary': '지난 모집 1건', 'pastCount': 1, 'pastCardText': ['나래울 배드민턴장 약 0.1 km 종료 12/10(목) 19:00~21:00 급수 C조 · 4명 · 1/4 12월 10일 목요일 저녁 같이 치실 분 구해요 종료 '], 'pastPills': [['종료']], 'pastEndedBtn': [True], 'activeCount': 0, 'naraeulFound'"
+    },
+    {
+     "ok": true,
+     "name": "① 공유 카드 시트가 열린다",
+     "detail": "인스타 공유 카드"
+    },
+    {
+     "ok": true,
+     "name": "① 오늘 운동 탭: 오늘 프리셋 5종 그대로 · 설명 시간·승패까지",
+     "detail": "{'chips': [{'id': 'mintern', 'text': '셔틀릭스', 'on': True}, {'id': 'today', 'text': '오늘도, 배드민턴', 'on': False}, {'id': 'record', 'text': '민턴기록', 'on': False}, {'id': 'growth', 'text': '민턴성장기', 'on': False}, {'id': 'court', 'text': 'COURT TIME', 'on': False}], 'look': '시간·승패까지', 'input': '셔틀릭스'}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 안에 sticky 무대(.sc__stage) · position sticky · top 0",
+     "detail": "{'stage': True, 'pos': 'sticky', 'top': '0px'}"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 인증 탭: 대회용 프리셋 5종만 (우승 인증·입상 기념·대회 완주·첫 대회 도전·함께 뛴 대회)",
+     "detail": "['우승 인증', '입상 기념', '대회 완주', '첫 대회 도전', '함께 뛴 대회']"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 탭에 오늘 운동 프리셋 없음 (민턴기록·민턴성장기·셔틀릭스·오늘도, 배드민턴·COURT TIME)",
+     "detail": "우승 인증"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 기본 제목 = 우승 인증 · 첫 칩 켜짐",
+     "detail": "{'input': '우승 인증', 'chips': [{'id': 'win', 'text': '우승 인증', 'on': True}, {'id': 'award', 'text': '입상 기념', 'on': False}, {'id': 'finish', 'text': '대회 완주', 'on': False}, {'id': 'debut', 'text': '첫 대회 도전', 'on': False}, {'id': 'duo', 'text': '함께 뛴 대회', 'on': False}]}"
+    },
+    {
+     "ok": true,
+     "name": "① 숫자 표시 옆 설명 = 성적·종목까지 (대회 탭)",
+     "detail": "성적·종목까지"
+    },
+    {
+     "ok": true,
+     "name": "① 숫자 표시 툴팁도 대회 기준 (성적·종목)",
+     "detail": "[{'id': 'show', 'title': '성적·종목', 'on': True}, {'id': 'hide', 'title': '감성만', 'on': False}]"
+    },
+    {
+     "ok": true,
+     "name": "① 대회 탭 숫자 숨기기 설명 = 사진·대회명·한 줄만",
+     "detail": "사진·대회명·한 줄만"
+    },
+    {
+     "ok": true,
+     "name": "① 입상 기념 칩 클릭 → 제목·미리보기 요약에 반영",
+     "detail": "{'phraseComp': '입상 기념', 'input': '입상 기념', 'summary': '입상 기념 / 오늘의 대회 / 우승 / 12/22 (화) / 매거진 · 피드 4:5 · 나이트'}"
+    },
+    {
+     "ok": true,
+     "name": "② 스크롤 후 미리보기가 본문 위에 붙어 있다 (is-stuck · 무대 상단 = 본문 내용 상단)",
+     "detail": "{'stuck': True, 'bodyTop': 179, 'stickLine': 195, 'stageTopPx': 195, 'stageBottomPx': 486, 'scrollTop': 302, 'canvasH': 234, 'stageH': 290}"
+    },
+    {
+     "ok": true,
+     "name": "② 붙은 미리보기가 화면 안에 보인다 (위·아래 모두 본문 안)",
+     "detail": "{'stageTopPx': 195, 'stageBottomPx': 486, 'bodyBottom': 900, 'vh': 900}"
+    },
+    {
+     "ok": true,
+     "name": "① 가로 넘침 0 (대회 인증 프리셋 화면)",
+     "detail": "{'scrollW': 1280, 'clientW': 1280, 'over': [], 'innerW': 1280}"
+    },
+    {
+     "ok": true,
+     "name": "② 맨 아래(도발 멘트·카드 색)까지 내려도 미리보기 sticky 유지",
+     "detail": "{'stuck': True, 'scrollTop': 1803, 'bodyTop': 179, 'stickLine': 195, 'stageTopPx': 195}"
+    },
+    {
+     "ok": true,
+     "name": "② 붙으면 미리보기가 조금 작아져 옵션 자리를 남긴다 (26dvh·최소 170px)",
+     "detail": "{'canvasH': 234, 'limit': 234.0}"
+    },
+    {
+     "ok": true,
+     "name": "② 미리보기와 저장 버튼이 겹치지 않는다 (무대 아래 ≤ 저장 버튼 위)",
+     "detail": "{'stageBottom': 485, 'saveTop': 826}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 본문 가로 넘침 0",
+     "detail": "{'scrollW': 460, 'clientW': 460}"
+    },
+    {
+     "ok": true,
+     "name": "② 카드 색을 눌러도 미리보기 sticky 유지 · 팔레트 반영",
+     "detail": "{'pal': {'palette': 'gold', 'pressed': 'true'}, 'stuck': True, 'stageTop': 195, 'stickLine': 195}"
+    },
+    {
+     "ok": true,
+     "name": "② 가로 넘침 0 (하단 옵션 화면)",
+     "detail": "{'scrollW': 1280, 'clientW': 1280, 'over': [], 'innerW': 1280}"
+    },
+    {
+     "ok": true,
+     "name": "공유 카드 시트가 닫힌다",
+     "detail": ""
+    },
+    {
+     "ok": true,
+     "name": "③ 초보자 가이드 패널이 열린다",
+     "detail": "{'open': True, 'title': '🏸 처음이라면', 'tab': '튜토리얼', 'w': 760, 'h': 583, 'noScroll': True}"
+    },
+    {
+     "ok": true,
+     "name": "③ Esc 키로 초보자 가이드가 닫힌다 (#beginnerPanel 제거 · no-scroll 해제)",
+     "detail": "{'panel': False, 'noScroll': False, 'open': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 용어 사전 검색칸에 입력할 수 있다",
+     "detail": "True"
+    },
+    {
+     "ok": true,
+     "name": "③ 검색칸에 커서가 있어도 Esc 로 닫힌다",
+     "detail": "{'panel': False, 'open': False, 'noScroll': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 체육관 지도: 12/10 지난 모집은 활성 0건 · 접힌 지난 모집 1건으로 분리",
+     "detail": "{'open': True, 'sum': '반경 5km 안 모집 0건 · 지난 모집 1건', 'hasPast': True, 'pastOpen': True, 'pastSummary': '지난 모집 1건', 'pastCount': 1, 'pastCardText': ['나래울 배드민턴장 약 0.1 km 종료 12/10(목) 19:00~21:00 급수 C조 · 4명 · 1/4 12월 10일 목요일 저녁 같이 치실 분 구해요 종료 '], 'pastPills': [['종료']], 'pastEndedBtn': [True], 'activeCount': 0, 'naraeulFound'"
+    },
+    {
+     "ok": true,
+     "name": "③ 지난 모집 카드: 종료 배지 + 끝난 모집 표시, 나래울 구장 카드에 모집 배지 없음",
+     "detail": "{'open': True, 'sum': '반경 5km 안 모집 0건 · 지난 모집 1건', 'hasPast': True, 'pastOpen': True, 'pastSummary': '지난 모집 1건', 'pastCount': 1, 'pastCardText': ['나래울 배드민턴장 약 0.1 km 종료 12/10(목) 19:00~21:00 급수 C조 · 4명 · 1/4 12월 10일 목요일 저녁 같이 치실 분 구해요 종료 '], 'pastPills': [['종료']], 'pastEndedBtn': [True], 'activeCount': 0, 'naraeulFound'"
+    }
+   ]
+  },
+  {
+   "name": "12/21 저녁 — 채팅 ✕·오늘 약점 상단·시간 미입력·후기 숨김",
+   "total": 36,
+   "passed": 36,
+   "failed": 0,
+   "consoleErrors": 0,
+   "pageErrors": 0,
+   "cspViolations": 0,
+   "checks": [
+    {
+     "ok": true,
+     "name": "① 대화방 헤더에 ✕ 채팅 닫기 하나",
+     "detail": "{'found': True, 'hidden': False, 'headText': '🦊 셔틀버스 C조 · 친구 오래된 대화', 'closeCount': 1, 'closeInHeader': True, 'closeLabel': '채팅 닫기', 'closeTitle': '채팅 닫기', 'back': True, 'closeLeft': 342, 'closeRight': 376, 'closeTop': 72, 'closeBottom': 106, 'safetyRight': 332, 'backLeft': 14, 'headScrollW': 390, '"
+    },
+    {
+     "ok": true,
+     "name": "① ✕ 는 헤더 오른쪽 끝(화면 안) — 대화 목록 버튼은 왼쪽 그대로",
+     "detail": "{'found': True, 'hidden': False, 'headText': '🦊 셔틀버스 C조 · 친구 오래된 대화', 'closeCount': 1, 'closeInHeader': True, 'closeLabel': '채팅 닫기', 'closeTitle': '채팅 닫기', 'back': True, 'closeLeft': 342, 'closeRight': 376, 'closeTop': 72, 'closeBottom': 106, 'safetyRight': 332, 'backLeft': 14, 'headScrollW': 390, '"
+    },
+    {
+     "ok": true,
+     "name": "① 헤더 가로 넘침 없음",
+     "detail": "{'found': True, 'hidden': False, 'headText': '🦊 셔틀버스 C조 · 친구 오래된 대화', 'closeCount': 1, 'closeInHeader': True, 'closeLabel': '채팅 닫기', 'closeTitle': '채팅 닫기', 'back': True, 'closeLeft': 342, 'closeRight': 376, 'closeTop': 72, 'closeBottom': 106, 'safetyRight': 332, 'backLeft': 14, 'headScrollW': 390, '"
+    },
+    {
+     "ok": true,
+     "name": "① 지난 약속: 지난 약속 카드 · 답을 받지 못한 채 지났어요 · 답 버튼 없음",
+     "detail": "{'text': '🦊 셔틀버스 C조 · 친구 오래된 대화 12월 10일 (목) 오늘 저녁 7시에 나래울에서 한 게임 어떠세요? 12/10 06:04 📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요 12/10 06:04 📅 약속 잡기', 'mannerCount': 0, 'hasMannerWord': False, 'pastCard': 1, 'aptText': '📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요', 'aptBtns': 0, 'm"
+    },
+    {
+     "ok": true,
+     "name": "③ 상대 답장 없는 방 — 평가 바 없음(같이 친 경기 어땠어요? 없음)",
+     "detail": "{'text': '🦊 셔틀버스 C조 · 친구 오래된 대화 12월 10일 (목) 오늘 저녁 7시에 나래울에서 한 게임 어떠세요? 12/10 06:04 📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요 12/10 06:04 📅 약속 잡기', 'mannerCount': 0, 'hasMannerWord': False, 'pastCard': 1, 'aptText': '📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요', 'aptBtns': 0, 'm"
+    },
+    {
+     "ok": true,
+     "name": "① 방 안 대화: 내 인사 + 약속 카드 두 건 그대로",
+     "detail": "{'text': '🦊 셔틀버스 C조 · 친구 오래된 대화 12월 10일 (목) 오늘 저녁 7시에 나래울에서 한 게임 어떠세요? 12/10 06:04 📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요 12/10 06:04 📅 약속 잡기', 'mannerCount': 0, 'hasMannerWord': False, 'pastCard': 1, 'aptText': '📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요', 'aptBtns': 0, 'm"
+    },
+    {
+     "ok": true,
+     "name": "① 대화방 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "① ✕ 를 누르면 대화 목록을 거치지 않고 서랍이 바로 닫힌다",
+     "detail": "{'dmHidden': True, 'chatOpen': False, 'chatRoom': None}"
+    },
+    {
+     "ok": true,
+     "name": "② 컨디션 5~6 · 약점 수비 선택(운동 시간은 비움)",
+     "detail": "{'cond': 6, 'weakness': ['수비'], 'minutes': None, 'intensity': None, 'saveDisabled': False}"
+    },
+    {
+     "ok": true,
+     "name": "② 저장 후 분석: 오늘 약점 수비 → 스매시 수비 weak",
+     "detail": "{'hasAnalysis': True, 'records': 7, 'zone': 'missing', 'ratio': 0, 'todayWeak': ['수비'], 'smash': {'level': 'weak', 'why': ['약점 수비']}, 'latest': {'date': '2026-12-22', 'cond': 6, 'minutes': None, 'weakness': ['수비']}}"
+    },
+    {
+     "ok": true,
+     "name": "② 부하: 오늘 시간 미입력 → zone missing · ratio 0",
+     "detail": "{'hasAnalysis': True, 'records': 7, 'zone': 'missing', 'ratio': 0, 'todayWeak': ['수비'], 'smash': {'level': 'weak', 'why': ['약점 수비']}, 'latest': {'date': '2026-12-22', 'cond': 6, 'minutes': None, 'weakness': ['수비']}}"
+    },
+    {
+     "ok": true,
+     "name": "② 자세히 보기 열림 · 동작·드릴 점검 소제목 있음",
+     "detail": "['동작·드릴 점검 13개', '부하 점검']"
+    },
+    {
+     "ok": true,
+     "name": "② 동작·드릴 첫 카드가 스매시 수비(weak)",
+     "detail": "['smash-defense:weak', 'smash-point:weak', 'landing:weak', 'pushoff:footwork', 'backhand:weak', 'lunge:weak', 'rotation:복식', 'net-grip:weak', 'drive-backhand:doubles', 'knee-patellar:prevent', 'hip-groin:prevent']"
+    },
+    {
+     "ok": true,
+     "name": "② 요약 앞머리에도 스매시 수비",
+     "detail": "진단 6 · 동작·드릴 13 · 스매시 수비 · 스매시 타점 · 착지 발끝 외 10개"
+    },
+    {
+     "ok": true,
+     "name": "② 부하 점검: 최근 7일 부하 · 시간 미입력 (0배·적음 없음)",
+     "detail": "최근 7일 부하 · 시간 미입력 운동 시간(분)을 적으면 최근 7일 부하를 직전 4주 평균과 비교해 계산해 드려요. 지금은 운동 시간이 비어 있어 부하를 계산하지 않았어요."
+    },
+    {
+     "ok": true,
+     "name": "② 스매시 수비 카드는 동작·드릴 소제목 바로 다음",
+     "detail": "{'ok': True, 'headingBottom': 1520, 'cardTop': 1530, 'cardHeight': 161}"
+    },
+    {
+     "ok": true,
+     "name": "② 자세히 보기 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "② 부하 점검 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "① 대화방 헤더에 ✕ 채팅 닫기 하나",
+     "detail": "{'found': True, 'hidden': False, 'headText': '🦊 셔틀버스 C조 · 친구 오래된 대화', 'closeCount': 1, 'closeInHeader': True, 'closeLabel': '채팅 닫기', 'closeTitle': '채팅 닫기', 'back': True, 'closeLeft': 272, 'closeRight': 306, 'closeTop': 82, 'closeBottom': 116, 'safetyRight': 262, 'backLeft': 14, 'headScrollW': 320, '"
+    },
+    {
+     "ok": true,
+     "name": "① ✕ 는 헤더 오른쪽 끝(화면 안) — 대화 목록 버튼은 왼쪽 그대로",
+     "detail": "{'found': True, 'hidden': False, 'headText': '🦊 셔틀버스 C조 · 친구 오래된 대화', 'closeCount': 1, 'closeInHeader': True, 'closeLabel': '채팅 닫기', 'closeTitle': '채팅 닫기', 'back': True, 'closeLeft': 272, 'closeRight': 306, 'closeTop': 82, 'closeBottom': 116, 'safetyRight': 262, 'backLeft': 14, 'headScrollW': 320, '"
+    },
+    {
+     "ok": true,
+     "name": "① 헤더 가로 넘침 없음",
+     "detail": "{'found': True, 'hidden': False, 'headText': '🦊 셔틀버스 C조 · 친구 오래된 대화', 'closeCount': 1, 'closeInHeader': True, 'closeLabel': '채팅 닫기', 'closeTitle': '채팅 닫기', 'back': True, 'closeLeft': 272, 'closeRight': 306, 'closeTop': 82, 'closeBottom': 116, 'safetyRight': 262, 'backLeft': 14, 'headScrollW': 320, '"
+    },
+    {
+     "ok": true,
+     "name": "① 지난 약속: 지난 약속 카드 · 답을 받지 못한 채 지났어요 · 답 버튼 없음",
+     "detail": "{'text': '🦊 셔틀버스 C조 · 친구 오래된 대화 12월 10일 (목) 오늘 저녁 7시에 나래울에서 한 게임 어떠세요? 12/10 06:04 📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요 12/10 06:04 📅 약속 잡기', 'mannerCount': 0, 'hasMannerWord': False, 'pastCard': 1, 'aptText': '📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요', 'aptBtns': 0, 'm"
+    },
+    {
+     "ok": true,
+     "name": "③ 상대 답장 없는 방 — 평가 바 없음(같이 친 경기 어땠어요? 없음)",
+     "detail": "{'text': '🦊 셔틀버스 C조 · 친구 오래된 대화 12월 10일 (목) 오늘 저녁 7시에 나래울에서 한 게임 어떠세요? 12/10 06:04 📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요 12/10 06:04 📅 약속 잡기', 'mannerCount': 0, 'hasMannerWord': False, 'pastCard': 1, 'aptText': '📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요', 'aptBtns': 0, 'm"
+    },
+    {
+     "ok": true,
+     "name": "① 방 안 대화: 내 인사 + 약속 카드 두 건 그대로",
+     "detail": "{'text': '🦊 셔틀버스 C조 · 친구 오래된 대화 12월 10일 (목) 오늘 저녁 7시에 나래울에서 한 게임 어떠세요? 12/10 06:04 📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요 12/10 06:04 📅 약속 잡기', 'mannerCount': 0, 'hasMannerWord': False, 'pastCard': 1, 'aptText': '📅 코트 약속 나래울 12월 10일 (목) 19:00 🕘 지난 약속 답을 받지 못한 채 지났어요', 'aptBtns': 0, 'm"
+    },
+    {
+     "ok": true,
+     "name": "① 대화방 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "① ✕ 를 누르면 대화 목록을 거치지 않고 서랍이 바로 닫힌다",
+     "detail": "{'dmHidden': True, 'chatOpen': False, 'chatRoom': None}"
+    },
+    {
+     "ok": true,
+     "name": "② 컨디션 5~6 · 약점 수비 선택(운동 시간은 비움)",
+     "detail": "{'cond': 6, 'weakness': ['수비'], 'minutes': None, 'intensity': None, 'saveDisabled': False}"
+    },
+    {
+     "ok": true,
+     "name": "② 저장 후 분석: 오늘 약점 수비 → 스매시 수비 weak",
+     "detail": "{'hasAnalysis': True, 'records': 7, 'zone': 'missing', 'ratio': 0, 'todayWeak': ['수비'], 'smash': {'level': 'weak', 'why': ['약점 수비']}, 'latest': {'date': '2026-12-22', 'cond': 6, 'minutes': None, 'weakness': ['수비']}}"
+    },
+    {
+     "ok": true,
+     "name": "② 부하: 오늘 시간 미입력 → zone missing · ratio 0",
+     "detail": "{'hasAnalysis': True, 'records': 7, 'zone': 'missing', 'ratio': 0, 'todayWeak': ['수비'], 'smash': {'level': 'weak', 'why': ['약점 수비']}, 'latest': {'date': '2026-12-22', 'cond': 6, 'minutes': None, 'weakness': ['수비']}}"
+    },
+    {
+     "ok": true,
+     "name": "② 자세히 보기 열림 · 동작·드릴 점검 소제목 있음",
+     "detail": "['동작·드릴 점검 13개', '부하 점검']"
+    },
+    {
+     "ok": true,
+     "name": "② 동작·드릴 첫 카드가 스매시 수비(weak)",
+     "detail": "['smash-defense:weak', 'smash-point:weak', 'landing:weak', 'pushoff:footwork', 'backhand:weak', 'lunge:weak', 'rotation:복식', 'net-grip:weak', 'drive-backhand:doubles', 'knee-patellar:prevent', 'hip-groin:prevent']"
+    },
+    {
+     "ok": true,
+     "name": "② 요약 앞머리에도 스매시 수비",
+     "detail": "진단 6 · 동작·드릴 13 · 스매시 수비 · 스매시 타점 · 착지 발끝 외 10개"
+    },
+    {
+     "ok": true,
+     "name": "② 부하 점검: 최근 7일 부하 · 시간 미입력 (0배·적음 없음)",
+     "detail": "최근 7일 부하 · 시간 미입력 운동 시간(분)을 적으면 최근 7일 부하를 직전 4주 평균과 비교해 계산해 드려요. 지금은 운동 시간이 비어 있어 부하를 계산하지 않았어요."
+    },
+    {
+     "ok": true,
+     "name": "② 스매시 수비 카드는 동작·드릴 소제목 바로 다음",
+     "detail": "{'ok': True, 'headingBottom': 1710, 'cardTop': 1720, 'cardHeight': 177}"
+    },
+    {
+     "ok": true,
+     "name": "② 자세히 보기 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "② 부하 점검 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    }
+   ]
+  },
+  {
+   "name": "12/22 아침 — 옛 일지 한 줄·프레임 접기·MY 유형 기본값",
+   "total": 36,
+   "passed": 36,
+   "failed": 0,
+   "consoleErrors": 0,
+   "pageErrors": 0,
+   "cspViolations": 0,
+   "checks": [
+    {
+     "ok": true,
+     "name": "① 옛 일지 공유 글이 \"12/3 컨디션 6/10 · 아픈 곳 무릎\"으로 보인다",
+     "detail": "{'found': True, 'text': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'html': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'glued': False, 'br': False}"
+    },
+    {
+     "ok": true,
+     "name": "① 줄바꿈(<br>) 없이 한 줄이고 \"12/3컨디션\" 붙은 글자가 없다",
+     "detail": "{'found': True, 'text': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'html': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'glued': False, 'br': False}"
+    },
+    {
+     "ok": true,
+     "name": "① 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "② 프레임 탭: 처음엔 6종만 보이고 펼치기 단추가 있다",
+     "detail": "{'count': 6, 'more': '프레임 18종 모두 보기 · 12종 더 보기 ▾', 'expanded': 'false', 'gridH': 249, 'moreTop': 654, 'setTop': 729, 'gapToSet': 35, 'ids': ['matte', 'carbon', 'white', 'navy', 'red', 'onyx']}"
+    },
+    {
+     "ok": true,
+     "name": "② 조합 도감(.rkset)이 접힌 목록 아래 가까이 있다",
+     "detail": "{'count': 6, 'more': '프레임 18종 모두 보기 · 12종 더 보기 ▾', 'expanded': 'false', 'gridH': 249, 'moreTop': 654, 'setTop': 729, 'gapToSet': 35, 'ids': ['matte', 'carbon', 'white', 'navy', 'red', 'onyx']}"
+    },
+    {
+     "ok": true,
+     "name": "② 펼치면 18종 모두 보이고 [프레임 접기]로 바뀐다",
+     "detail": "{'count': 18, 'more': '프레임 접기 · 6종만 보기 ▴', 'expanded': 'true', 'last': 'celestia'}"
+    },
+    {
+     "ok": true,
+     "name": "② 다시 누르면 6종으로 접힌다",
+     "detail": "{'count': 6}"
+    },
+    {
+     "ok": true,
+     "name": "② 거트 탭은 16종 그대로·접기 단추 없음",
+     "detail": "{'count': 16, 'more': False}"
+    },
+    {
+     "ok": true,
+     "name": "② 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "③ 내 유형은 동호인",
+     "detail": "{'role': '동호인', 'pro': 'true', 'rtn': 'true', 'notes': ['동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기', '동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기'], 'reset': True, 'roleBottom': 694, 'rtnTop': 710, 'vh': 844}"
+    },
+    {
+     "ok": true,
+     "name": "③ 직접 켜 둔 저장 설정은 그대로 켬으로 보인다",
+     "detail": "{'role': '동호인', 'pro': 'true', 'rtn': 'true', 'notes': ['동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기', '동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기'], 'reset': True, 'roleBottom': 694, 'rtnTop': 710, 'vh': 844}"
+    },
+    {
+     "ok": true,
+     "name": "③ 유형 기본값과 다르다는 안내 + 되돌리기 단추가 붙는다",
+     "detail": "{'role': '동호인', 'pro': 'true', 'rtn': 'true', 'notes': ['동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기', '동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기'], 'reset': True, 'roleBottom': 694, 'rtnTop': 710, 'vh': 844}"
+    },
+    {
+     "ok": true,
+     "name": "③ 되돌리면 두 스위치가 꺼지고 안내가 사라진다",
+     "detail": "{'pro': 'false', 'rtn': 'false', 'notes': 0}"
+    },
+    {
+     "ok": true,
+     "name": "③ 되돌린 동호인 일지 첫 화면: 루틴 카드·7대 훈련 없음 (일지 입력은 그대로)",
+     "detail": "{'routine': False, 'pro': False, 'form': True, 'ask': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "③ 저장 설정 없는 동호인(유형 기본값): 일지 첫 화면에 루틴·7대 훈련 없음",
+     "detail": "{'routine': False, 'pro': False, 'ask': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 저장 설정 없는 동호인 MY: 두 스위치 꺼짐 · 안내 줄 없음",
+     "detail": "{'pro': 'false', 'rtn': 'false', 'notes': 0}"
+    },
+    {
+     "ok": true,
+     "name": "③ MY 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "① 옛 일지 공유 글이 \"12/3 컨디션 6/10 · 아픈 곳 무릎\"으로 보인다",
+     "detail": "{'found': True, 'text': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'html': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'glued': False, 'br': False}"
+    },
+    {
+     "ok": true,
+     "name": "① 줄바꿈(<br>) 없이 한 줄이고 \"12/3컨디션\" 붙은 글자가 없다",
+     "detail": "{'found': True, 'text': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'html': '12/3 컨디션 6/10 · 아픈 곳 무릎', 'glued': False, 'br': False}"
+    },
+    {
+     "ok": true,
+     "name": "① 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "② 프레임 탭: 처음엔 6종만 보이고 펼치기 단추가 있다",
+     "detail": "{'count': 6, 'more': '프레임 18종 모두 보기 · 12종 더 보기 ▾', 'expanded': 'false', 'gridH': 249, 'moreTop': 621, 'setTop': 696, 'gapToSet': 35, 'ids': ['matte', 'carbon', 'white', 'navy', 'red', 'onyx']}"
+    },
+    {
+     "ok": true,
+     "name": "② 조합 도감(.rkset)이 접힌 목록 아래 가까이 있다",
+     "detail": "{'count': 6, 'more': '프레임 18종 모두 보기 · 12종 더 보기 ▾', 'expanded': 'false', 'gridH': 249, 'moreTop': 621, 'setTop': 696, 'gapToSet': 35, 'ids': ['matte', 'carbon', 'white', 'navy', 'red', 'onyx']}"
+    },
+    {
+     "ok": true,
+     "name": "② 펼치면 18종 모두 보이고 [프레임 접기]로 바뀐다",
+     "detail": "{'count': 18, 'more': '프레임 접기 · 6종만 보기 ▴', 'expanded': 'true', 'last': 'celestia'}"
+    },
+    {
+     "ok": true,
+     "name": "② 다시 누르면 6종으로 접힌다",
+     "detail": "{'count': 6}"
+    },
+    {
+     "ok": true,
+     "name": "② 거트 탭은 16종 그대로·접기 단추 없음",
+     "detail": "{'count': 16, 'more': False}"
+    },
+    {
+     "ok": true,
+     "name": "② 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "③ 내 유형은 동호인",
+     "detail": "{'role': '동호인', 'pro': 'true', 'rtn': 'true', 'notes': ['동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기', '동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기'], 'reset': True, 'roleBottom': 712, 'rtnTop': 728, 'vh': 568}"
+    },
+    {
+     "ok": true,
+     "name": "③ 직접 켜 둔 저장 설정은 그대로 켬으로 보인다",
+     "detail": "{'role': '동호인', 'pro': 'true', 'rtn': 'true', 'notes': ['동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기', '동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기'], 'reset': True, 'roleBottom': 712, 'rtnTop': 728, 'vh': 568}"
+    },
+    {
+     "ok": true,
+     "name": "③ 유형 기본값과 다르다는 안내 + 되돌리기 단추가 붙는다",
+     "detail": "{'role': '동호인', 'pro': 'true', 'rtn': 'true', 'notes': ['동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기', '동호인 기본값은 끔이에요 · 직접 바꿔 둔 설정이에요. 동호인 기본값으로 되돌리기'], 'reset': True, 'roleBottom': 712, 'rtnTop': 728, 'vh': 568}"
+    },
+    {
+     "ok": true,
+     "name": "③ 되돌리면 두 스위치가 꺼지고 안내가 사라진다",
+     "detail": "{'pro': 'false', 'rtn': 'false', 'notes': 0}"
+    },
+    {
+     "ok": true,
+     "name": "③ 되돌린 동호인 일지 첫 화면: 루틴 카드·7대 훈련 없음 (일지 입력은 그대로)",
+     "detail": "{'routine': False, 'pro': False, 'form': True, 'ask': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "③ 저장 설정 없는 동호인(유형 기본값): 일지 첫 화면에 루틴·7대 훈련 없음",
+     "detail": "{'routine': False, 'pro': False, 'ask': False}"
+    },
+    {
+     "ok": true,
+     "name": "③ 저장 설정 없는 동호인 MY: 두 스위치 꺼짐 · 안내 줄 없음",
+     "detail": "{'pro': 'false', 'rtn': 'false', 'notes': 0}"
+    },
+    {
+     "ok": true,
+     "name": "③ MY 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    }
+   ]
+  },
+  {
+   "name": "12/22 점심 — 매칭 대화 탭·체험 코치 로그인/멘토 안내",
+   "total": 44,
+   "passed": 44,
+   "failed": 0,
+   "consoleErrors": 0,
+   "pageErrors": 0,
+   "cspViolations": 0,
+   "checks": [
+    {
+     "ok": true,
+     "name": "① 매칭 → 대화 탭에 4개 대화방(매칭·친구·내 단체방·남 단체방)",
+     "detail": "['post_1222_other', 'post_1222_mine', 'fr_1222_accept', 'mt_1222_match']"
+    },
+    {
+     "ok": true,
+     "name": "① 내가 보낸 말 미리보기 = \"나: 토요일에 쳐요\"",
+     "detail": "{'id': 'mt_1222_match', 'text': '🏸 셔틀버스 C조 매칭 나: 토요일에 쳐요 새 메시지 1개 오전 9:20 1', 'hasDel': False, 'hasPillMatch': True, 'hasPillFriend': False, 'hasN': '', 'preview': '나: 토요일에 쳐요'}"
+    },
+    {
+     "ok": true,
+     "name": "① 매칭 방 배지 = 매칭 (pill--ghost)",
+     "detail": "🏸 셔틀버스 C조 매칭 나: 토요일에 쳐요 새 메시지 1개 오전 9:20 1"
+    },
+    {
+     "ok": true,
+     "name": "① 친구 방 배지 = 친구 · 남의 말엔 \"나: \" 없음",
+     "detail": "{'id': 'fr_1222_accept', 'text': '🏸 코트메이트 B조 친구 주말 플레이 어때요? 새 메시지 1개 오전 9:40 1', 'hasDel': False, 'hasPillMatch': False, 'hasPillFriend': True, 'hasN': '', 'preview': '주말 플레이 어때요?'}"
+    },
+    {
+     "ok": true,
+     "name": "① 내가 연 단체방: 1명 · 단체 배지 · \"나: \" 접두어 · 방 삭제 버튼",
+     "detail": "{'id': 'post_1222_mine', 'text': '게스트 모집 단체방 1명 단체 나: 모집합니다! 같이 쳐요 오전 10:10', 'hasDel': True, 'hasPillMatch': False, 'hasPillFriend': False, 'hasN': '1명', 'preview': '나: 모집합니다! 같이 쳐요'}"
+    },
+    {
+     "ok": true,
+     "name": "① 남이 연 단체방: 2명 · 닉 접두어 · 방 삭제 버튼 없음",
+     "detail": "{'id': 'post_1222_other', 'text': '게스트 모집 단체방 2명 단체 셔틀버스: 주말에 같이 쳐요 새 메시지 1개 오전 10:30 1', 'hasDel': False, 'hasPillMatch': False, 'hasPillFriend': False, 'hasN': '2명', 'preview': '셔틀버스: 주말에 같이 쳐요'}"
+    },
+    {
+     "ok": true,
+     "name": "① 서랍과 대조: 같은 방 4개의 미리보기·인원·배지·삭제 버튼이 일치",
+     "detail": "{'drawer': [{'id': 'post_1222_other', 'text': '게스트 모집 단체방 2명 단체 셔틀버스: 주말에 같이 쳐요 오전 10:30 1', 'hasDel': False, 'hasPillMatch': False, 'hasPillFriend': False, 'hasN': '2명', 'preview': '셔틀버스: 주말에 같이 쳐요'}, {'id': 'post_1222_mine', 'text': '게스트 모집 단체방 1명 단체 나: 모집합니다! 같이 쳐요 오전 10:10', 'hasDel': True, 'hasPillMatch': False, '"
+    },
+    {
+     "ok": true,
+     "name": "① 매칭 → 대화 목록 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "① 방 삭제 누르면 인라인 확인 바 (모집 글도 함께 내려가고 되돌릴 수 없어요)",
+     "detail": "단체방을 삭제할까요? 모집 글도 함께 내려가고 되돌릴 수 없어요. 그대로 두기 방 삭제"
+    },
+    {
+     "ok": true,
+     "name": "① 취소하면 확인 바 닫히고 방 그대로",
+     "detail": ""
+    },
+    {
+     "ok": true,
+     "name": "① 삭제 확인하면 내 단체방이 목록에서 사라진다",
+     "detail": "['post_1222_other', 'fr_1222_accept', 'mt_1222_match']"
+    },
+    {
+     "ok": true,
+     "name": "③ 체험 모드 코치 탭: 코치 카드에 \"동호인 멘토\" 배지",
+     "detail": "🏸 네트앞여우 동호인 멘토 활동 증명됨 로그인 필요 나래울 배드민턴장 경기 화성 동탄 B조 · 복식 코치 소개 보기 피드백 요청 1:1 채팅 MY › 계정에서 로그인하면 열려요"
+    },
+    {
+     "ok": true,
+     "name": "③ 멘토 신청 경로 안내 영역이 보인다 (코치·지도자이신가요?)",
+     "detail": "코치·지도자이신가요? 체험 모드예요 · 로그인하면 멘토 신청에서 동호인 멘토·체육관 코치 등으로 신청할 수 있어요. 로그인하고 신청"
+    },
+    {
+     "ok": true,
+     "name": "③ [로그인하고 신청] 버튼이 보인다 · 기존 숨김 보조 줄은 그대로 hidden",
+     "detail": "{'btn': '로그인하고 신청', 'legacyHidden': True}"
+    },
+    {
+     "ok": true,
+     "name": "③ 상단 [로그인하기]는 그대로 1개",
+     "detail": "1"
+    },
+    {
+     "ok": true,
+     "name": "③ 코치 탭 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390, 'over': [], 'innerW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "② 코치 소개 시트가 열린다",
+     "detail": "코치 소개"
+    },
+    {
+     "ok": true,
+     "name": "② 체험 모드 안내 문구는 그대로",
+     "detail": "체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요"
+    },
+    {
+     "ok": true,
+     "name": "② 하단 [닫기] 옆에 [로그인하기] 버튼이 나란히 보인다",
+     "detail": "{'open': True, 'title': '코치 소개', 'hint': '체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요', 'closeText': '닫기', 'loginText': '로그인하기', 'closeVisible': True, 'loginVisible': True, 'sameRow': True, 'closeTop': 784, 'loginTop': 784, 'bodyScrollW': 390, 'bodyClientW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 가로 넘침 0",
+     "detail": "{'scrollW': 390, 'clientW': 390}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 [로그인하기] 누르면 시트를 닫고 로그인 화면(시작 게이트)으로",
+     "detail": "{'sheetGone': True, 'gated': True, 'startVisible': True}"
+    },
+    {
+     "ok": true,
+     "name": "③ [로그인하고 신청] 누르면 로그인 화면(시작 게이트)으로",
+     "detail": "{'gated': True, 'startText': 'SHUTTLIX 셔틀릭스 오늘 친 경기 한 줄이면, AI가 내일의 드릴과 이번 주 루틴까지 만들어 드려요. Google로 계속하기 이메일로 로그'}"
+    },
+    {
+     "ok": true,
+     "name": "① 매칭 → 대화 탭에 4개 대화방(매칭·친구·내 단체방·남 단체방)",
+     "detail": "['post_1222_other', 'post_1222_mine', 'fr_1222_accept', 'mt_1222_match']"
+    },
+    {
+     "ok": true,
+     "name": "① 내가 보낸 말 미리보기 = \"나: 토요일에 쳐요\"",
+     "detail": "{'id': 'mt_1222_match', 'text': '🏸 셔틀버스 C조 매칭 나: 토요일에 쳐요 새 메시지 1개 오전 9:20 1', 'hasDel': False, 'hasPillMatch': True, 'hasPillFriend': False, 'hasN': '', 'preview': '나: 토요일에 쳐요'}"
+    },
+    {
+     "ok": true,
+     "name": "① 매칭 방 배지 = 매칭 (pill--ghost)",
+     "detail": "🏸 셔틀버스 C조 매칭 나: 토요일에 쳐요 새 메시지 1개 오전 9:20 1"
+    },
+    {
+     "ok": true,
+     "name": "① 친구 방 배지 = 친구 · 남의 말엔 \"나: \" 없음",
+     "detail": "{'id': 'fr_1222_accept', 'text': '🏸 코트메이트 B조 친구 주말 플레이 어때요? 새 메시지 1개 오전 9:40 1', 'hasDel': False, 'hasPillMatch': False, 'hasPillFriend': True, 'hasN': '', 'preview': '주말 플레이 어때요?'}"
+    },
+    {
+     "ok": true,
+     "name": "① 내가 연 단체방: 1명 · 단체 배지 · \"나: \" 접두어 · 방 삭제 버튼",
+     "detail": "{'id': 'post_1222_mine', 'text': '게스트 모집 단체방 1명 단체 나: 모집합니다! 같이 쳐요 오전 10:10', 'hasDel': True, 'hasPillMatch': False, 'hasPillFriend': False, 'hasN': '1명', 'preview': '나: 모집합니다! 같이 쳐요'}"
+    },
+    {
+     "ok": true,
+     "name": "① 남이 연 단체방: 2명 · 닉 접두어 · 방 삭제 버튼 없음",
+     "detail": "{'id': 'post_1222_other', 'text': '게스트 모집 단체방 2명 단체 셔틀버스: 주말에 같이 쳐요 새 메시지 1개 오전 10:30 1', 'hasDel': False, 'hasPillMatch': False, 'hasPillFriend': False, 'hasN': '2명', 'preview': '셔틀버스: 주말에 같이 쳐요'}"
+    },
+    {
+     "ok": true,
+     "name": "① 서랍과 대조: 같은 방 4개의 미리보기·인원·배지·삭제 버튼이 일치",
+     "detail": "{'drawer': [{'id': 'post_1222_other', 'text': '게스트 모집 단체방 2명 단체 셔틀버스: 주말에 같이 쳐요 오전 10:30 1', 'hasDel': False, 'hasPillMatch': False, 'hasPillFriend': False, 'hasN': '2명', 'preview': '셔틀버스: 주말에 같이 쳐요'}, {'id': 'post_1222_mine', 'text': '게스트 모집 단체방 1명 단체 나: 모집합니다! 같이 쳐요 오전 10:10', 'hasDel': True, 'hasPillMatch': False, '"
+    },
+    {
+     "ok": true,
+     "name": "① 매칭 → 대화 목록 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "① 방 삭제 누르면 인라인 확인 바 (모집 글도 함께 내려가고 되돌릴 수 없어요)",
+     "detail": "단체방을 삭제할까요? 모집 글도 함께 내려가고 되돌릴 수 없어요. 그대로 두기 방 삭제"
+    },
+    {
+     "ok": true,
+     "name": "① 취소하면 확인 바 닫히고 방 그대로",
+     "detail": ""
+    },
+    {
+     "ok": true,
+     "name": "① 삭제 확인하면 내 단체방이 목록에서 사라진다",
+     "detail": "['post_1222_other', 'fr_1222_accept', 'mt_1222_match']"
+    },
+    {
+     "ok": true,
+     "name": "③ 체험 모드 코치 탭: 코치 카드에 \"동호인 멘토\" 배지",
+     "detail": "🏸 네트앞여우 동호인 멘토 활동 증명됨 로그인 필요 나래울 배드민턴장 경기 화성 동탄 B조 · 복식 코치 소개 보기 피드백 요청 1:1 채팅 MY › 계정에서 로그인하면 열려요"
+    },
+    {
+     "ok": true,
+     "name": "③ 멘토 신청 경로 안내 영역이 보인다 (코치·지도자이신가요?)",
+     "detail": "코치·지도자이신가요? 체험 모드예요 · 로그인하면 멘토 신청에서 동호인 멘토·체육관 코치 등으로 신청할 수 있어요. 로그인하고 신청"
+    },
+    {
+     "ok": true,
+     "name": "③ [로그인하고 신청] 버튼이 보인다 · 기존 숨김 보조 줄은 그대로 hidden",
+     "detail": "{'btn': '로그인하고 신청', 'legacyHidden': True}"
+    },
+    {
+     "ok": true,
+     "name": "③ 상단 [로그인하기]는 그대로 1개",
+     "detail": "1"
+    },
+    {
+     "ok": true,
+     "name": "③ 코치 탭 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320, 'over': [], 'innerW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "② 코치 소개 시트가 열린다",
+     "detail": "코치 소개"
+    },
+    {
+     "ok": true,
+     "name": "② 체험 모드 안내 문구는 그대로",
+     "detail": "체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요"
+    },
+    {
+     "ok": true,
+     "name": "② 하단 [닫기] 옆에 [로그인하기] 버튼이 나란히 보인다",
+     "detail": "{'open': True, 'title': '코치 소개', 'hint': '체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요', 'closeText': '닫기', 'loginText': '로그인하기', 'closeVisible': True, 'loginVisible': True, 'sameRow': True, 'closeTop': 508, 'loginTop': 508, 'bodyScrollW': 320, 'bodyClientW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 가로 넘침 0",
+     "detail": "{'scrollW': 320, 'clientW': 320}"
+    },
+    {
+     "ok": true,
+     "name": "② 시트 [로그인하기] 누르면 시트를 닫고 로그인 화면(시작 게이트)으로",
+     "detail": "{'sheetGone': True, 'gated': True, 'startVisible': True}"
+    },
+    {
+     "ok": true,
+     "name": "③ [로그인하고 신청] 누르면 로그인 화면(시작 게이트)으로",
+     "detail": "{'gated': True, 'startText': 'SHUTTLIX 셔틀릭스 오늘 친 경기 한 줄이면, AI가 내일의 드릴과 이번 주 루틴까지 만들어 드려요. Google로 계속하기 이메일로 로그'}"
+    }
+   ]
+  },
+  {
+   "name": "버전/캐시 키·서비스워커 캐시·.rkmore 대비 실측",
+   "total": 10,
+   "passed": 10,
+   "failed": 0,
+   "consoleErrors": 0,
+   "pageErrors": 0,
+   "cspViolations": 0,
+   "checks": [
+    {
+     "name": "⓪ sw.js VERSION = bm-v1.216.0",
+     "ok": true,
+     "detail": "bm-v1.216.0"
+    },
+    {
+     "name": "⓪ 앱 · 푸시 · 3D REV = v1.216.0",
+     "ok": true,
+     "detail": "{'app': 'v1.216.0', 'push': 'v1.216.0', 'rev': '1.216.0'}"
+    },
+    {
+     "name": "⓪ styles.css?v 한 곳 = 20261222-4",
+     "ok": true,
+     "detail": "['styles.css?v=20261222-4']"
+    },
+    {
+     "name": "⓪ TWA 1.216.0(211)",
+     "ok": true,
+     "detail": "{'name': '1.216.0', 'ver': '1.216.0', 'code': 211}"
+    },
+    {
+     "name": "⓪ 서비스워커 캐시가 bm-v1.216.0 하나 · activated · controlled",
+     "ok": true,
+     "detail": "{'keys': ['bm-v1.216.0'], 'active': True, 'controlled': True, 'scope': 'https://csw42060713-byte.github.io/badminton/'}"
+    },
+    {
+     "name": "③ 프레임 탭 6종 접힘 + .rkmore 단추 표시",
+     "ok": true,
+     "detail": "프레임 18종 모두 보기 · 12종 더 보기 ▾"
+    },
+    {
+     "name": "③ .rkmore 글자색 대비 ≥ 4.5 (어두운 스튜디오 배경 실측)",
+     "ok": true,
+     "detail": "{'fg': 'rgb(242, 255, 224)', 'bgpixel': (37, 42, 36), 'ratio': 14.04, 'theme': 'th_def'}"
+    },
+    {
+     "name": "③ .rkmore 글자색이 밝은 색(루미넌스) — 테마 변수 어두운 글자 아님",
+     "ok": true,
+     "detail": "{'fg': (242, 255, 224, 1.0), 'lum': 0.958}"
+    },
+    {
+     "name": "③ 펼치면 18종 · [프레임 접기]로 바뀐다",
+     "ok": true,
+     "detail": "{'count': 18, 'text': '프레임 접기 · 6종만 보기 ▴', 'expanded': 'true'}"
+    },
+    {
+     "name": "③ 다시 누르면 6종",
+     "ok": true,
+     "detail": "6"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "total": 204,
+  "passed": 204,
+  "failed": 0,
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "cspViolations": 0,
+  "viewport": "390x844 · 320x568 · 1280x900",
+  "rkmoreContrast": 14.04,
+  "swCache": [
+   "bm-v1.216.0"
+  ]
+ }
+}
