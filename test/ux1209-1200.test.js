@@ -69,9 +69,9 @@
     excludes(html, '같이 친 경기 어땠어요?', '후기 문구 없음');
   });
 
-  test('ux1209-1200 후기: 대화가 한 건이라도 오갔으면 그대로 뜬다', function () {
+  test('ux1209-1200 후기: 상대가 답장을 보낸 방에는 그대로 뜬다', function () {
     var st = chatState(justNowRows([
-      { type: '매칭채팅', id: 'c1', userKey: ME, target: 'ux_net', team: 'mr1', text: '안녕하세요! 오늘 잘 부탁드려요', createdAt: NOW + ' 18:10:00' }
+      { type: '매칭채팅', id: 'c1', userKey: 'ux_net', target: ME, team: 'mr1', text: '안녕하세요! 오늘 잘 부탁드려요', createdAt: NOW + ' 18:10:00' }
     ]), 'mr1', 'ux_net');
     var html = CHAT.roomHtml(st);
     includes(html, 'data-manner', '후기 배너');
@@ -79,22 +79,28 @@
     eq((html.match(/data-manner-tag=/g) || []).length, 4, '칩 4개는 그대로');
   });
 
-  test('ux1209-1200 후기: 약속 카드도 대화 한 건으로 센다', function () {
+  /* 2026-12-21 18:00 점검 — 내가 보낸 약속 카드만 있고 상대 답장이 없는 방에는 배너를 두지 않습니다.
+   * 상대가 좋아요로 답해 약속이 성사되면 상대 말이 없어도 띄웁니다. */
+  test('ux1209-1200 후기: 내가 보낸 약속 카드만 있고 상대 답장이 없으면 뜨지 않는다', function () {
     var appt = { type: '매칭채팅', id: 'c2', userKey: ME, target: 'ux_net', team: 'mr1',
-      text: D.apptText({ gym: '나래울 배드민턴장', date: U.ymd(), time: '19:00' }), createdAt: NOW + ' 18:20:00' };
+      text: D.apptText({ id: 'ap-1209', gym: '나래울 배드민턴장', date: U.ymd(), time: '19:00' }), createdAt: NOW + ' 18:20:00' };
     var st = chatState(justNowRows([appt]), 'mr1', 'ux_net');
-    includes(CHAT.roomHtml(st), '같이 친 경기 어땠어요?', '약속 카드 뒤에는 후기 배너');
+    excludes(CHAT.roomHtml(st), '같이 친 경기 어땠어요?', '답 없는 약속 카드만으로는 후기 배너를 두지 않는다');
+    var okReply = { type: '매칭채팅', id: 'c3', userKey: 'ux_net', target: ME, team: 'mr1',
+      text: D.apptReplyText('ap-1209', 'ok'), createdAt: NOW + ' 18:30:00' };
+    var st2 = chatState(justNowRows([appt, okReply]), 'mr1', 'ux_net');
+    includes(CHAT.roomHtml(st2), '같이 친 경기 어땠어요?', '약속이 성사되면 후기 배너');
   });
 
-  test('ux1209-1200 후기: 연락 없이 반나절(12시간)이 지난 방은 배너를 띄운다', function () {
+  test('ux1209-1200 후기: 12시간이 지났어도 상대 답장이 없으면 띄우지 않는다', function () {
     var st = chatState(justAcceptedRows([], '2026-12-08'), 'mr1', 'ux_net');
-    eq(D.MANNER_QUIET_HOURS, 12, '기다리는 시간');
     var opened = '2026-12-08 09:00:00';
     var soon = new Date(opened.replace(' ', 'T')).getTime() + 60 * 60000;           /* 1시간 뒤 */
     var later = new Date(opened.replace(' ', 'T')).getTime() + 13 * 3600000;        /* 13시간 뒤 */
     eq(D.mannerReady(st.data.idx, ME, 'ux_net', [], soon), false, '한 시간 뒤에는 아직');
-    eq(D.mannerReady(st.data.idx, ME, 'ux_net', [], later), true, '13시간 뒤에는 뜬다');
-    eq(D.mannerReady(st.data.idx, ME, 'ux_net', [{ text: 'hi' }], soon), true, '대화가 있으면 바로');
+    eq(D.mannerReady(st.data.idx, ME, 'ux_net', [], later), false, '13시간이 지나도 상대 말이 없으면 안 뜬다');
+    eq(D.mannerReady(st.data.idx, ME, 'ux_net', [{ userKey: 'ux_net', text: 'hi' }], soon), true, '상대가 말을 남기면 바로');
+    eq(D.mannerReady(st.data.idx, ME, 'ux_net', [{ userKey: ME, text: 'hi' }], later), false, '내 말만 있으면 안 뜬다');
     eq(D.mannerReady(st.data.idx, ME, 'ux_stranger', [], later), false, '관계를 모르는 방은 뜨지 않는다');
   });
 

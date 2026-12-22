@@ -6655,7 +6655,8 @@ body {
   background: color-mix(in srgb, var(--bad) 7%, var(--card));
   cursor: default;
 }
-.dmroom__mid .dmroom__delbar-t {
+.dmroom__mid .dmroom__delbar-t,
+.room__mid .dmroom__delbar-t {
   font-size: 11.5px; font-weight: 700; color: var(--text); line-height: 1.45;
   white-space: normal; overflow: visible; text-overflow: clip;
 }
@@ -7183,6 +7184,19 @@ body {
   box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   background-color: #0b1210;
 }
+/* 2026-12-21 12:00 점검 — 디자인·도발 멘트·카드 색을 고르려고 아래로 스크롤해도
+ * 미리보기가 시야 밖으로 사라지지 않게 sticky 무대로 묶습니다.
+ * 시트 본문(.sheet__body)이 스크롤되므로 그 안 상단에 붙고, 하단 저장 버튼(.sc__savebar)과
+ * 함께 위·아래에 남습니다. 붙은 뒤에는 미리보기를 조금 줄여 옵션 자리를 남깁니다. */
+.sc__stage {
+  position: sticky; top: 0; z-index: 5;
+  margin: 0 -18px; padding: 8px 18px 6px;
+  background: var(--card);
+}
+[data-theme="th_night"] .sc__stage,
+[data-theme="th_court"] .sc__stage { background: var(--bg-2); }
+.sc__stage.is-stuck { box-shadow: 0 12px 18px -14px color-mix(in srgb, var(--text) 45%, transparent); }
+.sc__stage.is-stuck .sc__canvas { max-height: max(170px, 26dvh); }
 /* 투명 스티커만 체크무늬 바탕 위에 — 불투명 카드는 그냥 어두운 판 위에 */
 .sc__preview.is-sticker {
   background-image:
@@ -11691,3 +11705,32 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
   .letter__acts .btn { min-height: 40px; }
 }
 
+
+/* ============================================================
+ * 2026-12-22 06:00 아침 동호인 사용성 점검 3건 (로컬 미리보기)
+ *  ① 커뮤니티 일지 공유 글 — 옛 줄바꿈 글을 날짜·본문 한 줄로 (js/domain.js tidyDayGap)
+ *  ② 내 커스텀 라켓 › 프레임 탭 6종 접힘 + [프레임 18종 모두 보기] 단추
+ *  ③ MY › 유형 기본값과 다른 표시 스위치 안내 줄 + [기본값으로 되돌리기]
+ * ============================================================ */
+/* bm-v1.216.0 — 이 단추는 테마와 무관하게 늘 어두운 3D 스튜디오(.rk3d) 안에 섭니다.
+ *  밝은 테마의 --text-2(어두운 글자)를 쓰면 어두운 배경 대비가 무너져 글자가 묻혀 보였습니다 →
+ *  스튜디오 안 다른 글자(.rk3d__hint·.rkbody__chip)처럼 밝은 색을 직접 지정해 대비를 확보합니다. */
+.rkparts .rkmore {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 40px; padding: 8px 10px;
+  border-radius: 12px; border: 1px dashed rgba(234, 255, 208, 0.5);
+  background: rgba(247, 255, 223, 0.12); color: #f2ffe0;
+  font: inherit; font-size: 11.4px; font-weight: 800; letter-spacing: -0.2px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rkparts .rkmore:active { transform: scale(0.985); background: rgba(247, 255, 223, 0.18); }
+.rkparts .rkmore.is-open { border-style: solid; border-color: rgba(234, 255, 208, 0.62); color: #f2ffe0; background: rgba(247, 255, 223, 0.16); }
+
+.prefrow__note {
+  margin: 2px 0 8px; padding: 8px 10px; border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-size: 11.2px; font-weight: 700; color: var(--text-2); line-height: 1.5;
+}
+.prefrow__note .linkbtn { font-size: 11.2px; font-weight: 800; }

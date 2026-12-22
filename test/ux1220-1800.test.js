@@ -154,14 +154,15 @@
     ok(sum.length < 60, '요약이 짧다: ' + sum);
   });
 
-  test('12-20 18시 ① 보존: 오늘 통증 없는 날은 카드 순서 그대로, 백핸드 뒤에 드롭·클리어 위장', function () {
+  /* 2026-12-21 18:00 점검 — 오늘 통증이 없어도 오늘 고른 약점(드롭) 카드가 맨 앞으로 올라갑니다 */
+  test('12-20 18시 ① (12-21 갱신): 오늘 통증 없어도 오늘 고른 약점(드롭) 카드가 맨 앞', function () {
     var draft = { cond: 7, intensity: 5, minutes: 60, weakness: ['드롭'], pain: [], note: '', done: [] };
     var an = analyze(draft, {});
     var html = BM.views.log.render(logState(an, draft, {}));
     var backAt = html.indexOf('data-backhand=');
     var dcAt = html.indexOf('data-drop-clear=');
     var kpAt = html.indexOf('data-knee-patellar=');
-    ok(backAt >= 0 && dcAt > backAt, '기만·백핸드 뒤에 드롭·클리어 위장');
+    ok(dcAt >= 0 && backAt > dcAt, '오늘 약점(드롭) 카드인 드롭·클리어 위장이 백핸드보다 앞');
     ok(kpAt > dcAt, '무릎 슬개건은 드롭·클리어 위장 뒤');
     eq(an.kneePatellar.level, 'prevent', '무릎은 예방 루틴 그대로');
   });

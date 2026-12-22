@@ -691,14 +691,36 @@
       (demo
         ? '<p class="coachview__hint coachview__hint--lock">' + UI.icon('lock') + '체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요</p>'
         : '') +
-      '<button type="button" class="btn btn--ghost btn--big mt16" data-close>닫기</button></div>';
+      /* 2026-12-22 점심 점검 ② — 체험 모드에서는 안내 문구와 [닫기]뿐이라 로그인으로 갈 길이 없었습니다.
+       *  하단 [닫기] 옆에 [로그인하기]를 두어 바로 로그인 화면(시작 화면 게이트)으로 이어집니다. */
+      (demo
+        ? '<div class="row gap8 mt16">' +
+          '<button type="button" class="btn btn--ghost grow" data-close>닫기</button>' +
+          '<button type="button" class="btn btn--primary grow" data-coach-gologin>' + UI.icon('lock') + '로그인하기</button>' +
+          '</div></div>'
+        : '<button type="button" class="btn btn--ghost btn--big mt16" data-close>닫기</button></div>');
   }
 
   function openCoachView(key, ctx) {
     var state = ctx.store.state;
     var c = coachesOf(state).filter(function (x) { return String(x.key) === String(key); })[0];
     if (!c) { UI.toast('코치 정보를 찾지 못했어요', 'error'); return; }
-    UI.openSheet({ title: '코치 소개', body: coachViewHtml(c, state) });
+    UI.openSheet({
+      title: '코치 소개',
+      body: coachViewHtml(c, state),
+      /* 2026-12-22 점심 점검 ② — 시트는 화면(#main) 밖(document.body)에 붙어 화면 클릭 위임을 타지 않으므로
+       *  시트 안 [로그인하기]는 여기서 직접 받아, 시트를 닫고 로그인 화면으로 보냅니다. */
+      onMount: function (wrap) {
+        wrap.addEventListener('click', function (ev) {
+          if (!ev.target.closest('[data-coach-gologin]')) return;
+          ev.preventDefault();
+          UI.closeSheet();
+          UI.haptic(6);
+          if (ctx.signOut) ctx.signOut();
+          else if (ctx.actions && ctx.actions.setTab) ctx.actions.setTab('my');
+        });
+      }
+    });
   }
 
   function playerCoachView(state) {
@@ -843,6 +865,20 @@
       '</section>';
   }
 
+  /* 2026-12-22 점심 점검 ③ — 체험 모드(로그인 전) 코치 탭에는 '동호인 멘토' 배지만 보이고
+   *  멘토 신청 입구(탭·보조 줄)는 bm-v1.124.0 부터 hidden 이라 참여·신청 경로를 알 수 없었습니다.
+   *  체험 모드에서만 맨 아래에 "로그인하면 멘토 신청으로 신청할 수 있어요" 안내와 로그인 버튼을 보여 줍니다.
+   *  (로그인 상태의 기존 보조 줄·신청 흐름은 그대로 둡니다) */
+  function mentorGuestEntryHtml() {
+    return '<section class="coachmentor coachmentor--guest" data-coachmentor-guest>' +
+      '<span class="coachmentor__ic" aria-hidden="true">' + UI.icon('coach') + '</span>' +
+      '<div class="coachmentor__t"><b>코치·지도자이신가요?</b>' +
+      '<p>체험 모드예요 · 로그인하면 <strong>멘토 신청</strong>에서 동호인 멘토·체육관 코치 등으로 신청할 수 있어요.</p></div>' +
+      '<button type="button" class="btn btn--ghost btn--sm coachmentor__b coachmentor__login" data-mentor-login' +
+      ' aria-label="로그인 화면으로 이동 · 로그인하면 멘토 신청을 할 수 있어요">' + UI.icon('lock') + '로그인하고 신청</button>' +
+      '</section>';
+  }
+
   /* 보조 줄에서 들어온 멘토 신청 화면 — 위 탭이 없으니 돌아가는 길을 함께 둡니다 */
   function mentorBackHtml() {
     return '<button type="button" class="linkbtn coachback" data-coachtab="feedback">' +
@@ -910,7 +946,7 @@
           /* 동호인·초보는 탭 대신 이 화면 이름만 한 줄로 (멘토 신청은 맨 아래 보조 줄) */
           : '<p class="coachline" data-coachtabs>' + (canCoach ? '선수 피드백' : '코치 찾기 · 피드백') + '</p>') +
         (tab === 'feedback'
-          ? feedbackHtml + (mentorTop ? '' : mentorEntryHtml(mineApp))
+          ? feedbackHtml + (mentorTop ? '' : (guestNow() ? mentorGuestEntryHtml() : '') + mentorEntryHtml(mineApp))
           : (admin ? mentorAdminBlock(state) : (mentorTop ? '' : mentorBackHtml()) + myApplicationBlock(state)));
     },
 
@@ -937,8 +973,9 @@
 
         /* 2026-12-16 점심 점검 ① — 체험 모드 잠금 안내를 누르면 로그인 화면으로 바로.
          *  MY › 계정의 [로그인]과 같은 동작(시작 화면 로그인 게이트)입니다.
-         *  2026-12-20 18:00 점검 — 상단 배너 옆 [로그인하기] 바로가기(data-coach-gologin)도 같은 동작. */
-        if (ev.target.closest('[data-coach-gologin]') || ev.target.closest('[data-coach-login]')) {
+         *  2026-12-20 18:00 점검 — 상단 배너 옆 [로그인하기] 바로가기(data-coach-gologin)도 같은 동작.
+         *  2026-12-22 점심 점검 ③ — 체험 모드 맨 아래 멘토 신청 안내의 [로그인하고 신청](data-mentor-login)도 같은 동작. */
+        if (ev.target.closest('[data-coach-gologin]') || ev.target.closest('[data-coach-login]') || ev.target.closest('[data-mentor-login]')) {
           ev.preventDefault();
           UI.haptic(6);
           if (ctx.signOut) ctx.signOut();

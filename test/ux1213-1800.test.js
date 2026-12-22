@@ -174,10 +174,10 @@
     eq(Number(m[1]), cardCount(html), '런지 카드를 포함한 실제 카드 수와 같다');
     includes(html, '동작·드릴 점검 ' + m[1] + '개', '본문 소제목도 같은 수');
     includes(sum, '런지 착지', '요약에 런지 착지');
-    /* 런지 카드는 스플릿 카드 바로 뒤(마지막 스플릿 카드 다음)에 그대로 */
+    /* 2026-12-21 18:00 점검 — 오늘 고른 약점(런지) 카드가 동작·드릴 맨 앞으로 올라갑니다 */
     eq((html.match(/data-lunge=/g) || []).length, 1, '런지 카드 1장');
-    ok(html.indexOf('data-split-step=') >= 0 && html.indexOf('data-lunge=') > html.indexOf('data-split-step='),
-      '스플릿 카드 뒤');
+    ok(html.indexOf('data-split-step=') >= 0 && html.indexOf('data-lunge=') < html.indexOf('data-split-step='),
+      '오늘 약점(런지) 카드가 스플릿 스텝보다 앞');
   });
 
   test('12-13 스플릿: 한 카드만 켜지는 날은 예전 카드 그대로', function () {

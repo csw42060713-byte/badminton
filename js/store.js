@@ -1059,6 +1059,16 @@
         return { ok: true, proPref: state.proPref };
       },
 
+      /* 2026-12-22 아침 점검 ③ — 직접 바꿔 둔 두 표시 스위치를 유형 기본값으로 되돌립니다.
+       * 기기 저장값을 지워 '유형을 따라감'으로 돌립니다(초보 → 루틴 보임 · 선수 → 7대 훈련 보임
+       * · 동호인·코치 → 둘 다 숨김). 유형을 바꿀 때와 같은 기본값입니다. */
+      resetPrefsToRole: function () {
+        if (BM.routine) state.routinePref = BM.routine.savePref(routineScope(), null);
+        state.proPref = saveProPref(routineScope(), null);
+        emit();
+        return { ok: true, routinePref: state.routinePref, proPref: state.proPref };
+      },
+
       /* ---------- bm-v1.76.0: 내 라켓 · 스트링 장력 메모 ----------
        * 새 시트 칸·새 DB 컬럼 없이 프로필 꾸미기 JSON(theme.gear) 한 칸에만 적습니다.
        * 넘기지 않은 값은 지금 것을 유지하고, 다 지우면 theme.gear 를 없앱니다.

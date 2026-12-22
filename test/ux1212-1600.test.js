@@ -258,7 +258,9 @@
     includes(html, '어깨·골반 → 팔꿈치 → 전완·손목 → 짧은 팔로스루', '접기 요약 순서');
     includes(html, '참고 논문', '근거 한 줄');
     includes(html, 'C·D조 드릴', '급수 드릴 이름표');
-    includes(detailSummary(html), '백핸드', '자세히 보기 요약에 백핸드');
+    /* 2026-12-21 18:00 점검 — 오늘 고른 약점(드롭) 카드가 상단으로 올라와 요약 앞 3개가 바뀝니다 */
+    includes(detailSummary(html), '드롭·클리어 위장', '자세히 보기 요약에 오늘 약점 카드');
+    includes(html, 'data-backhand="weak"', '백핸드 카드는 자세히 보기 안에 그대로');
     var detailAt = html.indexOf('data-fold="ai-detail"');
     var cardAt = html.indexOf('data-backhand=');
     var deceptAt = html.indexOf('data-deception=');
@@ -308,15 +310,15 @@
    * ========================================================= */
 
   test('v1.175 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.215.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.215.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.216.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.216.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.216.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.216.0'", '3D 모듈 버전');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
-    eq(twa.appVersion, '1.215.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 210, 'TWA 코드(직전 170 + 1)');
+    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
+    eq(twa.appVersion, '1.216.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 211, 'TWA 코드(직전 170 + 1)');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1212-1600.test.js', '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261212-3', 'sw 이력의 스타일 캐시 키');

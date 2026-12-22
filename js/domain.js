@@ -145,6 +145,19 @@
     return roleOf(me) === 'player';
   }
 
+  /* 일지 화면에 초보자 4주 루틴 카드를 보여 줄지 (2026-12-22 아침 점검 ③)
+   *  routinePref true → 항상 · false → 숨김 · null/undefined → 유형 기본값.
+   *  유형이 있으면 그 유형의 기본값을 따릅니다(초보만 보임 · 동호인·선수·코치는 숨김).
+   *  유형도 아직 고르지 않았으면 null — 화면은 '시작할까요?' 선택 카드를 보여 줍니다. */
+  function routineVisible(me, routinePref) {
+    if (routinePref === true) return true;
+    if (routinePref === false) return false;
+    var role = roleOf(me);
+    if (!role) return null;
+    var def = roleById(role);
+    return !!(def && def.routine);
+  }
+
   /* 선수용 7대 훈련 (bm-v1.40.0)
    *  체크한 항목은 일지 '완료훈련' 칸에, 어떤 걸 했는지는 '훈련계획' JSON 칸에 남습니다.
    *  plan.pro = { '스트록': '클리어 100개', '상체 근력운동': '풀업 4세트, 벤치 60kg' } */
@@ -794,8 +807,21 @@
   var DAY_GAP_HEAD = /^(\d{1,2}\/\d{1,2})(?=[^\s\d(])/;
   var DAY_GAP_MARK_WD = /^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2}\s*\([일월화수목금토]\))(?=[^\s\d])/;
   var DAY_GAP_MARK = /^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2})(?=[^\s\d(])/;
+  /* 2026-12-22 아침 점검 ① — 12/4 이전 일지 공유 글은 날짜 줄과 본문 줄이 줄바꿈으로
+   * 나뉘어 저장됐습니다('12/3\n컨디션 6/10 · 아픈 곳 무릎').
+   * 화면에서는 줄바꿈이 <br> 로 바뀌어 '12/3'과 '컨디션 …'이 서로 다른 줄로 갈렸고,
+   * 글자만 읽으면 '12/3컨디션 6/10 · 아픈 곳 무릎'처럼 붙어 보였습니다.
+   * 날짜만 있는 첫 줄이면 다음 줄을 한 칸 띄워 한 줄로 잇습니다('12/3 컨디션 6/10 · 아픈 곳 무릎'). */
+  var DAY_NL_HEAD_WD = /^(\d{1,2}\/\d{1,2}\s*\([일월화수목금토]\))[ \t]*\r?\n\s*(?=[^\s])/;
+  var DAY_NL_HEAD = /^(\d{1,2}\/\d{1,2})[ \t]*\r?\n\s*(?=[^\s])/;
+  var DAY_NL_MARK_WD = /^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2}\s*\([일월화수목금토]\))[ \t]*\r?\n\s*(?=[^\s])/;
+  var DAY_NL_MARK = /^([^\d\s가-힣A-Za-z]{1,3}\s*)(\d{1,2}\/\d{1,2})[ \t]*\r?\n\s*(?=[^\s])/;
   function tidyDayGap(text) {
     return String(text == null ? '' : text)
+      .replace(DAY_NL_HEAD_WD, '$1 ')
+      .replace(DAY_NL_HEAD, '$1 ')
+      .replace(DAY_NL_MARK_WD, '$1$2 ')
+      .replace(DAY_NL_MARK, '$1$2 ')
       .replace(DAY_GAP_HEAD_WD, '$1 ')
       .replace(DAY_GAP_HEAD, '$1 ')
       .replace(DAY_GAP_MARK_WD, '$1$2 ')
@@ -1392,19 +1418,19 @@
     return { code: String(last.team || ''), label: mannerLabel(last.team), at: last.createdAt || '' };
   }
 
-  /* ---------- 후기(매너) 카드를 띄울 때 (2026-12-09 12:00 점검) ----------
+  /* ---------- 후기(매너) 카드를 띄울 때 (2026-12-09 12:00 점검 → 2026-12-21 18:00 점검) ----------
    * 매칭 요청을 막 수락해 아직 한 마디도 오가지 않은 방("첫 메시지를 보내 보세요")에서
    * 대화창 맨 위에 '같이 친 경기 어땠어요?'가 먼저 뜨면, 인사보다 후기를 먼저 하라는
-   * 말처럼 보여 어색했습니다. 그래서 다음 둘 중 하나일 때만 띄웁니다.
-   *  · 대화가 한 건이라도 오갔다(약속 카드도 메시지라 함께 셉니다)
-   *  · 방이 열린 지 일정 시간(기본 12시간)이 지났다 — 연락 없이 오프라인에서 치고 온 경우
-   * 방이 열린 시각은 수락된 매칭신청·친구수락 행의 만든 시각입니다(새 칸을 만들지 않습니다). */
-  var MANNER_QUIET_HOURS = 12;
-
-  function stampMs_(s) {
-    var d = s ? new Date(String(s).replace(' ', 'T')) : null;
-    return d && !isNaN(d.getTime()) ? d.getTime() : 0;
-  }
+   * 말처럼 보여 어색했습니다.
+   * 12-09: 대화가 한 번이라도 오갔거나(약속 카드도 메시지라 함께 셈) 방이 열린 지 12시간이
+   *        지났을 때만 띄웠습니다.
+   * 12-21 18:00 점검: 내가 보낸 약속 카드·인사만 있고 상대 답장이 없는 방이나, 약속이
+   *        성사되지 않은(답이 없거나 시간 조정만 제안된) 방에도 평가 바가 뜨던 문제를 고칩니다.
+   *        이제 다음을 모두 만족할 때만 띄웁니다.
+   *         · 아직 답을 받지 못한 코트 약속 카드가 없다(성사됐다면 상대 말이 없어도 띄웁니다)
+   *         · 약속이 없으면 상대가 남긴 말(인사·메시지)이 한 번 이상 있다
+   *        방이 열린 지 12시간이 지났다는 이유만으로는 띄우지 않습니다. */
+  var MANNER_QUIET_HOURS = 12;            /* 12-09 규칙의 값 — 12-21부터는 12시간 경과만으로 띄우지 않습니다(참고용 상수) */
 
   function chatOpenedAt(idx, meKey, otherKey) {
     if (!idx || !meKey || !otherKey) return '';
@@ -1425,11 +1451,29 @@
   }
 
   function mannerReady(idx, meKey, otherKey, messages, nowMs) {
-    if (messages && messages.length) return true;
-    var opened = stampMs_(chatOpenedAt(idx, meKey, otherKey));
-    if (!opened) return false;
-    var now = typeof nowMs === 'number' ? nowMs : Date.now();
-    return (now - opened) >= MANNER_QUIET_HOURS * 3600000;
+    var list = messages || [];
+    if (!list.length) return false;
+    var other = String(otherKey || '');
+    var cards = {}, settled = {}, replied = false;
+    list.forEach(function (m) {
+      var ap = apptParse(m && m.text);
+      if (ap && ap.id) cards[ap.id] = 1;
+    });
+    list.forEach(function (m) {
+      var text = m && m.text;
+      var rp = apptReplyParse(text);
+      if (rp) {
+        if (rp.kind === 'ok') settled[rp.id] = 1;
+        return;
+      }
+      if (apptParse(text)) return;          /* 약속 카드·응답은 '상대 답장'으로 세지 않습니다 */
+      if (other && String((m && m.userKey) || '') === other) replied = true;
+    });
+    var cardIds = Object.keys(cards);
+    /* 아직 답(좋아요)을 받지 못한 약속이 남아 있으면 평가 바를 두지 않습니다 */
+    if (cardIds.some(function (id) { return !settled[id]; })) return false;
+    if (cardIds.length) return true;        /* 모든 약속이 성사됨 */
+    return replied;
   }
 
   /* 받은 매너 태그 집계 — 순수 함수(화면은 이 값만 그립니다).
@@ -4164,7 +4208,7 @@
     normalizeGrade: normalizeGrade, normalizeGender: normalizeGender, normalizeStyle: normalizeStyle,
     STYLES: STYLES,
     /* v1.40 — 시작 4유형 선택 · 선수용 7대 훈련 */
-    ROLES: ROLES, normalizeRole: normalizeRole, roleById: roleById, roleOf: roleOf, roleGuess: roleGuess, proVisible: proVisible,
+    ROLES: ROLES, normalizeRole: normalizeRole, roleById: roleById, roleOf: roleOf, roleGuess: roleGuess, proVisible: proVisible, routineVisible: routineVisible,
     PRO_ITEMS: PRO_ITEMS, PRO_MAX: PRO_MAX, proNames: proNames, proItemByName: proItemByName,
     PRO_EXTRA: PRO_EXTRA, proExtraByName: proExtraByName,
     normalizePro: normalizePro, proOf: proOf, proPlan: proPlan, proCheckedNames: proCheckedNames, proLine: proLine,

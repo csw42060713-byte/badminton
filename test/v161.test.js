@@ -233,14 +233,17 @@
     if (!hasNode) return;
     var sc = SC();
     var state = stateOf([rec()]);
-    sc._setState(uiState({ mode: 'comp', phraseComp: '민턴성장기', phrase: '민턴일기' }));
+    /* 2026-12-21 12:00 점검 — 대회 인증 탭은 대회용 프리셋(우승 인증…)으로 분리되어
+     * '오늘 운동'용 프리셋 칩이 더 이상 나오지 않습니다. */
+    sc._setState(uiState({ mode: 'comp', phraseComp: '우승 인증', phrase: '민턴일기' }));
     var html = sc._sheetBody(ctxOf(state));
     includes(html, '카드 제목', '대회는 제목');
     includes(html, 'data-sc-field="phraseComp"', '대회 제목 칸');
-    includes(html, 'data-sc-phrase="growth" aria-pressed="true"', '대회에서 고른 칩');
-    includes(html, 'value="민턴성장기"', '대회 제목 값');
+    includes(html, 'data-sc-phrase="win" aria-pressed="true"', '대회에서 고른 칩');
+    includes(html, 'value="우승 인증"', '대회 제목 값');
+    excludes(html, 'data-sc-phrase="growth"', '대회 탭엔 오늘 운동 프리셋이 없다');
     /* 오늘 문구는 건드리지 않는다 */
-    sc._setState(uiState({ mode: 'today', phraseComp: '민턴성장기', phrase: '민턴일기' }));
+    sc._setState(uiState({ mode: 'today', phraseComp: '우승 인증', phrase: '민턴일기' }));
     includes(sc._sheetBody(ctxOf(state)), 'value="민턴일기"', '오늘 모드는 오늘 문구');
   });
 
@@ -358,7 +361,8 @@
     eq(spec.kicker, '○○시 오픈 배드민턴 대회', '대회명은 kicker');
     includes(spec.label, 'B조 복식', '스티커 한 줄');
     sc._setState(uiState({ mode: 'comp', phraseComp: '' }));
-    eq(sc._specOf(ctxOf(state)).phrase, '셔틀릭스', '비면 기본 문구');
+    /* 2026-12-21 12:00 점검 — 대회 인증 탭 기본 제목은 대회용 프리셋 첫 문구 */
+    eq(sc._specOf(ctxOf(state)).phrase, '우승 인증', '비면 대회 기본 문구');
   });
 
   test('v1.61 요약: 고른 문구가 카드 요약 첫머리에 남는다', function () {
@@ -499,13 +503,13 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.215.0'", 'sw.js');
+    includes(sw, "var VERSION = 'bm-v1.216.0'", 'sw.js');
     includes(sw, 'bm-v1.74.0', 'sw 변경 이력');
-    includes(app, "version: 'v1.215.0'", 'app.js');
-    includes(index, 'styles.css?v=20261222-3', 'styles.css 캐시 키');
-    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
-    eq(twa.appVersion, '1.215.0', 'TWA 버전');
-    eq(twa.appVersionCode, 210, 'TWA 코드');
+    includes(app, "version: 'v1.216.0'", 'app.js');
+    includes(index, 'styles.css?v=20261222-4', 'styles.css 캐시 키');
+    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
+    eq(twa.appVersion, '1.216.0', 'TWA 버전');
+    eq(twa.appVersionCode, 211, 'TWA 코드');
     includes(index, 'js/sharecard.js', 'index 스크립트');
   });
 

@@ -5216,6 +5216,10 @@
   ];
   var PART_FILTER_MIN = 20;        /* 스무 종 넘는 탭(그립)에만 칩 줄 — 점검에서 지목된 그립 기준 */
   var partFilters = {};            /* slot → 'all' | 'common' | 'rare' | 'epic' | 'legend' */
+  /* 2026-12-22 아침 점검 ② — 프레임은 18종이라 한꺼번에 펼치면 아래 조합 도감·줄 상태까지
+   * 스크롤이 깁니다. 처음엔 6종(두 줄)만 보여 주고 [프레임 18종 모두 보기]로 펼칩니다. */
+  var FRAME_FOLD_COUNT = 6;
+  var frameAll = false;            /* 프레임 탭을 펼쳤는지 (시트를 열 때는 접힘부터) */
 
   function rarityFilterOf(slot) {
     var f = partFilters[slot];
@@ -5258,7 +5262,18 @@
     var def = PARTS[slot];
     var admin = isAdminUser(state);
     var bal = heartNow(state);
-    var cells = filteredItems(slot).map(function (it) {
+    var list = filteredItems(slot);
+    /* 2026-12-22 아침 점검 ② — 지금 고른 프레임이 첫 6종 밖에 있으면 접힌 목록에도 함께 보여 줍니다 */
+    if (slot === 'frame' && !frameAll && list.length > FRAME_FOLD_COUNT) {
+      var keep = list.slice(0, FRAME_FOLD_COUNT);
+      var curId = c.frame;
+      if (curId && !keep.some(function (x) { return x.id === curId; })) {
+        var curIt = list.filter(function (x) { return x.id === curId; })[0];
+        if (curIt) keep = keep.slice(0, FRAME_FOLD_COUNT - 1).concat([curIt]);
+      }
+      list = keep;
+    }
+    var cells = list.map(function (it) {
       var on = c[slot] === it.id;
       var open = isUnlocked(c, slot, it.id) || admin;
       var key = slot + ':' + it.id;
@@ -5305,6 +5320,18 @@
         (short ? '<span class="rkpart__ad" aria-hidden="true">⚡ ' + U.esc(shortChip || '광고로 열기') + '</span>' : '') +
         '</button>';
     }).join('');
+    /* 2026-12-22 아침 점검 ② — 프레임 탭 접기/펼치기 단추 (같은 격자 안 전체 폭 한 줄) */
+    if (slot === 'frame') {
+      var total = itemsOf('frame').length;
+      if (total > FRAME_FOLD_COUNT) {
+        cells += '<button type="button" class="rkmore' + (frameAll ? ' is-open' : '') + '" data-rk-frame-more="1"' +
+          ' aria-expanded="' + (frameAll ? 'true' : 'false') + '">' +
+          (frameAll
+            ? '프레임 접기 · ' + FRAME_FOLD_COUNT + '종만 보기 ▴'
+            : '프레임 ' + total + '종 모두 보기 · ' + (total - FRAME_FOLD_COUNT) + '종 더 보기 ▾') +
+          '</button>';
+      }
+    }
     return cells;
   }
 
@@ -6669,6 +6696,7 @@
     clearPick();
     activeSlot = 'frame';
     partFilters = {};      /* 2026-12-10 12:00 점검 — 시트를 열 때는 등급 거르기 '전체'부터 */
+    frameAll = false;      /* 2026-12-22 아침 점검 ② — 프레임 탭은 6종 접힘부터 */
     fullOn = false;      /* 시트를 열 때는 항상 원래 크기로 */
     var state = ctx.store.state;
     if (state && state.me && state.me.key) {
@@ -6962,6 +6990,15 @@
               noteSwap(bprev, BODIES[bid].name, '바디');
               refreshSheet(host, ctx);
             }
+            return;
+          }
+          var moreBtn = ev.target.closest('[data-rk-frame-more]');
+          if (moreBtn) {
+            ev.preventDefault();
+            frameAll = !frameAll;
+            clearPick();
+            if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
+            if (!syncParts(host, ctx, 'frame')) refreshSheet(host, ctx);
             return;
           }
           var rarChip = ev.target.closest('[data-rk-rarity-filter]');
@@ -8367,6 +8404,12 @@
       if (id == null) return rarityFilterOf(slot);
       partFilters[slot] = id || 'all';
       return rarityFilterOf(slot);
+    },
+    /* 2026-12-22 아침 점검 ② — 프레임 탭 접기/펼치기 상태 (테스트·화면 공용) */
+    _frameFold: function (on) {
+      if (on == null) return frameAll;
+      frameAll = !!on;
+      return frameAll;
     },
     /* Day 14 (bm-v1.139.0) — 보유 하트 칸만 부분 갱신 (전체 다시 그리기 없음) */
     syncHearts: syncHearts, syncHeartsIfOpen: syncHeartsIfOpen,

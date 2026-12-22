@@ -1154,12 +1154,25 @@
    * 처음 시작할 때 고른 네 유형을 MY에서 언제든 보고 바꿉니다.
    * 저장은 프로필 꾸미기 JSON 안 role 하나뿐이라(시트 26칸·Supabase 그대로)
    * 기기를 바꿔도 따라오고, 이미 가입한 예전 사용자는 '아직 안 고름'으로 보입니다. */
+  /* 2026-12-22 아침 점검 ③ — 두 표시 스위치와 '내 유형'이 어긋나 보이지 않게:
+   *  · 유형을 아직 고르지 않았거나 직접 바꾼 값이 없으면 유형 기본값을 따릅니다.
+   *  · 직접 바꿔 둔 값은 그대로 두고, 유형 기본값과 다를 때만 한 줄로 알려 주고
+   *    [유형 기본값으로 되돌리기] 단추로 되돌릴 수 있게 합니다(저장 설정은 건드리지 않음). */
+  function prefRoleResetHtml(def, roleDefault) {
+    if (!def) return '';
+    return '<p class="prefrow__note" data-pref-note="1">' + U.esc(def.label) + ' 기본값은 ' +
+      (roleDefault ? '켬' : '끔') + '이에요 · 직접 바꿔 둔 설정이에요. ' +
+      '<button type="button" class="linkbtn" data-act="pref-reset-role">' + U.esc(def.label) + ' 기본값으로 되돌리기</button></p>';
+  }
+
   function roleCard(state) {
     var me = state.me || {};
     var role = D.roleOf(me);
     var def = D.roleById(role);
     var guess = role ? null : D.roleById(D.roleGuess(me.level));
-    var proOn = D.proVisible(me, (state || {}).proPref);
+    var proPref = (state || {}).proPref;
+    var proOn = D.proVisible(me, proPref);
+    var proMismatch = !!(def && proPref !== null && proPref !== undefined && proOn !== !!def.pro);
     var hint = role === 'player' ? '일지에 선수용 7대 훈련이 기본으로 뜽니다. 적은 내용은 저장한 뒤 ‘최근 기록’에서 다시 볼 수 있어요.'
       : role === 'beginner' ? '초보자 4주 루틴과 용어 사전을 먼저 보여 드려요.'
         : role === 'coach' ? '코치 탭에서 선수 일지를 모아 보고 피드백을 남길 수 있어요.'
@@ -1187,17 +1200,26 @@
       '<button type="button" class="switch' + (proOn ? ' is-on' : '') + '" role="switch" aria-checked="' +
       (proOn ? 'true' : 'false') + '" aria-label="선수 7대 훈련 기록 ' + (proOn ? '끄기' : '켜기') + '" data-act="pro-pref-toggle">' +
       '<i aria-hidden="true"></i><span>' + (proOn ? '켬' : '끔') + '</span></button></div>' +
+      (proMismatch ? prefRoleResetHtml(def, !!def.pro) : '') +
       '</section>';
   }
 
   /* ---------- 초보자 4주 루틴 표시 선택 ----------
    * 일지 & AI 화면에 4주 체크리스트를 보일지 MY에서 언제든 바꿉니다.
-   * '아직 고르지 않음'은 스위치가 꺼진 채로 보이고, 한 번 켜면 표시됩니다. */
+   * 아직 고르지 않으면(null) 유형 기본값을 따릅니다 — 초보는 보임, 동호인·선수·코치는 숨김.
+   * 유형도 아직 없으면 '아직 안 고름'으로 스위치가 꺼진 채 보입니다. */
   function routinePrefCard(state) {
     var pref = (state || {}).routinePref;
-    var off = pref === false;
-    var undecided = pref === null;
-    var on = !off && !undecided;        /* routinePref가 없는 예전 state는 켜진 것으로 */
+    var me = (state || {}).me || {};
+    var role = D.roleOf(me);
+    var def = role ? D.roleById(role) : null;
+    var legacyOn = pref === undefined;      /* routinePref가 없는 예전 state는 켜진 것으로 */
+    var vis = legacyOn ? true
+      : (D.routineVisible ? D.routineVisible(me, pref) : (pref === false ? false : pref === null ? null : true));
+    var undecided = vis === null;
+    var on = vis === true;
+    var explicit = pref === true || pref === false;
+    var mismatch = !!(def && explicit && on !== !!def.routine);
     var pill = on ? '<span class="pill pill--ok">표시 중</span>'
       : undecided ? '<span class="pill pill--ghost">아직 안 고름</span>'
         : '<span class="pill pill--ghost">숨김</span>';
@@ -1205,7 +1227,9 @@
       ? '체크는 이 기기에 저장돼요 · 오늘은 한두 개만 해도 충분해요'
       : undecided
         ? '일지 & AI 화면에서 아직 시작할지 고르지 않았어요. 켜면 1주차부터 바로 보입니다.'
-        : '일지 & AI 화면에서 숨겨 둔 상태예요. 켜면 바로 다시 보입니다.';
+        : (!explicit && def)
+          ? U.esc(def.label) + ' 유형 기본값은 숨김이에요. 켜면 1주차부터 바로 보입니다.'
+          : '일지 & AI 화면에서 숨겨 둔 상태예요. 켜면 바로 다시 보입니다.';
     return '' +
       '<section class="card" data-region="routine-pref">' +
       '<header class="card__head"><h2>훈련</h2>' + pill + '</header>' +
@@ -1217,6 +1241,7 @@
       (on ? 'true' : 'false') + '" aria-label="초보자 4주 루틴 표시 ' + (on ? '끄기' : '켜기') + '" data-act="routine-pref-toggle">' +
       '<i aria-hidden="true"></i><span>' + (on ? '켬' : '끔') + '</span></button>' +
       '</div>' +
+      (mismatch ? prefRoleResetHtml(def, !!def.routine) : '') +
       '<p class="hint">' + hint + '</p>' +
       /* 처음이라면 — 초심이 아니어도 언제든 용어 사전·기초 가이드를 펼칩니다 */
       '<button type="button" class="btn btn--ghost btn--sm mt8" data-act="beginner-open" data-beg-tab="intro">🏸 처음이라면 · 용어 사전 &amp; 기초 가이드</button>' +
@@ -1503,8 +1528,10 @@
 
         if (ev.target.closest('[data-act="routine-pref-toggle"]')) {
           ev.preventDefault();
-          var curPref = ctx.store.state.routinePref;
-          var nextPref = curPref === true ? false : true;
+          var stR0 = ctx.store.state;
+          /* 2026-12-22 아침 점검 ③ — 유형 기본값으로 보이는 중이어도 그걸 켬으로 읽고 끄기로 뒤집습니다 */
+          var curOn = D.routineVisible ? D.routineVisible(stR0.me, stR0.routinePref) === true : (stR0.routinePref === true);
+          var nextPref = curOn ? false : true;
           var resPref = ctx.actions.setRoutinePref(nextPref);
           if (resPref && resPref.ok) {
             UI.toast(nextPref ? '일지 화면에 4주 루틴을 보여줄게요' : '일지 화면에서 4주 루틴을 숨겼어요');
@@ -1530,6 +1557,19 @@
             UI.toast('잠시만요, 처리 중이에요');
           } else {
             UI.toast('유형을 바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'error');
+          }
+          return;
+        }
+
+        /* 2026-12-22 아침 점검 ③ — 직접 바꿔 둔 두 스위치를 유형 기본값으로 되돌리기 */
+        if (ev.target.closest('[data-act="pref-reset-role"]')) {
+          ev.preventDefault();
+          var stRr = ctx.store.state;
+          var rDef = D.roleById(D.roleOf(stRr.me));
+          var rRes = ctx.actions.resetPrefsToRole();
+          if (rRes && rRes.ok) {
+            UI.toast((rDef ? rDef.label + ' ' : '') + '기본값으로 되돌렸어요');
+            UI.haptic(10);
           }
           return;
         }

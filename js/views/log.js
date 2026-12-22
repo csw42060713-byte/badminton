@@ -715,9 +715,11 @@
     /* 2026-12-18 18:00 점검(팔꿈치 통증 날 두 카드가 맨 아래) → 2026-12-20 18:00 점검에서
      * 오늘 통증 카드(why[0]이 '오늘 …')가 있는 날은 오늘 고른 약점 이름이 제목인 카드까지 함께 앞으로 올립니다.
      * 무릎 + 드롭·클리어처럼 오늘 고른 코칭(무릎 슬개건·드롭·클리어 위장)이 지난 기록 카드 뒤 맨 끝
-     * (10~11번째)에 묻혔습니다. 평소(오늘 통증 없음)의 카드 순서는 그대로 둡니다.
+     * (10~11번째)에 묻혔습니다.
+     * 2026-12-21 18:00 점검 — 오늘 통증이 없는 날에도 오늘 고른 약점(예: 수비 → 스매시 수비 · 블로킹 & 리프트)이
+     * 동작·드릴 점검 맨 아래(14번째)에 묻혔습니다. 오늘 약점 이름이 제목인 카드는 통증 유무와 상관없이 앞으로 올립니다.
      *   순서: 하체 드릴 쉼 → 오늘 통증이 첫 이유인 안전 카드(무릎 슬개건·백핸드 엘보 …)
-     *        → 오늘 고른 약점 이름이 제목인 카드(드롭·클리어 위장·드라이브·백핸드 …) → 나머지(원래 순서) */
+     *        → 오늘 고른 약점 이름이 제목인 카드(스매시 수비·드롭·클리어 위장·드라이브·백핸드 …) → 나머지(원래 순서) */
     var todayWeak = (an && an.todayWeak) || [];
     function whyTodayPain(c) {
       var why = (c && c.guide && c.guide.why) || [];
@@ -730,7 +732,7 @@
       return todayWeak.some(function (t) { return t && title.indexOf(t) >= 0; }) &&
         why.some(function (w) { return todayWeak.some(function (t) { return t && w.indexOf(t) >= 0 && w.indexOf('약점') >= 0; }); });
     }
-    if (cards.length && cards.some(whyTodayPain)) {
+    if (cards.length && cards.some(function (c) { return whyTodayPain(c) || todayWeakCard(c); })) {
       var frontCards = [], restCards = [];
       cards.forEach(function (c) {
         if (c.name === '하체 드릴 쉼' || whyTodayPain(c) || todayWeakCard(c)) frontCards.push(c);
@@ -2369,12 +2371,25 @@
       '</section>';
   }
 
+  /* 2026-12-22 아침 점검 ③ — 표시 선택이 비어 있으면(null) 유형 기본값을 따릅니다.
+   *  · 초보 유형 → 체크리스트 / 동호인·선수·코치 유형 → 숨김
+   *  · 유형도 아직 고르지 않았으면 '시작할까요?' 선택 카드
+   *  · routinePref가 없는 예전 state(undefined)는 예전처럼 체크리스트 */
+  function routineMode(state) {
+    var pref = (state || {}).routinePref;
+    if (pref === undefined) return 'on';
+    var vis = (BM.domain && BM.domain.routineVisible)
+      ? BM.domain.routineVisible(state && state.me, pref)
+      : (pref === true ? true : pref === false ? false : null);
+    if (vis === true) return 'on';
+    if (vis === false) return 'off';
+    return 'ask';
+  }
+
   function routineSig(state) {
     var map = (state && state.routine) || {};
     var done = Object.keys(map).filter(function (k) { return map[k]; }).sort().join(',');
-    var pref = (state || {}).routinePref;
-    var mode = pref === true ? 'on' : pref === false ? 'off' : pref === null ? 'ask' : 'legacy';
-    return mode + '|' + ((state.ui && state.ui.routineWeek) || 0) + '|' + done;
+    return routineMode(state) + '|' + ((state.ui && state.ui.routineWeek) || 0) + '|' + done;
   }
 
   function routineCard(state) {
@@ -2460,12 +2475,12 @@
   }
 
   /* 표시 선택에 따라 일지 첫머리에 무엇을 그릴지 정합니다.
-   *  false → 아무것도 그리지 않음 · null → 선택 카드 · true → 체크리스트
+   *  false → 아무것도 그리지 않음 · null → (유형 있으면 유형 기본값, 없으면 선택 카드) · true → 체크리스트
    *  routinePref가 없는 예전 state(undefined)는 예전처럼 체크리스트입니다. */
   function routineBlock(state) {
-    var pref = (state || {}).routinePref;
-    if (pref === false) return '';
-    if (pref === null) return routineAskCard(state);
+    var mode = routineMode(state);
+    if (mode === 'off') return '';
+    if (mode === 'ask') return routineAskCard(state);
     return routineCard(state);
   }
 

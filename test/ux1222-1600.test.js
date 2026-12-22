@@ -779,20 +779,20 @@
     includes(py, 'nocache=215', '라이브 캐시 키');
   });
 
-  test('v1.215.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
+  test('v1.216.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.215.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.215.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.216.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.216.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.216.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.216.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261222-3', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261222-4', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
-    eq(twa.appVersion, '1.215.0', 'TWA 버전');
-    eq(twa.appVersionCode, 210, 'TWA 코드(209 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.215.0', 'README');
+    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
+    eq(twa.appVersion, '1.216.0', 'TWA 버전');
+    eq(twa.appVersionCode, 211, 'TWA 코드(209 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.216.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1222-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

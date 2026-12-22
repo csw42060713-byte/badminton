@@ -80,8 +80,35 @@
     { id: 'growth', text: '민턴성장기', note: '느는 중' },
     { id: 'court', text: 'COURT TIME', note: '코트 위에서' }
   ];
+  /* ---------- 대회 인증용 카드 문구 프리셋 (2026-12-21 12:00 점검) ----------
+   * 대회 인증 탭에서도 '오늘 운동'용 프리셋(민턴기록·민턴성장기 …)이 그대로 남아
+   * '우승 인증' 같은 대회 문구를 직접 쳐야 했습니다. 대회 탭에서는 대회 기록에 맞는
+   * 문구만 따로 보여 주고, 기본 제목도 첫 대회 프리셋에서 시작합니다. */
+  var PHRASES_COMP = [
+    { id: 'win', text: '우승 인증', note: '우승 메달과 함께' },
+    { id: 'award', text: '입상 기념', note: '입상한 순간을 남기기' },
+    { id: 'finish', text: '대회 완주', note: '끝까지 코트에서' },
+    { id: 'debut', text: '첫 대회 도전', note: '첫 무대를 기념' },
+    { id: 'duo', text: '함께 뛴 대회', note: '파트너와 한 팀으로' }
+  ];
   var PHRASE_MAX = 24;
   var DEFAULT_PHRASE = PHRASES[0].text;
+  var DEFAULT_PHRASE_COMP = PHRASES_COMP[0].text;
+
+  function phrasesFor(mode) { return mode === 'comp' ? PHRASES_COMP : PHRASES; }
+  function defaultPhraseFor(mode) { return mode === 'comp' ? DEFAULT_PHRASE_COMP : DEFAULT_PHRASE; }
+
+  /* 숫자 표시 옆 한 줄 설명 — 오늘은 운동 기록(시간·승패), 대회 인증은 대회 성적·종목 기준 */
+  function numsHintText(mode, id) {
+    var hide = numModeById(id).id === 'hide';
+    if (mode === 'comp') return hide ? '사진·대회명·한 줄만' : '성적·종목까지';
+    return hide ? '사진·날짜·한 줄만' : '시간·승패까지';
+  }
+  function numsNoteText(mode, id) {
+    var n = numModeById(id);
+    if (mode === 'comp' && n.id === 'show') return '성적·종목';
+    return n.note;
+  }
 
   /* ---------- 스매시 카드 기본 색 (bm-v1.186.0) ---------- */
   var LIME_S = '#c6f24e', GOLD_S = '#f2c14e', INK_S = '#f7ffdf';
@@ -556,14 +583,17 @@
     return s;
   }
 
-  function phraseById(id) {
-    for (var i = 0; i < PHRASES.length; i++) if (PHRASES[i].id === id) return PHRASES[i];
+  /* mode('today' | 'comp')를 주면 그 탭의 프리셋에서만 찾습니다. 없으면 두 목록 모두 */
+  function phraseById(id, mode) {
+    var list = mode ? phrasesFor(mode) : PHRASES.concat(PHRASES_COMP);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
 
-  function isPresetPhrase(text) {
+  function isPresetPhrase(text, mode) {
     var s = phraseText(text);
-    for (var i = 0; i < PHRASES.length; i++) if (PHRASES[i].text === s) return true;
+    var list = mode ? phrasesFor(mode) : PHRASES.concat(PHRASES_COMP);
+    for (var i = 0; i < list.length; i++) if (list[i].text === s) return true;
     return false;
   }
 
@@ -1624,8 +1654,8 @@
       var cPa = (spec.comp && spec.comp.partner) || '';
       if (cEv) cbits0.push(cEv);
       if (cPa) cbits0.push('파트너 ' + cPa);
-      /* 직접 쓴 제목은 짧은 한 줄 끝에 — 기본 문구('셔틀릭스')는 카드에 넣지 않습니다 */
-      if (spec.phrase && spec.phrase !== DEFAULT_PHRASE) cbits0.push(spec.phrase);
+      /* 직접 쓴 제목은 짧은 한 줄 끝에 — 기본 문구(오늘 '셔틀릭스' · 대회 '우승 인증', 예전 대회 기본값 '셔틀릭스')는 카드에 넣지 않습니다 */
+      if (spec.phrase && spec.phrase !== DEFAULT_PHRASE && spec.phrase !== DEFAULT_PHRASE_COMP) cbits0.push(spec.phrase);
       shortLine = cbits0.join('  ·  ');
     }
     if (!shortLine) {
@@ -3797,7 +3827,7 @@
       /* 스티커 글씨 색 — 마지막에 고른 색을 기억 (기본 흰색, bm-v1.73.0) */
       ink: inkById(prefs.ink).id,
       phrase: phraseText(prefs.phrase) || DEFAULT_PHRASE,
-      phraseComp: phraseText(prefs.phraseComp) || DEFAULT_PHRASE,
+      phraseComp: phraseText(prefs.phraseComp) || DEFAULT_PHRASE_COMP,
       /* bm-v1.186.0 — 내 문구 여러 개: 첫 줄 크기 + 추가한 줄들(최대 3줄) */
       phraseSize: lineSizeById(prefs.phraseSize).id,
       /* bm-v1.187.0 — '내 문구 더 쓰기'도 시트를 열면 바로 보입니다 */
@@ -3874,7 +3904,7 @@
    *  대회 인증 카드는 제목이 하나뿐이라 첫 줄만 씁니다. */
   function lineListOf() {
     if (ui && ui.mode === 'comp') {
-      return [{ text: phraseText(ui.phraseComp) || DEFAULT_PHRASE, size: DEFAULT_LINE_SIZE }];
+      return [{ text: phraseText(ui.phraseComp) || DEFAULT_PHRASE_COMP, size: DEFAULT_LINE_SIZE }];
     }
     var out = [{ text: phraseText(ui && ui.phrase) || DEFAULT_PHRASE, size: lineSizeById(ui && ui.phraseSize).id }];
     ((ui && ui.lines) || []).forEach(function (l) {
@@ -3938,7 +3968,7 @@
       return mix(base, {
         mode: 'comp', title: '대회 인증',
         /* 영수증 줄 — 대회 정보 그대로 */
-        phrase: phraseText(ui.phraseComp) || DEFAULT_PHRASE,
+        phrase: phraseText(ui.phraseComp) || DEFAULT_PHRASE_COMP,
         top: m.date,
         kicker: m.contest,
         big: { value: m.result, unit: '', label: '성적' },
@@ -4088,8 +4118,9 @@
    *   두 번 권했습니다. 칩을 없애고, 직접 쓰는 길은 늘 열린 입력칸과 그 아래 한 줄 안내가 맡습니다. */
   function phraseBlock(mode) {
     var comp = mode === 'comp';
-    var cur = phraseText(comp ? ui.phraseComp : ui.phrase) || DEFAULT_PHRASE;
-    var chips = PHRASES.map(function (p) {
+    var cur = phraseText(comp ? ui.phraseComp : ui.phrase) || defaultPhraseFor(mode);
+    /* 2026-12-21 12:00 점검 — 대회 인증 탭은 대회용 프리셋만, 오늘 운동 탭은 그대로 5종 */
+    var chips = phrasesFor(mode).map(function (p) {
       var on = p.text === cur;
       return '<button type="button" class="chip sc__phrasechip' + (on ? ' is-on' : '') + '" data-sc-phrase="' + p.id + '" ' +
         'aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(p.text) + '</button>';
@@ -4207,7 +4238,7 @@
       var on = nums === n.id;
       return '<button type="button" class="seg__btn sc__numsbtn' + (on ? ' is-on' : '') + '"' +
         ' data-sc-nums="' + n.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
-        ' title="' + U.esc(n.note) + '">' + U.esc(n.name) + '</button>';
+        ' title="' + U.esc(numsNoteText(ui.mode, n.id)) + '">' + U.esc(n.name) + '</button>';
     }).join('') + '</div>';
 
     /* 꾸밈 배지 — 켜면 자랑 배지·WIN 스탬프 칸이 아래에 함께 나옵니다 */
@@ -4229,7 +4260,7 @@
     }
     toggles += '</div>';
     return '<div class="field sc__look"><div class="field__label"><span>숫자 표시</span>' +
-      '<small>' + (nums === 'hide' ? '사진·날짜·한 줄만' : '시간·승패까지') + '</small></div>' +
+      '<small>' + numsHintText(ui.mode, nums) + '</small></div>' +
       seg + toggles + '</div>';
   }
 
@@ -4264,7 +4295,7 @@
     var stats = (state.data && state.data.stats) || {};
     var rec = recordById(ctx, ui.recordId);
     var key = ui.mode === 'comp' ? 'phraseComp' : 'phrase';
-    var cur = phraseText(ui[key]) || DEFAULT_PHRASE;
+    var cur = phraseText(ui[key]) || defaultPhraseFor(ui.mode);
     var html = '';
 
     /* 1) 자랑 한 줄 — 일지·누적에서 자동 */
@@ -4471,10 +4502,13 @@
         '<span><em>1</em>사진 고르고</span><i aria-hidden="true">→</i>' +
         '<span><em>2</em>저장 누르면 끝!</span></p>';
 
-    /* 미리보기 — 시트를 열면 가장 먼저 카드가 보입니다 */
-    var preview = '<div class="sc__preview' + (sticker ? ' is-sticker' : '') + (smash ? ' is-smash' : '') + '">' +
+    /* 미리보기 — 시트를 열면 가장 먼저 카드가 보입니다.
+     * 2026-12-21 12:00 점검 — 상단 sticky 무대(.sc__stage)로 묶어, 하단 옵션(디자인·도발 멘트·카드 색…)을
+     * 고르려고 스크롤해도 미리보기가 시야 밖으로 사라지지 않게 합니다(붙으면 미리보기가 조금 작아져 옵션 자리를 남김). */
+    var preview = '<div class="sc__stage" data-sc-stage>' +
+      '<div class="sc__preview' + (sticker ? ' is-sticker' : '') + (smash ? ' is-smash' : '') + '">' +
       '<canvas class="sc__canvas" width="' + dims.w + '" height="' + dims.h + '" aria-label="공유 카드 미리보기"></canvas></div>' +
-      '<p class="sc__summary" data-sc-summary></p>';
+      '<p class="sc__summary" data-sc-summary></p></div>';
 
     /* bm-v1.80.0 — 스매시 임팩트(내 라켓이 터지며 오늘 운동이 퍼지는 카드)
      *  12/12 12:00 점검 — 대회 인증 탭에서도 이 두 입구가 '오늘 운동' 문구 그대로 떠서
@@ -4736,7 +4770,10 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var hint = node.querySelector('.sc__look .field__label small');
-    if (hint) hint.textContent = nums === 'hide' ? '사진·날짜·한 줄만' : '시간·승패까지';
+    if (hint) hint.textContent = numsHintText(ui.mode, nums);
+    Array.prototype.forEach.call(node.querySelectorAll('[data-sc-nums]'), function (b) {
+      b.setAttribute('title', numsNoteText(ui.mode, b.getAttribute('data-sc-nums')));
+    });
     var bt = node.querySelector('[data-sc-badgetoggle]');
     if (bt) {
       var bOn = ui.badge !== false;
@@ -4811,11 +4848,11 @@
   /* 문구 칩·글자 수 표시를 현재 상태에 맞춥니다 (입력 중에는 입력값을 건드리지 않음) */
   function syncPhraseChips(node, ctx) {
     if (!node) return;
-    var cur = phraseText(ui.mode === 'comp' ? ui.phraseComp : ui.phrase) || DEFAULT_PHRASE;
+    var cur = phraseText(ui.mode === 'comp' ? ui.phraseComp : ui.phrase) || defaultPhraseFor(ui.mode);
     Array.prototype.forEach.call(node.querySelectorAll('[data-sc-phrase]'), function (b) {
       var id = b.getAttribute('data-sc-phrase');
-      var p = phraseById(id);
-      var on = id === 'custom' ? !isPresetPhrase(cur) : !!(p && p.text === cur);
+      var p = phraseById(id, ui.mode);
+      var on = id === 'custom' ? !isPresetPhrase(cur, ui.mode) : !!(p && p.text === cur);
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -4866,6 +4903,23 @@
     reader.readAsDataURL(file);
   }
 
+  /* 2026-12-21 12:00 점검 — 미리보기 sticky 무대.
+   * 시트 본문(.sheet__body)을 내려 미리보기가 상단에 붙었을 때만 is-stuck 을 켜서
+   * 미리보기를 조금 줄이고 아래 옵션 자리를 남깁니다(모바일·데스크톱 공통).
+   * sticky 는 스크롤 컨테이너의 내용 상자(패딩 안쪽) 에 붙으므로 본문 padding-top 을 더해 판정합니다. */
+  function syncSticky(node) {
+    if (!node) return;
+    var body = node.querySelector('.sheet__body');
+    var stage = node.querySelector('[data-sc-stage]');
+    if (!body || !stage) return;
+    var br = body.getBoundingClientRect ? body.getBoundingClientRect() : null;
+    var sr = stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
+    var cs = (typeof getComputedStyle === 'function') ? getComputedStyle(body) : null;
+    var padTop = cs ? (parseFloat(cs.paddingTop) || 0) : 0;
+    var stuck = !!(br && sr && body.scrollTop > 4 && sr.top <= br.top + padTop + 1);
+    if (stage.classList) stage.classList.toggle('is-stuck', stuck);
+  }
+
   function open(ctx, opts) {
     if (!BM.ui || !BM.ui.openSheet) return null;
     ui = initialState(ctx, opts);
@@ -4881,6 +4935,8 @@
         if (ui.video) mountVideo();
         paintPreview(node, ctx);
         paintBgThumbs(node);
+        syncSticky(node);
+        node.addEventListener('scroll', function () { syncSticky(node); }, true);
 
         /* 기본 배경 사진 — 시트를 열 때 한 번 받아 두고, 도착하면 카드·썸네일을
          * 다시 그립니다(그 전까지는 같은 느낌의 캔버스 그림이 보입니다). */
@@ -4945,6 +5001,7 @@
           if (BM.sharevideo && BM.sharevideo.stop) BM.sharevideo.stop();
           paintPreview(node, ctx);
           paintBgThumbs(node);
+          syncSticky(node);
         }
 
         node.addEventListener('click', function (ev) {
@@ -5080,7 +5137,7 @@
             var pid = ph.getAttribute('data-sc-phrase');
             var key = ui.mode === 'comp' ? 'phraseComp' : 'phrase';
             var input = phraseInputOf(node);
-            var preset = phraseById(pid);
+            var preset = phraseById(pid, ui.mode);
             if (preset) {
               ui[key] = preset.text;
               if (input) input.value = preset.text;
@@ -5198,6 +5255,7 @@
             if (body) body.innerHTML = sheetBody(ctx);
             paintPreview(node, ctx);
             paintBgThumbs(node);
+            syncSticky(node);
             return;
           }
           var dg = ev.target.closest('[data-sc-design]');
@@ -5518,7 +5576,9 @@
     paintPhotoTone: paintPhotoTone, drawPhotoBox: drawPhotoBox,
     FRAMES: FRAMES, frameOptionById: frameOptionById, ownsFrame: ownsFrame,
     unlockFrame: unlockFrame, paintChampFrame: paintChampFrame,
-    PHRASES: PHRASES, PHRASE_MAX: PHRASE_MAX, DEFAULT_PHRASE: DEFAULT_PHRASE,
+    PHRASES: PHRASES, PHRASES_COMP: PHRASES_COMP, PHRASE_MAX: PHRASE_MAX, DEFAULT_PHRASE: DEFAULT_PHRASE,
+    DEFAULT_PHRASE_COMP: DEFAULT_PHRASE_COMP, phrasesFor: phrasesFor, defaultPhraseFor: defaultPhraseFor,
+    numsHintText: numsHintText, numsNoteText: numsNoteText,
     designById: designById, ratioById: ratioById, shadeById: shadeById, paletteById: paletteById,
     bgById: bgById, bgOf: bgOf, paintBg: paintBg,
     phraseById: phraseById, phraseText: phraseText, isPresetPhrase: isPresetPhrase,
