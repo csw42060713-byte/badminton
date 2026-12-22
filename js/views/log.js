@@ -2233,9 +2233,11 @@
     var rec = L.lastFillSource(state);
     var last = justSavedFillSource(state);
     /* 2026-12-09 — 저장 직후 '방금 저장한 오늘 기록' 줄이 그 자리에서 서도록,
-     *  방금 저장한 일지도 서명에 넣습니다(예전엔 지난 운동만 보아 새 줄이 늦게 떴습니다). */
+     *  방금 저장한 일지도 서명에 넣습니다(예전엔 지난 운동만 보아 새 줄이 늦게 떴습니다).
+     * 2026-12-22 — 폼에 채운 값이 생기고 사라질 때 '비우기' 버튼도 바로 따라오게 그 여부를 더합니다. */
     return (rec ? String(rec.id || '') + '|' + String(rec.date || '') : '') +
-      '#' + (last ? String(last.id || '') : '');
+      '#' + (last ? String(last.id || '') : '') +
+      '#' + (hasFillValues(state) ? '1' : '0');
   }
 
   /* 저장 직후에만 폼 맨 위에 남기는 한 줄 (bm-v1.135.0)
@@ -2275,6 +2277,24 @@
     return '<div data-quickfill-slot data-sig="' + U.esc(quickFillSig(state)) + '">' + quickFillBar(state) + '</div>';
   }
 
+  /* 2026-12-22 저녁 점검 ② — '지난 운동 그대로 채우기'로 채운 값을 한 번에 비우는 작은 버튼.
+   *  · '채우기'가 채우는 칸(완료 훈련·운동 시간·컨디션·훈련강도·약점 기술) 중 하나라도 값이 있으면 보입니다.
+   *  · 비울 때는 컨디션 5단계(라디오) 선택도 함께 풀립니다(cond = null → 구간 카드 다시 그리면 선택 없음).
+   *  · 잘못 눌렀으면 토스트의 '되돌리기'로 비우기 전 값을 그대로 되살립니다. */
+  function hasFillValues(state) {
+    var d = (state && state.drafts && state.drafts.log) || {};
+    return !!((d.done && d.done.length) || (d.weakness && d.weakness.length) ||
+      (d.minutes != null && d.minutes !== '') || (d.cond != null && d.cond !== '') ||
+      (d.intensity != null && d.intensity !== ''));
+  }
+  function quickFillClearPatch() {
+    return { cond: null, intensity: null, minutes: null, done: [], weakness: [] };
+  }
+  function quickClearBtn() {
+    return '<button type="button" class="quickfill__clear" data-act="quick-fill-clear"' +
+      ' aria-label="지난 운동에서 채운 값 비우기">비우기</button>';
+  }
+
   /* 저장 직후 채우기 줄 (2026-12-11 18:00 → 2026-12-13 18:00 점검)
    *  · 12-11: 큰 단추를 한 개로 줄였지만, 저장 직후 큰 단추가 '오늘 일지' 입력칸 위를
    *    차지해 다음 일지를 적기 번잡했습니다(방금 저장한 내용을 바로 다시 채울 일은 드뭅니다).
@@ -2287,9 +2307,11 @@
     var hasPrimary = !!(rec && patch && Object.keys(patch).length);
     var last = justSavedFillSource(state);
     if (last && rec && String(last.id) === String(rec.id)) last = null;
-    if (!hasPrimary && !last) return '';
+    var hasClear = hasFillValues(state);
+    var clearBtn = hasClear ? quickClearBtn() : '';
+    if (!hasPrimary && !last && !hasClear) return '';
     /* 저장 직후 — 큰 단추 없이 작은 줄 하나(링크 두 개는 각각 한 덩어리로 묶어 줄바꿈) */
-    if (state && state.ui && state.ui.lastSavedLog) {
+    if (state && state.ui && state.ui.lastSavedLog && (hasPrimary || last)) {
       var links = [];
       if (hasPrimary) {
         links.push('<span class="quickfill__link"><span class="quickfill__alti" aria-hidden="true">⚡</span>' +
@@ -2303,7 +2325,8 @@
           ' aria-label="방금 저장한 오늘 기록 그대로 채우기">방금 저장한 오늘 기록 그대로 채우기</button></span>');
       }
       return '<div class="quickfill quickfill--saved" data-quickfill>' +
-        '<p class="quickfill__alt">' + links.join('') + '</p></div>';
+        '<p class="quickfill__alt">' + links.join('') + '</p>' +
+        (clearBtn ? '<div class="quickfill__row quickfill__row--clear">' + clearBtn + '</div>' : '') + '</div>';
     }
     var prevBtn = hasPrimary
       ? '<button type="button" class="quickfill__btn" data-act="quick-fill"' +
@@ -2319,9 +2342,16 @@
         '<p class="quickfill__alt"><span class="quickfill__link">' +
         '<span class="quickfill__alti" aria-hidden="true">📝</span>' +
         '<button type="button" class="linkbtn" data-act="quick-fill-last"' +
-        ' aria-label="방금 저장한 오늘 기록 그대로 채우기">방금 저장한 오늘 기록 그대로 채우기</button></span></p></div>';
+        ' aria-label="방금 저장한 오늘 기록 그대로 채우기">방금 저장한 오늘 기록 그대로 채우기</button></span></p>' +
+        (clearBtn ? '<div class="quickfill__row quickfill__row--clear">' + clearBtn + '</div>' : '') + '</div>';
     }
-    return '<div class="quickfill" data-quickfill>' + prevBtn + '</div>';
+    if (!prevBtn) {
+      /* 지난 운동은 없지만 폼에 채운 값이 남아 있을 때 — 비우기 버튼만 보여 줍니다 */
+      return '<div class="quickfill quickfill--onlyclear" data-quickfill>' +
+        '<div class="quickfill__row quickfill__row--end">' + clearBtn + '</div></div>';
+    }
+    return '<div class="quickfill" data-quickfill>' +
+      '<div class="quickfill__row">' + prevBtn + clearBtn + '</div></div>';
   }
 
   /* 방금 저장한 오늘 일지 — 채울 값이 하나라도 있을 때면 "한 번 더" 칠 때 바로 이어 쓸 수 있게.
@@ -3594,6 +3624,22 @@
     return node;
   }
 
+  /* 2026-12-22 저녁 점검 ② — 일지 삭제 직후 하단 저장 바가 사라지던 문제.
+   *  삭제 확인 → repaint() 가 삭제 전 스크롤 위치를 되살리는데 목록이 짧아진 만큼 화면이
+   *  아래(최근 기록 끝)로 밀려 내려가고, 입력 카드가 화면 위로 벗어나 watchSaveBar 가
+   *  savebar-away 를 붙여 '저장하고 AI 분석' 바(와 안내 한 줄)가 display:none 이 됐습니다.
+   *  삭제 뒤에는 일지 입력 카드로 돌아가 하단 저장 바가 바로 보이게 합니다. */
+  function revealLogFormAfterDelete(root) {
+    if (typeof document === 'undefined') return;
+    var form = logFormEl(root);
+    if (form) {
+      try { form.scrollIntoView({ block: 'start' }); }
+      catch (e) { try { form.scrollIntoView(); } catch (e2) { /* 아주 옛 웹뷰 */ } }
+    }
+    var view = document.querySelector('#main .view[data-view="log"]');
+    if (view) view.classList.remove('savebar-away');
+  }
+
   /* ---------- 첫 화면 히어로 요약 (bm-v1.64.0) ----------
    * '이번 달 N분 · 승률 · 최근 2주'는 일지 저장/수정/삭제로 바로 바뀌는데,
    * 예전에는 view.update 가 이 카드를 그리지 않아 탭을 다시 열기 전까지 옛 숫자가 남았습니다.
@@ -4091,6 +4137,29 @@
           UI.toast('지난 운동 그대로 채웠어요 · 고치고 저장만 누르면 돼요');
           return;
         }
+        /* 2026-12-22 저녁 점검 ② — '지난 운동 그대로 채우기'로 채운 값을 한 번에 비우기
+         *  (컨디션 라디오 구간 선택 해제 포함). 잘못 눌렀으면 토스트 '되돌리기'로 되살립니다. */
+        if (ev.target.closest('[data-act="quick-fill-clear"]')) {
+          ev.preventDefault();
+          var clearSt = ctx.store.state;
+          if (!hasFillValues(clearSt)) { UI.toast('비울 값이 없어요'); return; }
+          var beforeClear = JSON.parse(JSON.stringify(clearSt.drafts.log));
+          ctx.actions.setDraft(quickFillClearPatch());
+          if (ctx.repaint) ctx.repaint();
+          UI.haptic(8);
+          UI.toast('채운 값을 비웠어요', 'info', {
+            action: {
+              label: '되돌리기',
+              onAct: function () {
+                ctx.actions.setDraft(beforeClear);
+                if (ctx.repaint) ctx.repaint();
+                UI.haptic(8);
+                UI.toast('비우기 전 값으로 되돌렸어요');
+              }
+            }
+          });
+          return;
+        }
         /* 2026-12-09 18:00 점검 — 방금 저장한 오늘 기록 그대로 채우기(같은 날 한 번 더) */
         if (ev.target.closest('[data-act="quick-fill-last"]')) {
           ev.preventDefault();
@@ -4419,6 +4488,10 @@
                       UI.haptic(12);
                       /* 지운 일지의 AI 카드·공유 카드가 화면에 남지 않게 다시 그립니다 */
                       if (ctx.repaint) ctx.repaint();
+                      revealLogFormAfterDelete(root);
+                      /* 확인 시트를 닫으면 겹침 기록 되돌리기(history.back)가 뒤따라 브라우저 스크롤
+                       * 복원으로 삭제 직전 위치까지 다시 내려갈 수 있습니다 — 그 뒤에 한 번 더 맞춥니다. */
+                      setTimeout(function () { revealLogFormAfterDelete(root); }, 140);
                     }
                     else if (res && res.reason === 'not_mine') UI.toast('내 일지만 삭제할 수 있어요', 'error');
                     else if (res && res.reason === 'locked') UI.toast('잠시만요, 처리 중이에요');
@@ -4621,6 +4694,9 @@
   view.recentPartnerNames = L.recentPartnerNames;
   view.recentRivalNames = L.recentRivalNames;
   view.quickFillBar = quickFillBar;
+  view.hasFillValues = hasFillValues;
+  view.quickFillClearPatch = quickFillClearPatch;
+  view.revealLogFormAfterDelete = revealLogFormAfterDelete;
   view.justSavedFillSource = justSavedFillSource;   /* 2026-12-09: 방금 저장한 오늘 일지로 채우기 */
   view.quickFillSlot = quickFillSlot;
   view.quickFillSig = quickFillSig;

@@ -980,12 +980,30 @@
 
   function boltFields(picked, state, now) {
     var on = picked === D.BOLT.topic;
+    var nowv = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
     var b = D.normalizeBolt((state.ui && state.ui.composerBolt) || {});
+    var today = U.ymd(nowv);
+    var wp = D.meetWhen.parse(b.when, nowv);
+    var customPast = !!(wp.date && D.meetWhen.past(wp.date, wp.start, nowv));
     return '<div class="boltform" data-boltform' + (on ? '' : ' hidden') + '>' +
       '<p class="boltform__t">' + UI.icon('bolt') + U.esc(D.BOLT.label) +
       ' <small>시간·장소·인원만 골라도 올라가요</small></p>' +
       '<p class="boltform__lab">언제</p>' +
-      '<div class="chips boltform__chips" data-boltwhen>' + boltWhenChips(b.when, now) + '</div>' +
+      '<div class="chips boltform__chips" data-boltwhen>' + boltWhenChips(b.when, nowv) + '</div>' +
+      /* 2026-12-22 저녁 점검 ③ — '오늘 18~21시'·'내일 19시' 고정 칩만으로는 주말이나 다른 시간대를 고를 수 없었습니다.
+       *  빠른 칩은 그대로 두고, 바로 아래에 날짜·시간 직접 입력칸을 둡니다(같은 composerBolt.when 하나를 고칩니다).
+       *  날짜·시간을 고르면 '12/26(토) 19:00' 모양으로 when 에 들어가고, 빠른 칩과는 서로 대치됩니다. */
+      '<div class="boltform__custom" data-boltcustom>' +
+      '<p class="boltform__lab">직접 고르기 <small>주말·다른 시간도 날짜·시간으로</small></p>' +
+      '<div class="boltform__whenrow">' +
+      '<input type="date" class="boltform__date" data-boltdate min="' + U.esc(today) + '"' +
+      ' value="' + U.esc(wp.date || today) + '" aria-label="날짜 직접 고르기">' +
+      '<input type="time" class="boltform__time" data-bolttime step="1800"' +
+      ' value="' + U.esc(wp.start || '') + '" aria-label="시간 직접 고르기">' +
+      '</div>' +
+      '<p class="boltform__past" data-boltpast' + (customPast ? '' : ' hidden') + '>' +
+        (customPast ? '이미 지난 시간이에요 · 다른 시간이나 날짜를 골라 주세요' : '') + '</p>' +
+      '</div>' +
       '<p class="boltform__lab">어디서</p>' +
       '<div class="chips boltform__chips" data-boltgyms>' + boltGymChips(state, b.place) + '</div>' +
       /* 2026-12-19 18:00 점검 — 내 체육관 칩 하나만 떠서 다른 구장이나 직접 장소를 고를 길이 없었습니다.
@@ -1041,6 +1059,33 @@
     var placeInp = root.querySelector('[data-boltplace]');
     var activeNow = typeof document !== 'undefined' ? document.activeElement : null;
     if (placeInp && activeNow !== placeInp && placeInp.value !== n.place) placeInp.value = n.place;
+    /* 2026-12-22 저녁 점검 ③ — 직접 고른 날짜·시간칸도 같은 when 값을 보여 줍니다.
+     *  빠른 칩을 누르면(예: '오늘 19시') 날짜는 오늘·시간은 비움으로 돌아가고,
+     *  직접 고른 값이 이미 지난 때면 칸 아래 한 줄로 알려 줍니다. */
+    var nowv = new Date();
+    var wp = D.meetWhen.parse(n.when, nowv);
+    var dateInp = root.querySelector('[data-boltdate]');
+    var timeInp = root.querySelector('[data-bolttime]');
+    if (dateInp && activeNow !== dateInp && dateInp.value !== (wp.date || U.ymd(nowv))) dateInp.value = wp.date || U.ymd(nowv);
+    if (timeInp && activeNow !== timeInp && timeInp.value !== (wp.start || '')) timeInp.value = wp.start || '';
+    var pastNote = root.querySelector('[data-boltpast]');
+    if (pastNote) {
+      var isPast = !!(wp.date && D.meetWhen.past(wp.date, wp.start, nowv));
+      pastNote.hidden = !isPast;
+      pastNote.textContent = isPast ? '이미 지난 시간이에요 · 다른 시간이나 날짜를 골라 주세요' : '';
+    }
+  }
+
+  /* 2026-12-22 저녁 점검 ③ — 직접 고른 날짜·시간 → composerBolt.when('12/26(토) 19:00' 등).
+   *  빠른 칩과 같은 값 하나를 고치므로, 둘 중 하나를 고르면 다른 쪽 표시는 꺼집니다. */
+  function syncBoltCustom(root, ctx) {
+    var dInp = root.querySelector('[data-boltdate]');
+    var tInp = root.querySelector('[data-bolttime]');
+    var w = D.meetWhen.compose(dInp ? dInp.value : '', tInp ? tInp.value : '', '');
+    var cur = D.normalizeBolt((ctx.store.state.ui && ctx.store.state.ui.composerBolt) || {});
+    ctx.actions.setComposerBolt('when', w);
+    paintBolt(root, { when: w, place: cur.place, cap: cur.cap, level: cur.level });
+    return w;
   }
 
   function meetFields(picked, state, now) {
@@ -2116,6 +2161,12 @@
 
       /* 달력·시간 칸을 고르면(change) 글자 한 줄이 바로 바뀝니다 */
       root.addEventListener('change', function (ev) {
+        /* 2026-12-22 저녁 점검 ③ — ⚡ 번개 날짜·시간 직접 고르기 */
+        if (ev.target.closest('[data-boltdate], [data-bolttime]')) {
+          syncBoltCustom(root, ctx);
+          UI.haptic(6);
+          return;
+        }
         if (!ev.target.closest('[data-vitewhen]')) return;
         syncWhen(root, ctx);
         UI.haptic(6);
@@ -2217,6 +2268,7 @@
     _boltFields: boltFields,
     _boltGymChips: boltGymChips,
     _paintBolt: paintBolt,
+    _syncBoltCustom: syncBoltCustom,
     _openBoltGymPicker: openBoltGymPicker,
     _syncWhen: syncWhen,
     _paintWhen: paintWhen,

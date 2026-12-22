@@ -160,7 +160,7 @@
     eq(r.current.minuteSessions, 0, '시간을 적은 일지 0건');
     var html = BM.report.bodyHtml(r);
     includes(html, '<strong>미입력</strong>', '칸 값은 미입력');
-    includes(html, '지난주 95분', '지난주에 적힌 시간은 그대로 보여 준다');
+    includes(html, '직전 7일 95분', '직전 7일에 적힌 시간은 그대로 보여 준다');
     includes(html, 'data-rpt-mnote="none"', '왜 0분이 아닌지 한 줄');
     includes(html, '운동 시간을 적은 일지는 없어요', '설명 문구');
     excludes(html, '<strong>0분</strong>', '운동을 안 한 것처럼 보이지 않는다');

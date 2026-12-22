@@ -1712,6 +1712,12 @@
         var bv = (tag === D.BOLT.topic) ? D.normalizeBolt(bolt || state.ui.composerBolt) : null;
         var hasBolt = D.boltFilled(bv);
         if (hasBolt) text = D.boltBody(bv, text);
+        /* 2026-12-22 저녁 점검 ③ — 직접 고른 날짜·시간('12/22(화) 15:00')이 이미 지난 때면 올리지 않습니다.
+         *  게스트 모집과 같은 규칙(D.meetWhen.past)이고, 빠른 칩('오늘 19시')은 날짜를 읽지 않으므로 그대로 둡니다. */
+        if (hasBolt && bv.when) {
+          var bpast = D.meetWhen.parse(bv.when);
+          if (bpast.date && D.meetWhen.past(bpast.date, bpast.start)) return { ok: false, reason: 'past' };
+        }
         /* v1.79 — '체육관 후기'는 체육관 이름·네 칸 중 하나만 적어도 올라갑니다.
          * 본문에는 같은 내용을 사람이 읽는 문장으로 넣어 예전 앱에서도 그대로 보입니다. */
         var gv = (tag === D.GYM_REVIEW.topic) ? D.normalizeGymReview(gym || state.ui.composerGym) : null;

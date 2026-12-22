@@ -259,15 +259,15 @@
   test('v1.188 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.216.0'", 'sw.js');
-    includes(app, "version: 'v1.216.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.216.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.216.0'", '3D 모듈');
-    includes(index, 'styles.css?v=20261222-4', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.217.0'", 'sw.js');
+    includes(app, "version: 'v1.217.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.217.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.217.0'", '3D 모듈');
+    includes(index, 'styles.css?v=20261222-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
-    eq(twa.appVersion, '1.216.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 211, 'TWA 코드(직전 183 + 1)');
+    eq(twa.appVersionName, '1.217.0', 'TWA 이름');
+    eq(twa.appVersion, '1.217.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 212, 'TWA 코드(직전 183 + 1)');
     includes(readRoot('test/run.js'), 'test/v1188.test.js', '테스트 목록에 등록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

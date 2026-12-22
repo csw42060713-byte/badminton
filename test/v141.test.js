@@ -170,8 +170,8 @@
     includes(html, '가장 자주 뜬 약점', '제목');
     includes(html, 'TOP 3', 'TOP 3');
     includes(html, 'rpt__bar', '막대');
-    includes(html, '지난주엔 없던 약점이에요', '새 약점 표기');
-    includes(html, '지난주와 같아요', '같음 표기');
+    includes(html, '직전 7일엔 없던 약점이에요', '새 약점 표기');
+    includes(html, '직전 7일과 같아요', '같음 표기');
   });
 
   test('v1.41 약점 동률이면 사전 순서로 고정 (드라이브 → 헤어핀 → 드롭)', function () {
@@ -197,7 +197,7 @@
   test('v1.41 지난 기간에 일지가 없으면 약점 비교는 그렇다고 말한다', function () {
     var r = buildOf([rec({ date: day(0), weakness: ['드라이브'], games: [[21, 10]] })]);
     eq(r.prev.sessions, 0, '지난주 기록 없음');
-    includes(BM.report.bodyHtml(r), '지난주 일지가 없어 비교하지 못했어요', '비교 불가 안내');
+    includes(BM.report.bodyHtml(r), '직전 7일 일지가 없어 비교하지 못했어요', '비교 불가 안내');
   });
 
   test('v1.41 통증: 부위별 횟수 · 2번 이상이면 반복으로 표시', function () {
@@ -230,7 +230,7 @@
   test('v1.41 다음 방향: 2~3줄 · 약점 드릴과 유형 맞춤 한 줄', function () {
     var r = buildOf(weekRecords());
     ok(r.direction.length >= 2 && r.direction.length <= 3, '2~3줄: ' + r.direction.length);
-    includes(r.direction[0], '드라이브가 이번 주 3번', '1순위 약점');
+    includes(r.direction[0], '드라이브가 최근 7일 3번', '1순위 약점');
     includes(r.direction[0], '드라이브 드릴', '드릴 안내');
     includes(r.direction.join(' '), '무릎', '통증 반영');
     includes(r.direction[2], '아픈 부위가 편해질 때까지는', '동호인 맞춤 — 통증이 있으면 드릴 대신 회복 안내(v1.72)');
@@ -266,7 +266,7 @@
   test('v1.41 빈 상태: 지난 기간 기록이 있으면 그 숫자를 알려 준다', function () {
     var r = buildOf([rec({ date: day(-9), games: [[21, 10]] })]);
     eq(r.empty, true, '이번 주 없음');
-    includes(BM.report.bodyHtml(r), '지난주에는 일지 1건', '지난 기간 안내');
+    includes(BM.report.bodyHtml(r), '직전 7일에는 일지 1건', '지난 기간 안내');
   });
 
   test('v1.41 리포트 화면: 네 칸(운동량·약점·통증·다음 방향)과 주간/월간 탭', function () {
@@ -275,7 +275,7 @@
     includes(html, 'data-rpt-sec="weak"', '약점');
     includes(html, 'data-rpt-sec="pain"', '통증');
     includes(html, 'data-rpt-sec="next"', '다음 방향');
-    includes(html, '다음 주에 이렇게', '주간 제목');
+    includes(html, '다음 7일에 이렇게', '주간 제목');
     var month = BM.report.bodyHtml(buildOf(weekRecords(), 'month'));
     includes(month, '다음 달에 이렇게', '월간 제목');
     var shell = BM.report.shellHtml();
@@ -359,11 +359,11 @@
   test('v1.41 버전: sw.js · app.js · twa-manifest.json이 1.41.1으로 맞는다', function () {
     var sw = readRoot('sw.js'), app = readRoot('app.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    includes(sw, "var VERSION = 'bm-v1.216.0'", 'sw.js');
-    includes(app, "version: 'v1.216.0'", 'app.js');
-    eq(twa.appVersionName, '1.216.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.216.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 211, '코드 38 유지');
+    includes(sw, "var VERSION = 'bm-v1.217.0'", 'sw.js');
+    includes(app, "version: 'v1.217.0'", 'app.js');
+    eq(twa.appVersionName, '1.217.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.217.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 212, '코드 38 유지');
   });
 
   test('v1.41 로드: index.html · sw.js 캐시에 js/report.js가 들어 있다', function () {
@@ -371,7 +371,7 @@
     includes(index, 'js/report.js', 'index.html');
     includes(sw, "./js/report.js", 'sw.js SHELL');
     ok(index.indexOf('js/report.js') < index.indexOf('app.js'), 'app.js보다 먼저');
-    includes(index, 'styles.css?v=20261222-4', '스타일 캐시');
+    includes(index, 'styles.css?v=20261222-5', '스타일 캐시');
     var css = readRoot('styles.css');
     includes(css, '.rptbtn', '입구 스타일');
     includes(css, '.rpt__bar', '막대 스타일');

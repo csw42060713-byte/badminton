@@ -67,9 +67,9 @@
     eq(r.prev.rate, 50, '지난주 승률 50%');
     eq(r.rateDiff, null, '비교할 이번 주 승률이 없다');
     var html = BM.report.bodyHtml(r);
-    includes(html, '이번 주 경기 없음', '이번 주 경기 없음 배지');
+    includes(html, '최근 7일 경기 없음', '최근 7일 경기 없음 배지');
     excludes(html, '첫 기간', '처음 쓰는 주처럼 보이지 않는다');
-    ok(html.indexOf('이번 주 경기 없음') !== html.lastIndexOf('이번 주 경기 없음'), '두 칸(전체·접전)에 모두');
+    ok(html.indexOf('최근 7일 경기 없음') !== html.lastIndexOf('최근 7일 경기 없음'), '두 칸(전체·접전)에 모두');
   });
 
   test('v1.100 리포트: 월간도 이번 달 경기 0건이면 \'이번 달 경기 없음\'', function () {
@@ -101,7 +101,7 @@
     eq(r.prev.sessions, 1, '지난주 일지 1건');
     eq(r.prev.games, 0, '지난주 경기 0건');
     var html = BM.report.bodyHtml(r);
-    includes(html, '지난주 경기 없음', '지난주 쪽이 비었다고 알려 줌');
+    includes(html, '직전 7일 경기 없음', '직전 7일 쪽이 비었다고 알려 줌');
     excludes(html, '첫 기간', '첫 기간 아님');
   });
 
@@ -113,7 +113,7 @@
     var r = buildOf(records);
     eq(r.current.close.games, 0, '이번 주 접전 0건');
     eq(r.current.games, 1, '이번 주 경기 1건');
-    includes(BM.report.bodyHtml(r), '이번 주 접전 없음', '접전만 없다고 구분');
+    includes(BM.report.bodyHtml(r), '최근 7일 접전 없음', '접전만 없다고 구분');
   });
 
   test('v1.100 리포트: 변화가 있는 기존 표시는 그대로 (-33%p)', function () {
@@ -207,14 +207,14 @@
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
     var push = readRoot('js/push.js');
-    includes(sw, "var VERSION = 'bm-v1.216.0'", 'sw.js');
-    includes(app, "version: 'v1.216.0'", 'app.js');
-    includes(push, "version: 'v1.216.0'", 'push.js');
-    includes(index, 'styles.css?v=20261222-4', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.217.0'", 'sw.js');
+    includes(app, "version: 'v1.217.0'", 'app.js');
+    includes(push, "version: 'v1.217.0'", 'push.js');
+    includes(index, 'styles.css?v=20261222-5', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.216.0', 'TWA 이름');
-    eq(twa.appVersion, '1.216.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 211, 'TWA 버전 코드 +1');
+    eq(twa.appVersionName, '1.217.0', 'TWA 이름');
+    eq(twa.appVersion, '1.217.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 212, 'TWA 버전 코드 +1');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1100.test.js', '테스트 목록');
   });
