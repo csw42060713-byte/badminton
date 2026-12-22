@@ -225,7 +225,13 @@
          *  · color 는 코발트 태그(#1e4fa3), color2 는 아이스 실버 깃털(#e8f3ff) — 3D 쇼룸은 두 색을 모두 쓰고,
          *    2D 미니 라켓·공유 카드·바탕화면(단색 태그)은 코발트를 대표색으로 씁니다.
          *  · 코발트 카본 프레임 · 코발트 타월 그립 · 코발트 블루 거트 · 코발트 크레스트와 코발트 4종 세트. */
-        { id: 'cobalt_wing', name: '코발트 윙', color: '#1e4fa3', color2: '#e8f3ff', heart: 2, rarity: 'rare', note: '코발트 메탈 태그에 아이스 실버 깃털 날개' }
+        { id: 'cobalt_wing', name: '코발트 윙', color: '#1e4fa3', color2: '#e8f3ff', heart: 2, rarity: 'rare', note: '코발트 메탈 태그에 아이스 실버 깃털 날개' },
+        /* bm-v1.214.0 — 크림슨 윙: 짙은 크림슨 메탈 태그에 핑크 실버 깃털 날개가 좌우로 뻗은 참(레어 2❤)
+         *  · 모양은 에메랄드 윙·코발트 윙과 같은 한 벌 좌표(태그 · 고리 · 깃 여섯 장)를 쓰고 색만 바꿉니다.
+         *  · color 는 크림슨 태그(#9e1f24), color2 는 핑크 실버 깃털(#ffe4e6) — 3D 쇼룸은 두 색을 모두 쓰고,
+         *    2D 미니 라켓·공유 카드·바탕화면(단색 태그)은 크림슨을 대표색으로 씁니다.
+         *  · 크림슨 카본 프레임 · 크림슨 거트 · 크림슨 그립 · 크림슨 크레스트와 크림슨 5종 세트 완성(전체 105품목). */
+        { id: 'crimson_wing', name: '크림슨 윙', color: '#9e1f24', color2: '#ffe4e6', heart: 2, rarity: 'rare', note: '크림슨 메탈 태그에 핑크 실버 깃털 날개' }
       ]
     },
     /* 색이 아니라 '연출' — 3D 라켓 캔버스에서 움직입니다 */
@@ -1281,13 +1287,13 @@
         '<rect x="36.1" y="62.2" width="7.8" height="9" rx="2.1" fill="' + col + '" fill-opacity="0.92" stroke="#8a5a12" stroke-width="0.7"/>' +
         '<path d="M41.6 63.3L38.1 67.3H40.2L38.7 70.5L42.4 66.4H40.3Z" fill="' + boltLime + '" stroke="none"/>' +
         '<path d="M37.4 63.4L37.4 70" stroke="#fff3c4" stroke-width="0.8" opacity="0.55"/>';
-    } else if (id === 'wing_tag' || id === 'cobalt_wing') {
-      /* bm-v1.174.0 — 에메랄드 윙 / bm-v1.201.0 — 코발트 윙:
+    } else if (id === 'wing_tag' || id === 'cobalt_wing' || id === 'crimson_wing') {
+      /* bm-v1.174.0 — 에메랄드 윙 / bm-v1.201.0 — 코발트 윙 / bm-v1.214.0 — 크림슨 윙:
        * 메탈 태그 + 좌우로 뻗은 깃털 세 장씩 + 고리. 모양은 같고 태그·깃 색만 파츠에서 읽습니다.
        *  · 태그는 오른쪽(40~44)으로 조금 비켜 세워 왼쪽 깃털이 그립(28.6~35.4)을 덮지 않게 합니다.
        *  · 깃털 좌표는 캔버스(drawRacket)·3D 텍스처 없는 라켓 그림과 같은 도형입니다. */
       var wingWhite = (itemOf('charm', id) || {}).color2 || '#e9fff6';
-      var wingEdge = id === 'cobalt_wing' ? '#0e2a5c' : '#0e4534';
+      var wingEdge = id === 'cobalt_wing' ? '#0e2a5c' : id === 'crimson_wing' ? '#5e0f14' : '#0e4534';
       s += '<circle cx="41" cy="62.4" r="1.15" fill="none" stroke="' + col + '" stroke-width="1.1"/>' +
         '<rect x="37.6" y="63.1" width="6.8" height="8.6" rx="2" fill="' + col + '" fill-opacity="0.95" stroke="' + wingEdge + '" stroke-width="0.7"/>' +
         '<path d="M39.2 64.2L39.2 70.6" stroke="#ffffff" stroke-width="0.8" opacity="0.4"/>' +
@@ -1810,10 +1816,10 @@
         g.moveTo(41.6, 63.3); g.lineTo(38.1, 67.3); g.lineTo(40.2, 67.3);
         g.lineTo(38.7, 70.5); g.lineTo(42.4, 66.4); g.lineTo(40.3, 66.4);
         g.closePath(); g.fill();
-      } else if (ch === 'wing_tag' || ch === 'cobalt_wing') {
-        /* bm-v1.174.0 에메랄드 윙 / bm-v1.201.0 코발트 윙 — 메탈 태그 + 깃털 세 장씩 (미니 라켓 SVG 와 같은 좌표) */
+      } else if (ch === 'wing_tag' || ch === 'cobalt_wing' || ch === 'crimson_wing') {
+        /* bm-v1.174.0 에메랄드 윙 / bm-v1.201.0 코발트 윙 / bm-v1.214.0 크림슨 윙 — 메탈 태그 + 깃털 세 장씩 (미니 라켓 SVG 와 같은 좌표) */
         var wingC = (itemOf('charm', ch) || {}).color2 || '#e9fff6';
-        var wingEdgeC = ch === 'cobalt_wing' ? '#0e2a5c' : '#0e4534';
+        var wingEdgeC = ch === 'cobalt_wing' ? '#0e2a5c' : ch === 'crimson_wing' ? '#5e0f14' : '#0e4534';
         g.beginPath(); g.arc(41, 62.4, 1.15, 0, Math.PI * 2); g.stroke();
         roundRectPath(g, 37.6, 63.1, 6.8, 8.6, 2);
         g.fill();
@@ -2723,8 +2729,8 @@
       T.forEach(function (p) { out.push({ x: cx + p[0], y: cy + p[1], z: z }); });
       return out;
     }
-    if (kind === 'wing_tag' || kind === 'cobalt_wing') {
-      /* bm-v1.174.0 — 에메랄드 윙 / bm-v1.201.0 — 코발트 윙: 번개 태그보다 폭이 조금 좁은 메탈 태그(세로가 긴 카드 모양) */
+    if (kind === 'wing_tag' || kind === 'cobalt_wing' || kind === 'crimson_wing') {
+      /* bm-v1.174.0 — 에메랄드 윙 / bm-v1.201.0 — 코발트 윙 / bm-v1.214.0 — 크림슨 윙: 번개 태그보다 폭이 조금 좁은 메탈 태그(세로가 긴 카드 모양) */
       var wCorner = r * 0.42, wHalf = r * 0.79, wHg = r;
       [
         [-wHalf + wCorner, -wHg], [wHalf - wCorner, -wHg], [wHalf, -wHg + wCorner], [wHalf, wHg - wCorner],
@@ -2777,7 +2783,8 @@
       pts: charmPts(c.charm, end.x, end.y, endZ + 1, Math.max(2.6, 4.2)).map(function (p) { return project3(p, v); }),
       fill: c.charm === 'bolt_tag' ? '#8a5a12'
         : c.charm === 'cobalt_wing' ? '#0e2a5c'
-          : c.charm === 'wing_tag' ? '#0e4534' : shade(col, 0.45), alpha: 0.85
+          : c.charm === 'crimson_wing' ? '#5e0f14'
+            : c.charm === 'wing_tag' ? '#0e4534' : shade(col, 0.45), alpha: 0.85
     });
     if (c.charm === 'bolt_tag') {
       /* bm-v1.145.0 — 태그 위 라임 번개 (3D 텍스처가 없는 환경의 라켓 그림) */
@@ -2788,8 +2795,8 @@
         fill: boltCol, alpha: 0.95
       });
     }
-    if (c.charm === 'wing_tag' || c.charm === 'cobalt_wing') {
-      /* bm-v1.174.0 에메랄드 윙 / bm-v1.201.0 코발트 윙 — 태그 좌우로 뻗은 깃털 세 장씩 (미니 라켓과 같은 비율) */
+    if (c.charm === 'wing_tag' || c.charm === 'cobalt_wing' || c.charm === 'crimson_wing') {
+      /* bm-v1.174.0 에메랄드 윙 / bm-v1.201.0 코발트 윙 / bm-v1.214.0 크림슨 윙 — 태그 좌우로 뻗은 깃털 세 장씩 (미니 라켓과 같은 비율) */
       var wingCol = (itemOf('charm', c.charm) || {}).color2 || '#e9fff6';
       var wr = Math.max(5, 8.6);          /* 태그 반높이 */
       var ws = wr / 4.3;                  /* 미니 라켓 좌표(반높이 4.3) → 이 그림 좌표 */

@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1221-2300.test.js — bm-v1.213.0 (2026-12-21 23:30 · 긴급 UX/버그 수정)
+ * test/ux1221-2300.test.js — bm-v1.214.0 (2026-12-21 23:30 · 긴급 UX/버그 수정)
  *
  *   승우 님 제보: "바탕화면창이 안 떠" · "웹에서 누르는 버튼이 없어"
  *     1) 커스텀 라켓 시트 — 폰 바탕화면 카드를 '저장·공유' 접힘 안에서 꺼내
@@ -10,8 +10,8 @@
  *        "배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요".
  *     3) wp.html — 새 앱 스킴 shuttlixwp:// + intent(scheme=shuttlixwp, package=com.shuttlix.wallpaper),
  *        「라켓 코드 복사」 버튼(성공 피드백), 「배경화면 앱(v2.2) 받기」 링크, 옛 shuttlix:// 보조 안내, XSS 방지.
- *     4) 버전 동기화 — sw bm-v1.213.0 · app/push v1.213.0 · 3D REV 1.213.0 ·
- *        styles.css?v=20261222-1 · TWA 1.213.0(207) · README · 테스트 목록.
+ *     4) 버전 동기화 — sw bm-v1.214.0 · app/push v1.214.0 · 3D REV 1.214.0 ·
+ *        styles.css?v=20261222-2 · TWA 1.214.0(207) · README · 테스트 목록.
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -220,30 +220,30 @@
 
   test('12-21 23시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.213.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.213.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.213.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.213.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.214.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.214.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.214.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.214.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-2', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.213.0', 'TWA 버전');
-    eq(twa.appVersionCode, 208, 'TWA 버전 코드(205 + 1)');
-    eq(twa.appVersion, '1.213.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.213.0', 'README');
+    eq(twa.appVersionName, '1.214.0', 'TWA 버전');
+    eq(twa.appVersionCode, 209, 'TWA 버전 코드(205 + 1)');
+    eq(twa.appVersion, '1.214.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.214.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1221-2300.test.js'", '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261222-1', '서비스워커 이력');
+    includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '이전 버전 VERSION 없음');
   });
 
-  test('12-21 23시 보존: 104품목·서버 가격표·AI 카드·wallpaper 모듈은 그대로', function () {
+  test('12-21 23시 보존: 105품목·서버 가격표·AI 카드·wallpaper 모듈은 그대로', function () {
     if (!hasNode) return;
     var RC0 = BM.racketcustom;
     var parts = 0;
     Object.keys(RC0.PARTS).forEach(function (s) { parts += RC0.itemsOf(s).length; });
-    eq(parts + Object.keys(RC0.BODIES).length, 104, '104품목');
-    var sql = readRoot('supabase/heart-rpc-v1.208-all.sql');
-    includes(sql, '104품목', '서버 가격표 104품목');
+    eq(parts + Object.keys(RC0.BODIES).length, 105, '105품목');
+    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
+    includes(sql, '105품목', '서버 가격표 105품목');
     includes(sql, "when 'stencil:crimson_crest' then 2", '서버 가격표 유지');
     var ai = readRoot('js/ai.js');
     includes(ai, 'smashDefenseGuide', '스매시 수비 가이드 유지');

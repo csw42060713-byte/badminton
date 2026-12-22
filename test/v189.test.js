@@ -188,7 +188,7 @@
     includes(readRoot('js/racketcustom.js'), 'BM.wallpaper.apply', '모듈 연결');
   });
 
-  test('v1.89 시트: 바탕화면 단추는 3D 쇼룸 바로 아래 별도 카드로 서고 접힘 밖이다(bm-v1.213.0)', function () {
+  test('v1.89 시트: 바탕화면 단추는 3D 쇼룸 바로 아래 별도 카드로 서고 접힘 밖이다(bm-v1.214.0)', function () {
     var html = RC.sheetBody(stateWith(RC.blankCustom()));
     var share = html.indexOf('data-rk-share="1"');
     var wall = html.indexOf('data-rk-wallpaper="1"');
@@ -206,17 +206,17 @@
     ok(fileExists('js/wallpaper.js'), '파일');
     includes(readRoot('index.html'), 'js/wallpaper.js', 'index.html');
     includes(readRoot('sw.js'), "'./js/wallpaper.js'", 'sw SHELL');
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.213.0'", '캐시 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.214.0'", '캐시 버전');
   });
 
   test('v1.90 버전: 앱·서비스워커·TWA 가 같은 버전(1.94.0 / 코드 88)', function () {
     if (!hasNode) return;
-    includes(readRoot('app.js'), "version: 'v1.213.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.213.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.214.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.214.0'", 'push.js');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.213.0', 'TWA 이름');
-    eq(twa.appVersion, '1.213.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 208, 'TWA 코드');
+    eq(twa.appVersionName, '1.214.0', 'TWA 이름');
+    eq(twa.appVersion, '1.214.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 209, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
   });
 
@@ -226,7 +226,7 @@
     excludes(w, 'storepass', '비밀번호 표현');
     excludes(w, 'keystore', '키스토어');
     /* 비밀번호 문자열 자체는 테스트에도 남기지 않습니다 — 길게 이어진 임의 문자열만 확인 */
-    /* 공개 APK 다운로드 링크(Drive 파일 ID)는 비밀 값이 아니므로 빼고 봅니다(bm-v1.213.0 v2.2 Drive ID는 하이픈이 없음) */
+    /* 공개 APK 다운로드 링크(Drive 파일 ID)는 비밀 값이 아니므로 빼고 봅니다(bm-v1.214.0 v2.2 Drive ID는 하이픈이 없음) */
     var noDrive = w.replace(/https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view/g, '');
     ok(!/[A-Za-z0-9]{28,}/.test(noDrive), '긴 임의 문자열(비밀번호 모양) 없음');
     var html = RC.sheetBody(stateWith(RC.blankCustom()));

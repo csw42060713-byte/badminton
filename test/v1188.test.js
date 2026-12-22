@@ -181,16 +181,16 @@
     var RC = BM.racketcustom;
     var total = Object.keys(RC.PARTS).reduce(function (n, k) { return n + RC.itemsOf(k).length; }, 0) +
       Object.keys(RC.BODIES).length;
-    eq(total, 104, '앱 104품목');
+    eq(total, 105, '앱 105품목');
     var js3d = readRoot('js/racket3d.js');
     includes(js3d, "var nano = finish === 'nano' && !loose;", '3D 나노 재질 분기');
     includes(js3d, 'mat.roughness = 0.30;', '매끈한 광택');
     var wp = readRoot('android-wallpaper/v14/WallpaperConfig.java');
     includes(wp, 'STRINGS.put("emerald_nano", 0xFF28B884)', '바탕화면 색');
     includes(wp, '{"emerald_nano", "에메랄드 나노"}', '바탕화면 이름');
-    var sql = readRoot('supabase/heart-rpc-v1.208-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
     includes(sql, "when 'string:emerald_nano' then 2", '서버 가격 2❤');
-    includes(sql, '104품목', '품목 수 표기');
+    includes(sql, '105품목', '품목 수 표기');
     /* 앱과 서버 가격표가 1:1 */
     var app = {};
     Object.keys(RC.PARTS).forEach(function (slot) {
@@ -203,7 +203,7 @@
       var m = line.match(/when '([^']+)'\s+then (\d+)/);
       db[m[1]] = Number(m[2]);
     });
-    eq(Object.keys(db).length, 104, '서버 98품목');
+    eq(Object.keys(db).length, 105, '서버 98품목');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k); });
     /* 공개 저장소에 민감값 없음 */
     ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(sql, n, n + ' 없음'); });
@@ -259,15 +259,15 @@
   test('v1.188 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js'), app = readRoot('app.js'), index = readRoot('index.html');
-    includes(sw, "var VERSION = 'bm-v1.213.0'", 'sw.js');
-    includes(app, "version: 'v1.213.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.213.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.213.0'", '3D 모듈');
-    includes(index, 'styles.css?v=20261222-1', '스타일 캐시 키');
+    includes(sw, "var VERSION = 'bm-v1.214.0'", 'sw.js');
+    includes(app, "version: 'v1.214.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.214.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.214.0'", '3D 모듈');
+    includes(index, 'styles.css?v=20261222-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.213.0', 'TWA 이름');
-    eq(twa.appVersion, '1.213.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 208, 'TWA 코드(직전 183 + 1)');
+    eq(twa.appVersionName, '1.214.0', 'TWA 이름');
+    eq(twa.appVersion, '1.214.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 209, 'TWA 코드(직전 183 + 1)');
     includes(readRoot('test/run.js'), 'test/v1188.test.js', '테스트 목록에 등록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

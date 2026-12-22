@@ -1846,9 +1846,12 @@ public final class WallpaperArt {
             p.setColor(withAlpha(0xFFFFF3C4, 150));
             r.set(-4.2f, -3.8f, -3.5f, 6.0f);
             c.drawRoundRect(r, 0.6f, 0.6f, p);
-        } else if ("wing_tag".equals(id) || "cobalt_wing".equals(id)) {
-            int feather = "cobalt_wing".equals(id) ? 0xFFE8F3FF : 0xFFE9FFF6;
-            int tagEdge = "cobalt_wing".equals(id) ? 0xFF0E2A5C : 0xFF0E4534;
+        } else if ("wing_tag".equals(id) || "cobalt_wing".equals(id) || "crimson_wing".equals(id)) {
+            /* bm-v1.214.0 — 크림슨 윙: 크림슨 메탈 태그(#9e1f24) · 핑크 실버 깃털(#ffe4e6), 모양은 에메랄드·코발트 윙과 같습니다. */
+            int feather = "crimson_wing".equals(id) ? 0xFFFFE4E6
+                    : ("cobalt_wing".equals(id) ? 0xFFE8F3FF : 0xFFE9FFF6);
+            int tagEdge = "crimson_wing".equals(id) ? 0xFF5E0F14
+                    : ("cobalt_wing".equals(id) ? 0xFF0E2A5C : 0xFF0E4534);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1.1f);
             p.setColor(col);

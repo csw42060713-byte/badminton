@@ -74,8 +74,8 @@
 
   test('v1.145 파츠: 번개 태그(레어 ❤2 · 금빛 태그 + 라임 번개)가 참 9번째로 더해졌다', function () {
     var list = RC.itemsOf('charm');
-    eq(list.length, 11, '참 10종(에메랄드 윙까지)');
-    eq(list.map(function (it) { return it.id; }).join(','), 'none,medal,attend30,streak,ace,pearl,comet,goldshuttle,bolt_tag,wing_tag,cobalt_wing', '순서(기존 참은 그대로, 새 참은 맨 뒤)');
+    eq(list.length, 12, '참 12종(코발트 윙까지)');
+    eq(list.map(function (it) { return it.id; }).join(','), 'none,medal,attend30,streak,ace,pearl,comet,goldshuttle,bolt_tag,wing_tag,cobalt_wing,crimson_wing', '순서(기존 참은 그대로, 새 참은 맨 뒤)');
     var it = RC.itemOf('charm', 'bolt_tag');
     ok(it, 'bolt_tag 파츠');
     eq(it.name, '번개 태그', '이름');
@@ -165,8 +165,8 @@
 
   test('v1.145 SQL: heart-rpc-v1.146-all.sql 이 앱 가격표 92품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.208-all.sql');
-    includes(sql, 'heart-rpc-v1.208-all.sql — bm-v1.208.0', '파일 머리');
+    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
+    includes(sql, 'heart-rpc-v1.214-all.sql — bm-v1.214.0', '파일 머리');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -188,7 +188,7 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 104, '앱 96품목');
+    eq(Object.keys(app).length, 105, '앱 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -289,14 +289,14 @@
 
   test('v1.145 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.213.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.213.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.213.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.213.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-1', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.214.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.214.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.214.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.214.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261222-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.213.0', 'TWA 이름');
-    eq(twa.appVersionCode, 208, 'TWA 코드');
+    eq(twa.appVersionName, '1.214.0', 'TWA 이름');
+    eq(twa.appVersionCode, 209, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1147.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기(그대로)');
