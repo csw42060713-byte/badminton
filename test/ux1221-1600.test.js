@@ -22,7 +22,7 @@
  *   ④ 진단 — base·prevent 기본 카드는 진단 줄을 늘리지 않고 카드로만, 키워드·통증·급성은 진단 줄
  *   ⑤ 보존 — bm-v1.209.0~bm-v1.208.0 기능(친구 코드 초대 줄·모달 Esc 가드·105품목·heart-rpc-v1.214-all.sql) 유지
  *   ⑥ 근거·안전 — DOI·PMID 명시, 실존 선수 이름·시트 ID 없음, 화면에 통계 기호 없음, 같은 입력이면 같은 결과
- *   ⑦ 버전 — sw bm-v1.214.0 · app/push v1.214.0 · 3D REV 1.214.0 · styles.css?v=20261222-2 ·
+ *   ⑦ 버전 — sw bm-v1.214.0 · app/push v1.214.0 · 3D REV 1.214.0 · styles.css?v=20261222-3 ·
  *      TWA 1.214.0(205) · README · 테스트 목록 · verify-v1210.py
  *
  *   실행: node test/run.js
@@ -77,7 +77,7 @@
     return m ? plain(m[1]) : '';
   }
   function cardCount(html) {
-    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin)=/g) || []).length;
+    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press)=/g) || []).length;
   }
   function guideEntry(extra) {
     return Object.assign({ weakness: [], note: '', plan: '', done: [], cond: 7, intensity: 5, pain: [], todayPains: [] }, extra || {});
@@ -664,18 +664,18 @@
 
   test('v1.214.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.214.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.214.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.214.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.214.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.215.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.215.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261222-2', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261222-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.214.0', 'TWA 이름');
-    eq(twa.appVersion, '1.214.0', 'TWA 버전');
-    eq(twa.appVersionCode, 209, 'TWA 코드(205 유지)');
-    includes(readRoot('README.md'), 'bm-v1.214.0', 'README');
+    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
+    eq(twa.appVersion, '1.215.0', 'TWA 버전');
+    eq(twa.appVersionCode, 210, 'TWA 코드(205 유지)');
+    includes(readRoot('README.md'), 'bm-v1.215.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1221-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

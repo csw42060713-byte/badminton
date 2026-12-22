@@ -314,7 +314,7 @@
     /* 2026-12-18 18:00 점검 — 오늘 팔꿈치·어깨 통증 날은 백핸드 엘보 → 드라이브·백핸드가 맨 앞 카드 */
     ok(elAt >= 0 && drAt > elAt, '백핸드 엘보 다음이 드라이브·백핸드');
     ok(netAt >= 0 && elAt < netAt, '오늘 통증 카드가 네트 그립보다 먼저');
-    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin)=/);
+    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press)=/);
     ok(firstCard && firstCard[0] === 'data-backhand-elbow=', '첫 카드는 백핸드 엘보: ' + (firstCard && firstCard[0]));
     includes(html, 'data-fold="drive-backhand"', '드라이브 접기');
     includes(html, 'data-fold="backhand-elbow"', '백핸드 엘보 접기');
@@ -336,7 +336,7 @@
     var sum = detailSummary(html);
     var m = sum.match(/동작·드릴 (\d+)/);
     ok(m, '제목에 동작·드릴 수: ' + sum);
-    var cards = (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin)=/g) || []).length;
+    var cards = (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press)=/g) || []).length;
     eq(Number(m[1]), cards, '제목 숫자 = 실제 카드 수');
     includes(sum, '드라이브·백핸드', '카드 이름이 제목에');
     includes(sum, '백핸드 엘보', '카드 이름이 제목에');
@@ -468,18 +468,18 @@
 
   test('v1.200 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.214.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.214.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.214.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.214.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.215.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.215.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.215.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.215.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261222-2', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261222-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.214.0', 'TWA 이름');
-    eq(twa.appVersion, '1.214.0', 'TWA 버전');
-    eq(twa.appVersionCode, 209, 'TWA 코드(직전 195 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.214.0', 'README');
+    eq(twa.appVersionName, '1.215.0', 'TWA 이름');
+    eq(twa.appVersion, '1.215.0', 'TWA 버전');
+    eq(twa.appVersionCode, 210, 'TWA 코드(직전 195 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.215.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1218-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -5877,6 +5877,696 @@
     };
   }
 
+  /* ---------- 햄스트링 보호 · 노르딕 편심 — 예방·상세·통증·급성 4분기 + 급수 3단계 (bm-v1.215.0) ----------
+   * [KAR25] Karakaş et al. (2025), BIOtecnia (DOI: 10.18633/biotecnia.v27.2554) — 터키 국가대표 배드민턴
+   *   선수(남 11·여 6): 노르딕 햄스트링 편심 근력이 민첩성(T-test r = -0.806, p = 0.001)·
+   *   10m 스프린트(r = -0.778, p = 0.001)와 강한 상관.
+   * [STE25] Stepper et al. (2025), BMJ Open Sport & Exercise Medicine
+   *   (DOI: 10.1136/bmjsem-2024-002127, PMID 39897988, PMC11781153) — 배드민턴 부상 19편 체계적 문헌고찰:
+   *   하지 부상 41~92%, 근육 좌상 11~64%, 과사용 25~74%. 부상 이력이 있는 유소년 상위 진출 선수 최우선 예방 대상.
+   * [XIA26] Xiao, Duan & Weng (2026), Research in Sports Medicine
+   *   (DOI: 10.1080/15438627.2026.2680707, PMID 42217216) — 전향적 생체역학 체계적 문헌고찰:
+   *   햄스트링·회전근개 강화와 런지·착지 메커니즘 개선 권고.
+   * 분기: prevent(주 2회 10~12분 예방 루틴) / detail(햄스트링·허벅지 뒤·엉덩이·좌상 키워드 상세) /
+   *   pain(통증·뻐근·당김 — 고강도 스프린트·풀 노르딕 제외, 가벼운 브리지 아이소메트릭·스트레칭) /
+   *   acute(‘뚝’ 소리·찢어지는 느낌·걷기 힘듦·갑작스러운 붓기·멍 → 즉시 중단·냉찜질·압박·거상·정형외과 진료).
+   * 가드: 컨디션 4 이하 또는 통증 보호 시 고강도 스프린트·풀 노르딕을 빼고 가벼운 브리지 아이소메트릭·
+   *   스트레칭으로 전환(통증 3/10 초과 시 중단, guarded).
+   * 노르딕 핵심 큐: 어깨~무릎 일직선 유지(허리 과신전·엉덩이 굽힘 최소화), 제어 가능한 범위까지만 천천히
+   *   내려가고 세트 사이 10초 휴식, 주 2회·고정 10~12분 내.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var HAMSTRING_NORDIC = {
+    title: '햄스트링 보호 · 노르딕 편심',
+    label: '주 2회 · 10~12분',
+    minutes: 10,
+    highMinutes: 12,
+    painMinutes: 6,
+    lightMinutes: 6,
+    perWeek: 2, perWeekLabel: '주 2회',
+    painSafeMax: 3,
+    condGuardMax: 4,
+    words: ['햄스트링', '허벅지 뒤', '허벅지뒤', '뒤허벅지', '엉덩이', '좌상', '대퇴이두', '대퇴 후면', '대퇴후면'],
+    painWords: ['통증', '뻐근', '당김', '당겨', '아파', '아프', '찌릿'],
+    acuteWords: ['뚝', '찢어짐', '찢어', '찢김', '걷기 힘들', '걸을 수 없', '갑작스런 붓기', '갑작스러운 붓기', '붓기', '붓', '부었', '부어', '멍'],
+    tiers: {
+      low: {
+        label: '초심~D조',
+        nordic: '노르딕 햄스트링 편심 3회 × 2세트',
+        detailNordic: '노르딕 햄스트링 편심 4회 × 3세트',
+        nordicHow: '무릎을 꿇고 발목을 고정한 뒤 어깨~무릎 일직선을 유지하며 제어할 수 있는 범위까지만 천천히 앞으로 기울었다가 손으로 짚어 돌아옵니다. 허리를 젖히거나 엉덩이를 굽히지 말고 세트 사이 10초 쉬세요.',
+        bridge: '엉덩이 브리지 아이소메트릭 10초 × 8회 × 2세트',
+        bridgeHow: '바닥에 누워 무릎을 굽히고 엉덩이를 들어 무릎·골반·어깨가 일직선이 되면 10초 버팁니다. 허리를 과신전하지 말고 엉덩이에 힘을 주며 8회 × 2세트.',
+        stretch: '햄스트링 스트레칭 20초 × 좌우 2회',
+        stretchHow: '바닥에 앉아 한 다리를 앞으로 뻗고 허리를 곧게 세운 채 발끝 쪽으로 상체를 천천히 기울여 뒤 허벅지가 당기는 지점에서 20초 멈춥니다. 좌우 2회씩, 통증이 3/10을 넘지 않게 하세요.',
+        sprint: '10m 가벼운 스텝·달리기 4회',
+        sprintHow: '10m 거리를 70% 속도로 가볍게 4회 달립니다. 두 발로 지면을 밀어내는 감각만 확인하고, 허벅지 뒤가 뻐근하면 멈추세요.'
+      },
+      mid: {
+        label: 'C~B조',
+        nordic: '노르딕 햄스트링 편심 5회 × 2세트',
+        detailNordic: '노르딕 햄스트링 편심 5회 × 3세트',
+        nordicHow: '무릎을 꿇고 발목을 고정한 뒤 어깨~무릎 일직선을 유지하며 제어 가능한 범위까지 천천히 내려가 손으로 짚어 돌아옵니다. 허리 과신전·엉덩이 굽힘을 최소화하고 세트 사이 10초 쉬세요.',
+        bridge: '엉덩이 브리지 아이소메트릭 10초 × 10회 × 2세트',
+        bridgeHow: '바닥에 누워 무릎을 굽히고 엉덩이를 들어 무릎·골반·어깨가 일직선이 되면 10초 버팁니다. 10회 × 2세트, 허리가 꺾이지 않게 배에 힘을 주세요.',
+        stretch: '햄스트링 스트레칭 25~30초 × 좌우 2세트',
+        stretchHow: '앉아서 한 다리를 뻗고 허리를 곧게 세운 채 발끝 쪽으로 천천히 기울여 뒤 허벅지가 당기는 지점에서 25~30초 버팀, 좌우 2세트.',
+        sprint: '10m 가속 스프린트 4~6회',
+        sprintHow: '10m 거리를 80~90% 속도로 4~6회 달립니다. 두 발로 지면을 폭발적으로 밀어내고, 회차 사이 30초 쉬며 자세가 무너지지 않게 하세요.'
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        nordic: '노르딕 햄스트링 편심 5~6회 × 3세트',
+        detailNordic: '노르딕 햄스트링 편심 6~8회 × 3세트',
+        nordicHow: '무릎을 꿇고 발목을 고정한 뒤 어깨~무릎 일직선을 유지하며 제어 가능한 가장 낮은 지점까지 천천히 내려가 손으로 짚어 돌아옵니다. 허리 과신전·엉덩이 굽힘을 최소화하고 세트 사이 10초 쉬세요.',
+        bridge: '엉덩이 브리지 아이소메트릭 10초 × 12회 × 2세트',
+        bridgeHow: '바닥에 누워 무릎을 굽히고 엉덩이를 들어 10초 버티기 12회 × 2세트. 여유가 있으면 한 다리로 번갈아 해도 좋지만 골반이 기울지 않게 하세요.',
+        stretch: '햄스트링 스트레칭 30초 × 좌우 2세트',
+        stretchHow: '앉아서 한 다리를 뻗고 허리를 곧게 세운 채 30초 버팁니다. 좌우 2세트, 반동 없이 천천히.',
+        sprint: '10m 가속 스프린트 6회 + T-test 민첩성 3회',
+        sprintHow: '10m 가속 스프린트 6회 뒤, 콘을 T자로 놓고 앞·좌·우·뒤로 움직이는 T-test 민첩성 드릴을 3회 합니다. 노르딕 편심 근력은 민첩성·10m 스프린트와 강한 상관이 있으니 자세를 유지한 채 속도를 올리세요.'
+      }
+    },
+    painSteps: [
+      { name: '오늘은 고강도 스프린트·풀 노르딕·깊은 런지 제외',
+        how: '햄스트링이 아프거나 뻐근한 날은 고강도 스프린트와 풀 노르딕, 깊게 앞으로 내딛는 런지를 빼세요. 통증이 있는 동작은 참지 말고 멈춥니다.' },
+      { name: '가벼운 엉덩이 브리지 아이소메트릭 — 통증 없는 범위 5~10초 × 8회 × 2세트',
+        how: '바닥에 누워 무릎을 굽히고 엉덩이를 살짝 들어 통증이 3/10을 넘지 않는 범위에서 5~10초 버티기 8회 × 2세트. 아픈 쪽은 힘을 조금 덜 주세요.' },
+      { name: '햄스트링 스트레칭 — 통증 3/10 이하에서만 20초 × 좌우 2회',
+        how: '앉아서 한 다리를 뻗고 허리를 곧게 세운 채 뒤 허벅지가 살짝 당기는 지점에서 20초 멈춥니다. 세게 늘이지 말고 좌우 2회씩만 하세요.' },
+      { name: '통증 3/10 이하일 때만 가벼운 걷기·조깅, 넘으면 중단',
+        how: '통증이 3/10 이하로 가라앉았을 때만 가볍게 걷거나 조깅으로 확인합니다. 3/10을 넘거나 걷기 힘들면 바로 멈추고 진료를 먼저 생각하세요.' }
+    ],
+    lightSteps: [
+      { name: '오늘은 고강도 스프린트·풀 노르딕은 쉬기',
+        how: '컨디션이 4 이하인 날은 고강도 스프린트와 풀 노르딕을 빼고 다음 훈련으로 미룹니다.' },
+      { name: '가벼운 엉덩이 브리지 아이소메트릭 5~10초 × 8회 × 2세트',
+        how: '바닥에 누워 무릎을 굽히고 엉덩이를 살짝 들어 무릎·골반·어깨가 일직선이 되면 5~10초 버티기 8회 × 2세트. 허리를 젖히지 말고 천천히 하세요.' },
+      { name: '햄스트링 스트레칭 20~30초 × 좌우 2세트',
+        how: '앉아서 한 다리를 뻗고 허리를 곧게 세운 채 뒤 허벅지가 당기는 지점에서 20~30초 버팀, 좌우 2세트.' },
+      { name: '통증이 3/10을 넘으면 바로 멈추기',
+        how: '오늘은 가벼운 범위에서만 하고, 통증이 3/10을 넘으면 그 자리에서 멈춰 쉬세세요. 내일 아침 상태를 보고 다음 단계로 올리세요.' }
+    ],
+    acuteSteps: [
+      { name: '즉시 중단 — 스프린트·스쿼트·스매시 모두 멈추기',
+        how: '갑작스러운 ‘뚝’ 소리나 찢어지는 느낌, 걷기 힘듦이 있었으면 오늘 운동은 바로 멈춥니다. 아픈 다리로 버티거나 스트레칭하지 마세요.' },
+      { name: '냉찜질 — 10~15분씩 하루 2~3회',
+        how: '얼음주머니를 수건에 싸서 허벅지 뒤에 10~15분 올립니다. 피부에 직접 대지 말고 1~2시간 간격으로 반복하세요.' },
+      { name: '압박·거상 — 탄력붕대와 다리 올리기',
+        how: '탄력붕대나 압박대로 허벅지를 적당히 감아 붓기를 줄이고, 눕거나 앉아서 다리를 심장보다 높게 올려 두세요.' },
+      { name: '정형외과 진료 — ‘뚝’ 소리·멍·붓기·걷기 힘듦 기준',
+        how: '‘뚝’ 소리가 났거나 멍·붓기가 있거나 걸을 때 힘들면 며칠 기다리지 말고 정형외과에서 확인을 받으세요. 가벼운 당김만 있고 통증이 3/10 이하로 내려오면 브리지 아이소메트릭부터 다시 시작합니다.' }
+    ]
+  };
+  var HAMSTRING_NORDIC_STATS = {
+    minutes: HAMSTRING_NORDIC.minutes,
+    highMinutes: HAMSTRING_NORDIC.highMinutes,
+    painMinutes: HAMSTRING_NORDIC.painMinutes,
+    lightMinutes: HAMSTRING_NORDIC.lightMinutes,
+    perWeek: HAMSTRING_NORDIC.perWeek,
+    painSafeMax: HAMSTRING_NORDIC.painSafeMax,
+    condGuardMax: HAMSTRING_NORDIC.condGuardMax,
+    maleAthletes: 11,
+    femaleAthletes: 6,
+    athletes: 17,
+    agilityR: -0.806,
+    agilityP: 0.001,
+    sprint10mR: -0.778,
+    sprint10mP: 0.001,
+    reviews: 19,
+    lowerLimbInjuryMinPct: 41,
+    lowerLimbInjuryMaxPct: 92,
+    strainMinPct: 11,
+    strainMaxPct: 64,
+    overuseMinPct: 25,
+    overuseMaxPct: 74,
+    steps: 4, detailSteps: 4, painSteps: 4, lightSteps: 4, acuteSteps: 4,
+    tiers: 3, doiCount: 3, pmidCount: 2, pmcCount: 1
+  };
+  HAMSTRING_NORDIC.source = 'Karakaş et al., BIOtecnia 2025 (DOI: 10.18633/biotecnia.v27.2554) · ' +
+    'Stepper et al., BMJ Open Sport & Exercise Medicine 2025 (DOI: 10.1136/bmjsem-2024-002127, PMID 39897988, PMC11781153) · ' +
+    'Xiao, Duan & Weng, Research in Sports Medicine 2026 (DOI: 10.1080/15438627.2026.2680707, PMID 42217216)';
+  HAMSTRING_NORDIC.sourceShort = '참고 논문 · Karakaş 2025 BIOtecnia (남 11·여 6: 노르딕 편심–T-test r = -0.806·10m 스프린트 r = -0.778) · ' +
+    'Stepper 2025 BMJ Open SEM (19편: 하지 부상 41~92%·근육 좌상 11~64%·과사용 25~74%) · ' +
+    'Xiao 2026 Research in Sports Medicine (햄스트링·회전근개 강화·런지·착지 메커니즘)';
+
+  /* 급수 → 햄스트링 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function hamstringNordicTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* hamstringNordicGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   → { on, level:'acute'|'pain'|'detail'|'prevent', title, label, minutes, tier, tierLabel, guarded,
+   *       perWeekLabel, why[], steps[], cue[], reason, advice, brief, short, line, guardLine, rehabLine,
+   *       note, source, sourceShort, stats }
+   * 일반 상태는 주 2회 10~12분 예방 루틴(prevent).
+   * 햄스트링·허벅지 뒤·엉덩이·좌상 키워드가 있으면 4단계 상세 루틴(detail).
+   * 통증·뻐근·당김을 동반하면 pain(guarded): 고강도 스프린트·풀 노르딕 제외, 가벼운 브리지 아이소메트릭·스트레칭.
+   * 급성 의심(‘뚝’·찢어짐·걷기 힘듦·갑작스러운 붓기·멍)은 acute(guarded): 즉시 중단·냉찜질·압박·거상·정형외과 진료.
+   * 컨디션 4 이하도 고강도 스프린트·풀 노르딕을 빼고 가벼운 브리지·스트레칭으로 전환(guarded). */
+  function hamstringNordicGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = hamstringNordicTierOf(prof.level);
+    var t = HAMSTRING_NORDIC.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var pains = (entry.pain || []).filter(Boolean).map(String);
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean).map(String);
+    var painAll = U.uniq(pains.concat(todayPains));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    function painWordIn(list) {
+      for (var x = 0; x < list.length; x++) {
+        var p = String(list[x]);
+        if (p === '허벅지' || p === '햄스트링' || p === '엉덩이' || p === '뒤허벅지' || p === '허벅지 뒤') return p;
+      }
+      return '';
+    }
+    var todayHam = painWordIn(todayPains);
+    var pastHam = painWordIn(painAll);
+    var hamNoteWord = wordIn(noteText, HAMSTRING_NORDIC.words);
+    var hamWeak = '';
+    for (var i = 0; i < weak.length && !hamWeak; i++) {
+      var ww = wordIn(weak[i], HAMSTRING_NORDIC.words);
+      if (ww) hamWeak = weak[i];
+    }
+    var hamDone = '';
+    for (var d = 0; d < done.length && !hamDone; d++) {
+      var dd = wordIn(done[d], HAMSTRING_NORDIC.words);
+      if (dd) hamDone = done[d];
+    }
+    var planWord = wordIn(planText, HAMSTRING_NORDIC.words);
+    var acuteWord = wordIn(noteText, HAMSTRING_NORDIC.acuteWords);
+    var painWord = wordIn(noteText, HAMSTRING_NORDIC.painWords);
+
+    var hamContext = !!todayHam || !!pastHam || !!hamNoteWord || !!hamWeak || !!hamDone || !!planWord;
+    var acute = hamContext && !!acuteWord;
+    var painNow = !acute && (!!todayHam || (!!hamNoteWord && !!painWord));
+    var detail = !acute && !painNow && (!!pastHam || !!hamNoteWord || !!hamWeak || !!hamDone || !!planWord);
+    var lowCond = cond != null && cond <= HAMSTRING_NORDIC.condGuardMax;
+    var level = acute ? 'acute' : (painNow ? 'pain' : (detail ? 'detail' : 'prevent'));
+    var guarded = acute || painNow || lowCond;
+    var minutes = acute ? 0
+      : (painNow || lowCond) ? HAMSTRING_NORDIC.painMinutes
+        : (tier === 'high' ? HAMSTRING_NORDIC.highMinutes : HAMSTRING_NORDIC.minutes);
+
+    var why = [];
+    if (todayHam) why.push('오늘 ' + todayHam + ' 통증');
+    else if (hamNoteWord && (acuteWord || painWord)) why.push('메모 ‘' + hamNoteWord + '’');
+    else if (pastHam) why.push('최근 일지 ' + pastHam + ' 통증');
+    if (acuteWord) why.push('메모 ‘' + acuteWord + '’');
+    else if (painWord && hamNoteWord) why.push('메모 ‘' + painWord + '’');
+    if (hamWeak) why.push('약점 ' + hamWeak);
+    if (hamDone) why.push('완료훈련 ' + hamDone);
+    if (hamNoteWord && !acuteWord && !painWord) why.push('메모 ‘' + hamNoteWord + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '터키 국가대표 배드민턴 선수 남 11명·여 6명을 측정한 연구에서 노르딕 햄스트링 편심 근력이 민첩성(T-test r = -0.806)과 10m 스프린트(r = -0.778)에 강한 상관을 보였습니다. ' +
+      '배드민턴 부상 19편을 모은 체계적 문헌고찰에서는 하지 부상이 41~92%, 근육 좌상이 11~64%, 과사용 부상이 25~74%를 차지했고, 부상 이력이 있는 유소년 상위 진출 선수가 최우선 예방 대상이었습니다. ' +
+      '전향적 연구 검토는 햄스트링·회전근개 강화와 런지·착지 메커니즘 개선을 권고했습니다.';
+    var cue = [
+      '① 노르딕 핵심 — 어깨~무릎을 일직선으로 유지하고 허리 과신전·엉덩이 굽힘을 최소화하세요.',
+      '② 제어 가능한 범위까지만 천천히 내려가고, 힘이 풀리기 전에 손으로 짚어 돌아오세요. 세트 사이 10초 휴식.',
+      '③ 주 2회·고정 10~12분 안으로 — 매일 몰아치지 말고 규칙적으로 넣으세요.',
+      '④ 노르딕 편심 근력은 민첩성(T-test r = -0.806)·10m 스프린트(r = -0.778)와 강한 상관 — 코트 스피드와 직결됩니다.',
+      tier === 'low' ? '⑤ 초심~D조는 3회 × 2세트 — 무릎 꿇고 천천히 기울기만 해도 충분합니다.'
+        : tier === 'mid' ? '⑤ C~B조는 5회 × 2세트 + 10m 가속 스프린트 4~6회로 코트 속도까지 연결하세요.'
+          : '⑤ A조~자강·선수부는 5~6회 × 3세트 + T-test 민첩성으로 마무리하세요.'
+    ];
+    if (guarded && !acute) {
+      cue.push('오늘은 ' + (painNow
+        ? (todayHam ? '오늘 ' + todayHam + ' 통증' : '메모의 ‘' + (hamNoteWord || painWord) + '’')
+        : '컨디션 ' + cond) +
+        '이 있어 고강도 스프린트·풀 노르딕은 빼고 가벼운 브리지 아이소메트릭·스트레칭으로 전환합니다. 통증이 ' +
+        HAMSTRING_NORDIC.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.');
+    }
+
+    if (acute) {
+      var aSteps = HAMSTRING_NORDIC.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = todayHam ? '오늘 ' + todayHam + '을 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + (hamNoteWord || acuteWord) + '’라고 적었어요.';
+      return {
+        on: true,
+        level: level,
+        title: HAMSTRING_NORDIC.title,
+        label: '급성 — 즉시 중단 · 냉찜질·압박·거상',
+        minutes: 0,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: HAMSTRING_NORDIC.perWeekLabel,
+        why: why,
+        steps: aSteps,
+        cue: cue,
+        reason: aTrigger + ' 급성 햄스트링 손상이 의심될 때는 훈련보다 보호가 먼저예요. 즉시 중단하고 냉찜질·압박·거상 뒤 정형외과 진료를 받으세요.',
+        advice: '오늘은 스프린트·스쿼트·스매시 즉시 중단 — 냉찜질 10~15분 + 압박·거상, ‘뚝’·멍·붓기·걷기 힘듦이면 정형외과 진료.',
+        brief: '햄스트링 급성 — 스프린트·스쿼트·스매시 즉시 중단, 냉찜질·압박·거상·정형외과 진료.',
+        short: '햄스트링 급성 — 스프린트·스쿼트·스매시 즉시 중단, 냉찜질·압박·거상·정형외과 진료.',
+        line: line,
+        guardLine: (todayHam ? '오늘 ' + todayHam + ' 통증' : '메모 ‘' + (acuteWord || hamNoteWord) + '’') +
+          '이 있어 오늘은 스프린트·스쿼트·스매시를 즉시 중단합니다. ' + PAIN_RULE.stop +
+          ' 냉찜질 10~15분·압박·거상으로 붓기를 가라앉히고, ‘뚝’ 소리·멍·붓기·걷기 힘듦이 있으면 정형외과 진료를 받으세요.',
+        rehabLine: '햄스트링 급성 — 오늘 스프린트·스쿼트·스매시 즉시 중단, 냉찜질·압박·거상, ‘뚝’·멍·붓기 있으면 정형외과 진료.',
+        note: '보호 단계에서는 아픈 다리로 버티거나 스트레칭하지 말고 냉찜질·압박·거상만 하세요. 가벼운 당김만 있고 통증이 ' +
+          HAMSTRING_NORDIC.painSafeMax + '/10 이하로 내려오면 가벼운 브리지 아이소메트릭부터 다시 시작합니다.',
+        source: HAMSTRING_NORDIC.source,
+        sourceShort: HAMSTRING_NORDIC.sourceShort,
+        stats: HAMSTRING_NORDIC_STATS
+      };
+    }
+
+    if (painNow) {
+      var pSteps = HAMSTRING_NORDIC.painSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var pTrigger = todayHam ? '오늘 ' + todayHam + '을 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + hamNoteWord + '’와 ‘' + painWord + '’가 적혀 있어요.';
+      return {
+        on: true,
+        level: level,
+        title: HAMSTRING_NORDIC.title,
+        label: '통증 — 가벼운 브리지·스트레칭 · 약 ' + HAMSTRING_NORDIC.painMinutes + '분',
+        minutes: HAMSTRING_NORDIC.painMinutes,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: HAMSTRING_NORDIC.perWeekLabel,
+        why: why,
+        steps: pSteps,
+        cue: cue,
+        reason: pTrigger + ' 햄스트링 통증·뻐근함·당김이 있을 때는 고강도 스프린트와 풀 노르딕을 피하고, 통증 없는 가벼운 브리지 아이소메트릭·스트레칭으로 지켜 주는 게 먼저예요.',
+        advice: '오늘은 가벼운 엉덩이 브리지 아이소메트릭과 스트레칭만 — 고강도 스프린트·풀 노르딕 제외, 통증 3/10 넘으면 멈추기.',
+        brief: '햄스트링 통증 — 고강도 스프린트·풀 노르딕 제외, 가벼운 브리지 아이소메트릭·스트레칭 · 통증 3/10 넘으면 멈춤.',
+        short: '햄스트링 통증 — 고강도 스프린트·풀 노르딕 제외, 가벼운 브리지 아이소메트릭·스트레칭 · 통증 3/10 넘으면 멈춤.',
+        line: line,
+        guardLine: (todayHam ? '오늘 ' + todayHam + ' 통증' : '메모의 ‘' + hamNoteWord + '’ ‘' + painWord + '’') +
+          '으로 오늘은 고강도 스프린트·풀 노르딕을 제외하고 가벼운 엉덩이 브리지 아이소메트릭·스트레칭만 합니다. ' + PAIN_RULE.stop +
+          ' 통증이 3/10을 넘으면 그 자리에서 멈추세요.',
+        rehabLine: '햄스트링 통증 — 오늘은 고강도 스프린트·풀 노르딕 제외, 가벼운 브리지 아이소메트릭·스트레칭만.',
+        note: '통증이 있는 날은 스트레칭을 세게 늘이지 말고, 통증이 3/10 이하인 범위에서만 브리지 아이소메트릭을 하세요. ' +
+          '통증이 3/10을 넘거나 ‘뚝’ 소리·멍·붓기·걷기 힘듦이 생기면 훈련을 멈추고 진료를 먼저 받으세요.',
+        source: HAMSTRING_NORDIC.source,
+        sourceShort: HAMSTRING_NORDIC.sourceShort,
+        stats: HAMSTRING_NORDIC_STATS
+      };
+    }
+
+    var light = lowCond;
+    var steps;
+    if (light) {
+      steps = HAMSTRING_NORDIC.lightSteps.map(function (s) { return { name: s.name, how: s.how }; });
+    } else if (detail) {
+      steps = [
+        { name: t.detailNordic, how: t.nordicHow },
+        { name: t.bridge, how: t.bridgeHow },
+        { name: t.sprint, how: t.sprintHow },
+        { name: t.stretch, how: t.stretchHow }
+      ];
+    } else {
+      steps = [
+        { name: t.nordic, how: t.nordicHow },
+        { name: t.bridge, how: t.bridgeHow },
+        { name: t.stretch, how: t.stretchHow },
+        { name: t.sprint, how: t.sprintHow }
+      ];
+    }
+    var trigger2 = hamWeak ? '오늘 약점으로 ‘' + hamWeak + '’를 골랐어요.'
+      : hamNoteWord ? '오늘 메모에 ‘' + hamNoteWord + '’라고 적었어요.'
+        : pastHam ? '최근 일지에서 ' + pastHam + '을 아픈 부위로 남겼어요.'
+          : hamDone ? '오늘 완료훈련에 ‘' + hamDone + '’를 넣었어요.'
+            : planWord ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+              : '오늘은 햄스트링 메모가 없어요.';
+    var reason = trigger2 + (light
+      ? ' 컨디션이 ' + HAMSTRING_NORDIC.condGuardMax + ' 이하라 고강도 스프린트·풀 노르딕을 빼고 가벼운 브리지 아이소메트릭·스트레칭으로 전환합니다.'
+      : detail ? ' 햄스트링 부위 메모가 있어 4단계 상세 루틴으로 — 노르딕 편심·엉덩이 브리지·스트레칭에 스프린트까지 더합니다.'
+        : ' 노르딕 햄스트링 편심 근력이 민첩성·10m 스프린트와 강한 상관을 보여, 주 2회 10~12분 예방 루틴으로 미리 지켜 두는 게 좋아요.');
+    var advice = light
+      ? '오늘은 컨디션 ' + cond + '이라 고강도 스프린트·풀 노르딕은 빼고 가벼운 엉덩이 브리지 아이소메트릭·스트레칭만 — 통증 3/10 넘으면 멈추기.'
+      : detail ? '상세 루틴 4단계 — ' + t.detailNordic + '부터. 엉덩이 브리지·' + t.sprint + '· 스트레칭.'
+        : '주 2회 10~12분 — ' + t.nordic + '부터. 엉덩이 브리지·스트레칭·' + t.sprint + '.';
+    var brief = light
+      ? '햄스트링 — 컨디션 ' + cond + ' 가드 · 고강도 스프린트·풀 노르딕 제외, 가벼운 브리지 아이소메트릭·스트레칭.'
+      : detail ? '햄스트링 상세 — ' + t.detailNordic + ' · 4단계.'
+        : '햄스트링 — 주 2회 10~12분 예방 루틴(노르딕 편심·엉덩이 브리지·스트레칭·스프린트).';
+    var label = light ? '가드 · 가벼운 브리지·스트레칭 · 약 ' + HAMSTRING_NORDIC.lightMinutes + '분'
+      : detail ? '상세 안내 · 약 ' + minutes + '분' : HAMSTRING_NORDIC.label;
+    var guardLine = light
+      ? '오늘은 컨디션 ' + cond + '이라 고강도 스프린트·풀 노르딕을 빼고 가벼운 엉덩이 브리지 아이소메트릭·스트레칭으로 전환합니다. 통증이 ' +
+        HAMSTRING_NORDIC.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.'
+      : '';
+
+    return {
+      on: true,
+      level: level,
+      title: HAMSTRING_NORDIC.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      perWeekLabel: HAMSTRING_NORDIC.perWeekLabel,
+      why: why,
+      steps: steps,
+      cue: cue,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: guardLine,
+      rehabLine: light ? '햄스트링 — 오늘은 강도 낮춰 가벼운 엉덩이 브리지 아이소메트릭·스트레칭만.'
+        : detail ? '햄스트링 상세 — ' + steps[0].name + '부터 · ' + steps.length + '단계.'
+          : '햄스트링 — 주 2회 10~12분 예방 루틴(노르딕 편심·엉덩이 브리지·스트레칭·스프린트).',
+      note: '논문들은 주 2회 이상 규칙적으로, 통증이 없는 범위에서 진행하도록 적용했습니다. 노르딕은 어깨~무릎 일직선을 유지하고 제어 가능한 범위까지만 천천히 내려가세요. ' +
+        '통증이 ' + HAMSTRING_NORDIC.painSafeMax + '/10을 넘거나 ‘뚝’ 소리·멍·붓기·걷기 힘듦이 있으면 훈련하지 말고 진료를 먼저 받으세요.',
+      source: HAMSTRING_NORDIC.source,
+      sourceShort: HAMSTRING_NORDIC.sourceShort,
+      stats: HAMSTRING_NORDIC_STATS
+    };
+  }
+
+  /* ---------- 서브 리시브 · 4구 압박 & 전환점 — 급수 3단계 × 단식/복식 (bm-v1.215.0) ----------
+   * [GAW13] Gawin, Beyer & Seidler (2013), International Journal of Performance Analysis in Sport
+   *   (DOI: 10.1080/24748668.2013.11868694) — 복식 국제대회 분석: 상위권 선수일수록 더 빠르게,
+   *   네트 가까이·높은 타점에서 두 발 폭발적 출발 + 팔을 셔틀 쪽 직선으로 뻗어 리시브.
+   * [CAR20] Carboch & Smoček (2020), International Journal of Physical Education, Fitness & Sports
+   *   (DOI: 10.34256/ijpefs2014) — 2017 세계선수권·전영오픈 30경기(남 1,241·여 1,251 랠리):
+   *   짧은 서브 리시브 시 로브는 네트 샷보다 효율이 4~5% 낮음(남성 네트샷 51.2% vs 로브 46.3%, 드라이브 63.2%).
+   * [HAM24] Hammes & Link (2024), Journal of Sports Sciences
+   *   (DOI: 10.1080/02640414.2024.2323327 · PMID 38477311) — 2022 세계선수권 단식:
+   *   직접 득점의 45.5%는 스매시지만 긍정적 흐름 전환(perturbation)의 30.1%는 네트 샷,
+   *   직접 실수의 56.4%는 미드코트, 부정적 전환의 40.0%는 백코트에서 발생.
+   * 분기: 급수 3단계(low 초심~D조 / mid C~B조 / high A조~자강·선수부) × 단식/복식.
+   *   짧은 서브를 습관적으로 띄우지 않고 네트 앞 샷·푸시·플랫 드라이브로 먼저 압박
+   *   (단식은 네트 앞 긍정적 전환→상대 띄움 유도, 복식은 높은 타점 직선 리시브→4구 후위 공격 연결).
+   * 가드: 컨디션 4 이하 또는 무릎·발목·허리·손목·어깨·팔꿈치 통증 → 폭발적 전위 점프·강한 드라이브 대신
+   *   제자리 안정된 네트 리시브(강도 60%, guarded).
+   * 노출: 약점·메모·훈련계획에 리시브·서브 리시브·4구·전환·네트 샷·푸시·플랫 드라이브·짧은 서브가 있으면
+   *   weak/note/plan, 없어도 base 단계 기본 접힘 카드로 열람 가능.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var SERVE_RETURN_PRESS = {
+    title: '서브 리시브 · 4구 압박 & 전환점',
+    minutes: { singles: 9, doubles: 8 },
+    guardMinutes: { singles: 6, doubles: 5 },
+    weakWords: ['서브 리시브', '리시브', '4구', '전환', '네트 샷', '네트샷', '푸시', '플랫 드라이브', '짧은 서브'],
+    noteWords: ['서브 리시브', '리시브', '4구', '전환', '네트 샷', '네트샷', '푸시', '플랫 드라이브', '짧은 서브'],
+    planWords: ['서브 리시브', '리시브', '4구', '전환', '네트 샷', '네트샷', '푸시', '플랫 드라이브', '짧은 서브'],
+    doublesWords: ['복식', '혼복', '혼합', 'doubles'],
+    singlesWords: ['단식', 'singles'],
+    painAreas: ['무릎', '발목', '아킬레스건', '허리', '손목', '어깨', '팔꿈치'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    tiers: {
+      low: {
+        label: '초심~D조',
+        doubles: {
+          sets: '8개 × 2세트',
+          line: '초심~D조 복식은 짧은 서브를 습관적으로 띄우지 말고 네트 앞 샷·푸시로 먼저 압박하는 것부터 — 8개 × 2세트.',
+          advice: '네트 앞 샷·푸시 8개 × 2세트 → 네트 샷 후 4구 연결 8구 × 2세트.',
+          drills: [
+            { name: '짧은 서브 네트 샷 — 네트 위 10cm', sets: '8개 × 2세트',
+              how: '파트너의 짧은 서브를 네트 앞에서 받아 네트 위 10cm 안으로 떨어뜨립니다. 라켓을 뒤로 빼지 말고 발을 앞으로 내디뎌 타점을 높게 잡으세요.' },
+            { name: '네트 샷 → 전위 대기 → 4구 연결', sets: '8구 × 2세트',
+              how: '네트 샷을 보낸 뒤 바로 네트 앞에 붙어 서서 상대가 띄운 4구를 높은 타점에서 내려 칩니다. 두 발로 함께 밀어내는 출발을 가볍게 연습하세요.' }
+          ]
+        },
+        singles: {
+          sets: '8개 × 2세트',
+          line: '초심~D조 단식은 짧은 서브를 네트 앞 샷·푸시로 받아 상대를 앞으로 끌어당겨 띄우게 만드는 것부터 — 8개 × 2세트.',
+          advice: '짧은 서브 네트 샷 8개 × 2세트 → 상대 띄움 유도 후 4구 준비 8구 × 2세트.',
+          drills: [
+            { name: '짧은 서브 네트 샷 — 직선·대각 번갈아', sets: '8개 × 2세트',
+              how: '파트너의 짧은 서브를 네트 앞에서 받아 직선·대각으로 번갈아 네트 위 10cm 안으로 떨어지는 네트 샷을 넣습니다. 로브로 띄우지 말고 상대를 앞으로 끌어내세요.' },
+            { name: '네트 샷 → 상대 띄움 확인 → 4구 준비', sets: '8구 × 2세트',
+              how: '네트 샷을 보낸 뒤 상대가 공을 띄우면 미드코트로 물러나 4구를 칠 준비를 합니다. 상대가 네트로 받아오면 다시 앞으로 붙어 다음 공을 받으세요.' }
+          ]
+        }
+      },
+      mid: {
+        label: 'C~B조',
+        doubles: {
+          sets: '10개 × 3세트',
+          line: 'C~B조 복식은 짧은 서브를 높은 타점에서 직선으로 플랫하게 받아 네트 앞을 먼저 누르고, 상대가 띄운 4구를 후위 공격으로 연결 — 10개 × 3세트.',
+          advice: '높은 타점 직선 리시브 10개 × 3세트 → 4구 후위 공격 연결 10구 × 3세트.',
+          drills: [
+            { name: '높은 타점 직선 리시브 — 푸시·플랫 드라이브', sets: '10개 × 3세트',
+              how: '짧은 서브를 네트 가까이 두 발로 폭발적으로 출발해 높은 타점에서 직선으로 받습니다. 팔을 셔틀 쪽으로 곧게 뻗고, 높게 올라온 서브는 플랫 드라이브로 먼저 누르세요.' },
+            { name: '직선 리시브 → 4구 후위 공격 연결', sets: '10구 × 3세트',
+              how: '첫 리시브를 직선으로 보낸 뒤 후위 파트너가 4구를 공격하고 앞 사람은 네트 앞을 막는 연결. 짧은 서브 리시브에서 로브는 네트 샷보다 효율이 4~5% 낮으니 습관적으로 띄우지 마세요.' }
+          ]
+        },
+        singles: {
+          sets: '10개 × 3세트',
+          line: 'C~B조 단식은 짧은 서브를 네트 앞 샷으로 받아 상대를 앞으로 끌어내고, 상대가 띄운 4구를 미드코트에서 결정구로 연결 — 10개 × 3세트.',
+          advice: '짧은 서브 네트 샷 10개 × 3세트 → 미드코트 4구 공격 10구 × 3세트.',
+          drills: [
+            { name: '짧은 서브 네트 샷 → 상대 띄움 유도', sets: '10개 × 3세트',
+              how: '네트 앞에서 짧은 서브를 받아 로브 대신 네트 샷으로 상대를 앞으로 끌어냅니다. 남자 네트 샷 51.2% vs 로브 46.3% — 먼저 앞에서 누르세요.' },
+            { name: '네트 샷 → 미드코트 4구 결정구', sets: '10구 × 3세트',
+              how: '네트 샷 뒤 상대가 띄우면 미드코트로 물러나 4구를 내려 칩니다. 미드코트에서 실수가 가장 많이 나오므로(직접 실수 56.4%) 발을 멈추고 타점을 몸 앞에 두세요.' }
+          ]
+        }
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        doubles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 복식은 짧은 서브를 네트 가까이 두 발 폭발적 출발로 높은 타점에서 직선·대각 리시브하고, 4구 후위 공격으로 연결하며 전환점을 만드세요 — 12구 × 3세트.',
+          advice: '두 발 폭발적 출발 + 높은 타점 직선·대각 리시브 12구 × 3세트 → 4구 후위 공격 연결.',
+          drills: [
+            { name: '두 발 폭발적 출발 — 높은 타점 직선·대각 리시브', sets: '12구 × 3세트',
+              how: '파트너의 짧은 서브에 네트 가까이 두 발로 폭발적으로 출발해 높은 타점에서 직선·대각으로 받습니다. 팔을 셔틀 쪽으로 직선으로 뻗고, 상대가 읽지 못하게 방향을 섞으세요.' },
+            { name: '4구 후위 공격 연결 → 전환점 만들기', sets: '12구 × 3세트',
+              how: '첫 리시브를 직선으로 눌러 상대가 띄우면 후위 파트너가 4구를 공격하고, 상대가 앞으로 나오면 바로 뒤로 밀어 전환점을 만듭니다. 플랫 드라이브가 가장 효율적이었습니다(63.2%).' }
+          ]
+        },
+        singles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 단식은 네트 샷으로 긍정적 전환(30.1%)을 먼저 만들고, 상대가 띄운 4구를 미드코트에서 실수 없이 마무리하세요 — 12구 × 3세트.',
+          advice: '네트 샷으로 전환점 만들기 12구 × 3세트 → 미드코트 4구 결정구 12구 × 3세트.',
+          drills: [
+            { name: '짧은 서브 네트 샷 → 긍정적 전환 만들기', sets: '12구 × 3세트',
+              how: '짧은 서브를 네트 앞에서 받아 네트 샷으로 먼저 흐름을 바꿉니다. 직접 득점의 45.5%는 스매시지만, 긍정적 전환의 30.1%는 네트 샷에서 나옵니다.' },
+            { name: '미드코트 4구 결정구 — 실수 56.4% 줄이기', sets: '12구 × 3세트',
+              how: '네트 샷으로 상대를 끌어낸 뒤 띄운 공을 미드코트에서 4구로 내려 칩니다. 직접 실패의 56.4%가 미드코트에서 나오므로, 무리하게 힘을 주지 말고 발을 멈춘 뒤 타점을 앞에 두고 정확히 내려 치세요.' }
+          ]
+        }
+      }
+    },
+    guardDrills: {
+      doubles: {
+        name: '제자리 안정된 네트 리시브만 (강도 60% · 전위 점프 없음)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 1세트', high: '10개 × 1세트' },
+        how: '컨디션이 낮거나 무릎·발목·허리·손목·어깨·팔꿈치가 아픈 날은 폭발적 전위 점프와 강한 드라이브는 빼고, 제자리에서 안정된 자세로 짧은 서브를 네트 앞으로 가볍게 받는 연습만 강도 60%로 합니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '제자리 안정된 네트 리시브만 (강도 60% · 전위 점프 없음)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 1세트', high: '10개 × 1세트' },
+        how: '컨디션이 낮거나 무릎·발목·허리·손목·어깨·팔꿈치가 아픈 날은 폭발적 전위 점프와 강한 드라이브는 빼고, 제자리에서 안정된 자세로 짧은 서브를 네트 앞으로 가볍게 받는 연습만 강도 60%로 합니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
+    }
+  };
+  var SERVE_RETURN_PRESS_STATS = {
+    minutesSingles: SERVE_RETURN_PRESS.minutes.singles,
+    minutesDoubles: SERVE_RETURN_PRESS.minutes.doubles,
+    guardMinutesSingles: SERVE_RETURN_PRESS.guardMinutes.singles,
+    guardMinutesDoubles: SERVE_RETURN_PRESS.guardMinutes.doubles,
+    condGuardMax: SERVE_RETURN_PRESS.condGuardMax,
+    guardSpeedPct: SERVE_RETURN_PRESS.guardSpeedPct,
+    matches: 30,
+    menRallies: 1241,
+    womenRallies: 1251,
+    netShotMenPct: 51.2,
+    lobMenPct: 46.3,
+    driveMenPct: 63.2,
+    lobGapPctMin: 4,
+    lobGapPctMax: 5,
+    smashPointPct: 45.5,
+    netPositiveTransitionPct: 30.1,
+    midcourtErrorPct: 56.4,
+    backcourtNegativePct: 40.0,
+    tiers: 3, disciplines: 2, doiCount: 3, pmidCount: 1
+  };
+  SERVE_RETURN_PRESS.source = 'Gawin, Beyer & Seidler, International Journal of Performance Analysis in Sport 2013 (DOI: 10.1080/24748668.2013.11868694) · ' +
+    'Carboch & Smoček, International Journal of Physical Education, Fitness & Sports 2020 (DOI: 10.34256/ijpefs2014) · ' +
+    'Hammes & Link, Journal of Sports Sciences 2024 (DOI: 10.1080/02640414.2024.2323327, PMID 38477311)';
+  SERVE_RETURN_PRESS.sourceShort = '참고 논문 · Gawin 2013 IJPAS (복식 상위권 빠른 두 발 출발·높은 타점·직선 팔) · ' +
+    'Carboch & Smoček 2020 (30경기 남 1,241·여 1,251 랠리: 네트샷 51.2% vs 로브 46.3%, 드라이브 63.2%) · ' +
+    'Hammes & Link 2024 J Sports Sci (스매시 45.5%·네트 샷 전환 30.1%·미드코트 실수 56.4%·백코트 부정 전환 40.0%)';
+
+  /* 급수 → 서브 리시브·4구 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function serveReturnPressTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* 종목 문자열 → 'doubles' | 'singles' */
+  function serveReturnPressModeOf(discipline) {
+    var s = String(discipline || '').toLowerCase();
+    if (s.indexOf('단식') >= 0 || s.indexOf('single') >= 0) return 'singles';
+    for (var i = 0; i < SERVE_RETURN_PRESS.doublesWords.length; i++) {
+      if (s.indexOf(String(SERVE_RETURN_PRESS.doublesWords[i]).toLowerCase()) >= 0) return 'doubles';
+    }
+    return 'singles';
+  }
+
+  /* serveReturnPressGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'plan'|'base', title, label, minutes, tier, tierLabel, mode,
+   *       disciplineLabel, guarded, why[], cue[], drills[], reason, advice, brief, short, line, guardLine,
+   *       rehabLine, note, source, sourceShort, stats }
+   * 약점·메모·훈련계획에 리시브·4구·전환·네트 샷·푸시·플랫 드라이브·짧은 서브 키워드가 있으면 weak/note/plan,
+   * 없어도 base 단계 기본 접힘 카드로 열람합니다.
+   * 컨디션 4 이하 또는 무릎·발목·허리·손목·어깨·팔꿈치 통증이면 폭발적 전위 점프·강한 드라이브를
+   * 빼고 제자리 안정된 네트 리시브(강도 60%)로 제한합니다(guarded). */
+  function serveReturnPressGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = serveReturnPressTierOf(prof.level);
+    var t = SERVE_RETURN_PRESS.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var mode = serveReturnPressModeOf(discipline);
+    var disciplineLabel = mode === 'doubles' ? '복식' : '단식';
+    var minutes = SERVE_RETURN_PRESS.minutes[mode];
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      var ww = wordIn(weak[i], SERVE_RETURN_PRESS.weakWords);
+      if (ww) weakHit = weak[i];
+    }
+    var word = wordIn(noteText, SERVE_RETURN_PRESS.noteWords);
+    var planWord = wordIn(planText, SERVE_RETURN_PRESS.planWords);
+    var level = weakHit ? 'weak' : (word ? 'note' : (planWord ? 'plan' : 'base'));
+    var on = true;
+
+    var todayPain = '';
+    SERVE_RETURN_PRESS.painAreas.forEach(function (p) { if (!todayPain && todayPains.indexOf(p) >= 0) todayPain = p; });
+    var pastPain = '';
+    SERVE_RETURN_PRESS.painAreas.forEach(function (p) { if (!pastPain && pains.indexOf(p) >= 0) pastPain = p; });
+    var notePain = '';
+    if (noteText) {
+      for (var pa = 0; pa < SERVE_RETURN_PRESS.painAreas.length && !notePain; pa++) {
+        var area = SERVE_RETURN_PRESS.painAreas[pa];
+        var areaAt = noteText.indexOf(area);
+        if (areaAt >= 0) {
+          var around = noteText.slice(areaAt, areaAt + area.length + 6);
+          if (/통증|아프|아파|아픈|뻐근|당김|당겨|쑤시/.test(around)) notePain = area;
+        }
+      }
+    }
+    var painHit = todayPain || notePain || pastPain;
+    var lowCond = cond != null && cond <= SERVE_RETURN_PRESS.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '국제대회 복식 분석에서 상위권 선수일수록 더 빠르게, 네트 가까이 높은 타점에서 두 발로 폭발적으로 출발해 팔을 셔틀 쪽으로 직선으로 뻗어 리시브했습니다. ' +
+      '2017 세계선수권·전영오픈 30경기(남 1,241·여 1,251 랠리)를 분석한 결과 짧은 서브 리시브에서 로브는 네트 샷보다 효율이 4~5% 낮았고, 남성 기준 네트 샷 51.2% · 로브 46.3% · 드라이브 63.2%였습니다. ' +
+      '2022 세계선수권 단식에서는 직접 득점의 45.5%가 스매시였지만 긍정적 흐름 전환의 30.1%는 네트 샷, 직접 실수의 56.4%는 미드코트, 부정적 전환의 40.0%는 백코트에서 나왔습니다.';
+    var cue = [
+      '① 짧은 서브를 습관적으로 띄우지 마세요 — 남성 네트 샷 51.2% vs 로브 46.3%로 로브는 효율이 4~5% 낮고, 드라이브는 63.2%로 가장 높았습니다.',
+      '② 네트 가까이·높은 타점에서 두 발로 폭발적으로 출발하고, 팔을 셔틀 쪽으로 직선으로 뻗으세요.',
+      '③ 첫 리시브는 네트 앞 샷·푸시·플랫 드라이브로 먼저 압박하세요 — 습관적인 로브 대신 앞에서 누르는 게 먼저입니다.',
+      tier === 'low' ? '④ 초심~D조는 네트 위 10cm로 떨어지는 네트 샷·푸시부터 — 작은 발 하나로 방향을 정하고 첫 발을 빠르게 딛으세요.'
+        : tier === 'mid' ? '④ C~B조는 높은 타점 직선 리시브로 네트 앞을 누르고, 상대가 띄우면 4구 후위 공격으로 연결하세요.'
+          : '④ A조~자강·선수부는 두 발 폭발적 출발 + 직선·대각 방향 전환으로 4구 공격을 결정구로 가져가세요.',
+      mode === 'doubles' ? '⑤ 복식은 높은 타점 직선 리시브 → 4구 후위 공격 연결이 핵심 — 앞 사람이 눌러 상대를 띄우게 만드세요.'
+        : '⑤ 단식은 네트 앞 샷으로 상대를 끌어내 띄우게 만들고, 긍정적 전환(30.1%) 뒤 미드코트 4구로 마무리하세요. 직접 실수의 56.4%는 미드코트, 부정적 전환의 40.0%는 백코트에서 나옵니다.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 폭발적 전위 점프·강한 드라이브는 빼고 제자리 안정된 네트 리시브 위주로 강도를 ' +
+        SERVE_RETURN_PRESS.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '') + ' 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var d = t[mode];
+    var drills, advice, label, guardLine, rehabLine, brief;
+    if (guarded) {
+      var gd = SERVE_RETURN_PRESS.guardDrills[mode];
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+      minutes = SERVE_RETURN_PRESS.guardMinutes[mode];
+      advice = '오늘은 ' + drills[0].name + ' ' + drills[0].sets + ' — 제자리 안정된 네트 리시브, 통증 3/10 넘으면 멈추기.';
+      label = '가드 · 제자리 네트 리시브 · 약 ' + minutes + '분';
+      guardLine = '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 폭발적 전위 점프·강한 드라이브는 빼고 제자리 안정된 네트 리시브 위주로 강도를 ' +
+        SERVE_RETURN_PRESS.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '');
+      rehabLine = '서브 리시브 — 오늘은 강도 ' + SERVE_RETURN_PRESS.guardSpeedPct + '% 제자리 네트 리시브 ' + drills[0].sets + '만.';
+      brief = '서브 리시브 — 강도 ' + SERVE_RETURN_PRESS.guardSpeedPct + '% · 제자리 네트 리시브 · ' + t.label + ' · ' + drills[0].sets + '.';
+    } else {
+      drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+      advice = d.advice;
+      label = (mode === 'doubles' ? '높은 타점 직선 리시브 · 4구 후위 공격' : '네트 앞 전환 · 미드코트 4구') + ' · 약 ' + minutes + '분';
+      guardLine = '';
+      rehabLine = '서브 리시브 — ' + drills[0].name + ' ' + drills[0].sets + ' → ' + (mode === 'doubles' ? '4구 후위 공격 연결.' : '미드코트 4구 마무리.');
+      brief = '서브 리시브 — ' + (mode === 'doubles' ? '높은 타점 직선 리시브·4구 후위 공격' : '네트 앞 전환·미드코트 4구') +
+        ' · ' + t.label + ' · ' + drills[0].sets + '.';
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : level === 'plan' ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+          : '오늘은 서브 리시브 메모가 없어 기본 서브 리시브 가이드로 보여요.';
+    var reason = trigger + ' ' + line;
+
+    return {
+      on: true,
+      level: level,
+      title: SERVE_RETURN_PRESS.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      mode: mode,
+      disciplineLabel: disciplineLabel,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: guarded
+        ? '오늘은 제자리 안정된 네트 리시브로 강도를 줄입니다 — 폭발적 전위 점프·강한 드라이브는 쉬고, 네트 앞에서 안정된 자세를 유지하세요.'
+        : d.line,
+      guardLine: guardLine,
+      rehabLine: rehabLine,
+      note: '논문들은 국제대회 상위권 경기 분석이라 동호인 경기에서는 수치가 조금 다를 수 있어요. ' +
+        '짧은 서브를 띄우지 말고 네트 앞에서 먼저 누르되, 무릎·발목·허리·손목·어깨·팔꿈치가 아프면 강도를 낮추고 통증이 3/10을 넘으면 멈추세요.',
+      source: SERVE_RETURN_PRESS.source,
+      sourceShort: SERVE_RETURN_PRESS.sourceShort,
+      stats: SERVE_RETURN_PRESS_STATS
+    };
+  }
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -8985,6 +9675,15 @@
      *     키워드는 상세(detail), 통증·뻐근·당김은 등척성 스쿼즈 위주(pain·guarded), 급성 파열 의심은 즉시 중단·진료(acute·guarded). */
     var smashDefense = smashDefenseGuide(guideEntry, guideProfile);
     var hipGroinAdductor = hipGroinAdductorGuide(guideEntry, guideProfile);
+    /* 햄스트링 보호 · 노르딕 편심 / 서브 리시브 · 4구 압박 & 전환점 (bm-v1.215.0)
+     *   · 햄스트링 보호: prevent(주 2회 10~12분 예방) / detail(햄스트링·허벅지 뒤·엉덩이·좌상 키워드) /
+     *     pain(통증·뻐근·당김 — 가벼운 브리지·스트레칭, guarded) / acute(즉시 중단·진료, guarded).
+     *     컨디션 4 이하도 고강도 스프린트·풀 노르딕을 빼고 가벼운 브리지·스트레칭(guarded).
+     *   · 서브 리시브·4구: 약점·메모·훈련계획에 리시브·4구·전환·네트 샷·푸시·플랫 드라이브·짧은 서브가 있으면
+     *     weak/note/plan, 없어도 base 단계 기본 접힘 카드. 급수 3단계 × 단식/복식.
+     *     컨디션 4 이하·무릎·발목·허리·손목·어깨·팔꿈치 통증이면 제자리 안정된 네트 리시브(강도 60%) 가드. */
+    var hamstringNordic = hamstringNordicGuide(guideEntry, guideProfile);
+    var serveReturnPress = serveReturnPressGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -9321,6 +10020,15 @@
       insights.push({ icon: (hipGroinAdductor.level === 'acute' || hipGroinAdductor.guarded) ? 'alert' : 'gauge',
         label: HIP_GROIN_ADDUCTOR.title, detail: hipGroinAdductor.brief });
     }
+    /* 햄스트링 보호 / 서브 리시브·4구 (bm-v1.215.0) — prevent·base 기본 카드는 진단을 늘리지 않고 카드로만 */
+    if (hamstringNordic.on && hamstringNordic.level !== 'prevent') {
+      insights.push({ icon: (hamstringNordic.level === 'acute' || hamstringNordic.guarded) ? 'alert' : 'gauge',
+        label: HAMSTRING_NORDIC.title, detail: hamstringNordic.brief });
+    }
+    if (serveReturnPress.on && serveReturnPress.level !== 'base') {
+      insights.push({ icon: serveReturnPress.guarded ? 'alert' : (serveReturnPress.level === 'weak' ? 'weak' : 'gauge'),
+        label: SERVE_RETURN_PRESS.title, detail: serveReturnPress.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -9431,6 +10139,14 @@
     /* 고관절·내전근 — 급성은 0번(안전), 통증 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
     if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent') {
       pinAt(HIP_GROIN_ADDUCTOR.title, hipGroinAdductor.level === 'acute' ? 0 : (hipGroinAdductor.guarded ? 2 : 3));
+    }
+    /* 햄스트링 — 급성은 0번(안전), 통증·저컨디션 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    if (hamstringNordic.on && hamstringNordic.level !== 'prevent') {
+      pinAt(HAMSTRING_NORDIC.title, hamstringNordic.level === 'acute' ? 0 : (hamstringNordic.guarded ? 2 : 3));
+    }
+    /* 서브 리시브·4구 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
+    if (serveReturnPress.on && serveReturnPress.level !== 'base') {
+      pinAt(SERVE_RETURN_PRESS.title, serveReturnPress.guarded ? 2 : 3);
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -9586,6 +10302,8 @@
     if (kneePatellar.on && kneePatellar.level !== 'prevent') careAdd.push(kneePatellar.rehabLine);
     if (smashDefense.on && smashDefense.level !== 'base' && !carePastOnly(smashDefense)) careAdd.push(smashDefense.rehabLine);
     if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent' && !carePastOnly(hipGroinAdductor)) careAdd.push(hipGroinAdductor.rehabLine);
+    if (hamstringNordic.on && hamstringNordic.level !== 'prevent' && !carePastOnly(hamstringNordic)) careAdd.push(hamstringNordic.rehabLine);
+    if (serveReturnPress.on && serveReturnPress.level !== 'base' && !carePastOnly(serveReturnPress)) careAdd.push(serveReturnPress.rehabLine);
     if (gird.on && gird.level !== 'pain' && !carePastOnly(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -9743,6 +10461,9 @@
       /* bm-v1.210.0 — 스매시 수비·블로킹 & 리프트 · 고관절·내전근 런지 보호 */
       smashDefense: smashDefense,
       hipGroinAdductor: hipGroinAdductor,
+      /* bm-v1.215.0 — 햄스트링 보호·노르딕 편심 · 서브 리시브·4구 압박 & 전환점 */
+      hamstringNordic: hamstringNordic,
+      serveReturnPress: serveReturnPress,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -9853,6 +10574,12 @@
     smashDefenseModeOf: smashDefenseModeOf,
     hipGroinAdductorGuide: hipGroinAdductorGuide, HIP_GROIN_ADDUCTOR: HIP_GROIN_ADDUCTOR,
     HIP_GROIN_ADDUCTOR_STATS: HIP_GROIN_ADDUCTOR_STATS,
+    /* bm-v1.215.0 — 햄스트링 보호·노르딕 편심 · 서브 리시브·4구 압박 & 전환점 */
+    hamstringNordicGuide: hamstringNordicGuide, HAMSTRING_NORDIC: HAMSTRING_NORDIC,
+    HAMSTRING_NORDIC_STATS: HAMSTRING_NORDIC_STATS, hamstringNordicTierOf: hamstringNordicTierOf,
+    serveReturnPressGuide: serveReturnPressGuide, SERVE_RETURN_PRESS: SERVE_RETURN_PRESS,
+    SERVE_RETURN_PRESS_STATS: SERVE_RETURN_PRESS_STATS, serveReturnPressTierOf: serveReturnPressTierOf,
+    serveReturnPressModeOf: serveReturnPressModeOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
