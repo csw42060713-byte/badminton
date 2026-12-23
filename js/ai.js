@@ -6793,10 +6793,11 @@
           : '⑤ A조~자강·선수부는 1~1.5kg 15회 × 3세트, 여유가 있으면 리버스 손목컬 15회 × 2세트를 더하세요.'
     ];
     if (guarded && !acute) {
-      var cueBase = painNow
-        ? (todayElbow ? '오늘 ' + todayElbow + ' 통증' : '메모의 ‘' + (noteWord || painWord) + '’')
-        : '컨디션 ' + cond;
-      cue.push('오늘은 ' + withJosa(cueBase, '이', '가') + ' 있어 강한 스매시·백핸드 강타·풀파워 드라이브는 빼고 가벼운 신장성 손목 신전·전완 스트레칭으로 강도를 ' +
+      var cueWord = noteWord || painWord;
+      var cueLead = painNow
+        ? (todayElbow ? '오늘 ' + todayElbow + ' 통증이 있어' : '메모의 ‘' + cueWord + '’' + withJosa(cueWord, '이', '가') + ' 있어')
+        : '컨디션 ' + cond + '이라';
+      cue.push('오늘은 ' + cueLead + ' 강한 스매시·백핸드 강타·풀파워 드라이브는 빼고 가벼운 신장성 손목 신전·전완 스트레칭으로 강도를 ' +
         ELBOW_LATERAL_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' + ELBOW_LATERAL_LOAD.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.');
     }
 
@@ -6822,8 +6823,9 @@
         brief: '팔꿈치 외측 급성 — 오늘 훈련 중단, 물건 들기·악력 통증 시 정형외과 진료.',
         short: '팔꿈치 외측 급성 — 오늘 훈련 중단, 물건 들기·악력 통증 시 정형외과 진료.',
         line: line,
-        guardLine: withJosa(todayElbow ? '오늘 ' + todayElbow + ' 통증' : '메모 ‘' + (acuteWord || noteWord) + '’', '이', '가') +
-          ' 있어 오늘은 스매시·백핸드 강타·드라이브를 즉시 중단합니다. ' + PAIN_RULE.stop +
+        guardLine: (todayElbow ? '오늘 ' + todayElbow + ' 통증이 있어'
+          : '메모 ‘' + (acuteWord || noteWord) + '’' + withJosa(acuteWord || noteWord, '이', '가') + ' 있어') +
+          ' 오늘은 스매시·백핸드 강타·드라이브를 즉시 중단합니다. ' + PAIN_RULE.stop +
           ' 물건 들기·악력에서 아프면 정형외과 진료를 받으세요.',
         rehabLine: '팔꿈치 외측 급성 — 오늘 훈련 중단, 물건 들기·악력 통증 시 정형외과 진료.',
         note: '욱신거림이나 물건 들기·악력 통증이 있으면 억지로 스트레칭하거나 주무르지 마세요. 가벼운 통증만 있고 ' +
@@ -6857,7 +6859,8 @@
         brief: '팔꿈치 외측 통증 — 강한 스매시·백핸드·드라이브 제외, 통증 3/10 이하 가벼운 신장성·스트레칭 · 약 ' + ELBOW_LATERAL_LOAD.painMinutes + '분.',
         short: '팔꿈치 외측 통증 — 강한 스매시·백핸드·드라이브 제외, 통증 3/10 이하 가벼운 신장성·스트레칭.',
         line: line,
-        guardLine: withJosa(todayElbow ? '오늘 ' + todayElbow + ' 통증' : '메모의 ‘' + (noteWord || painWord) + '’', '으로', '로') +
+        guardLine: (todayElbow ? '오늘 ' + todayElbow + ' 통증으로'
+          : '메모의 ‘' + (noteWord || painWord) + '’' + withJosa(noteWord || painWord, '으로', '로')) +
           ' 오늘은 강한 스매시·백핸드 강타·풀파워 드라이브를 제외하고 가벼운 신장성 손목 신전·전완 스트레칭만 합니다. ' + PAIN_RULE.stop +
           ' 통증이 3/10을 넘으면 그 자리에서 멈추세요.',
         rehabLine: '팔꿈치 외측 통증 — 오늘은 강한 스매시·백핸드·드라이브 제외, 가벼운 신장성·스트레칭만.',
