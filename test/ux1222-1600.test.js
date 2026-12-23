@@ -752,7 +752,7 @@
     ok(exists('supabase/heart-rpc-v1.218-all.sql'), 'heart-rpc-v1.218-all.sql 보존');
     includes(readRoot('supabase/heart-rpc-v1.218-all.sql'), '106품목', '서버 가격표 106품목 보존');
     includes(readRoot('js/views/letterfly.js'), 'is-open', '편지지 비행 가드 보존');
-    includes(readRoot('js/wallpaper.js'), '1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ', '바탕화면 v2.2 링크 보존');
+    includes(readRoot('js/wallpaper.js'), '1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL', '통합 앱 vc216 링크 보존');
   });
 
   /* =========================================================
@@ -779,20 +779,20 @@
     includes(py, 'nocache=215', '라이브 캐시 키');
   });
 
-  test('v1.219.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
+  test('v1.220.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.219.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.219.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.219.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.219.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.220.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.220.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
     eq(styles[0], 'styles.css?v=20261223-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.219.0', 'TWA 이름');
-    eq(twa.appVersion, '1.219.0', 'TWA 버전');
-    eq(twa.appVersionCode, 214, 'TWA 코드(209 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.219.0', 'README');
+    eq(twa.appVersionName, '1.220.0', 'TWA 이름');
+    eq(twa.appVersion, '1.220.0', 'TWA 버전');
+    eq(twa.appVersionCode, 217, 'TWA 코드(209 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.220.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1222-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

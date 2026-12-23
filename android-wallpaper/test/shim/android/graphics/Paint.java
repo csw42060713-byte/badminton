@@ -48,6 +48,10 @@ public class Paint {
 
     public void setAntiAlias(boolean b) {}
 
+    public void setDither(boolean b) { dither = b; }
+
+    public boolean dither = false;
+
     public void setStyle(Style s) { style = s; }
 
     public Style getStyle() { return style; }

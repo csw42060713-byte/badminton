@@ -24,6 +24,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -70,6 +71,7 @@ public class SettingsActivity extends Activity {
     private EditText codeInput;
     private LinearLayout presetRow;
     private Button autoBtn;
+    private Button hwBtn;
 
     private final Handler ticker = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
@@ -108,8 +110,60 @@ public class SettingsActivity extends Activity {
             if (in != null && in.getBooleanExtra(EXTRA_APPLY, false)) {
                 applyLive(in.getBooleanExtra(EXTRA_CHOOSE, false));
             }
+            /* 통합 앱 딥링크: shuttlix://wallpaper?c=<라켓 JSON>&tap=…&choose=1 */
+            handleDeepLink(in);
         } catch (Throwable t) {
             WpLog.e("settings", "자동 적용 실패", t);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        try {
+            if (intent != null) {
+                setIntent(intent);
+                if (intent.getBooleanExtra(EXTRA_APPLY, false)) {
+                    applyLive(intent.getBooleanExtra(EXTRA_CHOOSE, false));
+                }
+                handleDeepLink(intent);
+            }
+        } catch (Throwable t) {
+            WpLog.e("settings", "새 딥링크 처리 실패", t);
+        }
+    }
+
+    /* shuttlix://wallpaper · shuttlix://settings · shuttlixwp://settings 로 들어온 라켓·터치 설정을 그대로 반영 */
+    private void handleDeepLink(Intent in) {
+        if (in == null) return;
+        try {
+            Uri data = in.getData();
+            String json = in.getStringExtra("c");
+            String tap = in.getStringExtra("tap");
+            boolean choose = in.getBooleanExtra("choose", false);
+            if (data != null) {
+                if (json == null) json = data.getQueryParameter("c");
+                if (tap == null) tap = data.getQueryParameter("tap");
+                if ("1".equals(data.getQueryParameter("choose"))) choose = true;
+            }
+            boolean any = false;
+            if (json != null && json.length() > 0) {
+                WallpaperConfig c = WallpaperConfig.parse(json);
+                Store.saveCfgJson(this, json);
+                scene.setConfig(c);
+                if (preview != null) { preview.setScene(scene); preview.setLife(life); }
+                WpLog.step("settings", "딥링크 라켓 적용 — " + c.name + " (" + json.length() + "자)");
+                any = true;
+            }
+            if (tap != null && tap.length() > 0) {
+                Store.setTap(this, tap);
+                recreateRow(presetRow);
+                any = true;
+            }
+            if (choose) applyLive(true);
+            if (any) refreshStatus();
+        } catch (Throwable t) {
+            WpLog.e("settings", "딥링크 처리 실패", t);
         }
     }
 
@@ -236,8 +290,12 @@ public class SettingsActivity extends Activity {
                 life.setAt = now - life.lifeMs - 1000L;     /* 방금 끝난 상태로 */
                 Store.saveLife(SettingsActivity.this, life);
                 if (preview != null) preview.setLife(life);
+                /* 누를 때마다 미리보기와 바탕화면 엔진 양쪽에서 끊김 임팩트가 즉시 터집니다.
+                 *  (바탕화면 엔진은 setAt 변경을 감지해 triggerStringBreak() 호출) */
+                if (scene != null) scene.triggerStringBreak();
+                if (preview != null) preview.invalidate();
                 refreshStatus();
-                toast("끊어진 거트를 미리 보여 줄게요 — 바탕화면에도 그대로 떠요");
+                toast("끊어지는 순간 — 미리보기와 바탕화면에 그대로 떠요");
             }
         });
         row2.addView(breakNow, weightWrap(1f, 0));
@@ -248,6 +306,7 @@ public class SettingsActivity extends Activity {
                 life.renew(System.currentTimeMillis());
                 Store.saveLife(SettingsActivity.this, life);
                 if (preview != null) preview.setLife(life);
+                if (scene != null) scene.cancelStringBreak();
                 refreshStatus();
                 toast("새 거트를 맸어요 — 오늘부터 다시 셉니다");
             }
@@ -279,9 +338,9 @@ public class SettingsActivity extends Activity {
         }
         root.addView(taps, cardParams());
 
-        /* 가만히 있어도 움직이기 */
+        /* 가만히 있어도 움직이기 — vc216 기본 꺼짐 (화면을 톡 누를 때만 동작) */
         autoBtn = button(Store.auto(this) ? "가만히 있어도 움직이기 · 켜짐" : "가만히 있어도 움직이기 · 꺼짐",
-                CARD, TXT, false);
+                CARD, Store.auto(this) ? ACCENT : TXT, false);
         autoBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 boolean on = !Store.auto(SettingsActivity.this);
@@ -294,6 +353,33 @@ public class SettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         abp.topMargin = dp(10);
         root.addView(autoBtn, abp);
+
+        TextView autoHint = text("기본은 꺼짐 — 화면을 톡 누를 때만 스매시·돌리기가 나와요. 켜면 18초마다·화면을 켤 때도 저절로 움직여요.",
+                11f, SUB, false);
+        autoHint.setPadding(0, dp(8), 0, 0);
+        root.addView(autoHint);
+
+        /* 그리기 방식 — 자동(하드웨어 캔버스) / 호환(소프트웨어 캔버스) */
+        hwBtn = button(Store.hwCanvas(this) ? "그리기 방식: 자동(부드러움)" : "그리기 방식: 호환(소프트웨어)",
+                CARD, Store.hwCanvas(this) ? ACCENT : WARN, false);
+        hwBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                boolean on = !Store.hwCanvas(SettingsActivity.this);
+                Store.setHwCanvas(SettingsActivity.this, on);
+                hwBtn.setText(on ? "그리기 방식: 자동(부드러움)" : "그리기 방식: 호환(소프트웨어)");
+                hwBtn.setTextColor(on ? ACCENT : WARN);
+                toast(on ? "자동(하드웨어) 그리기로 바꿨어요" : "호환(소프트웨어) 그리기로 바꿨어요 — 화면이 검게 나오면 이 모드를 쓰세요");
+            }
+        });
+        LinearLayout.LayoutParams hbp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hbp.topMargin = dp(10);
+        root.addView(hwBtn, hbp);
+
+        TextView hwHint = text("기본은 자동(부드러움) — 기기가 안 되면 스스로 호환 모드로 바뀌어요. 화면이 검게 나오거나 이상하면 여기서 '호환'을 눌러 주세요.",
+                11f, SUB, false);
+        hwHint.setPadding(0, dp(8), 0, 0);
+        root.addView(hwHint);
 
         /* 라켓 코드 */
         root.addView(sectionTitle("셔틀릭스 앱에서 꾸민 라켓 가져오기"));

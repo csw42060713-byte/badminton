@@ -19,25 +19,44 @@
  *     같은 내용을 파일(files/wallpaper.log)에 남긴다. 설정 화면에서 '기록 복사'로 받아 볼 수 있다.
  *   · **거트 수명** — 사용자가 정한 시간이 지나면 줄이 실제로 끊어집니다(StringLife).
  *
- *  전력: 가만히 15fps · 동작 중 30fps · 안 보일 때 4fps.
+ *  전력: 가만히 20~25fps · 동작 중 60fps(하드웨어 캔버스) · 호환(소프트웨어) 30/14fps · 안 보일 때 4fps.
+ *
+ *  vc216 (2026-12-23) — 사용자 제보 "스와이프 할때는 안돌게" · "잔렉 없애줘" · "눌렀을때만 효과되게"
+ *   · 터치: TapGate 로 '정확히 짧게 톡 누른 탭'(ACTION_UP · 350ms 미만 · touchSlop 이내 · 멀티터치 아님 ·
+ *     최근 250ms 스와이프 아님)만 동작. onCommand 도 명확한 tap 명령만 통과.
+ *   · 잔렉: 스와이프(xOffset) 변화로 배경 비트맵을 다시 굽지 않음(재베이크 0회).
+ *     배경은 화면 크기·설정이 바뀔 때만 1회 베이크, 라켓만 xOffset 에 따라 살짝 이동.
+ *   · 그리기 방식: API 26+ 자동으로 하드웨어 캔버스(lockHardwareCanvas), 실패/예외 시 즉시 소프트웨어
+ *     lockCanvas 로 자동 폴백. 설정 화면에서 '호환(소프트웨어)' 1탭 전환 가능.
+ *   · 자동 재생(18초 · 화면 켜짐 · 다시 보임)은 Store.auto(ctx) 가 켜져 있을 때만. 기본 꺼짐.
  */
 package com.shuttlix.wallpaper;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.service.wallpaper.WallpaperService;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
+import android.view.ViewConfiguration;
 
 public class ShuttlixWallpaperService extends WallpaperService {
 
-    static final String BUILD = "v2.2.0 (202)";
+    /* 통합 빌드 표시 — 로그·설정 화면·진단 화면에 그대로 나옵니다 */
+    static final String BUILD = "v2.2.0-unified (216)";
+
+    private static final String BADGE_HEAD = "거트가 끊어졌어요";
+    private static final String BADGE_SUB = "셔틀릭스에서 새 거트로 교체해 주세요";
 
     @Override
     public void onCreate() {
@@ -95,6 +114,24 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private int posts;
         private int lockFails;
 
+        /* vc216 — 탭 문지기 · 하드웨어/소프트웨어 캔버스 전환 */
+        private final TapGate tapGate = new TapGate();
+        private float touchSlop = 16f;
+        private boolean hwFailed;         /* 하드웨어 캔버스 실패 → 이 엔진은 바로 소프트웨어로 */
+        private boolean lastFrameHw;      /* 마지막 프레임이 하드웨어 캔버스였나 (페이싱에 사용) */
+        private int hwFrames;
+
+        /* 통합 빌드 — 잔렉·할당 제거 */
+        private String lastCfgRaw;
+        private String lastLifeRaw;
+        private long lastDrawNs;
+        private boolean receiverRegistered;
+        private BroadcastReceiver screenOnReceiver;
+        private final Typeface badgeBold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD);
+        private final Typeface badgeRegular = Typeface.DEFAULT;
+        private final Paint badgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Rect badgeRect = new Rect();
+
         private final Runnable loop = new Runnable() {
             @Override public void run() { tick(); }
         };
@@ -104,21 +141,79 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 density = getResources().getDisplayMetrics().density;
                 if (!(density > 0f)) density = 2f;
             } catch (Throwable ignored) { }
+            try {
+                touchSlop = ViewConfiguration.get(ctx).getScaledTouchSlop();
+            } catch (Throwable ignored) { }
+            if (!(touchSlop > 0f)) touchSlop = 16f * density;
             reload();
             scene = new RacketScene(cfg);
             scene.setDensity(density);
-            WpLog.step("engine", "엔진 준비 완료 (density=" + density + ")");
+            WpLog.step("engine", "엔진 준비 완료 (density=" + density + ") " + BUILD);
         }
 
-        /* 설정 다시 읽기 — 앱/설정 화면이 바꾼 값을 따라갑니다 */
+        /* 설정 다시 읽기 — 원본 문자열(JSON)을 그대로 비교해 바뀔 때만 파싱합니다 */
         private void reload() {
             try {
-                cfg = Store.config(ctx);
-                life = Store.life(ctx, System.currentTimeMillis());
+                lastCfgRaw = Store.cfgJson(ctx);
+                cfg = WallpaperConfig.parse(lastCfgRaw);
+                String rawLife = Store.lifeJson(ctx);
+                StringLife l = StringLife.parse(rawLife);
+                if (l.setAt <= 0L) {
+                    l = Store.life(ctx, System.currentTimeMillis());
+                    rawLife = Store.lifeJson(ctx);
+                }
+                life = l;
+                lastLifeRaw = rawLife;
             } catch (Throwable t) {
                 WpLog.e("engine", "설정 읽기 실패 — 기본 라켓으로 계속", t);
                 cfg = WallpaperConfig.defaults();
                 life = new StringLife();
+                lastCfgRaw = null;
+                lastLifeRaw = null;
+            }
+        }
+
+        /* 2초마다 불러도 — 문자열이 그대로면 파싱 · setConfig · 재그리기를 건너뜁니다 */
+        private void syncStore(long wall) {
+            try {
+                String rawCfg = Store.cfgJson(ctx);
+                if (lastCfgRaw == null || !rawCfg.equals(lastCfgRaw)) {
+                    lastCfgRaw = rawCfg;
+                    WallpaperConfig fresh = WallpaperConfig.parse(rawCfg);
+                    if (scene == null) {
+                        cfg = fresh;
+                        scene = new RacketScene(cfg);
+                        scene.setDensity(density);
+                    } else {
+                        cfg = fresh;
+                        scene.setConfig(fresh);
+                    }
+                }
+                String rawLife = Store.lifeJson(ctx);
+                if (lastLifeRaw == null || !rawLife.equals(lastLifeRaw)) {
+                    lastLifeRaw = rawLife;
+                    StringLife freshLife = StringLife.parse(rawLife);
+                    if (freshLife.setAt <= 0L) {
+                        freshLife = new StringLife(wall, StringLife.DEFAULT_LIFE_MS);
+                        Store.saveLife(ctx, freshLife);
+                        lastLifeRaw = Store.lifeJson(ctx);
+                    }
+                    boolean changed = life == null || freshLife.setAt != life.setAt
+                            || freshLife.lifeMs != life.lifeMs;
+                    life = freshLife;
+                    if (scene != null && changed) {
+                        if (freshLife.broken(wall)) {
+                            /* 「지금 끊어진 모습 보기」 · 수명 만료 — 바탕화면에서도 즉시 임팩트 */
+                            scene.triggerStringBreak();
+                            WpLog.step("engine", "거트 수명 변경 → 끊김 임팩트 재생");
+                        } else {
+                            /* 새 거트로 교체 — 진행 중이던 임팩트 정지 */
+                            scene.cancelStringBreak();
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                WpLog.e("engine", "설정 다시 읽기 실패", t);
             }
         }
 
@@ -126,8 +221,11 @@ public class ShuttlixWallpaperService extends WallpaperService {
         public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
             try {
-                WpLog.step("engine", "onCreate — 루프 시작");
+                /* 잠금화면·런처에 따라 누락되면 터치가 전혀 오지 않으므로 명시적으로 켭니다 */
+                setTouchEventsEnabled(true);
+                WpLog.step("engine", "onCreate — 루프 시작 · 터치 허용 · " + BUILD);
             } catch (Throwable ignored) { }
+            registerScreenOn();
             /* ① 표면 콜백을 기다리지 않고 바로 시작합니다. */
             kick(0L);
         }
@@ -136,11 +234,60 @@ public class ShuttlixWallpaperService extends WallpaperService {
         public void onDestroy() {
             destroyed = true;
             try {
+                unregisterScreenOn();
                 handler.removeCallbacksAndMessages(null);
                 if (scene != null) scene.release();
                 WpLog.step("engine", "onDestroy (게시 " + posts + "장 · 잠금실패 " + lockFails + "회)");
             } catch (Throwable ignored) { }
             super.onDestroy();
+        }
+
+        /* 화면이 켜질 때(잠금화면이 보일 때) · 잠금 해제될 때 자동으로 한 번 동작 */
+        private void registerScreenOn() {
+            if (receiverRegistered) return;
+            try {
+                screenOnReceiver = new BroadcastReceiver() {
+                    @Override public void onReceive(Context context, Intent intent) {
+                        try {
+                            String a = intent == null ? null : intent.getAction();
+                            WpLog.step("engine", "화면 켜짐/잠금 해제 신호 — " + a);
+                            onWakeSignal();
+                        } catch (Throwable t) {
+                            WpLog.e("engine", "화면 신호 처리 실패", t);
+                        }
+                    }
+                };
+                IntentFilter f = new IntentFilter();
+                f.addAction(Intent.ACTION_SCREEN_ON);
+                f.addAction(Intent.ACTION_USER_PRESENT);
+                if (Build.VERSION.SDK_INT >= 33) {
+                    ctx.registerReceiver(screenOnReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+                } else {
+                    ctx.registerReceiver(screenOnReceiver, f);
+                }
+                receiverRegistered = true;
+            } catch (Throwable t) {
+                WpLog.e("engine", "화면 켜짐 수신자 등록 실패", t);
+            }
+        }
+
+        private void unregisterScreenOn() {
+            if (!receiverRegistered || screenOnReceiver == null) return;
+            try {
+                ctx.unregisterReceiver(screenOnReceiver);
+            } catch (Throwable ignored) { }
+            receiverRegistered = false;
+            screenOnReceiver = null;
+        }
+
+        /* 화면 켜짐 신호 — 자동 재생이 켜져 있을 때만 · 배터리 보호를 위해 직전 실행 후 2초 쿨타임 */
+        private void onWakeSignal() {
+            if (destroyed) return;
+            if (!Store.auto(ctx)) return;      /* vc216: 기본은 '톡 눌렀을 때만' */
+            long now = SystemClock.uptimeMillis();
+            if (now - lastAutoAt < 2000L) return;
+            lastAutoAt = now;
+            play();
         }
 
         @Override
@@ -149,6 +296,12 @@ public class ShuttlixWallpaperService extends WallpaperService {
             this.visible = visible;
             if (visible) {
                 WpLog.step("engine", "보임 (게시 " + posts + "장)");
+                /* 다시 보이는데 오래 가만히 있었으면 한 번 자연스럽게 동작 — 자동 재생이 켜져 있을 때만 */
+                long now = SystemClock.uptimeMillis();
+                if (Store.auto(ctx) && now - lastAutoAt > 2000L) {
+                    lastAutoAt = now;
+                    play();
+                }
                 kick(0L);
             }
         }
@@ -196,15 +349,32 @@ public class ShuttlixWallpaperService extends WallpaperService {
                                      float yOffsetStep, int xPixelOffset, int yPixelOffset) {
             super.onOffsetsChanged(xOffset, yOffset, xOffsetStep, yOffsetStep, xPixelOffset, yPixelOffset);
             this.xOffset = xOffset;
+            try {
+                /* 스와이프 감지 — xOffset 이 실제로 변했으면 최근 스와이프 시각을 기록합니다.
+                 * (배경 비트맵은 여기서 절대 다시 굽지 않습니다 — RacketScene 이 xOffset 을 패럴랙스에만 씁니다) */
+                tapGate.onOffsetsChanged(xOffset, SystemClock.uptimeMillis());
+            } catch (Throwable ignored) { }
         }
 
         @Override
         public void onTouchEvent(MotionEvent event) {
             try {
                 int action = event.getActionMasked();
-                if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP
-                        || action == MotionEvent.ACTION_POINTER_DOWN) {
-                    play();
+                long now = SystemClock.uptimeMillis();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    tapGate.onDown(event.getX(), event.getY(), now);
+                } else if (action == MotionEvent.ACTION_MOVE) {
+                    int n = event.getPointerCount();
+                    for (int i = 0; i < n; i++) {
+                        tapGate.onMove(event.getX(i), event.getY(i), touchSlop);
+                    }
+                } else if (action == MotionEvent.ACTION_POINTER_DOWN) {
+                    tapGate.onPointerDown();           /* 멀티터치 · 핀치 → 탭 아님 */
+                } else if (action == MotionEvent.ACTION_CANCEL) {
+                    tapGate.onCancel();                /* 시스템이 터치를 가져감 → 탭 아님 */
+                } else if (action == MotionEvent.ACTION_UP) {
+                    /* 정확히 짧게 톡 누른 탭일 때만 1회 동작 (스와이프 · 길게 누르기 · 멀티터치 제외) */
+                    if (tapGate.onUp(event.getX(), event.getY(), now, touchSlop)) play();
                 }
             } catch (Throwable t) {
                 WpLog.e("engine", "터치 처리 실패", t);
@@ -213,12 +383,18 @@ public class ShuttlixWallpaperService extends WallpaperService {
         }
 
         @Override
-        public android.os.Bundle onCommand(String action, int x, int y, int z,
-                                           android.os.Bundle extras, boolean resultRequested) {
-            /* 일부 런처는 터치 대신 이 명령을 보냅니다 */
-            if (action != null && (action.contains("tap") || action.contains("longPress")
-                    || "android.wallpaper.tap".equals(action))) {
-                play();
+        public Bundle onCommand(String action, int x, int y, int z,
+                                Bundle extras, boolean resultRequested) {
+            /* 일부 런처·잠금화면은 터치 대신 이 명령을 보냅니다.
+             * vc216: 스와이프와 겹칠 수 있는 longPress·secondary·lockscreen 계열은 제외하고,
+             *        명확한 tap 명령만 · 최근 스와이프 250ms 가드 · 터치와 겹칠 때 두 번 동작 방지. */
+            try {
+                if (tapGate.acceptsCommand(action, SystemClock.uptimeMillis())) {
+                    WpLog.step("engine", "onCommand " + action + " → 동작");
+                    play();
+                }
+            } catch (Throwable t) {
+                WpLog.e("engine", "onCommand 처리 실패", t);
             }
             return super.onCommand(action, x, y, z, extras, resultRequested);
         }
@@ -235,38 +411,48 @@ public class ShuttlixWallpaperService extends WallpaperService {
         private void tick() {
             if (destroyed) return;
             long now = SystemClock.uptimeMillis();
-            float dt = lastTickAt == 0L ? 0.016f : Math.min(0.12f, (now - lastTickAt) / 1000f);
+            /* dt 급등 방지 — 0.05초 상한으로 스윙·셔틀콕·임팩트가 끊겨 보이지 않게 */
+            float dt = lastTickAt == 0L ? 0.016f : Math.min(0.05f, (now - lastTickAt) / 1000f);
             lastTickAt = now;
+            lastDrawNs = 0L;
             try {
                 long wall = System.currentTimeMillis();
                 if (wall - lastCfgCheckAt > 2000L) {
                     lastCfgCheckAt = wall;
-                    WallpaperConfig fresh = Store.config(ctx);
-                    StringLife freshLife = Store.life(ctx, wall);
-                    boolean lifeChanged = life == null || freshLife.setAt != life.setAt
-                            || freshLife.lifeMs != life.lifeMs;
-                    if (scene == null) scene = new RacketScene(fresh);
-                    else scene.setConfig(fresh);
-                    cfg = fresh;
-                    life = freshLife;
-                    if (lifeChanged && scene != null) scene.art().setStringLife(0f, false, life.setAt);
+                    syncStore(wall);     /* 원본 문자열이 그대로면 파싱하지 않습니다 */
                 }
-                if (scene == null) scene = new RacketScene(cfg);
-                scene.setDensity(density);
-                scene.advance(dt);
+                if (scene == null) {
+                    cfg = WallpaperConfig.parse(Store.cfgJson(ctx));
+                    scene = new RacketScene(cfg);
+                }
+                if (scene != null) {
+                    scene.setDensity(density);
+                    scene.advance(dt);
+                }
                 autoShow(now);
+                long drawStart = System.nanoTime();
                 drawFrame(dt, System.currentTimeMillis());
+                lastDrawNs = System.nanoTime() - drawStart;
             } catch (Throwable t) {
                 WpLog.e("engine", "tick 실패", t);
                 safeFrame(t);
             } finally {
-                /* 어떤 일이 있어도 다음 프레임을 예약합니다 — 이것이 v2 의 핵심입니다 */
+                /* 어떤 일이 있어도 다음 프레임을 예약합니다 — 이것이 v2 의 핵심입니다.
+                 * vc216 페이싱: 하드웨어 캔버스면 동작 중 16ms(60fps) · 가만히 44ms(≈23fps),
+                 *               소프트웨어(호환)면 동작 중 33ms(30fps) · 가만히 72ms(≈14fps), 안 보이면 250ms(4fps).
+                 * 그리는 데 걸린 시간을 빼서 흔들림 없이 예약합니다. */
                 if (!destroyed) {
-                    long gap = 66L;
-                    try {
-                        if (!visible) gap = 250L;
-                        else if (scene != null && scene.motion() != null && scene.motion().active()) gap = 33L;
-                    } catch (Throwable ignored) { }
+                    long gap;
+                    if (!visible) {
+                        gap = 250L;
+                    } else {
+                        boolean hot = scene != null && (scene.breakImpactActive()
+                                || (scene.motion() != null && scene.motion().active()));
+                        boolean hwNow = lastFrameHw && !hwFailed;
+                        long target = hot ? (hwNow ? 16L : 33L) : (hwNow ? 44L : 72L);
+                        long spent = lastDrawNs > 0L ? Math.max(0L, lastDrawNs / 1000000L) : 0L;
+                        gap = Math.max(4L, target - spent);
+                    }
                     kick(gap);
                 }
             }
@@ -311,23 +497,66 @@ public class ShuttlixWallpaperService extends WallpaperService {
 
         /* ---------- 한 장 그리기 ---------- */
 
+        /** 하드웨어 캔버스를 써도 되나 — API 26+, 호환 모드 아님, 이 엔진에서 실패한 적 없음 */
+        private boolean useHardwareCanvas() {
+            if (hwFailed || Build.VERSION.SDK_INT < 26) return false;
+            try {
+                return Store.hwCanvas(ctx);
+            } catch (Throwable t) {
+                return true;
+            }
+        }
+
         private void drawFrame(float dt, long wall) {
             SurfaceHolder holder = getSurfaceHolder();
             if (holder == null) return;
             Canvas c = null;
-            try {
-                c = holder.lockCanvas();
-            } catch (Throwable t) {
-                lockFails++;
-                if (System.currentTimeMillis() - lastNoteAt > 3000L) {
-                    lastNoteAt = System.currentTimeMillis();
-                    WpLog.e("engine", "lockCanvas 실패(" + lockFails + "회)", t);
+            boolean hw = false;
+            boolean hwTried = false;
+            Throwable hwErr = null;
+            if (useHardwareCanvas()) {
+                hwTried = true;
+                try {
+                    c = holder.lockHardwareCanvas();
+                    hw = c != null;
+                } catch (Throwable t) {
+                    c = null;
+                    hw = false;
+                    hwErr = t;
                 }
-                return;
             }
             if (c == null) {
-                lockFails++;
-                return;
+                try {
+                    c = holder.lockCanvas();
+                } catch (Throwable t) {
+                    lockFails++;
+                    if (System.currentTimeMillis() - lastNoteAt > 3000L) {
+                        lastNoteAt = System.currentTimeMillis();
+                        WpLog.e("engine", "lockCanvas 실패(" + lockFails + "회)", t);
+                    }
+                    return;
+                }
+                if (c == null) {
+                    lockFails++;
+                    return;
+                }
+                hw = false;
+                /* 소프트웨어 잠금은 됐는데 하드웨어가 실패했다면(표면은 준비됨) 이 엔진은
+                 * 호환(소프트웨어) 모드로 자동 전환합니다. 표면이 아직 없어 둘 다 실패한 경우는
+                 * 실패로 단정하지 않고 다음 프레임에 다시 시도합니다. */
+                if (hwTried && !hwFailed) {
+                    hwFailed = true;
+                    if (hwErr != null) {
+                        WpLog.e("engine", "lockHardwareCanvas 실패 — 호환(소프트웨어) 캔버스로 자동 전환", hwErr);
+                    } else {
+                        WpLog.step("engine", "lockHardwareCanvas null — 호환(소프트웨어) 캔버스로 자동 전환");
+                    }
+                }
+            }
+            lastFrameHw = hw;
+            if (hw) {
+                if (hwFrames == 0) WpLog.step("engine", "하드웨어 캔버스로 그리기 시작 (" + BUILD + ")");
+                hwFrames++;
             }
             boolean ok = false;
             try {
@@ -360,6 +589,10 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 posts++;
                 if (posts == 1) WpLog.step("engine", "첫 프레임 게시 " + w + "x" + h);
             } catch (Throwable t) {
+                if (hw) {
+                    hwFailed = true;      /* 하드웨어 캔버스에서 그리다 실패 → 다음 프레임부터 호환 모드 */
+                    WpLog.e("engine", "하드웨어 캔버스 그리기 실패 — 호환(소프트웨어) 모드로 자동 전환", t);
+                }
                 WpLog.e("engine", "그리기 실패 — 단순 화면으로 대체", t);
                 safeFrameOn(c, t);
             } finally {
@@ -372,7 +605,8 @@ public class ShuttlixWallpaperService extends WallpaperService {
             }
         }
 
-        /* 끊어진 거트 안내 배지 — 처음 끊어진 순간과, 끊어진 상태에서 터치했을 때 */
+        /* 끊어진 거트 안내 배지 — 처음 끊어진 순간과, 끊어진 상태에서 터치했을 때
+         *  통합 빌드: Paint · Rect · Typeface 를 매 프레임 new 하지 않고 멤버 필드를 재사용합니다. */
         private void drawBadge(Canvas c, long wall) {
             try {
                 if (life == null) return;
@@ -387,19 +621,20 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 if (!broken || wall > badgeUntil) return;
 
                 float d = density;
-                String head = "거트가 끊어졌어요";
-                String sub = "셔틀릭스에서 새 거트로 교체해 주세요";
-                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                Paint p = badgePaint;
+                p.setStyle(Paint.Style.FILL);
                 p.setTextAlign(Paint.Align.CENTER);
+                p.setTypeface(badgeBold);
                 p.setTextSize(14f * d);
-                float tw = p.measureText(sub);
+                float tw = p.measureText(BADGE_SUB);
+                float hw = p.measureText(BADGE_HEAD);
                 float pad = 14f * d;
-                float bw = Math.min(w - 24f * d, Math.max(tw, p.measureText(head)) + pad * 2f);
+                float bw = Math.min(w - 24f * d, Math.max(tw, hw) + pad * 2f);
                 float bh = 54f * d;
                 float cx = w * 0.5f;
                 float cy = h * 0.82f;
-                Rect box = new Rect((int) (cx - bw / 2f), (int) (cy - bh / 2f),
+                Rect box = badgeRect;
+                box.set((int) (cx - bw / 2f), (int) (cy - bh / 2f),
                         (int) (cx + bw / 2f), (int) (cy + bh / 2f));
                 p.setColor(0xE6151A1F);
                 c.drawRoundRect(box.left, box.top, box.right, box.bottom, bh / 2f, bh / 2f, p);
@@ -415,12 +650,12 @@ public class ShuttlixWallpaperService extends WallpaperService {
                 c.drawCircle(box.left + 16f * d, cy, 4.2f * d, p);
 
                 p.setColor(0xFFF2F6F8);
-                p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-                c.drawText(head, cx + 6f * d, cy - 3f * d, p);
-                p.setTypeface(Typeface.DEFAULT);
+                p.setTypeface(badgeBold);
+                c.drawText(BADGE_HEAD, cx + 6f * d, cy - 3f * d, p);
+                p.setTypeface(badgeRegular);
                 p.setTextSize(10.5f * d);
                 p.setColor(0xB8CCD8DE);
-                c.drawText(sub, cx + 6f * d, cy + 13f * d, p);
+                c.drawText(BADGE_SUB, cx + 6f * d, cy + 13f * d, p);
             } catch (Throwable ignored) {
                 /* 배지는 장식입니다 — 실패해도 화면은 그대로 */
             }

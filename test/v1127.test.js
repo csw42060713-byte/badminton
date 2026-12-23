@@ -100,7 +100,7 @@
   test('v1.128 웹: 마지막 배달 길(앱 링크)이 일반 브라우저 동선에 들어 있다', function () {
     if (!hasNode) return;
     var wp = readRoot('js/wallpaper.js');
-    var browser = wp.slice(wp.indexOf('/* ① 새 배경화면 앱'));
+    var browser = wp.slice(wp.indexOf('/* ① 통합 앱'));
     includes(browser, 'launch(intentUrl(cfg, choose))', '① 배경화면 앱 intent 먼저');
     includes(browser, 'thenFallback(deepUrl(cfg, choose), 1200)', '② 커스텀 스킴');
     includes(browser, 'thenFallback(legacyIntentUrl(cfg, choose), 2600)', '③ 옛 APK');
@@ -216,14 +216,14 @@
   /* ---- 4. 버전 ---- */
   test('v1.128 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.219.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.219.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.219.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.219.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.219.0', 'TWA 이름');
-    eq(twa.appVersionCode, 214, 'TWA 코드');
+    eq(twa.appVersionName, '1.220.0', 'TWA 이름');
+    eq(twa.appVersionCode, 217, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 이력');
     includes(readRoot('test/run.js'), 'test/v1127.test.js', '테스트 목록');
     includes(readRoot('js/wallpaper.js'), 'bm-v1.133.0', 'wallpaper.js 버전 표기');

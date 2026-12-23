@@ -59,16 +59,16 @@
    * 1. 앱 분리 — 패키지·스킴이 새 앱으로
    * ============================================================ */
 
-  test('v1.189 분리: 배경화면은 별도 앱(com.shuttlix.wallpaper) · 스킴 shuttlixwp', function () {
-    eq(W.PKG, 'com.shuttlix.wallpaper', '새 배경화면 앱 패키지');
-    eq(W.SCHEME, 'shuttlixwp', '새 스킴');
-    eq(W.OLD_PKG, 'io.github.csw42060713_byte.badminton', '옛 APK 패키지(두 번째 길)');
-    eq(W.OLD_SCHEME, 'shuttlix', '옛 스킴(두 번째 길)');
-    /* 새 앱 주소에는 옛 패키지가 들어가지 않는다 */
+  test('v1.189 분리 → v1.220 통합: 첫 길은 셔틀릭스 통합 앱 · 옛 별도 앱은 두 번째 길', function () {
+    eq(W.PKG, 'io.github.csw42060713_byte.badminton', '통합 앱 패키지');
+    eq(W.SCHEME, 'shuttlix', '통합 앱 스킴');
+    eq(W.OLD_PKG, 'com.shuttlix.wallpaper', '옛 배경화면 앱 패키지(두 번째 길)');
+    eq(W.OLD_SCHEME, 'shuttlixwp', '옛 스킴(두 번째 길)');
+    /* 통합 앱 주소에는 옛 별도 앱 패키지가 들어가지 않는다 */
     var cfg = W.configOf(stateWith(RC.blankCustom()));
-    excludes(W.intentUrl(cfg), 'io.github.csw42060713_byte.badminton', '첫 길은 새 앱');
-    includes(W.legacyIntentUrl(cfg), 'io.github.csw42060713_byte.badminton', '옛 APK 는 따로');
-    includes(W.legacyDeepUrl(cfg), 'shuttlix://wallpaper', '옛 스킴은 따로');
+    excludes(W.intentUrl(cfg), 'com.shuttlix.wallpaper', '첫 길은 통합 앱');
+    includes(W.legacyIntentUrl(cfg), 'com.shuttlix.wallpaper', '옛 앱은 따로');
+    includes(W.legacyDeepUrl(cfg), 'shuttlixwp://wallpaper', '옛 스킴은 따로');
   });
 
   /* ============================================================
@@ -78,7 +78,7 @@
   test('v1.189 순서: 새 앱 intent → 새 스킴 → 옛 APK → 안내 페이지', function () {
     if (!hasNode) return;
     var src = readRoot('js/wallpaper.js');
-    var block = src.slice(src.indexOf('/* ① 새 배경화면 앱'));
+    var block = src.slice(src.indexOf('/* ① 통합 앱'));
     includes(block, 'launch(intentUrl(cfg, choose))', '① 새 앱 intent (동기 클릭)');
     includes(block, 'thenFallback(deepUrl(cfg, choose), 1200)', '② 새 스킴');
     includes(block, 'thenFallback(legacyIntentUrl(cfg, choose), 2600)', '③ 옛 APK');
@@ -92,7 +92,7 @@
     var cfg = W.configOf(stateWith(RC.blankCustom()), 'spin');
     var url = W.intentUrl(cfg, true);
     ok(url.indexOf('intent://wallpaper?c=') === 0, 'intent 주소');
-    includes(url, ';scheme=shuttlixwp;package=com.shuttlix.wallpaper;', '스킴·패키지');
+    includes(url, ';scheme=shuttlix;package=io.github.csw42060713_byte.badminton;', '스킴·패키지');
     includes(url, '&tap=spin', '터치 동작');
     includes(url, '&choose=1', '홈/잠금 다시 고르기');
     includes(url, 'S.browser_fallback_url=', '되돌아올 주소');
@@ -132,7 +132,7 @@
     var rc = readRoot('js/racketcustom.js');
     includes(rc, 'data-rk-wallpaper-code="1"', '단추');
     includes(rc, 'BM.wallpaper.copyCode(ctx.store.state)', '처리 — 지금 입은 라켓으로 복사');
-    includes(rc, '「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」', '안내 문구');
+    includes(rc, '「셔틀릭스」 앱 바탕화면 설정에서 「붙여넣기 → 적용」', '안내 문구');
   });
 
   /* ============================================================
@@ -191,7 +191,7 @@
     includes(svc, 'kick(0L)', '바로 첫 프레임 시도');
     includes(svc, 'kick(gap)', '어떤 경우에도 다음 프레임 예약');
     includes(svc, 'lockCanvas()', '소프트웨어 캔버스');
-    excludes(svc, 'lockHardwareCanvas', '하드웨어 캔버스는 쓰지 않는다');
+    includes(svc, 'lockHardwareCanvas', 'vc216: 하드웨어 캔버스(실패하면 소프트웨어로 폴백)');
     includes(svc, 'safeFrameOn', '실패해도 단순 화면을 그린다');
     includes(svc, 'holder.getSurfaceFrame()', '크기 3단계');
     includes(svc, 'c.getWidth()', '캔버스가 알려 주는 크기');
@@ -231,8 +231,8 @@
 
   test('v1.191 버전: bm-v1.214.0 · 서비스워커 캐시 · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.219.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.219.0'", '앱 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.220.0'", '앱 버전');
     includes(readRoot('test/run.js'), "'test/v1189.test.js'", '테스트 목록');
   });
 })(typeof window !== 'undefined' ? window : this);

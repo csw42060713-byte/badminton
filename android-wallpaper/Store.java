@@ -5,7 +5,8 @@
  *   · cfg  : 셔틀릭스 앱이 넘긴 라켓 JSON (WallpaperConfig.parse 가 읽습니다)
  *   · life : 거트 수명 {"setAt":…,"life":"30d"} (StringLife)
  *   · tap  : 터치 동작 smash · spin · both
- *   · auto : 가만히 있어도 18초에 한 번 움직이기
+ *   · auto : 가만히 있어도 18초에 한 번 움직이기 (기본 꺼짐 — vc216부터 '톡 눌렀을 때만')
+ *   · hw   : 그리기 방식 — 자동(하드웨어 캔버스, 기본) / 호환(소프트웨어 캔버스)
  *
  *  설정 화면과 바탕화면 엔진이 같은 칸을 읽으므로, 앱/설정에서 바꾸면 떠 있는 바탕화면에도
  *  몇 초 안에 그대로 반영됩니다(엔진이 2초에 한 번 바뀐 값을 확인합니다).
@@ -22,6 +23,7 @@ public final class Store {
     public static final String K_LIFE = "life";
     public static final String K_TAP = "tap";
     public static final String K_AUTO = "auto";
+    public static final String K_HW = "hwCanvas";
 
     private Store() { }
 
@@ -32,6 +34,15 @@ public final class Store {
     public static String cfgJson(Context c) {
         try {
             return prefs(c).getString(K_CFG, "");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** 거트 수명 원본 문자열 — 엔진이 2초마다 비교해 바뀌었을 때만 파싱합니다 */
+    public static String lifeJson(Context c) {
+        try {
+            return prefs(c).getString(K_LIFE, "");
         } catch (Throwable t) {
             return "";
         }
@@ -83,17 +94,33 @@ public final class Store {
         } catch (Throwable ignored) { }
     }
 
+    /** 가만히 있어도 움직이기 — vc216부터 기본 꺼짐(사용자가 톡 눌렀을 때만 동작) */
     public static boolean auto(Context c) {
         try {
-            return prefs(c).getBoolean(K_AUTO, true);
+            return prefs(c).getBoolean(K_AUTO, false);
         } catch (Throwable t) {
-            return true;
+            return false;
         }
     }
 
     public static void setAuto(Context c, boolean on) {
         try {
             prefs(c).edit().putBoolean(K_AUTO, on).commit();
+        } catch (Throwable ignored) { }
+    }
+
+    /** 그리기 방식 — true: 자동(하드웨어 캔버스, 기본) · false: 호환(소프트웨어 캔버스) */
+    public static boolean hwCanvas(Context c) {
+        try {
+            return prefs(c).getBoolean(K_HW, true);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    public static void setHwCanvas(Context c, boolean on) {
+        try {
+            prefs(c).edit().putBoolean(K_HW, on).commit();
         } catch (Throwable ignored) { }
     }
 }

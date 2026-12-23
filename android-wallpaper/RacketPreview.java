@@ -26,12 +26,12 @@ public class RacketPreview extends View {
         @Override public void run() {
             if (!running) return;
             long now = SystemClock.uptimeMillis();
-            float dt = lastAt == 0L ? 0.016f : Math.min(0.12f, (now - lastAt) / 1000f);
+            float dt = lastAt == 0L ? 0.016f : Math.min(0.05f, (now - lastAt) / 1000f);
             lastAt = now;
             if (scene != null) scene.advance(dt);
             invalidate();
-            long gap = (scene != null && scene.motion().active()) ? 33L : 90L;
-            handler.postDelayed(this, gap);
+            boolean hot = scene != null && (scene.motion().active() || scene.breakImpactActive());
+            handler.postDelayed(this, hot ? 33L : 72L);
         }
     };
 
@@ -45,6 +45,13 @@ public class RacketPreview extends View {
     public RacketScene scene() { return scene; }
 
     public void setLife(StringLife l) { life = l; invalidate(); }
+
+    /** 끊김 임팩트를 미리보기에서 즉시 재생 (설정 화면 「지금 끊어진 모습 보기」) */
+    public void triggerBreakImpact() {
+        if (scene != null) scene.triggerStringBreak();
+        lastAt = 0L;
+        invalidate();
+    }
 
     public void setScene(RacketScene s) {
         scene = s;
