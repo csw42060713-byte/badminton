@@ -1,5 +1,26 @@
 # 배드민턴 앱 아이디어 노트
 
+## 2026-12-24 (07:00 아침 구상 · 오전 9시 코드 수정용)
+
+지금 상태: `bm-v1.220.0`(`debb0907` — 통합 APK `vc216` 웹앱 연결 마무리, `bm-v1.218.0` Day 34 명암 대비 전수 점검·`크림슨 타월` 106품목, `bm-v1.219.0` 배드민턴 AI 2종 `ELBOW_LATERAL_LOAD`·`NET_PLAY_TRANSITION` 포함, 단위 `3,943/3,943`·로컬 `54/54`·라이브 `56/56` 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.18`(`d1284ea` — 야간 7차: 런지 진입 양발 부양 제거·포즈 구간 발 미끄러짐 대폭 완화·`diagFwdL` 무릎 하한, `verify-v12818` `15/15`·`v12817` `45/45`·`v12816` `38/38`·`v1280` `35/35`·`qa1261` `20/20`·`daily1272` `14/14` 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).
+
+### 1순위 [Day 35 코딩 팁 적용 × 상태 동기화 & 용어 표 통일] 공통 라벨 표 1곳화 · `aria-pressed` 활성 표시 점검
+- **배경**: 어제(12-23) 저녁 도착한 Day 35 코딩 팁(`같은 상태 기준 문구를 공통 라벨 표 1곳에서 꺼내 쓰고, 분류·탭 전환 시 아래 피드 필터의 aria-pressed 활성 표시도 같은 상태 변수에서 함께 갱신하는 습관`).
+- **작업**:
+  1. `js/views/community.js`·`js/views/matching.js`·`js/views/log.js`·`js/views/my.js` 등에서 중복된 상태 문구(활동 없음/모집 마감/급수/필터 라벨)가 흩어진 곳을 공통 라벨 표(`js/data.js` 등) 1곳으로 묶기.
+  2. 상단 분류·탭·필터 전환 시 `aria-pressed` 및 활성 스타일(`is-on`)이 상태 변수와 어긋나지 않는지 Playwright(390×844·320×568)로 검증.
+
+### 2순위 [커스텀 라켓 107품목 × 에메랄드 세트 완성] 신규 참 `에메랄드 윙(emerald_wing)` 추가 & `heart-rpc-v1.221-all.sql` 갱신
+- **배경**: `cobalt`·`crimson` 세트는 각각 `*_crest`(스텐실)+`*_wing`(참)이 모두 갖춰졌으나, `emerald` 세트(`emerald` 티탄 프레임·`emerald`/`emerald_nano` 스트링·`emerald` 그립·`emerald_crest` 스텐실)엔 **참(Charm)**만 빠져 있음. `emerald_wing`('에메랄드 윙', `#1e7f5c` · `#e9fff6`, 2❤ 레어)을 추가해 전체 **107품목**(파츠 103+바디 4)으로 확장.
+- **작업**:
+  1. `js/racketcustom.js`·`js/racket3d.js`·공유/영상 카드(`sharecard.js`/`sharevideo.js`)·`android-wallpaper` Java 정의 두 벌에 `emerald_wing` 동시 반영.
+  2. `supabase/heart-rpc-v1.221-all.sql`(107:107 일치) 생성.
+
+### 3순위 [3D 게임 × 셔틀릭스 파츠 1:1 동기화] `SMASH RALLY 3D`에 `emerald_wing` 참 동기화
+- **배경**: `SMASH RALLY 3D`가 `v1.28.13`까지 106품목(`crimson_towel`)을 1:1 동기화했으므로, 새로 추가되는 `emerald_wing`도 `js/config.js` `PARTS.charm`에 맞춰 **107품목 1:1 호환**을 유지.
+- **작업**:
+  1. `work/badminton-rally-3d/badminton-rally-3d/js/config.js` `PARTS.charm`·렌더 분기에 `emerald_wing` 추가 후 `verify-v1280`·`qa1261`·`daily1272` 회귀 통과 및 배포.
+
 ## 2026-12-23 (07:00 아침 구상 · 오전 9시 코드 수정용)
 
 지금 상태: `bm-v1.217.0`(`d5cc1f2d` — 조환비 측 `bm-v1.216.0`·`v1.217.0` 병합 완료: 인스타 공유 카드 대회 인증 프리셋·sticky 무대, 1:1 방 ✕, `.rkmore` 밝은 대비 `#f2ffe0`, 1:1 매칭 대화 서랍 일치, 주간 리포트 '최근 7일' 통일, 일지 `[비우기]`·삭제 후 저장 바 복구, 번개 직접 시각 선택 반영. `bm-v1.215.0` AI 2종 보존. 단위 3,890/3,890·라이브 105/105 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.12`(`f78b677`·`50b5123` — 야간 6차: 가위차기 0.42초 포물선 착지·대각 런지 복귀 진입 양발 부양 제거, `verify` 35/35·`qa1261` 19/19·`daily1272` 14/14 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).
