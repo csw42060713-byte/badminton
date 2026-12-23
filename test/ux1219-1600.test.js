@@ -69,7 +69,7 @@
     return m ? plain(m[1]) : '';
   }
   function cardCount(html) {
-    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press)=/g) || []).length;
+    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press|elbow-lateral|net-play-transition)=/g) || []).length;
   }
   function guideEntry(extra) {
     return Object.assign({ weakness: [], note: '', done: [], cond: 6, intensity: 6, pain: [], todayPains: [] }, extra || {});
@@ -577,18 +577,18 @@
 
   test('v1.203 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.218.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.218.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.218.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.218.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.219.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.219.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.219.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.219.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261223-1', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261223-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.218.0', 'TWA 이름');
-    eq(twa.appVersion, '1.218.0', 'TWA 버전');
-    eq(twa.appVersionCode, 213, 'TWA 코드(직전 198 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.218.0', 'README');
+    eq(twa.appVersionName, '1.219.0', 'TWA 이름');
+    eq(twa.appVersion, '1.219.0', 'TWA 버전');
+    eq(twa.appVersionCode, 214, 'TWA 코드(직전 198 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.219.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1219-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
