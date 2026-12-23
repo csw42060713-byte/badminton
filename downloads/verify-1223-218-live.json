@@ -1,0 +1,537 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.218.0",
+   "ok": true,
+   "detail": "bm-v1.218.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.218.0",
+   "ok": true,
+   "detail": "{'app': 'v1.218.0', 'push': 'v1.218.0', 'rev': '1.218.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261223-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261223-1']"
+  },
+  {
+   "name": "390 A TWA 1.218.0(213)",
+   "ok": true,
+   "detail": "{'name': '1.218.0', 'code': 213}"
+  },
+  {
+   "name": "390 A wp.html v2.2 링크 유지 · 기본 테마 th_def",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.218.0', 'app': 'v1.218.0', 'push': 'v1.218.0', 'rev': '1.218.0', 'styles': ['styles.css?v=20261223-1'], 'twaName': '1.218.0', 'twaCode': 213, 'wpV22': True, 'wpApk': True, 'theme': 'th_def'}"
+  },
+  {
+   "name": "390 A 서비스워커 캐시가 bm-v1.218.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.218.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 B 새 편지지가 펼쳐진다",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on is-open'}"
+  },
+  {
+   "name": "390 B letterfly .lfly__kicker 대비 6.05 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__kicker', 'text': '새 1:1 매칭 요청', 'fg': (111, 91, 55), 'bg': (253, 246, 231), 'ratio': 6.05}"
+  },
+  {
+   "name": "390 B letterfly .lfly__cost 대비 5.66 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__cost', 'text': '수락하면 보낸 분의 하트 2개가 차감되고 대화가 열려요', 'fg': (107, 92, 71), 'bg': (248, 239, 220), 'ratio': 5.66}"
+  },
+  {
+   "name": "390 B letterfly .lfly__later-sub 대비 5.50 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__later-sub', 'text': '받은 요청 탭에서 언제든 다시 볼 수 있어요', 'fg': (111, 91, 55), 'bg': (246, 235, 213), 'ratio': 5.5}"
+  },
+  {
+   "name": "390 B letterfly .lfly__accept 대비 6.03 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__accept', 'text': '수락하고 대화 시작', 'fg': (255, 255, 255), 'bg': (29, 112, 79), 'ratio': 6.03}"
+  },
+  {
+   "name": "390 C 그립 22종 · 맨 끝 crimson_towel(코발트 타월 다음)",
+   "ok": true,
+   "detail": "{'count': 22, 'last': 'crimson_towel', 'prev': 'cobalt_towel'}"
+  },
+  {
+   "name": "390 C 크림슨 타월 = #8e1e23 · 2❤ · rare · towel",
+   "ok": true,
+   "detail": "{'name': '크림슨 타월', 'color': '#8e1e23', 'heart': 2, 'rarity': 'rare', 'weave': 'towel', 'note': '딥 크림슨 타월 오버그립'}"
+  },
+  {
+   "name": "390 C 2D SVG 에 크림슨 #8e1e23 · 코발트색(#2356b8) 없음",
+   "ok": true,
+   "detail": "{'has': True, 'cobalt': False}"
+  },
+  {
+   "name": "390 C 캔버스(공유/영상 카드) 크림슨 픽셀 1980px",
+   "ok": true,
+   "detail": "{'px': 1980, 'total': 13346}"
+  },
+  {
+   "name": "390 C 공유 카드 모델 그립 = 크림슨 타월 #8e1e23",
+   "ok": true,
+   "detail": "{'name': '크림슨 타월', 'color': '#8e1e23'}"
+  },
+  {
+   "name": "390 C 폰 바탕화면 웹 설정 = crimson_towel · #8e1e23",
+   "ok": true,
+   "detail": "{'grip': 'crimson_towel', 'gripColor': '#8e1e23'}"
+  },
+  {
+   "name": "390 C 파츠 102 + 바디 4 = 106품목 · 코발트 타월 보존",
+   "ok": true,
+   "detail": "{'parts': 102, 'total': 106}"
+  },
+  {
+   "name": "390 C SQL heart-rpc-v1.218-all.sql 106:106 일치 · 크림슨 타월 2❤",
+   "ok": true,
+   "detail": "{'sqlLen': 16652, 'header': True, 'hasCrimsonTowel': True, 'appN': 106, 'dbN': 106, 'bad': [], 'extra': [], 'javOk': True, 'scene106': True, 'sceneTowel': True}"
+  },
+  {
+   "name": "390 C Java 두 벌 정의(팔레트·타월 결·설정 목록) · TestRacketScene 106",
+   "ok": true,
+   "detail": "{'sqlLen': 16652, 'header': True, 'hasCrimsonTowel': True, 'appN': 106, 'dbN': 106, 'bad': [], 'extra': [], 'javOk': True, 'scene106': True, 'sceneTowel': True}"
+  },
+  {
+   "name": "390 D light racket-tabs .rk3d__tab.is-on 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "390 D light racket-tabs .rkhead b 대비 14.54 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (198, 242, 78), 'bg': (11, 19, 16)}"
+  },
+  {
+   "name": "390 D light racket-tabs .rkhead__now 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '지금 고르는 중', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "390 D light racket-tabs .rkhead span 대비 9.62 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '손잡이 색', 'fg': (181, 189, 165), 'bg': (11, 20, 16)}"
+  },
+  {
+   "name": "390 D light racket-parts .rkpart__n 대비 15.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '블랙', 'fg': (242, 246, 243), 'bg': (23, 31, 28)}"
+  },
+  {
+   "name": "390 D light racket-parts .rkpart__p 대비 9.40 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '무료', 'fg': (189, 197, 172), 'bg': (23, 31, 28)}"
+  },
+  {
+   "name": "390 D light racket-parts .rkpart__pv 대비 9.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '미리보기', 'fg': (189, 197, 172), 'bg': (23, 31, 27)}"
+  },
+  {
+   "name": "390 D light heart .charge__d 대비 5.27 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '하루 1회', 'fg': (89, 107, 100), 'bg': (246, 247, 247)}"
+  },
+  {
+   "name": "390 D light heart .charge__n 대비 5.02 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '+1', 'fg': (11, 122, 75), 'bg': (246, 247, 247)}"
+  },
+  {
+   "name": "390 D light heart .hint 대비 5.31 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '운동 시간·컨디션 중 하나는 골라 주세요', 'fg': (200, 50, 47), 'bg': (255, 255, 255)}"
+  },
+  {
+   "name": "390 D light heart .freeline__d 대비 5.66 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '(출석 1 + 광고 5 + 첫 광고 보너스 1 = 7개', 'fg': (89, 107, 100), 'bg': (255, 255, 255)}"
+  },
+  {
+   "name": "390 D light share .sc__summary 대비 5.51 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '셔틀릭스 / 오늘 운동 / 매거진 · 피드 4:5 · ', 'fg': (89, 107, 100), 'bg': (252, 252, 252)}"
+  },
+  {
+   "name": "390 D light share .sc__guide i 대비 5.66 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '→', 'fg': (89, 107, 100), 'bg': (255, 255, 255)}"
+  },
+  {
+   "name": "390 D light share .sc__notice 대비 4.89 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '일지가 아직 없어요. 일지를 저장하면 운동 시간 · 승', 'fg': (138, 94, 0), 'bg': (243, 237, 224)}"
+  },
+  {
+   "name": "390 D 꾸미기 그립 탭에 크림슨 타월 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'found': True, 'text': '크림슨 타월딥 크림슨 타월 오버그립미리보기 ❤ 2레어', 'inView': True}"
+  },
+  {
+   "name": "390 D 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'grip': 'crimson_towel', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "390 D 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 276.78125, 'width': 352, 'height': 240, 'w': 528, 'h': 360}"
+  },
+  {
+   "name": "390 D 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "390 E dark racket-tabs .rk3d__tab.is-on 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "390 E dark racket-tabs .rkhead b 대비 14.54 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (198, 242, 78), 'bg': (11, 19, 16)}"
+  },
+  {
+   "name": "390 E dark racket-tabs .rkhead__now 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '지금 고르는 중', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "390 E dark racket-tabs .rkhead span 대비 9.62 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '손잡이 색', 'fg': (181, 189, 165), 'bg': (11, 20, 16)}"
+  },
+  {
+   "name": "390 E dark racket-parts .rkpart__n 대비 15.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '블랙', 'fg': (242, 246, 243), 'bg': (23, 31, 28)}"
+  },
+  {
+   "name": "390 E dark racket-parts .rkpart__p 대비 9.40 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '무료', 'fg': (189, 197, 172), 'bg': (23, 31, 28)}"
+  },
+  {
+   "name": "390 E dark racket-parts .rkpart__pv 대비 9.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '미리보기', 'fg': (189, 197, 172), 'bg': (23, 31, 27)}"
+  },
+  {
+   "name": "390 E dark heart .charge__d 대비 5.20 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '하루 1회', 'fg': (127, 143, 136), 'bg': (20, 26, 24)}"
+  },
+  {
+   "name": "390 E dark heart .charge__n 대비 13.62 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '+1', 'fg': (198, 242, 78), 'bg': (20, 26, 24)}"
+  },
+  {
+   "name": "390 E dark heart .hint 대비 6.42 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '운동 시간·컨디션 중 하나는 골라 주세요', 'fg': (255, 107, 107), 'bg': (19, 25, 23)}"
+  },
+  {
+   "name": "390 E dark heart .freeline__d 대비 5.58 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '(출석 1 + 광고 5 + 첫 광고 보너스 1 = 7개', 'fg': (127, 143, 136), 'bg': (12, 18, 16)}"
+  },
+  {
+   "name": "390 E dark share .sc__summary 대비 5.62 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '셔틀릭스 / 오늘 운동 / 매거진 · 피드 4:5 · ', 'fg': (127, 143, 136), 'bg': (11, 17, 15)}"
+  },
+  {
+   "name": "390 E dark share .sc__guide i 대비 5.58 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '→', 'fg': (127, 143, 136), 'bg': (12, 18, 16)}"
+  },
+  {
+   "name": "390 E dark share .sc__notice 대비 9.09 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '일지가 아직 없어요. 일지를 저장하면 운동 시간 · 승', 'fg': (242, 193, 78), 'bg': (39, 38, 23)}"
+  },
+  {
+   "name": "390 F 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 F 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.218.0",
+   "ok": true,
+   "detail": "bm-v1.218.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.218.0",
+   "ok": true,
+   "detail": "{'app': 'v1.218.0', 'push': 'v1.218.0', 'rev': '1.218.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261223-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261223-1']"
+  },
+  {
+   "name": "320 A TWA 1.218.0(213)",
+   "ok": true,
+   "detail": "{'name': '1.218.0', 'code': 213}"
+  },
+  {
+   "name": "320 A wp.html v2.2 링크 유지 · 기본 테마 th_def",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.218.0', 'app': 'v1.218.0', 'push': 'v1.218.0', 'rev': '1.218.0', 'styles': ['styles.css?v=20261223-1'], 'twaName': '1.218.0', 'twaCode': 213, 'wpV22': True, 'wpApk': True, 'theme': 'th_def'}"
+  },
+  {
+   "name": "320 A 서비스워커 캐시가 bm-v1.218.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.218.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 B 새 편지지가 펼쳐진다",
+   "ok": true,
+   "detail": "{'cls': 'lfly is-on is-open'}"
+  },
+  {
+   "name": "320 B letterfly .lfly__kicker 대비 6.03 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__kicker', 'text': '새 1:1 매칭 요청', 'fg': (111, 91, 55), 'bg': (252, 246, 231), 'ratio': 6.03}"
+  },
+  {
+   "name": "320 B letterfly .lfly__cost 대비 5.66 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__cost', 'text': '수락하면 보낸 분의 하트 2개가 차감되고 대화가 열려요', 'fg': (107, 92, 71), 'bg': (248, 239, 220), 'ratio': 5.66}"
+  },
+  {
+   "name": "320 B letterfly .lfly__later-sub 대비 5.46 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__later-sub', 'text': '받은 요청 탭에서 언제든 다시 볼 수 있어요', 'fg': (111, 91, 55), 'bg': (245, 234, 213), 'ratio': 5.46}"
+  },
+  {
+   "name": "320 B letterfly .lfly__accept 대비 6.02 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__accept', 'text': '수락하고 대화 시작', 'fg': (255, 255, 255), 'bg': (29, 112, 80), 'ratio': 6.02}"
+  },
+  {
+   "name": "320 C 그립 22종 · 맨 끝 crimson_towel(코발트 타월 다음)",
+   "ok": true,
+   "detail": "{'count': 22, 'last': 'crimson_towel', 'prev': 'cobalt_towel'}"
+  },
+  {
+   "name": "320 C 크림슨 타월 = #8e1e23 · 2❤ · rare · towel",
+   "ok": true,
+   "detail": "{'name': '크림슨 타월', 'color': '#8e1e23', 'heart': 2, 'rarity': 'rare', 'weave': 'towel', 'note': '딥 크림슨 타월 오버그립'}"
+  },
+  {
+   "name": "320 C 2D SVG 에 크림슨 #8e1e23 · 코발트색(#2356b8) 없음",
+   "ok": true,
+   "detail": "{'has': True, 'cobalt': False}"
+  },
+  {
+   "name": "320 C 캔버스(공유/영상 카드) 크림슨 픽셀 1980px",
+   "ok": true,
+   "detail": "{'px': 1980, 'total': 13346}"
+  },
+  {
+   "name": "320 C 공유 카드 모델 그립 = 크림슨 타월 #8e1e23",
+   "ok": true,
+   "detail": "{'name': '크림슨 타월', 'color': '#8e1e23'}"
+  },
+  {
+   "name": "320 C 폰 바탕화면 웹 설정 = crimson_towel · #8e1e23",
+   "ok": true,
+   "detail": "{'grip': 'crimson_towel', 'gripColor': '#8e1e23'}"
+  },
+  {
+   "name": "320 C 파츠 102 + 바디 4 = 106품목 · 코발트 타월 보존",
+   "ok": true,
+   "detail": "{'parts': 102, 'total': 106}"
+  },
+  {
+   "name": "320 C SQL heart-rpc-v1.218-all.sql 106:106 일치 · 크림슨 타월 2❤",
+   "ok": true,
+   "detail": "{'sqlLen': 16652, 'header': True, 'hasCrimsonTowel': True, 'appN': 106, 'dbN': 106, 'bad': [], 'extra': [], 'javOk': True, 'scene106': True, 'sceneTowel': True}"
+  },
+  {
+   "name": "320 C Java 두 벌 정의(팔레트·타월 결·설정 목록) · TestRacketScene 106",
+   "ok": true,
+   "detail": "{'sqlLen': 16652, 'header': True, 'hasCrimsonTowel': True, 'appN': 106, 'dbN': 106, 'bad': [], 'extra': [], 'javOk': True, 'scene106': True, 'sceneTowel': True}"
+  },
+  {
+   "name": "320 D light racket-tabs .rk3d__tab.is-on 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "320 D light racket-tabs .rkhead b 대비 14.54 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (198, 242, 78), 'bg': (11, 19, 16)}"
+  },
+  {
+   "name": "320 D light racket-tabs .rkhead__now 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '지금 고르는 중', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "320 D light racket-tabs .rkhead span 대비 9.68 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '손잡이 색', 'fg': (181, 189, 165), 'bg': (11, 19, 15)}"
+  },
+  {
+   "name": "320 D light racket-parts .rkpart__n 대비 15.42 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '블랙', 'fg': (242, 246, 243), 'bg': (23, 31, 27)}"
+  },
+  {
+   "name": "320 D light racket-parts .rkpart__p 대비 9.40 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '무료', 'fg': (189, 197, 172), 'bg': (23, 31, 28)}"
+  },
+  {
+   "name": "320 D light racket-parts .rkpart__pv 대비 9.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '미리보기', 'fg': (189, 196, 172), 'bg': (23, 30, 27)}"
+  },
+  {
+   "name": "320 D light heart .charge__d 대비 5.27 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '하루 1회', 'fg': (89, 107, 100), 'bg': (246, 247, 247)}"
+  },
+  {
+   "name": "320 D light heart .charge__n 대비 5.02 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '+1', 'fg': (11, 122, 75), 'bg': (246, 247, 247)}"
+  },
+  {
+   "name": "320 D light heart .hint 대비 4.95 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '운동 시간·컨디션 중 하나는 골라 주세요', 'fg': (200, 50, 47), 'bg': (246, 247, 247)}"
+  },
+  {
+   "name": "320 D light heart .freeline__d 대비 5.66 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '(출석 1 + 광고 5 + 첫 광고 보너스 1 = 7개', 'fg': (89, 107, 100), 'bg': (255, 255, 255)}"
+  },
+  {
+   "name": "320 D light share .sc__guide i 대비 5.66 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '→', 'fg': (89, 107, 100), 'bg': (255, 255, 255)}"
+  },
+  {
+   "name": "320 D light share .sc__notice 대비 4.89 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '일지가 아직 없어요. 일지를 저장하면 운동 시간 · 승', 'fg': (138, 94, 0), 'bg': (243, 237, 224)}"
+  },
+  {
+   "name": "320 D 꾸미기 그립 탭에 크림슨 타월 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'found': True, 'text': '크림슨 타월딥 크림슨 타월 오버그립미리보기 ❤ 2레어', 'inView': True}"
+  },
+  {
+   "name": "320 D 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'grip': 'crimson_towel', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "320 D 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 243.3125, 'width': 282, 'height': 240, 'w': 423, 'h': 360}"
+  },
+  {
+   "name": "320 D 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320}"
+  },
+  {
+   "name": "320 E dark racket-tabs .rk3d__tab.is-on 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "320 E dark racket-tabs .rkhead b 대비 14.45 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '그립', 'fg': (198, 242, 78), 'bg': (11, 20, 16)}"
+  },
+  {
+   "name": "320 E dark racket-tabs .rkhead__now 대비 14.63 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '지금 고르는 중', 'fg': (8, 19, 10), 'bg': (198, 242, 78)}"
+  },
+  {
+   "name": "320 E dark racket-tabs .rkhead span 대비 9.68 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '손잡이 색', 'fg': (181, 189, 165), 'bg': (11, 19, 16)}"
+  },
+  {
+   "name": "320 E dark racket-parts .rkpart__n 대비 15.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '블랙', 'fg': (242, 246, 243), 'bg': (23, 31, 28)}"
+  },
+  {
+   "name": "320 E dark racket-parts .rkpart__p 대비 9.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '무료', 'fg': (189, 197, 172), 'bg': (23, 31, 27)}"
+  },
+  {
+   "name": "320 E dark racket-parts .rkpart__pv 대비 9.41 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '미리보기', 'fg': (189, 196, 172), 'bg': (23, 30, 27)}"
+  },
+  {
+   "name": "320 E dark heart .charge__d 대비 5.20 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '하루 1회', 'fg': (127, 143, 136), 'bg': (20, 26, 24)}"
+  },
+  {
+   "name": "320 E dark heart .charge__n 대비 13.62 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '+1', 'fg': (198, 242, 78), 'bg': (20, 26, 24)}"
+  },
+  {
+   "name": "320 E dark heart .hint 대비 6.36 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '운동 시간·컨디션 중 하나는 골라 주세요', 'fg': (255, 107, 107), 'bg': (20, 26, 24)}"
+  },
+  {
+   "name": "320 E dark heart .freeline__d 대비 5.58 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '(출석 1 + 광고 5 + 첫 광고 보너스 1 = 7개', 'fg': (127, 143, 136), 'bg': (12, 18, 16)}"
+  },
+  {
+   "name": "320 E dark share .sc__guide i 대비 5.58 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '→', 'fg': (127, 143, 136), 'bg': (12, 18, 16)}"
+  },
+  {
+   "name": "320 E dark share .sc__notice 대비 9.09 ≥ 4.5",
+   "ok": true,
+   "detail": "{'text': '일지가 아직 없어요. 일지를 저장하면 운동 시간 · 승', 'fg': (242, 193, 78), 'bg': (39, 38, 23)}"
+  },
+  {
+   "name": "320 F 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 F 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
