@@ -6567,6 +6567,681 @@
       stats: SERVE_RETURN_PRESS_STATS
     };
   }
+
+  /* ---------- 팔꿈치 외측 보호 · 테니스 엘보 & 전완 신장성 강화 — 예방·상세·통증·급성 4분기 + 급수 3단계 (bm-v1.219.0) ----------
+   * [SOD11] Söderberg, Grooten & Äng (2011), Scand J Med Sci Sports 21(6):797-803
+   *   (DOI: 10.1111/j.1600-0838.2011.01317.x, PMID 21496112) — 외측상과염 성인 42명 RCT:
+   *   6주 일일 홈 신장성 손목 신전근 운동 + 전완 밴드 vs 밴드 단독. 완료 37명(88%), 종료 시점
+   *   무통 악력 p = 0.025 · 손목 신전근력 p < 0.001 향상, 외측상과염 환자 비율 p = 0.035 감소
+   *   (주관적 통증 VAS에는 군 간 차이 없음).
+   * [CUL13] Cullinane, Boocock & Trevelyan (2013), Clin Rehabil (DOI: 10.1177/0269215513491974,
+   *   PMID 23881334) — 체계적 문헌고찰 12편(RCT 8편, n = 334): 다학제 프로그램 안에
+   *   신장성 운동·스트레칭·그립/인체공학 점검을 함께 넣도록 권고.
+   * [ROS14] Rossi, Vigouroux, Barla & Berton (2014), Scand J Med Sci Sports (DOI: 10.1111/sms.12204,
+   *   PMID 24646202) — 피로·비피로 모두 손에 맞는 적정 그립 직경이 악력과 신전근 건 부하를 낮춤.
+   * 분기: prevent(일반 — 6주 코스 신장성·스트레칭·그립 점검) /
+   *   detail(팔꿈치·외측·테니스 엘보·전완 키워드 상세 루틴) /
+   *   pain(오늘 팔꿈치 통증 또는 메모 통증 — 강한 스매시·백핸드 강타·풀파워 드라이브 제외, 가벼운 신장성·스트레칭) /
+   *   acute(외측상과 욱신거림·물건 들기·악력 통증 → 오늘 훈련 중단·정형외과 진료).
+   * 가드: 컨디션 4 이하 또는 통증 보호 시 강한 스윙·무거운 신장성 무게를 빼고 가벼운 신장성·스트레칭(강도 60%)으로 전환.
+   * 노출: prevent 기본 접힘 카드는 진단 줄을 늘리지 않고 카드로만, detail 이상은 진단 줄.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var ELBOW_LATERAL_LOAD = {
+    title: '팔꿈치 외측 보호 · 테니스 엘보 & 전완 신장성 강화',
+    label: '6주 코스 · 매일 약 8분',
+    minutes: 8,
+    detailMinutes: 10,
+    painMinutes: 6,
+    lightMinutes: 6,
+    painSafeMax: 3,
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    weeks: 6,
+    perWeekLabel: '6주 코스',
+    words: ['팔꿈치', '외측상과', '외측 상과', '테니스 엘보', '테니스엘보', '라켓 엘보', '라켓엘보', '전완', '손목 신전', '손목신전', '신장성', '그립 두께', '그립두께', '악력'],
+    elbowWords: ['팔꿈치', '외측상과', '외측 상과', '테니스 엘보', '테니스엘보', '라켓 엘보', '라켓엘보', '전완', '손목 신전', '손목신전', '악력'],
+    painWords: ['통증', '아파', '아프', '아픈', '뻐근', '찌릿', '쑤시', '당김', '당겨'],
+    acuteWords: ['욱신', '물건 들', '물건들', '악력이 아', '악력 통증', '악력통증', '손을 못', '팔이 안 올', '주전자', '문고리', '병뚜껑', '컵을 못'],
+    painAreas: ['팔꿈치'],
+    tiers: {
+      low: {
+        label: '초심~D조',
+        eccentric: '신장성 손목 신전 15회 × 2세트 (0.5L 물병)',
+        detailEccentric: '신장성 손목 신전 15회 × 3세트 (0.5L 물병)',
+        eccentricHow: '책상 끝에 팔뚝을 올리고 손등이 위로 보게 물병을 잡습니다. 반대 손으로 물병을 들어 올린 뒤, 아픈 쪽 손목으로 3초에 걸쳐 천천히 내립니다. 올리는 건 반대 손으로, 내리는 것만 천천히 15회 — 통증이 3/10을 넘으면 무게를 빼고 멈추세요.',
+        stretch: '전완 손목 굴곡·신전 스트레칭 20초 × 좌우 2회',
+        stretchHow: '팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 부드럽게 당겨 전완 바깥을 20초, 손바닥을 위로 돌려 안쪽을 20초 늘립니다. 좌우 2회씩, 통증 3/10 이하로만 하세요.',
+        grip: '그립 두께 점검 — 손에 맞는 적정 두께로',
+        gripHow: '손가락이 그립에 닿을 듯 말 듯 감기는 두께가 적정입니다. 너무 얇으면 쥐는 힘이 과해지고, 너무 굵으면 손목으로 힘을 쓰게 됩니다. 오버그립을 한 겹 더 감거나 덜어 손에 맞는지 확인하세요.',
+        band: '전완 스트랩·테니스 엘보 밴드 점검',
+        bandHow: '밴드는 팔꿈치 뼈(외측상과)보다 2~3cm 아래 전완 근육 위에 아프지 않게 조입니다. 하루 종일 조이지 말고 라켓 잡을 때만 착용하세요.'
+      },
+      mid: {
+        label: 'C~B조',
+        eccentric: '신장성 손목 신전 15회 × 3세트 (0.5~1kg)',
+        detailEccentric: '신장성 손목 신전 15회 × 3세트 + 3초 내리기 (0.5~1kg)',
+        eccentricHow: '책상 끝에 팔뚝을 올리고 손등이 위로 보게 아령(0.5~1kg)이나 물병을 잡습니다. 반대 손으로 들어 올린 뒤 아픈 쪽 손목으로 3초에 걸쳐 천천히 내리기를 15회 × 3세트. 내리는 속도가 빠르면 효과가 없으니 3초를 세면서 하세요.',
+        stretch: '전완 손목 굴곡·신전 스트레칭 30초 × 좌우 2세트',
+        stretchHow: '팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 당겨 전완 바깥을 30초, 손바닥을 위로 돌려 안쪽을 30초 늘립니다. 좌우 2세트, 통증 3/10 이하로만.',
+        grip: '그립 두께 점검 — 손에 맞는 적정 두께로',
+        gripHow: '손가락이 그립에 닿을 듯 말 듯 감기는 두께가 적정입니다. 너무 얇으면 쥐는 힘이 과해지고, 너무 굵으면 손목으로 힘을 쓰게 됩니다. 오버그립을 한 겹 더 감거나 덜어 손에 맞는지 확인하세요.',
+        band: '전완 스트랩·테니스 엘보 밴드 점검',
+        bandHow: '밴드는 팔꿈치 뼈(외측상과)보다 2~3cm 아래 전완 근육 위에 아프지 않게 조입니다. 하루 종일 조이지 말고 라켓 잡을 때만 착용하세요.'
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        eccentric: '신장성 손목 신전 15회 × 3세트 (1~1.5kg)',
+        detailEccentric: '신장성 손목 신전 15회 × 3세트 + 리버스 손목컬 15회 × 2세트',
+        eccentricHow: '책상 끝에 팔뚝을 올리고 손등이 위로 보게 아령(1~1.5kg)을 잡습니다. 반대 손으로 들어 올린 뒤 아픈 쪽 손목으로 3초에 걸쳐 천천히 내리기를 15회 × 3세트. 여유가 있으면 손등을 위로 올리는 리버스 손목컬도 15회 × 2세트 — 통증 3/10을 넘으면 무게를 빼세요.',
+        stretch: '전완 손목 굴곡·신전 스트레칭 30초 × 좌우 2세트',
+        stretchHow: '팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 당겨 전완 바깥을 30초, 손바닥을 위로 돌려 안쪽을 30초 늘립니다. 좌우 2세트, 통증 3/10 이하로만.',
+        grip: '그립 두께 점검 — 손에 맞는 적정 두께로',
+        gripHow: '손가락이 그립에 닿을 듯 말 듯 감기는 두께가 적정입니다. 너무 얇으면 쥐는 힘이 과해지고, 너무 굵으면 손목으로 힘을 쓰게 됩니다. 오버그립을 한 겹 더 감거나 덜어 손에 맞는지 확인하세요.',
+        band: '전완 스트랩·테니스 엘보 밴드 점검',
+        bandHow: '밴드는 팔꿈치 뼈(외측상과)보다 2~3cm 아래 전완 근육 위에 아프지 않게 조입니다. 하루 종일 조이지 말고 라켓 잡을 때만 착용하세요.'
+      }
+    },
+    lightSteps: [
+      { name: '오늘은 강한 스매시·백핸드 강타·드라이브·무거운 신장성 무게는 쉬기',
+        how: '컨디션이 4 이하인 날은 풀파워 스매시와 백핸드 강타, 강한 드라이브, 무거운 신장성 무게를 빼고 다음 훈련으로 미룹니다.' },
+      { name: '가벼운 신장성 손목 신전 15회 × 2세트 (0.5L 물병 · 강도 60%)',
+        how: '책상 끝에 팔뚝을 올리고 물병을 반대 손으로 들어 올린 뒤 아픈 쪽 손목으로 3초에 걸쳐 천천히 내리기만 15회 × 2세트. 강도 60%로 가볍게 하고 통증이 3/10을 넘으면 멈추세요.' },
+      { name: '전완 손목 굴곡·신전 스트레칭 20초 × 좌우 2회',
+        how: '팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 당겨 전완 바깥을 20초, 손바닥을 위로 돌려 안쪽을 20초 늘립니다. 좌우 2회씩, 통증 3/10 이하로만.' },
+      { name: '그립 두께·밴드 점검 — 통증 3/10 넘으면 바로 멈추기',
+        how: '손가락이 감기는 적정 그립 두께인지 확인하고, 밴드는 팔꿈치 뼈 2~3cm 아래 전완 근육 위에 아프지 않게 착용하세요. 오늘은 이 범위에서만 하고 통증이 3/10을 넘으면 멈춥니다.' }
+    ],
+    painSteps: [
+      { name: '오늘은 강한 스매시·백핸드 강타·풀파워 드라이브 제외',
+        how: '팔꿈치 바깥이 아프거나 뻐근한 날은 강한 스매시, 백핸드 강타, 풀파워 드라이브를 빼세요. 통증이 있는 동작은 참지 말고 멈춥니다.' },
+      { name: '가벼운 신장성 손목 신전 — 통증 3/10 이하 15회 × 2세트 (0.5L 물병)',
+        how: '책상 끝에 팔뚝을 올리고 물병을 반대 손으로 들어 올린 뒤 아픈 쪽 손목으로 3초에 걸쳐 천천히 내리기 15회 × 2세트. 통증이 3/10을 넘으면 그 자리에서 멈추세요.' },
+      { name: '전완 손목 굴곡·신전 스트레칭 20초 × 좌우 2회',
+        how: '팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 부드럽게 당겨 전완 바깥을 20초, 손바닥을 위로 돌려 안쪽을 20초 늘립니다. 세게 당기지 말고 좌우 2회씩만.' },
+      { name: '그립 두께·밴드 점검 · 통증 3/10 넘으면 중단',
+        how: '손가락이 감기는 적정 그립 두께인지 확인하고, 밴드는 팔꿈치 뼈 2~3cm 아래 전완 근육 위에 아프지 않게 착용하세요. 통증이 3/10을 넘거나 물건 들기·악력에서 아프면 훈련을 멈추고 진료를 먼저 받으세요.' }
+    ],
+    acuteSteps: [
+      { name: '오늘 훈련 즉시 중단 — 스매시·백핸드 강타·드라이브 모두 쉬기',
+        how: '팔꿈치 바깥(외측상과)이 욱신거리거나 물건 들기·악력에서 아프면 오늘 라켓을 잡지 않습니다. 아픈 팔로 버티거나 억지로 스트레칭하지 마세요.' },
+      { name: '그립 쥐는 동작 최소화 — 물건 들기·주전자·문고리 조심',
+        how: '물건을 쥐거나 돌릴 때 팔꿈치 바깥이 아프면 반대 손을 쓰거나 두 손으로 들어 무게를 나누세요. 그립을 오래 쥐는 일도 오늘은 피합니다.' },
+      { name: '가볍게 냉찜질 — 10분 안팎, 피부에 직접 대지 않기',
+        how: '얼음주머니를 수건에 싸서 팔꿈치 바깥에 10분 정도 올립니다. 통증이 가라앉는 데 도움이 되고, 뜨겁게 하거나 세게 주무르지는 마세요.' },
+      { name: '정형외과 진료 — 물건 들기·악력 통증이 이어지면 확인 받기',
+        how: '물건 들기나 악력에서 아프거나 욱신거림이 2주 넘게 이어지면 정형외과에서 확인을 받으세요. 가벼운 통증만 있고 3/10 이하로 내려오면 신장성 손목 신전 15회 × 2세트부터 다시 시작합니다.' }
+    ]
+  };
+  var ELBOW_LATERAL_LOAD_STATS = {
+    minutes: ELBOW_LATERAL_LOAD.minutes,
+    detailMinutes: ELBOW_LATERAL_LOAD.detailMinutes,
+    painMinutes: ELBOW_LATERAL_LOAD.painMinutes,
+    lightMinutes: ELBOW_LATERAL_LOAD.lightMinutes,
+    painSafeMax: ELBOW_LATERAL_LOAD.painSafeMax,
+    condGuardMax: ELBOW_LATERAL_LOAD.condGuardMax,
+    guardSpeedPct: ELBOW_LATERAL_LOAD.guardSpeedPct,
+    weeks: ELBOW_LATERAL_LOAD.weeks,
+    rctN: 42, completedN: 37, completedPct: 88,
+    gripP: 0.025, extensorP: 0.001, casesP: 0.035,
+    reviewStudies: 12, reviewRcts: 8, reviewN: 334,
+    eccentricReps: 15,
+    steps: 4, detailSteps: 4, painSteps: 4, lightSteps: 4, acuteSteps: 4,
+    tiers: 3, doiCount: 3, pmidCount: 3
+  };
+  ELBOW_LATERAL_LOAD.source = 'Söderberg, Grooten & Äng, Scandinavian Journal of Medicine & Science in Sports 2011 (DOI: 10.1111/j.1600-0838.2011.01317.x, PMID 21496112) · ' +
+    'Cullinane, Boocock & Trevelyan, Clinical Rehabilitation 2013 (DOI: 10.1177/0269215513491974, PMID 23881334) · ' +
+    'Rossi, Vigouroux, Barla & Berton, Scandinavian Journal of Medicine & Science in Sports 2014 (DOI: 10.1111/sms.12204, PMID 24646202)';
+  ELBOW_LATERAL_LOAD.sourceShort = '참고 논문 · Söderberg 2011 Scand J Med Sci Sports (6주 일일 신장성 RCT n=42·완료 37: 무통 악력·손목 신전근력 향상·환자 비율 감소) · ' +
+    'Cullinane 2013 Clin Rehabil (12편·RCT 8편·n=334: 다학제 프로그램 내 신장성 운동) · ' +
+    'Rossi 2014 (적정 그립 직경이 악력·신전근 건 부하 감소)';
+
+  /* 급수 → 팔꿈치 외측 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function elbowLateralTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* elbowLateralGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   → { on, level:'acute'|'pain'|'detail'|'prevent', title, label, minutes, tier, tierLabel, guarded,
+   *       perWeekLabel, why[], steps[], cue[], reason, advice, brief, short, line, guardLine, rehabLine,
+   *       note, source, sourceShort, stats }
+   * 일반 상태는 6주 코스 예방 루틴(prevent).
+   * 팔꿈치·외측·테니스 엘보·전완·손목 신전·악력 키워드가 있으면 상세 루틴(detail).
+   * 오늘 팔꿈치 통증이나 메모의 통증·뻐근·찌릿은 pain(guarded): 강한 스매시·백핸드 강타·풀파워 드라이브 제외.
+   * 욱신거림·물건 들기·악력 통증은 acute(guarded): 오늘 훈련 중단·정형외과 진료.
+   * 컨디션 4 이하도 강한 스윙·무거운 신장성 무게를 빼고 가벼운 신장성·스트레칭(강도 60%)으로 전환(guarded). */
+  function elbowLateralGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = elbowLateralTierOf(prof.level);
+    var t = ELBOW_LATERAL_LOAD.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var pains = (entry.pain || []).filter(Boolean).map(String);
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean).map(String);
+    var painAll = U.uniq(pains.concat(todayPains));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    function areaIn(list) {
+      for (var x = 0; x < list.length; x++) {
+        if (ELBOW_LATERAL_LOAD.painAreas.indexOf(String(list[x])) >= 0) return String(list[x]);
+      }
+      return '';
+    }
+    var todayElbow = areaIn(todayPains);
+    var pastElbow = areaIn(painAll);
+    var noteWord = wordIn(noteText, ELBOW_LATERAL_LOAD.words);
+    var elbowNote = wordIn(noteText, ELBOW_LATERAL_LOAD.elbowWords);
+    var weakWord = '';
+    for (var i = 0; i < weak.length && !weakWord; i++) {
+      var ww = wordIn(weak[i], ELBOW_LATERAL_LOAD.words);
+      if (ww) weakWord = weak[i];
+    }
+    var doneWord = '';
+    for (var d = 0; d < done.length && !doneWord; d++) {
+      var dd = wordIn(done[d], ELBOW_LATERAL_LOAD.words);
+      if (dd) doneWord = done[d];
+    }
+    var planWord = wordIn(planText, ELBOW_LATERAL_LOAD.words);
+    var acuteWord = wordIn(noteText, ELBOW_LATERAL_LOAD.acuteWords);
+    var painWord = wordIn(noteText, ELBOW_LATERAL_LOAD.painWords);
+
+    var context = !!todayElbow || !!pastElbow || !!noteWord || !!weakWord || !!doneWord || !!planWord;
+    var acute = !!acuteWord && (!!elbowNote || !!todayElbow || !!pastElbow || !!(noteWord && noteWord !== '그립'));
+    var painNow = !acute && (!!todayElbow || (!!context && !!painWord));
+    var detail = !acute && !painNow && (!!pastElbow || !!noteWord || !!weakWord || !!doneWord || !!planWord);
+    var lowCond = cond != null && cond <= ELBOW_LATERAL_LOAD.condGuardMax;
+    var level = acute ? 'acute' : (painNow ? 'pain' : (detail ? 'detail' : 'prevent'));
+    var guarded = acute || painNow || lowCond;
+    var minutes = acute ? 0
+      : (painNow || lowCond) ? ELBOW_LATERAL_LOAD.painMinutes
+        : (detail ? ELBOW_LATERAL_LOAD.detailMinutes : ELBOW_LATERAL_LOAD.minutes);
+
+    var why = [];
+    if (todayElbow) why.push('오늘 ' + todayElbow + ' 통증');
+    else if (pastElbow) why.push('최근 일지 ' + pastElbow + ' 통증');
+    if (noteWord && (acuteWord || painWord)) why.push('메모 ‘' + noteWord + '’');
+    else if (noteWord) why.push('메모 ‘' + noteWord + '’');
+    if (acuteWord && why.indexOf('메모 ‘' + (noteWord || acuteWord) + '’') < 0) why.push('메모 ‘' + acuteWord + '’');
+    else if (painWord && noteWord && why.indexOf('메모 ‘' + noteWord + '’') < 0) why.push('메모 ‘' + painWord + '’');
+    if (weakWord) why.push('약점 ' + weakWord);
+    if (doneWord) why.push('완료훈련 ' + doneWord);
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '테니스 엘보(팔꿈치 바깥쪽이 아픈 것) 성인 42명을 대상으로 한 무작위 대조시험에서 6주 동안 매일 신장성 손목 신전근 운동과 전완 밴드를 함께 하자 완료한 37명의 무통 악력과 손목 신전근력이 유의하게 향상되고 환자 비율이 줄었습니다. ' +
+      '12편(무작위 대조시험 8편, 334명)을 모은 체계적 문헌고찰도 다학제 재활 안에 신장성 운동을 함께 넣도록 권고했고, ' +
+      '그립 직경 연구는 피로 여부와 상관없이 손에 맞는 적정 그립 두께가 악력과 신전근 건 부하를 낮춘다고 보고했습니다.';
+    var cue = [
+      '① 외측상과(팔꿈치 바깥쪽)가 욱신거리거나 물건 들기·악력에서 아프면 그날은 훈련을 멈추고 정형외과 진료를 먼저 받으세요.',
+      '② 신장성 손목 신전 — 물병·아령을 반대 손으로 들어 올리고 아픈 쪽 손목으로 3초에 걸쳐 천천히 내리기만 합니다.',
+      '③ 6주 동안 매일, 통증 3/10 이하에서 — 내리는 속도가 빠르면 효과가 없으니 천천히가 핵심입니다.',
+      '④ 그립 두께가 너무 얇거나 굵으면 악력 과부하 — 손가락이 감기는 적정 두께로 바꾸고, 밴드는 팔꿈치 뼈 2~3cm 아래 전완 근육 위에.',
+      tier === 'low' ? '⑤ 초심~D조는 0.5L 물병으로 15회 × 2세트부터 — 3초 내리기만 지켜도 충분합니다.'
+        : tier === 'mid' ? '⑤ C~B조는 0.5~1kg으로 15회 × 3세트 + 전완 스트레칭 30초 × 2세트로 올리세요.'
+          : '⑤ A조~자강·선수부는 1~1.5kg 15회 × 3세트, 여유가 있으면 리버스 손목컬 15회 × 2세트를 더하세요.'
+    ];
+    if (guarded && !acute) {
+      var cueBase = painNow
+        ? (todayElbow ? '오늘 ' + todayElbow + ' 통증' : '메모의 ‘' + (noteWord || painWord) + '’')
+        : '컨디션 ' + cond;
+      cue.push('오늘은 ' + withJosa(cueBase, '이', '가') + ' 있어 강한 스매시·백핸드 강타·풀파워 드라이브는 빼고 가벼운 신장성 손목 신전·전완 스트레칭으로 강도를 ' +
+        ELBOW_LATERAL_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' + ELBOW_LATERAL_LOAD.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.');
+    }
+
+    if (acute) {
+      var aSteps = ELBOW_LATERAL_LOAD.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = todayElbow ? '오늘 ' + withJosa(todayElbow, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + (acuteWord || noteWord) + '’라고 적었어요.';
+      return {
+        on: true,
+        level: level,
+        title: ELBOW_LATERAL_LOAD.title,
+        label: '급성 — 오늘 훈련 중단 · 정형외과 진료',
+        minutes: 0,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: ELBOW_LATERAL_LOAD.perWeekLabel,
+        why: why,
+        steps: aSteps,
+        cue: cue,
+        reason: aTrigger + ' 외측상과 욱신거림과 물건 들기·악력 통증은 훈련보다 보호가 먼저예요. 오늘은 라켓을 쉬고 정형외과 진료를 받으세요.',
+        advice: '오늘은 훈련 중단 — 외측상과 욱신거림·물건 들기·악력 통증이 있으면 정형외과 진료 먼저.',
+        brief: '팔꿈치 외측 급성 — 오늘 훈련 중단, 물건 들기·악력 통증 시 정형외과 진료.',
+        short: '팔꿈치 외측 급성 — 오늘 훈련 중단, 물건 들기·악력 통증 시 정형외과 진료.',
+        line: line,
+        guardLine: withJosa(todayElbow ? '오늘 ' + todayElbow + ' 통증' : '메모 ‘' + (acuteWord || noteWord) + '’', '이', '가') +
+          ' 있어 오늘은 스매시·백핸드 강타·드라이브를 즉시 중단합니다. ' + PAIN_RULE.stop +
+          ' 물건 들기·악력에서 아프면 정형외과 진료를 받으세요.',
+        rehabLine: '팔꿈치 외측 급성 — 오늘 훈련 중단, 물건 들기·악력 통증 시 정형외과 진료.',
+        note: '욱신거림이나 물건 들기·악력 통증이 있으면 억지로 스트레칭하거나 주무르지 마세요. 가벼운 통증만 있고 ' +
+          ELBOW_LATERAL_LOAD.painSafeMax + '/10 이하로 내려오면 신장성 손목 신전 15회 × 2세트부터 다시 시작합니다.',
+        source: ELBOW_LATERAL_LOAD.source,
+        sourceShort: ELBOW_LATERAL_LOAD.sourceShort,
+        stats: ELBOW_LATERAL_LOAD_STATS
+      };
+    }
+
+    if (painNow) {
+      var pSteps = ELBOW_LATERAL_LOAD.painSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var pNoteBase = '메모에 ‘' + (noteWord || painWord) + '’';
+      var pTrigger = todayElbow ? '오늘 ' + withJosa(todayElbow, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : withJosa(pNoteBase, '이', '가') + ' 적혀 있어요.';
+      return {
+        on: true,
+        level: level,
+        title: ELBOW_LATERAL_LOAD.title,
+        label: '통증 — 가벼운 신장성·스트레칭 · 약 ' + ELBOW_LATERAL_LOAD.painMinutes + '분',
+        minutes: ELBOW_LATERAL_LOAD.painMinutes,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: ELBOW_LATERAL_LOAD.perWeekLabel,
+        why: why,
+        steps: pSteps,
+        cue: cue,
+        reason: pTrigger + ' 팔꿈치 외측 통증·뻐근함이 있을 때는 강한 스매시와 백핸드 강타, 풀파워 드라이브를 피하고 통증 없는 범위의 가벼운 신장성 손목 신전과 전완 스트레칭으로 지켜 주는 게 먼저예요.',
+        advice: '오늘은 강한 스매시·백핸드 강타·풀파워 드라이브 제외 — 통증 3/10 이하 가벼운 신장성 손목 신전 15회 × 2세트 + 전완 스트레칭.',
+        brief: '팔꿈치 외측 통증 — 강한 스매시·백핸드·드라이브 제외, 통증 3/10 이하 가벼운 신장성·스트레칭 · 약 ' + ELBOW_LATERAL_LOAD.painMinutes + '분.',
+        short: '팔꿈치 외측 통증 — 강한 스매시·백핸드·드라이브 제외, 통증 3/10 이하 가벼운 신장성·스트레칭.',
+        line: line,
+        guardLine: withJosa(todayElbow ? '오늘 ' + todayElbow + ' 통증' : '메모의 ‘' + (noteWord || painWord) + '’', '으로', '로') +
+          ' 오늘은 강한 스매시·백핸드 강타·풀파워 드라이브를 제외하고 가벼운 신장성 손목 신전·전완 스트레칭만 합니다. ' + PAIN_RULE.stop +
+          ' 통증이 3/10을 넘으면 그 자리에서 멈추세요.',
+        rehabLine: '팔꿈치 외측 통증 — 오늘은 강한 스매시·백핸드·드라이브 제외, 가벼운 신장성·스트레칭만.',
+        note: '통증이 있는 날은 무게를 욕심내지 말고 통증 3/10 이하에서만 하세요. ' +
+          '통증이 3/10을 넘거나 물건 들기·악력에서 아프면 훈련을 멈추고 진료를 먼저 받으세요.',
+        source: ELBOW_LATERAL_LOAD.source,
+        sourceShort: ELBOW_LATERAL_LOAD.sourceShort,
+        stats: ELBOW_LATERAL_LOAD_STATS
+      };
+    }
+
+    var light = lowCond;
+    var steps;
+    if (light) {
+      steps = ELBOW_LATERAL_LOAD.lightSteps.map(function (s) { return { name: s.name, how: s.how }; });
+    } else {
+      steps = [
+        { name: detail ? t.detailEccentric : t.eccentric, how: t.eccentricHow },
+        { name: t.stretch, how: t.stretchHow },
+        { name: t.grip, how: t.gripHow },
+        { name: t.band, how: t.bandHow }
+      ];
+    }
+    var trigger2 = weakWord ? '오늘 약점으로 ‘' + weakWord + '’를 골랐어요.'
+      : noteWord ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요.'
+        : pastElbow ? '최근 일지에서 ' + withJosa(pastElbow, '을', '를') + ' 아픈 부위로 남겼어요.'
+          : doneWord ? '오늘 완료훈련에 ‘' + doneWord + '’를 넣었어요.'
+            : planWord ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+              : '오늘은 팔꿈치 메모가 없어요.';
+    var reason = trigger2 + (light
+      ? ' 컨디션이 ' + ELBOW_LATERAL_LOAD.condGuardMax + ' 이하라 강한 스매시·드라이브·무거운 신장성 무게를 빼고 가벼운 신장성 손목 신전·전완 스트레칭으로 강도를 ' + ELBOW_LATERAL_LOAD.guardSpeedPct + '%로 낮춥니다.'
+      : detail ? ' 팔꿈치 외측 키워드가 있어 4단계 상세 루틴으로 — 신장성 손목 신전·전완 스트레칭에 그립 두께와 밴드 점검까지 더합니다.'
+        : ' 테니스 엘보 연구에서 6주 일일 신장성 손목 신전근 운동이 무통 악력·손목 신전근력을 올렸어요. 6주 코스 예방 루틴으로 미리 지켜 두는 게 좋아요.');
+    var advice = light
+      ? '오늘은 컨디션 ' + cond + '이라 강한 스매시·드라이브·무거운 무게는 빼고 가벼운 신장성 손목 신전 15회 × 2세트·전완 스트레칭만 — 통증 3/10 넘으면 멈추기.'
+      : detail ? '상세 루틴 4단계 — ' + t.detailEccentric + '부터. 전완 스트레칭·그립 두께 점검·밴드.'
+        : '6주 코스 — ' + t.eccentric + '부터. 전완 스트레칭·그립 두께 점검·밴드.';
+    var brief = light
+      ? '팔꿈치 외측 가드 — 컨디션 ' + cond + ' · 강한 스매시·드라이브 제외, 가벼운 신장성·스트레칭.'
+      : detail ? '테니스 엘보 상세 — ' + t.detailEccentric + ' · 전완 스트레칭·그립 두께·밴드.'
+        : '테니스 엘보 예방 — 6주 코스 · 매일 약 ' + ELBOW_LATERAL_LOAD.minutes + '분 신장성 손목 신전·전완 스트레칭·그립 두께 점검.';
+    var label = light ? '가드 · 가벼운 신장성·스트레칭 · 약 ' + ELBOW_LATERAL_LOAD.lightMinutes + '분'
+      : detail ? '상세 안내 · 약 ' + ELBOW_LATERAL_LOAD.detailMinutes + '분' : ELBOW_LATERAL_LOAD.label;
+    var guardLine = light
+      ? '오늘은 컨디션 ' + cond + '이라 강한 스매시·백핸드 강타·풀파워 드라이브·무거운 신장성 무게를 빼고 가벼운 신장성 손목 신전·전완 스트레칭으로 강도를 ' +
+        ELBOW_LATERAL_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' +
+        ELBOW_LATERAL_LOAD.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.'
+      : '';
+
+    return {
+      on: true,
+      level: level,
+      title: ELBOW_LATERAL_LOAD.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      perWeekLabel: ELBOW_LATERAL_LOAD.perWeekLabel,
+      why: why,
+      steps: steps,
+      cue: cue,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: guardLine,
+      rehabLine: light ? '팔꿈치 외측 — 오늘은 강도 낮춰 가벼운 신장성 손목 신전·전완 스트레칭만.'
+        : detail ? '테니스 엘보 상세 — ' + steps[0].name + '부터 · 전완 스트레칭·그립 두께·밴드.'
+          : '테니스 엘보 예방 — 6주 코스 · 매일 약 ' + ELBOW_LATERAL_LOAD.minutes + '분 신장성 손목 신전·전완 스트레칭·그립 두께 점검.',
+      note: '논문들은 주로 테니스 엘보가 있는 성인을 대상으로 한 연구라 배드민턴 동호인에게 그대로 적용되지는 않아요. ' +
+        '6주 동안 매일, 통증 3/10 이하에서 천천히 내리기로 진행하고, 통증이 ' + ELBOW_LATERAL_LOAD.painSafeMax +
+        '/10을 넘거나 물건 들기·악력에서 아프면 훈련을 멈추고 진료를 먼저 받으세요.',
+      source: ELBOW_LATERAL_LOAD.source,
+      sourceShort: ELBOW_LATERAL_LOAD.sourceShort,
+      stats: ELBOW_LATERAL_LOAD_STATS
+    };
+  }
+
+  /* ---------- 네트 헤어핀 · 리프트 전환 & 전위 압박 — 급수 3단계 × 단식/복식 (bm-v1.219.0) ----------
+   * [WIL26] Williams (2026), Cambridge Sport Science (DOI: 10.62852/css/2026/223) — 2013 주요 국제대회
+   *   남자 단식 36경기 구역별 타구 분석: 전위(n = 8,205)는 리프트 33.5% · 타이트 드롭 20.0% ·
+   *   브러시 드롭 16.1% · 푸시 14.7% · 헤어핀/크로스 6.7% · 네트 킬 4.6%, 미드코트(n = 3,137)는
+   *   블록 59.3% · 드라이브 17.2% · 리프트 9.7%. 전위 샷을 능동(타이트 드롭·브러시 드롭·네트 킬·블록) /
+   *   수동(리프트) / 전환(푸시·크로스 헤어핀) 3분류로 정리.
+   * [YUA24] Yuan, Wang, Yang & Yu (2024), PLOS ONE 19(11):e0312801
+   *   (DOI: 10.1371/journal.pone.0312801, PMID 39541378, PMC11563442) — 세계 정상급 단식 10경기 영상 분석:
+   *   랠리 마지막 3타에서 리프트(마지막 22%·직전타 26%) · 드롭 15% · 네트 블록 10~14% ·
+   *   네트 샷 7~11% 비중이 높음 → 한 방보다 상대를 밀어내 다음 공격을 만드는 전환.
+   * [SHE25] Sheng et al. (2025), Scientific Reports 15:10575
+   *   (DOI: 10.1038/s41598-025-87610-7, PMID 40148361, PMC11950166) — 2019~2023 국제대회 톱10 남녀 단식
+   *   303경기(남 153·여 150) 머신러닝 분석: 네트 앞 플레이(Net Front) 빈도가 높을수록 이길 가능성 ↑.
+   * 분기: 급수 3단계(low 초심~D조 / mid C~B조 / high A조~자강·선수부) × 단식/복식.
+   * 가드: 컨디션 4 이하 또는 무릎·발목·아킬레스건 통증 → 깊고 무리한 전위 런지 대신 제자리·얕은 리프트 중심(강도 60%).
+   * 노출: 약점·메모·훈련계획에 네트·헤어핀·리프트·전위·드롭·푸시·크로스가 있으면 weak/note/plan,
+   *   없어도 base 단계 기본 접힘 카드로 열람 가능.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var NET_PLAY_TRANSITION = {
+    title: '네트 헤어핀 · 리프트 전환 & 전위 압박',
+    minutes: { singles: 9, doubles: 8 },
+    guardMinutes: { singles: 6, doubles: 5 },
+    weakWords: ['네트 헤어핀', '헤어핀', '리프트', '전위', '크로스 헤어핀', '브러시 드롭', '타이트 드롭', '네트 킬', '네트 블록', '숏서비스', '숏 서비스', '네트 플레이', '네트 압박'],
+    noteWords: ['네트 헤어핀', '헤어핀', '리프트', '전위', '크로스 헤어핀', '브러시 드롭', '타이트 드롭', '네트 킬', '네트 블록', '숏서비스', '숏 서비스', '네트 플레이', '네트 압박', '네트', '드롭'],
+    planWords: ['네트 헤어핀', '헤어핀', '리프트', '전위', '크로스 헤어핀', '브러시 드롭', '타이트 드롭', '네트 킬', '네트 블록', '숏서비스', '숏 서비스', '네트 플레이', '네트 압박', '네트'],
+    doublesWords: ['복식', '혼복', '혼합', 'doubles'],
+    singlesWords: ['단식', 'singles'],
+    painAreas: ['무릎', '발목', '아킬레스건'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    tiers: {
+      low: {
+        label: '초심~D조',
+        doubles: {
+          sets: '8개 × 2세트',
+          line: '초심~D조 복식은 네트 앞 헤어핀과 얕은 리프트를 번갈아 상대를 앞뒤로 움직이게 하는 것부터 — 8개 × 2세트.',
+          advice: '헤어핀 → 얕은 리프트 전환 8개 × 2세트 → 푸시·크로스 헤어핀 연결 8구 × 2세트.',
+          drills: [
+            { name: '네트 앞 헤어핀 — 능동으로 먼저 누르기', sets: '8개 × 2세트',
+              how: '파트너의 낮은 공을 네트 위 10cm 안으로 떨어뜨리는 헤어핀. 라켓을 뒤로 빼지 말고 발을 앞으로 내디뎌 높은 타점에서 손목 힘만 뺍니다.' },
+            { name: '헤어핀 → 얕은 리프트 전환', sets: '8구 × 2세트',
+              how: '헤어핀을 보낸 뒤 상대가 네트 앞으로 받아오면 얕은 리프트로 뒤쪽으로 밀어내고, 상대가 띄우면 바로 후위 공격을 준비합니다. 억지로 한 방에 끝내지 마세요.' }
+          ]
+        },
+        singles: {
+          sets: '8개 × 2세트',
+          line: '초심~D조 단식은 헤어핀·짧은 드롭으로 상대를 앞으로 끌어낸 뒤 얕은 리프트로 밀어내는 전환부터 — 8개 × 2세트.',
+          advice: '헤어핀·짧은 드롭 8개 × 2세트 → 얕은 리프트로 밀어내기 8구 × 2세트.',
+          drills: [
+            { name: '헤어핀·짧은 드롭 — 능동으로 먼저 누르기', sets: '8개 × 2세트',
+              how: '파트너의 낮은 공을 네트 앞에서 받아 네트 위 10cm 안으로 떨어뜨립니다. 상대를 앞으로 끌어내는 게 목표이고, 로브로 띄우지 않습니다.' },
+            { name: '얕은 리프트 → 상대 뒤로 밀기', sets: '8구 × 2세트',
+              how: '헤어핀·드롭 뒤 상대가 앞으로 나오면 얕은 리프트로 뒤쪽으로 밀어냅니다. 깊게만 올리지 말고 상대가 뒤로 물러나게 하는 높이를 찾으세요.' }
+          ]
+        }
+      },
+      mid: {
+        label: 'C~B조',
+        doubles: {
+          sets: '10개 × 3세트',
+          line: 'C~B조 복식은 전위 3분류(능동·수동·전환)를 구분해 쓰고, 푸시·크로스 헤어핀으로 상대 리프트를 유도해 4구 후위 공격으로 연결 — 10개 × 3세트.',
+          advice: '타이트 드롭·푸시 전환 10개 × 3세트 → 리프트 후 네트 블록 연결 10구 × 3세트.',
+          drills: [
+            { name: '타이트 드롭·브러시 드롭·푸시 순환', sets: '10개 × 3세트',
+              how: '전위에서 타이트 드롭 20.0%·브러시 드롭 16.1%·푸시 14.7% 비중을 참고해 세 갈래를 번갈아 칩니다. 공이 높게 오면 네트 킬, 낮게 오면 리프트로 전환하세요.' },
+            { name: '푸시·크로스 헤어핀 → 상대 리프트 → 4구 연결', sets: '10구 × 3세트',
+              how: '전환(푸시·크로스 헤어핀)으로 상대를 흔든 뒤 상대가 띄우면 후위 파트너가 4구로 공격하고 앞 사람은 네트 블록으로 막습니다.' }
+          ]
+        },
+        singles: {
+          sets: '10개 × 3세트',
+          line: 'C~B조 단식은 헤어핀·타이트 드롭으로 상대를 끌어내고, 상대가 띄우면 깊은 리프트로 밀어낸 뒤 미드코트 블록(59.3%)·드라이브(17.2%)로 전환 — 10개 × 3세트.',
+          advice: '전위 능동·수동·전환 순환 10개 × 3세트 → 미드코트 블록·드라이브 10구 × 3세트.',
+          drills: [
+            { name: '전위 3분류 순환 — 능동·수동·전환', sets: '10개 × 3세트',
+              how: '능동(타이트 드롭·브러시 드롭·네트 킬·블록) · 수동(리프트) · 전환(푸시·크로스 헤어핀)을 표식으로 정해 두고 10개씩 번갈아 칩니다. 전위에서 가장 많은 샷은 리프트 33.5%입니다.' },
+            { name: '리프트 → 미드코트 블록·드라이브 전환', sets: '10구 × 3세트',
+              how: '상대가 띄운 공을 리프트로 깊게 밀어낸 뒤 상대 스매시를 미드코트에서 블록·드라이브로 받아냅니다. 미드코트는 블록 59.3%·드라이브 17.2%가 주력입니다.' }
+          ]
+        }
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        doubles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 복식은 네트 앞에서 리프트 33.5%·타이트 드롭 20.0%·푸시 14.7%를 상황에 맞게 고르고, 마지막 3타 리프트 22%·드롭 15%·네트 블록 10~14% 흐름처럼 상대를 밀어내 다음 공격을 만드는 전환 — 12구 × 3세트.',
+          advice: '전위 3분류 전환 압박 12구 × 3세트 → 마지막 3타 전환 연결 12구 × 3세트.',
+          drills: [
+            { name: '전위 3분류 전환 압박 — 리프트·타이트 드롭·푸시', sets: '12구 × 3세트',
+              how: '전위에서 상대 위치를 보고 능동(타이트 드롭·네트 킬)·수동(리프트)·전환(푸시·크로스 헤어핀)을 고릅니다. 리프트 33.5%·타이트 드롭 20.0%·푸시 14.7%를 기준으로 무리한 샷을 줄이세요.' },
+            { name: '마지막 3타 — 리프트→드롭→네트 블록 연결', sets: '12구 × 3세트',
+              how: '랠리 끝에서 리프트(마지막 22%·직전타 26%)로 상대를 뒤로 밀어낸 뒤 드롭 15%·네트 블록 10~14%로 이어지는 전환을 연습합니다. 한 방에 끝내기보다 다음 공격 기회를 만드는 게 핵심입니다.' }
+          ]
+        },
+        singles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 단식은 헤어핀/크로스(6.7%)·타이트 드롭(20.0%)·브러시 드롭(16.1%)로 상대를 앞으로 끌어내고, 리프트 33.5%로 깊게 밀어낸 뒤 미드코트 블록(59.3%)·드라이브(17.2%)로 전환 — 마지막 3타 리프트 22%·직전타 26%처럼 전환의 연속이 핵심 — 12구 × 3세트.',
+          advice: '헤어핀/크로스·드롭·리프트 선택 12개 × 3세트 → 마지막 3타 전환 랠리 12구 × 3세트.',
+          drills: [
+            { name: '헤어핀/크로스·타이트 드롭·브러시 드롭 선택', sets: '12개 × 3세트',
+              how: '상대가 네트 앞에 있으면 리프트, 뒤에 있으면 타이트 드롭·브러시 드롭, 옆으로 흔들 때는 크로스 헤어핀(6.7%)을 고릅니다. 네트 앞 플레이 빈도가 높을수록 승리와 연결됩니다.' },
+            { name: '마지막 3타 전환 랠리 — 리프트 22%·드롭 15%·블록 10~14%', sets: '12구 × 3세트',
+              how: '랠리 끝에서 리프트·드롭·네트 블록·네트 샷(7~11%)을 이어 붙여 상대를 밀어내고 다음 공격 기회를 만듭니다. 마지막 공을 무리하게 노리지 말고 상대가 띄우게 만드세요.' }
+          ]
+        }
+      }
+    },
+    guardDrills: {
+      doubles: {
+        name: '제자리 얕은 리프트만 (강도 60% · 깊은 전위 런지 없음)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 1세트', high: '10개 × 1세트' },
+        how: '컨디션이 낮거나 무릎·발목·아킬레스가 아픈 날은 깊고 무리한 전위 런지와 강한 네트 킬을 빼고, 제자리에서 얕은 리프트와 가벼운 헤어핀만 강도 60%로 합니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '제자리 얕은 리프트만 (강도 60% · 깊은 전위 런지 없음)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 1세트', high: '10개 × 1세트' },
+        how: '컨디션이 낮거나 무릎·발목·아킬레스가 아픈 날은 깊고 무리한 전위 런지와 강한 네트 킬을 빼고, 제자리에서 얕은 리프트와 가벼운 헤어핀만 강도 60%로 합니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
+    }
+  };
+  var NET_PLAY_TRANSITION_STATS = {
+    minutesSingles: NET_PLAY_TRANSITION.minutes.singles,
+    minutesDoubles: NET_PLAY_TRANSITION.minutes.doubles,
+    guardMinutesSingles: NET_PLAY_TRANSITION.guardMinutes.singles,
+    guardMinutesDoubles: NET_PLAY_TRANSITION.guardMinutes.doubles,
+    condGuardMax: NET_PLAY_TRANSITION.condGuardMax,
+    guardSpeedPct: NET_PLAY_TRANSITION.guardSpeedPct,
+    matches: 36, forecourtShots: 8205, midcourtShots: 3137,
+    liftPct: 33.5, tightDropPct: 20.0, brushDropPct: 16.1, pushPct: 14.7, hairpinCrossPct: 6.7, netKillPct: 4.6,
+    midBlockPct: 59.3, midDrivePct: 17.2, midLiftPct: 9.7,
+    lastLiftPct: 22, penultLiftPct: 26, lastDropPct: 15,
+    netBlockMinPct: 10, netBlockMaxPct: 14, netShotMinPct: 7, netShotMaxPct: 11,
+    mlMatches: 303, mlMenMatches: 153, mlWomenMatches: 150,
+    tiers: 3, disciplines: 2, doiCount: 3, pmidCount: 2, pmcCount: 2
+  };
+  NET_PLAY_TRANSITION.source = 'Williams, Cambridge Sport Science 2026 (DOI: 10.62852/css/2026/223) · ' +
+    'Yuan, Wang, Yang & Yu, PLOS ONE 2024 (DOI: 10.1371/journal.pone.0312801, PMID 39541378, PMC11563442) · ' +
+    'Sheng et al., Scientific Reports 2025 (DOI: 10.1038/s41598-025-87610-7, PMID 40148361, PMC11950166)';
+  NET_PLAY_TRANSITION.sourceShort = '참고 논문 · Williams 2026 CSS (남자 단식 36경기 전위 8,205·미드코트 3,137: 리프트 33.5%·타이트 드롭 20.0%·브러시 드롭 16.1%·푸시 14.7%·헤어핀/크로스 6.7%·네트 킬 4.6% · 미드코트 블록 59.3%·드라이브 17.2%·리프트 9.7%) · ' +
+    'Yuan 2024 PLOS ONE (단식 10경기 마지막 3타: 리프트 22%·직전타 26%·드롭 15%·네트 블록 10~14%) · ' +
+    'Sheng 2025 Sci Rep (국제대회 303경기: 네트 앞 플레이가 승리와 연결)';
+
+  /* 급수 → 네트 플레이·전위 전환 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function netPlayTransitionTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* 종목 문자열 → 'doubles' | 'singles' */
+  function netPlayTransitionModeOf(discipline) {
+    var s = String(discipline || '').toLowerCase();
+    if (s.indexOf('단식') >= 0 || s.indexOf('single') >= 0) return 'singles';
+    for (var i = 0; i < NET_PLAY_TRANSITION.doublesWords.length; i++) {
+      if (s.indexOf(String(NET_PLAY_TRANSITION.doublesWords[i]).toLowerCase()) >= 0) return 'doubles';
+    }
+    return 'singles';
+  }
+
+  /* netPlayTransitionGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'plan'|'base', title, label, minutes, tier, tierLabel, mode,
+   *       disciplineLabel, guarded, why[], cue[], drills[], reason, advice, brief, short, line, guardLine,
+   *       rehabLine, note, source, sourceShort, stats }
+   * 약점·메모·훈련계획에 네트·헤어핀·리프트·전위·드롭·푸시·크로스 키워드가 있으면 weak/note/plan,
+   * 없어도 base 단계 기본 접힘 카드로 열람합니다.
+   * 컨디션 4 이하 또는 무릎·발목·아킬레스건 통증이면 깊고 무리한 전위 런지·강한 네트 킬을 빼고
+   * 제자리·얕은 리프트 중심(강도 60%)으로 제한합니다(guarded). */
+  function netPlayTransitionGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = netPlayTransitionTierOf(prof.level);
+    var t = NET_PLAY_TRANSITION.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var mode = netPlayTransitionModeOf(discipline);
+    var disciplineLabel = mode === 'doubles' ? '복식' : '단식';
+    var minutes = NET_PLAY_TRANSITION.minutes[mode];
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      var ww = wordIn(weak[i], NET_PLAY_TRANSITION.weakWords);
+      if (ww) weakHit = weak[i];
+    }
+    var word = wordIn(noteText, NET_PLAY_TRANSITION.noteWords);
+    var planWord = wordIn(planText, NET_PLAY_TRANSITION.planWords);
+    var level = weakHit ? 'weak' : (word ? 'note' : (planWord ? 'plan' : 'base'));
+
+    var todayPain = '';
+    NET_PLAY_TRANSITION.painAreas.forEach(function (p) { if (!todayPain && todayPains.indexOf(p) >= 0) todayPain = p; });
+    var pastPain = '';
+    NET_PLAY_TRANSITION.painAreas.forEach(function (p) { if (!pastPain && pains.indexOf(p) >= 0) pastPain = p; });
+    var notePain = '';
+    if (noteText) {
+      for (var pa = 0; pa < NET_PLAY_TRANSITION.painAreas.length && !notePain; pa++) {
+        var area = NET_PLAY_TRANSITION.painAreas[pa];
+        var areaAt = noteText.indexOf(area);
+        if (areaAt >= 0) {
+          var around = noteText.slice(areaAt, areaAt + area.length + 6);
+          if (/통증|아프|아파|아픈|뻐근|당김|당겨|쑤시/.test(around)) notePain = area;
+        }
+      }
+    }
+    var painHit = todayPain || notePain || pastPain;
+    var lowCond = cond != null && cond <= NET_PLAY_TRANSITION.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '2013년 주요 국제대회 남자 단식 36경기(전위 8,205타·미드코트 3,137타)를 분석하면 전위는 리프트 33.5%, 타이트 드롭 20.0%, 브러시 드롭 16.1%, 푸시 14.7%, 헤어핀/크로스 6.7%, 네트 킬 4.6%였고 미드코트는 블록 59.3%, 드라이브 17.2%, 리프트 9.7%였습니다. ' +
+      '세계 정상급 단식 10경기 영상 분석에서는 랠리 마지막 3타에서 리프트(마지막 22%·직전타 26%)와 드롭 15%, 네트 블록 10~14%, 네트 샷 7~11%의 비중이 높아, 무리한 한 방보다 상대를 밀어내고 다음 공격 기회를 만드는 전환이 핵심이었습니다. ' +
+      '2019~2023 국제대회 톱10 남녀 단식 303경기를 머신러닝으로 분석한 연구에서도 네트 앞 플레이 빈도가 높을수록 승리와 연결되었습니다.';
+    var cue = [
+      '① 전위 샷을 세 갈래로 나눠 쓰세요 — 능동(타이트 드롭·브러시 드롭·네트 킬·블록) · 수동(리프트) · 전환(푸시·크로스 헤어핀).',
+      '② 전위에서 가장 많은 건 리프트 33.5% — 무리해서 능동 샷만 고집하지 말고 깊게 밀어내 자리를 잡은 뒤, 타이트 드롭 20.0%·브러시 드롭 16.1%·푸시 14.7%로 상대를 흔드세요.',
+      '③ 미드코트는 블록 59.3%·드라이브 17.2% — 네트 앞에서 상대 리프트를 받아내고 미드코트 블록·드라이브로 다시 전환하세요.',
+      '④ 마지막 3타는 리프트 22%(직전타 26%)·드롭 15%·네트 블록 10~14%·네트 샷 7~11% — 한 방보다 상대를 밀어내 다음 공격 기회를 만드는 전환이 핵심입니다.',
+      tier === 'low' ? '⑤ 초심~D조는 헤어핀·짧은 드롭과 얕은 리프트를 번갈아 — 네트 위 10cm 감각부터 익히세요.'
+        : tier === 'mid' ? '⑤ C~B조는 전위 3분류를 구분해 쓰고, 푸시·크로스 헤어핀 전환 뒤 4구 공격으로 연결하세요.'
+          : '⑤ A조~자강·선수부는 상대 위치를 보고 능동·수동·전환을 고르며, 마지막 3타 흐름을 전환의 연속으로 가져가세요.',
+      mode === 'doubles' ? '⑥ 복식은 앞 사람이 네트에서 눌러 상대를 띄우게 하고, 후위 파트너의 4구 공격과 네트 블록으로 이어 가세요.'
+        : '⑥ 단식은 헤어핀·드롭으로 상대를 앞으로 끌어낸 뒤 리프트로 뒤로 밀어내고, 미드코트 블록·드라이브로 전환하세요.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 깊고 무리한 전위 런지·강한 네트 킬은 빼고 제자리·얕은 리프트 중심으로 강도를 ' +
+        NET_PLAY_TRANSITION.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '') + ' 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var d = t[mode];
+    var drills, advice, label, guardLine, rehabLine, brief;
+    if (guarded) {
+      var gd = NET_PLAY_TRANSITION.guardDrills[mode];
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+      minutes = NET_PLAY_TRANSITION.guardMinutes[mode];
+      advice = '오늘은 ' + drills[0].name + ' ' + drills[0].sets + ' — 제자리·얕은 리프트 중심, 통증 3/10 넘으면 멈추기.';
+      label = '가드 · 제자리 얕은 리프트 · 약 ' + minutes + '분';
+      guardLine = '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 깊고 무리한 전위 런지·강한 네트 킬은 빼고 제자리·얕은 리프트 중심으로 강도를 ' +
+        NET_PLAY_TRANSITION.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '');
+      rehabLine = '네트 플레이 — 오늘은 강도 ' + NET_PLAY_TRANSITION.guardSpeedPct + '% 제자리 얕은 리프트 ' + drills[0].sets + '만.';
+      brief = '네트 플레이 — 강도 ' + NET_PLAY_TRANSITION.guardSpeedPct + '% · 제자리 얕은 리프트 · ' + t.label + ' · ' + drills[0].sets + '.';
+    } else {
+      drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+      advice = d.advice;
+      label = (mode === 'doubles' ? '전위 3분류 · 리프트·드롭 전환' : '헤어핀·드롭·리프트 전환') + ' · 약 ' + minutes + '분';
+      guardLine = '';
+      rehabLine = '네트 플레이 — ' + drills[0].name + ' ' + drills[0].sets + ' → ' + (mode === 'doubles' ? '4구 후위 공격·네트 블록 연결.' : '미드코트 블록·드라이브 전환.');
+      brief = '네트 플레이 — ' + (mode === 'doubles' ? '전위 3분류·리프트·드롭 전환' : '헤어핀·드롭·리프트 전환') +
+        ' · ' + t.label + ' · ' + drills[0].sets + '.';
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : level === 'plan' ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+          : '오늘은 네트 플레이 메모가 없어 기본 네트 플레이 가이드로 보여요.';
+    var reason = trigger + ' ' + line;
+
+    return {
+      on: true,
+      level: level,
+      title: NET_PLAY_TRANSITION.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      mode: mode,
+      disciplineLabel: disciplineLabel,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: guarded
+        ? '오늘은 제자리·얕은 리프트 중심으로 강도를 줄입니다 — 깊고 무리한 전위 런지와 강한 네트 킬은 쉬고, 네트 앞에서 안정된 자세를 유지하세요.'
+        : d.line,
+      guardLine: guardLine,
+      rehabLine: rehabLine,
+      note: '논문들은 국제대회 상위권 경기 분석이라 동호인 경기에서는 수치가 조금 다를 수 있어요. ' +
+        '전위에서 무리한 한 방보다 리프트·드롭·헤어핀 전환으로 상대를 밀어내되, 무릎·발목·아킬레스가 아프면 강도를 낮추고 통증이 3/10을 넘으면 멈추세요.',
+      source: NET_PLAY_TRANSITION.source,
+      sourceShort: NET_PLAY_TRANSITION.sourceShort,
+      stats: NET_PLAY_TRANSITION_STATS
+    };
+  }
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -9689,6 +10364,16 @@
      *     컨디션 4 이하·무릎·발목·허리·손목·어깨·팔꿈치 통증이면 제자리 안정된 네트 리시브(강도 60%) 가드. */
     var hamstringNordic = hamstringNordicGuide(guideEntry, guideProfile);
     var serveReturnPress = serveReturnPressGuide(guideEntry, guideProfile);
+    /* 팔꿈치 외측 보호 · 테니스 엘보 & 전완 신장성 강화 / 네트 헤어핀 · 리프트 전환 & 전위 압박 (bm-v1.219.0)
+     *   · 팔꿈치 외측: prevent(6주 코스 신장성·스트레칭·그립 두께·밴드) / detail(팔꿈치·외측·테니스 엘보·전완 키워드) /
+     *     pain(오늘 팔꿈치 통증·메모 통증 — 강한 스매시·백핸드·드라이브 제외, guarded) /
+     *     acute(욱신거림·물건 들기·악력 통증 — 오늘 훈련 중단·정형외과 진료, guarded).
+     *     컨디션 4 이하도 강한 스윙·무거운 신장성 무게를 빼고 가벼운 신장성·스트레칭(강도 60%) 가드.
+     *   · 네트 플레이: 약점·메모·훈련계획에 네트·헤어핀·리프트·전위·드롭·푸시·크로스가 있으면 weak/note/plan,
+     *     없어도 base 기본 접힘 카드. 급수 3단계 × 단식/복식.
+     *     컨디션 4 이하·무릎·발목·아킬레스건 통증이면 깊은 전위 런지 대신 제자리·얕은 리프트(강도 60%) 가드. */
+    var elbowLateral = elbowLateralGuide(guideEntry, guideProfile);
+    var netPlayTransition = netPlayTransitionGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -10034,6 +10719,15 @@
       insights.push({ icon: serveReturnPress.guarded ? 'alert' : (serveReturnPress.level === 'weak' ? 'weak' : 'gauge'),
         label: SERVE_RETURN_PRESS.title, detail: serveReturnPress.brief });
     }
+    /* 팔꿈치 외측 / 네트 플레이 (bm-v1.219.0) — prevent·base 기본 카드는 진단을 늘리지 않고 카드로만 */
+    if (elbowLateral.on && elbowLateral.level !== 'prevent') {
+      insights.push({ icon: (elbowLateral.level === 'acute' || elbowLateral.guarded) ? 'alert' : 'gauge',
+        label: ELBOW_LATERAL_LOAD.title, detail: elbowLateral.brief });
+    }
+    if (netPlayTransition.on && netPlayTransition.level !== 'base') {
+      insights.push({ icon: netPlayTransition.guarded ? 'alert' : (netPlayTransition.level === 'weak' ? 'weak' : 'gauge'),
+        label: NET_PLAY_TRANSITION.title, detail: netPlayTransition.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -10152,6 +10846,14 @@
     /* 서브 리시브·4구 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
     if (serveReturnPress.on && serveReturnPress.level !== 'base') {
       pinAt(SERVE_RETURN_PRESS.title, serveReturnPress.guarded ? 2 : 3);
+    }
+    /* 팔꿈치 외측 — 급성은 0번(안전), 통증·저컨디션 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    if (elbowLateral.on && elbowLateral.level !== 'prevent') {
+      pinAt(ELBOW_LATERAL_LOAD.title, elbowLateral.level === 'acute' ? 0 : (elbowLateral.guarded ? 2 : 3));
+    }
+    /* 네트 플레이 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
+    if (netPlayTransition.on && netPlayTransition.level !== 'base') {
+      pinAt(NET_PLAY_TRANSITION.title, netPlayTransition.guarded ? 2 : 3);
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -10309,6 +11011,8 @@
     if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent' && !carePastOnly(hipGroinAdductor)) careAdd.push(hipGroinAdductor.rehabLine);
     if (hamstringNordic.on && hamstringNordic.level !== 'prevent' && !carePastOnly(hamstringNordic)) careAdd.push(hamstringNordic.rehabLine);
     if (serveReturnPress.on && serveReturnPress.level !== 'base' && !carePastOnly(serveReturnPress)) careAdd.push(serveReturnPress.rehabLine);
+    if (elbowLateral.on && elbowLateral.level !== 'prevent' && !carePastOnly(elbowLateral)) careAdd.push(elbowLateral.rehabLine);
+    if (netPlayTransition.on && netPlayTransition.level !== 'base' && !carePastOnly(netPlayTransition)) careAdd.push(netPlayTransition.rehabLine);
     if (gird.on && gird.level !== 'pain' && !carePastOnly(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -10469,6 +11173,8 @@
       /* bm-v1.215.0 — 햄스트링 보호·노르딕 편심 · 서브 리시브·4구 압박 & 전환점 */
       hamstringNordic: hamstringNordic,
       serveReturnPress: serveReturnPress,
+      elbowLateral: elbowLateral,
+      netPlayTransition: netPlayTransition,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -10585,6 +11291,12 @@
     serveReturnPressGuide: serveReturnPressGuide, SERVE_RETURN_PRESS: SERVE_RETURN_PRESS,
     SERVE_RETURN_PRESS_STATS: SERVE_RETURN_PRESS_STATS, serveReturnPressTierOf: serveReturnPressTierOf,
     serveReturnPressModeOf: serveReturnPressModeOf,
+    /* bm-v1.219.0 — 팔꿈치 외측 보호·테니스 엘보 & 전완 신장성 강화 · 네트 헤어핀·리프트 전환 & 전위 압박 */
+    elbowLateralGuide: elbowLateralGuide, ELBOW_LATERAL_LOAD: ELBOW_LATERAL_LOAD,
+    ELBOW_LATERAL_LOAD_STATS: ELBOW_LATERAL_LOAD_STATS, elbowLateralTierOf: elbowLateralTierOf,
+    netPlayTransitionGuide: netPlayTransitionGuide, NET_PLAY_TRANSITION: NET_PLAY_TRANSITION,
+    NET_PLAY_TRANSITION_STATS: NET_PLAY_TRANSITION_STATS, netPlayTransitionTierOf: netPlayTransitionTierOf,
+    netPlayTransitionModeOf: netPlayTransitionModeOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
