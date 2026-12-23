@@ -23,6 +23,7 @@
   --text: #f2f6f3;
   --text-2: #c2cec8;
   --muted: #7f8f88;
+  --heart-ink: #ff7a8c;      /* bm-v1.218.0 (Day 34) — 보유 하트 강조 글자색 (밝은 테마는 진한 크림슨) */
   --accent: #c6f24e;          /* 셔틀콕 포인트 (라임) */
   --accent-2: #43dfa0;        /* 코트 민트 */
   --accent-ink: #0a1410;
@@ -55,7 +56,8 @@
   --line-2: rgba(12, 26, 20, 0.14);
   --text: #0e1a14;
   --text-2: #3a4c44;
-  --muted: #74867e;
+  --muted: #596b64;         /* bm-v1.218.0 (Day 34) — 흰 카드에서 4.5:1 이상 (#74867e 는 3.85) */
+  --heart-ink: #b3284a;     /* bm-v1.218.0 (Day 34) — 흰 카드에서 6.3:1 (#ff7a8c 는 2.5) */
   --accent: #0b7a4b;
   --accent-2: #12915c;
   --accent-ink: #ffffff;
@@ -102,7 +104,8 @@
   --line-2: rgba(190, 24, 93, 0.16);
   --text: #37101f;
   --text-2: #6a2445;
-  --muted: #a1708c;
+  --muted: #84506a;         /* bm-v1.218.0 (Day 34) — 분홍 카드에서도 4.5:1 이상 (#a1708c 는 3.77) */
+  --heart-ink: #b3284a;
   --accent: #d92f7e;
   --accent-2: #e8579b;
   --accent-ink: #ffffff;
@@ -1621,7 +1624,7 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .charge__d { min-width: 0; overflow-wrap: anywhere; }
 .charge__t { font-size: 13.5px; font-weight: 800; color: var(--text); }
 .charge__d { font-size: 11.5px; color: var(--muted); }
-.charge__n { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--accent-2); }
+.charge__n { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--accent); }
 
 /* bm-v1.145.0 — 오늘 광고 5회를 다 봤을 때의 대체 적립 경로 (하트 충전 시트)
  *  · 광고 줄이 잠겨도 막막하지 않게, 실제로 하트가 들어오는 길만 줄로 적습니다.
@@ -1646,7 +1649,7 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .altcharge__row:first-child { border-top: 0; }
 .altcharge__t { font-size: 12.5px; font-weight: 800; color: var(--text); flex: none; }
 .altcharge__d { font-size: 11px; color: var(--muted); flex: 1 1 130px; min-width: 0; line-height: 1.45; }
-.altcharge__n { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--accent-2); }
+.altcharge__n { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--accent); }
 .altcharge__f { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.45; }
 
 /* bm-v1.199.0 (Day 29) — 충전 시트 '오늘 남은 무료 적립 N회 · 쿨타임' 한 줄
@@ -1678,7 +1681,7 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .spendrow:active { transform: scale(0.985); }
 .spendrow__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .spendrow__t { font-size: 13px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
-.spendrow__n { margin-left: 4px; font-size: 12.5px; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.spendrow__n { margin-left: 4px; font-size: 12.5px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .spendrow__d { font-size: 11px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
 .spendrow__go { flex: none; font-size: 11.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
 
@@ -7200,7 +7203,7 @@ body {
   background: var(--accent-soft); color: var(--accent);
   font-size: 9.5px; font-weight: 900; letter-spacing: 0;
 }
-.sc__guide i { font-style: normal; color: var(--muted); opacity: 0.6; font-size: 11px; }
+.sc__guide i { font-style: normal; color: var(--muted); font-size: 11px; }
 
 /* 미리보기 — 시트에서 가장 먼저 보이는 카드 */
 .sc__preview {
@@ -7271,7 +7274,7 @@ body {
 }
 .sc__shotxt { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
 .sc__shotxt b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.35px; line-height: 1.2; }
-.sc__shotxt small { font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -0.1px; }
+.sc__shotxt small { font-size: 10.5px; font-weight: 600; color: var(--text-2); letter-spacing: -0.1px; }   /* bm-v1.218.0 (Day 34) — 어두운 테마 강조 틴트(#222a1c) 위 4.37 → 9 */
 .sc__shotxt small[hidden] { display: none; }
 .sc__shotdel {
   flex: none; width: 74px;
@@ -7323,7 +7326,7 @@ body {
 .sc__design:active { transform: scale(0.975); }
 .sc__design b { font-size: 12px; font-weight: 800; letter-spacing: -0.35px; margin-top: 6px; }
 .sc__design span {
-  font-size: 9.5px; font-weight: 600; color: var(--muted);
+  font-size: 9.5px; font-weight: 600; color: var(--text-2);
   line-height: 1.3; letter-spacing: -0.15px;
 }
 .sc__design.is-on {
@@ -8238,18 +8241,19 @@ body {
 .rkgroup { display: grid; gap: 8px; }
 .rkhead { display: flex; align-items: baseline; gap: 7px; }
 .rkhead b { font-size: 12.6px; font-weight: 900; color: var(--text); }
-.rkhead span { font-size: 10.8px; font-weight: 700; color: var(--muted); }
+.rkhead span { font-size: 10.8px; font-weight: 700; color: rgba(247,255,223,0.72); }   /* bm-v1.218.0 (Day 34) — 어두운 선택창 고정 밝은 색 */
 .rkparts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .rkpart {
   position: relative; display: grid; justify-items: center; gap: 4px;
   padding: 9px 4px 7px; min-height: 76px;
-  border-radius: 13px; border: 1px solid var(--line); background: var(--card);
-  font: inherit; color: var(--text); cursor: pointer;
+  /* bm-v1.218.0 (Day 34) — 늘 어두운 선택창(.rkpick) 안 카드: 밝은 테마의 --card(흰색)·--text 대신 고정 어두운 카드·밝은 글자 */
+  border-radius: 13px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.055);
+  font: inherit; color: #f2f6f3; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .rkpart:active { transform: scale(0.97); }
 .rkpart.is-on { border-color: var(--accent); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent) inset; }
-.rkpart.is-lock { opacity: 0.86; }
+.rkpart.is-lock { }   /* bm-v1.218.0 (Day 34) — 0.86 흐림 제거: 잠금은 🔒·점선 테두리로 구분, 글자 대비 유지 */
 .rkpart__sw {
   width: 22px; height: 22px; border-radius: 50%;
   background: var(--c, #333); border: 1px solid rgba(255,255,255,0.22);
@@ -8260,9 +8264,9 @@ body {
   font-size: 9.4px; font-weight: 800; line-height: 1.15; letter-spacing: -0.2px;
   text-align: center; word-break: keep-all;
 }
-.rkpart__p { font-size: 9.2px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rkpart__p.is-cost { color: var(--accent); }
-.rkpart__lock { position: absolute; top: 4px; right: 4px; font-size: 8px; opacity: 0.75; }
+.rkpart__p { font-size: 9.2px; font-weight: 800; color: rgba(247,255,223,0.74); font-variant-numeric: tabular-nums; }
+.rkpart__p.is-cost { color: #c6f24e; }
+.rkpart__lock { position: absolute; top: 4px; right: 4px; font-size: 8px; }
 .rkactions { display: flex; gap: 8px; }
 .rkactions .btn { min-height: 42px; }
 /* bm-v1.89.0 — 폰 바탕화면(안드로이드 라이브 배경화면) 설정 줄 */
@@ -8334,8 +8338,8 @@ body {
 .rkplay__ico { flex: none; font-size: 20px; line-height: 1; }
 .rkplay__txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
 .rkplay__lbl { font-size: 14.5px; font-weight: 900; }
-.rkplay__sub { font-size: 11.5px; font-weight: 700; color: rgba(4,34,15,0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rkplay__car { flex: none; font-size: 20px; font-weight: 900; color: rgba(4,34,15,0.55); }
+.rkplay__sub { font-size: 11.5px; font-weight: 700; color: rgba(4,34,15,0.86); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkplay__car { flex: none; font-size: 20px; font-weight: 900; color: rgba(4,34,15,0.86); }
 .rkplay__go:active { transform: scale(0.98); }
 .rkplay__hint { margin: 6px 2px 0; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
 
@@ -8446,7 +8450,7 @@ body {
 .sc__vsum { margin: 0 2px 2px; }
 .sc__videoban { margin-top: 8px; }
 .sc__videoban .sc__smashtx b i {
-  background: var(--accent); color: #08130a;
+  background: var(--accent); color: var(--accent-ink);
 }
 .sc__smashart .rksvg { width: 100%; height: 100%; display: block; }
 .sc__smashtx { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -8454,7 +8458,7 @@ body {
 .sc__smashtx b i {
   font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: 0.8px;
   margin-left: 4px; padding: 2px 5px; border-radius: 5px;
-  background: var(--accent); color: #08130a; vertical-align: 1px;
+  background: var(--accent); color: var(--accent-ink); vertical-align: 1px;   /* bm-v1.218.0 (Day 34) — 밝은 테마 --accent(짙은 초록) 위 흰 글씨 5.4:1 */
 }
 .sc__smashtx small { font-size: 10.6px; font-weight: 600; color: var(--muted); line-height: 1.3; }
 .sc__smashsw {
@@ -8680,7 +8684,7 @@ body {
   box-shadow: 0 2px 10px rgba(0,0,0,0.4);
 }
 .rk3d__sound:active { transform: scale(0.94); }
-.rk3d__sound.is-off { color: rgba(247,255,223,0.5); background: rgba(8,14,12,0.42); }
+.rk3d__sound.is-off { color: rgba(247,255,223,0.78); background: rgba(8,14,12,0.42); }
 .rk3d__hint {
   margin: -6px 12px 10px; text-align: center;
   font-size: 10.6px; font-weight: 700; color: rgba(247,255,223,0.62);
@@ -8787,13 +8791,14 @@ body {
 }
 .rk3d__tab:active { transform: scale(0.96); }
 .rk3d__tab.is-on {
-  background: var(--accent); border-color: var(--accent); color: #08130a;
+  /* bm-v1.218.0 (Day 34) — 늘 어두운 선택창(.rkpick) 안: 밝은 테마의 --accent(짙은 초록)가 아니라 고정 라임 */
+  background: #c6f24e; border-color: #c6f24e; color: #08130a;
 }
 .rkgroup[hidden] { display: none; }
-.rkgroup.is-active .rkhead b { color: var(--accent); }
+.rkgroup.is-active .rkhead b { color: #c6f24e; }
 .rkhead__now {
   margin-left: auto; font-style: normal; font-size: 9.6px; font-weight: 900;
-  color: #08130a; background: var(--accent); padding: 2px 7px; border-radius: 999px;
+  color: #08130a; background: #c6f24e; padding: 2px 7px; border-radius: 999px;
 }
 
 /* ============================================================
@@ -8878,7 +8883,7 @@ body {
 }
 .rkbody__chip:active { transform: scale(0.98); }
 .rkbody__chip b { font-size: 11.4px; font-weight: 900; letter-spacing: -0.2px; white-space: nowrap; }
-.rkbody__chip span { grid-column: 2; font-size: 9.2px; font-weight: 700; color: rgba(247,255,223,0.52); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rkbody__chip span { grid-column: 2; font-size: 9.2px; font-weight: 700; color: rgba(247,255,223,0.74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rkbody__sw {
   grid-row: 1 / span 2; width: 8px; align-self: stretch; border-radius: 4px;
   background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 40%, #10161a));
@@ -8888,12 +8893,12 @@ body {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
   box-shadow: 0 0 0 1px var(--accent) inset;
 }
-.rkbody__chip.is-lock { opacity: 0.74; }
+.rkbody__chip.is-lock { }   /* bm-v1.218.0 (Day 34) — 흐림 제거(대비 유지), 잠금은 🔒 표시로 */
 .rkbody__chip .rkrar { position: absolute; top: 5px; right: 6px; }
 
 /* 등급 — 일반(회색) · 레어(블루) · 에픽(퍼플) · 레전드(골드) */
-.rkpart, .rkbody__chip, .rkrar { --rar: #9aa6b0; --rar-glow: rgba(154,166,176,0.0); }
-.is-r-common { --rar: #9aa6b0; --rar-glow: rgba(154,166,176,0.35); }
+.rkpart, .rkbody__chip, .rkrar { --rar: #a9b6c0; --rar-glow: rgba(154,166,176,0.0); }   /* bm-v1.218.0 (Day 34) — 어두운 칩 위 '일반' 등급 4.39 → 5.5 */
+.is-r-common { --rar: #a9b6c0; --rar-glow: rgba(154,166,176,0.35); }
 .is-r-rare { --rar: #4aa3ff; --rar-glow: rgba(74,163,255,0.55); }
 .is-r-epic { --rar: #a678ff; --rar-glow: rgba(166,120,255,0.6); }
 .is-r-legend { --rar: #f2c14e; --rar-glow: rgba(242,193,78,0.75); }
@@ -8901,7 +8906,7 @@ body {
 .rkparts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .rkpart {
   min-height: 92px; padding: 9px 6px 7px;
-  border-color: color-mix(in srgb, var(--rar) 40%, var(--line));
+  border-color: color-mix(in srgb, var(--rar) 40%, rgba(255,255,255,0.14));
 }
 .rkpart.is-on {
   border-color: var(--rar);
@@ -8911,7 +8916,7 @@ body {
 .is-r-legend { box-shadow: 0 0 14px var(--rar-glow); }
 .rkpart__d {
   font-style: normal; font-size: 8.6px; font-weight: 700; line-height: 1.2;
-  color: var(--muted); text-align: center; word-break: keep-all;
+  color: rgba(247,255,223,0.74); text-align: center; word-break: keep-all;
 }
 .rkrar {
   position: static; font-style: normal; text-decoration: none;
@@ -8964,7 +8969,7 @@ body {
 .rkage--nodate .rkage__dot { background: var(--muted); box-shadow: none; }
 .rkage__fix {
   flex: none; min-height: 40px; padding: 0 13px; border-radius: 13px;
-  border: 1px solid var(--accent); background: var(--accent); color: #08130a;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
   font: inherit; font-size: 10.8px; font-weight: 900; cursor: pointer; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
@@ -9154,10 +9159,10 @@ body {
 }
 .rkhearts__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .rkhearts__top b { font-size: 13px; font-weight: 900; color: var(--text); }
-.rkhearts__top b i { font-style: normal; color: #ff7a8c; font-variant-numeric: tabular-nums; }
+.rkhearts__top b i { font-style: normal; color: var(--heart-ink); font-variant-numeric: tabular-nums; }
 .rkhearts__top span { font-size: 10.4px; font-weight: 800; color: var(--muted); }
 .rkhearts__line { margin: 0; font-size: 11.4px; font-weight: 700; color: var(--text-2); }
-.rkhearts__line b { color: #ff7a8c; font-variant-numeric: tabular-nums; }
+.rkhearts__line b { color: var(--heart-ink); font-variant-numeric: tabular-nums; }
 .rkhearts__line small { color: var(--muted); font-weight: 700; }
 .rkhearts__acts { display: flex; gap: 6px; margin-top: 2px; }
 .rkhearts.is-admin { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
@@ -9179,7 +9184,7 @@ body {
 .rkstage__modes { padding: 2px; gap: 1px; }
 .rkstage__m { padding: 0 6px; font-size: 9.8px; min-height: 26px; }
 .rkstage__go { padding: 0 5px; font-size: 10px; }
-.rkbody__chip .rkpart__lock { top: 2px; right: 3px; font-size: 7.5px; opacity: 0.85; }
+.rkbody__chip .rkpart__lock { top: 2px; right: 3px; font-size: 7.5px; }
 .rkbody__chip .rkrar { margin-right: 9px; }
 
 /* ============================================================
@@ -9248,7 +9253,7 @@ body {
   font-style: normal; font-size: 7.8px; font-weight: 900; color: #ffb0bf; line-height: 1;
 }
 .rkhearts__ad {
-  margin: 0; font-size: 10.8px; font-weight: 900; color: #ff9fb0;
+  margin: 0; font-size: 10.8px; font-weight: 900; color: var(--heart-ink);
   font-variant-numeric: tabular-nums;
 }
 /* bm-v1.112.0 — 충전 시트의 '하트 N개 부족 · 광고 M번 보면 바로 해금 (오늘 K/5회 남음)' */
@@ -9256,7 +9261,7 @@ body {
   margin: 6px 0 2px; padding: 7px 10px; border-radius: 12px;
   background: color-mix(in srgb, #ff7a8c 14%, transparent);
   border: 1px dashed color-mix(in srgb, #ff7a8c 42%, transparent);
-  font-size: 11.2px; font-weight: 900; color: #ffb0bf; line-height: 1.42;
+  font-size: 11.2px; font-weight: 900; color: var(--heart-ink); line-height: 1.42;
 }
 
 /* 오늘 남은 광고 횟수 한 줄 — MY 하트 카드 · 공용 충전 시트 */
@@ -9327,14 +9332,14 @@ button.post__rk:active { transform: scale(0.94); }
 .rkset__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .rkset__h { font-size: 13.6px; font-weight: 900; letter-spacing: -0.3px; color: var(--text); }
 .rkset.is-on .rkset__h {
-  color: color-mix(in srgb, var(--sc, #c6f24e) 70%, #ffffff);
+  color: color-mix(in srgb, var(--sc, #c6f24e) 70%, var(--text));
   text-shadow: 0 0 12px color-mix(in srgb, var(--sc, #c6f24e) 38%, transparent);
 }
 .rkset__tg {
   flex: none; max-width: 46%; text-align: right;
   font-size: 10.2px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
   background: color-mix(in srgb, var(--sc, #c6f24e) 15%, transparent);
-  color: color-mix(in srgb, var(--sc, #c6f24e) 78%, #ffffff);
+  color: color-mix(in srgb, var(--sc, #c6f24e) 78%, var(--text));
 }
 .rkset__d { margin: 5px 0 8px; font-size: 11.4px; font-weight: 600; color: var(--text-2); line-height: 1.45; word-break: keep-all; }
 .rkset__bar { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
@@ -9347,10 +9352,10 @@ button.post__rk:active { transform: scale(0.94); }
   display: flex; justify-content: space-between; gap: 8px;
   margin: 5px 0 7px; font-size: 10.6px; font-weight: 800; color: var(--muted);
 }
-.rkset__cnt { color: color-mix(in srgb, var(--sc, #c6f24e) 52%, var(--muted)); }
+.rkset__cnt { color: color-mix(in srgb, var(--sc, #c6f24e) 52%, var(--text-2)); }
 /* 2026-11-30 — 세트 완성까지 남은 하트 안내 */
-.rkset__hp { color: color-mix(in srgb, #ff8ea8 40%, var(--muted)); }
-.rkset__hp b { font-weight: 900; color: color-mix(in srgb, #ffb3c4 62%, var(--text)); }
+.rkset__hp { color: color-mix(in srgb, var(--heart-ink) 60%, var(--text-2)); }
+.rkset__hp b { font-weight: 900; color: var(--heart-ink); }
 .rkset__need { display: flex; flex-wrap: wrap; gap: 4px; }
 .rkset__chip {
   display: inline-flex; align-items: center; gap: 3px;
@@ -9358,9 +9363,9 @@ button.post__rk:active { transform: scale(0.94); }
   font-size: 10.2px; font-weight: 800; color: var(--muted);
   background: rgba(255,255,255,0.04);
 }
-.rkset__chip i { font-style: normal; opacity: 0.65; }
+.rkset__chip i { font-style: normal; }
 .rkset__chip.is-got {
-  color: color-mix(in srgb, var(--sc, #c6f24e) 68%, #ffffff);
+  color: color-mix(in srgb, var(--sc, #c6f24e) 68%, var(--text));
   border-color: color-mix(in srgb, var(--sc, #c6f24e) 38%, var(--line));
   background: color-mix(in srgb, var(--sc, #c6f24e) 11%, transparent);
 }
@@ -9373,7 +9378,7 @@ button.post__rk:active { transform: scale(0.94); }
 .rkset__book summary::-webkit-details-marker { display: none; }
 .rkset__book summary::after { content: ' ▾'; opacity: 0.55; }
 .rkset__book[open] summary::after { content: ' ▴'; }
-.rkset__book summary b { font-weight: 900; color: color-mix(in srgb, var(--sc, #c6f24e) 62%, #ffffff); }
+.rkset__book summary b { font-weight: 900; color: color-mix(in srgb, var(--sc, #c6f24e) 62%, var(--text)); }
 .rkset__list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
 .rkset__row {
   display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px;
@@ -9384,21 +9389,21 @@ button.post__rk:active { transform: scale(0.94); }
   border-color: color-mix(in srgb, var(--sc, #c6f24e) 28%, transparent);
   background: color-mix(in srgb, var(--sc, #c6f24e) 7%, transparent);
 }
-.rkset__row.is-secret { opacity: 0.7; border-style: dashed; border-color: var(--line); }
+.rkset__row.is-secret { border-style: dashed; border-color: var(--line); }
 /* bm-v1.106.0 — 일반 유저 '왜 ⚡ 버튼이 없지?' 한 줄 안내(못 연 파츠 · 발견 전 히든) */
 .rkset__why {
   grid-column: 1 / -1;
   display: block; margin-top: 2px;
   font-size: 10.2px; font-weight: 800; letter-spacing: -0.1px; line-height: 1.4;
-  color: color-mix(in srgb, var(--sc, #c6f24e) 42%, var(--muted));
+  color: color-mix(in srgb, var(--sc, #c6f24e) 42%, var(--text-2));
   word-break: keep-all;
 }
-.rkset__why.is-dim { font-weight: 700; opacity: 0.86; color: var(--muted); }
+.rkset__why.is-dim { font-weight: 700; color: var(--muted); }
 .rkset__row.is-secret .rkset__why { grid-column: 1 / -1; }
 .rkset__n { font-size: 11.4px; font-weight: 900; color: var(--text); letter-spacing: -0.2px; }
 .rkset__t { font-size: 10.4px; font-weight: 700; color: var(--muted); align-self: center; }
-.rkset__s { font-size: 10.2px; font-weight: 900; color: color-mix(in srgb, var(--sc, #c6f24e) 58%, var(--muted)); align-self: center; white-space: nowrap; }
-.rkset__c { grid-column: 1 / -1; font-style: normal; font-size: 9.8px; font-weight: 700; color: var(--muted); opacity: 0.82; word-break: keep-all; }
+.rkset__s { font-size: 10.2px; font-weight: 900; color: color-mix(in srgb, var(--sc, #c6f24e) 58%, var(--text-2)); align-self: center; white-space: nowrap; }
+.rkset__c { grid-column: 1 / -1; font-style: normal; font-size: 9.8px; font-weight: 700; color: var(--muted); word-break: keep-all; }
 
 /* bm-v1.96.0 — 히든 조합 근접(2/4) 안내 · 남은 조건 칩(누르면 그 탭으로) */
 .rkset__near {
@@ -9408,7 +9413,7 @@ button.post__rk:active { transform: scale(0.94); }
 }
 .rkset__near b {
   display: block; font-size: 11.6px; font-weight: 900; letter-spacing: -0.2px;
-  color: color-mix(in srgb, var(--sc, #c6f24e) 70%, #ffffff);
+  color: color-mix(in srgb, var(--sc, #c6f24e) 70%, var(--text));
 }
 .rkset__near p {
   margin: 3px 0 6px; font-size: 10.4px; font-weight: 800; color: var(--text-2);
@@ -9438,7 +9443,7 @@ button.rkset__chip:active { transform: scale(0.97); }
   display: flex; align-items: center; justify-content: center; gap: 4px;
   border-radius: 10px; border: 1px solid color-mix(in srgb, var(--sc, #c6f24e) 52%, transparent);
   background: color-mix(in srgb, var(--sc, #c6f24e) 16%, transparent);
-  color: color-mix(in srgb, var(--sc, #c6f24e) 78%, #ffffff);
+  color: color-mix(in srgb, var(--sc, #c6f24e) 78%, var(--text));
   font: inherit; font-size: 11.2px; font-weight: 900; letter-spacing: -0.2px;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
@@ -9446,8 +9451,7 @@ button.rkset__chip:active { transform: scale(0.97); }
 .rkset__on {
   grid-column: 1 / -1; margin-top: 4px;
   font-style: normal; font-size: 10.2px; font-weight: 900;
-  color: color-mix(in srgb, var(--sc, #c6f24e) 60%, var(--muted));
-  opacity: 0.9;
+  color: color-mix(in srgb, var(--sc, #c6f24e) 60%, var(--text-2));
 }
 
 /* ============================================================
@@ -10316,7 +10320,7 @@ html, body {
 .lfly__addr {
   position: absolute; left: 14px; bottom: 12px;
   font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
-  color: #9a835f;
+  color: #6f5b37;   /* bm-v1.218.0 (Day 34) — 크림 봉투 위 6.1:1 (#9a835f 는 3.4) */
 }
 .lfly__envseal {
   position: absolute; left: 50%; top: 52px;
@@ -10390,7 +10394,7 @@ html, body {
 .lfly__kicker {
   margin: 2px 46px 0 46px;
   font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
-  color: #9a835f;
+  color: #6f5b37;
 }
 .lfly__head { display: flex; align-items: center; gap: 11px; margin-top: 26px; }
 .lfly__av { flex: none; }
@@ -10411,7 +10415,7 @@ html, body {
   letter-spacing: -0.6px; color: #1d7a54;
   font-variant-numeric: tabular-nums;
 }
-.lfly__fit span { font-size: 9.5px; font-weight: 700; color: #9a835f; }
+.lfly__fit span { font-size: 9.5px; font-weight: 700; color: #6f5b37; }
 .lfly__when {
   display: flex; align-items: flex-start; gap: 5px;
   margin-top: 11px;
@@ -10431,11 +10435,11 @@ html, body {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-.lfly__note.is-empty { color: #8b7c63; font-size: 13px; }
+.lfly__note.is-empty { color: #6b5c47; font-size: 13px; }
 .lfly__cost {
   display: flex; align-items: flex-start; gap: 5px;
   margin-top: 10px;
-  font-size: 11px; line-height: 1.45; color: #8b7c63;
+  font-size: 11px; line-height: 1.45; color: #6b5c47;   /* bm-v1.218.0 (Day 34) — 6.1:1 (#8b7c63 는 3.6) */
 }
 .lfly__cost svg { flex: none; width: 12px; height: 12px; margin-top: 1px; color: #b3492f; }
 .lfly__more {
@@ -10461,7 +10465,7 @@ html, body {
   color: #6d6150;
 }
 .lfly__paper .btn--primary {
-  background: linear-gradient(180deg, #2f9a6e, #1d7a54);
+  background: linear-gradient(180deg, #237a58, #176647);   /* bm-v1.218.0 (Day 34) — 흰 글씨 5.3:1 이상 (#2f9a6e 는 3.5) */
   border-color: transparent;
   color: #fff;
   box-shadow: 0 6px 14px rgba(29, 122, 84, 0.26);
@@ -10477,7 +10481,7 @@ html, body {
   font-size: 12px; font-weight: 800; color: #6d6150;
 }
 .lfly__later:active { background: rgba(58, 48, 37, 0.06); }
-.lfly__later-sub { font-size: 10.5px; font-weight: 600; color: #9a835f; }
+.lfly__later-sub { font-size: 10.5px; font-weight: 600; color: #6f5b37; }
 
 /* 편지지 안의 작은 표시(급수·성별)는 종이 위에서 읽히는 색으로 */
 .lfly__paper .pill { font-size: 10px; }
@@ -10925,11 +10929,11 @@ html, body {
  *   (글자 크기는 기존 9.2px 그대로 두고 색만 살짝 세워 '가격'과 구분) */
 .rkpart__pv { font-style: normal; font-weight: 700; color: var(--muted); }
 .rkpart.is-try {
-  border-color: color-mix(in srgb, var(--accent) 62%, var(--rar));
+  border-color: color-mix(in srgb, #c6f24e 62%, var(--rar));
   border-style: dashed;
-  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  background: color-mix(in srgb, #c6f24e 10%, rgba(255,255,255,0.055));
 }
-.rkpart.is-ask .rkpart__pv, .rkpart.is-try .rkpart__pv { color: var(--accent); font-weight: 900; }
+.rkpart.is-ask .rkpart__pv, .rkpart.is-try .rkpart__pv { color: #c6f24e; font-weight: 900; }
 
 /* 탭 안내 한 줄 — 잠긴 칸이 있는 탭에서만
  *  · 이 안내는 3D 옆의 어두운 선택창(.rkpick) 안에 놓이므로, 카드용 글자색(var(--text))이
@@ -11314,6 +11318,9 @@ html, body {
   color: color-mix(in srgb, currentColor 68%, transparent);
 }
 .rkfilter__c.is-on i { color: inherit; }
+/* bm-v1.218.0 (Day 34) — 등급 거르기 칩은 늘 어두운 선택창(.rkpick) 안: 밝은 테마의 --text-2(짙은 글자) 대신 고정 밝은 색 */
+.rkpick .rkfilter__c { border-color: rgba(255,255,255,0.16); color: rgba(247,255,223,0.82); }
+.rkpick .rkfilter__c.is-on { border-color: rgba(147,197,253,0.65); background: rgba(59,130,246,0.22); color: #dbeafe; }
 
 @media (max-width: 350px) {
   .recruit__far { font-size: 11px; }
@@ -11347,9 +11354,9 @@ html, body {
 [data-theme="th_sakura"] .rkage__s { color: var(--muted); }
 
 /* ② 잠긴 바디 칩도 파츠 칩과 같은 '미리보기' 표시를 씁니다 */
-.rkbody__chip .rkpart__pv { color: rgba(247,255,223,0.62); }
+.rkbody__chip .rkpart__pv { color: rgba(247,255,223,0.74); }
 .rkbody__chip.is-ask .rkpart__pv,
-.rkbody__chip.is-try .rkpart__pv { color: var(--accent); font-weight: 900; }
+.rkbody__chip.is-try .rkpart__pv { color: #c6f24e; font-weight: 900; }
 .rkbody__chip.is-try {
   border-color: color-mix(in srgb, var(--accent) 62%, var(--rar));
   border-style: dashed;
@@ -11773,3 +11780,49 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
   font-size: 11.2px; font-weight: 700; color: var(--text-2); line-height: 1.5;
 }
 .prefrow__note .linkbtn { font-size: 11.2px; font-weight: 800; }
+
+
+/* ============================================================
+ * bm-v1.218.0 — Day 34 코딩 팁: 명암 대비(Color Contrast) · 테마 분리
+ *  · 늘 어두운 3D 스튜디오(.rk3d)·선택창(.rkpick) 안의 글자는 테마 변수 대신
+ *    고정 밝은 색으로 분리 (라이트 테마에서 --text-2·--muted·--accent 가 짙어져 묻히던 문제).
+ *  · 밝은 테마(--muted·--warn·--heart-ink)는 흰/연회색 카드에서 WCAG 4.5:1 이상으로 보정.
+ *  · h2(밝은 카드) 위 등급 배지는 밝은 테마에서 진한 색으로.
+ * ============================================================ */
+[data-theme="th_def"] .rkhero__b .rkrar--common,
+[data-theme="th_sakura"] .rkhero__b .rkrar--common { --rar: #54606a; }
+[data-theme="th_def"] .rkhero__b .rkrar--rare,
+[data-theme="th_sakura"] .rkhero__b .rkrar--rare { --rar: #1a5fb4; }
+[data-theme="th_def"] .rkhero__b .rkrar--epic,
+[data-theme="th_sakura"] .rkhero__b .rkrar--epic { --rar: #6a3fc4; }
+[data-theme="th_def"] .rkhero__b .rkrar--legend,
+[data-theme="th_sakura"] .rkhero__b .rkrar--legend { --rar: #6f4e00; }
+[data-theme="th_def"] .rkset.is-on .rkset__h,
+[data-theme="th_sakura"] .rkset.is-on .rkset__h,
+[data-theme="th_def"] .rkset__tg,
+[data-theme="th_sakura"] .rkset__tg,
+[data-theme="th_def"] .rkset__chip.is-got,
+[data-theme="th_sakura"] .rkset__chip.is-got,
+[data-theme="th_def"] .rkset__book summary b,
+[data-theme="th_sakura"] .rkset__book summary b,
+[data-theme="th_def"] .rkset__near b,
+[data-theme="th_sakura"] .rkset__near b,
+[data-theme="th_def"] .rkset__apply,
+[data-theme="th_sakura"] .rkset__apply {
+  color: color-mix(in srgb, var(--sc, #c6f24e) 45%, var(--text));
+}
+[data-theme="th_def"] .rkset__cnt,
+[data-theme="th_sakura"] .rkset__cnt { color: color-mix(in srgb, var(--sc, #c6f24e) 40%, var(--text-2)); }
+[data-theme="th_def"] .rkset__s,
+[data-theme="th_sakura"] .rkset__s { color: color-mix(in srgb, var(--sc, #c6f24e) 42%, var(--text-2)); }
+[data-theme="th_def"] .rkset__why,
+[data-theme="th_sakura"] .rkset__why { color: color-mix(in srgb, var(--sc, #c6f24e) 32%, var(--text-2)); }
+[data-theme="th_def"] .rkset__on,
+[data-theme="th_sakura"] .rkset__on { color: color-mix(in srgb, var(--sc, #c6f24e) 42%, var(--text-2)); }
+[data-theme="th_def"] .sc__notice,
+[data-theme="th_sakura"] .sc__notice { color: #8a5e00; }   /* bm-v1.218.0 (Day 34) — 안내 배경(#f3ede0) 위 4.89:1 (#9a6a00 는 4.06) */
+.rkpart .rkpart__pv,
+.rkpart .rkpart__p,
+.rkpart .rkpart__d { color: rgba(247,255,223,0.74); }   /* bm-v1.218.0 (Day 34) — 어두운 .rkpart 위 고정 밝은 보조 글자 */
+.rkpart .rkpart__p.is-cost { color: #c6f24e; }
+.rkpart.is-ask .rkpart__pv, .rkpart.is-try .rkpart__pv { color: #c6f24e; font-weight: 900; }

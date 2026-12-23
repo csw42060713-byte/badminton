@@ -1561,6 +1561,22 @@
  *      bm-v1.214.0(105품목·크림슨 윙) · bm-v1.212.0 체육관 지도 지난 모집 접힘.
  *   ⑥ 버전: sw bm-v1.216.0 · app/push v1.216.0 · 3D REV 1.216.0 · styles.css?v=20261222-4 · TWA 1.216.0(211) · ?nocache=216.
  *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261222-4). */
+/* bm-v1.218.0 (2026-12-23 09:00 · Day 34 명암 대비 전수 점검 · 크림슨 타월 그립 106품목)
+ *   ① Day 34 코딩 팁 — 명암 대비(Color Contrast) · 테마 분리 (라이트·다크 × 390×844·320×568 실측)
+ *      · 늘 어두운 3D 스튜디오(.rk3d)·선택창(.rkpick) 안 글자는 테마 변수 대신 고정 밝은 색:
+ *        .rkpart 카드(밝은 테마에서 흰 카드로 떠 흰 글씨가 묻히던 것) · .rk3d__tab.is-on · .rkhead b/now · .rkpart__p/__pv/__d ·
+ *        .rkgroup.is-active .rkhead b · .rkbody__chip span · .rkfilter__c · .rk3d__sound.is-off 등.
+ *      · 흐림(opacity)으로 4.5:1 아래로 내려가던 잠금·비밀 표시(P.86·.74·.75·.7·.65·.82·.6)를 걷고 고정 밝은 색으로.
+ *      · 라이트 테마(--muted #74867e → #596b64, 사쿠라 #a1708c → #84506a) · --heart-ink(#b3284a) · .sc__notice(#8a5e00)
+ *        · --accent-2 숫자 → var(--accent) · rkset 색 섞기(#fff → var(--text)) · .rkhero 등급 배지.
+ *      · letterfly 종이 위 보조 글자(#9a835f→#6f5b37 · #8b7c63→#6b5c47) · 수락 버튼 그라데이션(#237a58→#176647) ·
+ *        .rkplay__sub/.rkplay__car 알파 0.86 · .sc__shotxt small/.sc__design span → var(--text-2).
+ *   ② 커스텀 라켓 새 그립 '크림슨 타월(crimson_towel)' 2❤ 레어 — 딥 크림슨 #8e1e23 · weave towel.
+ *      코발트 타월과 대칭. 2D 미니 라켓(SVG)·공유/영상 카드(같은 drawRacket)·3D 쇼룸·폰 바탕화면 Java 두 벌 반영.
+ *      파츠 102 + 바디 4 = 106품목(크림슨 타월 5종 세트 완성), supabase/heart-rpc-v1.218-all.sql 도 106품목과 1:1.
+ *   ③ 보존: bm-v1.217.0(12/22 저녁 점검 3건) · bm-v1.216.0(.rkmore 밝은 대비 #f2ffe0 등) 이하 전부.
+ *   ④ 버전: sw bm-v1.218.0 · app/push v1.218.0 · 3D REV 1.218.0 · styles.css?v=20261223-1 · TWA 1.218.0(213) · ?nocache=218.
+ *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261223-1). */
 /* bm-v1.217.0 (2026-12-22 19:30 · 12/22 저녁 동호인 사용성 점검 3건 — preview-1222-1800.diff)
  *   ① 주간·월간 상세 리포트 → '주간' 탭
  *      · 기간 계산(최근 7일 12/16~12/22 vs 직전 7일 12/9~12/15)은 그대로 두고 문구를 '최근 7일'·'직전 7일'·'다음 7일'로 통일.
@@ -1575,7 +1591,7 @@
  *      1:1 매칭 대화 서랍 일치 · 체험 코치 안내 · AI 코칭 2종) · bm-v1.215.0 이하 전부.
  *   ⑤ 버전: sw bm-v1.217.0 · app/push v1.217.0 · 3D REV 1.217.0 · styles.css?v=20261222-5 · TWA 1.217.0(212) · ?nocache=217.
  *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261222-5). */
-var VERSION = 'bm-v1.217.0';
+var VERSION = 'bm-v1.218.0';
 var SHELL = [
   './',
   './index.html',

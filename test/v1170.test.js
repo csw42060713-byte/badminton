@@ -72,10 +72,10 @@
     var RC = BM.racketcustom;
     var total = 0;
     Object.keys(RC.PARTS).forEach(function (k) { total += RC.PARTS[k].items.length; });
-    eq(total, 101, '파츠 92종(모션 5 포함)');
+    eq(total, 102, '파츠 92종(모션 5 포함)');
     eq(Object.keys(RC.BODIES).length, 4, '바디 4종');
     eq(RC.MOTIONS.length, 5, '모션 5종');
-    eq(total + Object.keys(RC.BODIES).length, 105, '앱 96품목');
+    eq(total + Object.keys(RC.BODIES).length, 106, '앱 96품목');
   });
 
   test('v1.170 2D: 미니 라켓(SVG)이 포레스트 카본을 숲빛 무광으로 그린다', function () {
@@ -127,9 +127,9 @@
   test('v1.170 SQL: heart-rpc-v1.170-all.sql — 앱 가격표 95품목과 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
-    includes(sql, 'heart-rpc-v1.214-all.sql — bm-v1.214.0', '파일 머리');
-    includes(sql, '105품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
+    includes(sql, 'heart-rpc-v1.218-all.sql — bm-v1.218.0', '파일 머리');
+    includes(sql, '106품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -151,8 +151,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 105, '앱 96품목');
-    eq(Object.keys(db).length, 105, '서버 96품목');
+    eq(Object.keys(app).length, 106, '앱 96품목');
+    eq(Object.keys(db).length, 106, '서버 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -280,14 +280,14 @@
    * ========================================================= */
 
   test('v1.170 버전: sw · app · push · 3D rev · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.217.0'", '서비스워커 버전');
-    includes(readRoot('app.js'), "version: 'v1.217.0'", '앱 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.217.0'", '푸시 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.217.0'", '3D 모듈 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.218.0'", '서비스워커 버전');
+    includes(readRoot('app.js'), "version: 'v1.218.0'", '앱 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.218.0'", '푸시 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.218.0'", '3D 모듈 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.217.0', 'TWA 이름');
-    eq(twa.appVersion, '1.217.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 212, 'TWA 코드(직전 165 + 1)');
+    eq(twa.appVersionName, '1.218.0', 'TWA 이름');
+    eq(twa.appVersion, '1.218.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 213, 'TWA 코드(직전 165 + 1)');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1170.test.js', '테스트 목록');
   });

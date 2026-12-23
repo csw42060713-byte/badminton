@@ -235,6 +235,10 @@ public class TestWallpaperConfig {
         /* bm-v1.201.0 — 코발트 윙(102품목) */
         eqS(WallpaperConfig.nameOf("charm", "cobalt_wing"), "코발트 윙", "코발트 윙 이름");
         eq(WallpaperConfig.parse("{\"charm\":\"cobalt_wing\"}").charmColor, 0xFF1E4FA3, "코발트 윙 대표색");
+        /* bm-v1.218.0 — 크림슨 타월 그립(106품목) */
+        eqS(WallpaperConfig.nameOf("grip", "crimson_towel"), "크림슨 타월", "크림슨 타월 이름");
+        eq(WallpaperConfig.parse("{\"grip\":\"crimson_towel\"}").gripColor, 0xFF8E1E23, "크림슨 타월 대표색");
+        eqS(WallpaperConfig.weaveOf("crimson_towel"), "towel", "크림슨 타월 타월 결");
         /* bm-v1.214.0 — 크림슨 윙(105품목 · 크림슨 5종 세트) */
         eqS(WallpaperConfig.nameOf("charm", "crimson_wing"), "크림슨 윙", "크림슨 윙 이름");
         eq(WallpaperConfig.parse("{\"charm\":\"crimson_wing\"}").charmColor, 0xFF9E1F24, "크림슨 윙 대표색");
