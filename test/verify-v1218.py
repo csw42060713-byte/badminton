@@ -504,7 +504,7 @@ with sync_playwright() as p:
             lf = pg.evaluate(LFLY_INFO)
             check('%d B 새 편지지가 펼쳐진다' % W, lf.get('isOpen') is True and '콕집사' in lf.get('text', ''),
                   {'cls': lf.get('cls')})
-            for r in measure(pg, ['.lfly__kicker', '.lfly__cost', '.lfly__later-sub', '.lfly__acc']):
+            for r in measure(pg, ['.lfly__kicker', '.lfly__cost', '.lfly__later-sub', '.lfly__accept']):
                 check('%d B letterfly %s 대비 %.2f ≥ 4.5' % (W, r['sel'], r['ratio']), r['ratio'] >= 4.5, r)
             pg.evaluate("() => { try { BM.letterFly.close(); } catch (e) {} }")
             pg.wait_for_timeout(300)

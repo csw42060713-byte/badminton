@@ -47,6 +47,11 @@
    "detail": "{'sel': '.lfly__later-sub', 'text': '받은 요청 탭에서 언제든 다시 볼 수 있어요', 'fg': (111, 91, 55), 'bg': (246, 235, 213), 'ratio': 5.5}"
   },
   {
+   "name": "390 B letterfly .lfly__accept 대비 6.03 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__accept', 'text': '수락하고 대화 시작', 'fg': (255, 255, 255), 'bg': (29, 112, 79), 'ratio': 6.03}"
+  },
+  {
    "name": "390 C 그립 22종 · 맨 끝 crimson_towel(코발트 타월 다음)",
    "ok": true,
    "detail": "{'count': 22, 'last': 'crimson_towel', 'prev': 'cobalt_towel'}"
@@ -305,6 +310,11 @@
    "name": "320 B letterfly .lfly__later-sub 대비 5.46 ≥ 4.5",
    "ok": true,
    "detail": "{'sel': '.lfly__later-sub', 'text': '받은 요청 탭에서 언제든 다시 볼 수 있어요', 'fg': (111, 91, 55), 'bg': (245, 234, 213), 'ratio': 5.46}"
+  },
+  {
+   "name": "320 B letterfly .lfly__accept 대비 6.02 ≥ 4.5",
+   "ok": true,
+   "detail": "{'sel': '.lfly__accept', 'text': '수락하고 대화 시작', 'fg': (255, 255, 255), 'bg': (29, 112, 80), 'ratio': 6.02}"
   },
   {
    "name": "320 C 그립 22종 · 맨 끝 crimson_towel(코발트 타월 다음)",
