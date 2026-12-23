@@ -108,9 +108,9 @@
   test('v1.178 파츠: 앱 전체 98품목 (파츠 93 + 바디 4)', function () {
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (k) { parts += RC.PARTS[k].items.length; });
-    eq(parts, 101, '파츠 94종(모션 5 포함)');
+    eq(parts, 102, '파츠 94종(모션 5 포함)');
     eq(RC.MOTIONS.length, 5, '모션 5종 그대로');
-    eq(parts + Object.keys(RC.BODIES).length, 105, '앱 99품목');
+    eq(parts + Object.keys(RC.BODIES).length, 106, '앱 99품목');
   });
 
   test('v1.178 2D: 미니 라켓(SVG)이 에메랄드 방패 판·화이트 테두리·V자 날개 아크를 그린다', function () {
@@ -192,9 +192,9 @@
 
   test('v1.178 SQL: heart-rpc-v1.196-all.sql 이 앱 가격표 98품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
-    includes(sql, 'heart-rpc-v1.214-all.sql — bm-v1.214.0', '파일 머리');
-    includes(sql, '105품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
+    includes(sql, 'heart-rpc-v1.218-all.sql — bm-v1.218.0', '파일 머리');
+    includes(sql, '106품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -218,8 +218,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 105, '앱 99품목');
-    eq(Object.keys(db).length, 105, '서버 98품목');
+    eq(Object.keys(app).length, 106, '앱 99품목');
+    eq(Object.keys(db).length, 106, '서버 98품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -313,14 +313,14 @@
 
   test('v1.178 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.217.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.217.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.217.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.217.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-5', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.218.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.218.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.218.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.218.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261223-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.217.0', 'TWA 이름');
-    eq(twa.appVersionCode, 212, 'TWA 코드');
+    eq(twa.appVersionName, '1.218.0', 'TWA 이름');
+    eq(twa.appVersionCode, 213, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.189.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1213-0900.test.js', '테스트 목록');
   });

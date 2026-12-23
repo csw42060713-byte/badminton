@@ -65,17 +65,17 @@
     var ver = m[1];
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
 
-    eq(ver, '1.217.0', '이번 배포 버전');
+    eq(ver, '1.218.0', '이번 배포 버전');
     includes(readRoot('app.js'), "version: 'v" + ver + "'", 'app.js 화면 버전');
     includes(readRoot('js/push.js'), "version: 'v" + ver + "'", 'js/push.js 알림 버전');
     includes(readRoot('js/racket3d.js'), "var REV = '" + ver + "'", 'js/racket3d.js 3D 리비전');
     eq(styles.length, 1, 'index.html 스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261222-5', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261223-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, ver, 'TWA 버전 이름');
     eq(twa.appVersion, ver, 'TWA 버전');
-    eq(twa.appVersionCode, 212, 'TWA 버전 코드(직전 191 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.217.0', 'README 기록');
+    eq(twa.appVersionCode, 213, 'TWA 버전 코드(직전 191 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.218.0', 'README 기록');
     /* 서비스워커가 실제로 그 키를 설명하고, 프리캐시에 화면·스타일이 들어 있는지 */
     includes(sw, 'v=20261219-1', 'sw.js 캐시 키 설명');
     includes(sw, "'./styles.css'", '프리캐시 스타일');
@@ -201,11 +201,11 @@
   test('커스텀 파츠 100품목 — 앱(파츠 96 + 바디 4)과 서버 가격표가 1:1', function () {
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (slot) { parts += (RC.PARTS[slot].items || []).length; });
-    eq(parts, 101, '파츠 96');
+    eq(parts, 102, '파츠 96');
     eq(Object.keys(RC.BODIES).length, 4, '바디 4');
-    eq(parts + Object.keys(RC.BODIES).length, 105, '전체 100품목');
+    eq(parts + Object.keys(RC.BODIES).length, 106, '전체 100품목');
 
-    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
     var re = /when '([a-z]+):([a-z0-9_]+)'\s+then (\d+)/g;
     var db = {}, mm;
     while ((mm = re.exec(sql))) db[mm[1] + ':' + mm[2]] = Number(mm[3]);
@@ -214,8 +214,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 105, '앱 100품목');
-    eq(Object.keys(db).length, 105, '서버 100품목');
+    eq(Object.keys(app).length, 106, '앱 100품목');
+    eq(Object.keys(db).length, 106, '서버 100품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     eq(db['frame:cobalt_carbon'], 3, '서버 코발트 카본 3❤');
@@ -365,16 +365,16 @@
 
   test('v1.196 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.217.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.217.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.217.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.217.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-5', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.218.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.218.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.218.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.218.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261223-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.217.0', 'TWA 이름');
-    eq(twa.appVersion, '1.217.0', 'TWA 버전');
-    eq(twa.appVersionCode, 212, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.217.0', 'README');
+    eq(twa.appVersionName, '1.218.0', 'TWA 이름');
+    eq(twa.appVersion, '1.218.0', 'TWA 버전');
+    eq(twa.appVersionCode, 213, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.218.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1217-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

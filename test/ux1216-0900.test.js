@@ -248,26 +248,26 @@
 
   test('v1.192 라켓 집계: 99품목 중 기본 7개 · 코발트 타월을 열면 8개 · 남은 하트 합계', function () {
     var base = L.racketCollection(RC.blankCustom(), RC);
-    eq(base.total, 105, '앱 100품목');
+    eq(base.total, 106, '앱 100품목');
     eq(base.owned, 7, '기본 파츠·바디·모션 무료분');
-    eq(base.locked, 98, '아직 잠긴 수');
-    eq(base.hearts, 262, '다 열려면 필요한 하트 합계');
-    eq(base.bySlot.grip.total, 21, '그립 21종');
+    eq(base.locked, 99, '아직 잠긴 수');
+    eq(base.hearts, 264, '다 열려면 필요한 하트 합계');
+    eq(base.bySlot.grip.total, 22, '그립 22종');
     eq(base.bySlot.motion.total, 5, '모션 5종');
     eq(base.bySlot.body.total, 4, '바디 4종');
     var open = L.racketCollection({ unlocked: ['grip:cobalt_towel'] }, RC);
     eq(open.owned, 8, '코발트 타월을 열면 8개');
-    eq(open.hearts, 260, '남은 하트는 2개 줄어든다');
+    eq(open.hearts, 262, '남은 하트는 2개 줄어든다');
     var all = L.racketCollection({ unlocked: [] }, null);
-    eq(all.total, 105, 'RC 를 넘기지 않아도 BM.racketcustom 을 쓴다');
-    eq(L.racketCollection(RC.blankCustom(), null).total, 105, '같은 값');
+    eq(all.total, 106, 'RC 를 넘기지 않아도 BM.racketcustom 을 쓴다');
+    eq(L.racketCollection(RC.blankCustom(), null).total, 106, '같은 값');
   });
 
   test('v1.192 MY 첫 화면: 게임 입구 아래에 라켓 파츠 한 줄이 서고, 다 모으면 그렇게 말한다', function () {
     var html = BM.views.my.render(stateOf());
-    includes(html, 'data-racket-col="13/105"', '몇 개 중 몇 개');
-    includes(html, '내 라켓 파츠 <b>13</b>/105 보유', '보유 줄');
-    includes(html, '다 열려면 하트 <b>250개</b>', '남은 하트');
+    includes(html, 'data-racket-col="13/106"', '몇 개 중 몇 개');
+    includes(html, '내 라켓 파츠 <b>13</b>/106 보유', '보유 줄');
+    includes(html, '다 열려면 하트 <b>252개</b>', '남은 하트');
     var iGame = html.indexOf('class="gameentry"');
     var iCol = html.indexOf('data-racket-col');
     var iGear = html.indexOf('data-region="gear"');
@@ -297,7 +297,7 @@
 
   test('v1.192 코발트 타월: 딥 코발트(#2356b8) · 2❤ 레어 · 타월 결 · 그립 21번째', function () {
     var list = RC.itemsOf('grip');
-    eq(list.length, 21, '그립 21종');
+    eq(list.length, 22, '그립 22종');
     var it = RC.itemOf('grip', 'cobalt_towel');
     ok(!!it, 'cobalt_towel 실재');
     eq(it.name, '코발트 타월', '이름');
@@ -306,7 +306,7 @@
     eq(it.rarity, 'rare', '레어');
     eq(it.weave, 'towel', '타월 결');
     includes(it.note || '', '코발트', '특징 한 줄');
-    eq(list[list.length - 1].id, 'cobalt_towel', '맨 끝에 더한다(기존 순서 그대로)');
+    eq(list[list.length - 1].id, 'crimson_towel', '맨 끝은 bm-v1.218.0 크림슨 타월');
     eq(RC.priceOf('grip', 'cobalt_towel'), 2, '가격 2❤');
     eq(RC.colorOf('grip', 'cobalt_towel'), '#2356b8', '대표색');
     eq(RC.isUnlocked(RC.blankCustom(), 'grip', 'cobalt_towel'), false, '기본은 잠김');
@@ -351,9 +351,9 @@
 
   test('v1.192 가격표: supabase/heart-rpc-v1.196-all.sql(99품목)이 앱 가격표와 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
-    includes(sql, 'heart-rpc-v1.214-all.sql — bm-v1.214.0', '파일 머리');
-    includes(sql, '105품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
+    includes(sql, 'heart-rpc-v1.218-all.sql — bm-v1.218.0', '파일 머리');
+    includes(sql, '106품목', '품목 수');
     includes(sql, "when 'grip:cobalt_towel' then 2", '서버 가격 2❤');
     includes(sql, "when 'grip:mintcushion' then 2", '지난 그립 가격 그대로');
     includes(sql, 'bm_racket_price', '가격표 함수');
@@ -372,8 +372,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 105, '앱 99품목');
-    eq(Object.keys(db).length, 105, '서버 99품목');
+    eq(Object.keys(app).length, 106, '앱 99품목');
+    eq(Object.keys(db).length, 106, '서버 99품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 남겨 둡니다(되돌리기 쉽게) */
@@ -386,16 +386,16 @@
 
   test('v1.192 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.217.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.217.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.217.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.217.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-5', '스타일 캐시(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.218.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.218.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.218.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.218.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261223-1', '스타일 캐시(CSS 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.217.0', 'TWA 이름');
-    eq(twa.appVersion, '1.217.0', 'TWA 버전');
-    eq(twa.appVersionCode, 212, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.217.0', 'README');
+    eq(twa.appVersionName, '1.218.0', 'TWA 이름');
+    eq(twa.appVersion, '1.218.0', 'TWA 버전');
+    eq(twa.appVersionCode, 213, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.218.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1216-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

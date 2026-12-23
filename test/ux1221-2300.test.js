@@ -220,30 +220,30 @@
 
   test('12-21 23시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.217.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.217.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.217.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.217.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261222-5', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.218.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.218.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.218.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.218.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261223-1', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.217.0', 'TWA 버전');
-    eq(twa.appVersionCode, 212, 'TWA 버전 코드(205 + 1)');
-    eq(twa.appVersion, '1.217.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.217.0', 'README');
+    eq(twa.appVersionName, '1.218.0', 'TWA 버전');
+    eq(twa.appVersionCode, 213, 'TWA 버전 코드(205 + 1)');
+    eq(twa.appVersion, '1.218.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.218.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1221-2300.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '이전 버전 VERSION 없음');
   });
 
-  test('12-21 23시 보존: 105품목·서버 가격표·AI 카드·wallpaper 모듈은 그대로', function () {
+  test('12-21 23시 보존: 106품목·서버 가격표·AI 카드·wallpaper 모듈은 그대로', function () {
     if (!hasNode) return;
     var RC0 = BM.racketcustom;
     var parts = 0;
     Object.keys(RC0.PARTS).forEach(function (s) { parts += RC0.itemsOf(s).length; });
-    eq(parts + Object.keys(RC0.BODIES).length, 105, '105품목');
-    var sql = readRoot('supabase/heart-rpc-v1.214-all.sql');
-    includes(sql, '105품목', '서버 가격표 105품목');
+    eq(parts + Object.keys(RC0.BODIES).length, 106, '106품목');
+    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
+    includes(sql, '106품목', '서버 가격표 106품목');
     includes(sql, "when 'stencil:crimson_crest' then 2", '서버 가격표 유지');
     var ai = readRoot('js/ai.js');
     includes(ai, 'smashDefenseGuide', '스매시 수비 가이드 유지');

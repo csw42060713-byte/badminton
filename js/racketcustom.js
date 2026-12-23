@@ -154,7 +154,14 @@
          *  · 결은 말랑한 타월(weave: 'towel') — 2D 미니 라켓·3D 쇼룸·공유 카드·폰 바탕화면이 같은 보풀 결로 그립니다.
          *  · 기존 오버그립보다 어둡고 푸른 톤이라 밝은 프레임(매트 실버·아이스 실버)과 대비가 살아납니다.
          *    (id 는 이미 있는 '코발트 블루(cobalt)' 거트와 겹치지 않게 cobalt_towel) */
-        { id: 'cobalt_towel', name: '코발트 타월', color: '#2356b8', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 코발트 타월 오버그립' }
+        { id: 'cobalt_towel', name: '코발트 타월', color: '#2356b8', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 코발트 타월 오버그립' },
+        /* bm-v1.218.0 — 크림슨 타월: 크림슨 카본 프레임·크림슨 거트와 짝을 이루는 짙은 크림슨 타월 오버그립(2❤ 레어)
+         *  · 코발트 타월(cobalt_towel)과 대칭 — 결은 말랑한 타월(weave: 'towel')이라 2D 미니 라켓·3D 쇼룸·공유 카드·
+         *    폰 바탕화면이 같은 보풀 결로 그립니다.
+         *  · color 는 딥 크림슨(#8e1e23) — 크림슨 카본(#9e1f24)보다 한 톤 깊어 손잡이에서 구분됩니다.
+         *    (id 는 이미 있는 '크림슨(crimson)' 거트·그립과 겹치지 않게 crimson_towel)
+         *  · 크림슨 카본 프레임 · 크림슨 거트 · 크림슨 크레스트 · 크림슨 윙과 크림슨 타월 5종 세트 완성(전체 106품목). */
+        { id: 'crimson_towel', name: '크림슨 타월', color: '#8e1e23', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 크림슨 타월 오버그립' }
       ]
     },
     stencil: {
