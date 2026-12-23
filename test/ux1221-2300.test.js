@@ -32,7 +32,7 @@
   function RC() { return BM.racketcustom; }
   function countOf(s, needle) { return String(s).split(needle).length - 1; }
 
-  var APK_URL = 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view';
+  var APK_URL = 'https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk';
 
   function stateOf(custom) {
     var me = {
@@ -118,8 +118,8 @@
       var apkTag = (html.match(/<a[^>]*rkwp__link--apk[^>]*>/) || [''])[0];
       ok(apkTag.length > 0, '앱 받기 링크');
       excludes(apkTag, 'hidden', '안드로이드 웹에서 앱 받기 링크 보임');
-      includes(apkTag, APK_URL, '배경화면 앱(v2.2) 받기 주소');
-      includes(html, '배경화면 앱 받기', '링크 이름');
+      includes(apkTag, APK_URL, '통합 앱(vc216) 받기 주소');
+      includes(html, '통합 앱 받기', '링크 이름');
       includes(html, 'rkwp__links', '링크 줄');
     });
   });
@@ -166,22 +166,22 @@
    * ③ wp.html — shuttlixwp:// + intent + 코드 복사 + 앱 받기
    * ========================================================= */
 
-  test('12-21 23시 wp.html: 새 앱 스킴 shuttlixwp:// + intent(com.shuttlix.wallpaper) 로 갱신', function () {
+  test('12-21 23시 wp.html → v1.220.0: 통합 앱 스킴 shuttlix:// + intent(io.github.csw42060713_byte.badminton) 로 갱신', function () {
     if (!hasNode) return;
     var wp = readRoot('wp.html');
-    includes(wp, "'shuttlixwp://wallpaper?'", '새 앱 스킴');
+    includes(wp, "'shuttlix://wallpaper?'", '통합 앱 스킴');
     includes(wp, "'intent://wallpaper?'", 'intent 주소');
-    includes(wp, 'scheme=shuttlixwp;package=com.shuttlix.wallpaper;', 'intent 스킴·패키지');
-    includes(wp, 'intent://wallpaper?c=…&tap=…#Intent;scheme=shuttlixwp;package=com.shuttlix.wallpaper;end', '기본형 메모');
+    includes(wp, 'scheme=shuttlix;package=io.github.csw42060713_byte.badminton;', 'intent 스킴·패키지');
+    includes(wp, 'intent://wallpaper?c=…&tap=…#Intent;scheme=shuttlix;package=io.github.csw42060713_byte.badminton;end', '기본형 메모');
     includes(wp, 'S.browser_fallback_url=', '앱 없을 때 이 페이지로 돌아옴');
     includes(wp, 'wp=fallback', '되돌아오면 자동 재시도로 무한 반복하지 않음');
     includes(wp, 'go.href = isAndroid ? intent : scheme;', '안드로이드 주 단추는 intent');
-    /* 옛 shuttlix:// 는 보조 길로만 남긴다 */
+    /* 옛 별도 앱(shuttlixwp · com.shuttlix.wallpaper)은 보조 길로만 남긴다 */
     includes(wp, 'legacyScheme', '옛 스킴 변수');
-    includes(wp, "'shuttlix://wallpaper?'", '옛 스킴은 보조');
-    includes(wp, 'io.github.csw42060713_byte.badminton', '옛 앱 패키지 보조');
-    includes(wp, '옛 셔틀릭스 앱(v7~v14)으로 한 번 더 열기', '옛 앱 시도 안내');
-    excludes(wp, "var scheme = 'shuttlix://wallpaper", '옛 스킴이 주소가 되지 않는다');
+    includes(wp, "'shuttlixwp://wallpaper?'", '옛 스킴은 보조');
+    includes(wp, 'com.shuttlix.wallpaper', '옛 앱 패키지 보조');
+    includes(wp, '옛 배경화면 앱(v2.2)으로 한 번 더 열기', '옛 앱 시도 안내');
+    excludes(wp, "var scheme = 'shuttlixwp://wallpaper", '옛 스킴이 주소가 되지 않는다');
   });
 
   test('12-21 23시 wp.html: 「라켓 코드 복사」 버튼·성공 피드백 · 「배경화면 앱(v2.2) 받기」 링크', function () {
@@ -195,8 +195,8 @@
     includes(wp, "copyok.textContent", '복사 성공 피드백(textContent)');
     includes(wp, '라켓 코드를 복사했어요', '성공 문구');
     includes(wp, 'id="apk"', '앱 받기 링크');
-    includes(wp, APK_URL, '배경화면 앱(v2.2) 받기 주소');
-    includes(wp, '셔틀릭스 배경화면 앱(v2.2) 받기', '링크 이름');
+    includes(wp, APK_URL, '통합 앱(vc216) 받기 주소');
+    includes(wp, '셔틀릭스 통합 앱(v2.2 · vc216) 받기', '링크 이름');
     includes(wp, 'rel="noopener"', '새 창 noopener');
   });
 
@@ -220,17 +220,17 @@
 
   test('12-21 23시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.219.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.219.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.219.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.219.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.219.0', 'TWA 버전');
-    eq(twa.appVersionCode, 214, 'TWA 버전 코드(205 + 1)');
-    eq(twa.appVersion, '1.219.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.219.0', 'README');
+    eq(twa.appVersionName, '1.220.0', 'TWA 버전');
+    eq(twa.appVersionCode, 217, 'TWA 버전 코드(205 + 1)');
+    eq(twa.appVersion, '1.220.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.220.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1221-2300.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '이전 버전 VERSION 없음');
@@ -249,12 +249,12 @@
     includes(ai, 'smashDefenseGuide', '스매시 수비 가이드 유지');
     includes(ai, 'hipGroinAdductorGuide', '고관절·내전근 가이드 유지');
     var W = BM.wallpaper;
-    eq(W.SCHEME, 'shuttlixwp', '스킴 그대로');
-    eq(W.PKG, 'com.shuttlix.wallpaper', '패키지 그대로');
+    eq(W.SCHEME, 'shuttlix', '통합 앱 스킴');
+    eq(W.PKG, 'io.github.csw42060713_byte.badminton', '통합 앱 패키지');
     eq(W.APK_URL, APK_URL, 'APK 주소 공용 상수');
     var cfg = W.configOf(stateOf({}), 'smash');
     includes(W.appLinkUrl(cfg), 'wp.html?c=', '앱 링크는 wp.html');
-    includes(W.deepUrl(cfg), 'shuttlixwp://wallpaper?c=', '딥링크 스킴 유지');
+    includes(W.deepUrl(cfg), 'shuttlix://wallpaper?c=', '딥링크 스킴 유지');
   });
 
   test('12-21 23시 실브라우저 점검: verify-v1211.py 가 390·320 · 안드로이드 UA · 버튼·코드 복사·wp.html·캡처를 담는다', function () {

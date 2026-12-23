@@ -6136,8 +6136,8 @@
      *  · 주 단추(「📱 폰 바탕화면으로 설정하기」)는 웹(PC·아이폰·안드로이드 데스크톱 모드 포함)에서도
      *    숨기지 않습니다. 안드로이드가 아니면 누를 때 '안드로이드 앱 설치' 안내로 이어집니다.
      *  · 웹에서는 앱 안에서만 필요한 줄(제목·터치 칩·다시 고르기·앱 설정)을 숨기고,
-     *    안드로이드 웹에는 「라켓 코드 복사」와 「배경화면 앱 받기」를 한 줄에 둡니다. */
-    var apkUrl = (W && W.APK_URL) || 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view';
+     *    안드로이드 웹에는 「라켓 코드 복사」와 「통합 앱 받기」를 한 줄에 둡니다. */
+    var apkUrl = (W && W.APK_URL) || 'https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk';
     return '<div class="rkwp" data-rk-wp-env="' + (wpInApp ? 'app' : 'web') + '">' +
       '<div class="rkwp__top">' +
         '<span class="rkwp__t">📱 폰 바탕화면</span>' +
@@ -6147,11 +6147,12 @@
       '<button type="button" class="btn btn--ghost grow" data-rk-wallpaper="1">📱 폰 바탕화면으로 설정하기</button>' +
       '<p class="rkwp__hint">' + U.esc(BM.wallpaper ? BM.wallpaper.hintText() : '안드로이드 셔틀릭스 앱에서 쓸 수 있어요.') + '</p>' +
       '<div class="rkwp__links">' +
-        /* bm-v1.189.0 — 앱이 안 열리는 기기의 마지막 길: 코드를 복사해 배경화면 앱에서 붙여넣기 */
-        '<button type="button" class="rkwp__link rkwp__link--code" aria-label="라켓 코드 복사 (배경화면 앱에 붙여넣기)" title="라켓 코드를 복사해 「셔틀릭스 배경화면」 앱에 붙여넣어요"' + (wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper-code="1">라켓 코드 복사</button>' +
-        /* bm-v1.213.0 — 배경화면 앱(v2.2)을 바로 받을 수 있는 링크(안드로이드 웹에서만) */
+        /* bm-v1.189.0 — 앱이 안 열리는 기기의 마지막 길: 코드를 복사해 바탕화면 설정에서 붙여넣기
+         * bm-v1.220.0 — 통합 앱 하나에 합쳐짐(「셔틀릭스」 앱 › 바탕화면 설정) */
+        '<button type="button" class="rkwp__link rkwp__link--code" aria-label="라켓 코드 복사 (셔틀릭스 앱 바탕화면 설정에 붙여넣기)" title="라켓 코드를 복사해 「셔틀릭스」 앱 바탕화면 설정에 붙여넣어요"' + (wpAndroid ? '' : ' hidden') + ' data-rk-wallpaper-code="1">라켓 코드 복사</button>' +
+        /* bm-v1.220.0 — 통합 앱(v2.2 · vc216)을 바로 받을 수 있는 링크(안드로이드 웹에서만) */
         '<a class="rkwp__link rkwp__link--apk"' + (wpAndroid && !wpInApp ? '' : ' hidden') +
-          ' href="' + apkUrl + '" target="_blank" rel="noopener">배경화면 앱 받기</a>' +
+          ' href="' + apkUrl + '" target="_blank" rel="noopener">통합 앱 받기</a>' +
         '<button type="button" class="rkwp__link"' + (wpInApp ? '' : ' hidden') + ' data-rk-wallpaper-settings="1">앱에서 바탕화면 설정 열기</button>' +
       '</div>' +
       '</div>';
@@ -7142,11 +7143,11 @@
           }
           if (ev.target.closest('[data-rk-wallpaper-code]')) {
             ev.preventDefault();
-            /* '셔틀릭스 배경화면' 앱이 딥링크를 못 받는 기기에서도 넘기는 확실한 길 */
+            /* 통합 앱(셔틀릭스)이 딥링크를 못 받는 기기에서도 넘기는 확실한 길 */
             var code = BM.wallpaper && BM.wallpaper.copyCode ? BM.wallpaper.copyCode(ctx.store.state) : '';
             if (BM.ui) {
               BM.ui.toast(code
-                ? '라켓 코드를 복사했어요 — 「셔틀릭스 배경화면」 앱에서 「붙여넣기 → 적용」'
+                ? '라켓 코드를 복사했어요 — 「셔틀릭스」 앱 바탕화면 설정에서 「붙여넣기 → 적용」'
                 : '코드를 만들지 못했어요', code ? undefined : 'error');
             }
             if (code && BM.ui && BM.ui.haptic) BM.ui.haptic(8);

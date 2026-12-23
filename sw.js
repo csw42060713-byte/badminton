@@ -1606,7 +1606,16 @@
  *      1:1 매칭 대화 서랍 일치 · 체험 코치 안내 · AI 코칭 2종) · bm-v1.215.0 이하 전부.
  *   ⑤ 버전: sw bm-v1.217.0 · app/push v1.217.0 · 3D REV 1.217.0 · styles.css?v=20261222-5 · TWA 1.217.0(212) · ?nocache=217.
  *   js·css 가 함께 바뀌어 이 VERSION 과 styles.css 캐시 키를 함께 올립니다(v=20261222-5). */
-var VERSION = 'bm-v1.219.0';
+/* bm-v1.220.0 (2026-12-23 20:50 · 🔗 셔틀릭스 웹앱 ↔ 통합 APK(vc216) 연결 마무리)
+ *   ① wp.html · js/wallpaper.js · js/racketcustom.js — 바탕화면 딥링크·intent 를 별도 배경화면 앱
+ *      (com.shuttlix.wallpaper · shuttlixwp) → 셔틀릭스 통합 앱(io.github.csw42060713_byte.badminton ·
+ *      scheme=shuttlix · shuttlix://wallpaper · shuttlix://settings)으로 통일. 옛 별도 앱은 보조 길로만 유지.
+ *   ② APK 링크·문구 — 「셔틀릭스 통합 앱(v2.2 · vc216) 받기」 · Drive 1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL.
+ *   ③ android-wallpaper/ 소스 동기화 — 통합 vc216 Java 14파일(TapGate 신규 포함) · 테스트 10파일
+ *      (TestTapGate 39/39 · TestSwipeLag 11/11 · TestBreakImpact 18/18 · TestRacketScene 146/146 · TestWallpaperConfig 1233/1233).
+ *   ④ 버전: sw bm-v1.220.0 · app/push v1.220.0 · 3D REV 1.220.0 · styles.css?v=20261223-2 · TWA 1.220.0(217) · ?nocache=220.
+ *   js·wp.html 이 바뀌어 이 VERSION 을 올립니다(styles.css 그대로 — v=20261223-2). */
+var VERSION = 'bm-v1.220.0';
 var SHELL = [
   './',
   './index.html',

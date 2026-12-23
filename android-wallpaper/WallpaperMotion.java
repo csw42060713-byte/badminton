@@ -636,13 +636,14 @@ public final class WallpaperMotion {
         if (kind == ACT_SMASH) {
             drawSwingArc(c, k, padShift);
             float gy = k.ry + (k.shaftLen + k.gripLen) / 2f + padShift;
-            for (int gi = 2; gi >= 1; gi--) {
-                float past = Math.max(0f, progress() - gi * 0.05f);
+            /* 통합 빌드: 소프트웨어 Canvas 의 saveLayerAlpha 비용을 줄이려 잔상 2겹 → 1겹 */
+            for (int gi = 1; gi >= 1; gi--) {
+                float past = Math.max(0f, progress() - gi * 0.06f);
                 c.save();
                 c.translate(0f, gy);
                 c.rotate(smashAngle(past) * sign * swingK);
                 c.translate(0f, -gy);
-                layer(c, k, gi == 2 ? 34 : 66, painter);
+                layer(c, k, 58, painter);
                 c.restore();
             }
         }

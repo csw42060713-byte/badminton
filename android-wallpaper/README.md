@@ -1,4 +1,14 @@
-# 📱 셔틀릭스 배경화면 APK — v2.2 `2.2.0` (versionCode 202 · 2026-12-22 · 3D 초근접 셰이딩 · 104품목)
+# 📱 셔틀릭스 배경화면 APK — v2.2 `2.2.0` (versionCode 202 · 2026-12-22 · 3D 초근접 셰이딩 · 106품목)
+
+> **통합 빌드 vc216 (2026-12-23) 동기화** — 승우 님 지시("그리고 합치는것까지 오늘 완료해")에 따라
+> 별도 배경화면 앱(`com.shuttlix.wallpaper`)이 **셔틀릭스 통합 앱**(`io.github.csw42060713_byte.badminton` ·
+> `versionCode 216` · `versionName 1.219.0` · `BUILD "v2.2.0-unified (216)"`) 하나로 합쳐졌습니다.
+> 이 폴더의 Java 소스 14파일(`TapGate.java` 신규 포함)과 PC 시험 10파일(`TestTapGate` · `TestSwipeLag` ·
+> `TestBreakImpact` · `BenchRender` · `RenderBreakImpact` 신규)을 통합 빌드와 1:1로 맞췄습니다.
+>   · 딥링크 덕분에 통합 앱(웹)은 이제 `shuttlix://wallpaper` · `shuttlix://settings` · `scheme=shuttlix` 를 씁니다(옛 `shuttlixwp`·`com.shuttlix.wallpaper` 는 보조 길).
+>   · 스와이프 차단(`TapGate`: ACTION_UP · 350ms 미만 · touchSlop 이내 · 250ms 스와이프 가드) · 스와이프 시 배경 재베이크 0회(`RacketScene.bgBakeCount`) · 하드웨어 캔버스 + 자동 소프트웨어 폴백 · 기본은 '톡 눌렀을 때만'(Store.auto 기본 false) · 거트 끊김 임팩트.
+>   · PC 시험(로컬 JDK 17): **TestTapGate 39/39 · TestStringLife 72/72 · TestWallpaperConfig 1,233/1,233 · TestWallpaperMotion 47/47 · TestSwipeLag 11/11 · TestBreakImpact 18/18 · TestRacketScene 146/146** 통과.
+>   · 통합 APK: `downloads/shuttlix-unified-1.219.0-vc216.apk` (5,892,755 B · SHA-256 `cbf5c271d430439a4d2c819a27ed159a1e0fc7067dce0a3e96ae97b367643a7f` · Drive `1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL`). 아래 v2.2·v2.1 기록은 별도 앱 시절 그대로 보존합니다.
 
 > **v2.2 (2026-12-22)** — 앱 Three.js 3D 쇼룸과의 초근접 비주얼 2차 패스: 셀레스티얼 오팔 발광 구름·골드 왕관, 코발트/번개 중앙 발광·아크 11줄기·보케 스파크 40개, 스며든 포인트 데칼·프레임/스트링/콘/그립 사실감 + **스매시 셔틀콕 연출**(날아옴 → 임팩트 플래시·스트릭 → 고속 이탈, `swingK` 0.22).
 >   · 104품목(바디 4 + 파츠 95 + 모션 5) 전부 · `TestWallpaperConfig` 1,190/1,190 · `TestWallpaperMotion` 47/47 · `TestRacketScene` **141/141**(셔틀콕 13 신규) · `TestStringLife` 72/72 · 실기기 표시는 이 환경에 기기가 없어 미확인(v2.1과 같은 소프트웨어 Canvas 경로).
@@ -58,7 +68,12 @@
 | `test/TestStringLife.java` | 거트 수명 단독 시험 **72/72** |
 | `test/TestWallpaperConfig.java` | 설정·팔레트·목록 전수 시험 **1,190/1,190** (v2 `com.shuttlix.wallpaper` 패키지용) |
 | `test/TestWallpaperMotion.java` | 동작(스매시·돌리기·임팩트·셔틀콕) 시험 **47/47** |
-| `test/TestRacketScene.java` | v2.1 장면 렌더 시험 **128/128** — 크기 3종, 마모→끊김 변화, 캐시 재생성, 104품목 전부 그려짐 |
+| `test/TestRacketScene.java` | v2.1 장면 렌더 시험 **146/146** — 106품목 전부 그려짐 · 끊김 임팩트 |
+| `test/TestTapGate.java` | vc216 스와이프 차단·탭 전용 필터 시험 **39/39** |
+| `test/TestSwipeLag.java` | vc216 스와이프 시 배경 재베이크 0회·패럴랙스 유지 시험 **11/11** |
+| `test/TestBreakImpact.java` | 거트 끊김 임팩트·끊긴 뒤 가시성 시험 **18/18** |
+| `test/BenchRender.java` | 스와이프 포함 프레임 시간 측정 |
+| `test/RenderBreakImpact.java` | 끊김 임팩트 그림 시트 굽기 |
 | `test/RenderLooks.java` | 앱 쇼룸 비교용 룩 8종(540×960) PNG 로 굽기 |
 | `test/RenderStrings.java` | 안드로이드 없이 **실제 그림**을 PNG 로(새 거트 · 마모 · 끊김 · 확대) |
 | `test/RenderThumb.java` | 썸네일(360×780)을 같은 코드로 굽기 |

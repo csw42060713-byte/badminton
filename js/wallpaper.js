@@ -1,5 +1,10 @@
 /* ============================================================
- * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.133.0)
+ * wallpaper.js — 📱 폰 바탕화면(안드로이드 라이브 배경화면) 연결 (bm-v1.89.0 → bm-v1.220.0)
+ *
+ *  bm-v1.220.0 — 셔틀릭스 통합 앱(io.github.csw42060713_byte.badminton · vc216)으로 합쳤습니다.
+ *    · 이제 따로 「셔틀릭스 배경화면」 앱을 깔 필요가 없습니다. 딥링크·intent 는 통합 앱
+ *      (scheme=shuttlix · shuttlix://wallpaper · shuttlix://settings)을 가리킵니다.
+ *    · 예전에 깔아 둔 별도 배경화면 앱(com.shuttlix.wallpaper · shuttlixwp)은 두 번째 길로만 남깁니다.
  *
  *  · 커스텀 라켓 시트에서 고른 색(테두리·거트·그립·효과·바디)과 터치 동작을 그대로
  *    안드로이드 앱의 라이브 배경화면(ShuttlixWallpaperService)에 넘깁니다.
@@ -52,23 +57,24 @@
   'use strict';
   var BM = root.BM = root.BM || {};
 
-  /* ── bm-v1.189.0 (2026-12-15) — 폰 바탕화면을 **별도 앱**으로 분리했습니다 ────────────
-   *  v7~v14 는 셔틀릭스 앱(TWA)과 같은 패키지 안에 얹혀 있어서, ① versionCode 가 라이브 앱보다
-   *  낮아 덮어 설치가 막히고 ② 앱 프로세스·R8 과 같은 운명을 공유했고 ③ 실기기에서 계속 검은
-   *  화면이었습니다. 이제 배경화면은 `com.shuttlix.wallpaper`(이름: 셔틀릭스 배경화면) 라는
-   *  작은 앱 하나이고, 이 웹앱은 그 앱의 문(shuttlixwp://wallpaper)으로 라켓을 넘깁니다.
-   *  · 옛 APK(v7~v14)도 두 번째 길로 남겨 둡니다 — 지운 사람과 안 지운 사람 모두 막다른 길이 없게.
-   *  · 그래도 안 되면 '라켓 코드 복사 → 배경화면 앱에서 붙여넣기'가 마지막 확실한 길입니다. */
-  var PKG = 'com.shuttlix.wallpaper';
-  var SCHEME = 'shuttlixwp';
-  var OLD_PKG = 'io.github.csw42060713_byte.badminton';
-  var OLD_SCHEME = 'shuttlix';
+  /* ── bm-v1.220.0 (2026-12-23) — 셔틀릭스 **통합 앱**(vc216) 하나로 합쳤습니다 ────────────
+   *  v1.189.0 에서 별도 앱(com.shuttlix.wallpaper)으로 뗐던 배경화면이 이제 본 앱
+   *  io.github.csw42060713_byte.badminton 안에 함께 들어갑니다(android:process=":wallpaper" 로
+   *  격리). 이 웹앱은 통합 앱의 문(shuttlix://wallpaper · scheme=shuttlix)으로 라켓을 넘깁니다.
+   *  · 예전에 깔아 둔 별도 배경화면 앱(v2.2)은 두 번째 길(shuttlixwp · com.shuttlix.wallpaper)로만
+   *    남겨 둡니다 — 안 지운 사람도 막다른 길이 없게.
+   *  · 그래도 안 되면 '라켓 코드 복사 → 바탕화면 설정에서 붙여넣기'가 마지막 확실한 길입니다. */
+  var PKG = 'io.github.csw42060713_byte.badminton';
+  var SCHEME = 'shuttlix';
+  var OLD_PKG = 'com.shuttlix.wallpaper';
+  var OLD_SCHEME = 'shuttlixwp';
   /* 앱이 없어 되돌아올 때 쓸 기본 주소(지금 화면 주소를 못 읽는 환경에서만) */
   var APP_URL = 'https://csw42060713-byte.github.io/badminton/';
   var APP_ORIGIN = 'https://csw42060713-byte.github.io/badminton';
-  /* bm-v1.213.0 — 「셔틀릭스 배경화면」 앱(v2.2) 받기 링크 (wp.html · 시트 카드 공용)
-   *  2026-12-22 — v2.2 (versionCode 202 · 3D 초근접 셰이딩 104품목 · com.shuttlix.wallpaper) 로 갱신 */
-  var APK_URL = 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view';
+  /* bm-v1.220.0 — 「셔틀릭스 통합 앱」(v2.2 · vc216) 받기 링크 (wp.html · 시트 카드 공용)
+   *  2026-12-23 — 통합 APK vc216 (versionCode 216 · 1.219.0 · 셔틀릭스 앱 + 배경화면 v2.2)
+   *  https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk */
+  var APK_URL = 'https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk';
   /* 앱이 없어 돌아왔을 때 표시 — 주소에 이 표시가 있으면 한 번 안내합니다 */
   var NEED_APP = 'wp=needapp';
 
@@ -268,13 +274,13 @@
       '&tap=' + encodeURIComponent(cfg.tapAction || 'smash');
   }
 
-  /* 앱 안 설정 화면(잠금/홈 다시 고르기 · 터치 동작)을 바로 엽니다 */
+  /* 앱 안 설정 화면(잠금/홈 다시 고르기 · 터치 동작)을 바로 엽니다 — 통합 앱 shuttlix://settings */
   function settingsUrl() {
-    return SCHEME + '://wallpaper?open=settings';
+    return SCHEME + '://settings?open=settings';
   }
 
   function settingsIntentUrl() {
-    return 'intent://wallpaper?open=settings' + intentHead();
+    return 'intent://settings?open=settings' + intentHead();
   }
 
   /* 앱이 없을 때 보여 줄 한 줄 — 주소에 표시가 있으면 한 번만 안내하고 주소를 지웁니다 */
@@ -351,10 +357,11 @@
       } catch (e) { /* 브리지가 거절하면 딥링크로 한 번 더 */ }
     }
     if (isAndroid() && root.location) {
-      /* ① 새 배경화면 앱(com.shuttlix.wallpaper)을 **누른 그 순간(동기)** 패키지 지정 intent 로.
-       *    앱(TWA) 안에서도 '다른 앱'으로 가는 intent:// 는 커스텀 탭이 막지 않습니다.
-       * ② 화면이 그대로면 새 앱 스킴(shuttlixwp://)으로 한 번 더.
-       * ③ 그래도 그대로면 옛 APK(셔틀릭스 앱 안 v7~v14) 주소로 한 번 더 — 지운 사람은 조용히 지나갑니다.
+      /* ① 통합 앱(io.github.csw42060713_byte.badminton)을 **누른 그 순간(동기)** 패키지 지정 intent 로.
+       *    앱(TWA) 안에서도 자기 패키지로 가는 intent:// 는 커스텀 탭이 막지 않습니다.
+       * ② 화면이 그대로면 통합 앱 스킴(shuttlix://)으로 한 번 더.
+       * ③ 그래도 그대로면 옛 별도 배경화면 앱(shuttlixwp · com.shuttlix.wallpaper) 주소로 한 번 더 —
+       *    지운 사람은 조용히 지나갑니다.
        * ④ 마지막은 안내(코드 복사 → 붙여넣기). */
       launch(intentUrl(cfg, choose));
       thenFallback(deepUrl(cfg, choose), 1200);
@@ -399,9 +406,9 @@
    *   (사진으로 저장)과 같은 일처럼 읽혀 헷갈렸습니다. 두 가지가 어떻게 다른지 한 줄로 밝힙니다. */
   function hintText() {
     if (appEnv() || isAndroid()) {
-      return '지금 고른 색 그대로 「셔틀릭스 배경화면」 앱에서 폰 바탕화면으로 떠요 · 톡 치면 ' + tapName(tapOf()) + '!';
+      return '지금 고른 색 그대로 셔틀릭스 앱에서 폰 바탕화면으로 떠요 · 톡 치면 ' + tapName(tapOf()) + '!';
     }
-    return '안드로이드 앱을 설치하면 사진이 아니라 톡 치면 스매시하는 움직이는 라이브 바탕화면으로도 쓸 수 있어요.';
+    return '안드로이드 셔틀릭스 앱 하나로 사진이 아니라 톡 치면 스매시하는 움직이는 라이브 바탕화면을 쓸 수 있어요.';
   }
 
   BM.wallpaper = {

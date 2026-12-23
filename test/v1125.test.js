@@ -95,7 +95,7 @@
       eq(env.clicked.length, 1, '딱 한 번 연다');
       /* bm-v1.189.0 — 배경화면이 별도 패키지 앱이 되어 앱 안에서도 intent:// 가 막히지 않습니다 */
       ok(env.clicked[0].indexOf('intent://wallpaper?c=') === 0, '첫 번째 길은 intent://');
-      includes(env.clicked[0], ';package=com.shuttlix.wallpaper', '다른 앱 패키지');
+      includes(env.clicked[0], ';package=io.github.csw42060713_byte.badminton', '앱 패키지');
       includes(env.clicked[0], '&tap=smash', '터치 동작');
       eq(env.doc.body.childNodes[0].tag, 'a', '동기 클릭용 링크');
     }, { twa: true });
@@ -108,7 +108,7 @@
       env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
       ok(retry && typeof retry.fn === 'function', '1200ms 재시도');
       retry.fn();
-      ok(String(root.location.href).indexOf('shuttlixwp://wallpaper?c=') === 0, '두 번째 길은 커스텀 스킴');
+      ok(String(root.location.href).indexOf('shuttlix://wallpaper?c=') === 0, '두 번째 길은 커스텀 스킴');
       includes(String(root.location.href), '&choose=1', '고르기 유지');
     }, { twa: true });
   });
@@ -135,12 +135,12 @@
       eq(W.appEnv(), false, '웹으로 인식');
       W.apply(stateWith(RC.blankCustom()));
       ok(env.clicked[0].indexOf('intent://wallpaper?c=') === 0, 'intent:// 가 첫 번째');
-      includes(env.clicked[0], ';package=com.shuttlix.wallpaper', '패키지 지정');
+      includes(env.clicked[0], ';package=io.github.csw42060713_byte.badminton', '패키지 지정');
       var retry = null;
       env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
       ok(retry, '1200ms 재시도');
       retry.fn();
-      ok(String(root.location.href).indexOf('shuttlixwp://wallpaper?c=') === 0, '폴백은 커스텀 스킴');
+      ok(String(root.location.href).indexOf('shuttlix://wallpaper?c=') === 0, '폴백은 커스텀 스킴');
     });
   });
 
@@ -152,7 +152,7 @@
     withAndroid(function (env) {
       eq(W.openSettings(), true, 'true');
       includes(env.clicked[0], 'open=settings', '설정 화면');
-      ok(env.clicked[0].indexOf('intent://wallpaper?open=settings') === 0, 'intent:// 먼저');
+      ok(env.clicked[0].indexOf('intent://settings?open=settings') === 0, 'intent:// 먼저');
       var retry = null;
       env.timers.forEach(function (x) { if (x.ms === 1200) retry = x; });
       ok(retry, '1200ms 뒤 스킴 재시도');
@@ -162,7 +162,7 @@
   test('v1.125 설정: 일반 브라우저에서는 intent:// 로 연다(기존 그대로)', function () {
     withAndroid(function (env) {
       eq(W.openSettings(), true, 'true');
-      ok(env.clicked[0].indexOf('intent://wallpaper?open=settings') === 0, 'intent:// 먼저');
+      ok(env.clicked[0].indexOf('intent://settings?open=settings') === 0, 'intent:// 먼저');
     });
   });
 
@@ -243,14 +243,14 @@
 
   test('v1.125 버전: sw · app · push · 3D rev · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.219.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.219.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.219.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.219.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.219.0', 'TWA 이름');
-    eq(twa.appVersionCode, 214, 'TWA 코드');
+    eq(twa.appVersionName, '1.220.0', 'TWA 이름');
+    eq(twa.appVersionCode, 217, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1125.test.js', '테스트 목록');
   });

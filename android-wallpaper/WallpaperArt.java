@@ -39,9 +39,10 @@ public final class WallpaperArt {
 
     private static final float TAU = 6.2831855f;
 
-    /* 고해상도 오프스크린 캐시 상한 — 큰 화면에서 OOM 으로 조용히 검게 되는 것을 막습니다 */
-    private static final long MAX_CACHE_PIXELS = 1900000L;
-    private static final float CACHE_SS = 1.7f;
+    /* 고해상도 오프스크린 캐시 상한 — 큰 화면에서 OOM 으로 조용히 검게 되는 것을 막고,
+     * 소프트웨어 Canvas 에서 회전·확대 블릿 비용을 줄입니다(통합 빌드: 1.9M → 0.95M px · SS 1.7 → 1.18). */
+    private static final long MAX_CACHE_PIXELS = 950000L;
+    private static final float CACHE_SS = 1.5f;
 
     /* 색 도구 — ShuttlixWallpaperService · 미리보기가 같이 씁니다 */
     public static int withAlpha(int color, int a) {
@@ -150,7 +151,43 @@ public final class WallpaperArt {
     /* 끊긴 자리 — drawStringBed 가 정하고 drawBreakOverlay 가 이어 그립니다 */
     private int cutJ = 12;
     private float cutX;
+    private float cutY;
     private float cutGap;
+    private float gapY;
+
+    /* ---- 거트 끊김 임팩트 (통합 빌드 2026-12-23) ----
+     *   broken 으로 바뀌는 순간 triggerStringBreak() 가 breakT = 0 으로 시작합니다.
+     *    · 0.00~0.30s  끊긴 지점 강한 플래시(금색 후광 + 백색 심 + 십자 광선)
+     *    · 0.00~0.22s  스트링 베드 중앙을 스치는 짧은 백색 섬광 스윕
+     *    · 0.00~0.42s  충격 링 2겹(백색 · 따뜻한 금색) 이 easeOut 으로 퍼지며 사라짐
+     *    · 0.00~0.34s  감쇠 진동(셰이크) — RacketScene 이 라켓 변환에 적용
+     *    · 0.00~0.95s  끊긴 섬유 · 스파크 파티클이 사방으로 튀어 중력으로 떨어짐
+     *   모든 버퍼는 미리 잡아 두어 트리거 · 매 프레임에서 new 가 없습니다. */
+    private static final int MAX_BSPARK = 40;
+    private static final int MAX_BFIBER = 14;
+    private static final float BREAK_IMPACT_DUR = 1.15f;
+    private static final float BREAK_SHAKE_DUR = 0.34f;
+    private static final int[] BSPARK_COL = {0xFFFFFBF0, 0xFFF7E9C6, 0xFFFFC968, 0xFFFFDFA0};
+    private float breakT = -1f;
+    private int breakSeq = 0;
+    private long breakRng = 0x2545F4914F6CDD1DL;
+    private final float[] bsX = new float[MAX_BSPARK];
+    private final float[] bsY = new float[MAX_BSPARK];
+    private final float[] bsVX = new float[MAX_BSPARK];
+    private final float[] bsVY = new float[MAX_BSPARK];
+    private final float[] bsLife = new float[MAX_BSPARK];
+    private final float[] bsMax = new float[MAX_BSPARK];
+    private final float[] bsSize = new float[MAX_BSPARK];
+    private final int[] bsCol = new int[MAX_BSPARK];
+    private final float[] bfX = new float[MAX_BFIBER];
+    private final float[] bfY = new float[MAX_BFIBER];
+    private final float[] bfVX = new float[MAX_BFIBER];
+    private final float[] bfVY = new float[MAX_BFIBER];
+    private final float[] bfLife = new float[MAX_BFIBER];
+    private final float[] bfMax = new float[MAX_BFIBER];
+    private final float[] bfRot = new float[MAX_BFIBER];
+    private final float[] bfVr = new float[MAX_BFIBER];
+    private final float[] bfLen = new float[MAX_BFIBER];
 
     /* ---- 미리 만들어 둔 그라데이션(매 프레임 새로 만들지 않습니다) ---- */
     private boolean shadersBuilt;
@@ -183,6 +220,132 @@ public final class WallpaperArt {
     public float wear() { return wear; }
 
     public boolean isBroken() { return broken; }
+
+    /* ============================================================
+     * 거트 끊김 임팩트 — 트리거 · 진행 · 조회
+     * ============================================================ */
+
+    private float nextRand() {
+        breakRng ^= (breakRng << 13);
+        breakRng ^= (breakRng >>> 7);
+        breakRng ^= (breakRng << 17);
+        return ((breakRng >>> 40) & 0xFFFFFF) / 16777216f;
+    }
+
+    /** 끊긴 구멍의 자리·크기를 정합니다. v2.2 보다 구멍을 넓혀 한눈에 보이게. */
+    private void computeCut() {
+        float rx = k.rx, ry = k.ry;
+        float SX = rx * 0.93f, SY = ry * 0.93f;
+        cutJ = 14 + (int) (Math.abs(seed) % 2L);
+        cutY = -SY + (2f * SY) * cutJ / 20f;
+        cutX = (-0.30f + 0.15f * (Math.abs(seed / 7L) % 5L)) * SX;
+        cutGap = SX * 0.42f;     /* 구멍 반폭 */
+        gapY = SY * 0.23f;       /* 구멍 반높이 */
+    }
+
+    /** 거트가 끊기는 순간 — 임팩트(플래시 · 충격 링 · 진동 · 파편)를 처음부터 재생합니다. */
+    public void triggerStringBreak() {
+        computeCut();
+        breakT = 0f;
+        breakSeq++;
+        breakRng = 0x9E3779B97F4A7C15L ^ (seed * 0x2545F491L) ^ ((long) breakSeq * 0x632BE59BD9B4E019L);
+        if (breakRng == 0L) breakRng = 1L;
+        float cx = cutX, cy = cutY;
+        for (int i = 0; i < MAX_BSPARK; i++) {
+            double a = (Math.PI * 2.0) * i / MAX_BSPARK + (nextRand() - 0.5f) * 0.55f;
+            float sp = 135f + nextRand() * 470f;
+            bsX[i] = cx + (float) Math.cos(a) * (1.5f + nextRand() * 3f);
+            bsY[i] = cy + (float) Math.sin(a) * (1.5f + nextRand() * 3f);
+            bsVX[i] = (float) Math.cos(a) * sp;
+            bsVY[i] = (float) Math.sin(a) * sp - 70f;
+            bsMax[i] = 0.32f + nextRand() * 0.48f;
+            bsLife[i] = bsMax[i];
+            bsSize[i] = 0.85f + nextRand() * 1.45f;
+            bsCol[i] = BSPARK_COL[i % BSPARK_COL.length];
+        }
+        for (int i = 0; i < MAX_BFIBER; i++) {
+            double a = (Math.PI * 2.0) * i / MAX_BFIBER + (nextRand() - 0.5f) * 0.8f;
+            float sp = 55f + nextRand() * 160f;
+            bfX[i] = cx + (float) Math.cos(a) * 2f;
+            bfY[i] = cy + (float) Math.sin(a) * 2f;
+            bfVX[i] = (float) Math.cos(a) * sp;
+            bfVY[i] = (float) Math.sin(a) * sp - 45f;
+            bfMax[i] = 0.55f + nextRand() * 0.42f;
+            bfLife[i] = bfMax[i];
+            bfRot[i] = nextRand() * TAU;
+            bfVr[i] = (nextRand() - 0.5f) * 16f;
+            bfLen[i] = 4.5f + nextRand() * 6.5f;
+        }
+    }
+
+    /** 새 거트로 교체 등 — 진행 중인 끊김 임팩트를 멈춥니다. */
+    public void cancelStringBreak() {
+        breakT = -1f;
+        for (int i = 0; i < MAX_BSPARK; i++) bsLife[i] = 0f;
+        for (int i = 0; i < MAX_BFIBER; i++) bfLife[i] = 0f;
+    }
+
+    public boolean breakImpactActive() {
+        return breakT >= 0f && breakT < BREAK_IMPACT_DUR;
+    }
+
+    /** RacketScene.advance(dt) 가 매 프레임 부릅니다 — 임팩트 시간과 파편을 진행. */
+    public void advance(float dt) {
+        if (breakT >= 0f) {
+            if (dt > 0f) {
+                if (dt > 0.05f) dt = 0.05f;
+                breakT += dt;
+                stepBreakParticles(dt);
+            }
+            if (breakT >= BREAK_IMPACT_DUR) breakT = -1f;
+        }
+    }
+
+    private void stepBreakParticles(float dt) {
+        float drag = 1f - 2.4f * dt;
+        if (drag < 0.5f) drag = 0.5f;
+        for (int i = 0; i < MAX_BSPARK; i++) {
+            if (bsLife[i] <= 0f) continue;
+            bsLife[i] -= dt;
+            if (bsLife[i] <= 0f) continue;
+            bsVX[i] *= drag;
+            bsVY[i] = bsVY[i] * drag + 460f * dt;
+            bsX[i] += bsVX[i] * dt;
+            bsY[i] += bsVY[i] * dt;
+        }
+        for (int i = 0; i < MAX_BFIBER; i++) {
+            if (bfLife[i] <= 0f) continue;
+            bfLife[i] -= dt;
+            if (bfLife[i] <= 0f) continue;
+            bfVX[i] *= (1f - 1.7f * dt);
+            bfVY[i] = bfVY[i] * (1f - 1.7f * dt) + 210f * dt;
+            bfX[i] += bfVX[i] * dt;
+            bfY[i] += bfVY[i] * dt;
+            bfRot[i] += bfVr[i] * dt;
+        }
+    }
+
+    private float breakShakeEnv() {
+        float env = (float) Math.exp(-breakT * 10.5f);
+        float ramp = breakT < 0.014f ? breakT / 0.014f : 1f;   /* 시작 한 프레임 팝 */
+        return env * ramp;
+    }
+
+    /** 끊김 진동 — RacketScene 이 라켓 변환에 적용 (mm · 도) */
+    public float breakShakeX() {
+        if (breakT < 0f || breakT >= BREAK_SHAKE_DUR) return 0f;
+        return (float) Math.sin(breakT * 47f) * 9f * breakShakeEnv();
+    }
+
+    public float breakShakeY() {
+        if (breakT < 0f || breakT >= BREAK_SHAKE_DUR) return 0f;
+        return (float) Math.cos(breakT * 41f + 0.4f) * 6.5f * breakShakeEnv();
+    }
+
+    public float breakShakeRot() {
+        if (breakT < 0f || breakT >= BREAK_SHAKE_DUR) return 0f;
+        return (float) Math.sin(breakT * 54f + 0.7f) * 2.8f * breakShakeEnv();
+    }
 
     /** 화면 배율(px/mm) — 캐시 해상도를 정합니다. 많이 달라지면 캐시를 다시 굽습니다. */
     public void setScreenScale(float scale) {
@@ -426,24 +589,20 @@ public final class WallpaperArt {
         /* ① 색 — 마모되면 누렇게 바래고, 끊어지면 줄 전체가 조금 더 마른 빛으로 */
         /* 끊어진 거트는 마른 짚빛(밝게 바랜 색) — 어두운 배경에서도 빈 자리와 말린 끝이 또렷합니다 */
         int soft = softenString(k.stringColor);
-        int col = broken ? mix(soft, 0xFFE4D8B6, 0.58f)
+        int col = broken ? mix(soft, 0xFFEFE2BE, 0.70f)
                 : mix(soft, 0xFF948A70, 0.38f * wear);
-        int alpha = broken ? 206 : (int) (184f - 66f * wear);
+        int alpha = broken ? 224 : (int) (184f - 66f * wear);
         if (alpha < 100) alpha = 100;
-        float stroke = 0.50f + 0.24f * wear;
+        float stroke = broken ? 0.84f : 0.50f + 0.24f * wear;
 
         int nv = 19, nh = 21;
         float SX = rx * 0.93f, SY = ry * 0.93f;
 
         /* ② 장력 — 새 거트는 팽팽, 마모되면 조금 처지고, 끊어지면 크게 흘러내립니다 */
-        float sag = broken ? SY * 0.085f : SY * 0.06f * wear * wear;
+        float sag = broken ? SY * 0.115f : SY * 0.06f * wear * wear;
 
-        /* ③ 끊긴 자리 — 헤드 아래쪽(스텐실 그림과 겹치지 않는 곳)에 작은 구멍 */
-        cutJ = 14 + (int) (Math.abs(seed) % 2L);              /* 가로줄 14~15 / 20 — 스텐실 아래쪽 빈 자리 */
-        float cutY = -SY + (2f * SY) * cutJ / 20f;
-        cutX = (-0.30f + 0.15f * (Math.abs(seed / 7L) % 5L)) * SX;
-        cutGap = SX * 0.32f;                                   /* 구멍 반폭 — 한눈에 보이게 넉넉히 */
-        float gapY = SY * 0.175f;                              /* 구멍 반높이 */
+        /* ③ 끊긴 자리 — computeCut() 이 정합니다 (넓어진 구멍) */
+        computeCut();
 
         p.reset();
         p.setAntiAlias(true);
@@ -478,15 +637,19 @@ public final class WallpaperArt {
             p.setColor(withAlpha(col, la));
             float bow = (float) Math.sin(i * 1.7f + t * 0.5f)
                     * SX * (broken ? 0.028f : 0.004f + 0.018f * wear);
-            boolean inHoleX = broken && Math.abs(x - cutX) < cutGap * 0.86f;
+            /* 끊긴 구멍은 타원 — 세로줄이 사라지는 높이는 x 위치에 따라 달라집니다(자연스러운 타진 자리) */
+            boolean inHoleX = broken && Math.abs(x - cutX) < cutGap;
             if (inHoleX) {
+                float u = (x - cutX) / cutGap;
+                float eY = gapY * (float) Math.sqrt(Math.max(0f, 1f - u * u));
+                float c1 = SX * 0.035f + bow;
                 sPath.reset();
                 sPath.moveTo(x, -SY);
-                sPath.quadTo(x + bow, cutY - gapY, x + bow * 0.4f, cutY - gapY);
+                sPath.quadTo(x - c1 * 0.2f, cutY - eY - gapY * 0.25f, x + c1, cutY - eY);
                 c.drawPath(sPath, p);
                 sPath.reset();
                 sPath.moveTo(x, SY);
-                sPath.quadTo(x + bow, cutY + gapY, x + bow * 0.4f, cutY + gapY);
+                sPath.quadTo(x + c1 * 0.2f, cutY + eY + gapY * 0.25f, x - c1, cutY + eY);
                 c.drawPath(sPath, p);
                 continue;
             }
@@ -505,13 +668,15 @@ public final class WallpaperArt {
             boolean inHoleY = broken && Math.abs(y - cutY) < gapY;
             if (broken && Math.abs(j - cutJ) == 1) droop *= 0.6f;
             if (inHoleY) {
+                float v = (y - cutY) / gapY;
+                float eX = cutGap * (float) Math.sqrt(Math.max(0f, 1f - v * v));
                 sPath.reset();
                 sPath.moveTo(-SX, y);
-                sPath.quadTo(-SX * 0.6f, y + droop, cutX - cutGap, y - droop * 0.18f);
+                sPath.quadTo(-SX * 0.55f, y + droop * 1.25f, cutX - eX, y - droop * 0.30f);
                 c.drawPath(sPath, p);
                 sPath.reset();
                 sPath.moveTo(SX, y);
-                sPath.quadTo(SX * 0.6f, y + droop, cutX + cutGap, y - droop * 0.14f);
+                sPath.quadTo(SX * 0.55f, y + droop * 1.25f, cutX + eX, y - droop * 0.24f);
                 c.drawPath(sPath, p);
                 continue;
             }
@@ -637,101 +802,351 @@ public final class WallpaperArt {
         p.setStrokeWidth(1.0f);
     }
 
-    /* 끊어진 자리의 겹 — 스텐실 위에 한 번 더 그려 '끊어졌다'가 반드시 보이게 (매 프레임 움직이는 부분) */
+    /* 끊어진 자리의 겹 — 스텐실 위에 한 번 더 그려 '끊어졌다'가 반드시 보이게 (매 프레임 움직이는 부분)
+     *  통합 빌드 2026-12-23: 구멍을 넓히고, 끊어진 빈 자리(어두운 그늘) · 말려 올라간 끝 ·
+     *  길게 아래로 처져 흔들리는 세로·가로 가닥(각 3가닥) · 풀린 섬유를 굵고 밝게 그립니다. */
     private void drawBreakOverlay(Canvas c, float t, RectF head) {
         float rx = k.rx, ry = k.ry, hoop = k.hoop;
         float irx = rx - hoop * 0.56f;
         float iry = ry - hoop * 0.56f;
         if (!(irx > 6f) || !(iry > 6f)) return;
+        computeCut();
         sRect.set(-irx, -iry, irx, iry);
         c.save();
         path2.reset();
         path2.addOval(sRect, Path.Direction.CW);
         c.clipPath(path2);
 
-        float SX = rx * 0.93f, SY = ry * 0.93f;
-        float cutY = -SY + (2f * SY) * cutJ / 20f;
-        float gapY = SY * 0.175f;
-        float sag = SY * 0.085f * (1f + 0.45f * (float) Math.cos(cutJ * 0.95f));
-        int cream = 0xFFF7EFD9;
+        int cream = 0xFFFBF3DD;
+        int creamEdge = 0xCC241E14;
 
         p.reset();
         p.setAntiAlias(true);
         p.setShader(null);
+
+        /* ⓪ 끊어진 빈 자리 — 스텐실·배경이 비쳐 보이지 않게 어두운 그늘 3겹(부드러운 가장자리) */
+        p.setStyle(Paint.Style.FILL);
+        float hw = cutGap * 1.02f, hh = gapY * 1.02f;
+        p.setColor(0x66020A07);
+        bfOval(c, cutX, cutY, hw * 1.12f, hh * 1.12f);
+        p.setColor(0x99020A07);
+        bfOval(c, cutX, cutY, hw * 0.88f, hh * 0.88f);
+        p.setColor(0xCC010604);
+        bfOval(c, cutX, cutY, hw * 0.56f, hh * 0.56f);
+
+        /* ① 말려 올라간 끊긴 줄 끝 4곳 — 어두운 테두리 + 밝은 크림 코어(대비 강화) */
+        float lx = cutX - cutGap, rx2 = cutX + cutGap;
+        float ly = cutY + gapY * 0.10f, ry2 = cutY - gapY * 0.06f;
+        float vx = cutX + cutGap * 0.10f;
+        float topY = cutY - gapY, botY = cutY + gapY;
+
         p.setStyle(Paint.Style.STROKE);
-        p.setColor(cream);
-        p.setStrokeWidth(2.2f);
         p.setStrokeCap(Paint.Cap.ROUND);
+        for (int pass = 0; pass < 2; pass++) {
+            p.setStrokeWidth(pass == 0 ? 4.6f : 2.6f);
+            p.setColor(pass == 0 ? creamEdge : cream);
 
-        /* ① 구멍 좌우의 줄 끝 — 살짝 튀어나와 위로 꺾입니다 */
-        float lx = cutX - cutGap;
-        float rx2 = cutX + cutGap;
-        float ly = cutY + sag * 0.1f;
-        float ry2 = cutY + sag * 0.06f;
+            /* 왼쪽 가로줄 끝 — 살짝 위로 꺾여 말림(짧게) */
+            sPath.reset();
+            sPath.moveTo(lx, ly);
+            sPath.cubicTo(lx - cutGap * 0.24f, ly - gapY * 0.10f,
+                    lx - cutGap * 0.36f, ly - gapY * 0.34f,
+                    lx - cutGap * 0.24f, ly - gapY * 0.58f);
+            c.drawPath(sPath, p);
 
-        sPath.reset();
-        sPath.moveTo(lx, ly);
-        sPath.quadTo(lx - cutGap * 0.30f, ly - gapY * 0.35f, lx - cutGap * 0.52f, ly - gapY * 0.62f);
-        c.drawPath(sPath, p);
+            /* 오른쪽 가로줄 끝 */
+            sPath.reset();
+            sPath.moveTo(rx2, ry2);
+            sPath.cubicTo(rx2 + cutGap * 0.24f, ry2 - gapY * 0.10f,
+                    rx2 + cutGap * 0.36f, ry2 - gapY * 0.32f,
+                    rx2 + cutGap * 0.24f, ry2 - gapY * 0.56f);
+            c.drawPath(sPath, p);
 
-        sPath.reset();
-        sPath.moveTo(rx2, ry2);
-        sPath.quadTo(rx2 + cutGap * 0.28f, ry2 - gapY * 0.3f, rx2 + cutGap * 0.46f, ry2 - gapY * 0.55f);
-        c.drawPath(sPath, p);
+            /* 위쪽 세로줄 끝 — 위로 말려 */
+            sPath.reset();
+            sPath.moveTo(vx, topY);
+            sPath.cubicTo(vx - gapY * 0.18f, topY - gapY * 0.20f,
+                    vx - gapY * 0.34f, topY - gapY * 0.40f,
+                    vx - gapY * 0.22f, topY - gapY * 0.60f);
+            c.drawPath(sPath, p);
 
-        /* ② 구멍 위·아래로도 끊긴 끝 한 쌍(세로줄이 나간 자리) */
-        float vx = cutX + cutGap * 0.12f;
-        sPath.reset();
-        sPath.moveTo(vx, cutY - gapY);
-        sPath.quadTo(vx - gapY * 0.30f, cutY - gapY * 1.35f, vx - gapY * 0.55f, cutY - gapY * 1.7f);
-        c.drawPath(sPath, p);
-        sPath.reset();
-        sPath.moveTo(vx, cutY + gapY);
-        sPath.quadTo(vx + gapY * 0.26f, cutY + gapY * 1.3f, vx + gapY * 0.5f, cutY + gapY * 1.65f);
-        c.drawPath(sPath, p);
+            /* 아래쪽 세로줄 끝 */
+            sPath.reset();
+            sPath.moveTo(vx, botY);
+            sPath.cubicTo(vx + gapY * 0.18f, botY + gapY * 0.20f,
+                    vx + gapY * 0.34f, botY + gapY * 0.40f,
+                    vx + gapY * 0.22f, botY + gapY * 0.60f);
+            c.drawPath(sPath, p);
+        }
 
-        /* ③ 늘어진 한 가닥 — 다른 줄을 가로질러 헤드 아래까지 흔들립니다 */
-        float sway = (float) Math.sin(t * 1.15f) * 2.0f;
-        float len = iry * 0.62f;
-        sPath.reset();
-        sPath.moveTo(lx - cutGap * 0.5f, ly - gapY * 0.6f);
-        sPath.cubicTo(lx - cutGap * 1.1f + sway, cutY + len * 0.4f,
-                lx + cutGap * 0.5f + sway * 1.4f, cutY + len * 0.75f,
-                lx + sway * 1.8f, cutY + len);
-        c.drawPath(sPath, p);
+        /* ② 길게 아래로 처져 흔들리는 세로 가닥 3개 (구멍 위쪽에서 아래로) — 라켓마다 조금씩 다르게 */
+        float swayA = (float) Math.sin(t * 1.35f) * 2.6f;
+        float swayB = (float) Math.sin(t * 1.18f + 1.7f) * 2.2f;
+        for (int pass = 0; pass < 2; pass++) {
+            p.setStrokeWidth(pass == 0 ? 2.3f : 1.15f);
+            p.setColor(pass == 0 ? creamEdge : cream);
+            for (int i = 0; i < 3; i++) {
+                float j = (float) Math.abs(Math.sin(seed * 0.0013d + i * 2.1d));
+                float hx = cutX + ((i - 1) * 0.50f + (i == 1 ? 0.10f : 0f) + (j - 0.5f) * 0.16f) * cutGap;
+                float endY = cutY + gapY + iry * (0.60f + 0.20f * j);
+                float len = endY - cutY;
+                float sw = (i % 2 == 0 ? swayA : swayB) * (1f + 0.18f * i);
+                sPath.reset();
+                sPath.moveTo(hx, cutY - gapY + 1f);
+                sPath.cubicTo(hx + sw * 0.5f, cutY - gapY + len * 0.30f,
+                        hx - sw * 0.9f, cutY + gapY + len * 0.72f,
+                        hx + sw, endY);
+                c.drawPath(sPath, p);
+                /* 끝이 살짝 말려 올라감 */
+                sPath.reset();
+                sPath.moveTo(hx + sw, endY);
+                sPath.quadTo(hx + sw + 2.4f, endY + 3.2f, hx + sw - 1.6f, endY + 5.0f);
+                c.drawPath(sPath, p);
+            }
+        }
 
-        /* ④ 풀린 섬유 다발 — 네 끝에 */
-        p.setStrokeWidth(0.7f);
-        p.setColor(withAlpha(cream, 225));
+        /* ③ 가로줄 가닥 3개 — 구멍 좌우 끝에서 아래로 길게 흘러내려 흔들림 */
+        for (int pass = 0; pass < 2; pass++) {
+            p.setStrokeWidth(pass == 0 ? 2.3f : 1.15f);
+            p.setColor(pass == 0 ? creamEdge : cream);
+            for (int i = 0; i < 3; i++) {
+                float y0 = cutY - gapY * 0.55f + gapY * 0.62f * i;
+                float sw = (i % 2 == 0 ? swayB : swayA) * 1.15f;
+                float drop = iry * (0.50f + 0.10f * i);
+                float ex = (i % 2 == 0) ? cutX - cutGap * 0.18f : cutX + cutGap * 0.20f;
+                float ey = cutY + drop;
+                sPath.reset();
+                sPath.moveTo(lx + cutGap * 0.04f, y0);
+                sPath.cubicTo(lx + cutGap * 0.20f + sw * 0.4f, y0 + drop * 0.34f,
+                        ex - cutGap * 0.30f - sw * 0.6f, y0 + drop * 0.72f,
+                        ex + sw, ey);
+                c.drawPath(sPath, p);
+                sPath.reset();
+                sPath.moveTo(ex + sw, ey);
+                sPath.quadTo(ex + sw - 2.2f, ey + 3.0f, ex + sw + 1.8f, ey + 4.6f);
+                c.drawPath(sPath, p);
+                if (i != 1) {
+                    /* 오른쪽 끝에서도 한 가닥 */
+                    sPath.reset();
+                    sPath.moveTo(rx2 - cutGap * 0.04f, y0 + gapY * 0.12f);
+                    sPath.cubicTo(rx2 - cutGap * 0.22f - sw * 0.3f, y0 + drop * 0.30f,
+                            cutX + cutGap * 0.46f + sw * 0.5f, y0 + drop * 0.62f,
+                            cutX + cutGap * 0.34f - sw * 0.8f, cutY + drop * 0.78f);
+                    c.drawPath(sPath, p);
+                }
+            }
+        }
+
+        /* ④ 풀린 섬유 다발 — 네 끝에 밝은 크림(굵기·길이 강화) */
+        p.setStrokeWidth(0.78f);
+        p.setColor(withAlpha(cream, 240));
         float[][] tips = {
-                {lx - cutGap * 0.52f, ly - gapY * 0.62f, -2.5f},
-                {rx2 + cutGap * 0.46f, ry2 - gapY * 0.55f, -0.6f},
-                {vx - gapY * 0.55f, cutY - gapY * 1.7f, -2.0f},
-                {vx + gapY * 0.5f, cutY + gapY * 1.65f, 1.0f}
+                {lx - cutGap * 0.24f, ly - gapY * 0.58f, -2.4f},
+                {rx2 + cutGap * 0.24f, ry2 - gapY * 0.56f, -0.7f},
+                {vx - gapY * 0.22f, topY - gapY * 0.60f, -2.0f},
+                {vx + gapY * 0.22f, botY + gapY * 0.60f, 1.0f}
         };
         for (int k2 = 0; k2 < tips.length; k2++) {
-            for (int n = 0; n < 4; n++) {
-                float ang = tips[k2][2] + (n - 1.5f) * 0.34f;
-                float ln = 2.6f + (n % 2) * 2.1f;
+            for (int n = 0; n < 6; n++) {
+                float ang = tips[k2][2] + (n - 2.5f) * 0.30f;
+                float ln = 3.0f + (n % 3) * 2.0f;
                 c.drawLine(tips[k2][0], tips[k2][1],
                         tips[k2][0] + (float) Math.cos(ang) * ln,
                         tips[k2][1] + (float) Math.sin(ang) * ln, p);
             }
         }
 
-        /* ⑤ 끊어진 자리 표시 — 아주 옅은 붉은 기운(셰이더 없이 원 3겹) */
+        /* ⑤ 끊어진 자리 표시 — 아주 옅은 따뜻한 금빛 기운(셰이더 없이 원 3겹) */
         float pulse = 0.55f + 0.45f * (float) Math.sin(t * 3.1f);
         p.setStyle(Paint.Style.FILL);
         for (int n = 0; n < 3; n++) {
-            p.setColor(withAlpha(0xFFFF7A5E, (int) ((9f + n * 6f) * pulse)));
-            c.drawCircle(cutX, cutY, irx * (0.17f + n * 0.11f), p);
+            p.setColor(withAlpha(0xFFFFC46A, (int) ((8f + n * 5f) * pulse)));
+            c.drawCircle(cutX, cutY, irx * (0.16f + n * 0.11f), p);
         }
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.BUTT);
         c.restore();
     }
 
-    /* 라켓 + 왕관/날개를 넣은 전체 폭(반폭, mm) */
+    private void bfOval(Canvas c, float cx, float cy, float hrx, float hry) {
+        r.set(cx - hrx, cy - hry, cx + hrx, cy + hry);
+        c.drawOval(r, p);
+    }
+
+    /* 끊어지는 순간의 임팩트 — 플래시 · 방사형 버스트 · 섬광 스윕 · 충격 링 2겹 · 튀는 섬유/스파크.
+     *  "탁! 핑!" 하고 터지는 느낌이 한눈에 보이도록 통합 빌드에서 한층 키웠습니다.
+     *  라켓 로컬 좌표(mm)에서 그립니다. 매 프레임 할당 없음. */
+    private void drawBreakImpact(Canvas c, float t) {
+        float bt = breakT;
+        if (bt < 0f) return;
+        float rx = k.rx, ry = k.ry;
+        computeCut();
+
+        p.reset();
+        p.setAntiAlias(true);
+        p.setShader(null);
+
+        /* ⓪ 헤드 전체를 감싸는 짧은 확산 섬광 — 터지는 순간 화면이 '번쩍' */
+        if (bt < 0.16f) {
+            float a = 1f - bt / 0.16f;
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(withAlpha(0xFFFFE7B0, (int) (34 * a * a)));
+            c.drawCircle(cutX, cutY, rx * 1.02f, p);
+            p.setColor(withAlpha(0xFFFFF6E0, (int) (58 * a * a * a)));
+            c.drawCircle(cutX, cutY, rx * 0.70f, p);
+        }
+
+        /* ① 충격 링 2겹 — 백색(빠름) + 따뜻한 금색(조금 늦고 크게), 헤드 밖까지 퍼짐 */
+        for (int i = 0; i < 2; i++) {
+            float delay = i == 0 ? 0f : 0.045f;
+            float kk = (bt - delay) / 0.42f;
+            if (kk <= 0f || kk >= 1f) continue;
+            float e = 1f - (1f - kk) * (1f - kk);          /* easeOut */
+            float rad = 3f + rx * (i == 0 ? 1.18f : 1.44f) * e;
+            float a = 1f - kk;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(0.8f, (i == 0 ? 5.6f : 4.0f) * a + 0.6f));
+            p.setColor(i == 0 ? withAlpha(0xFFFFFFFF, (int) (250 * a * a))
+                    : withAlpha(0xFFFFC66E, (int) (235 * a)));
+            c.drawCircle(cutX, cutY, rad, p);
+            if (i == 0) {
+                /* 흰 링 안쪽 얇은 보조 링 — '핑' 하고 번지는 느낌 */
+                p.setStrokeWidth(Math.max(0.6f, 2.0f * a + 0.4f));
+                p.setColor(withAlpha(0xFFFFF4DC, (int) (200 * a * a)));
+                c.drawCircle(cutX, cutY, rad * 0.80f, p);
+            } else {
+                /* 금색 링 바깥 얇은 잔물결 */
+                p.setStrokeWidth(Math.max(0.5f, 1.6f * a + 0.4f));
+                p.setColor(withAlpha(0xFFFFE3A8, (int) (150 * a * a)));
+                c.drawCircle(cutX, cutY, rad * 1.10f, p);
+            }
+        }
+
+        /* ①-b 방사형 버스트 — 끊긴 지점에서 사방으로 뻗는 백색·금색 광선 10줄기 */
+        if (bt < 0.20f) {
+            float kk = bt / 0.20f;
+            float a = 1f - kk;
+            float e = 1f - (1f - kk) * (1f - kk);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            float r0 = rx * 0.16f + rx * 0.20f * e;
+            float r1 = rx * (0.50f + 0.55f * e);
+            for (int i = 0; i < 10; i++) {
+                double ang = Math.PI * 2.0 * i / 10.0 + 0.22;
+                float ca = (float) Math.cos(ang), sa = (float) Math.sin(ang);
+                float len = (i % 2 == 0) ? r1 : (r1 * 0.74f);
+                p.setStrokeWidth(Math.max(0.6f, ((i % 2 == 0) ? 2.6f : 1.7f) * a + 0.4f));
+                p.setColor(i % 2 == 0 ? withAlpha(0xFFFFFFFF, (int) (225 * a * a))
+                        : withAlpha(0xFFFFC66E, (int) (205 * a)));
+                c.drawLine(cutX + ca * r0, cutY + sa * r0,
+                        cutX + ca * len, cutY + sa * len, p);
+            }
+            p.setStrokeCap(Paint.Cap.BUTT);
+        }
+
+        /* ② 스트링 베드 중앙을 스치는 짧은 백색 섬광 스윕 (두껍고 밝게) */
+        if (bt < 0.24f) {
+            float kk = bt / 0.24f;
+            float e = 1f - (1f - kk) * (1f - kk);
+            float sweepY = cutY - ry * 0.58f + ry * 1.16f * e;
+            float a = (1f - kk) * (1f - kk);
+            float sx = rx * 0.93f;
+            c.save();
+            sRect.set(-rx + k.hoop * 0.56f, -ry + k.hoop * 0.56f, rx - k.hoop * 0.56f, ry - k.hoop * 0.56f);
+            path2.reset();
+            path2.addOval(sRect, Path.Direction.CW);
+            c.clipPath(path2);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeWidth(15f * (1f - kk * 0.5f));
+            p.setColor(withAlpha(0xFFFFF1D2, (int) (88 * a)));
+            c.drawLine(-sx, sweepY, sx, sweepY, p);
+            p.setStrokeWidth(5.2f);
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (240 * a)));
+            c.drawLine(-sx, sweepY, sx, sweepY, p);
+            p.setStrokeWidth(2.6f);
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (180 * a)));
+            c.drawLine(cutX, sweepY - ry * 0.34f, cutX, sweepY + ry * 0.34f, p);
+            p.setStrokeCap(Paint.Cap.BUTT);
+            c.restore();
+        }
+
+        /* ③ 끊긴 지점의 강한 플래시 — 따뜻한 금색 후광 + 백색 중앙 + 백색 심 + 큰 십자 광선 */
+        if (bt < 0.34f) {
+            float kk = bt / 0.34f;
+            float a = 1f - kk;
+            float grow = 0.55f + 0.45f * (1f - (1f - kk) * (1f - kk));
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(withAlpha(0xFFFFB24D, (int) (120 * a * a)));
+            c.drawCircle(cutX, cutY, rx * 0.62f * grow, p);
+            p.setColor(withAlpha(0xFFFFE3A8, (int) (175 * a * a)));
+            c.drawCircle(cutX, cutY, rx * 0.38f * grow, p);
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (235 * a * a * a)));
+            c.drawCircle(cutX, cutY, rx * 0.22f * grow, p);
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (255 * a)));
+            c.drawCircle(cutX, cutY, Math.max(1.4f, rx * 0.075f * (0.4f + a)), p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeWidth(Math.max(0.7f, 2.8f * a + 0.5f));
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (220 * a * a)));
+            float fl = rx * 0.86f * grow;
+            c.drawLine(cutX - fl, cutY, cutX + fl, cutY, p);
+            c.drawLine(cutX, cutY - fl * 0.72f, cutX, cutY + fl * 0.72f, p);
+            /* 대각선 짧은 광선 4개 */
+            p.setStrokeWidth(Math.max(0.5f, 1.7f * a + 0.4f));
+            p.setColor(withAlpha(0xFFFFE9BF, (int) (170 * a * a)));
+            float dg = fl * 0.48f;
+            c.drawLine(cutX - dg, cutY - dg * 0.72f, cutX + dg, cutY + dg * 0.72f, p);
+            c.drawLine(cutX - dg, cutY + dg * 0.72f, cutX + dg, cutY - dg * 0.72f, p);
+            p.setStrokeCap(Paint.Cap.BUTT);
+        }
+
+        /* ④ 끊긴 거트 섬유 — 짧은 곡선 조각이 회전하며 튀어 중력으로 떨어짐 */
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 0; i < MAX_BFIBER; i++) {
+            if (bfLife[i] <= 0f) continue;
+            float ratio = bfLife[i] / bfMax[i];
+            float a = ratio < 0.35f ? ratio / 0.35f : 1f;
+            float len = bfLen[i];
+            float ca = (float) Math.cos(bfRot[i]), sa = (float) Math.sin(bfRot[i]);
+            p.setStrokeWidth(0.72f);
+            p.setColor(withAlpha(0xFFF8F0DA, (int) (235 * a)));
+            sPath.reset();
+            sPath.moveTo(bfX[i] - ca * len * 0.5f, bfY[i] - sa * len * 0.5f);
+            sPath.quadTo(bfX[i] - sa * len * 0.34f, bfY[i] + ca * len * 0.34f,
+                    bfX[i] + ca * len * 0.5f, bfY[i] + sa * len * 0.5f);
+            c.drawPath(sPath, p);
+        }
+        p.setStrokeCap(Paint.Cap.BUTT);
+
+        /* ⑤ 스파크 — 속도 방향 꼬리 + 밝은 심, 따뜻한 금색·백색 */
+        p.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < MAX_BSPARK; i++) {
+            if (bsLife[i] <= 0f) continue;
+            float ratio = bsLife[i] / bsMax[i];
+            float a = ratio < 0.4f ? ratio / 0.4f : 1f;
+            float r = bsSize[i] * (0.45f + 0.55f * ratio);
+            float vx = bsVX[i], vy = bsVY[i];
+            float sp = (float) Math.sqrt(vx * vx + vy * vy);
+            if (sp > 30f) {
+                float tail = Math.min(16f, sp * 0.030f);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setStrokeWidth(Math.max(0.55f, r * 0.95f));
+                p.setColor(withAlpha(bsCol[i], (int) (170 * a)));
+                c.drawLine(bsX[i], bsY[i],
+                        bsX[i] - vx / sp * tail, bsY[i] - vy / sp * tail, p);
+                p.setStyle(Paint.Style.FILL);
+            }
+            p.setColor(withAlpha(bsCol[i], (int) (250 * a)));
+            c.drawCircle(bsX[i], bsY[i], r, p);
+            p.setColor(withAlpha(0xFFFFFFFF, (int) (220 * a)));
+            c.drawCircle(bsX[i], bsY[i], Math.max(0.4f, r * 0.45f), p);
+        }
+        p.setStrokeCap(Paint.Cap.BUTT);
+    }
+
     public float halfWidth() {
         float hw = crown ? k.rx * 1.95f : k.rx + k.hoop * 1.4f;
         if ("wing".equals(k.stencil)) hw = Math.max(hw, k.rx * 1.12f);
@@ -747,6 +1162,11 @@ public final class WallpaperArt {
      * ============================================================ */
     public void drawBehind(Canvas c, float t) {
         ensureShaders();
+        /* 통합 빌드: 기본 효과(none)의 숨 쉬는 헤일로는 RacketScene 배경 베이크에 들어갔습니다.
+         *  매 프레임 큰 방사형 그라데이션을 다시 칠하던 비용을 없앴습니다. */
+        if ("none".equals(fx)) {
+            return;
+        }
         float breath = 0.5f + 0.5f * (float) Math.sin(t * 1.55f);
         /* 앱의 스튜디오 헤일로 — 어떤 효과를 골랐든 라켓 뒤에 숨 쉬는 은은한 빛 */
         if ("thunder".equals(fx) || "spark".equals(fx) || "goldbolt".equals(fx)) {
@@ -758,9 +1178,6 @@ public final class WallpaperArt {
         }
         drawGlow(c, glowHaloSh, glowHaloR, (int) (120 + 56 * breath));
 
-        if ("none".equals(fx)) {
-            return;
-        }
         if (crown) {
             celestialBehind(c, t);
             return;
@@ -873,6 +1290,7 @@ public final class WallpaperArt {
         RectF head = r2;
         head.set(-k.rx, -k.ry, k.rx, k.ry);
         if (broken) drawBreakOverlay(c, t, head);
+        if (breakT >= 0f) drawBreakImpact(c, t);
         if (hasCharm(k)) drawCharm(c, t, gripBottom());
     }
 

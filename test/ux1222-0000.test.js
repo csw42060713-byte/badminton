@@ -28,7 +28,7 @@
     return fs.readFileSync(path.join(root.__REPO_ROOT__, file), 'utf8');
   }
 
-  var APK_URL = 'https://drive.google.com/file/d/1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ/view';
+  var APK_URL = 'https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk';
   var ME = { key: BM.seed.ME, nick: '나래', level: 'C조', discipline: '복식', region: '경기', club: '나래울', theme: { theme: 'th_night', avatar: '🦋' } };
   var GUEST = { key: 'u_day33_guest', nick: '신청자', level: 'C조', discipline: '복식', style: '공격형' };
 
@@ -114,7 +114,7 @@
     var tag = (wp.match(/<a id="apk"[^>]*>/) || [''])[0];
     ok(tag.length > 0, 'wp.html #apk 링크 태그');
     includes(tag, 'href="' + APK_URL + '"', '#apk href = v2.1 Drive 링크');
-    includes(wp, '⬇️ 셔틀릭스 배경화면 앱(v2.2) 받기', '안내 문구 v2.1');
+    includes(wp, '⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기', '안내 문구 통합 앱 vc216');
     excludes(wp, '배경화면 앱(v2) 받기', '예전 v2 문구 없음');
     includes(readRoot('js/racketcustom.js'), "|| '" + APK_URL + "'", 'racketcustom.js 폴백도 같은 링크');
   });
@@ -132,7 +132,7 @@
       });
       var a = (html.match(/<a[^>]*rkwp__link--apk[^>]*>[^<]*<\/a>/) || [''])[0];
       includes(a, 'href="' + APK_URL + '"', '시트 카드 링크 주소');
-      includes(a, '배경화면 앱 받기', '링크 이름은 그대로');
+      includes(a, '통합 앱 받기', '링크 이름은 통합 앱');
     } finally {
       W.appEnv = oldApp;
       if (oldUA === undefined) { try { delete root.navigator; } catch (e) { root.navigator = undefined; } } else root.navigator = oldUA;
@@ -443,17 +443,17 @@
 
   test('12-22 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.219.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.219.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.219.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.219.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.219.0', 'TWA 버전');
-    eq(twa.appVersionCode, 214, 'TWA 버전 코드(206 + 1)');
-    eq(twa.appVersion, '1.219.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.219.0', 'README');
+    eq(twa.appVersionName, '1.220.0', 'TWA 버전');
+    eq(twa.appVersionCode, 217, 'TWA 버전 코드(206 + 1)');
+    eq(twa.appVersion, '1.220.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.220.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1222-0000.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.211.0'", '이전 버전 VERSION 없음');
@@ -468,7 +468,7 @@
     includes(readRoot('supabase/heart-rpc-v1.218-all.sql'), '106품목', '서버 가격표 106품목');
     includes(readRoot('js/ai.js'), 'smashDefenseGuide', '스매시 수비 가이드 유지');
     includes(readRoot('js/ai.js'), 'hipGroinAdductorGuide', '고관절·내전근 가이드 유지');
-    eq(BM.wallpaper.SCHEME, 'shuttlixwp', '스킴 그대로');
-    eq(BM.wallpaper.PKG, 'com.shuttlix.wallpaper', '패키지 그대로');
+    eq(BM.wallpaper.SCHEME, 'shuttlix', '통합 앱 스킴');
+    eq(BM.wallpaper.PKG, 'io.github.csw42060713_byte.badminton', '통합 앱 패키지');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
