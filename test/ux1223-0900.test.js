@@ -11,7 +11,7 @@
  *        2D 미니 라켓(SVG)·공유/영상 카드(같은 drawRacket)·3D 쇼룸·폰 바탕화면 Java 두 벌 반영,
  *        파츠 102 + 바디 4 = 107품목(크림슨 타월 5종 세트 완성), supabase/heart-rpc-v1.221-all.sql 도 107품목과 1:1.
  *     3) 기존 105품목의 가격·속성·해금 로직은 그대로(코발트 타월·크림슨 윙 보존).
- *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 20261224-2 · TWA 1.224.0/214 · README · 테스트 목록)
+ *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 20261224-3 · TWA 1.225.0/214 · README · 테스트 목록)
  *     5) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -280,19 +280,19 @@
 
   test('12-23 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.224.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.224.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.224.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.224.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.225.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.225.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.225.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.225.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.224.0', 'TWA 버전');
-    eq(twa.appVersionCode, 221, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.224.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.224.0', 'README');
+    eq(twa.appVersionName, '1.225.0', 'TWA 버전');
+    eq(twa.appVersionCode, 222, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.225.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.225.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1223-0900.test.js'", '테스트 목록');
-    includes(readRoot('sw.js'), 'v=20261224-2', '서비스워커 파일 주석');
+    includes(readRoot('sw.js'), 'v=20261224-3', '서비스워커 파일 주석');
   });
 
   test('12-23 09시 안전: 새 코드·문구에 실존 선수 이름·시트 ID·토큰이 없다', function () {
