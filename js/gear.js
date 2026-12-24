@@ -171,7 +171,8 @@
     out.daysLeft = out.cycle - since;
     out.state = out.daysLeft <= 0 ? 'due' : (out.daysLeft <= SOON_DAYS ? 'soon' : 'ok');
     out.label = 'D+' + since;
-    var when = g.strungAt.slice(5, 7).replace(/^0/, '') + '/' + g.strungAt.slice(8, 10).replace(/^0/, '') + ' 맴';
+    /* 2026-12-24 12:00 점검 ③ — 교체일 표기 끝의 '맴' → '교체' (무슨 날짜인지 바로 읽히게) */
+    var when = g.strungAt.slice(5, 7).replace(/^0/, '') + '/' + g.strungAt.slice(8, 10).replace(/^0/, '') + ' 교체';
     out.line = '교체까지 ' + out.daysLeft + '일 남았어요';
     if (out.state === 'due') {
       out.badge = '줄 교체 시기!';
@@ -255,8 +256,10 @@
         ? '<button type="button" class="btn ' + (list.length < MAX_RACKETS ? 'btn--ghost' : 'btn--primary') + ' btn--sm grow" data-act="gear-sheet">' +
           (hasStrung ? '수정' : '내 라켓 기록하기') + '</button>'
         : '') +
-      /* bm-v1.80.0 — 커스텀 라켓(색·참) 입구 */
-      '<button type="button" class="btn btn--ghost btn--sm" data-act="racket-sheet" aria-label="내 커스텀 라켓 꾸미기">🎨</button>' +
+      /* bm-v1.80.0 — 커스텀 라켓(색·참) 입구
+       * 2026-12-24 12:00 점검 ③ — 아이콘만 있는 🎨 단추라 무엇을 하는 단추인지 몰랐습니다.
+       *  "🎨 꾸미기" 라벨을 붙이고, 읽어 주는 이름(aria-label)도 풀어 씁니다. */
+      '<button type="button" class="btn btn--ghost btn--sm gear__deco" data-act="racket-sheet" aria-label="라켓 꾸미기 · 내 커스텀 라켓 색과 참 바꾸기"><span aria-hidden="true">🎨</span> 꾸미기</button>' +
       '</div>' +
       '</section>';
   }

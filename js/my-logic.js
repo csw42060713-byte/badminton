@@ -162,7 +162,10 @@
       list.forEach(function (it) {
         if (!it || !it.id) return;
         var free = !!it.free;
-        var bought = typeof RC.isUnlocked === 'function' ? RC.isUnlocked(c, slot, it.id) : free;
+        /* 2026-12-24 12:00 점검 ① — 보유 수는 저장된 열림 목록 그대로 셀니다.
+         * (에메랄드 윙 wing_tag ↔ emerald_wing 별칭을 여기서 펼치면 107품목 안에서 같은 참을
+         *  두 번 세어 ‘14/107’처럼 보이므로, 별칭은 화면 고르기(isUnlocked)에서만 잇습니다.) */
+        var bought = free || ((c && c.unlocked) || []).indexOf(slot + ':' + it.id) >= 0;
         out.total += 1;
         if (bought) { row.owned += 1; out.owned += 1; return; }
         var price = (!free && typeof RC.priceOf === 'function') ? Math.max(0, Number(RC.priceOf(slot, it.id)) || 0) : 0;
