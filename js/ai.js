@@ -7674,6 +7674,9 @@
     return {
       on: true,
       level: level,
+      /* 2026-12-24 06:00 점검 — 처방(care)이 오늘 고른 약점(todayWeak)으로 켜졌는지 가릴 수 있게
+       * 맞은 약점 이름을 함께 남깁니다(why 배열이 없는 가이드라 이 필드로 판단). */
+      weakHit: skill || (drive ? '드라이브' : ''),
       title: SERVE_RETURN.title,
       label: SERVE_RETURN.label,
       minutes: SERVE_RETURN.minutes,
@@ -8021,6 +8024,7 @@
     return {
       on: true,
       level: level,
+      weakHit: skill || '',    /* 2026-12-24 06:00 점검 — 처방이 오늘 고른 약점으로 켜졌는지 판단용 */
       title: DECEPTION.title,
       label: DECEPTION.label,
       minutes: DECEPTION.minutes,
@@ -8943,7 +8947,10 @@
     '고관절': ['풋워크', '스텝', '점프', '착지', '런지', '섀도'],
     '허리': ['점프', '착지', '스매시', '섀도'],
     '어깨': ['스매시', '클리어', '킬', '리프트', '서브'],
-    '팔꿈치': ['스매시', '드라이브', '클리어'],
+    /* 2026-12-24 06:00 점검 — 팔꿈치 통증 날 '추천 드릴' 2번에 손목·전완을 빠르게 트는 '리시브 반응 훈련'이
+     * 그대로 남아 안내("부담 큰 드릴 1개를 빼고")와 목록이 어긋났습니다. 스매시·드라이브·클리어 말고도
+     * 전완에 부담을 싣는 리시브·리프트·킬·푸시·손목 스냅·스윙 드릴까지 팔꿈치 부담으로 봅니다. */
+    '팔꿈치': ['스매시', '드라이브', '클리어', '리시브', '리프트', '킬', '푸시', '손목', '스윙'],
     '손목': ['스매시', '드라이브', '헤어핀', '푸시', '킬'],
     '손가락': ['스매시', '드라이브', '헤어핀', '푸시']
   };
@@ -10173,6 +10180,29 @@
       var why = (guide && guide.why) || [];
       return why.length > 0 && why.every(function (w) { return String(w).indexOf('최근 일지') === 0; });
     }
+    /* 2026-12-24 06:00 점검 — 저장된 처방은 오늘 고른 약점(todayWeak) 말고 '지난 일지의 반복 약점'으로만
+     * 켜진 가이드도 빼요. 오늘 '팔꿈치 + 헤어핀'만 골랐는데 최근 30일 기록의 '스매시' 약점이 realWeak에
+     * 섞여 들어와, 회복에 '점프 최고점 스매시', 스트레칭에 '허리 보호' 루틴이 함께 저장됐어요.
+     * AI 진단·자세히 보기 카드는 그대로 두고, 처방 목록(care)만 오늘 고른 부위·기술 기준으로 좁힙니다. */
+    function careWeakPast(whyText) {
+      var s = String(whyText || '');
+      if (!s) return false;
+      if (s === '주간 부하 급증') return true;                        /* 지난 기록으로 계산한 주간 부하 */
+      var m = /^(.+?)\s*약점$/.exec(s);
+      if (m) return todayWeak.indexOf(m[1]) < 0;                     /* '스매시 약점' */
+      m = /^약점\s+(.+)$/.exec(s);
+      if (m) return todayWeak.indexOf(m[1]) < 0;                     /* '약점 리시브' */
+      return false;                                                  /* 오늘 이유·지난 통증 → 유지 */
+    }
+    function careTodayOff(guide) {
+      if (!guide || !guide.on) return true;
+      if (carePastOnly(guide)) return true;
+      if (!todayWeak.length && !painToday.length) return false;       /* 오늘 선택이 없으면 예전 그대로 */
+      if (guide.weakHit) return todayWeak.indexOf(guide.weakHit) < 0; /* why 없이 약점으로만 켜지는 가이드 */
+      var why = (guide.why || []).map(String);
+      if (why.length) return why.every(careWeakPast);                 /* 지난 약점만으로 켜진 줄만 뺍니다 */
+      return guide.level === 'match';
+    }
     /* 최근 일지에서 가져온 통증은 어느 날이었는지 함께 넘깁니다 (bm-v1.153.0)
      * — 오늘 고른 부위와 구분해 "최근 일지(12/5)에서 어깨 통증을 남겼어요"로 적기 위해서입니다. */
     var painLast = {};
@@ -10949,8 +10979,12 @@
     if (!care.rehab.length) care.rehab = GENERIC_CARE.rehab.slice();
     if (!care.stretch.length) care.stretch = GENERIC_CARE.stretch.slice();
     care.rehab = U.uniq(care.rehab);
-    /* 피로 점프 경고가 켜진 날은 '회복' 처방에도 전환 한 줄을 같이 넣습니다 (bm-v1.83.0) */
-    if (jump.on) care.rehab = U.uniq([FATIGUE_JUMP.rehab].concat(care.rehab));
+    /* 피로 점프 경고가 켜진 날은 '회복' 처방에도 전환 한 줄을 같이 넣습니다 (bm-v1.83.0)
+     * — 2026-12-24 06:00 점검: 오늘 고른 부위·기술이 있으면 지난 일지의 '스매시·점프' 약점만으로
+     *   켜진 경고는 처방에서 뺍니다(카드·진단은 그대로). */
+    var jumpCare = jump.on && ((!todayWeak.length && !painToday.length) ||
+      FATIGUE_JUMP.jumpPick.some(function (w) { return todayWeak.indexOf(w) >= 0; }));
+    if (jumpCare) care.rehab = U.uniq([FATIGUE_JUMP.rehab].concat(care.rehab));
     /* 통증이 있으면 처방 맨 앞에 '바로 멈추는 기준'을 둡니다(부위별 처방도 그대로 남김) */
     if (painToday.length) care.rehab = U.uniq([PAIN_RULE.stop].concat(care.rehab)).slice(0, 5);
     else care.rehab = care.rehab.slice(0, 4);
@@ -10973,13 +11007,13 @@
     }
     /* 스매시 타점·점프 힘 (bm-v1.144.0) — 회복 처방에 '타점 되찾기' 한 줄.
      * 오늘 직접 적은 기술 문제라 어깨 브레이크 안내보다 앞에 두어, 통증 날 6줄이 차도 남습니다. */
-    if (smashPoint.on) {
+    if (smashPoint.on && !careTodayOff(smashPoint)) {
       care.rehab = U.uniq(care.rehab.concat([smashPoint.drillLine])).slice(0, 6);
     }
     /* 어깨 브레이크 (bm-v1.143.0) — 스트레칭 처방에는 세 동작, 회복 처방에는 그날 강도 안내.
      * 어깨 통증 날은 기존 부위별 회복처방(절반으로 줄이기·냉찜질·진료 기준)을 밀어내지 않게
      * 스트레칭·진단·관절 카드에만 남깁니다. */
-    if (shoulderBrake.on && !carePastOnly(shoulderBrake)) {
+    if (shoulderBrake.on && !careTodayOff(shoulderBrake)) {
       care.stretch = U.uniq(care.stretch.concat([shoulderBrake.stretchLine])).slice(0, 6);
       if (shoulderBrake.level !== 'pain') {
         care.rehab = U.uniq(care.rehab.concat([shoulderBrake.rehabLine])).slice(0, 6);
@@ -10987,7 +11021,7 @@
     }
     /* 몸통 코어·허리 보호 (bm-v1.156.0) — 스트레칭 처방은 '허리를 뒤로 젖히는 스트레칭 대신 버티기'로
      * 앞에 두고, 회복 처방에는 그날 강도 안내를 한 줄 더합니다. */
-    if (trunk.on && !carePastOnly(trunk)) {
+    if (trunk.on && !careTodayOff(trunk)) {
       care.stretch = U.uniq([trunk.stretchLine].concat(care.stretch)).slice(0, 6);
       care.rehab = U.uniq(care.rehab.concat([trunk.rehabLine])).slice(0, 6);
     }
@@ -10995,32 +11029,32 @@
      * 기존 여섯 줄(멈춤 기준·부위별 관리·강도 안내)을 밀어내지 않게, 자리가 있을 때만 한 줄 더합니다.
      * 처방 내용은 카드(일지 화면)가 그대로 보여 주고, 통증·부하가 겹쳐 자리가 없으면 카드만 남깁니다. */
     var careAdd = [];
-    if (landing.on && !landing.paused && !carePastOnly(landing)) careAdd.push(landing.rehabLine);
-    if (serveReturn.on && !serveReturn.paused) careAdd.push(serveReturn.rehabLine);
-    if (deception.on) careAdd.push(deception.rehabLine);
-    if (backhand.on) careAdd.push(backhand.rehabLine);
-    if (splitStep.on && !splitStep.paused && !carePastOnly(splitStep)) careAdd.push(splitStep.rehabLine);
-    if (lunge.on && !lunge.paused && !carePastOnly(lunge)) careAdd.push(lunge.rehabLine);
-    if (interval.on && !interval.paused) careAdd.push(interval.rehabLine);
-    if (rotation.on && !rotation.paused) careAdd.push(rotation.rehabLine);
-    if (netGrip.on) careAdd.push(netGrip.rehabLine);
-    if (driveBackhand.on) careAdd.push(driveBackhand.rehabLine);
-    if (backhandElbow.on && !carePastOnly(backhandElbow)) careAdd.push(backhandElbow.rehabLine);
-    if (serveThirdShot.on) careAdd.push(serveThirdShot.rehabLine);
-    if (ankleBalance.on && !carePastOnly(ankleBalance)) careAdd.push(ankleBalance.rehabLine);
-    if (dropClearDisguise.on) careAdd.push(dropClearDisguise.rehabLine);
-    if (kneePatellar.on && kneePatellar.level !== 'prevent') careAdd.push(kneePatellar.rehabLine);
-    if (smashDefense.on && smashDefense.level !== 'base' && !carePastOnly(smashDefense)) careAdd.push(smashDefense.rehabLine);
-    if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent' && !carePastOnly(hipGroinAdductor)) careAdd.push(hipGroinAdductor.rehabLine);
-    if (hamstringNordic.on && hamstringNordic.level !== 'prevent' && !carePastOnly(hamstringNordic)) careAdd.push(hamstringNordic.rehabLine);
-    if (serveReturnPress.on && serveReturnPress.level !== 'base' && !carePastOnly(serveReturnPress)) careAdd.push(serveReturnPress.rehabLine);
-    if (elbowLateral.on && elbowLateral.level !== 'prevent' && !carePastOnly(elbowLateral)) careAdd.push(elbowLateral.rehabLine);
-    if (netPlayTransition.on && netPlayTransition.level !== 'base' && !carePastOnly(netPlayTransition)) careAdd.push(netPlayTransition.rehabLine);
-    if (gird.on && gird.level !== 'pain' && !carePastOnly(gird)) careAdd.push(gird.rehabLine);
+    if (landing.on && !landing.paused && !careTodayOff(landing)) careAdd.push(landing.rehabLine);
+    if (serveReturn.on && !serveReturn.paused && !careTodayOff(serveReturn)) careAdd.push(serveReturn.rehabLine);
+    if (deception.on && !careTodayOff(deception)) careAdd.push(deception.rehabLine);
+    if (backhand.on && !careTodayOff(backhand)) careAdd.push(backhand.rehabLine);
+    if (splitStep.on && !splitStep.paused && !careTodayOff(splitStep)) careAdd.push(splitStep.rehabLine);
+    if (lunge.on && !lunge.paused && !careTodayOff(lunge)) careAdd.push(lunge.rehabLine);
+    if (interval.on && !interval.paused && !careTodayOff(interval)) careAdd.push(interval.rehabLine);
+    if (rotation.on && !rotation.paused && !careTodayOff(rotation)) careAdd.push(rotation.rehabLine);
+    if (netGrip.on && !careTodayOff(netGrip)) careAdd.push(netGrip.rehabLine);
+    if (driveBackhand.on && !careTodayOff(driveBackhand)) careAdd.push(driveBackhand.rehabLine);
+    if (backhandElbow.on && !careTodayOff(backhandElbow)) careAdd.push(backhandElbow.rehabLine);
+    if (serveThirdShot.on && !careTodayOff(serveThirdShot)) careAdd.push(serveThirdShot.rehabLine);
+    if (ankleBalance.on && !careTodayOff(ankleBalance)) careAdd.push(ankleBalance.rehabLine);
+    if (dropClearDisguise.on && !careTodayOff(dropClearDisguise)) careAdd.push(dropClearDisguise.rehabLine);
+    if (kneePatellar.on && kneePatellar.level !== 'prevent' && !careTodayOff(kneePatellar)) careAdd.push(kneePatellar.rehabLine);
+    if (smashDefense.on && smashDefense.level !== 'base' && !careTodayOff(smashDefense)) careAdd.push(smashDefense.rehabLine);
+    if (hipGroinAdductor.on && hipGroinAdductor.level !== 'prevent' && !careTodayOff(hipGroinAdductor)) careAdd.push(hipGroinAdductor.rehabLine);
+    if (hamstringNordic.on && hamstringNordic.level !== 'prevent' && !careTodayOff(hamstringNordic)) careAdd.push(hamstringNordic.rehabLine);
+    if (serveReturnPress.on && serveReturnPress.level !== 'base' && !careTodayOff(serveReturnPress)) careAdd.push(serveReturnPress.rehabLine);
+    if (elbowLateral.on && elbowLateral.level !== 'prevent' && !careTodayOff(elbowLateral)) careAdd.push(elbowLateral.rehabLine);
+    if (netPlayTransition.on && netPlayTransition.level !== 'base' && !careTodayOff(netPlayTransition)) careAdd.push(netPlayTransition.rehabLine);
+    if (gird.on && gird.level !== 'pain' && !careTodayOff(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
     }
-    if (gird.on && !carePastOnly(gird) && care.stretch.length < 6) {
+    if (gird.on && !careTodayOff(gird) && care.stretch.length < 6) {
       care.stretch = U.uniq(care.stretch.concat([gird.stretchLine])).slice(0, 6);
     }
     care.stop = painToday.length ? PAIN_RULE.stop : '';

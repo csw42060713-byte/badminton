@@ -235,15 +235,15 @@
    * ② 1:1 매칭 → 전체 선수 보기에서 '대화 중' 배지 유지
    * ========================================================= */
 
-  test('12-21 ② 기본 추천: 오래전 대화 중 상대는 오래전 + 대화 중 배지다', function () {
+  test('12-21 ② 기본 추천: 쉬는 대화 중 상대는 휴식 중 + 대화 중 배지다 (2026-12-23 저녁 용어 통일)', function () {
     var st = matchState(basePeople());
     var html = M.resultsHtml(st);
     var net = cardOf(html, 'u1221_net');
-    includes(net, '오래전', '오래전 배지');
+    includes(net, '>휴식 중</span>', '휴식 중 배지');
     includes(net, 'pill--keep', '이유 배지');
     includes(net, '>대화 중</span>', '대화 중 이유');
     var bus = cardOf(html, 'u1221_bus');
-    includes(bus, '오래전', '친구도 오래전');
+    includes(bus, '>휴식 중</span>', '친구도 휴식 중');
     includes(bus, 'pill--friend', '친구 배지');
     excludes(bus, 'pill--keep', '친구에는 이유 배지를 겹쳐 붙이지 않는다');
   });

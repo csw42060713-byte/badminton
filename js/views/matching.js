@@ -276,8 +276,9 @@
   }
 
   /* 2026-12-13 06:00 — 목록 카드와 프로필 모달이 같은 말을 쓰도록 한 곳에서 만듭니다.
-   *  · '전체 선수 보기'에서 함께 볼 때는 '휴식 중'
-   *  · 친구·대화 중이라 기본 목록에 남은 카드(그리고 그 프로필)는 '오래전'
+   * 2026-12-23 저녁 점검 ① — 예전에는 '전체 선수 보기'에선 '휴식 중', 기본 추천에 남은
+   *  친구·대화 중인 분은 '오래전'이라 같은 상태가 두 이름이었습니다. 이제 배지 글자는
+   *  어디서나 공통 라벨의 '휴식 중' 하나만 쓰고, 왜 목록에 남았는지는 title(이유)로만 덧붙입니다.
    * 2026-12-19 12:00 점검 ③ — '오래전'인데도 왜 목록에 있는지 배지 옆에 이유를 붙입니다
    *  (친구는 이미 '친구' 배지가 있고, 1:1 대화 중·요청 중만 덧붙입니다). */
   function keepTag(state, p) {
@@ -298,10 +299,12 @@
     if (!D.isInactiveProfile(p)) return '';
     /* 2026-12-21 06:00 점검 ② — '전체 선수 보기'에서도 이미 대화 중인 상대는
      * '휴식 중'만 남기지 않고 '대화 중' 이유 배지를 함께 붙여, 기본 추천 화면과
-     * 같은 기준으로 대화 중인 상대를 알아볼 수 있게 합니다. */
-    return showsResting(state)
-      ? '<span class="pill pill--rest" title="' + U.esc(LB.restTitle(D.INACTIVE_HIDE_DAYS)) + '">' + LB.status.rest + '</span>' + keepTag(state, p)
-      : '<span class="pill pill--quiet" title="' + U.esc(LB.quietTitle(D.INACTIVE_HIDE_DAYS)) + '">' + LB.status.quiet + '</span>' + keepTag(state, p);
+     * 같은 기준으로 대화 중인 상대를 알아볼 수 있게 합니다.
+     * 2026-12-23 저녁 점검 ① — 배지 글자·클래스는 어느 목록에서나 하나로 통일합니다.
+     * 기본 추천에 남은 친구·대화 중인 분만 말풍선(title)으로 이유를 알려 줍니다. */
+    var keptReason = !showsResting(state);
+    var title = keptReason ? LB.quietTitle(D.INACTIVE_HIDE_DAYS) : LB.restTitle(D.INACTIVE_HIDE_DAYS);
+    return '<span class="pill pill--rest" title="' + U.esc(title) + '">' + LB.status.rest + '</span>' + keepTag(state, p);
   }
 
   function playerCard(p, state) {
@@ -999,10 +1002,19 @@
       '<b>' + (BM.racketcustom.hasCustom(c) ? '커스텀 라켓' : '라켓') + '</b>' +
       '<span>' + U.esc(BM.racketcustom.specLabel(c)) + '</span>' +
       '</div>' +
+      /* 2026-12-23 저녁 점검 ② — '친구 코드 초대'만으로는 내 코드를 복사하는 건지 상대를
+       *  바로 추가하는 건지 헷갈렸습니다. 하는 일을 버튼 글자·말풍선·아래 한 줄에 그대로 적고,
+       *  복사한 코드를 보내면 서로 친구로 연결된다는 설명을 붙입니다. */
       (!mine && codeText
-        ? '<button type="button" class="btn btn--ghost btn--sm pp__invite" data-code-copy="' + U.esc(codeText) + '">친구 코드 초대</button>'
+        ? '<button type="button" class="btn btn--ghost btn--sm pp__invite" data-code-copy="' + U.esc(codeText) + '"' +
+          ' title="내 친구 코드 ' + U.esc(codeText) + ' 복사 — 복사해서 ' + U.esc(p.nick) + '님에게 보내면 친구로 추가할 수 있어요"' +
+          ' aria-label="내 친구 코드 복사 — 복사해서 ' + U.esc(p.nick) + '님에게 보내면 친구로 추가할 수 있어요">내 친구 코드 복사</button>'
         : '') +
-      '</div>';
+      '</div>' +
+      (!mine && codeText
+        ? '<p class="pp__invitehint" data-invite-hint>' + UI.icon('users') +
+          '복사한 코드를 ' + U.esc(p.nick) + '님에게 보내면 서로 친구로 연결돼요</p>'
+        : '');
   }
 
   function profileBody(state, p) {
@@ -1071,8 +1083,7 @@
     return '<div class="pp" data-profile="' + key + '">' +
       '<div class="pp__head">' + UI.avatar(p, 72) +
       '<div class="pp__id"><div class="pp__name">' + U.esc(p.nick) + '</div>' +
-      /* 2026-12-13 06:00 — 목록 카드와 같은 배지('휴식 중'/'오래전')를 씁니다.
-       *  · 예전엔 목록이 '휴식 중'인데 모달만 활동 시각 기준 '오래전'이라 서로 달랐습니다.
+      /* 2026-12-13 06:00 — 목록 카드와 같은 배지('휴식 중')를 씁니다.
        *  · 쉬는 중이면 아래 활동 표시도 생략해 서로 다른 두 말이 겹치지 않게 합니다. */
       '<div class="pp__pills">' + gradePill(p) + genderPill(p) + restBadge(state, p) + '</div>' +
       '<p class="pp__meta">' + (p.region ? U.esc(p.region) : LB.regionMissing) + '</p>' +
@@ -1119,7 +1130,7 @@
       res = res || { ok: false, reason: 'error' };
       if (res.ok) {
         delete noteDrafts[p.userKey];   /* 보낸 한마디는 임시 저장에서도 닦습니다 */
-        UI.toast((opts.letter ? '편지지를 보냈어요. ' : '요청을 보냈어요. ') +
+        UI.toast((opts.letter ? '편지지를 보냈어요. ' : (opts.oneOff ? '편지지 없이 요청을 보냈어요. ' : '요청을 보냈어요. ')) +
           '상대가 수락하면 하트 ' + (res.cost || D.HEART_RULES.MATCH_COST) + '개가 차감되고 대화가 열려요.');
       } else if (res.reason === 'hearts') {
         /* bm-v1.119.0 — 광고·출석으로 하트를 채우면 '원래 하려던 매칭 신청'을 그 자리에서 이어 보냅니다
@@ -1140,22 +1151,33 @@
     });
   }
 
-  /* 봉투 모양 미리보기 — 적는 즉시 미리보기에 반영됩니다. */
-  function letterComposeBody(state, p, note) {
+  /* 봉투 모양 미리보기 — 적는 즉시 미리보기에 반영됩니다.
+   * 2026-12-23 저녁 점검 ③ — 선수 프로필에서 이미 '한마디'를 적고 [요청 보내기]를 눌렀으면
+   *  (opts.fromProfile) 여기서 같은 60자 입력칸을 한 번 더 보여 주지 않고, 적어 둔 한마디를
+   *  봉투에 그대로 담아 미리 보여 줍니다. 한마디를 고치려면 [한마디 고치기]로 프로필로 돌아갑니다.
+   *  라켓 구경 시트처럼 적을 칸이 없던 곳에서 열 때만(opts 없음) 여기서 한마디를 적습니다. */
+  function letterComposeBody(state, p, note, opts) {
+    opts = opts || {};
+    var fromProfile = !!opts.fromProfile;
     var me = myProfile(state);
     var sum = heartSummaryOf(state);
     var cost = sum.matchCost;
     var balance = sum.balance;
     var key = U.esc(p.userKey);
+    var bad = noteIssue(note);
     return '<div class="env" data-env>' +
       '<div class="env__top"><span class="env__stamp">매칭 요청</span>' +
       '<span class="env__to">' + U.esc(p.nick) + '님에게</span></div>' +
       '<p class="env__note" data-env-note>' + (note ? U.esc(note) : '<span class="muted">한마디를 적어 보내 보세요.</span>') + '</p>' +
       '<div class="env__foot">' + U.esc((me && me.nick) || '나') + ' · 수락 시 보낸 분의 하트 ' + cost + '개 차감</div>' +
       '</div>' +
-      '<label class="flabel mt8">한마디 <span class="muted">(선택 · ' + NOTE_MAX + '자)</span>' +
-      '<input type="text" data-note maxlength="' + NOTE_MAX + '" placeholder="토요일 오전 어떠세요?" aria-invalid="' + (noteIssue(note) ? 'true' : 'false') + '" value="' + U.esc(note) + '"></label>' +
-      '<p class="field__hint' + (noteIssue(note) ? ' is-warn' : '') + '" data-note-count>' + U.esc(noteCount(note)) + '</p>' +
+      (fromProfile
+        ? '<p class="env__from" data-env-from>' + UI.icon('edit') +
+          '<span>프로필에서 적은 한마디를 그대로 담았어요' + (note ? '' : ' · 한마디는 비워 두어도 보낼 수 있어요') + '</span>' +
+          '<button type="button" class="linkbtn" data-letter-editnote>한마디 고치기</button></p>'
+        : '<label class="flabel mt8">한마디 <span class="muted">(선택 · ' + NOTE_MAX + '자)</span>' +
+          '<input type="text" data-note maxlength="' + NOTE_MAX + '" placeholder="토요일 오전 어떠세요?" aria-invalid="' + (bad ? 'true' : 'false') + '" value="' + U.esc(note) + '"></label>' +
+          '<p class="field__hint' + (bad ? ' is-warn' : '') + '" data-note-count>' + U.esc(noteCount(note)) + '</p>') +
       '<p class="pp__cost">보유 하트 <b class="' + (balance < cost ? 'down' : 'up') + '">' + balance + '개</b>' +
       (balance < cost ? ' <span class="warn">' + (cost - balance) + '개 부족 · 광고 한 번이면 +1</span>' : '') + '</p>' +
       (balance < cost
@@ -1164,17 +1186,21 @@
       '<div class="row gap8 mt8">' +
       '<button type="button" class="btn btn--ghost grow" data-close>취소</button>' +
       '<button type="button" class="btn btn--primary grow" data-letter-send="' + key + '"' +
-        (noteIssue(note) ? ' disabled aria-disabled="true"' : '') + '>편지 보내기</button></div>' +
+        (bad ? ' disabled aria-disabled="true"' : '') + '>편지 보내기</button></div>' +
+      /* 2026-12-23 저녁 점검 ③ — 예전에는 이 버튼이 전역 '편지지 형식' 설정까지 꺼 버려서,
+       *  한 번만 간단히 보내려던 사람도 다음 요청부터 편지지가 사라졌습니다.
+       *  이제 설정은 그대로 두고 이 요청 하나만 바로 보내는 1회성 발송입니다. */
       '<button type="button" class="linkbtn mt8" data-letter-off="' + key + '"' +
-        (noteIssue(note) ? ' disabled aria-disabled="true"' : '') + '>편지지 없이 바로 보내기 (편지지 형식 끄기)</button>';
+        (bad ? ' disabled aria-disabled="true"' : '') + '>이번만 편지지 없이 바로 보내기</button>' +
+      '<p class="hint mt8" data-letter-offhint>편지지 형식 설정은 그대로 두고, 이 요청만 편지지 없이 보내요.</p>';
   }
 
-  function openLetterCompose(ctx, p) {
+  function openLetterCompose(ctx, p, opts) {
     var state = ctx.store.state;
     var note = noteDrafts[p.userKey] || '';
     UI.openSheet({
       title: '편지지로 요청 보내기',
-      body: letterComposeBody(state, p, note),
+      body: letterComposeBody(state, p, note, opts),
       onMount: function (wrap) {
         var input = wrap.querySelector('[data-note]');
         var preview = wrap.querySelector('[data-env-note]');
@@ -1205,9 +1231,15 @@
           var off = ev.target.closest('[data-letter-off]');
           if (off) {
             ev.preventDefault();
-            ctx.actions.setPref('letter', false);
-            releaseRequest(ctx, p, input ? input.value : note, { letter: false });
-            UI.toast('편지지 형식을 꺼 두었어요. 다음부터는 바로 보내요.');
+            if (off.disabled) return;
+            /* 전역 편지지 설정은 건드리지 않고 이 요청만 바로 보냅니다 */
+            releaseRequest(ctx, p, input ? input.value : note, { letter: false, oneOff: true });
+            return;
+          }
+          if (ev.target.closest('[data-letter-editnote]')) {
+            ev.preventDefault();
+            UI.closeSheet();
+            openProfile(p, ctx);
             return;
           }
           /* 하트가 모자를 때 안내 옆에서 바로 광고로 — 채운 뒤 이 편지지로 돌아옵니다 */
@@ -1387,6 +1419,9 @@
       body: profileBody(ctx.store.state, p),
       onMount: function (wrap) {
         if (BM.views.profile) BM.views.profile.bind(wrap, ctx);
+        /* 시트는 body 에 붙으므로 화면(root)의 복사 위임이 닿지 않습니다.
+         * 프로필 안 [내 친구 코드 복사]가 실제로 복사되도록 여기서 직접 묶습니다. */
+        if (BM.views.friends && BM.views.friends.bindCopy) BM.views.friends.bindCopy(wrap);
         wrap.addEventListener('click', function (ev) {
           var send = ev.target.closest('[data-send-request]');
           if (send) {
@@ -1399,7 +1434,8 @@
             var letterOn = !(ctx.store.state.prefs && ctx.store.state.prefs.letter === false);
             if (letterOn) {
               UI.closeSheet();
-              openLetterCompose(ctx, p);
+              /* 프로필에서 적은 한마디를 그대로 봉투에 담습니다 — 편지지 시트에서 또 적지 않게 */
+              openLetterCompose(ctx, p, { fromProfile: true });
               return;
             }
             releaseRequest(ctx, p, note, { letter: false });

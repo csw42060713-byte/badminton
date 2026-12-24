@@ -194,13 +194,13 @@
 
   test('v1.117 버전: sw · app · push · TWA · 스타일 캐시가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.222.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.222.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.222.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.223.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.223.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.223.0'", 'push.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261224-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.222.0', 'TWA 이름');
-    eq(twa.appVersionCode, 219, 'TWA 코드');
+    eq(twa.appVersionName, '1.223.0', 'TWA 이름');
+    eq(twa.appVersionCode, 220, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
   });
 

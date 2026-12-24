@@ -109,6 +109,13 @@
     if (mode === 'comp' && n.id === 'show') return '성적·종목';
     return n.note;
   }
+  /* 2026-12-24 06:00 점검 — 디자인 버튼 부제도 탭에 맞게: 대회 인증의 영수증은 카드에
+   * '대회 인증 영수증'이라고 찍히는데 버튼 부제만 '오늘의 민턴 영수증'으로 남아 있었어요. */
+  function designNoteText(mode, id) {
+    if (mode === 'comp' && id === 'receipt') return '오늘의 대회 영수증';
+    var d = designById(id);
+    return d ? d.note : '';
+  }
 
   /* ---------- 스매시 카드 기본 색 (bm-v1.186.0) ---------- */
   var LIME_S = '#c6f24e', GOLD_S = '#f2c14e', INK_S = '#f7ffdf';
@@ -4594,7 +4601,7 @@
         var on = ui.design === d.id;
         return '<button type="button" class="sc__design sc__design--' + d.id + (on ? ' is-on' : '') + '" data-sc-design="' + d.id + '" ' +
           'aria-pressed="' + (on ? 'true' : 'false') + '">' +
-          '<i aria-hidden="true"></i><b>' + U.esc(d.name) + '</b><span>' + U.esc(d.note) + '</span></button>';
+          '<i aria-hidden="true"></i><b>' + U.esc(d.name) + '</b><span>' + U.esc(designNoteText(ui.mode, d.id)) + '</span></button>';
       }).join('') + '</div></div>';
 
     /* 필름 — 접기 안으로 내린 네 번째 디자인(타일 모양은 그대로). */
@@ -5578,7 +5585,7 @@
     unlockFrame: unlockFrame, paintChampFrame: paintChampFrame,
     PHRASES: PHRASES, PHRASES_COMP: PHRASES_COMP, PHRASE_MAX: PHRASE_MAX, DEFAULT_PHRASE: DEFAULT_PHRASE,
     DEFAULT_PHRASE_COMP: DEFAULT_PHRASE_COMP, phrasesFor: phrasesFor, defaultPhraseFor: defaultPhraseFor,
-    numsHintText: numsHintText, numsNoteText: numsNoteText,
+    numsHintText: numsHintText, numsNoteText: numsNoteText, designNoteText: designNoteText,
     designById: designById, ratioById: ratioById, shadeById: shadeById, paletteById: paletteById,
     bgById: bgById, bgOf: bgOf, paintBg: paintBg,
     phraseById: phraseById, phraseText: phraseText, isPresetPhrase: isPresetPhrase,

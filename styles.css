@@ -4523,6 +4523,16 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 }
 .env__note .muted { color: #8b7c63; }
 .env__foot { position: relative; font-size: 11px; color: var(--env-ink-2); opacity: 0.85; text-align: right; }
+/* 2026-12-23 저녁 점검 ③ — 프로필에서 적은 한마디를 봉투에 그대로 담았을 때의 한 줄 */
+.env__from {
+  display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap;
+  margin: 8px 0 0; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); font-size: 11.5px; line-height: 1.45; font-weight: 600; color: var(--muted);
+}
+.env__from .ico { flex: none; width: 13px; height: 13px; color: var(--accent); }
+.env__from span { flex: 1; min-width: 0; }
+.env__from .linkbtn { margin: 0; padding: 2px 4px; font-size: 11.5px; font-weight: 800; }
 
 /* ---------- 편지지 없이 보내는 일반 요청 카드 ---------- */
 .rqlist--simple { display: grid; gap: 8px; }
@@ -4667,6 +4677,24 @@ body.has-notif.has-netbar .main { padding-top: calc(var(--hdr-h) + var(--safe-t)
 }
 .bgx__group h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: -0.25px; }
 .bgx__terms { margin: 4px 0 6px; font-size: 12px; font-weight: 800; color: var(--accent); line-height: 1.5; }
+/* 2026-12-23 점심 점검 ③ — 튜토리얼 용어 칩: 누르면 그 자리에서 뜻이 열립니다 */
+.bgx__terms { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.bgx__chip {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 5px 11px;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent); font: inherit; font-size: 12px; font-weight: 800; line-height: 1.2;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.bgx__chip:active { transform: scale(0.97); }
+.bgx__chip.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.bgx__chip.is-plain { border-style: dashed; background: transparent; cursor: default; }
+.bgx__def {
+  margin: 2px 0 10px; padding: 10px 11px; border-radius: 11px;
+  border: 1px solid var(--line-2); background: var(--card-2);
+}
+.bgx__def b { display: block; font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.2px; }
+.bgx__def p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.62; color: var(--text-2); }
 .bgx__group p:last-child { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
 .bgx__hint { margin: 12px 2px; font-size: 11.5px; color: var(--muted); }
 .bgx__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
@@ -8196,6 +8224,12 @@ body {
   overflow: hidden; white-space: normal;
 }
 .pp__invite { flex: none; }
+/* 2026-12-23 저녁 점검 ② — 복사한 내 친구 코드를 이 분에게 보내면 친구로 연결된다는 한 줄 */
+.pp__invitehint {
+  display: flex; align-items: flex-start; gap: 5px;
+  margin: 4px 2px 0; font-size: 11px; line-height: 1.45; font-weight: 600; color: var(--muted);
+}
+.pp__invitehint .ico { flex: none; width: 13px; height: 13px; margin-top: 1px; }
 
 /* 꾸미기 시트 */
 .rksheet { display: grid; gap: 14px; }
@@ -11831,3 +11865,14 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 .rkpart .rkpart__d { color: rgba(247,255,223,0.74); }   /* bm-v1.218.0 (Day 34) — 어두운 .rkpart 위 고정 밝은 보조 글자 */
 .rkpart .rkpart__p.is-cost { color: #c6f24e; }
 .rkpart.is-ask .rkpart__pv, .rkpart.is-try .rkpart__pv { color: #c6f24e; font-weight: 900; }
+
+/* 2026-12-23 저녁 점검 ④ — 경기 후기·용품 작성 틀 (말머리 아래 짧은 안내) */
+.topicguide {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px;
+  margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 12px;
+  background: color-mix(in srgb, var(--card-2, var(--card)) 70%, transparent);
+}
+.topicguide__k { margin-right: 2px; font-size: 10.5px; font-weight: 900; color: var(--accent); letter-spacing: -0.1px; }
+.topicguide__i { padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.topicguide__i b { margin-right: 3px; color: var(--text); font-weight: 900; }
+.topicguide__eg { flex-basis: 100%; font-size: 10.5px; font-weight: 600; line-height: 1.45; color: var(--muted); }

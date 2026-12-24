@@ -196,14 +196,14 @@
 
     var html = BM.views.matching.render(st);
     includes(html, '최근 14일 안에 활동한 분들만 보여 드려요', '기준 안내');
-    includes(html, '친구·대화 중인 분은 오래전이어도 함께 보여요', '예외를 밝힌다');
+    includes(html, '친구·대화 중인 분은 활동이 오래돼도 함께 보여요', '예외를 밝힌다');
 
     var card = BM.views.matching.playerCard(quiet, st);
-    includes(card, 'pill--quiet', '오래된 카드 표시');
-    includes(card, '>오래전</span>', '표시 문구');
+    includes(card, 'pill--rest', '오래된 카드 표시');
+    includes(card, '>휴식 중</span>', '표시 문구');
 
     var active = BM.views.matching.playerCard(profileOf(st, CUSTOM_KEY), st);
-    excludes(active, 'pill--quiet', '최근 활동 카드에는 표시 없음');
+    excludes(active, 'pill--rest', '최근 활동 카드에는 표시 없음');
   });
 
   test('v1.129 지도: 내 집(예시 망원동)이 있으면 체육관 목록이 가까운 순', function () {

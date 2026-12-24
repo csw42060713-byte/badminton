@@ -85,6 +85,38 @@
     return LB.topicHintOf(D.normalizeTopic(topic));
   }
 
+  /* 2026-12-23 저녁 점검 ④ — '경기 후기'·'용품'은 '체육관 후기'·'게스트 모집'과 달리 구조화된
+   *  작성 칸 없이 빈 한 줄만 보였습니다. 저장 형식(본문 한 줄·말머리)은 그대로 두고, 무엇을
+   *  어떤 순서로 적으면 되는지 짧은 틀을 말머리 아래에 보여 줍니다(본문에 미리 채우지 않음). */
+  function topicGuide(picked) {
+    var t = D.normalizeTopic(picked);
+    if (t === '후기') {
+      return '<div class="topicguide" data-topicguide="후기">' +
+        '<span class="topicguide__k">경기 후기 틀</span>' +
+        '<span class="topicguide__i"><b>결과</b> 승·패</span>' +
+        '<span class="topicguide__i"><b>점수</b> 21:18</span>' +
+        '<span class="topicguide__i"><b>한 줄</b> 어땠는지</span>' +
+        '<small class="topicguide__eg">예: 오늘 C조 21:18 승 · 드라이브가 잘 붙었어요</small></div>';
+    }
+    if (t === '용품') {
+      return '<div class="topicguide" data-topicguide="용품">' +
+        '<span class="topicguide__k">용품 후기 틀</span>' +
+        '<span class="topicguide__i"><b>종류</b> 라켓·스트링·그립</span>' +
+        '<span class="topicguide__i"><b>스펙</b> 무게·장력</span>' +
+        '<span class="topicguide__i"><b>한 줄</b> 써 본 느낌</span>' +
+        '<small class="topicguide__eg">예: BG80 26lb · 반발력은 좋고 내구성은 보통이에요</small></div>';
+    }
+    return '';
+  }
+
+  function paintTopicGuide(root, tag) {
+    var host = root && root.querySelector('[data-topicguidehost]');
+    if (!host) return;
+    var html = topicGuide(tag);
+    host.innerHTML = html;
+    host.hidden = !html;
+  }
+
   /* 칩 하나만 켜짐 — is-on 클래스와 aria-pressed 를 같은 상태 값에서 함께 다시 계산합니다. */
   function syncPressedChips(group, attr, value) {
     UI.$$('.chip', group).forEach(function (b) {
@@ -1446,6 +1478,7 @@
         topicToggleHtml(picked) +
         '<div class="chips topicpick" data-topics data-tag="' + U.esc(picked) + '">' + topicChips(picked, 'data-topic', false) + '</div>' +
         '<p class="topicpick__hint" data-topichint>' + U.esc(topicHint(picked)) + '</p></div>' +
+        '<div data-topicguidehost' + (topicGuide(picked) ? '' : ' hidden') + '>' + topicGuide(picked) + '</div>' +
         '<div class="logfill" data-logfill' + (logFill ? '' : ' hidden') + '>' + logFill + '</div>' +
         meetFields(picked, state, now) +
         boltFields(picked, state, now) +
@@ -1626,12 +1659,19 @@
         if (pick) {
           ev.preventDefault();
           var tag = D.normalizeTopic(pick.getAttribute('data-topic'));
+          /* 2026-12-23 저녁 점검 ④ — 상태를 바꾸는 순간 화면이 곧바로 다시 그려지면 방금 누른
+           *  칩(pick)이 문서에서 빠져 pick.parentNode 가 null 이 되고, 그 null 로 칩을 맞추면
+           *  아래 피드 거르기 칩(전체 포함)까지 모두 꺼져 버렸습니다.
+           *  다시 그리기 전에 묶음을 찾아 두고, 거르기 칩은 지금 거르기 상태에서 다시 맞춥니다. */
+          var pickHost0 = pick.closest('[data-topics]');
           ctx.actions.setComposerTopic(tag);
-          var group = pick.parentNode;
+          var group = root.querySelector('[data-topics]') || pickHost0;
           if (group) {
             group.setAttribute('data-tag', tag);
             syncPressedChips(group, 'data-topic', tag);
           }
+          var filterNow = root.querySelector('[data-topicfilterbar]');
+          if (filterNow) syncPressedChips(filterNow, 'data-topicfilter', topicFilter);
           /* 하나를 골랐으면 칩을 다시 접어 글쓰기 카드를 가볍게 되돌립니다 */
           pickOpen = false;
           paintPickOpen(root);
@@ -1651,6 +1691,7 @@
           /* 말머리 아래 한 줄도 함께 (경기 후기 / 용품 구분) */
           var hintLine = root.querySelector('[data-topichint]');
           if (hintLine) hintLine.textContent = topicHint(tag);
+          paintTopicGuide(root, tag);
           /* '일지'를 고르면 최근 일지 불러오기 단추를 바로 띄우고, 다른 말머리면 숨깁니다 */
           paintLogFill(root, ctx.store.state, tag);
           /* 말머리를 바꾸면 체육관 이름 추천 줄은 접습니다 */
@@ -2222,6 +2263,7 @@
       if (hint) hint.placeholder = composerHint(pickTag);
       var hintLine2 = root.querySelector('[data-topichint]');
       if (hintLine2) hintLine2.textContent = topicHint(pickTag);
+      paintTopicGuide(root, pickTag);
       paintLogFill(root, state, pickTag);
       /* bm-v1.188.0 — 승우 님 "앱이 너무 무거워 진거 같아" · "안움직여지고 느려"
        *  예전에는 새 소식 확인(45초)·활동 시각(60초)처럼 글과 상관없는 state 변화에도
