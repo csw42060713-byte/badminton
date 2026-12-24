@@ -403,6 +403,41 @@
     for (var i = 0; i < list.length; i++) if (list[i].free) return list[i].id;
     return list.length ? list[0].id : '';
   }
+
+  /* ---------- 2026-12-24 12:00 점검 ① — 같은 참이 두 id 로 들어온 경우(중복 노출·중복 결제 방지) ----------
+   *  · 참 '에메랄드 윙'이 기존 wing_tag(bm-v1.174.0)와 새 emerald_wing(bm-v1.221.0) 두 id 로
+   *    이름·색·설명·2❤ 레어까지 똑같이 겹쳐 있어, 이미 wing_tag 를 가진 사람에게 같은 참이
+   *    한 칸 더 '미리보기 ❤ 2'로 보여 두 번 결제할 위험이 있었습니다.
+   *  · emerald_wing 은 SQL(heart-rpc-v1.221-all.sql · 107품목)·바탕화면·3D 와 맞물려 있으니
+   *    id·가격·itemsOf 107품목 집계는 그대로 두고(이미 산 사람·SQL 모두 호환),
+   *     ① 화면 카탈로그에서만 겹치는 새 칸(emerald_wing)을 접고(visibleItems → wing_tag 한 칸),
+   *     ② 보유 상태는 두 id 를 한 벌로 이어 줍니다(isUnlocked 별칭).
+   *    → wing_tag 보유자는 emerald_wing 도 보유로 보고, emerald_wing 보유자도 wing_tag 칸이 '보유'로 보입니다. */
+  var PART_DUP = { charm: { emerald_wing: 'wing_tag' } };   /* 겹치는 새 id → 대표 id */
+  function canonicalPart(slot, id) {
+    var m = PART_DUP[slot];
+    return (m && m[id]) || id;
+  }
+  function twinOf(slot, id) {
+    var m = PART_DUP[slot];
+    if (!m) return '';
+    if (m[id]) return m[id];
+    for (var k in m) if (Object.prototype.hasOwnProperty.call(m, k) && m[k] === id) return k;
+    return '';
+  }
+  function samePart(slot, a, b) {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    return canonicalPart(slot, a) === canonicalPart(slot, b);
+  }
+  function dupPart(slot, id) {
+    var m = PART_DUP[slot];
+    return !!(m && m[id]);
+  }
+  /* 화면에 보여 주는 칸 — 겹치는 새 id(emerald_wing)는 접습니다. 가격표·집계(itemsOf)는 107품목 그대로 */
+  function visibleItems(slot) {
+    return itemsOf(slot).filter(function (it) { return !dupPart(slot, it.id); });
+  }
   function colorOf(slot, id) {
     var it = itemOf(slot, id);
     return it ? it.color : 'transparent';
@@ -891,7 +926,11 @@
     var it = itemOf(slot, id);
     if (!it) return false;
     if (it.free) return true;
-    return (c && c.unlocked || []).indexOf(slot + ':' + id) >= 0;
+    var list = (c && c.unlocked) || [];
+    if (list.indexOf(slot + ':' + id) >= 0) return true;
+    /* 2026-12-24 12:00 점검 ① — 같은 파츠의 다른 id(wing_tag ↔ emerald_wing)를 가졌어도 보유로 봅니다 */
+    var twin = twinOf(slot, id);
+    return !!(twin && list.indexOf(slot + ':' + twin) >= 0);
   }
 
   function hasCustom(c) {
@@ -5245,7 +5284,7 @@
 
   function rarityCounts(slot) {
     var out = { all: 0 };
-    itemsOf(slot).forEach(function (it) {
+    visibleItems(slot).forEach(function (it) {
       var id = rarityOf(it.rarity).id;
       out.all += 1;
       out[id] = (out[id] || 0) + 1;
@@ -5255,13 +5294,13 @@
 
   function filteredItems(slot) {
     var f = rarityFilterOf(slot);
-    var list = itemsOf(slot);
+    var list = visibleItems(slot);
     if (f === 'all') return list;
     return list.filter(function (it) { return rarityOf(it.rarity).id === f; });
   }
 
   function partsChipsHtml(slot) {
-    var list = itemsOf(slot);
+    var list = visibleItems(slot);
     if (list.length < PART_FILTER_MIN) return '';
     var counts = rarityCounts(slot);
     var cur = rarityFilterOf(slot);
@@ -5291,7 +5330,8 @@
       list = keep;
     }
     var cells = list.map(function (it) {
-      var on = c[slot] === it.id;
+      /* 2026-12-24 12:00 점검 ① — 별칭(wing_tag ↔ emerald_wing)이면 입고 있는 것도 한 칸으로 봅니다 */
+      var on = samePart(slot, c[slot], it.id);
       var open = isUnlocked(c, slot, it.id) || admin;
       var key = slot + ':' + it.id;
       var hearts = priceOf(slot, it.id);
@@ -6169,6 +6209,45 @@
       '</div>';
   }
 
+  /* ---------- 2026-12-24 12:00 점검 ② — 웹에서 「📱 폰 바탕화면으로 설정하기」 → 설치 안내 시트 ----------
+   *  · 예전에는 PC·아이폰(안드로이드 앱이 없는 기기)에서 이 단추를 누르면
+   *    "안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요" 토스트만 잠깐 뜨고 끝나
+   *    어디서 앱을 받는지·어떻게 설정하는지로 이어지지 않았습니다.
+   *  · 이제 안드로이드 앱이 없어 바로 넘어가지 못하면(bm.wallpaper.apply false)
+   *    설치 안내 시트를 열어, bm-v1.220.0 의 「⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기」(APK_URL)와
+   *    저장소 안내 페이지 wp.html 로 바로 이어 줍니다. */
+  function wallpaperGuideHtml() {
+    var W = BM.wallpaper || {};
+    var apkUrl = W.APK_URL || 'https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk';
+    return '<p class="sheet__text">📱 <b>폰 바탕화면</b>은 안드로이드 <b>셔틀릭스 통합 앱</b>에서 움직이는 라이브 배경화면으로 쓸 수 있어요. 지금 고른 라켓 색과 터치 동작이 그대로 넘어가요.</p>' +
+      '<p class="sheet__text"><b>1.</b> 아래 <b>⬇️ 셔틀릭스 통합 앱</b>을 받아 설치해요.<br>' +
+      '<b>2.</b> 같은 폰에서 이 화면의 <b>📱 폰 바탕화면으로 설정하기</b>를 다시 눌러요.</p>' +
+      '<a class="btn btn--primary btn--big" data-rk-wp-apk="1" href="' + U.esc(apkUrl) + '" target="_blank" rel="noopener">⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기</a>' +
+      '<a class="btn btn--ghost btn--big mt8" data-rk-wp-page="1" href="wp.html" target="_blank" rel="noopener">바탕화면 설정 안내 페이지 열기</a>' +
+      '<p class="hint">앱이 열리지 않으면 안내 페이지의 <b>📋 라켓 코드 복사</b>로도 넘길 수 있어요. 아이폰은 라이브 바탕화면 대신 <b>9:16 배경화면 저장</b>을 써 주세요.</p>' +
+      '<div class="row gap8 mt16">' +
+        '<button type="button" class="btn btn--ghost grow" data-rk-wp-back="1">🏸 라켓 꾸미기로 돌아가기</button>' +
+        '<button type="button" class="btn grow" data-close="1">닫기</button>' +
+      '</div>';
+  }
+
+  function openWallpaperGuide(ctx) {
+    if (!hasDom || !BM.ui || !BM.ui.openSheet) return null;
+    return BM.ui.openSheet({
+      title: '📱 폰 바탕화면 설정',
+      body: wallpaperGuideHtml(),
+      onMount: function (wrap) {
+        wrap.addEventListener('click', function (ev) {
+          if (ev.target.closest('[data-rk-wp-back]')) {
+            ev.preventDefault();
+            BM.ui.closeSheet();
+            openSheet(ctx);
+          }
+        });
+      }
+    });
+  }
+
   /* bm-v1.117.0 — 바탕화면 터치 동작 칩 (⚡ 스매시 · 🌀 라켓 돌리기 · 🎲 번갈아) */
   function wpChipsHtml() {
     var W = BM.wallpaper;
@@ -6372,7 +6451,7 @@
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
       var slot = card.getAttribute('data-rk-slot');
-      var on = card.getAttribute('data-rk-id') === c[slot];
+      var on = samePart(slot, card.getAttribute('data-rk-id'), c[slot]);
       if (card.classList.contains('is-on') !== on) {
         card.classList.toggle('is-on', on);
         card.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -6565,6 +6644,17 @@
     var need = priceOf(slot, id);
     var name = label || (itemOf(slot, id) || {}).name || '파츠';
     var key = slot + ':' + id;
+
+    /* 2026-12-24 12:00 점검 ① — 같은 파츠(별칭 wing_tag ↔ emerald_wing 포함)를 이미 가졌으면
+     * 하트를 다시 빼지 않고 바로 입기만 합니다(중복 결제 차단). */
+    if (isUnlocked(cur, slot, id)) {
+      var nxOwn = normalizeCustom(cur);
+      if (nxOwn.unlocked.indexOf(key) < 0 && twinOf(slot, id)) nxOwn.unlocked.push(key);
+      nxOwn[slot] = canonicalPart(slot, id);
+      if (saveCustom(ctx, nxOwn)) refreshSheet(host, ctx);
+      if (BM.ui && BM.ui.toast) BM.ui.toast(name + ' 이미 가지고 있어요 · 하트는 그대로');
+      return Promise.resolve({ ok: true, purchased: false, price: 0, already: true });
+    }
 
     function equipNow() {
       var nx = normalizeCustom(cur);
@@ -7197,7 +7287,10 @@
                   ? '셔틀릭스 앱에서 바탕화면을 확인해 주세요'
                   : '배경화면 선택창을 여는 중이에요 — 안 열리면 아래 코드 복사나 앱 받기를 눌러 주세요');
               } else {
-                BM.ui.toast('안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요', 'error');
+                /* 2026-12-24 12:00 점검 ② — 토스트 한 줄만 띄우고 끝내지 않고 설치 안내 시트(통합 앱 받기 · wp.html)로 이어 줍니다.
+                 *  예전의 "안드로이드 셔틀릭스 앱을 설치하면 폰 바탕화면으로 쓸 수 있어요"는 시트 첫 줄이 같은 내용을 안내하고,
+                 *  앱 안 다시 고르기(data-rk-wallpaper-choose)처럼 바로 넘길 수 없는 자리에는 토스트로 남습니다. */
+                openWallpaperGuide(ctx);
               }
             }
             if (went && BM.ui && BM.ui.haptic) BM.ui.haptic(12);
@@ -8352,7 +8445,9 @@
     BODIES: BODIES, BODY_IDS: BODY_IDS, DEFAULT_BODY: DEFAULT_BODY, bodyOf: bodyOf, geomOf: geomOf,
     bodyHtml: bodyHtml, headLoop: headLoop,
     BURST_MS: BURST_MS,
-    itemsOf: itemsOf, itemOf: itemOf, freeId: freeId, colorOf: colorOf, costOf: costOf,
+    itemsOf: itemsOf, visibleItems: visibleItems, itemOf: itemOf, freeId: freeId, colorOf: colorOf, costOf: costOf,
+    twinOf: twinOf, samePart: samePart, canonicalPart: canonicalPart,
+    wallpaperGuideHtml: wallpaperGuideHtml, openWallpaperGuide: openWallpaperGuide,
     heartCostOf: heartCostOf, isHeartItem: isHeartItem, smashLabel: smashLabel, smashPalette: smashPalette,
     SMASH_MS: SMASH_MS, drawSmash: drawSmash,
     WIND_MS: WIND_MS, SWING_MS: SWING_MS, HIT_AT: HIT_AT, BOOM_MS: BOOM_MS, HITSTOP_MS: HITSTOP_MS,

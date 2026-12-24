@@ -1249,6 +1249,15 @@
       '</section>';
   }
 
+  /* 2026-12-24 12:00 점검 ③ — MY 카드 빈 항목 안내
+   *  · 예전에는 빈 항목 중 앞의 둘만 "성별 · 플레이 스타일 등을 채우면…"으로 보여 주어
+   *    무엇이 더 비었는지 알 수 없었습니다. 이제 실제로 빈 항목을 모두 나열합니다.
+   *  · '플레이 스타일'은 주력 종목(복식·단식)과 다른 항목(공격형·수비형·네트 앞·올라운드)이라,
+   *    프로필에 '복식'이 보이는데 왜 플레이 스타일을 채우라는지 헷갈리지 않게 예를 괄호로 붙입니다. */
+  function missLabelOf(name) {
+    return name === '플레이 스타일' ? '플레이 스타일(공격형·수비형 등)' : name;
+  }
+
   /* 매칭을 위해 아직 비어 있는 항목 — MY 카드 안내와 꾸미기 시트 상단이 같은 목록을 씁니다
    * (bm-v1.151.0) 예전엔 render 안에만 있어서 꾸미기 시트가 같은 판단을 다시 하지 못했습니다. */
   function missingOf(state) {
@@ -1336,8 +1345,10 @@
         '<span class="profile__deco-s">수정</span></button>' +
         '<p class="profile__decohint">닉네임 · 사진 · 프레임 · 배지 · 급수 · 스타일 · 체육관</p>' +
         (missing.length
-          ? '<p class="profile__decohint profile__decohint--miss">' + U.esc(missing.slice(0, 2).join(' · ')) +
-            (missing.length > 2 ? ' 등' : '') + '을 채우면 매칭이 더 잘 맞춰져요.</p>' : '') +
+          ? '<p class="profile__decohint profile__decohint--miss" data-my-missing="' + U.esc(missing.join(',')) + '">' +
+            '아직 비어 있는 매칭 항목: <b>' + U.esc(missing.map(missLabelOf).join(' · ')) + '</b> ' +
+            '<button type="button" class="linkbtn profile__decofill" data-act="deco-fill">채우기</button></p>'
+          : '') +
         (pendingApp ? '<p class="notice">멘토 신청이 <b>심사중</b>이에요. 승인되면 코치 기능을 쓸 수 있어요.</p>' : '') +
         '<div class="stats">' +
         '<div class="stat"><strong>' + (s.count || 0) + '</strong><span>총 기록</span></div>' +
@@ -1662,6 +1673,12 @@
           return;
         }
         if (ev.target.closest('[data-act="decorate-sheet"]')) {
+          ev.preventDefault();
+          openDecorateSheet(ctx);
+          return;
+        }
+        /* 2026-12-24 12:00 점검 ③ — MY 빈 항목 안내의 [채우기] 바로가기 (꾸미기 시트 맨 위 빈 항목 카드로) */
+        if (ev.target.closest('[data-act="deco-fill"]')) {
           ev.preventDefault();
           openDecorateSheet(ctx);
           return;
