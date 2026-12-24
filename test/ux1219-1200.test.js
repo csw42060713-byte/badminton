@@ -266,12 +266,12 @@
     ok(html.indexOf('최근 14일 안에 활동한 분들만 보여 드려요') < 0, '어긋나 보이던 첫 문장이 사라진다');
     includes(html, 'data-rec-note="kept"', '추천 전용 안내');
     includes(html, '최근 14일 안에 새로 활동한 추천 선수는 없어요', '이유를 먼저 적는다');
-    includes(html, '친구·대화 중인 분은 오래전이어도 함께 보여요', '함께 보여 주는 기준');
+    includes(html, '친구·대화 중인 분은 활동이 오래돼도 함께 보여요', '함께 보여 주는 기준');
     includes(html, 'data-rec-group="kept"', '친구·대화 중인 분 묶음 제목');
     includes(html, '<b>친구 · 대화 중인 분</b>', '묶음 제목 글자');
     includes(html, '활동이 오래돼도 함께 보여요', '묶음 설명');
-    eq((html.match(/pill--quiet/g) || []).length, 2, '두 분 모두 오래전 배지');
-    includes(html, '>오래전</span>', '배지 문구 유지');
+    eq((html.match(/pill--rest/g) || []).length, 2, '두 분 모두 휴식 중 배지');
+    includes(html, '>휴식 중</span>', '배지 문구 유지');
     /* 친구는 '친구' 배지, 대화 상대는 '대화 중' 이유 배지 */
     includes(html, 'pill--friend', '친구 배지');
     includes(html, 'pill--keep', '이유 배지');
@@ -288,7 +288,7 @@
     var st = matchState(rows);
     var html = M.resultsHtml(st);
     includes(html, '최근 14일 안에 활동한 분들만 보여 드려요', '기준 안내 유지');
-    includes(html, '친구·대화 중인 분은 오래전이어도 함께 보여요', '예외 안내 유지');
+    includes(html, '친구·대화 중인 분은 활동이 오래돼도 함께 보여요', '예외 안내 유지');
     excludes(html, 'data-rec-note="kept"', '전용 안내로 바뀌지 않는다');
     includes(html, 'data-rec-group="kept"', '오래된 분 묶음');
     /* 최근 활동한 추천이 먼저, 오래전 친구·대화 중인 분은 묶음 제목 뒤 */

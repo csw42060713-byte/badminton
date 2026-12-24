@@ -174,13 +174,13 @@
     var st = racketState();
     var cells = RC.partCells(st, 'frame');
     eq(countOf(cells, 'data-rk-part='), 6, '접힌 프레임 카드 6종');
-    includes(cells, 'data-rk-frame-more="1"', '펼치기 단추');
+    includes(cells, 'data-rk-more="frame"', '펼치기 단추');
     includes(cells, 'aria-expanded="false"', '접힘 상태');
     includes(cells, '프레임 18종 모두 보기', '전체 개수 안내');
     includes(cells, '12종 더 보기', '남은 개수 안내');
     excludes(cells, 'frame:celestia', '뒤쪽 프레임은 접힘');
     var sheet = RC.sheetBody(st);
-    includes(sheet, 'data-rk-frame-more="1"', '시트에도 펼치기 단추');
+    includes(sheet, 'data-rk-more="frame"', '시트에도 펼치기 단추');
     includes(sheet, 'data-rk-part="frame:carbon"', '잠긴 프레임 칸도 첫 6종 안에는 보임');
     includes(sheet, 'data-rk-part="frame:onyx"', '여섯째 칸까지 보임');
     excludes(sheet, 'data-rk-part="frame:celestia"', '18번째 칸은 접힘');
@@ -213,16 +213,21 @@
     RC._frameFold(false);
   });
 
-  test('12-22 ② 다른 탭은 그대로: 거트 16종·그립 등급 칩은 접히지 않는다', function () {
+  test('12-22 ② → 12-23 ① 다른 탭도 같은 기준: 파츠가 6종보다 많으면 6종 접힘 + 등급 칩', function () {
     RC._frameFold(false);
     var st = racketState();
-    var str = RC.partCells(st, 'string');
-    eq(countOf(str, 'data-rk-part='), 16, '거트 16종 그대로');
-    excludes(str, 'data-rk-frame-more', '거트 탭에는 접기 단추 없음');
-    RC._partFilter('grip', 'all');
+    ['string', 'grip', 'stencil', 'charm', 'effect'].forEach(function (slot) {
+      RC._partFilter(slot, 'all');
+      RC._partFold(slot, false);
+      var cells = RC.partCells(st, slot);
+      eq(countOf(cells, 'data-rk-part='), 6, slot + ' 접힌 카드 6종');
+      includes(cells, 'data-rk-more="' + slot + '"', slot + ' 접기/펼치기 단추');
+      includes(cells, 'aria-expanded="false"', slot + ' 접힘 상태');
+      includes(RC.partsChipsHtml(slot), 'data-rk-rarity-filter="legend"', slot + ' 등급 칩');
+    });
     var grip = RC.partCells(st, 'grip');
-    ok(countOf(grip, 'data-rk-part=') >= 20, '그립 20종 이상 그대로');
-    includes(RC.partsChipsHtml('grip'), 'data-rk-rarity-filter="legend"', '그립 등급 칩 그대로');
+    includes(grip, '그립 22종 모두 보기', '그립 전체 개수 안내');
+    includes(grip, '16종 더 보기', '그립 남은 개수 안내');
   });
 
   /* ============================================================
@@ -339,7 +344,7 @@
     includes(css, '.rkparts .rkmore', '프레임 접기 단추');
     includes(css, '.prefrow__note', '유형 기본값 안내 줄');
     var src = readRoot('js/racketcustom.js');
-    includes(src, 'FRAME_FOLD_COUNT', '접힘 개수 상수');
+    includes(src, 'PART_FOLD_COUNT', '접힘 개수 상수');
     var my = readRoot('js/views/my.js');
     includes(my, 'data-act="pref-reset-role"', '되돌리기 동작');
   });

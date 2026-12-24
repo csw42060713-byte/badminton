@@ -327,9 +327,11 @@
     });
     includes(chips, '전체', '전체');
     includes(chips, '레전드', '레전드');
-    /* 파츠가 20종 미만인 탭에는 칩 줄이 붙지 않는다 */
-    eq(RC.partsChipsHtml('charm'), '', '참 탭(9종)은 칩 없음');
-    /* 전체에서는 모든 그립이 보인다 */
+    /* 2026-12-23 점심 점검 ① — 등급 칩 기준을 '파츠 6종 초과'로 통일: 프레임·참 탭에도 같은 칩 줄이 붙는다 */
+    includes(RC.partsChipsHtml('frame'), 'data-rk-filter="frame"', '프레임 탭에도 등급 칩');
+    includes(RC.partsChipsHtml('charm'), 'data-rk-filter="charm"', '참 탭에도 등급 칩');
+    /* 전체에서는 모든 그립이 보인다 (6종 접힘을 펼치면 22종 전부) */
+    RC._partFold('grip', true);
     var all = RC.partCells(st, 'grip');
     var allCount = (all.match(/data-rk-part=/g) || []).length;
     ok(allCount >= 20, '그립 20종 이상: ' + allCount);

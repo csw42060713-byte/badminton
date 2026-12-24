@@ -5227,12 +5227,16 @@
     { id: 'epic', label: '에픽' },
     { id: 'legend', label: '레전드' }
   ];
-  var PART_FILTER_MIN = 20;        /* 스무 종 넘는 탭(그립)에만 칩 줄 — 점검에서 지목된 그립 기준 */
+  /* 2026-12-22 아침 점검 ② — 18종 프레임을 한꺼번에 펼치면 아래 조합 도감·줄 상태까지 스크롤이
+   * 길어 처음엔 6종(두 줄)만 보여 주고 [프레임 18종 모두 보기]로 펼쳤습니다.
+   * 2026-12-23 점심 점검 ① — 그립(22종)은 끝까지 펼쳐져 있고 등급 칩은 그립에만 있어 탭마다
+   * 기준이 달랐습니다. 접기(6종)·등급 거르기 칩을 같은 기준(파츠 6종 초과)으로 모든 파츠 탭에
+   * 똑같이 적용합니다. */
+  var PART_FOLD_COUNT = 6;
+  var PART_FILTER_MIN = PART_FOLD_COUNT + 1;   /* 6종보다 많은 탭이면 등급 거르기 칩 줄 (접기 기준과 같음) */
   var partFilters = {};            /* slot → 'all' | 'common' | 'rare' | 'epic' | 'legend' */
-  /* 2026-12-22 아침 점검 ② — 프레임은 18종이라 한꺼번에 펼치면 아래 조합 도감·줄 상태까지
-   * 스크롤이 깁니다. 처음엔 6종(두 줄)만 보여 주고 [프레임 18종 모두 보기]로 펼칩니다. */
-  var FRAME_FOLD_COUNT = 6;
-  var frameAll = false;            /* 프레임 탭을 펼쳤는지 (시트를 열 때는 접힘부터) */
+  var partAll = {};                /* slot → true(펼침) · 시트를 열 때는 모든 탭 접힘부터 */
+  function partFoldOf(slot) { return !!partAll[slot]; }
 
   function rarityFilterOf(slot) {
     var f = partFilters[slot];
@@ -5276,13 +5280,13 @@
     var admin = isAdminUser(state);
     var bal = heartNow(state);
     var list = filteredItems(slot);
-    /* 2026-12-22 아침 점검 ② — 지금 고른 프레임이 첫 6종 밖에 있으면 접힌 목록에도 함께 보여 줍니다 */
-    if (slot === 'frame' && !frameAll && list.length > FRAME_FOLD_COUNT) {
-      var keep = list.slice(0, FRAME_FOLD_COUNT);
-      var curId = c.frame;
+    /* 2026-12-23 점심 점검 ① — 지금 고른 파츠가 첫 6종 밖에 있으면 접힌 목록에도 함께 보여 줍니다 */
+    if (!partFoldOf(slot) && list.length > PART_FOLD_COUNT) {
+      var keep = list.slice(0, PART_FOLD_COUNT);
+      var curId = c[slot];
       if (curId && !keep.some(function (x) { return x.id === curId; })) {
         var curIt = list.filter(function (x) { return x.id === curId; })[0];
-        if (curIt) keep = keep.slice(0, FRAME_FOLD_COUNT - 1).concat([curIt]);
+        if (curIt) keep = keep.slice(0, PART_FOLD_COUNT - 1).concat([curIt]);
       }
       list = keep;
     }
@@ -5333,17 +5337,18 @@
         (short ? '<span class="rkpart__ad" aria-hidden="true">⚡ ' + U.esc(shortChip || '광고로 열기') + '</span>' : '') +
         '</button>';
     }).join('');
-    /* 2026-12-22 아침 점검 ② — 프레임 탭 접기/펼치기 단추 (같은 격자 안 전체 폭 한 줄) */
-    if (slot === 'frame') {
-      var total = itemsOf('frame').length;
-      if (total > FRAME_FOLD_COUNT) {
-        cells += '<button type="button" class="rkmore' + (frameAll ? ' is-open' : '') + '" data-rk-frame-more="1"' +
-          ' aria-expanded="' + (frameAll ? 'true' : 'false') + '">' +
-          (frameAll
-            ? '프레임 접기 · ' + FRAME_FOLD_COUNT + '종만 보기 ▴'
-            : '프레임 ' + total + '종 모두 보기 · ' + (total - FRAME_FOLD_COUNT) + '종 더 보기 ▾') +
-          '</button>';
-      }
+    /* 2026-12-23 점심 점검 ① — 파츠가 6종보다 많은 탭(프레임·거트·그립·스텐실·참·효과)의
+     * 접기/펼치기 단추 (같은 격자 안 전체 폭 한 줄). 거른 결과가 6종 이하면 단추가 없습니다. */
+    var total = filteredItems(slot).length;
+    if (total > PART_FOLD_COUNT) {
+      var expanded = partFoldOf(slot);
+      var slotName = FX_TAB[slot] || def.label;
+      cells += '<button type="button" class="rkmore' + (expanded ? ' is-open' : '') + '" data-rk-more="' + slot + '"' +
+        ' aria-expanded="' + (expanded ? 'true' : 'false') + '">' +
+        (expanded
+          ? slotName + ' 접기 · ' + PART_FOLD_COUNT + '종만 보기 ▴'
+          : slotName + ' ' + total + '종 모두 보기 · ' + (total - PART_FOLD_COUNT) + '종 더 보기 ▾') +
+        '</button>';
     }
     return cells;
   }
@@ -5395,7 +5400,7 @@
       '<div class="rkink__row">' +
         '<input class="rkink__in" data-rk-ink-input type="text" maxlength="' + INK_MAX + '"' +
           ' autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"' +
-          ' placeholder="예: SW · ACE · 승우" value="' + U.esc(ink) + '"' +
+          ' placeholder="예: AB · ACE · 민턴" value="' + U.esc(ink) + '"' +
           ' aria-label="그립에 새길 이니셜 · 최대 ' + INK_MAX + '자 · 비워 두면 각인 없음">' +
         '<button type="button" class="btn btn--primary btn--sm rkink__go" data-rk-ink-apply>적용</button>' +
         '<button type="button" class="btn btn--ghost btn--sm rkink__del" data-rk-ink-clear' +
@@ -6710,7 +6715,7 @@
     clearPick();
     activeSlot = 'frame';
     partFilters = {};      /* 2026-12-10 12:00 점검 — 시트를 열 때는 등급 거르기 '전체'부터 */
-    frameAll = false;      /* 2026-12-22 아침 점검 ② — 프레임 탭은 6종 접힘부터 */
+    partAll = {};          /* 2026-12-23 점심 점검 ① — 모든 파츠 탭은 6종 접힘부터 */
     fullOn = false;      /* 시트를 열 때는 항상 원래 크기로 */
     var state = ctx.store.state;
     if (state && state.me && state.me.key) {
@@ -7006,13 +7011,14 @@
             }
             return;
           }
-          var moreBtn = ev.target.closest('[data-rk-frame-more]');
+          var moreBtn = ev.target.closest('[data-rk-more]');
           if (moreBtn) {
             ev.preventDefault();
-            frameAll = !frameAll;
+            var mslot = moreBtn.getAttribute('data-rk-more') || activeSlot;
+            partAll[mslot] = !partFoldOf(mslot);
             clearPick();
             if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
-            if (!syncParts(host, ctx, 'frame')) refreshSheet(host, ctx);
+            if (!syncParts(host, ctx, mslot)) refreshSheet(host, ctx);
             return;
           }
           var rarChip = ev.target.closest('[data-rk-rarity-filter]');
@@ -7020,6 +7026,7 @@
             ev.preventDefault();
             var rslot = rarChip.closest('[data-rk-group]') ? rarChip.closest('[data-rk-group]').getAttribute('data-rk-group') : activeSlot;
             partFilters[rslot] = rarChip.getAttribute('data-rk-rarity-filter') || 'all';
+            partAll[rslot] = false;   /* 2026-12-23 점심 점검 ① — 거른 뒤에는 다시 6종부터 */
             clearPick();
             if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
             if (!syncParts(host, ctx, rslot)) refreshSheet(host, ctx);
@@ -8417,13 +8424,18 @@
     _partFilter: function (slot, id) {
       if (id == null) return rarityFilterOf(slot);
       partFilters[slot] = id || 'all';
+      partAll[slot] = false;   /* 2026-12-23 점심 점검 ① — 거른 뒤에는 다시 6종부터 */
       return rarityFilterOf(slot);
     },
-    /* 2026-12-22 아침 점검 ② — 프레임 탭 접기/펼치기 상태 (테스트·화면 공용) */
+    /* 2026-12-22 아침 점검 ② · 2026-12-23 점심 점검 ① — 파츠 탭 접기/펼치기 상태 (테스트·화면 공용) */
+    _partFold: function (slot, on) {
+      if (on == null) return partFoldOf(slot);
+      partAll[slot] = !!on;
+      return partFoldOf(slot);
+    },
     _frameFold: function (on) {
-      if (on == null) return frameAll;
-      frameAll = !!on;
-      return frameAll;
+      if (on == null) return partFoldOf('frame');
+      return BM.racketcustom._partFold('frame', on);
     },
     /* Day 14 (bm-v1.139.0) — 보유 하트 칸만 부분 갱신 (전체 다시 그리기 없음) */
     syncHearts: syncHearts, syncHeartsIfOpen: syncHeartsIfOpen,

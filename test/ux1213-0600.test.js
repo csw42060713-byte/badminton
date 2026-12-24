@@ -263,14 +263,16 @@
     excludes(body, 'presence--old', '활동 표시가 배지와 겹치지 않음');
   });
 
-  test('ux1213-0600 프로필: 목록이 오래전이면 모달도 오래전', function () {
+  test('ux1213-0600 프로필: 목록이 휴식 중이면 기본 추천에서도 모달도 휴식 중 (2026-12-23 저녁 통일)', function () {
     var st = stateOf({ matchShowRest: false });
     var p = profileOf(st, 'u1213_chi');
     var card = M.playerCard(p, st);
     var body = M.profileBody(st, p);
-    includes(card, '>오래전</span>', '카드: 오래전');
-    includes(body, '>오래전</span>', '모달: 오래전');
-    excludes(body, 'pill--rest', '휴식 중 배지는 전체 보기에서만');
+    includes(card, '>휴식 중</span>', '카드: 휴식 중');
+    includes(body, '>휴식 중</span>', '모달: 휴식 중');
+    includes(card, 'pill--rest', '카드 배지 클래스도 같음');
+    includes(body, 'pill--rest', '모달 배지 클래스도 같음');
+    excludes(body, '>오래전</span>', '배지에 오래전이 남지 않는다');
   });
 
   test('ux1213-0600 프로필: 활동 중인 선수의 활동 표시는 그대로', function () {

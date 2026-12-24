@@ -148,10 +148,14 @@
         desc: '랠리를 시작하고 파트너와 코트를 나눠 사용하는 방법이에요.'
       }
     ],
-    hint: '용어 사전 탭에서 위 검색창으로 용어를 찾아볼 수 있어요.',
+    hint: '용어를 누르면 바로 뜻을 볼 수 있어요 · 전체 목록은 용어 사전 탭에서 검색해 보세요.',
     termsAction: '📚 용어 전체 보기 · 검색',
     guideAction: '🏸 기술 가이드 5종',
-    guideIntro: '처음에는 정확도와 안정성을 우선하고, 익숙해지면 속도와 위치를 조절해 보세요.'
+    guideIntro: '처음에는 정확도와 안정성을 우선하고, 익숙해지면 속도와 위치를 조절해 보세요.',
+    /* 2026-12-23 점심 점검 ③ — 용어 사전(TERMS)에 없는 튜토리얼 전용 낱말의 짧은 덧풀이 */
+    extras: {
+      '전술': '상대의 움직임과 내 장점을 살려 공을 어디로, 어떤 흐름으로 보낼지 정해 두는 경기 운영 방법이에요. 예를 들어 상대가 뒤로 물러나 있으면 드롭으로 앞쪽 빈 공간을 노리는 식이에요.'
+    }
   };
 
   /* ---------- 작은 도구 ---------- */
@@ -183,6 +187,32 @@
     var q = low(query);
     if (!q) return all.slice();
     return all.filter(function (t) { return low(t[0] + ' ' + t[1]).indexOf(q) >= 0; });
+  }
+
+  /* ---------- 튜토리얼 용어 칩 (2026-12-23 점심 점검 ③) ----------
+   *  · 묶음의 terms 문자열('풋워크 · 스플릿 스텝 · …')은 원문 그대로 두고, 화면에서만 '·'로
+   *    나눠 칩으로 그립니다. 칩을 누르면 그 묶음 아래에 바로 뜻을 펼칩니다.
+   *  · 용어 사전(TERMS)은 '풋워크 (Footwork)'처럼 영문이 붙어 있어 괄호 앞 이름으로 찾습니다.
+   *  · 사전에 없는 튜토리얼 전용 낱말('전술')은 TUTORIAL.extras 의 짧은 덧풀이로 채웁니다. */
+  function termLabelOf(name) {
+    var s = String(name == null ? '' : name);
+    var at = s.indexOf(' (');
+    return (at > 0 ? s.slice(0, at) : s).trim();
+  }
+  function termByName(name) {
+    var key = low(name);
+    if (!key) return null;
+    for (var i = 0; i < TERMS.length; i++) {
+      if (low(TERMS[i][0]) === key || low(termLabelOf(TERMS[i][0])) === key) {
+        return { name: termLabelOf(TERMS[i][0]), text: TERMS[i][1] };
+      }
+    }
+    var ex = TUTORIAL.extras && TUTORIAL.extras[String(name == null ? '' : name)];
+    if (ex) return { name: String(name), text: ex };
+    return null;
+  }
+  function splitGroupTerms(g) {
+    return String(g && g.terms || '').split('·').map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
   /* ---------- 기술 이름 맞추기 ----------
@@ -247,9 +277,26 @@
       '<p class="bgx__hi">' + esc(TUTORIAL.welcome) + '</p>' +
       '<p class="bgx__p">' + esc(TUTORIAL.intro) + '</p>' +
       TUTORIAL.groups.map(function (g) {
-        return '<div class="bgx__group">' +
+        var labels = splitGroupTerms(g);
+        var picked = '';
+        var chips = labels.map(function (label) {
+          var hit = termByName(label);
+          var on = !!hit && panelState.term === label;
+          if (on) picked = label;
+          if (!hit) return '<span class="bgx__chip is-plain">' + esc(label) + '</span>';
+          return '<button type="button" class="bgx__chip' + (on ? ' is-on' : '') + '" data-beg-term="' + esc(label) + '"' +
+            ' aria-expanded="' + (on ? 'true' : 'false') + '" aria-controls="begDef">' + esc(label) + '</button>';
+        }).join('');
+        var def = '';
+        if (picked) {
+          var d = termByName(picked);
+          def = '<div class="bgx__def" id="begDef" data-beg-def="' + esc(picked) + '" role="status">' +
+            '<b>' + esc(d.name) + '</b><p>' + esc(d.text) + '</p></div>';
+        }
+        return '<div class="bgx__group"' + (picked ? ' data-beg-open="' + esc(picked) + '"' : '') + '>' +
           '<h3>' + esc(g.icon + ' ' + g.title) + '</h3>' +
-          '<p class="bgx__terms">' + esc(g.terms) + '</p>' +
+          '<div class="bgx__terms" role="group" aria-label="' + esc(g.title) + ' 용어">' + chips + '</div>' +
+          def +
           '<p>' + esc(g.desc) + '</p></div>';
       }).join('') +
       '<p class="bgx__hint">' + esc(TUTORIAL.hint) + '</p>' +
@@ -347,7 +394,7 @@
 
   /* ---------- 전체화면 패널 (DOM) ---------- */
   var panelEl = null;
-  var panelState = { tab: 'intro', query: '', skill: '' };
+  var panelState = { tab: 'intro', query: '', skill: '', term: '' };
   var TABS = [
     { id: 'intro', label: '튜토리얼' },
     { id: 'terms', label: '용어 사전' },
@@ -374,7 +421,7 @@
       '</div>';
   }
 
-  function paint() {
+  function paint(keepScroll) {
     if (!panelEl) return;
     var body = panelEl.querySelector('[data-beg-body]');
     if (body) body.innerHTML = bodyHtml(panelState.tab, panelState.query);
@@ -388,7 +435,7 @@
     /* 검색창은 용어 사전 탭에서만 — 다른 탭에서는 자리도 차지하지 않게 감춥니다 */
     var wrap = panelEl.querySelector('[data-beg-searchwrap]');
     if (wrap) wrap.hidden = panelState.tab !== 'terms';
-    if (body) body.scrollTop = 0;
+    if (body && !keepScroll) body.scrollTop = 0;
     /* 기술 가이드로 바로 열었으면 그 기술을 펼쳐 둡니다 */
     if (panelState.tab === 'guide' && panelState.skill) {
       var card = panelEl.querySelector('[data-beg-guide="' + panelState.skill + '"]');
@@ -441,12 +488,27 @@
 
   function onClick(ev) {
     if (ev.target.closest('[data-beg-close]')) { ev.preventDefault(); close(); return; }
+    /* 2026-12-23 점심 점검 ③ — 튜토리얼 용어 칩: 누르면 그 자리에서 뜻을 열고, 다시 누르면 접습니다 */
+    var termBtn = ev.target.closest('[data-beg-term]');
+    if (termBtn) {
+      ev.preventDefault();
+      var word = termBtn.getAttribute('data-beg-term') || '';
+      panelState.term = panelState.term === word ? '' : word;
+      paint(true);
+      if (panelState.term && panelEl) {
+        var defEl = panelEl.querySelector('[data-beg-def]');
+        if (defEl && defEl.scrollIntoView) defEl.scrollIntoView({ block: 'nearest' });
+      }
+      if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
+      return;
+    }
     var tab = ev.target.closest('[data-beg-tab]');
     if (tab) {
       ev.preventDefault();
       var next = tab.getAttribute('data-beg-tab');
       if (next === panelState.tab) return;
       panelState.tab = next;
+      panelState.term = '';
       if (next !== 'terms') { panelState.query = ''; }
       paint();
       if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
@@ -470,6 +532,7 @@
     opts = opts || {};
     panelState.tab = opts.tab === 'terms' || opts.tab === 'guide' ? opts.tab : 'intro';
     panelState.query = '';
+    panelState.term = '';
     panelState.skill = opts.skill ? (guideForSkill(opts.skill) || {}).skill || '' : '';
     if (!panelEl) {
       var node = document.createElement('div');
@@ -499,6 +562,9 @@
     TABS: TABS,
     isBeginnerGrade: isBeginnerGrade,
     searchTerms: searchTerms,
+    termByName: termByName,
+    splitGroupTerms: splitGroupTerms,
+    _term: function (w) { if (w == null) return panelState.term; panelState.term = String(w); return panelState.term; },
     guideForSkill: guideForSkill,
     drillForSkill: drillForSkill,
     guidesForSkills: guidesForSkills,
