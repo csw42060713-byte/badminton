@@ -1,0 +1,480 @@
+{
+ "mode": "live",
+ "passed": 94,
+ "total": 94,
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.223.0",
+   "ok": true,
+   "detail": "bm-v1.223.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.223.0",
+   "ok": true,
+   "detail": "{'app': 'v1.223.0', 'push': 'v1.223.0', 'rev': '1.223.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261224-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-2']"
+  },
+  {
+   "name": "390 A TWA 1.223.0(220) · labels.js 보존 · 새 CSS 4종",
+   "ok": true,
+   "detail": "{'twa': ['1.223.0', 220], 'labels': True, 'css': [True, True, True, True]}"
+  },
+  {
+   "name": "390 A 서비스워커 캐시가 bm-v1.223.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.223.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "B① 프레임(기준): 6종 접힘 + [프레임 18종 모두 보기 · 12종 더 보기] + 등급 칩",
+   "ok": true,
+   "detail": "[6, '프레임 18종 모두 보기 · 12종 더 보기 ▾', ['전체18', '일반1', '레어3', '에픽10', '레전드4']]"
+  },
+  {
+   "name": "B① 그립: 6종 접힘 + [그립 22종 모두 보기 · 16종 더 보기] + 등급 칩(전체22)",
+   "ok": true,
+   "detail": "[6, '그립 22종 모두 보기 · 16종 더 보기 ▾', ['전체22', '일반4', '레어14', '에픽3', '레전드1']]"
+  },
+  {
+   "name": "B② 이니셜 각인 placeholder = \"예: AB · ACE · 민턴\" · 승우 없음 · aria 유지",
+   "ok": true,
+   "detail": "{'placeholder': '예: AB · ACE · 민턴', 'aria': '그립에 새길 이니셜 · 최대 6자 · 비워 두면 각인 없음'}"
+  },
+  {
+   "name": "390 B 그립 접힘 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "B① 그립 펼침: 22종 · [그립 접기 · 6종만 보기]",
+   "ok": true,
+   "detail": "[22, '그립 접기 · 6종만 보기 ▴']"
+  },
+  {
+   "name": "B① 그립 등급 거르기(레전드): 접힘 초기화 · 레전드만 · 6종 이하라 단추 없음",
+   "ok": true,
+   "detail": "[1, None, ['legend']]"
+  },
+  {
+   "name": "B① 그립 전체로 되돌리면 다시 6종 접힘",
+   "ok": true,
+   "detail": "[6, 'false']"
+  },
+  {
+   "name": "B① string 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '거트 16종 모두 보기 · 10종 더 보기 ▾', ['전체16', '일반2', '레어13', '레전드1']]"
+  },
+  {
+   "name": "B① stencil 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '스텐실 12종 모두 보기 · 6종 더 보기 ▾', ['전체12', '일반1', '레어8', '에픽2', '레전드1']]"
+  },
+  {
+   "name": "B① charm 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '참 13종 모두 보기 · 7종 더 보기 ▾', ['전체13', '일반1', '레어7', '에픽3', '레전드2']]"
+  },
+  {
+   "name": "B① effect 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '효과 17종 모두 보기 · 11종 더 보기 ▾', ['전체17', '일반1', '레어1', '에픽11', '레전드4']]"
+  },
+  {
+   "name": "B③ 튜토리얼: 용어 칩 15개 모두 단추 · 누를 수 없는 칩 없음 · 안내 문구",
+   "ok": true,
+   "detail": "['튜토리얼', 15, 0]"
+  },
+  {
+   "name": "B③ 헤어핀 누르면 그 묶음 아래 뜻이 펼쳐진다 · 칩 켜짐",
+   "ok": true,
+   "detail": "{'word': '헤어핀', 'text': '헤어핀네트 바로 앞에서 셔틀콕을 아주 부드럽게 넘겨 상대 코트 네트 앞에 짧게 떨어뜨리는 기술이에요. 상대의 짧은 공을 네트 가까이에서 받아 다시 짧게 보내는 상황에서 사용해요. 세게 치기보다 라켓 면의 각도와 섬세한 터치가 중요하며, 셔틀콕이 네트에 걸리지 않도록 충분히 넘겨야 해요.'}"
+  },
+  {
+   "name": "B③ 다시 누르면 접힘 · 사전에 없는 \"전술\"은 덧풀이",
+   "ok": true,
+   "detail": "[None, {'word': '전술', 'text': '전술상대의 움직임과 내 장점을 살려 공을 어디로, 어떤 흐름으로 보낼지 정해 두는 경기 운영 방법이에요. 예를 들어 상대가 뒤로 물러나 있으면 드롭으로 앞쪽 빈 공간을 노리는 식이에요.'}]"
+  },
+  {
+   "name": "390 B 튜토리얼 패널 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "C① 기본 추천: 셔틀버스·네트앞여우 모두 휴식 중 배지(pill--rest) · 오래전 0 · pill--quiet 0",
+   "ok": true,
+   "detail": "[('u_1223_drive', [{'cls': 'pill pill--grade', 'text': 'C조', 'title': ''}, {'cls': 'pill pill--gender pill--m', 'text': '남성', 'title': ''}]), ('u_1223_net', [{'cls': 'pill pill--grade', 'text': 'C조', 'title': ''}, {'cls': 'pill pill--gender pill--m', 'text': '남성', 'title': ''}, {'cls': 'pill pill--rest', 'text': '휴식 중', 'title': '14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요'}, {'cls': 'pill pill--keep', 'text': '대화 중', 'title': '1:1 대화 중인 상대라 활동이 오래돼도 함께 보여요'}]), ('u_1223_bus', [{'cls': 'pill pill--grade', 'text': 'C조', 'title': ''}, {'cls': 'pill pill--gender pill--m', 'text': '남성', 'title': ''}, {'cls': 'pill pill--friend', 'text': '친구', 'title': ''}, {'cls': 'pill pill--rest', 'text': '휴식 중', 'title': '14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요'}])]"
+  },
+  {
+   "name": "C① 남은 이유 말풍선: 친구·대화 중이라 함께 보여요",
+   "ok": true,
+   "detail": "['', '', '', '14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요']"
+  },
+  {
+   "name": "390 C 매칭 기본 추천 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "C① 전체 선수 보기: 콕집사 휴식 중 · 오래전 0 · 안내에 휴식 중",
+   "ok": true,
+   "detail": "{'kok': True, 'restN': 3, 'kokPills': ['C조|', '남성|', '휴식 중|최근 14일 넘게 새 활동이 없어요'], 'note': '전체 선수를 보여 드려요 · 오래 쉬고 있는 1명은 이름 옆에 휴식 중 표시가 붙어요', 'hasOld': False}"
+  },
+  {
+   "name": "C① 프로필 모달: 콕집사도 휴식 중 · 오래전 없음",
+   "ok": true,
+   "detail": "['C조|pill pill--grade', '남성|pill pill--gender pill--m', '휴식 중|pill pill--rest']"
+  },
+  {
+   "name": "C② 프로필: \"내 친구 코드 복사\" · 옛 \"친구 코드 초대\" 없음 · aria/title 설명 · 아래 한 줄",
+   "ok": true,
+   "detail": "['내 친구 코드 복사', '내 친구 코드 복사 — 복사해서 콕집사님에게 보내면 친구로 추가할 수 있어요', '복사한 코드를 콕집사님에게 보내면 서로 친구로 연결돼요']"
+  },
+  {
+   "name": "C③ 프로필에 한마디 입력칸 하나 (maxlength 60 · 0 / 60자 · 요청 보내기)",
+   "ok": true,
+   "detail": "{'pills': ['C조|pill pill--grade', '남성|pill pill--gender pill--m', '휴식 중|pill pill--rest'], 'hasOld': False, 'invText': '내 친구 코드 복사', 'invAria': '내 친구 코드 복사 — 복사해서 콕집사님에게 보내면 친구로 추가할 수 있어요', 'invTitle': '내 친구 코드 조환비#VRSW 복사 — 복사해서 콕집사님에게 보내면 친구로 추가할 수 있어요', 'invCode': '조환비#VRSW', 'hint': '복사한 코드를 콕집사님에게 보내면 서로 친구로 연결돼요', 'hintInView': True, 'noteVal': '', 'noteMax': '60', 'cnt': '0 / 60자', 'sendText': '요청 보내기', 'sendDisabled': False}"
+  },
+  {
+   "name": "C② [내 친구 코드 복사] 누르면 실제로 복사 토스트(내 코드 포함)",
+   "ok": true,
+   "detail": "친구 코드를 복사했어요 · 조환비#VRSW"
+  },
+  {
+   "name": "C③ 편지지 시트: 봉투에 적어 둔 한마디 · 중복 60자 입력칸 없음 · 프로필 안내 + [한마디 고치기]",
+   "ok": true,
+   "detail": "{'title': '편지지로 요청 보내기', 'hasEnv': True, 'envNote': '토요일 오전 어떠세요?', 'inputs': 0, 'notes': 0, 'counts': 0, 'fromLine': '프로필에서 적은 한마디를 그대로 담았어요한마디 고치기', 'editBtn': True, 'sendText': '편지 보내기', 'offText': '이번만 편지지 없이 바로 보내기', 'offHint': '편지지 형식 설정은 그대로 두고, 이 요청만 편지지 없이 보내요.', 'text': '편지지로 요청 보내기 매칭 요청 콕집사님에게 토요일 오전 어떠세요? 나 · 수락 시 보낸 분의 하트 2개 차감 프로필에서 적은 한마디를 그대로 담았어요 한마디 고치기 보유 하트 3개 취소 편지 보내기 이번만 편지지 없이 바로 보내기 편지지 형식 설정은 그대로 두고, 이 요청만 편지지 없이 보내요.'}"
+  },
+  {
+   "name": "C③ \"이번만 편지지 없이 바로 보내기\" · 전역 끄기 문구 없음 · 안내 한 줄",
+   "ok": true,
+   "detail": "['이번만 편지지 없이 바로 보내기', '편지지 형식 설정은 그대로 두고, 이 요청만 편지지 없이 보내요.']"
+  },
+  {
+   "name": "390 C 편지지 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "C③ [한마디 고치기]: 프로필로 돌아가고 적어 둔 한마디 그대로",
+   "ok": true,
+   "detail": "{'prof': True, 'val': '토요일 오전 어떠세요?', 'send': True}"
+  },
+  {
+   "name": "C③ [이번만 바로 보내기]: 요청 전송(대기) · 한마디 포함 · 전역 prefs.letter 그대로 true",
+   "ok": true,
+   "detail": "{'sheet': False, 'letter': True, 'status': '대기', 'note': '토요일 오전 어떠세요?', 'toast': '편지지 없이 요청을 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요.'}"
+  },
+  {
+   "name": "C③ 토스트: 편지지 없이 요청을 보냈어요",
+   "ok": true,
+   "detail": "편지지 없이 요청을 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요."
+  },
+  {
+   "name": "C④ 분류 후기: 경기 후기 작성 틀 · 거르기 \"전체\" is-on · aria-pressed=true (불일치 0)",
+   "ok": true,
+   "detail": "{'topic': '후기', 'guide': '후기', 'guideText': '경기 후기 틀결과 승·패점수 21:18한 줄 어땠는지예: 오늘 C조 21:18 승 · 드라이브가 잘 붙었어요', 'guideInView': True, 'chips': [{'tag': '전체', 'on': True, 'pressed': 'true'}, {'tag': '자유', 'on': False, 'pressed': 'false'}, {'tag': '후기', 'on': False, 'pressed': 'false'}, {'tag': '체육관 후기', 'on': False, 'pressed': 'false'}, {'tag': '게스트 모집', 'on': False, 'pressed': 'false'}, {'tag': '번개 모임', 'on': False, 'pressed': 'false'}, {'tag': '용품', 'on': False, 'pressed': 'false'}, {'tag': '일지', 'on': False, 'pressed': 'false'}], 'mismatch': 0, 'barTag': '전체'}"
+  },
+  {
+   "name": "390 C 커뮤니티 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "C④ 분류 용품: 용품 후기 틀 · 거르기 전체 pressed 유지",
+   "ok": true,
+   "detail": "{'topic': '용품', 'guide': '용품', 'guideText': '용품 후기 틀종류 라켓·스트링·그립스펙 무게·장력한 줄 써 본 느낌예: BG80 26lb · 반발력은 좋고 내구성은 보통이에요', 'chips': [{'tag': '전체', 'on': True, 'pressed': 'true'}, {'tag': '자유', 'on': False, 'pressed': 'false'}, {'tag': '후기', 'on': False, 'pressed': 'false'}, {'tag': '체육관 후기', 'on': False, 'pressed': 'false'}, {'tag': '게스트 모집', 'on': False, 'pressed': 'false'}, {'tag': '번개 모임', 'on': False, 'pressed': 'false'}, {'tag': '용품', 'on': False, 'pressed': 'false'}, {'tag': '일지', 'on': False, 'pressed': 'false'}], 'mismatch': 0, 'barTag': '전체'}"
+  },
+  {
+   "name": "C④ 거르기를 \"후기\"로 둔 채 작성 분류를 바꿔도 거르기는 후기 하나만 눌림",
+   "ok": true,
+   "detail": "{'barTag': '후기', 'on': ['후기'], 'mismatch': 0}"
+  },
+  {
+   "name": "D① 추천 드릴 3개 · 팔꿈치 안내 · 리시브 반응 훈련 빠짐 · 전완 부담 낱말 없음 · 안내 2개",
+   "ok": true,
+   "detail": "[['네트 앞 헤어핀 정확도', '하체 풋워크 6방향', '코어 · 호흡 정리'], '팔꿈치 통증이 있어 팔꿈치에 부담이 큰 드릴 2개를 빼고, 부담 없는 드릴로 채웠어요.']"
+  },
+  {
+   "name": "390 D 일지 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "D② 일지 상세 저장된 처방: 팔꿈치 처방 유지 · 점프 최고점 스매시·허리 보호·어깨 브레이크 없음",
+   "ok": true,
+   "detail": "{'rehab': '조금이라도 아픈 느낌이 들면 바로 코트를 멈추고 쉬면서 상태를 보는 게 제일 안전해요. | 그립 압력을 낮추고 팔 힘 빼고 치기 | 테니스 엘보 밴드 사용 고려 | 백핸드 손목 스냅 동작 줄이기 | 가벼운 물병을 들고 손목을 4~5초에 걸쳐 천천히 내리기 15회 × 3세트, 주 3번 — 4주 이상 하면 통증과 악력이 같이 좋아져요 | 전위 런지 — 뒤꿈치 ', 'stretch': '손목 굽히기 스트레칭 20초 × 3 | 손목 펴기 15회 × 2 (가벼운 덤벨/물병)'}"
+  },
+  {
+   "name": "D③ 대회 인증 탭: 영수증 디자인 부제 = \"오늘의 대회 영수증\" · 오늘의 민턴 영수증 없음",
+   "ok": true,
+   "detail": "[{'id': 'receipt', 'name': '영수증', 'note': '오늘의 대회 영수증'}]"
+  },
+  {
+   "name": "D③ 다른 디자인 부제 그대로 (매거진)",
+   "ok": true,
+   "detail": "[('magazine', '사진 꽉 차게 · 큰 숫자'), ('receipt', '오늘의 대회 영수증'), ('sticker', '투명 · 스토리에 붙이기'), ('film', '따뜻한 인화지 · 여백')]"
+  },
+  {
+   "name": "D③ 오늘 운동 탭: 영수증 부제는 \"오늘의 민턴 영수증\" 그대로",
+   "ok": true,
+   "detail": "[{'id': 'receipt', 'note': '오늘의 민턴 영수증'}]"
+  },
+  {
+   "name": "390 D 공유 카드 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.223.0",
+   "ok": true,
+   "detail": "bm-v1.223.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.223.0",
+   "ok": true,
+   "detail": "{'app': 'v1.223.0', 'push': 'v1.223.0', 'rev': '1.223.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261224-2",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-2']"
+  },
+  {
+   "name": "320 A TWA 1.223.0(220) · labels.js 보존 · 새 CSS 4종",
+   "ok": true,
+   "detail": "{'twa': ['1.223.0', 220], 'labels': True, 'css': [True, True, True, True]}"
+  },
+  {
+   "name": "320 A 서비스워커 캐시가 bm-v1.223.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.223.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "B① 프레임(기준): 6종 접힘 + [프레임 18종 모두 보기 · 12종 더 보기] + 등급 칩",
+   "ok": true,
+   "detail": "[6, '프레임 18종 모두 보기 · 12종 더 보기 ▾', ['전체18', '일반1', '레어3', '에픽10', '레전드4']]"
+  },
+  {
+   "name": "B① 그립: 6종 접힘 + [그립 22종 모두 보기 · 16종 더 보기] + 등급 칩(전체22)",
+   "ok": true,
+   "detail": "[6, '그립 22종 모두 보기 · 16종 더 보기 ▾', ['전체22', '일반4', '레어14', '에픽3', '레전드1']]"
+  },
+  {
+   "name": "B② 이니셜 각인 placeholder = \"예: AB · ACE · 민턴\" · 승우 없음 · aria 유지",
+   "ok": true,
+   "detail": "{'placeholder': '예: AB · ACE · 민턴', 'aria': '그립에 새길 이니셜 · 최대 6자 · 비워 두면 각인 없음'}"
+  },
+  {
+   "name": "320 B 그립 접힘 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "B① 그립 펼침: 22종 · [그립 접기 · 6종만 보기]",
+   "ok": true,
+   "detail": "[22, '그립 접기 · 6종만 보기 ▴']"
+  },
+  {
+   "name": "B① 그립 등급 거르기(레전드): 접힘 초기화 · 레전드만 · 6종 이하라 단추 없음",
+   "ok": true,
+   "detail": "[1, None, ['legend']]"
+  },
+  {
+   "name": "B① 그립 전체로 되돌리면 다시 6종 접힘",
+   "ok": true,
+   "detail": "[6, 'false']"
+  },
+  {
+   "name": "B① string 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '거트 16종 모두 보기 · 10종 더 보기 ▾', ['전체16', '일반2', '레어13', '레전드1']]"
+  },
+  {
+   "name": "B① stencil 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '스텐실 12종 모두 보기 · 6종 더 보기 ▾', ['전체12', '일반1', '레어8', '에픽2', '레전드1']]"
+  },
+  {
+   "name": "B① charm 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '참 13종 모두 보기 · 7종 더 보기 ▾', ['전체13', '일반1', '레어7', '에픽3', '레전드2']]"
+  },
+  {
+   "name": "B① effect 탭도 같은 기준: 6종 접힘 + 더 보기 + 등급 칩",
+   "ok": true,
+   "detail": "[6, '효과 17종 모두 보기 · 11종 더 보기 ▾', ['전체17', '일반1', '레어1', '에픽11', '레전드4']]"
+  },
+  {
+   "name": "B③ 튜토리얼: 용어 칩 15개 모두 단추 · 누를 수 없는 칩 없음 · 안내 문구",
+   "ok": true,
+   "detail": "['튜토리얼', 15, 0]"
+  },
+  {
+   "name": "B③ 헤어핀 누르면 그 묶음 아래 뜻이 펼쳐진다 · 칩 켜짐",
+   "ok": true,
+   "detail": "{'word': '헤어핀', 'text': '헤어핀네트 바로 앞에서 셔틀콕을 아주 부드럽게 넘겨 상대 코트 네트 앞에 짧게 떨어뜨리는 기술이에요. 상대의 짧은 공을 네트 가까이에서 받아 다시 짧게 보내는 상황에서 사용해요. 세게 치기보다 라켓 면의 각도와 섬세한 터치가 중요하며, 셔틀콕이 네트에 걸리지 않도록 충분히 넘겨야 해요.'}"
+  },
+  {
+   "name": "B③ 다시 누르면 접힘 · 사전에 없는 \"전술\"은 덧풀이",
+   "ok": true,
+   "detail": "[None, {'word': '전술', 'text': '전술상대의 움직임과 내 장점을 살려 공을 어디로, 어떤 흐름으로 보낼지 정해 두는 경기 운영 방법이에요. 예를 들어 상대가 뒤로 물러나 있으면 드롭으로 앞쪽 빈 공간을 노리는 식이에요.'}]"
+  },
+  {
+   "name": "320 B 튜토리얼 패널 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "C① 기본 추천: 셔틀버스·네트앞여우 모두 휴식 중 배지(pill--rest) · 오래전 0 · pill--quiet 0",
+   "ok": true,
+   "detail": "[('u_1223_drive', [{'cls': 'pill pill--grade', 'text': 'C조', 'title': ''}, {'cls': 'pill pill--gender pill--m', 'text': '남성', 'title': ''}]), ('u_1223_net', [{'cls': 'pill pill--grade', 'text': 'C조', 'title': ''}, {'cls': 'pill pill--gender pill--m', 'text': '남성', 'title': ''}, {'cls': 'pill pill--rest', 'text': '휴식 중', 'title': '14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요'}, {'cls': 'pill pill--keep', 'text': '대화 중', 'title': '1:1 대화 중인 상대라 활동이 오래돼도 함께 보여요'}]), ('u_1223_bus', [{'cls': 'pill pill--grade', 'text': 'C조', 'title': ''}, {'cls': 'pill pill--gender pill--m', 'text': '남성', 'title': ''}, {'cls': 'pill pill--friend', 'text': '친구', 'title': ''}, {'cls': 'pill pill--rest', 'text': '휴식 중', 'title': '14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요'}])]"
+  },
+  {
+   "name": "C① 남은 이유 말풍선: 친구·대화 중이라 함께 보여요",
+   "ok": true,
+   "detail": "['', '', '', '14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요']"
+  },
+  {
+   "name": "320 C 매칭 기본 추천 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "C① 전체 선수 보기: 콕집사 휴식 중 · 오래전 0 · 안내에 휴식 중",
+   "ok": true,
+   "detail": "{'kok': True, 'restN': 3, 'kokPills': ['C조|', '남성|', '휴식 중|최근 14일 넘게 새 활동이 없어요'], 'note': '전체 선수를 보여 드려요 · 오래 쉬고 있는 1명은 이름 옆에 휴식 중 표시가 붙어요', 'hasOld': False}"
+  },
+  {
+   "name": "C① 프로필 모달: 콕집사도 휴식 중 · 오래전 없음",
+   "ok": true,
+   "detail": "['C조|pill pill--grade', '남성|pill pill--gender pill--m', '휴식 중|pill pill--rest']"
+  },
+  {
+   "name": "C② 프로필: \"내 친구 코드 복사\" · 옛 \"친구 코드 초대\" 없음 · aria/title 설명 · 아래 한 줄",
+   "ok": true,
+   "detail": "['내 친구 코드 복사', '내 친구 코드 복사 — 복사해서 콕집사님에게 보내면 친구로 추가할 수 있어요', '복사한 코드를 콕집사님에게 보내면 서로 친구로 연결돼요']"
+  },
+  {
+   "name": "C③ 프로필에 한마디 입력칸 하나 (maxlength 60 · 0 / 60자 · 요청 보내기)",
+   "ok": true,
+   "detail": "{'pills': ['C조|pill pill--grade', '남성|pill pill--gender pill--m', '휴식 중|pill pill--rest'], 'hasOld': False, 'invText': '내 친구 코드 복사', 'invAria': '내 친구 코드 복사 — 복사해서 콕집사님에게 보내면 친구로 추가할 수 있어요', 'invTitle': '내 친구 코드 조환비#VRSW 복사 — 복사해서 콕집사님에게 보내면 친구로 추가할 수 있어요', 'invCode': '조환비#VRSW', 'hint': '복사한 코드를 콕집사님에게 보내면 서로 친구로 연결돼요', 'hintInView': True, 'noteVal': '', 'noteMax': '60', 'cnt': '0 / 60자', 'sendText': '요청 보내기', 'sendDisabled': False}"
+  },
+  {
+   "name": "C③ 편지지 시트: 봉투에 적어 둔 한마디 · 중복 60자 입력칸 없음 · 프로필 안내 + [한마디 고치기]",
+   "ok": true,
+   "detail": "{'title': '편지지로 요청 보내기', 'hasEnv': True, 'envNote': '토요일 오전 어떠세요?', 'inputs': 0, 'notes': 0, 'counts': 0, 'fromLine': '프로필에서 적은 한마디를 그대로 담았어요한마디 고치기', 'editBtn': True, 'sendText': '편지 보내기', 'offText': '이번만 편지지 없이 바로 보내기', 'offHint': '편지지 형식 설정은 그대로 두고, 이 요청만 편지지 없이 보내요.', 'text': '편지지로 요청 보내기 매칭 요청 콕집사님에게 토요일 오전 어떠세요? 나 · 수락 시 보낸 분의 하트 2개 차감 프로필에서 적은 한마디를 그대로 담았어요 한마디 고치기 보유 하트 3개 취소 편지 보내기 이번만 편지지 없이 바로 보내기 편지지 형식 설정은 그대로 두고, 이 요청만 편지지 없이 보내요.'}"
+  },
+  {
+   "name": "C③ \"이번만 편지지 없이 바로 보내기\" · 전역 끄기 문구 없음 · 안내 한 줄",
+   "ok": true,
+   "detail": "['이번만 편지지 없이 바로 보내기', '편지지 형식 설정은 그대로 두고, 이 요청만 편지지 없이 보내요.']"
+  },
+  {
+   "name": "320 C 편지지 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "C③ [한마디 고치기]: 프로필로 돌아가고 적어 둔 한마디 그대로",
+   "ok": true,
+   "detail": "{'prof': True, 'val': '토요일 오전 어떠세요?', 'send': True}"
+  },
+  {
+   "name": "C③ [이번만 바로 보내기]: 요청 전송(대기) · 한마디 포함 · 전역 prefs.letter 그대로 true",
+   "ok": true,
+   "detail": "{'sheet': False, 'letter': True, 'status': '대기', 'note': '토요일 오전 어떠세요?', 'toast': '편지지 없이 요청을 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요.'}"
+  },
+  {
+   "name": "C③ 토스트: 편지지 없이 요청을 보냈어요",
+   "ok": true,
+   "detail": "편지지 없이 요청을 보냈어요. 상대가 수락하면 하트 2개가 차감되고 대화가 열려요."
+  },
+  {
+   "name": "C④ 분류 후기: 경기 후기 작성 틀 · 거르기 \"전체\" is-on · aria-pressed=true (불일치 0)",
+   "ok": true,
+   "detail": "{'topic': '후기', 'guide': '후기', 'guideText': '경기 후기 틀결과 승·패점수 21:18한 줄 어땠는지예: 오늘 C조 21:18 승 · 드라이브가 잘 붙었어요', 'guideInView': True, 'chips': [{'tag': '전체', 'on': True, 'pressed': 'true'}, {'tag': '자유', 'on': False, 'pressed': 'false'}, {'tag': '후기', 'on': False, 'pressed': 'false'}, {'tag': '체육관 후기', 'on': False, 'pressed': 'false'}, {'tag': '게스트 모집', 'on': False, 'pressed': 'false'}, {'tag': '번개 모임', 'on': False, 'pressed': 'false'}, {'tag': '용품', 'on': False, 'pressed': 'false'}, {'tag': '일지', 'on': False, 'pressed': 'false'}], 'mismatch': 0, 'barTag': '전체'}"
+  },
+  {
+   "name": "320 C 커뮤니티 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "C④ 분류 용품: 용품 후기 틀 · 거르기 전체 pressed 유지",
+   "ok": true,
+   "detail": "{'topic': '용품', 'guide': '용품', 'guideText': '용품 후기 틀종류 라켓·스트링·그립스펙 무게·장력한 줄 써 본 느낌예: BG80 26lb · 반발력은 좋고 내구성은 보통이에요', 'chips': [{'tag': '전체', 'on': True, 'pressed': 'true'}, {'tag': '자유', 'on': False, 'pressed': 'false'}, {'tag': '후기', 'on': False, 'pressed': 'false'}, {'tag': '체육관 후기', 'on': False, 'pressed': 'false'}, {'tag': '게스트 모집', 'on': False, 'pressed': 'false'}, {'tag': '번개 모임', 'on': False, 'pressed': 'false'}, {'tag': '용품', 'on': False, 'pressed': 'false'}, {'tag': '일지', 'on': False, 'pressed': 'false'}], 'mismatch': 0, 'barTag': '전체'}"
+  },
+  {
+   "name": "C④ 거르기를 \"후기\"로 둔 채 작성 분류를 바꿔도 거르기는 후기 하나만 눌림",
+   "ok": true,
+   "detail": "{'barTag': '후기', 'on': ['후기'], 'mismatch': 0}"
+  },
+  {
+   "name": "D① 추천 드릴 3개 · 팔꿈치 안내 · 리시브 반응 훈련 빠짐 · 전완 부담 낱말 없음 · 안내 2개",
+   "ok": true,
+   "detail": "[['네트 앞 헤어핀 정확도', '하체 풋워크 6방향', '코어 · 호흡 정리'], '팔꿈치 통증이 있어 팔꿈치에 부담이 큰 드릴 2개를 빼고, 부담 없는 드릴로 채웠어요.']"
+  },
+  {
+   "name": "320 D 일지 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "D② 일지 상세 저장된 처방: 팔꿈치 처방 유지 · 점프 최고점 스매시·허리 보호·어깨 브레이크 없음",
+   "ok": true,
+   "detail": "{'rehab': '조금이라도 아픈 느낌이 들면 바로 코트를 멈추고 쉬면서 상태를 보는 게 제일 안전해요. | 그립 압력을 낮추고 팔 힘 빼고 치기 | 테니스 엘보 밴드 사용 고려 | 백핸드 손목 스냅 동작 줄이기 | 가벼운 물병을 들고 손목을 4~5초에 걸쳐 천천히 내리기 15회 × 3세트, 주 3번 — 4주 이상 하면 통증과 악력이 같이 좋아져요 | 전위 런지 — 뒤꿈치 ', 'stretch': '손목 굽히기 스트레칭 20초 × 3 | 손목 펴기 15회 × 2 (가벼운 덤벨/물병)'}"
+  },
+  {
+   "name": "D③ 대회 인증 탭: 영수증 디자인 부제 = \"오늘의 대회 영수증\" · 오늘의 민턴 영수증 없음",
+   "ok": true,
+   "detail": "[{'id': 'receipt', 'name': '영수증', 'note': '오늘의 대회 영수증'}]"
+  },
+  {
+   "name": "D③ 다른 디자인 부제 그대로 (매거진)",
+   "ok": true,
+   "detail": "[('magazine', '사진 꽉 차게 · 큰 숫자'), ('receipt', '오늘의 대회 영수증'), ('sticker', '투명 · 스토리에 붙이기'), ('film', '따뜻한 인화지 · 여백')]"
+  },
+  {
+   "name": "D③ 오늘 운동 탭: 영수증 부제는 \"오늘의 민턴 영수증\" 그대로",
+   "ok": true,
+   "detail": "[{'id': 'receipt', 'note': '오늘의 민턴 영수증'}]"
+  },
+  {
+   "name": "320 D 공유 카드 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "CSP 위반 0 (전체)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "console_errors": [],
+ "page_errors": [],
+ "csp_errors": []
+}
