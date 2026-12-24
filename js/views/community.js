@@ -75,28 +75,23 @@
     host.hidden = !html;
   }
 
-  /* 말머리 이름표 — 저장 값(후기·용품·체육관 후기)은 그대로 두고 화면 글자만 뚜렷하게
-   *  · 2026-11-30: '후기'를 '경기·용품 후기'로 바꿨더니 옆의 '용품'과 겹쳐 더 헷갈렸습니다.
-   *  · 2026-12-02: '경기 후기' / '용품' / '🏟️ 체육관 후기'로 나눠, 글을 쓸 때 무엇을
-   *    고를지 한눈에 보이게 했습니다. 값은 바꾸지 않으므로 예전 글·다른 기기도 그대로 걸러집니다. */
-  var TOPIC_LABEL = {
-    '후기': '경기 후기',
-    '용품': '용품',
-    '체육관 후기': '🏟️ 체육관 후기',
-    '번개 모임': '⚡ 번개'
-  };
-  function topicLabel(t) { return TOPIC_LABEL[t] || t; }
+  /* bm-v1.221.0 (Day 35) — 말머리 이름표·설명은 js/labels.js 공통 라벨 표 한 곳에서 꺼내 씁니다.
+   *  저장 값(후기·용품·체육관 후기)은 그대로 두고 화면 글자만 바꾸므로 예전 글·다른 기기도 그대로 걸러집니다. */
+  var LB = BM.labels;
+  function topicLabel(t) { return LB.topicOf(t); }
 
   /* 말머리 아래 한 줄 — '경기 후기'와 '용품'이 어떻게 다른지 그 자리에서 알려 줍니다 */
   function topicHint(topic) {
-    var t = D.normalizeTopic(topic);
-    if (t === '후기') return '오늘 친 경기 이야기';
-    if (t === '용품') return '써 본 라켓·스트링·그립 이야기 (광고 말고 후기만)';
-    if (t === D.GYM_REVIEW.topic) return '바닥·조명·주차 같은 구장 정보';
-    if (t === D.MEET.topic) return '같이 칠 사람 모집';
-    if (D.BOLT && t === D.BOLT.topic) return D.BOLT.hint;
-    if (t === '일지') return '오늘 훈련 일지 공유';
-    return '묻고 싶은 것·나누고 싶은 것 아무거나';
+    return LB.topicHintOf(D.normalizeTopic(topic));
+  }
+
+  /* 칩 하나만 켜짐 — is-on 클래스와 aria-pressed 를 같은 상태 값에서 함께 다시 계산합니다. */
+  function syncPressedChips(group, attr, value) {
+    UI.$$('.chip', group).forEach(function (b) {
+      var on = b.getAttribute(attr) === value;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   /* 말머리 칩 한 줄 (말머리 고르기 · 목록 거르기에서 같은 모양을 씁니다)
@@ -1633,11 +1628,10 @@
           var tag = D.normalizeTopic(pick.getAttribute('data-topic'));
           ctx.actions.setComposerTopic(tag);
           var group = pick.parentNode;
-          UI.$$('.chip', group).forEach(function (b) {
-            var on = b.getAttribute('data-topic') === tag;
-            b.classList.toggle('is-on', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
-          });
+          if (group) {
+            group.setAttribute('data-tag', tag);
+            syncPressedChips(group, 'data-topic', tag);
+          }
           /* 하나를 골랐으면 칩을 다시 접어 글쓰기 카드를 가볍게 되돌립니다 */
           pickOpen = false;
           paintPickOpen(root);
@@ -2204,6 +2198,7 @@
         filterHost.setAttribute('data-tag', topicFilter);
         revealFilterChip(root, true);
       } else if (filterHost) {
+        syncPressedChips(filterHost, 'data-topicfilter', topicFilter);
         paintFilterEdge(filterHost);
       }
       var pickTag = state.ui.composerTopic || '자유';
@@ -2214,6 +2209,8 @@
         /* 올린 뒤(자유로 돌아올 때)에는 분류 칩을 다시 접어 둡니다 */
         pickOpen = false;
         paintPickOpen(root);
+      } else if (pickHost) {
+        syncPressedChips(pickHost, 'data-topic', pickTag);
       }
       paintPickNow(root, pickTag);
       /* 모집 입력칸은 말머리를 따라갑니다 (값은 입력칸이 그대로 들고 있음) */

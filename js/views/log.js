@@ -6,6 +6,7 @@
   var BM = root.BM = root.BM || {};
   var U = BM.util, D = BM.domain;
   var L = BM.logLogic;   /* bm-v1.196.0 — 계산·요약은 js/log-logic.js 가 맡습니다 */
+  var LB = BM.labels;
   var UI = BM.ui;
   /* bm-v1.178.0 — Day 24 빈 상태: '아직 기록이 없어요' 한 줄 아래 바로 일지 입력칸으로 가는 단추 1개
    *  · 최근 기록은 today 입력 카드보다 아래에 있어서, 처음 온 사람은 무엇을 눌러야 할지 알기 어렵습니다.
@@ -3831,14 +3832,14 @@
         quickFillSlot(state) +
 
         /* v1.56 — 컨디션은 5단계 구간 카드(세로 5줄)로 고릅니다. 훈련강도는 그대로 슬라이더 */
-        '<div class="field field--cond"><div class="field__label"><span>컨디션</span><b data-out="cond"' + (d.cond == null ? ' class="is-unset"' : '') + '>' + (d.cond == null ? '미입력' : D.condRangeText(d.cond)) + '</b></div>' +
+        '<div class="field field--cond"><div class="field__label"><span>컨디션</span><b data-out="cond"' + (d.cond == null ? ' class="is-unset"' : '') + '>' + (d.cond == null ? LB.missing : D.condRangeText(d.cond)) + '</b></div>' +
         condBands(d) + '</div>' +
 
-        '<div class="field field--intensity"><div class="field__label"><span>훈련강도</span><b data-out="intensity"' + (d.intensity == null ? ' class="is-unset"' : '') + '>' + (d.intensity == null ? '미입력' : d.intensity) + '</b></div>' +
+        '<div class="field field--intensity"><div class="field__label"><span>훈련강도</span><b data-out="intensity"' + (d.intensity == null ? ' class="is-unset"' : '') + '>' + (d.intensity == null ? LB.missing : d.intensity) + '</b></div>' +
         '<input type="range" min="1" max="10" step="1" value="' + (d.intensity == null ? 5 : d.intensity) + '" data-field="intensity" class="range" style="--fill:' + fillOf(d.intensity) + '%' + '" aria-label="훈련 강도 1에서 10">' +
         '<div class="range__ends"><span>가볍게</span><span>전력</span></div></div>' +
 
-        '<div class="field"><div class="field__label"><span>운동 시간</span><b data-out="minutes"' + (d.minutes == null ? ' class="is-unset"' : '') + '>' + (d.minutes == null ? '미입력' : d.minutes + '분') + '</b></div>' +
+        '<div class="field"><div class="field__label"><span>운동 시간</span><b data-out="minutes"' + (d.minutes == null ? ' class="is-unset"' : '') + '>' + (d.minutes == null ? LB.missing : d.minutes + '분') + '</b></div>' +
         '<div class="stepper"><button type="button" class="step" data-step="-5" aria-label="5분 줄이기">−</button>' +
         '<input type="number" inputmode="numeric" min="0" max="' + LOG_MINUTES_MAX + '" step="5" value="' + (d.minutes == null ? '' : d.minutes) + '" placeholder="60" data-field="minutes" aria-label="운동 시간(분)" aria-invalid="' + (iss.minutes ? 'true' : 'false') + '">' +
         '<button type="button" class="step" data-step="5" aria-label="5분 늘리기">+</button></div>' +
@@ -3959,7 +3960,7 @@
           var mo = form.querySelector('[data-out="minutes"]');
           var mv = el.value === '' ? null : U.clamp(+el.value || 0, 0, 300);
           if (mo) {
-            mo.textContent = mv == null ? '미입력' : mv + '분';
+            mo.textContent = mv == null ? LB.missing : mv + '분';
             mo.classList.toggle('is-unset', mv == null);
           }
           ctx.actions.setDraft({ minutes: mv });
@@ -4031,7 +4032,7 @@
           }
           var co = form.querySelector('[data-out="cond"]');
           if (co) {
-            co.textContent = picked == null ? '미입력' : D.condRangeText(picked);
+            co.textContent = picked == null ? LB.missing : D.condRangeText(picked);
             co.classList.toggle('is-unset', picked == null);
           }
           var hidden = form.querySelector('input[data-field="cond"]');
@@ -4195,9 +4196,13 @@
         var seg = ev.target.closest('[data-segval]');
         if (seg) {
           ev.preventDefault();
-          UI.$$('.seg__btn', seg.parentNode).forEach(function (b) { b.classList.remove('is-on'); });
-          seg.classList.add('is-on');
-          ctx.actions.setDraft({ result: seg.getAttribute('data-segval') });
+          var segVal = seg.getAttribute('data-segval');
+          UI.$$('.seg__btn', seg.parentNode).forEach(function (b) {
+            var on = b.getAttribute('data-segval') === segVal;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          ctx.actions.setDraft({ result: segVal });
           UI.haptic(6);
           return;
         }

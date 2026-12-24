@@ -11,6 +11,7 @@
   var BM = root.BM = root.BM || {};
   var U = BM.util, D = BM.domain;
   var UI = BM.ui;
+  var LB = BM.labels;
   BM.views = BM.views || {};
 
   var noteDrafts = {};   /* 선수별 '한마디' 임시 저장 */
@@ -223,7 +224,7 @@
   }
 
   function gradePill(p) {
-    return '<span class="pill pill--grade">' + U.esc(p.level || '급수 미입력') + '</span>';
+    return '<span class="pill pill--grade">' + U.esc(p.level || LB.gradeMissing) + '</span>';
   }
 
   /* 지역 · 주 체육관 — 체육관 이름이 등록된 체육관과 이어지면 눌러서 지도를 엽니다 */
@@ -299,8 +300,8 @@
      * '휴식 중'만 남기지 않고 '대화 중' 이유 배지를 함께 붙여, 기본 추천 화면과
      * 같은 기준으로 대화 중인 상대를 알아볼 수 있게 합니다. */
     return showsResting(state)
-      ? '<span class="pill pill--rest" title="최근 ' + D.INACTIVE_HIDE_DAYS + '일 넘게 새 활동이 없어요">휴식 중</span>' + keepTag(state, p)
-      : '<span class="pill pill--quiet" title="14일 넘게 새 활동이 없지만 친구·대화 중이라 함께 보여요">오래전</span>' + keepTag(state, p);
+      ? '<span class="pill pill--rest" title="' + U.esc(LB.restTitle(D.INACTIVE_HIDE_DAYS)) + '">' + LB.status.rest + '</span>' + keepTag(state, p)
+      : '<span class="pill pill--quiet" title="' + U.esc(LB.quietTitle(D.INACTIVE_HIDE_DAYS)) + '">' + LB.status.quiet + '</span>' + keepTag(state, p);
   }
 
   function playerCard(p, state) {
@@ -342,7 +343,7 @@
       gradePill(p) + genderPill(p) +
       (st.friend.state === 'friends' ? '<span class="pill pill--friend">친구</span>' : '') +
       restBadgeHtml + '</div>' +
-      '<p class="pcard__meta">' + racketMini(state, p.userKey) + (meta || '지역 미입력') + '</p></div>' +
+      '<p class="pcard__meta">' + racketMini(state, p.userKey) + (meta || LB.regionMissing) + '</p></div>' +
       '<div class="pcard__side"><div class="fit"><strong>' + scored.score + '</strong><span>궁합</span></div></div></div>' +
       '<div class="pcard__mid">' +
       (p.discipline || p.style || spec ? '<p class="pcard__spec" data-rk-person="' + key + '">' +
@@ -457,7 +458,7 @@
           '<button type="button" class="btn btn--primary btn--sm mt8" data-act="edit-match">내 매칭 카드 만들기</button>')
         : UI.emptyState('search', hidden ? '지금은 다들 잠시 쉬는 중이에요' : '조건에 맞는 플레이어가 없어요',
           hidden
-            ? '최근 ' + D.INACTIVE_HIDE_DAYS + '일 안에 활동한 분들만 보여 드려요. 상대가 다시 활동하면 여기에 나타나요.'
+            ? LB.recentEmpty(D.INACTIVE_HIDE_DAYS)
             : '급수·지역 조건을 바꿔 보세요.',
           '<button type="button" class="btn btn--ghost btn--sm mt8" data-act="reset-filter">조건 초기화</button>')) +
         '<p class="resultbar__quiet">조건을 고르면 그 조건에 맞춰 다시 찾아드려요.</p>';
@@ -469,8 +470,8 @@
     var groups = splitRecommended(state, list);
     var cards = groups.active.map(function (p) { return playerCard(p, state); }).join('');
     if (groups.kept.length) {
-      cards += '<p class="pcardgroup" data-rec-group="kept"><b>친구 · 대화 중인 분</b>' +
-        '<span>활동이 오래돼도 함께 보여요</span></p>' +
+      cards += '<p class="pcardgroup" data-rec-group="kept"><b>' + U.esc(LB.keptTitle) + '</b>' +
+        '<span>' + U.esc(LB.keptSub) + '</span></p>' +
         groups.kept.map(function (p) { return playerCard(p, state); }).join('');
     }
     return recommendBar(state, list.length) + inactiveNote(state, groups) +
@@ -491,17 +492,17 @@
     /* 친구·대화 중인 분은 대화가 끼지 않게 계속 보여 주므로, 안내도 그 예외까지 적습니다 */
     if (showsResting(state)) {
       return '<p class="resultbar__quiet" data-rest-note>전체 선수를 보여 드려요' +
-        (hidden ? ' · 오래 쉬고 있는 <b>' + hidden + '명</b>은 이름 옆에 <b>휴식 중</b> 표시가 붙어요' : '') +
+        (hidden ? ' · 오래 쉬고 있는 <b>' + hidden + '명</b>은 이름 옆에 <b>' + LB.status.rest + '</b> 표시가 붙어요' : '') +
         '</p>';
     }
     if (rec && groupsAllKept(rec)) {
       return '<p class="resultbar__quiet" data-rec-note="kept">최근 ' + days + '일 안에 새로 활동한 추천 선수는 없어요' +
-        ' · 친구·대화 중인 분은 오래전이어도 함께 보여요' +
-        (hidden ? ' · 쉬고 있는 ' + hidden + '명은 잠시 감춰 뒀어요' : '') + '</p>';
+        ' · ' + U.esc(LB.keptNote) +
+        (hidden ? ' · ' + U.esc(LB.keptHidden(hidden)) : '') + '</p>';
     }
-    return '<p class="resultbar__quiet">최근 ' + days + '일 안에 활동한 분들만 보여 드려요' +
-      ' · 친구·대화 중인 분은 오래전이어도 함께 보여요' +
-      (hidden ? ' · 쉬고 있는 ' + hidden + '명은 잠시 감춰 뒀어요' : '') + '</p>';
+    return '<p class="resultbar__quiet">' + U.esc(LB.recentOnly(days)) +
+      ' · ' + U.esc(LB.keptNote) +
+      (hidden ? ' · ' + U.esc(LB.keptHidden(hidden)) : '') + '</p>';
   }
 
   function groupsAllKept(rec) {
@@ -526,7 +527,7 @@
     var emptySub = nobody
       ? '첫 번째 선수가 되어 보세요. 내 카드를 만들면 여기에 상대가 나타나요.'
       : (allQuiet
-        ? '최근 ' + D.INACTIVE_HIDE_DAYS + '일 안에 활동한 분들만 보여 드려요. 상대가 다시 활동하면 여기에 나타나요.'
+        ? LB.recentEmpty(D.INACTIVE_HIDE_DAYS)
         : (f.gender && f.gender !== '전체' && !anyGender
           ? '아직 성별을 공개한 플레이어가 없어요. 상대가 프로필에서 성별을 공개하면 여기에 보여요.'
           : (q ? '다른 낱말로 찾아보거나 조건을 풀어 보세요.' : '급수·지역 조건을 바꿔 보세요.')));
@@ -684,7 +685,7 @@
       '<span class="letter__av">' + UI.avatar(p, opts.compact ? 44 : 52) + '</span>' +
       '<div class="letter__who">' +
       '<div class="letter__name">' + U.esc(p.nick) + gradePill(p) + genderPill(p) + '</div>' +
-      '<p class="letter__meta">' + U.esc(meta || '지역 미입력') + '</p></div>' +
+      '<p class="letter__meta">' + U.esc(meta || LB.regionMissing) + '</p></div>' +
       '<span class="letter__stamp">' + (accepted ? '수락함' : '매칭 요청') + '</span></div>' +
       (note
         ? '<p class="letter__note">' + U.esc(note) + '</p>'
@@ -1074,7 +1075,7 @@
        *  · 예전엔 목록이 '휴식 중'인데 모달만 활동 시각 기준 '오래전'이라 서로 달랐습니다.
        *  · 쉬는 중이면 아래 활동 표시도 생략해 서로 다른 두 말이 겹치지 않게 합니다. */
       '<div class="pp__pills">' + gradePill(p) + genderPill(p) + restBadge(state, p) + '</div>' +
-      '<p class="pp__meta">' + (p.region ? U.esc(p.region) : '지역 미입력') + '</p>' +
+      '<p class="pp__meta">' + (p.region ? U.esc(p.region) : LB.regionMissing) + '</p>' +
       (D.isInactiveProfile(p) ? '' : UI.presence(D.presenceOf(state.data.idx, p.userKey), { cls: 'presence--profile' })) +
       '</div></div>' +
       /* bm-v1.80.0 — 상대의 커스텀 라켓 → 바로 매칭 요청·친구 코드 초대 */
@@ -1095,10 +1096,10 @@
       '<div><dt>플레이 스타일</dt><dd>' + (p.style
         ? '<span class="pill pill--style">' + U.esc(p.style) + '</span>'
         : '<span class="muted">미입력</span>') + '</dd></div>' +
-      '<div><dt>급수</dt><dd>' + U.esc(p.level || '미입력') + '</dd></div>' +
+      '<div><dt>급수</dt><dd>' + U.esc(p.level || LB.missing) + '</dd></div>' +
       '<div><dt>주 체육관</dt><dd>' + clubHtml(p) + '</dd></div>' +
-      '<div><dt>경력</dt><dd>' + U.esc(p.experience || '미입력') + '</dd></div>' +
-      '<div><dt>가능 시간</dt><dd>' + U.esc(p.availability || '미입력') + '</dd></div>' +
+      '<div><dt>경력</dt><dd>' + U.esc(p.experience || LB.missing) + '</dd></div>' +
+      '<div><dt>가능 시간</dt><dd>' + U.esc(p.availability || LB.missing) + '</dd></div>' +
       '</dl>' +
 
       (p.bio ? '<p class="pp__bio">' + U.esc(p.bio) + '</p>' : '') +
@@ -1326,7 +1327,7 @@
         '<span class="peek__art">' + rc.svg(info.custom, { level: info.level }) + '</span>' +
         '<div class="peek__who">' +
           '<div class="peek__name">' + U.esc(p.nick) + gradePill(p) + genderPill(p) + '</div>' +
-          '<p class="peek__meta">' + (metaHtml(p) || '지역 미입력') + '</p>' +
+          '<p class="peek__meta">' + (metaHtml(p) || LB.regionMissing) + '</p>' +
           /* 2026-12-04 — 내 라켓이면 상단 헤더와 같은 문장으로 상태를 적어,
            * 글 옆 아이콘·구경 시트·헤더가 서로 다른 말을 하지 않게 합니다. */
           (mine ? '<p class="peek__meta" data-peek-self="1">' + U.esc(rc.selfStatusText(state)) + '</p>' : '') +
@@ -1511,14 +1512,14 @@
       '<div class="lettermail__top">' + UI.avatar(p, 64) +
       '<div class="lettermail__who">' +
       '<div class="lettermail__name">' + U.esc(p.nick) + gradePill(p) + genderPill(p) + '</div>' +
-      '<p class="lettermail__meta">' + (metaHtml(p) || '지역 미입력') + '</p>' +
+      '<p class="lettermail__meta">' + (metaHtml(p) || LB.regionMissing) + '</p>' +
       '<span class="lettermail__stamp">' + (accepted ? '수락한 편지' : '매칭 요청 편지') + '</span></div></div>' +
       '<div class="lettermail__note">' +
       (note ? U.esc(note) : '<span class="muted">한마디 없이 보낸 요청이에요.</span>') + '</div>' +
       overlapLine(state, r.userKey) +
       '<p class="lettermail__cap">보낸 분 정보</p>' +
       '<dl class="pp__spec">' +
-      '<div><dt>급수</dt><dd>' + U.esc(p.level || '미입력') + '</dd></div>' +
+      '<div><dt>급수</dt><dd>' + U.esc(p.level || LB.missing) + '</dd></div>' +
       '<div><dt>주력 종목</dt><dd>' + (p.discipline
         ? '<span class="eventchip eventchip--lg is-on">' + U.esc(p.discipline) + '</span>'
         : '<span class="muted">미입력</span>') + '</dd></div>' +
@@ -1526,8 +1527,8 @@
         ? '<span class="pill pill--style">' + U.esc(p.style) + '</span>'
         : '<span class="muted">미입력</span>') + '</dd></div>' +
       '<div><dt>주 체육관</dt><dd>' + clubHtml(p) + '</dd></div>' +
-      '<div><dt>가능 시간</dt><dd>' + U.esc(p.availability || '미입력') + '</dd></div>' +
-      '<div><dt>경력</dt><dd>' + U.esc(p.experience || '미입력') + '</dd></div>' +
+      '<div><dt>가능 시간</dt><dd>' + U.esc(p.availability || LB.missing) + '</dd></div>' +
+      '<div><dt>경력</dt><dd>' + U.esc(p.experience || LB.missing) + '</dd></div>' +
       '</dl>' +
       (p.bio ? '<p class="pp__bio">' + U.esc(p.bio) + '</p>' : '') +
       (U.timeAgo(r.createdAt)
@@ -1803,12 +1804,11 @@
           ev.preventDefault();
           var key = chip.getAttribute('data-filter');
           var val = chip.getAttribute('data-value');
-          var FILTER_KR = { level: '급수', region: '지역', discipline: '종목', gender: '성별' };
           if (val === '전체') {
             /* 2026-12-13 06:00 — 한 줄의 '전체'는 그 조건만 풉니다.
              * 다른 조건·검색어·'전체 선수 보기'는 그대로 두고, 모두 풀기는 위쪽 '전체' 버튼이 맡습니다. */
             ctx.actions.clearMatchFilterKey(key);
-            UI.toast((FILTER_KR[key] || '') + ' 조건만 풀었어요');
+            UI.toast(LB.filterOf(key) + ' 조건만 풀었어요');
             UI.haptic(6);
             return;
           }
@@ -2171,10 +2171,10 @@
     /* 2026-12-13 06:00 — 버튼 하나를 눌러도 네 줄이 통째로 열리던 것을, 그 조건의 패널만 열리게 나눕니다.
      *  각 패널의 '전체' 칩은 그 조건만 풀고, 모든 조건 풀기는 위쪽 '전체' 버튼 하나로 모읍니다. */
     var PANELS = [
-      { key: 'level', kr: '급수', options: D.VOCAB.grades },
-      { key: 'region', kr: '지역', options: D.VOCAB.regions },
-      { key: 'discipline', kr: '종목', options: D.VOCAB.disciplines },
-      { key: 'gender', kr: '성별', options: (D.VOCAB.genderFilter || ['전체', '남성', '여성']).slice(1) }
+      { key: 'level', kr: LB.filterOf('level'), options: D.VOCAB.grades },
+      { key: 'region', kr: LB.filterOf('region'), options: D.VOCAB.regions },
+      { key: 'discipline', kr: LB.filterOf('discipline'), options: D.VOCAB.disciplines },
+      { key: 'gender', kr: LB.filterOf('gender'), options: (D.VOCAB.genderFilter || ['전체', '남성', '여성']).slice(1) }
     ];
     function panel(item) {
       return '<div class="fpanel' + (open === item.key ? ' is-open' : '') + '" data-panel="' + item.key + '">' +
@@ -2187,7 +2187,7 @@
       ' aria-pressed="' + (started && !active.length ? 'true' : 'false') + '"' +
       ' aria-label="' + (active.length ? '모든 조건을 풀고 전체 선수 보기' : '전체 선수 보기') + '">' +
       UI.icon(started && !active.length ? 'check' : 'refresh') + '<span>전체</span></button>' +
-      button('level', '급수') + button('region', '지역') + button('discipline', '종목') + button('gender', '성별') +
+      button('level', LB.filterOf('level')) + button('region', LB.filterOf('region')) + button('discipline', LB.filterOf('discipline')) + button('gender', LB.filterOf('gender')) +
       '</div>' +
       PANELS.map(panel).join('') +
       (active.length ? '<p class="fsum">' + active.map(function (a) {
@@ -2225,9 +2225,10 @@
       avatarBadge: myMp.avatarBadge || ''
     };
     function chips(key, values) {
-      return '<div class="scrollx">' + values.map(function (v) {
-        return '<button type="button" class="chip chip--sm' + (payload[key] === v ? ' is-on' : '') + '"' +
-          ' data-mp="' + key + '" data-v="' + U.esc(v) + '">' + U.esc(v) + '</button>';
+      return '<div class="scrollx" data-mpgroup="' + key + '">' + values.map(function (v) {
+        var on = payload[key] === v;
+        return '<button type="button" class="chip chip--sm' + (on ? ' is-on' : '') + '"' +
+          ' data-mp="' + key + '" data-v="' + U.esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(v) + '</button>';
       }).join('') + '</div>';
     }
     UI.openSheet({
@@ -2275,8 +2276,11 @@
             var key = c.getAttribute('data-mp');
             payload[key] = c.getAttribute('data-v');
             var sib = c.parentNode.querySelectorAll('[data-mp="' + key + '"]');
-            Array.prototype.forEach.call(sib, function (x) { x.classList.remove('is-on'); });
-            c.classList.add('is-on');
+            Array.prototype.forEach.call(sib, function (x) {
+              var on = x === c;
+              x.classList.toggle('is-on', on);
+              x.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
             return;
           }
           if (ev.target.closest('[data-act="save-mp"]')) {

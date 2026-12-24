@@ -331,7 +331,7 @@
     includes(html, '🏟️ 체육관 후기', '체육관 후기는 그대로');
     includes(html, 'data-topic="후기"', '저장 값은 후기 그대로(예전 글 호환)');
     if (!hasNode) return;
-    includes(readRoot('js/views/community.js'), "'후기': '경기 후기'", '이름표 한 곳에서 관리');
+    includes(readRoot('js/labels.js'), "'후기': '경기 후기'", '이름표 한 곳에서 관리');
   });
 
   test('11-30 커뮤니티: 게스트 모집 칸이 열려 있으면 빈 화면 입구를 또 그리지 않는다', function () {
@@ -353,15 +353,15 @@
 
   test('v1.116 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.221.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.221.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.221.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.220.0', 'TWA 이름');
-    eq(twa.appVersion, '1.220.0', 'TWA 버전');
-    eq(twa.appVersionCode, 217, 'TWA 코드');
+    eq(twa.appVersionName, '1.221.0', 'TWA 이름');
+    eq(twa.appVersion, '1.221.0', 'TWA 버전');
+    eq(twa.appVersionCode, 218, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/ux1130.test.js', '테스트 목록');
   });

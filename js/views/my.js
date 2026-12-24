@@ -9,6 +9,7 @@
   /* bm-v1.191.0 — 계산·요약 규칙은 js/my-logic.js 한 곳에 있습니다(Day 27 역할 분리).
    * 이 파일은 그 값을 받아 HTML 로 그리고, 누르면 무엇을 할지만 정합니다. */
   var L = BM.myLogic || {};
+  var LB = BM.labels;
   BM.views = BM.views || {};
 
   var AVATARS = D.VOCAB && D.AVATAR ? D.AVATAR.emojis : ['🏸', '🦋', '🐻', '🦊', '🐧', '🐰', '🦉', '🐯', '🐨', '🔥', '🌟', '🥇'];
@@ -2183,9 +2184,9 @@
    *    한참 스크롤해야 나타나서, 무엇이 비었는지 모른 채 지나치기 쉬웠습니다.
    *  · 값을 고르면 이 카드와 아래 같은 칩이 함께 따라가고, 다 채우면 완료 한 줄로 바뀡니다. */
   var FILL_FIELDS = [
-    { key: 'level', label: '실력(급수)', values: function () { return D.VOCAB.grades; } },
+    { key: 'level', label: '실력(' + LB.filterOf('level') + ')', values: function () { return D.VOCAB.grades; } },
     { key: 'discipline', label: '주력 종목', values: function () { return D.VOCAB.disciplines; } },
-    { key: 'gender', label: '성별', values: function () { return D.VOCAB.genders; } },
+    { key: 'gender', label: LB.filterOf('gender'), values: function () { return D.VOCAB.genders; } },
     { key: 'style', label: '플레이 스타일', values: function () { return D.VOCAB.styles; } },
     { key: 'region', label: '활동 지역', values: function () { return D.VOCAB.regions; } },
     { key: 'club', label: '주 체육관', values: null }

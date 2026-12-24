@@ -450,7 +450,7 @@ public final class WallpaperConfig {
          *  단색으로 그리는 곳은 크림슨을 대표색으로 씁니다(웹앱 PARTS.stencil 과 같은 색). */
         STENCILS.put("crimson_crest", 0xFF9E1F24);
 
-        /* 참 12종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참 · bm-v1.214.0 크림슨 윙까지 */
+        /* 참 13종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참 · bm-v1.214.0 크림슨 윙 · bm-v1.221.0 에메랄드 윙까지 */
         CHARMS.put("none", 0);
         CHARMS.put("medal", 0xFFF2C14E);
         CHARMS.put("attend30", 0xFFC6F24E);
@@ -467,6 +467,8 @@ public final class WallpaperConfig {
         CHARMS.put("cobalt_wing", 0xFF1E4FA3);
         /* bm-v1.214.0 — 크림슨 윙: 대표색은 크림슨 태그(#9e1f24), 핑크 실버 깃털(#ffe4e6, WallpaperArt 가 파츠 색으로 그림) */
         CHARMS.put("crimson_wing", 0xFF9E1F24);
+        /* bm-v1.221.0 — 에메랄드 윙: 대표색은 에메랄드 태그(#1e7f5c), 화이트 깃털(#e9fff6, WallpaperArt 가 파츠 색으로 그림) */
+        CHARMS.put("emerald_wing", 0xFF1E7F5C);
 
             /* 그립 감김 결 — 웹앱 PARTS.grip 의 weave 값 */
         GRIP_WEAVE.put("towel", "towel");
@@ -577,7 +579,8 @@ public final class WallpaperConfig {
             {"streak", "연속 7일"}, {"ace", "에이스"}, {"pearl", "심해 진주"},
             {"comet", "프리즘 코멧"}, {"goldshuttle", "골드 셔틀 참"},
             {"bolt_tag", "번개 태그"}, {"wing_tag", "에메랄드 윙"},
-            {"cobalt_wing", "코발트 윙"}, {"crimson_wing", "크림슨 윙"}
+            {"cobalt_wing", "코발트 윙"}, {"crimson_wing", "크림슨 윙"},
+            {"emerald_wing", "에메랄드 윙"}
     };
     public static final String[][] STENCIL_PRESETS = {
             {"none", "없음"}, {"x", "X자 셔틀"}, {"bolt", "번개"}, {"crown", "왕관"},

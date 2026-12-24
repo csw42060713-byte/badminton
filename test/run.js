@@ -12,7 +12,7 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const files = [
-  'js/util.js', 'js/domain.js', 'js/routine.js', 'js/beginner.js', 'js/ai.js', 'js/seed.js', 'js/api.js',
+  'js/util.js', 'js/labels.js', 'js/domain.js', 'js/routine.js', 'js/beginner.js', 'js/ai.js', 'js/seed.js', 'js/api.js',
   'js/auth.js', 'js/tabhash.js', 'js/store.js', 'js/ui.js', 'js/smashsound.js', 'js/racket3d.js', 'js/racketcustom.js', 'js/wallpaper.js', 'js/gear.js', 'js/push.js', 'js/sharecard.js', 'js/sharevideo.js', 'js/gyms.js', 'js/nearby.js', 'js/art.js', 'js/ads.js', 'js/scoreboard.js', 'js/timer.js', 'js/report.js', 'js/safety.js', 'js/log-logic.js', 'js/views/profile.js', 'js/views/friends.js', 'js/views/chat.js', 'js/views/gyms.js', 'js/views/log.js', 'js/views/matching.js', 'js/views/letterfly.js',
   'js/views/community.js', 'js/views/coach.js', 'js/my-logic.js', 'js/views/my.js', 'js/views/start.js',
   'test/harness.js', 'test/fixtures.js', 'test/logic.test.js', 'test/account.test.js', 'test/release.test.js', 'test/usability.test.js',
@@ -157,7 +157,8 @@ const files = [
   'test/ux1222-1800.test.js',
   'test/ux1223-0900.test.js',
   'test/ux1223-1600.test.js',
-  'test/ux1223-2000.test.js'
+  'test/ux1223-2000.test.js',
+  'test/ux1224-0900.test.js'
 ];
 
 const sandbox = {

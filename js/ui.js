@@ -355,11 +355,11 @@
 
   /* 활동 상태 배지 — '활동 중'이면 초록 점이 살아 있습니다 */
   function presence(p, opts) {
-    p = p || { state: 'none', label: '활동 정보 없음' };
+    p = p || { state: 'none', label: ((BM.labels || {}).status || {}).activityNone || '활동 정보 없음' };
     var cls = 'presence presence--' + U.esc(p.state || 'none');
     if (opts && opts.cls) cls += ' ' + opts.cls;
     var dot = (opts && opts.noDot) ? '' : '<i class="presence__dot" aria-hidden="true"></i>';
-    return '<span class="' + cls + '" title="' + U.esc(p.at || '') + '">' + dot + U.esc(p.label || '활동 정보 없음') + '</span>';
+    return '<span class="' + cls + '" title="' + U.esc(p.at || '') + '">' + dot + U.esc(p.label || ((BM.labels || {}).status || {}).activityNone || '활동 정보 없음') + '</span>';
   }
 
   /* 빈 화면 — 글자만 두지 않고 배드민턴 선화 한 장을 먼저 보여 줍니다.
