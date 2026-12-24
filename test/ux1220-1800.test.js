@@ -72,7 +72,7 @@
     return m ? plain(m[1]) : '';
   }
   function cardCount(html) {
-    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press|elbow-lateral|net-play-transition)=/g) || []).length;
+    return (html.match(/<div class="planbox mt8" data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press|elbow-lateral|net-play-transition|wrist-tfcc|drop-shot-disguise)=/g) || []).length;
   }
 
   /* 지난 30일 기록 — 여러 약점·통증이 반복돼 카드가 10장 넘게 서는 상황 */
@@ -131,7 +131,7 @@
     ok(pauseAt >= 0 && kneeAt > pauseAt, '하체 드릴 쉼 다음 무릎 슬개건');
     ok(dcAt > kneeAt, '무릎 슬개건 다음 드롭·클리어 위장');
     ok(backAt > dcAt, '지난 기록으로 켜진 백핸드보다 앞');
-    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press|elbow-lateral|net-play-transition)=/);
+    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press|elbow-lateral|net-play-transition|wrist-tfcc|drop-shot-disguise)=/);
     ok(firstCard && firstCard[0] === 'data-pause=', '첫 카드는 하체 드릴 쉼: ' + (firstCard && firstCard[0]));
     includes(html, 'data-drop-clear-guard="on"', '카드에 무릎 가드 표시');
     includes(html, 'data-knee-patellar="pain"', '무릎 슬개건 통증 단계');
@@ -178,7 +178,7 @@
     var elAt = html.indexOf('data-backhand-elbow=');
     var drAt = html.indexOf('data-drive-backhand=');
     ok(elAt >= 0 && drAt > elAt, '백핸드 엘보 다음 드라이브·백핸드');
-    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press|elbow-lateral|net-play-transition)=/);
+    var firstCard = html.match(/data-(?:pause|smash-point|landing|pushoff|serve-return|deception|backhand|split-step|lunge|rotation|net-grip|drive-backhand|backhand-elbow|serve-third-shot|ankle-balance|drop-clear|knee-patellar|smash-defense|hip-groin|hamstring|serve-return-press|elbow-lateral|net-play-transition|wrist-tfcc|drop-shot-disguise)=/);
     ok(firstCard && firstCard[0] === 'data-backhand-elbow=', '첫 카드는 백핸드 엘보: ' + (firstCard && firstCard[0]));
   });
 

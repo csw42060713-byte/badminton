@@ -7245,6 +7245,693 @@
       stats: NET_PLAY_TRANSITION_STATS
     };
   }
+  /* ---------- 손목·TFCC·척측 통증 보호 & 전완·손목 안정화 — 예방·상세·통증·급성 4분기 + 급수 3단계 (bm-v1.225.0) ----------
+   * [ABD19] Abdelmegeed, Lohman, Daher, Kume & Syed (2019), Journal of Sport Rehabilitation
+   *   (DOI: 10.1123/jsr.2018-0095, PMID: 30676202) — 척측 손목 통증 무작위 대조시험: 척측 지지 보조기 단독 및
+   *   보조기 + 강화운동 모두 통증·기능·악력을 유의하게 개선.
+   * [TEH26] Teh, Pang, Tai, Tan & Lee (2026), Journal of Hand Surgery (Asian-Pacific Volume)
+   *   (DOI: 10.1142/s2424835526500451) — TFCC 의심 척측 손목 통증의 단계별 보존 재활
+   *   (4주 고정 → 3~4주 DRUJ 동적 안정근 강화 → 4주 신경근 재훈련): NPRS 평균 4점 감소 · 1년 내 수술 0건.
+   * [SEN19] Senadheera, Mayooran & Dissanayake (2019), American Journal of Sports Science and Medicine
+   *   (DOI: 10.12691/ajssm-7-1-3) — 배드민턴 상지 건병증 28%(손목 4%·손 4%),
+   *   상지 유연성 루틴 미실시 선수에서 유의하게 높음(p < 0.05).
+   * 분기: prevent(일반 — 척측 지지·부하 제한 → DRUJ 동적 안정근 강화 → 상지 유연성 루틴(웜업/쿨다운) → 단계별 복귀 기준) /
+   *   detail(손목·손·TFCC·척측·손바닥·손등 키워드 상세 루틴) /
+   *   pain(오늘 손목 통증 또는 메모 통증 — 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립 제외, 척측 지지·가벼운 안정근) /
+   *   acute(욱신거림·붓기·비틀기/쥐기 불가 → 오늘 훈련 중단·척측 보조기 고정 준비·정형외과 진료).
+   * 가드: 컨디션 4 이하 또는 통증 보호 시 강한 스윙·무거운 그립을 빼고 가벼운 안정근·유연성(강도 60%)으로 전환.
+   * 노출: prevent 기본 접힘 카드는 진단 줄을 늘리지 않고 카드로만, detail 이상은 진단 줄.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var WRIST_TFCC_LOAD = {
+    title: '손목·TFCC 보호 · 척측 지지 & 전완 안정화',
+    label: '4주 지지 → 3~4주 안정화 → 4주 재훈련',
+    minutes: 10,
+    detailMinutes: 12,
+    painMinutes: 8,
+    lightMinutes: 8,
+    painSafeMax: 3,
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    braceWeeks: 4,
+    drujWeeksMin: 3,
+    drujWeeksMax: 4,
+    neuromuscWeeks: 4,
+    perWeekLabel: '4주 지지 → 3~4주 안정화 → 4주 재훈련',
+    words: ['손목', '손', 'TFCC', 'tfcc', '척측', '손바닥', '손등', '손가락', '새끼손가락', '새끼 손가락', 'DRUJ', 'druj', '손목 비틀', '손목비틀'],
+    painWords: ['통증', '아파', '아프', '아픈', '뻐근', '찌릿', '쑤시', '당김', '당겨', '시큰', '불편'],
+    acuteWords: ['욱신', '붓', '부어', '부었', '걸림', '걸려', '돌릴 수 없', '돌리기 힘', '비틀기 힘', '비틀 때', '손을 못', '손을 쓸 수 없', '쥐기 힘', '쥐지를 못', '문 열', '문고리', '물건 들', '주전자', '병뚜껑', '주먹을 못', '악력이 아'],
+    painAreas: ['손목', '손', '손가락'],
+    tiers: {
+      low: {
+        label: '초심~D조',
+        brace: '척측 지지 보조기 4주 — 라켓 잡을 때만 착용',
+        detailBrace: '척측 지지 보조기·테이프 4주 — 라켓 잡을 때만 착용',
+        braceHow: '손목 새끼손가락 쪽(척측)을 받쳐 주는 보조기나 테이프를 4주 동안 라켓 잡을 때만 착용합니다. 하루 종일 조이지 말고, 강한 스매시·백핸드 강타·손목 비틀기와 무거운 그립은 통증 3/10 이하로 내려올 때까지 쉽니다.',
+        strength: 'DRUJ 동적 안정근 — 손목 중립 버티기 5초 × 8회 × 2세트',
+        detailStrength: 'DRUJ 동적 안정근 — 손목 중립 버티기 5초 × 10회 × 2세트 + 손목 신전 3초 내리기 10회',
+        strengthHow: '팔꿈치를 몸 옆에 붙이고 손목을 중립으로 세운 채, 손등을 새끼손가락 쪽으로 기울이려는 힘에 맞서 5초 버팁니다. 맨손이나 0.5L 물병으로 가볍게 하고, 통증 3/10을 넘지 않는 범위에서만 하세요. 이 근육이 DRUJ(아래팔 두 뼈의 회전 관절)를 동적으로 잡아 줍니다.',
+        flex: '상지 유연성 — 손목 굴곡·신전 스트레칭 20초 × 좌우 2회',
+        flexHow: '웜업과 쿨다운에 손목 굴곡·신전 스트레칭을 넣습니다. 팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 부드럽게 당겨 전완 바깥을 20초, 손바닥을 위로 돌려 안쪽을 20초 늘립니다. 좌우 2회씩, 통증 3/10 이하로만 하세요.',
+        ret: '복귀 기준 — 통증 3/10 이하 1주 유지 → 가벼운 리프트·헤어핀부터',
+        retHow: '4주 지지(보조기) → 3~4주 DRUJ 동적 안정근 강화 → 4주 협응 재훈련 순서로 올리고, 각 단계에서 통증 3/10 이하가 유지될 때만 다음 단계로 넘어갑니다. 초심~D조는 가벼운 리프트·헤어핀부터 라켓을 잡고 스매시·백핸드 강타는 마지막에 넣으세요.',
+        cue: '초심~D조는 맨손·0.5L 물병으로 손목 중립 버티기 5초 × 8회 × 2세트부터 — 보조기는 라켓 잡을 때만.'
+      },
+      mid: {
+        label: 'C~B조',
+        brace: '척측 지지 보조기 4주 + 플레이 중 테이핑',
+        detailBrace: '척측 지지 보조기 4주 + 플레이 중 테이핑 — 라켓 잡을 때만',
+        braceHow: '손목 척측을 받쳐 주는 보조기를 4주 동안 라켓 잡을 때만 착용하고, 경기·연습 중에는 테이핑으로 보강합니다. 강한 스매시·백핸드 강타·리버스 슬라이스 같은 손목 비틀기와 무거운 그립은 통증 3/10 이하로 내려올 때까지 줄이세요.',
+        strength: 'DRUJ 동적 안정근 — 0.5kg 손목 버티기·회전 저항 5초 × 10회 × 3세트',
+        detailStrength: 'DRUJ 동적 안정근 — 0.5~1kg 손목 버티기·회전 저항 5초 × 12회 × 3세트 + 손목 신전 3초 내리기 15회',
+        strengthHow: '팔꿈치를 몸 옆에 붙이고 손목을 중립으로 세운 뒤 0.5~1kg 아령·물병을 잡고, 손등을 새끼손가락 쪽으로 기울이려는 힘에 맞서 5초 버팁니다. 밴드가 있으면 손목 회전 저항을 5초씩 더하세요. 손목 신전 3초 내리기는 책상 끝에 팔뚝을 올리고 반대 손으로 들어 올린 뒤 천천히 내립니다.',
+        flex: '상지 유연성 — 손목 굴곡·신전 스트레칭 30초 × 좌우 2세트 + 전완 마사지',
+        flexHow: '팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 당겨 전완 바깥을 30초, 손바닥을 위로 돌려 안쪽을 30초 늘립니다. 좌우 2세트 뒤 전완 근육을 가볍게 풀어 주세요. 통증 3/10 이하로만.',
+        ret: '복귀 기준 — 4주 지지 → 3~4주 안정근 → 4주 협응 재훈련 뒤 드라이브·드롭 복귀',
+        retHow: '4주 지지(보조기) → 3~4주 DRUJ 동적 안정근 강화 → 4주 협응 재훈련 순서로 올리고, 각 단계에서 통증 3/10 이하가 유지될 때만 다음 단계로 넘어갑니다. 드라이브·드롭샷은 안정근 단계 뒤부터, 풀파워 스매시·백핸드 강타는 마지막에 넣으세요.',
+        cue: 'C~B조는 0.5~1kg 손목 버티기·회전 저항 5초 × 12회 × 3세트 + 손목 신전 3초 내리기 15회로 올리세요.'
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        brace: '척측 지지 보조기 4주 — 스매시·백핸드 강타는 통증 3/10 이하까지 금지',
+        detailBrace: '척측 지지 보조기 4주 + 플레이 중 테이핑 — 스매시·백핸드 강타 금지',
+        braceHow: '손목 척측 보조기를 4주 동안 라켓 잡을 때만 착용하고 경기 중에는 테이핑으로 보강합니다. 강한 스매시·백핸드 강타·리버스 슬라이스·손목 비틀기와 무거운 그립은 통증 3/10 이하로 내려올 때까지 하지 않습니다.',
+        strength: 'DRUJ 동적 안정근 — 1kg 손목 버티기·회전 저항 5초 × 12회 × 3세트 + 손목 신근 편심 15회 × 3세트',
+        detailStrength: 'DRUJ 동적 안정근 — 1~1.5kg 회전 저항 5초 × 12회 × 3세트 + 손목 신근 편심 15회 × 3세트 + 협응 재훈련',
+        strengthHow: '팔꿈치를 몸 옆에 붙이고 손목을 중립으로 세운 뒤 1~1.5kg 아령·밴드로 회전 저항에 맞서 5초 버티기를 12회 × 3세트, 손목 신근 편심(3초 내리기) 15회 × 3세트를 더합니다. 마지막 4주는 협응 재훈련으로 라켓 스윙 궤적을 천천히 되찾으세요. 통증 3/10을 넘으면 무게를 빼세요.',
+        flex: '상지 유연성 — 손목 굴곡·신전 스트레칭 30초 × 좌우 3세트 + 어깨·흉추 웜업',
+        flexHow: '손목 굴곡·신전 스트레칭을 좌우 3세트씩 하고, 어깨 돌리기·흉추 회전 웜업을 함께 넣습니다. 웜업과 쿨다운 모두에서 상지 유연성 루틴을 빼지 마세요. 통증 3/10 이하로만.',
+        ret: '복귀 기준 — 4주 지지 → 3~4주 안정근 → 4주 협응 재훈련 → 풀파워 스윙 복귀',
+        retHow: '4주 지지(보조기) → 3~4주 DRUJ 동적 안정근 강화 → 4주 협응 재훈련을 모두 통증 3/10 이하에서 마친 뒤에 풀파워 스윙으로 돌아갑니다. 각 단계마다 다음 날 아침 통증이 3/10을 넘지 않는지 확인하세요.',
+        cue: 'A조~자강·선수부는 1~1.5kg 회전 저항 5초 × 12회 × 3세트와 손목 신근 편심 15회 × 3세트, 4주 협응 재훈련까지 넣으세요.'
+      }
+    },
+    lightSteps: [
+      { name: '오늘은 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립 빼기',
+        how: '컨디션이 4 이하인 날은 풀파워 스매시, 백핸드 강타, 리버스 슬라이스 같은 손목 비틀기, 무거운 그립을 빼고 다음 훈련으로 미룹니다.' },
+      { name: '척측 지지 보조기 — 라켓 잡을 때만 착용',
+        how: '손목 새끼손가락 쪽(척측)을 받쳐 주는 보조기나 테이프를 라켓 잡을 때만 아프지 않게 착용하세요. 하루 종일 조이지 마세요.' },
+      { name: '가벼운 DRUJ 안정근 — 손목 중립 버티기 5초 × 8회 × 2세트 (강도 60%)',
+        how: '팔꿈치를 몸 옆에 붙이고 손목을 중립으로 세워 손등을 새끼손가락 쪽으로 기울이려는 힘에 맞서 5초 버티기만 8회 × 2세트. 강도 60%로 가볍게 하고 통증이 3/10을 넘으면 멈추세요.' },
+      { name: '상지 유연성 — 손목 굴곡·신전 스트레칭 20초 × 좌우 2회',
+        how: '팔을 앞으로 뻗어 손바닥을 아래로 돌린 뒤 반대 손으로 손끝을 부드럽게 당겨 전완 바깥을 20초, 손바닥을 위로 돌려 안쪽을 20초 늘립니다. 좌우 2회씩, 통증 3/10 이하로만.' }
+    ],
+    painSteps: [
+      { name: '오늘은 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립 제외',
+        how: '손목 척측이 아프거나 뻐근한 날은 강한 스매시, 백핸드 강타, 리버스 슬라이스 같은 손목 비틀기, 무거운 그립을 빼세요. 통증이 있는 동작은 참지 말고 멈춥니다.' },
+      { name: '척측 지지 보조기 — 라켓 잡을 때만 착용',
+        how: '손목 새끼손가락 쪽(척측)을 받쳐 주는 보조기나 테이프를 라켓 잡을 때만 아프지 않게 착용하세요. 척측 지지 보조기는 통증·기능·악력 개선에 근거가 있습니다.' },
+      { name: '가벼운 DRUJ 안정근 — 손목 중립 버티기 5초 × 8회 × 2세트',
+        how: '팔꿈치를 몸 옆에 붙이고 손목을 중립으로 세워 손등을 새끼손가락 쪽으로 기울이려는 힘에 맞서 5초 버티기 8회 × 2세트. 통증이 3/10을 넘으면 그 자리에서 멈추세요.' },
+      { name: '상지 유연성 스트레칭 · 통증 3/10 넘으면 중단',
+        how: '손목 굴곡·신전 스트레칭을 20초 × 좌우 2회 부드럽게 합니다. 통증이 3/10을 넘거나 붓기·걸림이 있으면 훈련을 멈추고 진료를 먼저 받으세요.' }
+    ],
+    acuteSteps: [
+      { name: '오늘 훈련 즉시 중단 — 스매시·백핸드·손목 비틀기 모두 쉬기',
+        how: '손목 새끼손가락 쪽이 욱신거리거나 붓고, 비틀거나 쥐기 힘들면 오늘은 라켓을 잡지 않습니다. 아픈 손목으로 버티거나 억지로 돌리지 마세요.' },
+      { name: '척측 지지 보조기로 고정 준비 — 4주 고정이 첫 단계',
+        how: 'TFCC 의심 척측 통증의 보존 재활은 4주 고정에서 시작합니다. 손목 척측을 받치는 보조기나 테이프로 고정하고, 문을 열거나 주먹을 쥘 때도 아픈 손을 피하세요.' },
+      { name: '가볍게 냉찜질 — 10분 안팎, 피부에 직접 대지 않기',
+        how: '얼음주머니를 수건에 싸서 손목 척측에 10분 정도 올립니다. 뜨겁게 하거나 세게 주무르지 마세요.' },
+      { name: '정형외과 진료 — 붓기·걸림·쥐기 불가가 이어지면 확인 받기',
+        how: '붓기나 걸림, 손을 못 쓸 정도의 통증이 있거나 2주 넘게 이어지면 정형외과에서 TFCC·DRUJ를 확인받으세요. 통증이 3/10 이하로 내려오면 4주 지지·DRUJ 안정근 1단계부터 다시 시작합니다.' }
+    ]
+  };
+  var WRIST_TFCC_LOAD_STATS = {
+    minutes: WRIST_TFCC_LOAD.minutes,
+    detailMinutes: WRIST_TFCC_LOAD.detailMinutes,
+    painMinutes: WRIST_TFCC_LOAD.painMinutes,
+    lightMinutes: WRIST_TFCC_LOAD.lightMinutes,
+    painSafeMax: WRIST_TFCC_LOAD.painSafeMax,
+    condGuardMax: WRIST_TFCC_LOAD.condGuardMax,
+    guardSpeedPct: WRIST_TFCC_LOAD.guardSpeedPct,
+    braceWeeks: WRIST_TFCC_LOAD.braceWeeks,
+    drujWeeksMin: WRIST_TFCC_LOAD.drujWeeksMin,
+    drujWeeksMax: WRIST_TFCC_LOAD.drujWeeksMax,
+    neuromuscWeeks: WRIST_TFCC_LOAD.neuromuscWeeks,
+    nprsDrop: 4, surgeryCases: 0, followUpMonths: 12,
+    upperLimbTendinopathyPct: 28, wristPct: 4, handPct: 4, pThreshold: 0.05,
+    steps: 4, detailSteps: 4, painSteps: 4, lightSteps: 4, acuteSteps: 4,
+    tiers: 3, doiCount: 3, pmidCount: 1
+  };
+  WRIST_TFCC_LOAD.source = 'Abdelmegeed, Lohman, Daher, Kume & Syed, Journal of Sport Rehabilitation 2019 ' +
+    '(DOI: 10.1123/jsr.2018-0095, PMID: 30676202) · ' +
+    'Teh, Pang, Tai, Tan & Lee, Journal of Hand Surgery (Asian-Pacific Volume) 2026 ' +
+    '(DOI: 10.1142/s2424835526500451) · ' +
+    'Senadheera, Mayooran & Dissanayake, American Journal of Sports Science and Medicine 2019 ' +
+    '(DOI: 10.12691/ajssm-7-1-3)';
+  WRIST_TFCC_LOAD.sourceShort = '참고 논문 · Abdelmegeed 2019 J Sport Rehabil (척측 지지 보조기 단독·보조기+강화운동 모두 통증·기능·악력 개선) · ' +
+    'Teh 2026 J Hand Surg Asian-Pac (4주 고정→3~4주 DRUJ 안정근→4주 협응 재훈련: 통증 평균 4점 감소·1년 내 수술 0건) · ' +
+    'Senadheera 2019 Am J Sports Sci Med (배드민턴 상지 건병증 28%·손목 4%·손 4%, 상지 유연성 루틴 미실시 선수 ↑)';
+
+  /* 급수 → 손목·TFCC 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function wristTfccTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* wristTfccGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   → { on, level:'acute'|'pain'|'detail'|'prevent', title, label, minutes, tier, tierLabel, guarded,
+   *       perWeekLabel, why[], steps[], cue[], reason, advice, brief, short, line, guardLine, rehabLine,
+   *       note, source, sourceShort, stats }
+   * 일반 상태는 4단계 예방 루틴(prevent).
+   * 손목·손·TFCC·척측·손바닥·손등 키워드가 있으면 상세 루틴(detail).
+   * 오늘 손목 통증이나 메모의 통증·뻐근·찌릿은 pain(guarded): 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립 제외.
+   * 욱신거림·붓기·비틀기/쥐기 불가는 acute(guarded): 오늘 훈련 중단·척측 보조기 고정 준비·정형외과 진료.
+   * 컨디션 4 이하도 강한 스윙·무거운 그립을 빼고 가벼운 안정근·유연성(강도 60%)으로 전환(guarded). */
+  function wristTfccGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = wristTfccTierOf(prof.level);
+    var t = WRIST_TFCC_LOAD.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var pains = (entry.pain || []).filter(Boolean).map(String);
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean).map(String);
+    var painAll = U.uniq(pains.concat(todayPains));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+
+    function wordIn(text, list) {
+      var low = String(text).toLowerCase();
+      for (var x = 0; x < list.length; x++) {
+        if (low.indexOf(String(list[x]).toLowerCase()) >= 0) return list[x];
+      }
+      return '';
+    }
+    function areaIn(list) {
+      for (var x = 0; x < list.length; x++) {
+        if (WRIST_TFCC_LOAD.painAreas.indexOf(String(list[x])) >= 0) return String(list[x]);
+      }
+      return '';
+    }
+    var todayWrist = areaIn(todayPains);
+    var pastWrist = areaIn(painAll);
+    var noteWord = wordIn(noteText, WRIST_TFCC_LOAD.words);
+    var wristNote = wordIn(noteText, ['손목', 'TFCC', 'tfcc', '척측', '손바닥', '손등', '손가락', '새끼손가락', '새끼 손가락', 'DRUJ', 'druj']);
+    var weakWord = '';
+    for (var i = 0; i < weak.length && !weakWord; i++) {
+      var ww = wordIn(weak[i], WRIST_TFCC_LOAD.words);
+      if (ww) weakWord = weak[i];
+    }
+    var doneWord = '';
+    for (var d = 0; d < done.length && !doneWord; d++) {
+      var dd = wordIn(done[d], WRIST_TFCC_LOAD.words);
+      if (dd) doneWord = done[d];
+    }
+    var planWord = wordIn(planText, WRIST_TFCC_LOAD.words);
+    var acuteWord = wordIn(noteText, WRIST_TFCC_LOAD.acuteWords);
+    var painWord = wordIn(noteText, WRIST_TFCC_LOAD.painWords);
+
+    var context = !!todayWrist || !!pastWrist || !!noteWord || !!weakWord || !!doneWord || !!planWord;
+    var acute = !!acuteWord && (!!wristNote || !!todayWrist || !!pastWrist || !!noteWord);
+    var painNow = !acute && (!!todayWrist || (!!context && !!painWord));
+    var detail = !acute && !painNow && (!!pastWrist || !!wristNote || !!noteWord || !!weakWord || !!doneWord || !!planWord);
+    var lowCond = cond != null && cond <= WRIST_TFCC_LOAD.condGuardMax;
+    var level = acute ? 'acute' : (painNow ? 'pain' : (detail ? 'detail' : 'prevent'));
+    var guarded = acute || painNow || lowCond;
+    var minutes = acute ? 0
+      : (painNow || lowCond) ? WRIST_TFCC_LOAD.painMinutes
+        : (detail ? WRIST_TFCC_LOAD.detailMinutes : WRIST_TFCC_LOAD.minutes);
+
+    var why = [];
+    if (todayWrist) why.push('오늘 ' + todayWrist + ' 통증');
+    else if (pastWrist) why.push('최근 일지 ' + pastWrist + ' 통증');
+    if (noteWord && (acuteWord || painWord)) why.push('메모 ‘' + noteWord + '’');
+    else if (wristNote) why.push('메모 ‘' + wristNote + '’');
+    else if (noteWord) why.push('메모 ‘' + noteWord + '’');
+    if (acuteWord && why.indexOf('메모 ‘' + (noteWord || acuteWord) + '’') < 0) why.push('메모 ‘' + acuteWord + '’');
+    if (weakWord) why.push('약점 ' + weakWord);
+    if (doneWord) why.push('완료훈련 ' + doneWord);
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '척측 손목 통증 환자를 대상으로 한 무작위 대조시험에서 척측 지지 보조기 단독과 보조기 + 강화운동 모두 통증·기능·악력을 유의하게 개선했습니다. ' +
+      'TFCC 의심 척측 손목 통증에서는 4주 고정 → 3~4주 DRUJ 동적 안정근 강화 → 4주 협응 재훈련으로 이어지는 단계별 보존 재활이 통증을 평균 4점 줄이고 1년 안에 수술로 이어진 경우가 없었습니다. ' +
+      '배드민턴 선수의 상지 건병증은 28%(손목 4%·손 4%)였고, 상지 유연성 루틴을 하지 않는 선수에서 더 높았습니다.';
+    var cue = [
+      '① 손목 새끼손가락 쪽(척측)이 아프면 4주 동안 척측 지지 보조기로 지지하고, 강한 스매시·백핸드 강타·손목 비틀기를 먼저 쉽니다.',
+      '② DRUJ(아래팔 두 뼈의 회전 관절)를 잡아 주는 동적 안정근을 손목 중립 버티기 5초부터 강화하세요.',
+      '③ 상지 유연성 루틴을 웜업·쿨다운에 꼭 넣으세요 — 유연성 루틴을 하지 않는 선수에서 상지 건병증이 더 높았습니다.',
+      '④ 단계는 4주 지지 → 3~4주 DRUJ 동적 안정근 → 4주 협응 재훈련 순서이고, 각 단계에서 통증 3/10 이하가 유지될 때만 올립니다.',
+      '⑤ ' + t.cue
+    ];
+    if (guarded && !acute) {
+      var cueWord = noteWord || painWord;
+      var cueLead = painNow
+        ? (todayWrist ? '오늘 ' + todayWrist + ' 통증이 있어' : '메모의 ‘' + cueWord + '’' + withJosa(cueWord, '이', '가') + ' 있어')
+        : '컨디션 ' + cond + '이라';
+      cue.push('오늘은 ' + cueLead + ' 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립은 빼고 척측 지지와 가벼운 안정근·유연성으로 강도를 ' +
+        WRIST_TFCC_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' + WRIST_TFCC_LOAD.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.');
+    }
+
+    if (acute) {
+      var aSteps = WRIST_TFCC_LOAD.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = todayWrist ? '오늘 ' + withJosa(todayWrist, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + (acuteWord || noteWord) + '’라고 적었어요.';
+      return {
+        on: true,
+        level: level,
+        title: WRIST_TFCC_LOAD.title,
+        label: '급성 — 오늘 훈련 중단 · 정형외과 진료',
+        minutes: 0,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: WRIST_TFCC_LOAD.perWeekLabel,
+        why: why,
+        steps: aSteps,
+        cue: cue,
+        reason: aTrigger + ' 손목 척측 욱신거림·붓기·비틀기/쥐기 불가는 훈련보다 보호가 먼저예요. 오늘은 라켓을 쉬고 척측 보조기 고정 준비와 정형외과 진료를 먼저 하세요.',
+        advice: '오늘은 훈련 중단 — 손목 척측 욱신거림·붓기·비틀기/쥐기 불가가 있으면 정형외과 진료 먼저.',
+        brief: '손목·TFCC 급성 — 오늘 훈련 중단, 척측 보조기 고정 준비·정형외과 진료.',
+        short: '손목·TFCC 급성 — 오늘 훈련 중단, 척측 보조기 고정 준비·정형외과 진료.',
+        line: line,
+        guardLine: (todayWrist ? '오늘 ' + todayWrist + ' 통증이 있어'
+          : '메모 ‘' + (acuteWord || noteWord) + '’' + withJosa(acuteWord || noteWord, '이', '가') + ' 있어') +
+          ' 오늘은 스매시·백핸드·손목 비틀기를 즉시 중단합니다. ' + PAIN_RULE.stop +
+          ' 붓기·걸림·쥐기 불가가 있으면 정형외과 진료를 받으세요.',
+        rehabLine: '손목·TFCC 급성 — 오늘 훈련 중단, 척측 보조기 고정 준비·정형외과 진료.',
+        note: '욱신거림이나 붓기가 있으면 억지로 스트레칭하거나 돌리지 마세요. 가벼운 통증만 있고 ' +
+          WRIST_TFCC_LOAD.painSafeMax + '/10 이하로 내려오면 4주 지지·DRUJ 안정근 1단계부터 다시 시작합니다.',
+        source: WRIST_TFCC_LOAD.source,
+        sourceShort: WRIST_TFCC_LOAD.sourceShort,
+        stats: WRIST_TFCC_LOAD_STATS
+      };
+    }
+
+    if (painNow) {
+      var pSteps = WRIST_TFCC_LOAD.painSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var pNoteBase = '메모에 ‘' + (noteWord || painWord) + '’';
+      var pTrigger = todayWrist ? '오늘 ' + withJosa(todayWrist, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : withJosa(pNoteBase, '이', '가') + ' 적혀 있어요.';
+      return {
+        on: true,
+        level: level,
+        title: WRIST_TFCC_LOAD.title,
+        label: '통증 — 가벼운 안정근·유연성 · 약 ' + WRIST_TFCC_LOAD.painMinutes + '분',
+        minutes: WRIST_TFCC_LOAD.painMinutes,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: WRIST_TFCC_LOAD.perWeekLabel,
+        why: why,
+        steps: pSteps,
+        cue: cue,
+        reason: pTrigger + ' 손목 척측 통증·뻐근함이 있을 때는 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립을 피하고, 척측 지지와 통증 없는 범위의 가벼운 DRUJ 안정근·상지 유연성으로 지켜 주는 게 먼저예요.',
+        advice: '오늘은 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립 제외 — 통증 3/10 이하 척측 지지 + 손목 중립 버티기 5초 × 8회 × 2세트 + 유연성 스트레칭.',
+        brief: '손목·TFCC 통증 — 강한 스매시·백핸드·손목 비틀기 제외, 척측 지지 + 가벼운 안정근·유연성 · 약 ' + WRIST_TFCC_LOAD.painMinutes + '분.',
+        short: '손목·TFCC 통증 — 강한 스매시·백핸드·손목 비틀기 제외, 척측 지지 + 가벼운 안정근·유연성.',
+        line: line,
+        guardLine: (todayWrist ? '오늘 ' + todayWrist + ' 통증으로'
+          : '메모의 ‘' + (noteWord || painWord) + '’' + withJosa(noteWord || painWord, '으로', '로')) +
+          ' 오늘은 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립을 제외하고 척측 지지·가벼운 안정근·유연성만 합니다. ' + PAIN_RULE.stop +
+          ' 통증이 3/10을 넘으면 그 자리에서 멈추세요.',
+        rehabLine: '손목·TFCC 통증 — 오늘은 강한 스매시·백핸드·손목 비틀기 제외, 척측 지지·가벼운 안정근만.',
+        note: '통증이 있는 날은 무게를 욕심내지 말고 통증 3/10 이하에서만 하세요. ' +
+          '통증이 3/10을 넘거나 붓기·걸림·쥐기 불가가 있으면 훈련을 멈추고 진료를 먼저 받으세요.',
+        source: WRIST_TFCC_LOAD.source,
+        sourceShort: WRIST_TFCC_LOAD.sourceShort,
+        stats: WRIST_TFCC_LOAD_STATS
+      };
+    }
+
+    var light = lowCond;
+    var steps;
+    if (light) {
+      steps = WRIST_TFCC_LOAD.lightSteps.map(function (s) { return { name: s.name, how: s.how }; });
+    } else {
+      steps = [
+        { name: detail ? t.detailBrace : t.brace, how: t.braceHow },
+        { name: detail ? t.detailStrength : t.strength, how: t.strengthHow },
+        { name: t.flex, how: t.flexHow },
+        { name: t.ret, how: t.retHow }
+      ];
+    }
+    var trigger2 = weakWord ? '오늘 약점으로 ‘' + weakWord + '’를 골랐어요.'
+      : wristNote ? '오늘 메모에 ‘' + wristNote + '’라고 적었어요.'
+        : noteWord ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요.'
+          : pastWrist ? '최근 일지에서 ' + withJosa(pastWrist, '을', '를') + ' 아픈 부위로 남겼어요.'
+            : doneWord ? '오늘 완료훈련에 ‘' + doneWord + '’를 넣었어요.'
+              : planWord ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+                : '오늘은 손목 메모가 없어요.';
+    var reason = trigger2 + (light
+      ? ' 컨디션이 ' + WRIST_TFCC_LOAD.condGuardMax + ' 이하라 강한 스매시·손목 비틀기·무거운 그립을 빼고 가벼운 안정근·유연성으로 강도를 ' + WRIST_TFCC_LOAD.guardSpeedPct + '%로 낮춥니다.'
+      : detail ? ' 손목·TFCC 키워드가 있어 4단계 상세 루틴으로 — 척측 지지·부하 제한, DRUJ 동적 안정근, 상지 유연성, 단계별 복귀 기준을 지킵니다.'
+        : ' 척측 지지 보조기와 단계별 안정화 재활이 통증·기능·악력을 개선했어요. 4단계 예방 루틴으로 손목 척측을 미리 지켜 두세요.');
+    var advice = light
+      ? '오늘은 컨디션 ' + cond + '이라 강한 스매시·손목 비틀기·무거운 그립은 빼고 척측 지지 + 손목 중립 버티기 5초 × 8회 × 2세트·유연성 스트레칭만 — 통증 3/10 넘으면 멈추기.'
+      : detail ? '상세 루틴 4단계 — ' + t.detailStrength + '부터. 상지 유연성·단계별 복귀 기준.'
+        : '4단계 예방 — ' + t.strength + '부터. 척측 지지·유연성·단계별 복귀 기준.';
+    var brief = light
+      ? '손목·TFCC 가드 — 컨디션 ' + cond + ' · 강한 스매시·손목 비틀기 제외, 가벼운 안정근·유연성.'
+      : detail ? '손목·TFCC 상세 — ' + t.detailStrength + ' · 상지 유연성·단계별 복귀 기준.'
+        : '손목·TFCC 예방 — 4주 지지 → 3~4주 안정화 → 4주 재훈련 · 척측 지지·DRUJ 안정근·상지 유연성.';
+    var label = light ? '가드 · 가벼운 안정근·유연성 · 약 ' + WRIST_TFCC_LOAD.lightMinutes + '분'
+      : detail ? '상세 안내 · 약 ' + WRIST_TFCC_LOAD.detailMinutes + '분' : WRIST_TFCC_LOAD.label;
+    var guardLine = light
+      ? '오늘은 컨디션 ' + cond + '이라 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립을 빼고 가벼운 안정근·유연성으로 강도를 ' +
+        WRIST_TFCC_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' +
+        WRIST_TFCC_LOAD.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.'
+      : '';
+
+    return {
+      on: true,
+      level: level,
+      title: WRIST_TFCC_LOAD.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      perWeekLabel: WRIST_TFCC_LOAD.perWeekLabel,
+      why: why,
+      steps: steps,
+      cue: cue,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: guardLine,
+      rehabLine: light ? '손목·TFCC — 오늘은 강도 낮춰 척측 지지·가벼운 안정근·유연성만.'
+        : detail ? '손목·TFCC 상세 — ' + steps[0].name + '부터 · 상지 유연성·단계별 복귀 기준.'
+          : '손목·TFCC 예방 — 4주 지지 → 3~4주 안정화 → 4주 재훈련 · 척측 지지·DRUJ 안정근·상지 유연성.',
+      note: '논문들은 주로 척측 손목 통증 환자를 대상으로 한 연구라 배드민턴 동호인에게 그대로 적용되지는 않아요. ' +
+        '4주 지지 → 3~4주 안정근 → 4주 재훈련 순서로, 통증 3/10 이하에서 진행하고 통증이 ' + WRIST_TFCC_LOAD.painSafeMax +
+        '/10을 넘거나 붓기·걸림·쥐기 불가가 있으면 훈련을 멈추고 진료를 먼저 받으세요.',
+      source: WRIST_TFCC_LOAD.source,
+      sourceShort: WRIST_TFCC_LOAD.sourceShort,
+      stats: WRIST_TFCC_LOAD_STATS
+    };
+  }
+
+  /* ---------- 드롭샷·리버스 슬라이스 감각 & 클리어·스매시 준비 자세 통일 — 급수 3단계 × 단식/복식 (bm-v1.225.0) ----------
+   * [LIA14] Liao, Pan, Hsueh & Tsai (2014), ISBS Conference Proceedings Archive — 엘리트 남자 8명
+   *   300Hz 3D 분석: 리버스 슬라이스 드롭은 일반 드롭보다 어깨 외전이 크고 스매시와 유사한 준비 동작으로
+   *   속임수를 만들며, 라켓면 각도에서 유의한 차이가 있었습니다.
+   * [KJSB05] Korean Journal of Sport Biomechanics (2005, DOI: 10.5103/kjsb.2005.15.1.221) — 상위 선수는
+   *   구간 소요시간이 짧고 임팩트 순간 중심 하강 후 빠른 라켓 헤드 속도로 팔로스루.
+   * [CHEN11] Chen & Ku (2011), Sports & Exercise Research (DOI: 10.5297/ser.1304.006) — 포핸드 드롭 vs
+   *   클리어 예측 핵심 단서는 수직(상하) 방향 움직임 협응 → 두 샷의 준비 높이와 상체 각도를 통일해야 합니다.
+   * [TSAI00] Tsai, Huang, Lin & Chang (2000), ISBS Conference Proceedings Archive — 스매시·클리어·드롭
+   *   임팩트 전후 손목 신근 편심 수축 → 손목 신근 강화 병행 권장.
+   * 분기: 약점·메모·훈련계획 키워드(드롭·슬라이스·커트·드롭샷·컷·페이크·속임수)가 있으면 weak/note/plan,
+   *   없어도 base 단계 기본 접힘 카드. 급수 3단계(low 초심·D조 / mid C조·B조 / high A조·자강·선수부) × 단식/복식.
+   * 가드: 컨디션 4 이하 또는 어깨·팔꿈치·손목 통증 → 풀파워 스매시·오버헤드 스윙을 줄이고
+   *   강도 60% 폼 체크만(guarded).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var DROP_SHOT_DISGUISE = {
+    title: '드롭샷 · 리버스 슬라이스 감각 & 준비 자세 통일',
+    minutes: { singles: 10, doubles: 8 },
+    guardMinutes: { singles: 6, doubles: 5 },
+    weakWords: ['드롭샷', '드롭', '리버스 슬라이스', '슬라이스', '커트', '컷', '페이크', '속임수'],
+    noteWords: ['드롭샷', '드롭', '리버스 슬라이스', '슬라이스', '커트', '컷', '페이크', '속임수'],
+    planWords: ['드롭샷', '드롭', '리버스 슬라이스', '슬라이스', '커트', '컷', '페이크', '속임수'],
+    doublesWords: ['복식', '혼복', '혼합', 'doubles'],
+    singlesWords: ['단식', 'singles'],
+    painAreas: ['어깨', '팔꿈치', '손목'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    tiers: {
+      low: {
+        label: '초심·D조',
+        doubles: {
+          sets: '8개 × 2세트',
+          line: '초심·D조 복식은 클리어·스매시와 똑같은 준비 자세에서 손목 힘을 빼고 라켓면 각도로만 드롭샷을 떨어뜨리는 감각부터 — 8개 × 2세트.',
+          advice: '드롭샷 감각 8개 × 2세트 → 같은 준비로 클리어·드롭샷 반반 8구 × 2세트.',
+          drills: [
+            { name: '드롭샷 감각 — 라켓면 각도로 떨어뜨리기', sets: '8개 × 2세트',
+              how: '클리어·스매시와 똑같은 준비 자세에서 손목 힘을 빼고 라켓면 각도로만 셔틀을 네트 위 낮게 떨어뜨립니다. 처음엔 라켓을 뒤로 크게 빼지 말고, 공이 라켓에 닿는 순간 각도만 조절하세요.' },
+            { name: '같은 준비 자세 — 클리어·드롭샷 반반', sets: '8구 × 2세트',
+              how: '클리어 4개, 드롭샷 4개를 같은 준비 자세에서 번갈아 칩니다. 파트너가 준비 동작만 보고는 구질을 고르지 못하게 하는 게 목표입니다.' }
+          ]
+        },
+        singles: {
+          sets: '8개 × 2세트',
+          line: '초심·D조 단식은 포핸드 드롭샷과 클리어의 준비 높이·상체 각도를 똑같이 맞추는 것부터 — 8개 × 2세트.',
+          advice: '드롭샷 감각 8개 × 2세트 → 같은 준비로 클리어·드롭샷 번갈아 8구 × 2세트.',
+          drills: [
+            { name: '드롭샷 감각 — 준비 높이와 상체 각도 통일', sets: '8개 × 2세트',
+              how: '포핸드 드롭샷과 클리어를 같은 준비 높이·상체 각도에서 시작합니다. 드롭샷은 임팩트 순간 손목 힘을 빼고 라켓면 각도로 네트 앞에 떨어뜨리세요.' },
+            { name: '클리어·드롭샷 같은 준비 — 번갈아 치기', sets: '8구 × 2세트',
+              how: '클리어 4개와 드롭샷 4개를 같은 준비 자세로 번갈아 칩니다. 상대가 앞뒤로 움직일 때 내 준비 자세가 매번 같은지 확인하세요.' }
+          ]
+        }
+      },
+      mid: {
+        label: 'C조·B조',
+        doubles: {
+          sets: '10구 × 3세트',
+          line: 'C조·B조 복식은 스매시처럼 큰 어깨 외전으로 여는 리버스 슬라이스 드롭과, 준비 높이·상체 각도를 통일한 드롭·클리어를 번갈아 — 10구 × 3세트.',
+          advice: '리버스 슬라이스 드롭 10구 × 3세트 → 준비 높이·상체 각도 통일 드롭·클리어 10구 × 3세트.',
+          drills: [
+            { name: '리버스 슬라이스 드롭 — 스매시처럼 큰 어깨 외전 준비', sets: '10구 × 3세트',
+              how: '스매시와 비슷한 큰 어깨 외전 준비에서 팔을 바깥으로 돌리는 리버스 슬라이스 드롭을 칩니다. 일반 드롭보다 어깨가 열린 준비 자세로 상대에게 스매시처럼 보이게 하고, 임팩트에서 라켓면 각도로만 방향을 바꾸세요.' },
+            { name: '준비 높이·상체 각도 통일 — 드롭 vs 클리어', sets: '10구 × 3세트',
+              how: '드롭과 클리어의 준비 높이와 상체 각도를 똑같이 맞춥니다. 상하 움직임 협응이 구질 예측의 핵심 단서라, 준비 전까지 몸이 위아래로 미리 움직이지 않게 하세요.' }
+          ]
+        },
+        singles: {
+          sets: '10개 × 3세트',
+          line: 'C조·B조 단식은 리버스 슬라이스 드롭으로 스매시 같은 준비를 만들고, 임팩트 순간 중심 하강 뒤 빠른 라켓 헤드로 팔로스루 — 10개 × 3세트.',
+          advice: '리버스 슬라이스 드롭 10개 × 3세트 → 드롭·클리어 준비 통일 10구 × 3세트.',
+          drills: [
+            { name: '리버스 슬라이스 드롭 — 스매시 같은 준비로 속임수', sets: '10개 × 3세트',
+              how: '스매시와 유사한 큰 어깨 외전 준비로 리버스 슬라이스 드롭을 넣습니다. 임팩트 순간 중심을 살짝 낮추고 라켓면 각도를 바꿔 상대가 방향을 늦게 읽게 하세요.' },
+            { name: '드롭·클리어 준비 통일 — 임팩트 뒤 빠른 팔로스루', sets: '10구 × 3세트',
+              how: '드롭과 클리어를 같은 준비 높이·상체 각도에서 번갈아 치고, 임팩트 뒤 라켓 헤드가 빠르게 따라 나오게 합니다. 상위 선수처럼 구간을 짧게 가져가는 연습입니다.' }
+          ]
+        }
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        doubles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 복식은 스매시·드롭샷·리버스 슬라이스 세 구질을 같은 준비 동작에서 가르고, 페이크 뒤 빠른 라켓 헤드 팔로스루까지 — 12구 × 3세트.',
+          advice: '스매시·리버스 슬라이스·드롭샷 같은 준비 12구 × 3세트 → 페이크·빠른 팔로스루 12구 × 3세트.',
+          drills: [
+            { name: '스매시·드롭·리버스 슬라이스 3구질 같은 준비', sets: '12구 × 3세트',
+              how: '스매시·드롭샷·리버스 슬라이스 드롭을 한 준비 동작에서 갈라 칩니다. 큰 어깨 외전과 라켓면 각도 차이만으로 세 구질이 나오게 하고, 상대가 먼저 움직이는지 확인하세요.' },
+            { name: '페이크 → 드롭샷 + 빠른 라켓 헤드 팔로스루', sets: '12구 × 3세트',
+              how: '스매시 준비로 상대를 뒤로 붙게 한 뒤 페이크에서 드롭샷으로 방향을 바꿉니다. 임팩트 순간 중심 하강과 빠른 라켓 헤드 속도로 이어 가고, 손목 신근 편심 강화(15회 × 3세트)를 함께 넣으세요.' }
+          ]
+        },
+        singles: {
+          sets: '12개 × 3세트',
+          line: 'A조~자강·선수부 단식은 스매시·클리어·드롭·리버스 슬라이스를 모두 같은 준비 높이·상체 각도에서 시작해 임팩트 순간 라켓면 각도와 속도로만 가르고, 손목 신근 편심 강화를 병행 — 12개 × 3세트.',
+          advice: '네 구질 같은 준비 12개 × 3세트 → 중심 하강·빠른 팔로스루 12구 × 3세트 + 손목 신근 편심 강화.',
+          drills: [
+            { name: '스매시·클리어·드롭·리버스 슬라이스 같은 준비', sets: '12개 × 3세트',
+              how: '네 구질을 모두 같은 준비 높이와 상체 각도에서 시작해 임팩트 순간 라켓면 각도와 속도로만 나눕니다. 어깨 외전이 커 보이는 리버스 슬라이스로 상대 첫발을 늦추세요.' },
+            { name: '중심 하강 → 빠른 팔로스루 · 손목 신근 편심 강화', sets: '12구 × 3세트',
+              how: '임팩트 순간 중심을 살짝 낮추고 빠른 라켓 헤드 속도로 팔로스루하는 패턴을 반복합니다. 임팩트 전후로 손목 신근이 편심 수축하므로 손목 신근 편심 강화를 함께 하세요.' }
+          ]
+        }
+      }
+    },
+    guardDrills: {
+      doubles: {
+        name: '폼 체크 — 같은 준비 자세로 가벼운 드롭샷만 (강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '컨디션이 낮거나 어깨·팔꿈치·손목이 아픈 날은 풀파워 스매시와 오버헤드 스윙 횟수를 줄이고 강도 60%로 폼만 확인합니다. 같은 준비 자세에서 가벼운 드롭샷을 넣어 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '폼 체크 — 같은 준비 자세로 가벼운 드롭샷만 (강도 60%)',
+        sets: { low: '6개 × 1세트', mid: '8개 × 2세트', high: '10개 × 2세트' },
+        how: '컨디션이 낮거나 어깨·팔꿈치·손목이 아픈 날은 풀파워 스매시·오버헤드 스윙 횟수를 줄이고 강도 60%로 폼만 확인합니다. 같은 준비 자세에서 가벼운 드롭샷을 넣어 보고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
+    }
+  };
+  var DROP_SHOT_DISGUISE_STATS = {
+    minutesSingles: DROP_SHOT_DISGUISE.minutes.singles,
+    minutesDoubles: DROP_SHOT_DISGUISE.minutes.doubles,
+    guardMinutesSingles: DROP_SHOT_DISGUISE.guardMinutes.singles,
+    guardMinutesDoubles: DROP_SHOT_DISGUISE.guardMinutes.doubles,
+    condGuardMax: DROP_SHOT_DISGUISE.condGuardMax,
+    guardSpeedPct: DROP_SHOT_DISGUISE.guardSpeedPct,
+    eliteN: 8, samplingHz: 300,
+    liaoYear: 2014, kjsbYear: 2005, chenYear: 2011, tsaiYear: 2000,
+    tiers: 3, disciplines: 2, doiCount: 2, isbsCount: 2
+  };
+  DROP_SHOT_DISGUISE.source = 'Liao, Pan, Hsueh & Tsai, ISBS Conference Proceedings Archive 2014 (리버스 슬라이스 드롭 3D 분석) · ' +
+    'Korean Journal of Sport Biomechanics 2005 (DOI: 10.5103/kjsb.2005.15.1.221) · ' +
+    'Chen & Ku, Sports & Exercise Research 2011 (DOI: 10.5297/ser.1304.006) · ' +
+    'Tsai, Huang, Lin & Chang, ISBS Conference Proceedings Archive 2000 (임팩트 전후 손목 신근 편심 수축)';
+  DROP_SHOT_DISGUISE.sourceShort = '참고 논문 · Liao 2014 ISBS (엘리트 남자 8명 300Hz 3D: 리버스 슬라이스 드롭은 어깨 외전↑·스매시 준비와 유사·라켓면 각도 차이) · ' +
+    '한국운동역학회지 2005 (상위 선수 구간 시간↓·중심 하강 후 빠른 라켓 헤드 팔로스루) · ' +
+    'Chen & Ku 2011 Sports & Exercise Research (드롭·클리어 예측 단서는 수직 움직임 협응 → 준비 높이·상체 각도 통일) · ' +
+    'Tsai 2000 ISBS (스매시·클리어·드롭 임팩트 전후 손목 신근 편심 → 손목 신근 강화 병행)';
+
+  /* 급수 → 드롭샷·리버스 슬라이스 단계 (low 초심·D조 / mid C조·B조 / high A조~자강·선수부) */
+  function dropShotTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* 종목 문자열 → 'doubles' | 'singles' */
+  function dropShotModeOf(discipline) {
+    var s = String(discipline || '').toLowerCase();
+    if (s.indexOf('단식') >= 0 || s.indexOf('single') >= 0) return 'singles';
+    for (var i = 0; i < DROP_SHOT_DISGUISE.doublesWords.length; i++) {
+      if (s.indexOf(String(DROP_SHOT_DISGUISE.doublesWords[i]).toLowerCase()) >= 0) return 'doubles';
+    }
+    return 'singles';
+  }
+
+  /* dropShotDisguiseGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'plan'|'base', title, label, minutes, tier, tierLabel, mode,
+   *       disciplineLabel, guarded, why[], cue[], drills[], reason, advice, brief, short, line, guardLine,
+   *       rehabLine, note, source, sourceShort, stats }
+   * 약점·메모·훈련계획에 드롭·슬라이스·커트·드롭샷·컷·페이크·속임수 키워드가 있으면 weak/note/plan,
+   * 없어도 base 단계 기본 접힘 카드로 열람합니다.
+   * 컨디션 4 이하 또는 어깨·팔꿈치·손목 통증이면 풀파워 스매시·오버헤드 스윙을 줄이고
+   * 강도 60% 폼 체크만 합니다(guarded). */
+  function dropShotDisguiseGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = dropShotTierOf(prof.level);
+    var t = DROP_SHOT_DISGUISE.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var mode = dropShotModeOf(discipline);
+    var disciplineLabel = mode === 'doubles' ? '복식' : '단식';
+    var minutes = DROP_SHOT_DISGUISE.minutes[mode];
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      var ww = wordIn(weak[i], DROP_SHOT_DISGUISE.weakWords);
+      if (ww) weakHit = weak[i];
+    }
+    var word = wordIn(noteText, DROP_SHOT_DISGUISE.noteWords);
+    var planWord = wordIn(planText, DROP_SHOT_DISGUISE.planWords);
+    var level = weakHit ? 'weak' : (word ? 'note' : (planWord ? 'plan' : 'base'));
+
+    var todayPain = '';
+    DROP_SHOT_DISGUISE.painAreas.forEach(function (p) { if (!todayPain && todayPains.indexOf(p) >= 0) todayPain = p; });
+    var pastPain = '';
+    DROP_SHOT_DISGUISE.painAreas.forEach(function (p) { if (!pastPain && pains.indexOf(p) >= 0) pastPain = p; });
+    var notePain = '';
+    if (noteText) {
+      for (var pa = 0; pa < DROP_SHOT_DISGUISE.painAreas.length && !notePain; pa++) {
+        var area = DROP_SHOT_DISGUISE.painAreas[pa];
+        var areaAt = noteText.indexOf(area);
+        if (areaAt >= 0) {
+          var around = noteText.slice(areaAt, areaAt + area.length + 6);
+          if (/통증|아프|아파|아픈|뻐근|당김|당겨|쑤시/.test(around)) notePain = area;
+        }
+      }
+    }
+    var painHit = todayPain || notePain || pastPain;
+    var lowCond = cond != null && cond <= DROP_SHOT_DISGUISE.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '엘리트 남자 8명을 300Hz 3D 동작분석으로 본 연구에서 리버스 슬라이스 드롭은 일반 드롭보다 어깨 외전이 크고 스매시와 유사한 준비 동작으로 속임수를 만들었고, 라켓면 각도에서도 유의한 차이가 있었습니다. ' +
+      '한국운동역학회지 2005 연구에서는 상위 선수가 구간 소요시간이 짧고 임팩트 순간 중심을 살짝 낮춘 뒤 빠른 라켓 헤드 속도로 팔로스루했습니다. ' +
+      '포핸드 드롭과 클리어를 예측할 때 핵심 단서는 수직(상하) 방향 움직임 협응이어서 두 샷의 준비 높이와 상체 각도를 통일해야 합니다. ' +
+      '스매시·클리어·드롭 모두 임팩트 전후 손목 신근이 편심으로 수축하므로 손목 신근 강화도 함께 하세요.';
+    var cue = [
+      '① 드롭샷·클리어·스매시 모두 같은 준비 높이와 상체 각도에서 시작하세요 — 상하 움직임 협응이 구질 예측의 핵심 단서입니다.',
+      '② 리버스 슬라이스 드롭은 스매시처럼 큰 어깨 외전(팔을 바깥으로 여는 준비)으로 시작하고, 라켓면 각도로만 방향을 바꿔 속임수를 만드세요.',
+      '③ 페이크를 쓸 때는 스매시 준비와 같은 폼을 끝까지 유지하고, 임팩트 순간에만 라켓면 각도를 바꿉니다.',
+      '④ 임팩트 순간 중심을 살짝 낮춘 뒤 빠른 라켓 헤드 속도로 팔로스루하세요 — 상위 선수의 공통점입니다.',
+      '⑤ 스매시·클리어·드롭 모두 임팩트 전후로 손목 신근이 편심 수축하므로 손목 신근 편심 강화(15회 × 3세트)를 함께 하세요.',
+      tier === 'low' ? '⑥ 초심·D조는 라켓을 크게 빼지 말고 같은 준비 자세에서 라켓면 각도로만 떨어뜨리는 감각부터 — 네트 위 낮게.'
+        : tier === 'mid' ? '⑥ C조·B조는 리버스 슬라이스로 스매시 같은 준비를 보여 주고, 드롭·클리어 준비 높이와 상체 각도를 통일하세요.'
+          : '⑥ A조~자강·선수부는 스매시·클리어·드롭·리버스 슬라이스 네 구질을 한 준비 동작에서 가르고, 손목 신근 편심 강화까지 병행하세요.',
+      mode === 'doubles' ? '⑦ 복식은 앞사람과 준비 자세가 겹치지 않게 높이를 맞추고, 리버스 슬라이스·페이크로 상대 첫발을 늦춰 후위 파트너 공격을 만들어 가세요.'
+        : '⑦ 단식은 같은 준비 자세에서 클리어와 드롭샷을 번갈아 써 상대를 앞뒤로 움직이게 하세요.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 풀파워 스매시·오버헤드 스윙 횟수를 줄이고 가벼운 폼 체크로 강도를 ' +
+        DROP_SHOT_DISGUISE.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '') + ' 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var d = t[mode];
+    var drills, advice, label, guardLine, rehabLine, brief;
+    if (guarded) {
+      var gd = DROP_SHOT_DISGUISE.guardDrills[mode];
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+      minutes = DROP_SHOT_DISGUISE.guardMinutes[mode];
+      advice = '오늘은 ' + drills[0].name + ' ' + drills[0].sets + ' — 같은 준비 자세 폼만, 통증 3/10 넘으면 멈추기.';
+      label = '가드 · 폼 체크 60% · 약 ' + minutes + '분';
+      guardLine = '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 풀파워 스매시·오버헤드 스윙 횟수를 줄이고 가벼운 폼 체크로 강도를 ' +
+        DROP_SHOT_DISGUISE.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '');
+      rehabLine = '드롭샷·리버스 슬라이스 — 오늘은 강도 ' + DROP_SHOT_DISGUISE.guardSpeedPct + '% 폼 체크 ' + drills[0].sets + '만.';
+      brief = '드롭샷 위장 — 강도 ' + DROP_SHOT_DISGUISE.guardSpeedPct + '% · 폼 체크 · ' + t.label + ' · ' + drills[0].sets + '.';
+    } else {
+      drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+      advice = d.advice;
+      label = (mode === 'doubles' ? '리버스 슬라이스·페이크 위장' : '드롭샷·준비 자세 통일') + ' · 약 ' + minutes + '분';
+      guardLine = '';
+      rehabLine = '드롭샷·리버스 슬라이스 — ' + drills[0].name + ' ' + drills[0].sets + ' → 같은 준비 자세에서 클리어·스매시와 번갈아.';
+      brief = '드롭샷 위장 — ' + (mode === 'doubles' ? '리버스 슬라이스·페이크' : '드롭샷·준비 자세 통일') +
+        ' · ' + t.label + ' · ' + drills[0].sets + '.';
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : level === 'plan' ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+          : '오늘은 드롭샷 메모가 없어 기본 드롭샷 가이드로 보여요.';
+    var reason = trigger + ' ' + line;
+
+    return {
+      on: true,
+      level: level,
+      title: DROP_SHOT_DISGUISE.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      mode: mode,
+      disciplineLabel: disciplineLabel,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: guarded
+        ? '오늘은 같은 준비 자세에서 가벼운 드롭샷 폼 체크만 하고, 풀파워 스매시·오버헤드 스윙은 쉬세요. 통증이 3/10을 넘으면 그 자리에서 멈춥니다.'
+        : d.line,
+      guardLine: guardLine,
+      rehabLine: rehabLine,
+      note: '논문들은 엘리트 선수의 동작 분석이라 동호인 경기에서는 수치가 조금 다를 수 있어요. ' +
+        '같은 준비 자세를 유지해도 임팩트에서 무리하게 비틀지 말고, 어깨·팔꿈치·손목이 아프면 강도를 낮추고 통증이 3/10을 넘으면 멈추세요.',
+      source: DROP_SHOT_DISGUISE.source,
+      sourceShort: DROP_SHOT_DISGUISE.sourceShort,
+      stats: DROP_SHOT_DISGUISE_STATS
+    };
+  }
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -10407,6 +11094,16 @@
      *     컨디션 4 이하·무릎·발목·아킬레스건 통증이면 깊은 전위 런지 대신 제자리·얕은 리프트(강도 60%) 가드. */
     var elbowLateral = elbowLateralGuide(guideEntry, guideProfile);
     var netPlayTransition = netPlayTransitionGuide(guideEntry, guideProfile);
+    /* 손목·TFCC·척측 통증 보호 / 드롭샷·리버스 슬라이스 감각 & 준비 자세 통일 (bm-v1.225.0)
+     *   · 손목·TFCC: prevent(4단계 예방 루틴) / detail(손목·손·TFCC·척측·손바닥·손등 키워드) /
+     *     pain(오늘 손목 통증·메모 통증 — 강한 스매시·백핸드·손목 비틀기 제외, guarded) /
+     *     acute(욱신거림·붓기·비틀기/쥐기 불가 — 오늘 훈련 중단·척측 보조기 고정 준비·정형외과 진료, guarded).
+     *     컨디션 4 이하도 강한 스윙·무거운 그립을 빼고 가벼운 안정근·유연성(강도 60%) 가드.
+     *   · 드롭샷 위장: 약점·메모·훈련계획에 드롭·슬라이스·커트·드롭샷·컷·페이크·속임수 → weak/note/plan,
+     *     없어도 base 기본 접힘 카드. 급수 3단계 × 단식/복식.
+     *     컨디션 4 이하·어깨·팔꿈치·손목 통증이면 풀파워 스매시·오버헤드 스윙 대신 폼 체크(강도 60%) 가드. */
+    var wristTfcc = wristTfccGuide(guideEntry, guideProfile);
+    var dropShotDisguise = dropShotDisguiseGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -10761,6 +11458,15 @@
       insights.push({ icon: netPlayTransition.guarded ? 'alert' : (netPlayTransition.level === 'weak' ? 'weak' : 'gauge'),
         label: NET_PLAY_TRANSITION.title, detail: netPlayTransition.brief });
     }
+    /* 손목·TFCC / 드롭샷 위장 (bm-v1.225.0) — prevent·base 기본 카드는 진단을 늘리지 않고 카드로만 */
+    if (wristTfcc.on && wristTfcc.level !== 'prevent') {
+      insights.push({ icon: (wristTfcc.level === 'acute' || wristTfcc.guarded) ? 'alert' : 'gauge',
+        label: WRIST_TFCC_LOAD.title, detail: wristTfcc.brief });
+    }
+    if (dropShotDisguise.on && dropShotDisguise.level !== 'base') {
+      insights.push({ icon: dropShotDisguise.guarded ? 'alert' : (dropShotDisguise.level === 'weak' ? 'weak' : 'gauge'),
+        label: DROP_SHOT_DISGUISE.title, detail: dropShotDisguise.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -10887,6 +11593,14 @@
     /* 네트 플레이 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
     if (netPlayTransition.on && netPlayTransition.level !== 'base') {
       pinAt(NET_PLAY_TRANSITION.title, netPlayTransition.guarded ? 2 : 3);
+    }
+    /* 손목·TFCC — 급성은 0번(안전), 통증·저컨디션 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    if (wristTfcc.on && wristTfcc.level !== 'prevent') {
+      pinAt(WRIST_TFCC_LOAD.title, wristTfcc.level === 'acute' ? 0 : (wristTfcc.guarded ? 2 : 3));
+    }
+    /* 드롭샷 위장 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
+    if (dropShotDisguise.on && dropShotDisguise.level !== 'base') {
+      pinAt(DROP_SHOT_DISGUISE.title, dropShotDisguise.guarded ? 2 : 3);
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -11050,6 +11764,8 @@
     if (serveReturnPress.on && serveReturnPress.level !== 'base' && !careTodayOff(serveReturnPress)) careAdd.push(serveReturnPress.rehabLine);
     if (elbowLateral.on && elbowLateral.level !== 'prevent' && !careTodayOff(elbowLateral)) careAdd.push(elbowLateral.rehabLine);
     if (netPlayTransition.on && netPlayTransition.level !== 'base' && !careTodayOff(netPlayTransition)) careAdd.push(netPlayTransition.rehabLine);
+    if (wristTfcc.on && wristTfcc.level !== 'prevent' && !careTodayOff(wristTfcc)) careAdd.push(wristTfcc.rehabLine);
+    if (dropShotDisguise.on && dropShotDisguise.level !== 'base' && !careTodayOff(dropShotDisguise)) careAdd.push(dropShotDisguise.rehabLine);
     if (gird.on && gird.level !== 'pain' && !careTodayOff(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -11212,6 +11928,9 @@
       serveReturnPress: serveReturnPress,
       elbowLateral: elbowLateral,
       netPlayTransition: netPlayTransition,
+      /* bm-v1.225.0 — 손목·TFCC·척측 통증 보호 · 드롭샷·리버스 슬라이스 감각 & 준비 자세 통일 */
+      wristTfcc: wristTfcc,
+      dropShotDisguise: dropShotDisguise,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -11334,6 +12053,12 @@
     netPlayTransitionGuide: netPlayTransitionGuide, NET_PLAY_TRANSITION: NET_PLAY_TRANSITION,
     NET_PLAY_TRANSITION_STATS: NET_PLAY_TRANSITION_STATS, netPlayTransitionTierOf: netPlayTransitionTierOf,
     netPlayTransitionModeOf: netPlayTransitionModeOf,
+    /* bm-v1.225.0 — 손목·TFCC·척측 통증 보호 · 드롭샷·리버스 슬라이스 감각 & 준비 자세 통일 */
+    wristTfccGuide: wristTfccGuide, WRIST_TFCC_LOAD: WRIST_TFCC_LOAD,
+    WRIST_TFCC_LOAD_STATS: WRIST_TFCC_LOAD_STATS, wristTfccTierOf: wristTfccTierOf,
+    dropShotDisguiseGuide: dropShotDisguiseGuide, DROP_SHOT_DISGUISE: DROP_SHOT_DISGUISE,
+    DROP_SHOT_DISGUISE_STATS: DROP_SHOT_DISGUISE_STATS, dropShotTierOf: dropShotTierOf,
+    dropShotModeOf: dropShotModeOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

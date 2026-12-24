@@ -1681,7 +1681,32 @@
  *      heart-rpc-v1.221-all.sql(서버 가격표)과 Java/3D 는 손대지 않았습니다.
  *   ⑤ 버전: sw bm-v1.224.0 · app/push v1.224.0 · 3D REV 1.224.0 · styles.css?v=20261224-2 유지(CSS 변경 없음) ·
  *      TWA 1.224.0(221) · ?nocache=224. js 만 바뀌어 이 VERSION 을 올립니다(styles.css?v=20261224-2 유지). */
-var VERSION = 'bm-v1.224.0';
+/* bm-v1.225.0 (2026-12-24 16:00 · 배드민턴 AI 신규 2종 — 손목·TFCC·척측 통증 보호 · 드롭샷·리버스 슬라이스 위장)
+ *   ① 배드민턴 AI › '손목·TFCC 보호 · 척측 지지 & 전완 안정화' (WRIST_TFCC_LOAD / wristTfccGuide)
+ *      · prevent(일반): 4단계 예방 루틴·약 10분 — 척측 지지·부하 제한 → DRUJ 동적 안정근 강화 →
+ *        상지 유연성 루틴(웜업/쿨다운) → 단계별 복귀 기준. 급수 3단계(초심~D조 / C~B조 / A조~자강·선수부)
+ *      · detail: 손목·손·TFCC·척측·손바닥·손등 키워드 4단계 상세 루틴(약 12분)
+ *      · pain(guarded): 오늘 손목 통증·메모 통증 → 강한 스매시·백핸드 강타·손목 비틀기·무거운 그립 제외,
+ *        척측 지지 + 가벼운 안정근·유연성(약 8분)
+ *      · acute(guarded): 욱신거림·붓기·비틀기/쥐기 불가 → 오늘 훈련 중단·척측 보조기 고정 준비·정형외과 진료
+ *      · 컨디션 4 이하 가드 — 가벼운 안정근·유연성(강도 60%)
+ *      · 근거: Abdelmegeed 등 2019 J Sport Rehabil (DOI 10.1123/jsr.2018-0095, PMID 30676202) ·
+ *        Teh 등 2026 J Hand Surg (Asian-Pacific Volume) (DOI 10.1142/s2424835526500451) ·
+ *        Senadheera 등 2019 Am J Sports Sci Med (DOI 10.12691/ajssm-7-1-3)
+ *   ② 배드민턴 AI › '드롭샷 · 리버스 슬라이스 감각 & 준비 자세 통일' (DROP_SHOT_DISGUISE / dropShotDisguiseGuide)
+ *      · 급수 3단계(초심·D조 / C조·B조 / A조~자강·선수부) × 단식/복식
+ *      · 약점·메모·훈련계획에 드롭·슬라이스·커트·드롭샷·컷·페이크·속임수 → weak/note/plan, 없어도 base 기본 접힘 카드
+ *      · 컨디션 4 이하·어깨·팔꿈치·손목 통증 guarded — 풀파워 스매시·오버헤드 스윙 대신 폼 체크(강도 60%)
+ *      · 근거: Liao 등 2014 ISBS (엘리트 남자 8명 300Hz 3D: 리버스 슬라이스 드롭은 어깨 외전↑·스매시 준비와 유사) ·
+ *        Korean Journal of Sport Biomechanics 2005 (DOI 10.5103/kjsb.2005.15.1.221) ·
+ *        Chen & Ku 2011 Sports & Exercise Research (DOI 10.5297/ser.1304.006) · Tsai 등 2000 ISBS
+ *   ③ 화면 — 네트 플레이 바로 뒤에 두 카드 기본 접힘, 제목 동작·드릴 수 = 실제 카드 수
+ *   ④ 진단 — prevent·base 기본 카드는 진단 줄을 늘리지 않고 카드로만, 키워드·통증·급성·가드는 진단 줄
+ *   ⑤ 보존: bm-v1.224.0 에메랄드 윙 중복 방지·바탕화면 안내 시트·MY 빈 항목 안내 · bm-v1.223.0 동호인 사용성 10건 ·
+ *      bm-v1.221.0 js/labels.js 공통 라벨 표 · bm-v1.220.0 통합 APK vc216 연결 · Day 34 명암 대비 · 이하 전부.
+ *   ⑥ 버전: sw bm-v1.225.0 · app/push v1.225.0 · 3D REV 1.225.0 · styles.css?v=20261224-3 ·
+ *      TWA 1.225.0(222) · ?nocache=225. styles.css 캐시 키도 함께 올립니다(v=20261224-3). */
+var VERSION = 'bm-v1.225.0';
 var SHELL = [
   './',
   './index.html',
