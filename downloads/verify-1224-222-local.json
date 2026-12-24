@@ -1,0 +1,167 @@
+{
+ "mode": "local",
+ "passed": 32,
+ "total": 32,
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.222.0",
+   "ok": true,
+   "detail": "bm-v1.222.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.222.0",
+   "ok": true,
+   "detail": "{'app': 'v1.222.0', 'push': 'v1.222.0', 'rev': '1.222.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261224-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-1']"
+  },
+  {
+   "name": "390 A TWA 1.222.0(219) · labels.js 보존 · .sbfull__rot.is-on",
+   "ok": true,
+   "detail": "{'twa': ['1.222.0', 219], 'labels': True, 'cssIsOn': True, 'cssOldPressed': False}"
+  },
+  {
+   "name": "390 B 세로 기본: 내 팀(위) → 상대 팀(아래)",
+   "ok": true,
+   "detail": "{'view': 'port', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['', ''], 'rotText': '가로로 보기', 'rotAria': '가로로 보기', 'rotTitle': '가로로 보기', 'rotClass': 'sbfull__rot', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "390 C 세로 상태 버튼: 글자·title·aria-label = 가로로 보기 · is-on 없음 · aria-pressed 없음",
+   "ok": true,
+   "detail": "{'view': 'port', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['', ''], 'rotText': '가로로 보기', 'rotAria': '가로로 보기', 'rotTitle': '가로로 보기', 'rotClass': 'sbfull__rot', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "390 B 가로 전환 후에도 순서 그대로: 내 팀(왼쪽) → 상대 팀(오른쪽)",
+   "ok": true,
+   "detail": "{'view': 'land', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['내 팀', '상대 팀'], 'rotText': '세로로 보기', 'rotAria': '세로로 보기', 'rotTitle': '세로로 보기', 'rotClass': 'sbfull__rot is-on', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "390 C 가로 상태 버튼: 글자·title·aria-label = 세로로 보기 · is-on · aria-pressed 없음",
+   "ok": true,
+   "detail": "{'view': 'land', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['내 팀', '상대 팀'], 'rotText': '세로로 보기', 'rotAria': '세로로 보기', 'rotTitle': '세로로 보기', 'rotClass': 'sbfull__rot is-on', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "390 B ⇄ 코트 교대를 누른 때만 순서가 바뀐다(가로: 상대 → 내 팀)",
+   "ok": true,
+   "detail": "{'view': 'land', 'order': ['b', 'a'], 'labels': ['상대 팀 · 상대 팀 1점 올리기', '내 팀 · 내 팀 1점 올리기'], 'firstIsMine': False, 'tags': ['상대 팀', '내 팀'], 'rotText': '세로로 보기', 'rotAria': '세로로 보기', 'rotTitle': '세로로 보기', 'rotClass': 'sbfull__rot is-on', 'rotPressed': None, 'swapPressed': 'true'}"
+  },
+  {
+   "name": "390 B/C 세로로 되돌리면 순서·버튼 글자가 원래대로",
+   "ok": true,
+   "detail": "{'view': 'port', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['', ''], 'rotText': '가로로 보기', 'rotAria': '가로로 보기', 'rotTitle': '가로로 보기', 'rotClass': 'sbfull__rot', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "390 D MY 하트 부스트 카드: 영구 하트 부스트 · 꾸미기",
+   "ok": true,
+   "detail": "영구 하트 부스트 · 꾸미기"
+  },
+  {
+   "name": "390 D 하루 최대 +12개(출석 2 + 광고 2×5) · 옛 +6개 없음",
+   "ok": true,
+   "detail": "{'perks': ['출석 +1→+2', '광고 +1→+2', '하루 최대 +12개'], 'text': '영구 하트 부스트 · 꾸미기하트 3개로 한 번 열면 매일 출석·광고 적립이 +1출석 +1→+2광고 +1→+2하루 최대 +12개하트 3개로 열기'}"
+  },
+  {
+   "name": "390 D boostGain().cap = 12 · boostGainText · heartCard 하루 최대 +12개",
+   "ok": true,
+   "detail": "{'gain': 12, 'text': '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +12개', 'my': True}"
+  },
+  {
+   "name": "390 E 가로 넘침 0 (일지 {'scrollW': 390, 'innerW': 390, 'over': []}·MY {'scrollW': 390, 'innerW': 390, 'over': []})",
+   "ok": true,
+   "detail": "{'log': {'scrollW': 390, 'innerW': 390, 'over': []}, 'my': {'scrollW': 390, 'innerW': 390, 'over': []}}"
+  },
+  {
+   "name": "390 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.222.0",
+   "ok": true,
+   "detail": "bm-v1.222.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.222.0",
+   "ok": true,
+   "detail": "{'app': 'v1.222.0', 'push': 'v1.222.0', 'rev': '1.222.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261224-1",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-1']"
+  },
+  {
+   "name": "320 A TWA 1.222.0(219) · labels.js 보존 · .sbfull__rot.is-on",
+   "ok": true,
+   "detail": "{'twa': ['1.222.0', 219], 'labels': True, 'cssIsOn': True, 'cssOldPressed': False}"
+  },
+  {
+   "name": "320 B 세로 기본: 내 팀(위) → 상대 팀(아래)",
+   "ok": true,
+   "detail": "{'view': 'port', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['', ''], 'rotText': '가로로 보기', 'rotAria': '가로로 보기', 'rotTitle': '가로로 보기', 'rotClass': 'sbfull__rot', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "320 C 세로 상태 버튼: 글자·title·aria-label = 가로로 보기 · is-on 없음 · aria-pressed 없음",
+   "ok": true,
+   "detail": "{'view': 'port', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['', ''], 'rotText': '가로로 보기', 'rotAria': '가로로 보기', 'rotTitle': '가로로 보기', 'rotClass': 'sbfull__rot', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "320 B 가로 전환 후에도 순서 그대로: 내 팀(왼쪽) → 상대 팀(오른쪽)",
+   "ok": true,
+   "detail": "{'view': 'land', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['내 팀', '상대 팀'], 'rotText': '세로로 보기', 'rotAria': '세로로 보기', 'rotTitle': '세로로 보기', 'rotClass': 'sbfull__rot is-on', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "320 C 가로 상태 버튼: 글자·title·aria-label = 세로로 보기 · is-on · aria-pressed 없음",
+   "ok": true,
+   "detail": "{'view': 'land', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['내 팀', '상대 팀'], 'rotText': '세로로 보기', 'rotAria': '세로로 보기', 'rotTitle': '세로로 보기', 'rotClass': 'sbfull__rot is-on', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "320 B ⇄ 코트 교대를 누른 때만 순서가 바뀐다(가로: 상대 → 내 팀)",
+   "ok": true,
+   "detail": "{'view': 'land', 'order': ['b', 'a'], 'labels': ['상대 팀 · 상대 팀 1점 올리기', '내 팀 · 내 팀 1점 올리기'], 'firstIsMine': False, 'tags': ['상대 팀', '내 팀'], 'rotText': '세로로 보기', 'rotAria': '세로로 보기', 'rotTitle': '세로로 보기', 'rotClass': 'sbfull__rot is-on', 'rotPressed': None, 'swapPressed': 'true'}"
+  },
+  {
+   "name": "320 B/C 세로로 되돌리면 순서·버튼 글자가 원래대로",
+   "ok": true,
+   "detail": "{'view': 'port', 'order': ['a', 'b'], 'labels': ['내 팀 · 내 팀 1점 올리기', '상대 팀 · 상대 팀 1점 올리기'], 'firstIsMine': True, 'tags': ['', ''], 'rotText': '가로로 보기', 'rotAria': '가로로 보기', 'rotTitle': '가로로 보기', 'rotClass': 'sbfull__rot', 'rotPressed': None, 'swapPressed': 'false'}"
+  },
+  {
+   "name": "320 D MY 하트 부스트 카드: 영구 하트 부스트 · 꾸미기",
+   "ok": true,
+   "detail": "영구 하트 부스트 · 꾸미기"
+  },
+  {
+   "name": "320 D 하루 최대 +12개(출석 2 + 광고 2×5) · 옛 +6개 없음",
+   "ok": true,
+   "detail": "{'perks': ['출석 +1→+2', '광고 +1→+2', '하루 최대 +12개'], 'text': '영구 하트 부스트 · 꾸미기하트 3개로 한 번 열면 매일 출석·광고 적립이 +1출석 +1→+2광고 +1→+2하루 최대 +12개하트 3개로 열기'}"
+  },
+  {
+   "name": "320 D boostGain().cap = 12 · boostGainText · heartCard 하루 최대 +12개",
+   "ok": true,
+   "detail": "{'gain': 12, 'text': '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +12개', 'my': True}"
+  },
+  {
+   "name": "320 E 가로 넘침 0 (일지 {'scrollW': 320, 'innerW': 320, 'over': []}·MY {'scrollW': 320, 'innerW': 320, 'over': []})",
+   "ok": true,
+   "detail": "{'log': {'scrollW': 320, 'innerW': 320, 'over': []}, 'my': {'scrollW': 320, 'innerW': 320, 'over': []}}"
+  },
+  {
+   "name": "320 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
