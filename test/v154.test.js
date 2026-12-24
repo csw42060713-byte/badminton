@@ -414,7 +414,7 @@
     includes(land, '>내 팀</span>', '가로 내 팀 라벨');
     includes(land, '>상대 팀</span>', '가로 상대 팀 라벨');
     eq(land.indexOf('data-sb-point="a"') < land.indexOf('data-sb-point="b"'), true, '가로는 내 팀이 먼저(왼쪽)');
-    eq(port.indexOf('data-sb-point="b"') < port.indexOf('data-sb-point="a"'), true, '세로는 상대가 먼저(위)');
+    eq(port.indexOf('data-sb-point="a"') < port.indexOf('data-sb-point="b"'), true, '세로도 내 팀이 먼저(위) — 2026-12-23 아침 점검 ①');
     includes(land, 'data-sb-view="land"', '가로 표시');
     includes(port, 'data-sb-view="port"', '세로 표시');
   });
@@ -511,13 +511,13 @@
   test('v1.54 버전: sw·app·TWA·styles.css가 bm-v1.74.0으로 맞는다', function () {
     if (!hasNode) return;
     var sw = readRoot('sw.js');
-    includes(sw, "var VERSION = 'bm-v1.221.0'", '서비스워커 버전');
+    includes(sw, "var VERSION = 'bm-v1.222.0'", '서비스워커 버전');
     includes(sw, 'bm-v1.74.0', '변경 이력');
-    includes(readRoot('app.js'), "version: 'v1.221.0'", '앱 버전');
+    includes(readRoot('app.js'), "version: 'v1.222.0'", '앱 버전');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.221.0', 'TWA 이름');
-    eq(twa.appVersion, '1.221.0', 'TWA 버전');
-    eq(twa.appVersionCode, 218, '업로드 번호 +1');
+    eq(twa.appVersionName, '1.222.0', 'TWA 이름');
+    eq(twa.appVersion, '1.222.0', 'TWA 버전');
+    eq(twa.appVersionCode, 219, '업로드 번호 +1');
     var html = readRoot('index.html');
     ok(/styles\.css\?v=2026\d{4}-\d+/.test(html), '스타일 캐시 키');
     includes(html, 'js/views/log.js', '일지 화면 스크립트');

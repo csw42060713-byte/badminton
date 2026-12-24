@@ -200,20 +200,22 @@
     excludes(small, '전체 내역', '3건 이하면 단추 없음');
   });
 
-  test('v1.192 부스트: 출석·광고 +1→+2 · 하루 최대 +6개 문구가 규칙값 그대로', function () {
+  test('v1.192 부스트: 출석·광고 +1→+2 · 하루 최대 +12개 문구가 규칙값 그대로', function () {
     var g = L.boostGain(heartsOf());
     eq(g.checkin, 1, '출석 1');
     eq(g.checkinTo, 2, '출석 2');
     eq(g.ad, 1, '광고 1');
     eq(g.adTo, 2, '광고 2');
-    eq(g.cap, 6, '하루 최대 6');
-    eq(L.boostGainText(heartsOf()), '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +6개', '한 줄 문구');
+    /* 2026-12-23 아침 점검 ③ — cap 은 부스트를 켰을 때의 하루 상한(출석 2 + 광고 2×5 = 12) */
+    eq(g.cap, 12, '하루 최대 12');
+    eq(g.extra, 6, '부스트로 더 받는 몫 6');
+    eq(L.boostGainText(heartsOf()), '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +12개', '한 줄 문구');
     var on = L.boostGain(heartsOf({ boost: { bonus: 2, owned: true, equipped: true, price: 3 } }));
     eq(on.checkinTo, 3, '보너스 2면 +3');
-    eq(on.cap, 12, '하루 최대 12');
+    eq(on.cap, 18, '하루 최대 3 + 3×5 = 18');
     var html = BM.views.my.heartCard(heartsOf());
     includes(html, '출석 +1→+2', '카드 안 문구');
-    includes(html, '하루 최대 +6개', '카드 안 상한');
+    includes(html, '하루 최대 +12개', '카드 안 상한');
   });
 
   test('v1.192 연속 출석·후기 좋아요 문구가 예전 그대로', function () {
@@ -386,16 +388,16 @@
 
   test('v1.192 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.221.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.221.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.221.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.222.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.222.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.222.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.222.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261224-1', '스타일 캐시(CSS 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.221.0', 'TWA 이름');
-    eq(twa.appVersion, '1.221.0', 'TWA 버전');
-    eq(twa.appVersionCode, 218, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.221.0', 'README');
+    eq(twa.appVersionName, '1.222.0', 'TWA 이름');
+    eq(twa.appVersion, '1.222.0', 'TWA 버전');
+    eq(twa.appVersionCode, 219, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.222.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1216-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

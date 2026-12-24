@@ -119,13 +119,14 @@
     return D.heartStatus(D.index([]), ME, U.parseYmd(TODAY).getTime());
   }
 
-  test('12-03 영구 하트 부스트: 출석·광고가 각각 +1 오르고 하루 최대 +6개', function () {
+  test('12-03 영구 하트 부스트: 출석·광고가 각각 +1 오르고 하루 최대 +12개', function () {
     var html = BM.views.my.heartCard(heartsOf());
     includes(html, '영구 하트 부스트 · 꾸미기', '이름은 그대로');
     includes(html, 'boostline__perks', '무엇이 오르는지 값으로 보여 줌');
     includes(html, '출석 +1→+2', '출석 보상');
     includes(html, '광고 +1→+2', '광고 보상');
-    includes(html, '하루 최대 +6개', '하루 상한(출석 1 + 광고 5)');
+    /* 2026-12-23 아침 점검 ③ — 하루 상한은 출석 2 + 광고 2×5 = 12개 */
+    includes(html, '하루 최대 +12개', '하루 상한(출석 2 + 광고 2×5)');
     includes(html, '하트 3개로 열기', '여는 값은 버튼에');
   });
 

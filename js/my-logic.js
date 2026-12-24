@@ -82,7 +82,11 @@
 
   /* ---------- ③ 영구 하트 부스트 ----------
    * 하트로 한 번 열면 출석·광고 적립이 +bonus. 숫자는 규칙값(HEART_RULES)에서 계산합니다:
-   *  출석 1→2 · 광고 1→2 · 하루 최대 +6(출석 1회 + 광고 5회). */
+   *  출석 1→2 · 광고 1→2 · 하루 최대 +12(출석 2 + 광고 2×5).
+   *  2026-12-23 아침 점검 ③ — 예전 cap 은 '부스트로 더 받는 몫'(up×(1+하루 광고 횟수)=6)만
+   *  세어서, 바로 위 '출석 +1→+2 · 광고 +1→+2'와 합쳐 읽으면 하루 상한이 6개인 것처럼
+   *  보였습니다. 이제 cap 은 부스트를 켰을 때의 실제 하루 상한
+   *  (출석 한 번 + 하루 광고 한도 × 광고 한 번)입니다. */
   function boostGain(hearts) {
     var R = (D && D.HEART_RULES) || {};
     var b = (hearts && hearts.boost) || {};
@@ -90,10 +94,17 @@
     var ck = Math.max(1, Number(R.CHECKIN) || 1);
     var ad = Math.max(1, Number(R.AD_REWARD) || 1);
     var perDay = Math.max(1, Number(R.AD_PER_DAY) || 5);
-    return { up: up, checkin: ck, checkinTo: ck + up, ad: ad, adTo: ad + up, cap: up * (1 + perDay) };
+    var checkinTo = ck + up, adTo = ad + up;
+    return {
+      up: up, checkin: ck, checkinTo: checkinTo, ad: ad, adTo: adTo, perDay: perDay,
+      /* 하루 상한 = 출석 한 번(부스트 포함) + 하루 광고 한도 × 광고 한 번(부스트 포함) */
+      cap: checkinTo + adTo * perDay,
+      /* 부스트로 더 받는 몫 (하루 출석 1회 + 광고 한도) — 참고용 */
+      extra: up * (1 + perDay)
+    };
   }
 
-  /* 한 줄 문구용 — '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +6개' */
+  /* 한 줄 문구용 — '출석 +1→+2 · 광고 +1→+2 · 하루 최대 +12개' */
   function boostGainText(hearts) {
     var g = boostGain(hearts);
     return '출석 +' + g.checkin + '→+' + g.checkinTo + ' · 광고 +' + g.ad + '→+' + g.adTo + ' · 하루 최대 +' + g.cap + '개';
