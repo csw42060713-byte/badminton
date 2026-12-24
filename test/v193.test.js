@@ -155,7 +155,7 @@
 
     var matching = readRoot('js/views/matching.js');
     excludes(matching, 'U.esc((metaHtml(p)', '구경 시트의 이중 이스케이프 제거');
-    includes(matching, "'<p class=\"peek__meta\">' + (metaHtml(p) || '지역 미입력') + '</p>'", '원래대로 그리는 줄');
+    includes(matching, "'<p class=\"peek__meta\">' + (metaHtml(p) || LB.regionMissing) + '</p>'", '원래대로 그리는 줄');
   });
 
   /* ============================================================
@@ -164,14 +164,14 @@
 
   test('v1.93 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.221.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.221.0'", 'push 버전');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시 키(이번엔 CSS 무변경)');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.220.0', 'TWA 이름');
-    eq(twa.appVersion, '1.220.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 217, 'TWA 코드');
+    eq(twa.appVersionName, '1.221.0', 'TWA 이름');
+    eq(twa.appVersion, '1.221.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 218, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v193.test.js', '테스트 목록');
   });

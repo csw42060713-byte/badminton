@@ -20,7 +20,7 @@
  *        Pengked et al. 2025 (DOI 10.29333/ejgm/15917) · Short et al. 2021 (PMC7872466) · Charlton et al. 2017 (PMID 28497284)
  *   ③ 화면 — 두 카드가 '자세히 보기' 안 무릎 슬개건 바로 뒤에 기본 접힘으로 서고, 제목 숫자 = 실제 카드 수
  *   ④ 진단 — base·prevent 기본 카드는 진단 줄을 늘리지 않고 카드로만, 키워드·통증·급성은 진단 줄
- *   ⑤ 보존 — bm-v1.209.0~bm-v1.208.0 기능(친구 코드 초대 줄·모달 Esc 가드·106품목·heart-rpc-v1.218-all.sql) 유지
+ *   ⑤ 보존 — bm-v1.209.0~bm-v1.208.0 기능(친구 코드 초대 줄·모달 Esc 가드·107품목·heart-rpc-v1.221-all.sql) 유지
  *   ⑥ 근거·안전 — DOI·PMID 명시, 실존 선수 이름·시트 ID 없음, 화면에 통계 기호 없음, 같은 입력이면 같은 결과
  *   ⑦ 버전 — sw bm-v1.214.0 · app/push v1.214.0 · 3D REV 1.214.0 · styles.css?v=20261222-3 ·
  *      TWA 1.214.0(205) · README · 테스트 목록 · verify-v1210.py
@@ -625,17 +625,17 @@
     includes(html, 'data-smash-defense="base"', '스매시 수비 기본 카드');
     includes(html, 'data-hip-groin="prevent"', '고관절·내전근 예방 카드');
 
-    /* v1.209.0 친구 코드 초대 줄 · v1.208.0 모달 Esc 가드 · 106품목 · heart-rpc-v1.218-all.sql 보존 */
+    /* v1.209.0 친구 코드 초대 줄 · v1.208.0 모달 Esc 가드 · 107품목 · heart-rpc-v1.221-all.sql 보존 */
     includes(readRoot('js/views/matching.js'), 'invitebar', 'v1.209.0 친구 코드 초대 줄 보존');
     includes(readRoot('js/ui.js'), 'Escape', 'v1.208.0 모달 Esc 가드 보존');
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 102, '파츠 100 보존');
-    eq(parts + Object.keys(RC.BODIES).length, 106, '전체 106품목 보존');
-    ok(exists('supabase/heart-rpc-v1.218-all.sql'), 'heart-rpc-v1.218-all.sql 보존');
-    includes(readRoot('supabase/heart-rpc-v1.218-all.sql'), '106품목', '서버 가격표 106품목 보존');
-    includes(readRoot('supabase/heart-rpc-v1.218-all.sql'), "when 'stencil:crimson_crest' then 2", '크림슨 크레스트 2❤ 보존');
+    eq(parts, 103, '파츠 100 보존');
+    eq(parts + Object.keys(RC.BODIES).length, 107, '전체 107품목 보존');
+    ok(exists('supabase/heart-rpc-v1.221-all.sql'), 'heart-rpc-v1.221-all.sql 보존');
+    includes(readRoot('supabase/heart-rpc-v1.221-all.sql'), '107품목', '서버 가격표 107품목 보존');
+    includes(readRoot('supabase/heart-rpc-v1.221-all.sql'), "when 'stencil:crimson_crest' then 2", '크림슨 크레스트 2❤ 보존');
   });
 
   /* =========================================================
@@ -664,18 +664,18 @@
 
   test('v1.214.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.220.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.220.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.221.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.221.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.221.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
     eq(styles[0], 'styles.css?v=20261223-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.220.0', 'TWA 이름');
-    eq(twa.appVersion, '1.220.0', 'TWA 버전');
-    eq(twa.appVersionCode, 217, 'TWA 코드(205 유지)');
-    includes(readRoot('README.md'), 'bm-v1.220.0', 'README');
+    eq(twa.appVersionName, '1.221.0', 'TWA 이름');
+    eq(twa.appVersion, '1.221.0', 'TWA 버전');
+    eq(twa.appVersionCode, 218, 'TWA 코드(205 유지)');
+    includes(readRoot('README.md'), 'bm-v1.221.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1221-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

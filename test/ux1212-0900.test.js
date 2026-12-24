@@ -88,9 +88,9 @@
 
   test('v1.174 파츠: 에메랄드 윙(레어 ❤2 · 에메랄드 태그 + 화이트 깃털)이 참 10번째로 더해졌다', function () {
     var list = RC.itemsOf('charm');
-    eq(list.length, 12, '참 12종');
+    eq(list.length, 13, '참 13종');
     eq(list.map(function (it) { return it.id; }).join(','),
-      'none,medal,attend30,streak,ace,pearl,comet,goldshuttle,bolt_tag,wing_tag,cobalt_wing,crimson_wing', '순서(기존 참은 그대로, 새 참은 맨 뒤)');
+      'none,medal,attend30,streak,ace,pearl,comet,goldshuttle,bolt_tag,wing_tag,cobalt_wing,crimson_wing,emerald_wing', '순서(기존 참은 그대로, 새 참은 맨 뒤)');
     var it = RC.itemOf('charm', 'wing_tag');
     ok(it, 'wing_tag 파츠');
     eq(it.name, '에메랄드 윙', '이름');
@@ -113,9 +113,9 @@
   test('v1.174 파츠: 앱 전체 98품목 (파츠 93 + 바디 4)', function () {
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (k) { parts += RC.PARTS[k].items.length; });
-    eq(parts, 102, '파츠 94종(bm-v1.180.0 에메랄드 크레스트까지 · 모션 5 포함)');
+    eq(parts, 103, '파츠 94종(bm-v1.180.0 에메랄드 크레스트까지 · 모션 5 포함)');
     eq(RC.MOTIONS.length, 5, '모션 5종 그대로');
-    eq(parts + Object.keys(RC.BODIES).length, 106, '앱 99품목');
+    eq(parts + Object.keys(RC.BODIES).length, 107, '앱 99품목');
   });
 
   test('v1.174 2D: 미니 라켓(SVG)이 에메랄드 태그·화이트 깃털 여섯 장·고리를 그린다', function () {
@@ -161,8 +161,8 @@
     /* 3D 텍스처가 없는 환경의 라켓 그림 — 같은 깃 모양 */
     var rc = readRoot('js/racketcustom.js');
     includes(rc, 'var WING_TAG_FEATHERS = [', '깃 좌표 한 벌');
-    includes(rc, "if (kind === 'wing_tag' || kind === 'cobalt_wing' || kind === 'crimson_wing') {", '소프트웨어 3D 태그 가지');
-    includes(rc, "if (c.charm === 'wing_tag' || c.charm === 'cobalt_wing' || c.charm === 'crimson_wing') {", '소프트웨어 3D 깃 가지');
+    includes(rc, "if (kind === 'wing_tag' || kind === 'cobalt_wing' || kind === 'crimson_wing' || kind === 'emerald_wing') {", '소프트웨어 3D 태그 가지');
+    includes(rc, "if (c.charm === 'wing_tag' || c.charm === 'cobalt_wing' || c.charm === 'crimson_wing' || c.charm === 'emerald_wing') {", '소프트웨어 3D 깃 가지');
     /* 기존 보호 */
     ["'medal'", "'attend30'", "'streak'", "'comet'", "'goldshuttle'", "'bolt_tag'"].forEach(function (id) {
       includes(r3, 'look.charm.id === ' + id, '기존 3D 참 ' + id);
@@ -182,7 +182,7 @@
     includes(art, '"wing_tag".equals(id)', 'Java 그림 가지');
     includes(art, 'int feather = "crimson_wing".equals(id) ? 0xFFFFE4E6', '깃 색은 파츠별(에메랄드 화이트민트 · 코발트 아이스 실버 · 크림슨 핑크 실버)');
     var jt = readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java');
-    includes(jt, 'WallpaperConfig.CHARM_PRESETS.length == 12', 'Java 시험 11종(코발트 윙)');
+    includes(jt, 'WallpaperConfig.CHARM_PRESETS.length == 13', 'Java 시험 11종(코발트 윙)');
     includes(jt, 'WallpaperConfig.parse("{\\"charm\\":\\"wing_tag\\"}").charmColor, 0xFF1E7F5C', 'Java 시험 팔레트');
     /* 웹과 Java 목록 순서가 같아야 같은 자리에서 찾습니다 */
     var at = java.indexOf('CHARM_PRESETS = {');
@@ -195,9 +195,9 @@
 
   test('v1.174 SQL: 가격표(최신 heart-rpc-v1.196-all.sql)가 앱 가격표 98품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
-    includes(sql, 'heart-rpc-v1.218-all.sql — bm-v1.218.0', '파일 머리');
-    includes(sql, '106품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.221-all.sql');
+    includes(sql, 'heart-rpc-v1.221-all.sql — bm-v1.221.0', '파일 머리');
+    includes(sql, '107품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -219,8 +219,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 106, '앱 96품목');
-    eq(Object.keys(db).length, 106, '서버 96품목');
+    eq(Object.keys(app).length, 107, '앱 96품목');
+    eq(Object.keys(db).length, 107, '서버 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -333,14 +333,14 @@
 
   test('v1.174 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D rev');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.221.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.221.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.221.0'", '3D rev');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.220.0', 'TWA 이름');
-    eq(twa.appVersionCode, 217, 'TWA 코드');
+    eq(twa.appVersionName, '1.221.0', 'TWA 이름');
+    eq(twa.appVersionCode, 218, 'TWA 코드');
     includes(readRoot('test/run.js'), 'test/ux1212-0900.test.js', '테스트 목록');
   });
 

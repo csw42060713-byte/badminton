@@ -9,9 +9,9 @@
  *        · 기존 보정 .rkparts .rkmore #f2ffe0 와 기존 토큰 --warn #9a6a00 는 그대로 보존.
  *     2) 커스텀 라켓 새 그립 '크림슨 타월(crimson_towel)' — 딥 크림슨 #8e1e23 · 2❤ 레어 · weave towel.
  *        2D 미니 라켓(SVG)·공유/영상 카드(같은 drawRacket)·3D 쇼룸·폰 바탕화면 Java 두 벌 반영,
- *        파츠 102 + 바디 4 = 106품목(크림슨 타월 5종 세트 완성), supabase/heart-rpc-v1.218-all.sql 도 106품목과 1:1.
+ *        파츠 102 + 바디 4 = 107품목(크림슨 타월 5종 세트 완성), supabase/heart-rpc-v1.221-all.sql 도 107품목과 1:1.
  *     3) 기존 105품목의 가격·속성·해금 로직은 그대로(코발트 타월·크림슨 윙 보존).
- *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 20261223-2 · TWA 1.220.0/214 · README · 테스트 목록)
+ *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 20261223-2 · TWA 1.221.0/214 · README · 테스트 목록)
  *     5) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -137,23 +137,23 @@
       includes(jt, 'WallpaperConfig.weaveOf("crimson_towel"), "towel"', f + ' 타월 결 시험');
     });
     var sc = readRoot('android-wallpaper/test/TestRacketScene.java');
-    includes(sc, 'check(total == 106,', '장면 시험 106품목');
+    includes(sc, 'check(total == 107,', '장면 시험 107품목');
     includes(sc, '"crimson_towel".equals(WallpaperConfig.parse(jsonWith("grip", "crimson_towel")).grip)', '장면 시험 그립 반영');
   });
 
   /* =========================================================
-   * 2. 106품목 · 서버 가격표 1:1
+   * 2. 107품목 · 서버 가격표 1:1
    * ========================================================= */
-  test('12-23 09시 106품목: 앱(파츠 102 + 바디 4)과 서버 가격표(heart-rpc-v1.218-all.sql)가 1:1', function () {
+  test('12-23 09시 107품목: 앱(파츠 102 + 바디 4)과 서버 가격표(heart-rpc-v1.221-all.sql)가 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 102, '파츠 102(모션 5 포함)');
-    eq(parts + Object.keys(RC.BODIES).length, 106, '전체 106품목');
-    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
-    includes(sql, 'heart-rpc-v1.218-all.sql — bm-v1.218.0', '파일 머리');
-    includes(sql, '106품목', '품목 수');
+    eq(parts, 103, '파츠 102(모션 5 포함)');
+    eq(parts + Object.keys(RC.BODIES).length, 107, '전체 107품목');
+    var sql = readRoot('supabase/heart-rpc-v1.221-all.sql');
+    includes(sql, 'heart-rpc-v1.221-all.sql — bm-v1.221.0', '파일 머리');
+    includes(sql, '107품목', '품목 수');
     includes(sql, "when 'grip:crimson_towel' then 2", '서버 가격 2❤');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
@@ -169,8 +169,8 @@
       var mm = line.match(/when '([^']+)'\s+then (\d+)/);
       db[mm[1]] = Number(mm[2]);
     });
-    eq(Object.keys(app).length, 106, '앱 106품목');
-    eq(Object.keys(db).length, 106, '서버 106품목');
+    eq(Object.keys(app).length, 107, '앱 107품목');
+    eq(Object.keys(db).length, 107, '서버 107품목');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
     Object.keys(db).forEach(function (k) { ok(app[k] != null, '서버에만 있는 품목 없음: ' + k); });
     /* 지난 파일은 그대로 남아 되돌리기 쉬움 */
@@ -280,31 +280,31 @@
 
   test('12-23 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.221.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.221.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.221.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.220.0', 'TWA 버전');
-    eq(twa.appVersionCode, 217, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.220.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.220.0', 'README');
+    eq(twa.appVersionName, '1.221.0', 'TWA 버전');
+    eq(twa.appVersionCode, 218, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.221.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.221.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1223-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261223-2', '서비스워커 파일 주석');
   });
 
   test('12-23 09시 안전: 새 코드·문구에 실존 선수 이름·시트 ID·토큰이 없다', function () {
     if (!hasNode) return;
-    var files = ['js/racketcustom.js', 'js/racket3d.js', 'styles.css', 'supabase/heart-rpc-v1.218-all.sql'];
+    var files = ['js/racketcustom.js', 'js/racket3d.js', 'styles.css', 'supabase/heart-rpc-v1.221-all.sql'];
     files.forEach(function (f) {
       var src = readRoot(f);
       excludes(src, '김원호', f + ' 선수 이름 없음');
       excludes(src, '안세영', f + ' 선수 이름 없음');
       excludes(src, '서승재', f + ' 선수 이름 없음');
     });
-    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.221-all.sql');
     excludes(sql, 'script.google.com', '시트 URL 없음');
     excludes(sql, 'bearer ', '토큰 없음(소문자)');
   });

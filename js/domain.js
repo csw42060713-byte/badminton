@@ -7,6 +7,8 @@
   'use strict';
   var BM = root.BM = root.BM || {};
   var U = BM.util;
+  var LB = BM.labels || {};
+  var ST = LB.status || {};
 
   /* 시트 열 순서 (A~Z, 26칸) — 절대 순서를 바꾸지 마세요 */
   var COLS = [
@@ -756,7 +758,7 @@
     joinLabel: '참여 신청',
     legacyJoinLabel: '참여 문의',
     openLabel: '단체방 열기',
-    closedLabel: '마감',
+    closedLabel: ST.closed || '마감',
     waitLabel: '대기 문의',
     waitTopic: '대기하고 싶어요!',
     /* 게스트비 (bm-v1.40.1) — 모집할 때 '얼마 받는지'를 한 칸에 적습니다.
@@ -783,7 +785,7 @@
     closeLabel: '모집 마감하기',
     reopenLabel: '모집 다시 열기',
     /* 2026-12-11 12:00 점검 — 이미 지난 일시의 모집 글(참여 신청을 받지 않음) */
-    endedLabel: '종료'
+    endedLabel: ST.ended || '종료'
   };
 
   function normalizeTopic(v) {
@@ -3658,7 +3660,7 @@
   ];
 
   function presenceFromAt(at, nowMs) {
-    var out = { state: 'none', label: '활동 정보 없음', at: at || '', minutes: null, dot: false };
+    var out = { state: 'none', label: ST.activityNone || '활동 정보 없음', at: at || '', minutes: null, dot: false };
     var d = timeOf(at);
     if (!d) return out;
     var now = nowMs ? new Date(nowMs) : new Date();
@@ -3672,7 +3674,7 @@
     else if (sameDay(d, U.addDays(now, -1))) { out.state = 'yesterday'; out.label = '어제 활동'; }
     else if (mins <= PRESENCE.DAY_MIN * PRESENCE.OLD_DAYS) {
       out.state = 'days'; out.label = Math.max(1, Math.floor(mins / PRESENCE.DAY_MIN)) + '일 전 활동';
-    } else { out.state = 'old'; out.label = '오래전'; }
+    } else { out.state = 'old'; out.label = ST.quiet || '오래전'; }
     out.dot = out.state === 'on';
     return out;
   }

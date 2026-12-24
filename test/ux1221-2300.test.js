@@ -166,7 +166,7 @@
    * ③ wp.html — shuttlixwp:// + intent + 코드 복사 + 앱 받기
    * ========================================================= */
 
-  test('12-21 23시 wp.html → v1.220.0: 통합 앱 스킴 shuttlix:// + intent(io.github.csw42060713_byte.badminton) 로 갱신', function () {
+  test('12-21 23시 wp.html → v1.221.0: 통합 앱 스킴 shuttlix:// + intent(io.github.csw42060713_byte.badminton) 로 갱신', function () {
     if (!hasNode) return;
     var wp = readRoot('wp.html');
     includes(wp, "'shuttlix://wallpaper?'", '통합 앱 스킴');
@@ -220,30 +220,30 @@
 
   test('12-21 23시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.220.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.220.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.220.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.220.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.221.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.221.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.221.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.220.0', 'TWA 버전');
-    eq(twa.appVersionCode, 217, 'TWA 버전 코드(205 + 1)');
-    eq(twa.appVersion, '1.220.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.220.0', 'README');
+    eq(twa.appVersionName, '1.221.0', 'TWA 버전');
+    eq(twa.appVersionCode, 218, 'TWA 버전 코드(205 + 1)');
+    eq(twa.appVersion, '1.221.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.221.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1221-2300.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.210.0'", '이전 버전 VERSION 없음');
   });
 
-  test('12-21 23시 보존: 106품목·서버 가격표·AI 카드·wallpaper 모듈은 그대로', function () {
+  test('12-21 23시 보존: 107품목·서버 가격표·AI 카드·wallpaper 모듈은 그대로', function () {
     if (!hasNode) return;
     var RC0 = BM.racketcustom;
     var parts = 0;
     Object.keys(RC0.PARTS).forEach(function (s) { parts += RC0.itemsOf(s).length; });
-    eq(parts + Object.keys(RC0.BODIES).length, 106, '106품목');
-    var sql = readRoot('supabase/heart-rpc-v1.218-all.sql');
-    includes(sql, '106품목', '서버 가격표 106품목');
+    eq(parts + Object.keys(RC0.BODIES).length, 107, '107품목');
+    var sql = readRoot('supabase/heart-rpc-v1.221-all.sql');
+    includes(sql, '107품목', '서버 가격표 107품목');
     includes(sql, "when 'stencil:crimson_crest' then 2", '서버 가격표 유지');
     var ai = readRoot('js/ai.js');
     includes(ai, 'smashDefenseGuide', '스매시 수비 가이드 유지');

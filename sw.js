@@ -1615,7 +1615,23 @@
  *      (TestTapGate 39/39 · TestSwipeLag 11/11 · TestBreakImpact 18/18 · TestRacketScene 146/146 · TestWallpaperConfig 1233/1233).
  *   ④ 버전: sw bm-v1.220.0 · app/push v1.220.0 · 3D REV 1.220.0 · styles.css?v=20261223-2 · TWA 1.220.0(217) · ?nocache=220.
  *   js·wp.html 이 바뀌어 이 VERSION 을 올립니다(styles.css 그대로 — v=20261223-2). */
-var VERSION = 'bm-v1.220.0';
+/* bm-v1.221.0 (2026-12-24 09:00 · Day 35 상태 동기화·용어 표 통일 · 새 참 '에메랄드 윙(emerald_wing)' 107품목)
+ *   ① Day 35 코딩 팁 — 상태 동기화(UI State Sync) · 용어 표 통일
+ *      · js/labels.js 신설(BM.labels) — 말머리 이름표·설명, 매칭 필터 이름(급수·지역·종목·성별),
+ *        활동이 오래된 사람 안내(휴식 중 · 오래전 · N일 기준), 미입력 문구를 한 곳에서 꺼내 씁니다.
+ *      · js/views/community.js — 작성 말머리 칩과 피드 거르기 칩의 is-on·aria-pressed 를
+ *        같은 상태 값에서 syncPressedChips 한 함수로 함께 다시 계산합니다.
+ *      · js/views/matching.js — 내 매칭 카드 칩에 aria-pressed 를 넣고 한 개만 켜짐을 함께 맞춥니다.
+ *        '14일' 하드코딩을 D.INACTIVE_HIDE_DAYS 기준 문구(공통 라벨)로 바꿉니다.
+ *      · js/views/log.js — 미입력 문구 공통 라벨 + 결과 seg 버튼 aria-pressed 동기화.
+ *      · js/views/my.js — 매칭 추천 채우기 항목 이름표를 공통 라벨에서 읽습니다.
+ *   ② 커스텀 라켓 새 참 '에메랄드 윙(emerald_wing)' 2❤ 레어 — #1e7f5c + 화이트 깃털 #e9fff6.
+ *      2D 미니 라켓(SVG)·공유/영상 카드·3D 쇼룸·소프트웨어 3D·폰 바탕화면 Java 두 벌 반영.
+ *      파츠 103 + 바디 4 = 107품목(에메랄드 세트), supabase/heart-rpc-v1.221-all.sql 도 107품목과 1:1.
+ *   ③ 보존: bm-v1.220.0 통합 APK vc216 연결(wp.html) · bm-v1.219.0 AI 2종 · bm-v1.218.0 Day 34 명암 대비.
+ *   ④ 버전: sw bm-v1.221.0 · app/push v1.221.0 · 3D REV 1.221.0 · styles.css?v=20261223-2 유지 · TWA 1.221.0(218) · ?nocache=221.
+ *   js 가 바뀌어(새 js/labels.js 포함) 이 VERSION 을 올립니다(styles.css 그대로 — v=20261223-2). */
+var VERSION = 'bm-v1.221.0';
 var SHELL = [
   './',
   './index.html',
@@ -1624,6 +1640,7 @@ var SHELL = [
   './app.js',
   './manifest.webmanifest',
   './js/util.js',
+  './js/labels.js',
   './js/domain.js',
   './js/routine.js',
   './js/beginner.js',

@@ -1,0 +1,287 @@
+{
+ "mode": "local",
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.221.0",
+   "ok": true,
+   "detail": "bm-v1.221.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.221.0",
+   "ok": true,
+   "detail": "{'app': 'v1.221.0', 'push': 'v1.221.0', 'rev': '1.221.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261223-2 (CSS 무변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261223-2']"
+  },
+  {
+   "name": "390 A TWA 1.221.0(218) · labels.js 로드 · BM.labels",
+   "ok": true,
+   "detail": "{'twa': ['1.221.0', 218], 'labels': True, 'labelObj': True}"
+  },
+  {
+   "name": "390 A wp.html v2.2 · vc216 링크 유지",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.221.0', 'app': 'v1.221.0', 'push': 'v1.221.0', 'rev': '1.221.0', 'styles': ['styles.css?v=20261223-2'], 'labels': True, 'labelObj': True, 'twaName': '1.221.0', 'twaCode': 218, 'wpV22': True, 'wpApk': True, 'theme': 'th_def'}"
+  },
+  {
+   "name": "390 B 커뮤니티 첫 화면: 작성 말머리 자유만 aria-pressed=true · is-on",
+   "ok": true,
+   "detail": "{'tab': 'community', 'free': 'true', 'freeCls': True, 'onN': 1}"
+  },
+  {
+   "name": "390 B 말머리 클릭 후: 상태=용품 · aria-pressed·is-on 함께 한 개만",
+   "ok": true,
+   "detail": "{'state': '용품', 'tag': '용품', 'pressed': ['용품'], 'onN': 1, 'mismatch': 0, 'now': '용품'}"
+  },
+  {
+   "name": "390 B 피드 거르기 클릭 후: 용품만 aria-pressed=true · is-on · data-tag=용품",
+   "ok": true,
+   "detail": "{'tag': '용품', 'pressed': ['용품'], 'onN': 1, 'mismatch': 0, 'count': 8}"
+  },
+  {
+   "name": "390 B 커뮤니티 is-on·aria-pressed 불일치 0",
+   "ok": true,
+   "detail": "{'total': 68, 'bad': []}"
+  },
+  {
+   "name": "390 B 매칭 필터 줄 이름 = 급수·지역·종목·성별 (공통 라벨)",
+   "ok": true,
+   "detail": "['급수', '지역', '종목', '성별']"
+  },
+  {
+   "name": "390 B 매칭 급수 C조 클릭 후: 상태 · aria-pressed · is-on 하나만",
+   "ok": true,
+   "detail": "{'level': 'C조', 'pressed': ['C조'], 'onN': 1, 'mismatch': 0}"
+  },
+  {
+   "name": "390 B 매칭 is-on·aria-pressed 불일치 0",
+   "ok": true,
+   "detail": "{'total': 32, 'bad': []}"
+  },
+  {
+   "name": "390 C 참 13종 · 맨 끝 emerald_wing(그 앞 크림슨 윙)",
+   "ok": true,
+   "detail": "{'count': 13, 'last': 'emerald_wing', 'prev': 'crimson_wing'}"
+  },
+  {
+   "name": "390 C 에메랄드 윙 = #1e7f5c · #e9fff6 · 2❤ · rare · note",
+   "ok": true,
+   "detail": "{'name': '에메랄드 윙', 'color': '#1e7f5c', 'color2': '#e9fff6', 'heart': 2, 'rarity': 'rare', 'note': '에메랄드 메탈 태그에 화이트 깃털 날개'}"
+  },
+  {
+   "name": "390 C 2D SVG 에 태그·화이트 깃털·짙은 테두리",
+   "ok": true,
+   "detail": "{'tag': True, 'feather': True, 'edge': True}"
+  },
+  {
+   "name": "390 C 캔버스 에메랄드 픽셀 769px · 태그 687px · 깃 448px",
+   "ok": true,
+   "detail": "{'px': 769, 'tag': 687, 'feather': 448, 'total': 14644}"
+  },
+  {
+   "name": "390 C 공유 카드 참 = 에메랄드 윙 #1e7f5c",
+   "ok": true,
+   "detail": "{'name': '에메랄드 윙', 'color': '#1e7f5c'}"
+  },
+  {
+   "name": "390 C 웹 바탕화면 설정 = emerald_wing · #1e7f5c",
+   "ok": true,
+   "detail": "{'charm': 'emerald_wing', 'charmColor': '#1e7f5c'}"
+  },
+  {
+   "name": "390 C 파츠 103 + 바디 4 = 107품목 · 기존 106품목 보존",
+   "ok": true,
+   "detail": "{'parts': 103, 'total': 107, 'crimson': {'heart': 2, 'color': '#9e1f24'}}"
+  },
+  {
+   "name": "390 C SQL heart-rpc-v1.221-all.sql 107:107 일치 · emerald_wing 2❤",
+   "ok": true,
+   "detail": "{'sqlLen': 16928, 'header': True, 'hasEmerald': True, 'appN': 107, 'dbN': 107, 'bad': [], 'extra': [], 'javOk': True, 'artOk': True, 'scene107': True, 'sceneEmerald': True}"
+  },
+  {
+   "name": "390 C Java 두 벌 정의(팔레트·설정 목록·그리기) · TestRacketScene 107",
+   "ok": true,
+   "detail": "{'sqlLen': 16928, 'header': True, 'hasEmerald': True, 'appN': 107, 'dbN': 107, 'bad': [], 'extra': [], 'javOk': True, 'artOk': True, 'scene107': True, 'sceneEmerald': True}"
+  },
+  {
+   "name": "390 D 참 탭에 에메랄드 윙 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'found': True, 'text': '에메랄드 윙에메랄드 메탈 태그에 화이트 깃털 날개미리보기 ❤ 2레어', 'inView': True, 'pressed': 'false'}"
+  },
+  {
+   "name": "390 D 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'charm': 'emerald_wing', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "390 D 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 276.96875, 'width': 352, 'height': 240, 'w': 528, 'h': 360}"
+  },
+  {
+   "name": "390 D 3D 캡처 시점에도 에메랄드 윙 장착 상태",
+   "ok": true,
+   "detail": "{'charm': 'emerald_wing'}"
+  },
+  {
+   "name": "390 D 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "390 E 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 E 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.221.0",
+   "ok": true,
+   "detail": "bm-v1.221.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.221.0",
+   "ok": true,
+   "detail": "{'app': 'v1.221.0', 'push': 'v1.221.0', 'rev': '1.221.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261223-2 (CSS 무변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261223-2']"
+  },
+  {
+   "name": "320 A TWA 1.221.0(218) · labels.js 로드 · BM.labels",
+   "ok": true,
+   "detail": "{'twa': ['1.221.0', 218], 'labels': True, 'labelObj': True}"
+  },
+  {
+   "name": "320 A wp.html v2.2 · vc216 링크 유지",
+   "ok": true,
+   "detail": "{'sw': 'bm-v1.221.0', 'app': 'v1.221.0', 'push': 'v1.221.0', 'rev': '1.221.0', 'styles': ['styles.css?v=20261223-2'], 'labels': True, 'labelObj': True, 'twaName': '1.221.0', 'twaCode': 218, 'wpV22': True, 'wpApk': True, 'theme': 'th_def'}"
+  },
+  {
+   "name": "320 B 커뮤니티 첫 화면: 작성 말머리 자유만 aria-pressed=true · is-on",
+   "ok": true,
+   "detail": "{'tab': 'community', 'free': 'true', 'freeCls': True, 'onN': 1}"
+  },
+  {
+   "name": "320 B 말머리 클릭 후: 상태=용품 · aria-pressed·is-on 함께 한 개만",
+   "ok": true,
+   "detail": "{'state': '용품', 'tag': '용품', 'pressed': ['용품'], 'onN': 1, 'mismatch': 0, 'now': '용품'}"
+  },
+  {
+   "name": "320 B 피드 거르기 클릭 후: 용품만 aria-pressed=true · is-on · data-tag=용품",
+   "ok": true,
+   "detail": "{'tag': '용품', 'pressed': ['용품'], 'onN': 1, 'mismatch': 0, 'count': 8}"
+  },
+  {
+   "name": "320 B 커뮤니티 is-on·aria-pressed 불일치 0",
+   "ok": true,
+   "detail": "{'total': 68, 'bad': []}"
+  },
+  {
+   "name": "320 B 매칭 필터 줄 이름 = 급수·지역·종목·성별 (공통 라벨)",
+   "ok": true,
+   "detail": "['급수', '지역', '종목', '성별']"
+  },
+  {
+   "name": "320 B 매칭 급수 C조 클릭 후: 상태 · aria-pressed · is-on 하나만",
+   "ok": true,
+   "detail": "{'level': 'C조', 'pressed': ['C조'], 'onN': 1, 'mismatch': 0}"
+  },
+  {
+   "name": "320 B 매칭 is-on·aria-pressed 불일치 0",
+   "ok": true,
+   "detail": "{'total': 32, 'bad': []}"
+  },
+  {
+   "name": "320 C 참 13종 · 맨 끝 emerald_wing(그 앞 크림슨 윙)",
+   "ok": true,
+   "detail": "{'count': 13, 'last': 'emerald_wing', 'prev': 'crimson_wing'}"
+  },
+  {
+   "name": "320 C 에메랄드 윙 = #1e7f5c · #e9fff6 · 2❤ · rare · note",
+   "ok": true,
+   "detail": "{'name': '에메랄드 윙', 'color': '#1e7f5c', 'color2': '#e9fff6', 'heart': 2, 'rarity': 'rare', 'note': '에메랄드 메탈 태그에 화이트 깃털 날개'}"
+  },
+  {
+   "name": "320 C 2D SVG 에 태그·화이트 깃털·짙은 테두리",
+   "ok": true,
+   "detail": "{'tag': True, 'feather': True, 'edge': True}"
+  },
+  {
+   "name": "320 C 캔버스 에메랄드 픽셀 769px · 태그 687px · 깃 448px",
+   "ok": true,
+   "detail": "{'px': 769, 'tag': 687, 'feather': 448, 'total': 14644}"
+  },
+  {
+   "name": "320 C 공유 카드 참 = 에메랄드 윙 #1e7f5c",
+   "ok": true,
+   "detail": "{'name': '에메랄드 윙', 'color': '#1e7f5c'}"
+  },
+  {
+   "name": "320 C 웹 바탕화면 설정 = emerald_wing · #1e7f5c",
+   "ok": true,
+   "detail": "{'charm': 'emerald_wing', 'charmColor': '#1e7f5c'}"
+  },
+  {
+   "name": "320 C 파츠 103 + 바디 4 = 107품목 · 기존 106품목 보존",
+   "ok": true,
+   "detail": "{'parts': 103, 'total': 107, 'crimson': {'heart': 2, 'color': '#9e1f24'}}"
+  },
+  {
+   "name": "320 C SQL heart-rpc-v1.221-all.sql 107:107 일치 · emerald_wing 2❤",
+   "ok": true,
+   "detail": "{'sqlLen': 16928, 'header': True, 'hasEmerald': True, 'appN': 107, 'dbN': 107, 'bad': [], 'extra': [], 'javOk': True, 'artOk': True, 'scene107': True, 'sceneEmerald': True}"
+  },
+  {
+   "name": "320 C Java 두 벌 정의(팔레트·설정 목록·그리기) · TestRacketScene 107",
+   "ok": true,
+   "detail": "{'sqlLen': 16928, 'header': True, 'hasEmerald': True, 'appN': 107, 'dbN': 107, 'bad': [], 'extra': [], 'javOk': True, 'artOk': True, 'scene107': True, 'sceneEmerald': True}"
+  },
+  {
+   "name": "320 D 참 탭에 에메랄드 윙 칸이 화면 안에 선다",
+   "ok": true,
+   "detail": "{'found': True, 'text': '에메랄드 윙에메랄드 메탈 태그에 화이트 깃털 날개미리보기 ❤ 2레어', 'inView': True, 'pressed': 'false'}"
+  },
+  {
+   "name": "320 D 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'charm': 'emerald_wing', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "320 D 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 243.40625, 'width': 282, 'height': 240, 'w': 423, 'h': 360}"
+  },
+  {
+   "name": "320 D 3D 캡처 시점에도 에메랄드 윙 장착 상태",
+   "ok": true,
+   "detail": "{'charm': 'emerald_wing'}"
+  },
+  {
+   "name": "320 D 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320}"
+  },
+  {
+   "name": "320 E 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 E 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
