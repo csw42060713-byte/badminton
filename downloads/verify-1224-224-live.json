@@ -1,0 +1,340 @@
+{
+ "mode": "live",
+ "passed": 66,
+ "total": 66,
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.224.0",
+   "ok": true,
+   "detail": "bm-v1.224.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.224.0",
+   "ok": true,
+   "detail": "{'app': 'v1.224.0', 'push': 'v1.224.0', 'rev': '1.224.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261224-2 (CSS 변경 없음)",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-2']"
+  },
+  {
+   "name": "390 A TWA 1.224.0(221) · visibleItems 연결 · heart-rpc 107품목 그대로",
+   "ok": true,
+   "detail": "{'twa': ['1.224.0', 221], 'visibleFn': True, 'sql107': True}"
+  },
+  {
+   "name": "390 A 서비스워커 캐시가 bm-v1.224.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.224.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 D MY 빈 항목: 실제로 빈 항목만 [성별, 플레이 스타일] 로 잡힌다",
+   "ok": true,
+   "detail": "['성별', '플레이 스타일']"
+  },
+  {
+   "name": "390 D MY 안내: 실제 빈 항목 모두 나열 + 플레이 스타일 예시 괄호 · \" 등을 채우면\" 없음",
+   "ok": true,
+   "detail": "아직 비어 있는 매칭 항목: 성별 · 플레이 스타일(공격형·수비형 등) 채우기"
+  },
+  {
+   "name": "390 D MY 안내: [채우기] 바로가기 버튼",
+   "ok": true,
+   "detail": "채우기"
+  },
+  {
+   "name": "390 D 내 라켓 · 스트링: 교체일이 \"12/10 교체\" · \" 맴\" 없음",
+   "ok": true,
+   "detail": "🏸 내 라켓 · 스트링D+14아스트록스 88D메인BG80 · 26 lbs12/10 교체 · 교체까지 46일 남았어요교체 주기 60일오늘 갈았어요+ 라켓 한 자루 더수정🎨 꾸미기"
+  },
+  {
+   "name": "390 D 🎨 단추: 보이는 라벨 \"꾸미기\" + 읽어 주는 이름",
+   "ok": true,
+   "detail": "['🎨 꾸미기', '라켓 꾸미기 · 내 커스텀 라켓 색과 참 바꾸기']"
+  },
+  {
+   "name": "390 D MY 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 D [채우기] → 프로필 꾸미기 시트(빈 항목 카드)가 열린다",
+   "ok": true,
+   "detail": "{'title': '프로필 꾸미기', 'fill': True, 'fillText': '🎯성별 · 플레이 스타일을 채우면 매칭이 더 잘 맞춰져요.성별남성여성비공개플레이 스타일공격형수비형네트 앞올라운드고른 값은 아래 저장을 누르면 프로필과 매칭에 함께 적용돼요.'}"
+  },
+  {
+   "name": "390 D 성별·스타일까지 저장하면 빈 항목 안내가 사라진다",
+   "ok": true,
+   "detail": "[[], None]"
+  },
+  {
+   "name": "390 B① 참 탭 처음: 6종 접힘 · [참 12종 모두 보기 · 6종 더 보기 ▾] · aria-expanded=false",
+   "ok": true,
+   "detail": "[6, '참 12종 모두 보기 · 6종 더 보기 ▾', 'false']"
+  },
+  {
+   "name": "390 B① 참 탭 등급 칩: 전체12 포함(접힘 전에도 참 12칸 기준)",
+   "ok": true,
+   "detail": "['전체12', '일반1', '레어6', '에픽3', '레전드2']"
+  },
+  {
+   "name": "390 B 참 탭 접힘 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B① 참 탭 펼침: 12칸 · emerald_wing 칸 없음 · 에메랄드 윙(wing_tag) 한 칸",
+   "ok": true,
+   "detail": "[('none', '없음무료일반'), ('medal', '체전 메달미리보기 ❤ 3에픽'), ('attend30', '30일 출석미리보기 ❤ 2레어'), ('streak', '연속 7일미리보기 ❤ 2레어'), ('ace', '에이스♥ 2개 부족레전드⚡ 광'), ('pearl', '심해 진주물빛으로 빛나는 진주'), ('comet', '프리즘 코멧프리즘 결정이 달린'), ('goldshuttle', '골드 셔틀 참손잡이 끝에서 흔'), ('bolt_tag', '번개 태그골드 메탈 태그에 라'), ('wing_tag', '에메랄드 윙에메랄드 메탈 태그'), ('cobalt_wing', '코발트 윙코발트 메탈 태그에 '), ('crimson_wing', '크림슨 윙크림슨 메탈 태그에 ')]"
+  },
+  {
+   "name": "390 B① wing_tag 보유자: 그 한 칸이 보유 · 입고 있음 · 미리보기 ❤ 2 아님",
+   "ok": true,
+   "detail": "에메랄드 윙에메랄드 메탈 태그에 화이트 깃털 날개보유레어"
+  },
+  {
+   "name": "390 B① 윙 참은 wing_tag·cobalt·crimson 3칸 그대로 · [참 접기 · 6종만 보기 ▴]",
+   "ok": true,
+   "detail": "[['cobalt_wing', 'crimson_wing', 'wing_tag'], '참 접기 · 6종만 보기 ▴']"
+  },
+  {
+   "name": "390 B 참 탭 펼침 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B① 보유한 에메랄드 윙 칸 클릭: 하트 그대로 · 구매 토스트 없음",
+   "ok": true,
+   "detail": "[3, 3, '라켓 색을 바꿨어요']"
+  },
+  {
+   "name": "390 C 웹에서 클릭 → \"📱 폰 바탕화면 설정\" 설치 안내 시트가 열린다",
+   "ok": true,
+   "detail": "📱 폰 바탕화면 설정"
+  },
+  {
+   "name": "390 C 시트의 「⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기」 링크 = APK_URL · 새 창",
+   "ok": true,
+   "detail": "['https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk', '⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기']"
+  },
+  {
+   "name": "390 C 시트의 「바탕화면 설정 안내 페이지 열기」 = wp.html",
+   "ok": true,
+   "detail": "['wp.html', 'https://csw42060713-byte.github.io/badminton/wp.html']"
+  },
+  {
+   "name": "390 C 안내 시트가 솔직하게 설명(안드로이드 통합 앱 · 라이브 배경화면 · 다시 누르기)",
+   "ok": true,
+   "detail": "📱 폰 바탕화면은 안드로이드 셔틀릭스 통합 앱에서 움직이는 라이브 배경화면으로 쓸 수 있어요. 지금 고른 라켓 색과 터치 동작이 그대로 넘어가요.1. 아래 ⬇️ 셔틀릭스 통합 앱을 받아 설치해요.2. 같은 폰에서 이 화면의 📱 폰 바탕화면으로 설정하기를 다시 눌러요.⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기바탕화면 설정 안내 페이지 열기앱이 열리지 않으면 안내 페이지의 📋 라켓 코"
+  },
+  {
+   "name": "390 C 빨간 오류 토스트 없음(시트가 안내)",
+   "ok": true,
+   "detail": "[True, '라켓 색을 바꿨어요']"
+  },
+  {
+   "name": "390 C 시트에 \"🏸 라켓 꾸미기로 돌아가기\"",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "390 C 안내 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 C 돌아가기 → 🏸 내 커스텀 라켓 시트로 복귀",
+   "ok": true,
+   "detail": "🏸 내 커스텀 라켓"
+  },
+  {
+   "name": "390 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.224.0",
+   "ok": true,
+   "detail": "bm-v1.224.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.224.0",
+   "ok": true,
+   "detail": "{'app': 'v1.224.0', 'push': 'v1.224.0', 'rev': '1.224.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261224-2 (CSS 변경 없음)",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-2']"
+  },
+  {
+   "name": "320 A TWA 1.224.0(221) · visibleItems 연결 · heart-rpc 107품목 그대로",
+   "ok": true,
+   "detail": "{'twa': ['1.224.0', 221], 'visibleFn': True, 'sql107': True}"
+  },
+  {
+   "name": "320 A 서비스워커 캐시가 bm-v1.224.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.224.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 D MY 빈 항목: 실제로 빈 항목만 [성별, 플레이 스타일] 로 잡힌다",
+   "ok": true,
+   "detail": "['성별', '플레이 스타일']"
+  },
+  {
+   "name": "320 D MY 안내: 실제 빈 항목 모두 나열 + 플레이 스타일 예시 괄호 · \" 등을 채우면\" 없음",
+   "ok": true,
+   "detail": "아직 비어 있는 매칭 항목: 성별 · 플레이 스타일(공격형·수비형 등) 채우기"
+  },
+  {
+   "name": "320 D MY 안내: [채우기] 바로가기 버튼",
+   "ok": true,
+   "detail": "채우기"
+  },
+  {
+   "name": "320 D 내 라켓 · 스트링: 교체일이 \"12/10 교체\" · \" 맴\" 없음",
+   "ok": true,
+   "detail": "🏸 내 라켓 · 스트링D+14아스트록스 88D메인BG80 · 26 lbs12/10 교체 · 교체까지 46일 남았어요교체 주기 60일오늘 갈았어요+ 라켓 한 자루 더수정🎨 꾸미기"
+  },
+  {
+   "name": "320 D 🎨 단추: 보이는 라벨 \"꾸미기\" + 읽어 주는 이름",
+   "ok": true,
+   "detail": "['🎨 꾸미기', '라켓 꾸미기 · 내 커스텀 라켓 색과 참 바꾸기']"
+  },
+  {
+   "name": "320 D MY 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 D [채우기] → 프로필 꾸미기 시트(빈 항목 카드)가 열린다",
+   "ok": true,
+   "detail": "{'title': '프로필 꾸미기', 'fill': True, 'fillText': '🎯성별 · 플레이 스타일을 채우면 매칭이 더 잘 맞춰져요.성별남성여성비공개플레이 스타일공격형수비형네트 앞올라운드고른 값은 아래 저장을 누르면 프로필과 매칭에 함께 적용돼요.'}"
+  },
+  {
+   "name": "320 D 성별·스타일까지 저장하면 빈 항목 안내가 사라진다",
+   "ok": true,
+   "detail": "[[], None]"
+  },
+  {
+   "name": "320 B① 참 탭 처음: 6종 접힘 · [참 12종 모두 보기 · 6종 더 보기 ▾] · aria-expanded=false",
+   "ok": true,
+   "detail": "[6, '참 12종 모두 보기 · 6종 더 보기 ▾', 'false']"
+  },
+  {
+   "name": "320 B① 참 탭 등급 칩: 전체12 포함(접힘 전에도 참 12칸 기준)",
+   "ok": true,
+   "detail": "['전체12', '일반1', '레어6', '에픽3', '레전드2']"
+  },
+  {
+   "name": "320 B 참 탭 접힘 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B① 참 탭 펼침: 12칸 · emerald_wing 칸 없음 · 에메랄드 윙(wing_tag) 한 칸",
+   "ok": true,
+   "detail": "[('none', '없음무료일반'), ('medal', '체전 메달미리보기 ❤ 3에픽'), ('attend30', '30일 출석미리보기 ❤ 2레어'), ('streak', '연속 7일미리보기 ❤ 2레어'), ('ace', '에이스♥ 2개 부족레전드⚡ 광'), ('pearl', '심해 진주물빛으로 빛나는 진주'), ('comet', '프리즘 코멧프리즘 결정이 달린'), ('goldshuttle', '골드 셔틀 참손잡이 끝에서 흔'), ('bolt_tag', '번개 태그골드 메탈 태그에 라'), ('wing_tag', '에메랄드 윙에메랄드 메탈 태그'), ('cobalt_wing', '코발트 윙코발트 메탈 태그에 '), ('crimson_wing', '크림슨 윙크림슨 메탈 태그에 ')]"
+  },
+  {
+   "name": "320 B① wing_tag 보유자: 그 한 칸이 보유 · 입고 있음 · 미리보기 ❤ 2 아님",
+   "ok": true,
+   "detail": "에메랄드 윙에메랄드 메탈 태그에 화이트 깃털 날개보유레어"
+  },
+  {
+   "name": "320 B① 윙 참은 wing_tag·cobalt·crimson 3칸 그대로 · [참 접기 · 6종만 보기 ▴]",
+   "ok": true,
+   "detail": "[['cobalt_wing', 'crimson_wing', 'wing_tag'], '참 접기 · 6종만 보기 ▴']"
+  },
+  {
+   "name": "320 B 참 탭 펼침 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B① 보유한 에메랄드 윙 칸 클릭: 하트 그대로 · 구매 토스트 없음",
+   "ok": true,
+   "detail": "[3, 3, '라켓 색을 바꿨어요']"
+  },
+  {
+   "name": "320 C 웹에서 클릭 → \"📱 폰 바탕화면 설정\" 설치 안내 시트가 열린다",
+   "ok": true,
+   "detail": "📱 폰 바탕화면 설정"
+  },
+  {
+   "name": "320 C 시트의 「⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기」 링크 = APK_URL · 새 창",
+   "ok": true,
+   "detail": "['https://drive.google.com/file/d/1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL/view?usp=drivesdk', '⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기']"
+  },
+  {
+   "name": "320 C 시트의 「바탕화면 설정 안내 페이지 열기」 = wp.html",
+   "ok": true,
+   "detail": "['wp.html', 'https://csw42060713-byte.github.io/badminton/wp.html']"
+  },
+  {
+   "name": "320 C 안내 시트가 솔직하게 설명(안드로이드 통합 앱 · 라이브 배경화면 · 다시 누르기)",
+   "ok": true,
+   "detail": "📱 폰 바탕화면은 안드로이드 셔틀릭스 통합 앱에서 움직이는 라이브 배경화면으로 쓸 수 있어요. 지금 고른 라켓 색과 터치 동작이 그대로 넘어가요.1. 아래 ⬇️ 셔틀릭스 통합 앱을 받아 설치해요.2. 같은 폰에서 이 화면의 📱 폰 바탕화면으로 설정하기를 다시 눌러요.⬇️ 셔틀릭스 통합 앱(v2.2 · vc216) 받기바탕화면 설정 안내 페이지 열기앱이 열리지 않으면 안내 페이지의 📋 라켓 코"
+  },
+  {
+   "name": "320 C 빨간 오류 토스트 없음(시트가 안내)",
+   "ok": true,
+   "detail": "[True, '라켓 색을 바꿨어요']"
+  },
+  {
+   "name": "320 C 시트에 \"🏸 라켓 꾸미기로 돌아가기\"",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "320 C 안내 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 C 돌아가기 → 🏸 내 커스텀 라켓 시트로 복귀",
+   "ok": true,
+   "detail": "🏸 내 커스텀 라켓"
+  },
+  {
+   "name": "320 E CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "emerald_wing 보유자: 펼쳐도 12칸 · 한 칸(wing_tag)이 보유 · 입고 있음",
+   "ok": true,
+   "detail": "[('wing_tag', '에메랄드 윙에메랄드 메탈 태그에 화이트 깃털', True)]"
+  },
+  {
+   "name": "미보유자: 펼쳐도 12칸 · 에메랄드 윙 한 칸 잠김 · 미리보기 ❤ 2",
+   "ok": true,
+   "detail": "에메랄드 윙에메랄드 메탈 태그에 화이트 깃털 날개미리보기 ❤ 2레어"
+  },
+  {
+   "name": "wp.html: 통합 앱 받기 링크·라켓 코드 복사 안내가 실제 파일에 있다",
+   "ok": true,
+   "detail": "https://csw42060713-byte.github.io/badminton/wp.html?x=224"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "CSP 위반 0 (전체)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "console_errors": [],
+ "page_errors": [],
+ "csp_errors": []
+}
