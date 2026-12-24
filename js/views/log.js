@@ -3128,10 +3128,12 @@
     return !!land;
   }
 
-  /* 두 카드의 자리 — 가로는 내 팀(왼쪽), 세로는 상대(위). 코트 교대는 그 자리를 바꿉니다 */
+  /* 두 카드의 자리 — 방향과 상관없이 내 팀이 먼저(가로=왼쪽 · 세로=위), 상대가 다음.
+   *  2026-12-23 아침 점검 ① — 예전에는 세로가 상대(위)·내 팀(아래)이라 방향을 바꾸면
+   *  ⇄ 코트 교대를 누르지 않아도 두 팀 자리가 뒤바뀌었습니다. 이제 순서는 코트 교대만
+   *  바꿉니다(교대=false: 내 팀 → 상대 / 교대=true: 상대 → 내 팀). */
   function sbOrder(land, swap) {
-    if (land) return swap ? ['b', 'a'] : ['a', 'b'];
-    return swap ? ['a', 'b'] : ['b', 'a'];
+    return swap ? ['b', 'a'] : ['a', 'b'];
   }
 
   /* 설정 한 줄 — 지금 설정을 보여 주고, 누르면 설정 패널을 여닫는 유일한 토글입니다.
@@ -3185,17 +3187,18 @@
     var picker = typeof opts.picker === 'string' ? opts.picker : sbPicker;
     var cands = opts.cands || {};
     var fold = typeof opts.fold === 'boolean' ? opts.fold : sbIsFold(land);
-    /* 세로: 상대(위) → 내 팀(아래) / 가로: 내 팀(왼쪽) → 상대(오른쪽). 코트 교대는 그 자리를 바꿉니다 */
+    /* 가로: 내 팀(왼쪽) → 상대(오른쪽) / 세로: 내 팀(위) → 상대(아래). 코트 교대는 그 자리를 바꿉니다 */
     var order = sbOrder(land, swap);
     var cards = sbCard(st, order[0], land) + sbCard(st, order[1], land);
-    var rotLabel = land ? '세로 보기' : '가로 보기';
+    /* 2026-12-23 아침 점검 ② — 버튼에는 지금 상태가 아니라 누르면 될 모습을 적습니다 */
+    var rotLabel = land ? '세로로 보기' : '가로로 보기';
     var mode = (SB.target ? SB.target(st) : Number(st.mode) || 21);
     return '<div class="sb sb--full' + (land ? ' is-land' : '') + (fold ? ' is-fold' : '') + '" data-sb data-sb-view="' + (land ? 'land' : 'port') + '">' +
       '<header class="sbfull__hdr">' +
         '<button type="button" class="iconbtn sbfull__x" data-sb-close aria-label="점수판 닫기">' + UI.icon('close') + '</button>' +
         '<div class="sbfull__t"><b>코트 점수판</b>' +
           '<span data-sb-sub>' + U.esc(sbSubText(st)) + '</span></div>' +
-        '<button type="button" class="sbfull__rot" data-sb-rotate aria-pressed="' + (land ? 'true' : 'false') + '"' +
+        '<button type="button" class="sbfull__rot' + (land ? ' is-on' : '') + '" data-sb-rotate' +
           ' aria-label="' + U.esc(rotLabel) + '" title="' + U.esc(rotLabel) + '">' +
           UI.icon('rotate') + '<span>' + U.esc(rotLabel) + '</span></button>' +
         '<span class="sbfull__set" data-sb-set aria-label="세트 스코어 ' + U.esc(ss.text) + '">' + U.esc(ss.text) + '</span>' +
@@ -3329,8 +3332,8 @@
       paintFold(host, sbIsFold(land));
       var rot = host.querySelector('[data-sb-rotate]');
       if (rot) {
-        var label = land ? '세로 보기' : '가로 보기';
-        rot.setAttribute('aria-pressed', land ? 'true' : 'false');
+        var label = land ? '세로로 보기' : '가로로 보기';
+        rot.classList.toggle('is-on', land);
         rot.setAttribute('aria-label', label);
         rot.setAttribute('title', label);
         var tx = rot.querySelector('span');
@@ -3648,7 +3651,7 @@
         paintFold(foldHost, sbIsFold(foldLand));
         return;
       }
-      /* 가로 보기 ↔ 세로 보기 — 회전 잠금을 켜 둔 기기도 CSS 로 가로를 만듭니다 */
+      /* 가로 ↔ 세로 보기 — 회전 잠금을 켜 둔 기기도 CSS 로 가로를 만듭니다 */
       if (ev.target.closest('[data-sb-rotate]')) {
         ev.preventDefault();
         var toLand = !sbIsLand();

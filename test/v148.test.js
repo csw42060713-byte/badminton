@@ -361,7 +361,7 @@
    * 5. 코트 점수판 가로 보기
    * ========================================================= */
 
-  test('v1.48 가로: 가로는 내 팀(왼쪽)·상대(오른쪽), 세로는 지금 그대로', function () {
+  test('v1.48 가로: 가로는 내 팀(왼쪽)·상대(오른쪽), 세로도 내 팀(위)·상대(아래)', function () {
     var SB = BM.scoreboard;
     var st = SB.create({ mode: 21, type: '복식' });
 
@@ -370,7 +370,7 @@
     includes(land, 'data-sb-view="land"', '가로 표시');
     includes(land, 'is-land', '가로 클래스');
     includes(land, 'data-sb-rotate', '가로/세로 보기 버튼');
-    includes(land, '세로 보기', '가로일 때 버튼 글자');
+    includes(land, '세로로 보기', '가로일 때 버튼 글자');
     ok(land.indexOf('data-sb-point="a"') < land.indexOf('data-sb-point="b"'), '내 팀이 왼쪽(먼저)');
 
     var swapped = BM.views.log.scoreboardHtml(st, { land: true, swap: true });
@@ -378,8 +378,9 @@
 
     var port = BM.views.log.scoreboardHtml(st, { land: false, swap: false });
     includes(port, 'data-sb-view="port"', '세로 표시');
-    includes(port, '가로 보기', '세로일 때 버튼 글자');
-    ok(port.indexOf('data-sb-point="b"') < port.indexOf('data-sb-point="a"'), '세로는 상대가 위');
+    includes(port, '가로로 보기', '세로일 때 버튼 글자');
+    /* 2026-12-23 아침 점검 ① — 세로도 내 팀이 먼저(위). 방향을 바꿔도 순서가 그대로다 */
+    ok(port.indexOf('data-sb-point="a"') < port.indexOf('data-sb-point="b"'), '세로는 내 팀이 위');
   });
 
   test('v1.48 가로: 점수·되돌리기·세트 초기화·다음 세트가 가로에서도 그대로다', function () {
@@ -432,11 +433,11 @@
 
   test('v1.48 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.221.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시');
-    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.221.0"', 'TWA 버전');
-    includes(readRoot('twa-manifest.json'), '"appVersionCode": 218', '앱 버전 코드');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.222.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.222.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261224-1', '스타일 캐시');
+    includes(readRoot('twa-manifest.json'), '"appVersionName": "1.222.0"', 'TWA 버전');
+    includes(readRoot('twa-manifest.json'), '"appVersionCode": 219', '앱 버전 코드');
   });
 
   test('v1.48 배선: 새 파일 없이 기존 파일만 바뀐다 (서비스워커·테스트 목록)', function () {

@@ -116,16 +116,17 @@
     includes(html, '2점 차', '규칙 안내');
   });
 
-  test('v1.44 화면: 카드 전체가 +1 버튼이고, 기본은 상대가 위·내 팀이 아래다', function () {
+  test('v1.44 화면: 카드 전체가 +1 버튼이고, 기본은 내 팀이 위·상대가 아래다', function () {
     var html = BM.views.log.scoreboardHtml(SB().create());
     eq((html.match(/data-sb-point=/g) || []).length, 2, '+1 카드 두 장');
     includes(html, 'class="sb__btn sb__side sb__card sb__btn--a"', '내 팀 카드가 큰 버튼');
     includes(html, 'sb__card', '카드 클래스');
     includes(html, '1점', '카드 안 +1 안내');
-    ok(html.indexOf('data-sb-point="b"') < html.indexOf('data-sb-point="a"'), '기본: 상대가 위');
+    /* 2026-12-23 아침 점검 ① — 기본 순서는 내 팀 → 상대 팀, 코트 교대를 누르면 바뀝니다 */
+    ok(html.indexOf('data-sb-point="a"') < html.indexOf('data-sb-point="b"'), '기본: 내 팀이 위');
 
     var swapped = BM.views.log.scoreboardHtml(SB().create(), { swap: true });
-    ok(swapped.indexOf('data-sb-point="a"') < swapped.indexOf('data-sb-point="b"'), '코트 교대: 내 팀이 위');
+    ok(swapped.indexOf('data-sb-point="b"') < swapped.indexOf('data-sb-point="a"'), '코트 교대: 상대가 위');
     includes(swapped, 'aria-pressed="true"', '교대 상태 표시');
   });
 
@@ -291,13 +292,13 @@
    * ========================================================= */
   test('v1.44 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.221.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.221.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261223-2', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.222.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.222.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261224-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.221.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.221.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 218, 'TWA 버전 코드 유지');
+    eq(twa.appVersionName, '1.222.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.222.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 219, 'TWA 버전 코드 유지');
     includes(readRoot('index.html'), 'js/scoreboard.js', '점수판 스크립트 유지');
     includes(readRoot('sw.js'), "'./js/gyms.js'", '체육관 모듈 캐시 유지');
     includes(readRoot('index.html'), 'js/vendor/leaflet/leaflet.js', '지도 라이브러리 유지');

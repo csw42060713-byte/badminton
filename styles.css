@@ -6705,7 +6705,9 @@ body {
   touch-action: manipulation;
 }
 .sbfull__rot .ico { width: 14px; height: 14px; color: var(--accent); }
-.sbfull__rot[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+/* 2026-12-23 아침 점검 ② — 버튼 글자가 늘 '누르면 될 모습'(가로로 보기 / 세로로 보기)이라
+ *  지금 가로 보기로 켜져 있다는 표시는 aria-pressed 대신 is-on 클래스로 줍니다. */
+.sbfull__rot.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
 .sbfull__rot:active { transform: scale(0.96); }
 
 /* 코트 점수판 — 설정 토글 한 줄 (2026-12-08 저녁 점검)

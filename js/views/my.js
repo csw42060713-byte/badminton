@@ -500,7 +500,7 @@
   /* 영구 하트 부스트가 실제로 올려 주는 것 — 출석·광고 두 가지뿐입니다 (12-03)
    *  · 해금해도 프로필 프레임·배경·아이콘·배지·라켓 파츠는 열리지 않습니다(각각 따로 엽니다).
    *  · 숫자는 규칙값(HEART_RULES)에서 계산해 문구가 규칙과 어긋나지 않게 합니다:
-   *    출석 1→2 · 광고 1→2 · 하루 최대 +6(출석 1회 + 광고 5회). */
+   *    출석 1→2 · 광고 1→2 · 하루 최대 +12(출석 2 + 광고 2×5) — 2026-12-23 아침 점검 ③. */
   function boostPerks(hearts) {
     var g = L.boostGain(hearts);
     return '<span class="boostline__perks">' +
@@ -562,7 +562,7 @@
             need: price,
             intro: function (s) {
               return '<p class="sheet__text">영구 하트 부스트 — <b>하트 ' + price +
-                '개</b>로 한 번 열면 계속 써요. ' + U.esc(L.boostGainText(hearts)) + '를 더 받아요. ' +
+                '개</b>로 한 번 열면 계속 써요. ' + U.esc(L.boostGainText(hearts)) + '까지 받아요. ' +
                 '지금 <b>' + s.balance + '개</b> 있어요.' +
                 (s.balance < price ? ' <span class="warn">' + (price - s.balance) + '개 부족</span>' : '') +
                 '<br><small class="hint">프레임·배지 같은 다른 꾸미기는 이 해금에 포함되지 않아요.</small></p>';
