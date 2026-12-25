@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1225-0900.test.js — bm-v1.227.0 (2026-12-25 아침 · 09:00 정기 코드 수정)
+ * test/ux1225-0900.test.js — bm-v1.228.0 (2026-12-25 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) Day 36 코딩 팁 — 고유 ID · 중복 방지(Deduplication & Unique Key) 자동 테스트 가드
@@ -12,7 +12,7 @@
  *        파츠 104 + 바디 4 = 108품목(에메랄드 세트), supabase/heart-rpc-v1.226-all.sql 도 108품목과 1:1.
  *     3) 보존 — bm-v1.225.0 AI 2종 · v1.224.0 에메랄드 윙 중복 방지 · v1.221.0 공통 라벨 표 ·
  *        v1.220.0 통합 APK vc216 연결 · Day 34 명암 대비 · 기존 107품목 가격과 속성.
- *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 유지 · TWA 1.227.0/223 · README · 테스트 목록)
+ *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 유지 · TWA 1.228.0/223 · README · 테스트 목록)
  *     5) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -243,7 +243,7 @@
     var list = RC.itemsOf('grip');
     eq(list.length, 23, '그립 23종');
     var it = list[list.length - 1];
-    eq(it.id, 'emerald_towel', '맨 끝은 bm-v1.227.0 에메랄드 타월');
+    eq(it.id, 'emerald_towel', '맨 끝은 bm-v1.228.0 에메랄드 타월');
     eq(list[list.length - 2].id, 'crimson_towel', '그 앞은 크림슨 타월');
     eq(list[list.length - 3].id, 'cobalt_towel', '그 앞은 코발트 타월');
     eq(it.name, '에메랄드 타월', '이름');
@@ -305,7 +305,7 @@
     var r3 = readRoot('js/racket3d.js');
     includes(r3, 'if (weave === \'towel\') return towelTexture();', '타월 결 가지');
     includes(r3, '에메랄드 타월(emerald_towel)', '3D 타월 가지 주석');
-    includes(r3, "var REV = '1.227.0'", '3D 모듈 버전');
+    includes(r3, "var REV = '1.228.0'", '3D 모듈 버전');
     var rc = readRoot('js/racketcustom.js');
     includes(rc, "var matte = weave === 'towel';", '소프트웨어 3D 타월 결');
     includes(rc, "{ id: 'emerald_towel', name: '에메랄드 타월', color: '#17684a', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 에메랄드 타월 오버그립' }", '파츠 정의');
@@ -357,19 +357,19 @@
     includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시 유지');
   });
 
-  test('12-25 09시 버전: sw · app · push · 3D REV · 스타일 캐시 유지 · TWA 1.227.0(224) · README · 테스트 목록', function () {
+  test('12-25 09시 버전: sw · app · push · 3D REV · 스타일 캐시 유지 · TWA 1.228.0(225) · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.227.0'", 'sw.js');
-    includes(readRoot('sw.js'), 'bm-v1.227.0 (2026-12-25', 'sw 변경 기록');
-    includes(readRoot('app.js'), "version: 'v1.227.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.227.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.227.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
+    includes(readRoot('sw.js'), 'bm-v1.228.0 (2026-12-25', 'sw 변경 기록');
+    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D 모듈');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.227.0', 'TWA 버전');
-    eq(twa.appVersionCode, 224, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.227.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.227.0', 'README');
+    eq(twa.appVersionName, '1.228.0', 'TWA 버전');
+    eq(twa.appVersionCode, 225, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.228.0', 'README');
     includes(readRoot('README.md'), 'emerald_towel', 'README 새 그립 기록');
     includes(readRoot('test/run.js'), "'test/ux1225-0900.test.js'", '테스트 목록');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.225.0'", '이전 버전 VERSION 없음');

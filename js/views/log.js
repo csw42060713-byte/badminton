@@ -718,6 +718,9 @@
     /* 손목·TFCC 보호 / 드롭샷·리버스 슬라이스 위장 — bm-v1.225.0 카드. 네트 플레이 바로 뒤 */
     addCard('손목·TFCC', wristTfccBlock(an && an.wristTfcc), an && an.wristTfcc);
     addCard('드롭샷 위장', dropShotDisguiseBlock(an && an.dropShotDisguise), an && an.dropShotDisguise);
+    /* 발바닥·족저근막 보호 / 복식 로테이션 전환 — bm-v1.228.0 카드. 드롭샷 위장 바로 뒤 */
+    addCard('족저근막', plantarFasciaBlock(an && an.plantarFascia), an && an.plantarFascia);
+    addCard('복식 로테이션', doublesRotationBlock(an && an.doublesRotation), an && an.doublesRotation);
 
     /* 2026-12-18 18:00 점검(팔꿈치 통증 날 두 카드가 맨 아래) → 2026-12-20 18:00 점검에서
      * 오늘 통증 카드(why[0]이 '오늘 …')가 있는 날은 오늘 고른 약점 이름이 제목인 카드까지 함께 앞으로 올립니다.
@@ -1973,6 +1976,81 @@
       '</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
       '<div class="fold__body">' +
       (g.guardLine ? '<p class="planbox__v" data-drop-shot-disguise-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(g.tierLabel || '') + ' · ' + U.esc(g.disciplineLabel || '') +
+        ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
+  }
+
+  /* 발바닥·족저근막 보호 & 발 아치·내재근 강화 (bm-v1.228.0)
+   *   prevent — 4단계 예방 루틴(약 10분): 부하 조절 → 단족근(Short Foot)·발가락 들기 → 카프레이즈 → 마사지볼·종아리/발바닥 스트레칭.
+   *   detail — 발바닥·족저·족저근막·아치·뒤꿈치·아침 첫발·아침 첫 걸음 키워드 상세 루틴(약 12분).
+   *   pain(guarded) — 점프 스매시·깊은 런지·연속 스플릿 스텝 제외, 마사지볼·가벼운 단족근·스트레칭(약 8분).
+   *   acute(guarded) — 욱신거림·붓기·보행 파행 → 오늘 훈련 중단·냉찜질·정형외과 진료.
+   *   컨디션 4 이하도 guarded — 가벼운 단족근·마사지볼·스트레칭(강도 60%). */
+  function plantarFasciaBlock(g) {
+    if (!g || !g.on) return '';
+    var steps = (g.steps || []).map(function (x, i) {
+      return '<li><b>' + (i + 1) + '. ' + U.esc(x.name) + '</b> — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var cue = (g.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var nStep = (g.steps || []).length;
+    var head = g.guarded
+      ? (g.level === 'acute' ? '급성 족저근막 보호' : (g.level === 'pain' ? '통증 — 가벼운 단족근·마사지볼' : '가드 — 가벼운 단족근·스트레칭'))
+      : (g.level === 'detail' ? '상세 안내' : '4단계 예방 루틴');
+    var sub = g.guarded
+      ? (g.level === 'acute' ? '오늘 훈련 중단 · 정형외과 진료' : '점프 스매시·깊은 런지·연속 스플릿 스텝 제외')
+      : (g.level === 'detail' ? '4주 단족근·아치 → 4주 카프레이즈·스트레칭 · 상세' : '4주 단족근·아치 → 4주 카프레이즈·스트레칭 · 약 10분');
+    var listTitle = g.guarded ? '지금 이렇게' : (g.level === 'detail' ? '상세 루틴' : '예방 루틴');
+    return '<div class="planbox mt8" data-plantar-fascia="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-plantar-fascia-guard="on"' : '') +
+      ' data-plantar-fascia-tier="' + U.esc(g.tier || '') + '">' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-plantar-fascia-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="plantar-fascia">' +
+      '<summary class="fold__sum"><span>' + head + ' <small>' + sub +
+      (g.tierLabel ? ' · ' + U.esc(g.tierLabel) : '') + (nStep ? ' · 단계 ' + nStep + '개' : '') +
+      '</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-plantar-fascia-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (steps ? '<p class="planbox__t mt8">' + listTitle + '</p><ul class="bullets">' + steps + '</ul>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
+  }
+
+  /* 복식 로테이션 · 공수 전환 & 전·후위 포지셔닝 (bm-v1.228.0)
+   *   급수 3단계(초심·D조 / C조·B조 / A조~자강·선수부) × 단식/복식.
+   *   약점·메모·훈련계획에 복식·로테이션·사이드바이사이드·전위·후위·파트너·전후진·공수 전환 → weak/note/plan,
+   *   없어도 base 기본 접힘 카드. 하향 샷→전·후위 공격 대형, 상향 샷→좌·우 수비 대형, 직선 이동 경로,
+   *   서브·리시브 전술(숏 서브 중심 + 기습 롱 서브).
+   *   컨디션 4 이하·무릎·발목·아킬레스건·발바닥·허리 통증이면 제자리 대형 확인(강도 60%). */
+  function doublesRotationBlock(g) {
+    if (!g || !g.on) return '';
+    var cue = (g.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (g.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (g.drills || []).length;
+    var head = g.guarded ? '가드 — 제자리 대형 확인 60%'
+      : (g.level === 'base' ? '복식 로테이션 · 공수 전환 기본' : '공수 전환 & 전·후위 포지셔닝');
+    return '<div class="planbox mt8" data-doubles-rotation="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-doubles-rotation-guard="on"' : '') +
+      ' data-doubles-rotation-mode="' + U.esc(g.mode || '') + '"' +
+      ' data-doubles-rotation-tier="' + U.esc(g.tier || '') + '">' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-doubles-rotation-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="doubles-rotation">' +
+      '<summary class="fold__sum"><span>' + head + ' <small>' + U.esc(g.tierLabel || '') +
+      (g.disciplineLabel ? ' · ' + U.esc(g.disciplineLabel) : '') + (nDrill ? ' · 드릴 ' + nDrill + '개' : '') +
+      '</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-doubles-rotation-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
       (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
       (drills ? '<p class="planbox__t mt8">' + U.esc(g.tierLabel || '') + ' · ' + U.esc(g.disciplineLabel || '') +
         ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +

@@ -87,15 +87,15 @@
 
   test('v1.140 버전: sw · app · push · racket3d · 스타일 캐시 · TWA · README', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.227.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.227.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.227.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.227.0'", 'racket3d REV');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", 'racket3d REV');
     includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.227.0', 'TWA 이름');
-    eq(twa.appVersion, '1.227.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 224, 'TWA 코드');
+    eq(twa.appVersionName, '1.228.0', 'TWA 이름');
+    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 225, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -7932,6 +7932,722 @@
       stats: DROP_SHOT_DISGUISE_STATS
     };
   }
+  /* ---------- 발바닥·족저근막 보호 & 발 아치·내재근 강화 — 급수 3단계 (bm-v1.228.0) ----------
+   * [HUF16] Huffer, Hing, Newton & Clair (2016), Physical Therapy in Sport
+   *   (DOI: 10.1016/j.ptsp.2016.08.008 · PMID: 27692740) — 체계적 문헌고찰: 단족근 운동(Short Foot Exercise)과
+   *   발뒤꿈치 들기 변형이 발 안쪽 내재근(IFM)을 강화. 선행 무작위 대조시험에서 3개월 발 기능 지수(FFI) 29점 개선.
+   * [LYN12] Lynn, Padilla & Tsang (2012), Journal of Sport Rehabilitation
+   *   (DOI: 10.1123/jsr.21.4.327 · PMID: 22715143) — 4주 무작위 대조시험: 단족근 운동이 타월 컬보다
+   *   동적 균형(안쪽·바깥쪽 흔들림) 개선에 효과적, 우세/비우세 다리 불균형 주의.
+   * [MUL13] Mulligan & Cook (2013), Manual Therapy
+   *   (DOI: 10.1016/j.math.2013.02.007 · PMID: 23632367) — 내측 세로 아치(MLA) 형태와 동적 기능 개선.
+   * [XU25] Xu, Hertel, Kuenze, Jaffri, Soland & Saliba (2025), Medicine & Science in Sports & Exercise
+   *   (DOI: 10.1249/01.mss.0001161220.26940.27) — 족저근막병증 8주 재활 무작위 대조시험(n=33):
+   *   마사지볼 이완 · 발가락 들기 카프레이즈 · 종아리/발바닥 스트레칭으로 내재근 근력 유의 향상(p<0.001).
+   * 분기: prevent(일반 — 4단계 예방 루틴: 부하 조절 → 단족근·발가락 들기 → 카프레이즈 → 마사지볼·스트레칭, 약 10분) /
+   *   detail(발바닥·족저·족저근막·아치·뒤꿈치·아침 첫발·아침 첫 걸음 키워드 — 4단계 상세 루틴, 약 12분) /
+   *   pain(오늘 발바닥 통증 또는 메모 통증 — 점프 스매시·깊은 런지·연속 스플릿 스텝 제외, 가벼운 단족근·마사지볼·스트레칭, 약 8분) /
+   *   acute(욱신거림·붓기·보행 파행·디딜 수 없음 — 오늘 훈련 중단·냉찜질·정형외과 진료, 0분).
+   * 가드: 컨디션 4 이하도 점프 스매시·깊은 런지·연속 스플릿 스텝을 빼고 가벼운 단족근·스트레칭(강도 60%).
+   * 레드 플래그: 2주 이상 아침 첫발 통증 지속·보행 파행·심한 부종 → 정형외과 진료 권장.
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var PLANTAR_FASCIA_LOAD = {
+    title: '발바닥·족저근막 보호 · 발 아치 & 내재근 강화',
+    label: '4단계 예방 · 단족근·카프레이즈·마사지볼',
+    minutes: 10,
+    detailMinutes: 12,
+    painMinutes: 8,
+    lightMinutes: 8,
+    painSafeMax: 3,
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    redFlagWeeks: 2,
+    rehabWeeks: 8,
+    perWeekLabel: '4주 단족근·아치 → 4주 카프레이즈·스트레칭 (총 8주)',
+    words: ['족저근막', '족저', '발바닥', '아치', '뒤꿈치', '아침 첫발', '아침 첫 걸음', '아침 첫걸음', '발가락', '내재근', '단족근', '발뒤꿈치'],
+    painWords: ['통증', '아파', '아프', '아픈', '뻐근', '찌릿', '쑤시', '당김', '당겨', '시큰', '불편', '아침에 아'],
+    acuteWords: ['욱신', '붓', '부어', '부었', '부종', '파행', '절뚝', '디딜 수 없', '내딛기 힘', '걸을 수 없', '체중을 못', '땅을 못'],
+    redFlagWords: ['2주', '파행', '절뚝', '부종', '심하게 붓', '많이 붓', '계속 아', '매일 아'],
+    painAreas: ['발바닥', '발', '뒤꿈치'],
+    tiers: {
+      low: {
+        label: '초심~D조',
+        load: '부하 조절 — 점프 스매시·깊은 런지 절반, 착지는 발바닥 전체로',
+        detailLoad: '부하 조절 — 점프 스매시·깊은 런지 절반, 착지는 발바닥 전체로 소리 없이',
+        loadHow: '아침 첫발이나 코트 후 발바닥·뒤꿈치가 찌릿하면 그날은 점프 스매시와 깊은 전위 런지 횟수를 절반으로 줄이고 통증 3/10을 넘지 않게 뛰세요. 착지는 발바닥 전체로 소리를 죽여 내려앉고, 얇고 딱딱한 신발은 피하세요.',
+        sfe: '단족근(Short Foot) — 앉아서 발 아치 들기 5초 × 8회 × 2세트',
+        detailSfe: '단족근(Short Foot) — 앉아서 발 아치 들기 5초 × 10회 × 2세트 + 발가락 벌리기 10회',
+        sfeHow: '의자에 앉아 발을 바닥에 둔 채 발가락을 구부리지 말고 발바닥 아치를 살짝 들어 올립니다. 엄지발가락 뿌리로 바닥을 가볍게 누르며 5초 버티고 천천히 놓으세요. 양발 번갈아 하고, 우세 다리와 비우세 다리 횟수를 같게 맞춥니다.',
+        calf: '카프레이즈 — 양발 10회 × 2세트',
+        detailCalf: '발가락 들기 카프레이즈 — 양발 10회 × 3세트',
+        calfHow: '벽을 잡고 발뒤꿈치를 천천히 들어 올렸다가 3초에 걸쳐 내립니다. 발가락은 바닥에 가볍게 두고 아치가 무너지지 않게 세우세요. 통증이 3/10을 넘으면 멈춥니다.',
+        massage: '마사지볼 이완 & 종아리·발바닥 스트레칭 — 각 30초 × 2회',
+        detailMassage: '마사지볼 이완 & 종아리·발바닥 스트레칭 — 발바닥 30초 × 2회 + 종아리 2세트',
+        massageHow: '마사지볼을 발바닥에 두고 체중을 실어 앞뒤로 천천히 굴리며 30초 풉니다. 벽에 손을 대고 뒤꿈치를 바닥에 붙인 채 종아리를 30초 늘리고, 발가락을 위로 젖혀 발바닥을 30초 늘리세요. 통증 3/10 이하로만 하고, 2주 이상 아침 첫발 통증이 이어지거나 보행 파행·심한 부종이 있으면 정형외과 진료를 먼저 받으세요.',
+        cue: '초심~D조는 앉아서 단족근 5초 × 8회 × 2세트, 마사지볼 30초 → 카프레이즈 10회 × 2세트부터 — 발가락은 구부리지 말고 아치만 들어 올리세요.'
+      },
+      mid: {
+        label: 'C~B조',
+        load: '부하 조절 — 점프 스매시·깊은 런지 줄이기, 스플릿 스텝은 낮게',
+        detailLoad: '부하 조절 — 점프 스매시·깊은 런지 줄이기, 착지 충격은 앞꿈치→발바닥 분산',
+        loadHow: '아침 첫발이나 코트 후 발바닥·뒤꿈치가 찌릿하면 점프 스매시와 깊은 전위 런지 개수를 줄이고, 스플릿 스텝은 낮고 가볍게 밟으세요. 통증 3/10을 넘지 않는 범위에서만 뛰고, 쿠션 인솔이나 두꺼운 양말로 충격을 나눠 보세요.',
+        sfe: '단족근(Short Foot) — 서서 발 아치 들기 8초 × 10회 × 3세트',
+        detailSfe: '단족근(Short Foot) — 서서 발 아치 들기 8초 × 12회 × 3세트 + 한 발 단족근 5초 × 8회',
+        sfeHow: '서서 무릎을 살짝 굽힌 채 발가락을 구부리지 말고 발바닥 아치를 들어 올려 8초 버팁니다. 엄지발가락 뿌리로 바닥을 누르는 느낌으로 10회 × 3세트, 우세·비우세 다리를 같은 횟수로 하세요. 발 아치가 서서 버티면 한 발 단족근으로 올립니다.',
+        calf: '발가락 들기 카프레이즈 — 한 발씩 12회 × 3세트',
+        detailCalf: '발가락 들기 카프레이즈 — 한 발씩 12회 × 3세트 + 내려오기 3초',
+        calfHow: '벽을 잡고 한 발로 선 뒤 발가락을 살짝 들어 아치를 세운 상태에서 발뒤꿈치를 천천히 올렸다가 3초에 걸쳐 내립니다. 좌우 12회 × 3세트, 내려올 때 천천히 내려와 종아리와 발바닥을 함께 씁니다.',
+        massage: '마사지볼 이완 & 종아리·발바닥 스트레칭 — 발바닥 30초 × 2회 + 종아리 30초 × 좌우 2세트',
+        detailMassage: '마사지볼 이완 & 종아리·발바닥 스트레칭 — 발바닥 45초 × 2회 + 종아리·발바닥 각 30초 × 좌우 2세트',
+        massageHow: '마사지볼로 발바닥 아치와 뒤꿈치 앞쪽을 30초씩 천천히 굴리며 풉니다. 벽에 손을 대고 뒷다리 뒤꿈치를 바닥에 붙인 채 종아리를 30초, 발가락을 위로 젖혀 발바닥을 30초 좌우 2세트씩 늘리세요. 통증 3/10 이하로만 하고, 2주 이상 아침 첫발 통증이 이어지거나 보행 파행·심한 부종이 있으면 정형외과 진료를 먼저 받으세요.',
+        cue: 'C~B조는 서서 단족근 8초 × 12회 × 3세트, 발가락 들기 카프레이즈 12회 × 3세트, 발바닥 마사지볼 45초로 올리세요.'
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        load: '부하 조절 — 점프 스매시·깊은 런지 개수 조절, 착지 충격 분산',
+        detailLoad: '부하 조절 — 점프 스매시·깊은 런지 개수 조절, 착지는 앞꿈치→발바닥→뒤꿈치 순서로',
+        loadHow: '아침 첫발이나 코트 후 발바닥·뒤꿈치가 찌릿하면 점프 스매시와 깊은 전위 런지 개수를 조절하고, 착지는 앞꿈치→발바닥→뒤꿈치 순서로 충격을 나눠 받으세요. 통증 3/10을 넘지 않는 범위에서만 뛰고, 연속 스플릿 스텝은 낮고 짧게 가져갑니다.',
+        sfe: '단족근(Short Foot) — 한 발 서서 아치 들기 10초 × 12회 × 3세트',
+        detailSfe: '단족근(Short Foot) — 한 발 서서 아치 들기 10초 × 12회 × 3세트 + 발가락 벌리기 밴드 12회 × 3세트',
+        sfeHow: '한 발로 서서 무릎을 살짝 굽히고 발가락을 구부리지 말고 아치를 들어 올려 10초 버팁니다. 우세·비우세 다리 횟수를 똑같이 하고, 밴드가 있으면 발가락을 벌리는 저항 운동을 더하세요. 아치가 무너지지 않고 버티는지 거울이나 영상으로 확인합니다.',
+        calf: '발가락 들기 카프레이즈 — 한 발씩 15회 × 3세트 + 내려오기 4초',
+        detailCalf: '발가락 들기 카프레이즈 — 한 발씩 15회 × 3세트 + 4초 내려오기 3세트',
+        calfHow: '한 발로 서서 발가락을 들어 아치를 세운 상태에서 발뒤꿈치를 들어 올렸다가 4초에 걸쳐 천천히 내립니다. 좌우 15회 × 3세트로 올리고, 내려오는 구간을 천천히 버티며 종아리와 발바닥 내재근을 함께 씁니다.',
+        massage: '마사지볼 이완 & 종아리·발바닥 스트레칭 — 발바닥 45초 × 3회 + 종아리·발바닥 각 30초 × 좌우 2세트',
+        detailMassage: '마사지볼 이완 & 종아리·발바닥 스트레칭 — 발바닥 45초 × 3회 + 종아리·발바닥 각 45초 × 좌우 3세트',
+        massageHow: '마사지볼로 발바닥 아치와 뒤꿈치 앞쪽을 45초씩 굴리며 풉니다. 벽에 손을 대고 종아리와 발바닥을 좌우 30초 × 2세트씩 늘리고, 웜업·쿨다운 모두에 넣으세요. 통증 3/10 이하로만 하고, 2주 이상 아침 첫발 통증이 이어지거나 보행 파행·심한 부종이 있으면 정형외과 진료를 먼저 받으세요.',
+        cue: 'A조~자강·선수부는 한 발 단족근 10초 × 12회 × 3세트, 발가락 들기 카프레이즈 15회 × 3세트(4초 내려오기), 발바닥 마사지볼 45초 × 3회까지 올리세요.'
+      }
+    },
+    lightSteps: [
+      { name: '오늘은 점프 스매시·깊은 런지·연속 스플릿 스텝 빼기',
+        how: '컨디션이 4 이하인 날은 점프 스매시, 깊은 전위 런지, 연속 스플릿 스텝을 빼고 다음 훈련으로 미룹니다.' },
+      { name: '마사지볼 이완 — 발바닥 30초 × 2회, 통증 3/10 이하',
+        how: '마사지볼을 발바닥에 두고 체중을 실어 천천히 굴리며 30초씩 2회 풉니다. 통증이 3/10을 넘으면 멈추세요.' },
+      { name: '가벼운 단족근(Short Foot) — 앉아서 발 아치 들기 5초 × 8회 × 2세트 (강도 60%)',
+        how: '의자에 앉아 발가락을 구부리지 말고 발바닥 아치를 살짝 들어 올려 5초 버티기만 8회 × 2세트. 강도 60%로 가볍게 하고 통증이 3/10을 넘으면 멈추세요.' },
+      { name: '종아리·발바닥 스트레칭 20초 × 좌우 2회',
+        how: '벽에 손을 대고 종아리와 발바닥을 20초 × 좌우 2회 부드럽게 늘립니다. 통증이 3/10을 넘거나 붓기·보행 파행이 있으면 멈추고 진료를 먼저 받으세요.' }
+    ],
+    painSteps: [
+      { name: '오늘은 점프 스매시·깊은 런지·연속 스플릿 스텝 제외',
+        how: '발바닥·뒤꿈치가 아프거나 찌릿한 날은 점프 스매시, 깊은 전위 런지, 연속 스플릿 스텝을 빼세요. 통증이 있는 동작은 참지 말고 멈춥니다.' },
+      { name: '마사지볼 이완 — 발바닥 30초 × 2회, 통증 3/10 이하',
+        how: '마사지볼을 발바닥에 두고 체중을 실어 천천히 굴리며 30초씩 2회 풉니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.' },
+      { name: '가벼운 단족근(Short Foot) — 앉아서 발 아치 들기 5초 × 8회 × 2세트',
+        how: '의자에 앉아 발가락을 구부리지 말고 발바닥 아치를 살짝 들어 올려 5초 버티기 8회 × 2세트. 통증이 3/10을 넘으면 멈추세요.' },
+      { name: '종아리·발바닥 스트레칭 · 통증 3/10 넘으면 중단',
+        how: '종아리와 발바닥 스트레칭을 20초 × 좌우 2회 부드럽게 합니다. 통증이 3/10을 넘거나 붓기·보행 파행이 있거나 2주 이상 아침 첫발 통증이 이어지면 훈련을 멈추고 정형외과 진료를 먼저 받으세요.' }
+    ],
+    acuteSteps: [
+      { name: '오늘 훈련 즉시 중단 — 점프·런지·스플릿 스텝 모두 쉬기',
+        how: '발바닥·뒤꿈치가 욱신거리거나 붓고, 디디기 힘들 정도로 아프면 오늘은 라켓을 잡지 않습니다. 아픈 발로 버티거나 억지로 걸으려 하지 마세요.' },
+      { name: '가볍게 냉찜질 — 10분 안팎, 수건에 싸서 발바닥·뒤꿈치에',
+        how: '얼음주머니를 수건에 싸서 발바닥·뒤꿈치에 10분 정도 올립니다. 세게 주무르거나 뜨겁게 하지 마세요.' },
+      { name: '붓기가 있으면 발을 심장보다 높게 올려 쉬기',
+        how: '누워서 발을 베개 위에 올려 심장보다 높게 두고 쉽니다. 발가락은 통증 없는 범위에서만 가볍게 움직이세요.' },
+      { name: '정형외과 진료 — 2주 이상 아침 첫발 통증 지속·보행 파행·심한 부종이면 확인',
+        how: '2주 이상 아침 첫발 통증이 이어지거나 보행 파행·심한 부종·디딜 수 없을 정도의 통증이 있으면 정형외과에서 족저근막을 확인받으세요. 통증이 3/10 이하로 내려오면 4주 단족근·아치 1단계부터 다시 시작합니다.' }
+    ]
+  };
+  var PLANTAR_FASCIA_LOAD_STATS = {
+    minutes: PLANTAR_FASCIA_LOAD.minutes,
+    detailMinutes: PLANTAR_FASCIA_LOAD.detailMinutes,
+    painMinutes: PLANTAR_FASCIA_LOAD.painMinutes,
+    lightMinutes: PLANTAR_FASCIA_LOAD.lightMinutes,
+    painSafeMax: PLANTAR_FASCIA_LOAD.painSafeMax,
+    condGuardMax: PLANTAR_FASCIA_LOAD.condGuardMax,
+    guardSpeedPct: PLANTAR_FASCIA_LOAD.guardSpeedPct,
+    redFlagWeeks: PLANTAR_FASCIA_LOAD.redFlagWeeks,
+    rehabWeeks: PLANTAR_FASCIA_LOAD.rehabWeeks,
+    priorRctMonths: 3, ffiGain: 29, rctWeeks: 4, n: 33, pThreshold: 0.001,
+    steps: 4, detailSteps: 4, painSteps: 4, lightSteps: 4, acuteSteps: 4,
+    tiers: 3, doiCount: 4, pmidCount: 3
+  };
+  PLANTAR_FASCIA_LOAD.source = 'Huffer, Hing, Newton & Clair, Physical Therapy in Sport 2016 ' +
+    '(DOI: 10.1016/j.ptsp.2016.08.008, PMID: 27692740) · ' +
+    'Lynn, Padilla & Tsang, Journal of Sport Rehabilitation 2012 ' +
+    '(DOI: 10.1123/jsr.21.4.327, PMID: 22715143) · ' +
+    'Mulligan & Cook, Manual Therapy 2013 (DOI: 10.1016/j.math.2013.02.007, PMID: 23632367) · ' +
+    'Xu, Hertel, Kuenze, Jaffri, Soland & Saliba, Medicine & Science in Sports & Exercise 2025 ' +
+    '(DOI: 10.1249/01.mss.0001161220.26940.27)';
+  PLANTAR_FASCIA_LOAD.sourceShort = '참고 논문 · Huffer 2016 Phys Ther Sport (단족근 운동·발뒤꿈치 들기 변형 → 내재근 강화·3개월 발 기능 지수 29점 개선) · ' +
+    'Lynn 2012 J Sport Rehabil (4주 무작위 대조시험: 단족근 운동이 타월 컬보다 동적 균형 개선·우세/비우세 다리 불균형 주의) · ' +
+    'Mulligan & Cook 2013 Man Ther (내측 세로 아치 형태·동적 기능 개선) · ' +
+    'Xu 2025 MSSE (족저근막병증 8주 재활 n=33: 마사지볼 이완·발가락 들기 카프레이즈·종아리/발바닥 스트레칭 → 내재근 근력 향상)';
+
+  /* 급수 → 발바닥·족저근막 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function plantarFasciaTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* plantarFasciaGuide(entry, profile)
+   *   entry: { weakness, todayWeak, note, plan, done, cond, intensity, pain, todayPains }
+   *   → { on, level:'acute'|'pain'|'detail'|'prevent', title, label, minutes, tier, tierLabel, guarded,
+   *       perWeekLabel, why[], steps[], cue[], reason, advice, brief, short, line, guardLine, rehabLine,
+   *       note, source, sourceShort, stats }
+   * 일반 상태는 4단계 예방 루틴(prevent).
+   * 발바닥·족저·족저근막·아치·뒤꿈치·아침 첫발·아침 첫 걸음 키워드가 있으면 상세 루틴(detail).
+   * 오늘 발바닥 통증이나 메모의 통증·뻐근·찌릿은 pain(guarded): 점프 스매시·깊은 런지·연속 스플릿 스텝 제외.
+   * 욱신거림·붓기·보행 파행·디딜 수 없음은 acute(guarded): 오늘 훈련 중단·냉찜질·정형외과 진료.
+   * 컨디션 4 이하도 점프 스매시·깊은 런지·연속 스플릿 스텝을 빼고 가벼운 단족근·스트레칭(강도 60%)으로 전환(guarded).
+   * 2주 이상 아침 첫발 통증 지속·보행 파행·심한 부종은 정형외과 진료 권장(redFlag). */
+  function plantarFasciaGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = plantarFasciaTierOf(prof.level);
+    var t = PLANTAR_FASCIA_LOAD.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var pains = (entry.pain || []).filter(Boolean).map(String);
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean).map(String);
+    var painAll = U.uniq(pains.concat(todayPains));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+
+    function wordIn(text, list) {
+      var low = String(text).toLowerCase();
+      for (var x = 0; x < list.length; x++) {
+        if (low.indexOf(String(list[x]).toLowerCase()) >= 0) return list[x];
+      }
+      return '';
+    }
+    function areaIn(list) {
+      for (var x = 0; x < list.length; x++) {
+        if (PLANTAR_FASCIA_LOAD.painAreas.indexOf(String(list[x])) >= 0) return String(list[x]);
+      }
+      return '';
+    }
+    var todayPlantar = areaIn(todayPains);
+    var pastPlantar = areaIn(painAll);
+    var noteWord = wordIn(noteText, PLANTAR_FASCIA_LOAD.words);
+    var plantarNote = wordIn(noteText, ['발바닥', '족저근막', '족저', '아치', '뒤꿈치', '아침 첫발', '아침 첫 걸음', '아침 첫걸음', '발가락', '내재근', '단족근', '발뒤꿈치']);
+    var weakWord = '';
+    for (var i = 0; i < weak.length && !weakWord; i++) {
+      var ww = wordIn(weak[i], PLANTAR_FASCIA_LOAD.words);
+      if (ww) weakWord = weak[i];
+    }
+    var doneWord = '';
+    for (var d = 0; d < done.length && !doneWord; d++) {
+      var dd = wordIn(done[d], PLANTAR_FASCIA_LOAD.words);
+      if (dd) doneWord = done[d];
+    }
+    var planWord = wordIn(planText, PLANTAR_FASCIA_LOAD.words);
+    var acuteWord = wordIn(noteText, PLANTAR_FASCIA_LOAD.acuteWords);
+    var painWord = wordIn(noteText, PLANTAR_FASCIA_LOAD.painWords);
+    var redWord = wordIn(noteText, PLANTAR_FASCIA_LOAD.redFlagWords);
+
+    var context = !!todayPlantar || !!pastPlantar || !!noteWord || !!weakWord || !!doneWord || !!planWord;
+    var acute = !!acuteWord && (!!plantarNote || !!todayPlantar || !!pastPlantar || !!noteWord);
+    var painNow = !acute && (!!todayPlantar || (!!context && !!painWord));
+    var detail = !acute && !painNow && (!!pastPlantar || !!plantarNote || !!noteWord || !!weakWord || !!doneWord || !!planWord);
+    var redFlag = (!!redWord && context) || acute;
+    var lowCond = cond != null && cond <= PLANTAR_FASCIA_LOAD.condGuardMax;
+    var level = acute ? 'acute' : (painNow ? 'pain' : (detail ? 'detail' : 'prevent'));
+    var guarded = acute || painNow || lowCond;
+    var minutes = acute ? 0
+      : (painNow || lowCond) ? PLANTAR_FASCIA_LOAD.painMinutes
+        : (detail ? PLANTAR_FASCIA_LOAD.detailMinutes : PLANTAR_FASCIA_LOAD.minutes);
+
+    var why = [];
+    if (todayPlantar) why.push('오늘 ' + todayPlantar + ' 통증');
+    else if (pastPlantar) why.push('최근 일지 ' + pastPlantar + ' 통증');
+    if (noteWord && (acuteWord || painWord)) why.push('메모 ‘' + noteWord + '’');
+    else if (plantarNote) why.push('메모 ‘' + plantarNote + '’');
+    else if (noteWord) why.push('메모 ‘' + noteWord + '’');
+    if (acuteWord && why.indexOf('메모 ‘' + (noteWord || acuteWord) + '’') < 0) why.push('메모 ‘' + acuteWord + '’');
+    if (redWord && context && why.indexOf('메모 ‘' + redWord + '’') < 0) why.push('메모 ‘' + redWord + '’');
+    if (weakWord) why.push('약점 ' + weakWord);
+    if (doneWord) why.push('완료훈련 ' + doneWord);
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var redSentence = '2주 이상 아침 첫발 통증이 이어지거나 보행 파행·심한 부종이 있으면 정형외과에서 확인받으세요.';
+    var line = '족저근막을 주제로 한 체계적 문헌고찰에서는 단족근 운동과 발뒤꿈치 들기 변형이 발 안쪽 내재근을 강화했고, ' +
+      '선행 무작위 대조시험에서는 3개월 뒤 발 기능 지수가 29점 개선되었습니다. ' +
+      '4주 무작위 대조시험에서는 단족근 운동이 타월 컬보다 동적 균형의 안쪽·바깥쪽 흔들림 개선에 효과적이었고, 내측 세로 아치의 형태와 동적 기능도 좋아졌습니다. ' +
+      '족저근막병증 8주 재활 무작위 대조시험(n=33)에서는 마사지볼 이완, 발가락 들기 카프레이즈, 종아리·발바닥 스트레칭으로 내재근 근력이 유의하게 향상되었습니다.';
+    var cue = [
+      '① 아침 첫발이나 코트 후 발바닥·뒤꿈치가 찌릿하면 그날은 점프 스매시·깊은 런지·연속 스플릿 스텝 횟수를 줄이고 통증 3/10 이하에서만 뛰세요.',
+      '② 단족근(Short Foot) — 발가락을 구부리지 말고 발바닥 아치를 들어 올려 엄지발가락 뿌리로 바닥을 가볍게 누르며 버티세요.',
+      '③ 4주 무작위 대조시험에서 단족근 운동이 타월 컬보다 동적 균형(안쪽·바깥쪽 흔들림) 개선에 효과적이었고, 우세/비우세 다리 불균형을 함께 봐야 합니다.',
+      '④ 마사지볼로 발바닥을 풀고, 발가락 들기 카프레이즈와 종아리·발바닥 스트레칭을 웜업·쿨다운에 넣으세요.',
+      '⑤ ' + redSentence,
+      '⑥ ' + t.cue
+    ];
+    if (guarded && !acute) {
+      var cueWord = noteWord || painWord;
+      var cueLead = painNow
+        ? (todayPlantar ? '오늘 ' + todayPlantar + ' 통증이 있어' : '메모의 ‘' + cueWord + '’' + withJosa(cueWord, '이', '가') + ' 있어')
+        : '컨디션 ' + cond + '이라';
+      cue.push('오늘은 ' + cueLead + ' 점프 스매시·깊은 런지·연속 스플릿 스텝은 빼고 가벼운 단족근·마사지볼·스트레칭으로 강도를 ' +
+        PLANTAR_FASCIA_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' + PLANTAR_FASCIA_LOAD.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.');
+    }
+
+    if (acute) {
+      var aSteps = PLANTAR_FASCIA_LOAD.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = todayPlantar ? '오늘 ' + withJosa(todayPlantar, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + (acuteWord || noteWord) + '’라고 적었어요.';
+      return {
+        on: true,
+        level: level,
+        title: PLANTAR_FASCIA_LOAD.title,
+        label: '급성 — 오늘 훈련 중단 · 정형외과 진료',
+        minutes: 0,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: PLANTAR_FASCIA_LOAD.perWeekLabel,
+        why: why,
+        steps: aSteps,
+        cue: cue,
+        reason: aTrigger + ' 발바닥 욱신거림·붓기·보행 파행·디딜 수 없음은 훈련보다 보호가 먼저예요. 오늘은 라켓을 쉬고 냉찜질과 정형외과 진료를 먼저 하세요.',
+        advice: '오늘은 훈련 중단 — 발바닥 욱신거림·붓기·보행 파행이 있으면 정형외과 진료 먼저.',
+        brief: '족저근막 급성 — 오늘 훈련 중단, 냉찜질·정형외과 진료.',
+        short: '족저근막 급성 — 오늘 훈련 중단, 냉찜질·정형외과 진료.',
+        line: line,
+        guardLine: (todayPlantar ? '오늘 ' + todayPlantar + ' 통증이 있어'
+          : '메모 ‘' + (acuteWord || noteWord) + '’' + withJosa(acuteWord || noteWord, '이', '가') + ' 있어') +
+          ' 오늘은 점프·런지·스플릿 스텝을 즉시 중단합니다. ' + PAIN_RULE.stop + ' ' + redSentence,
+        rehabLine: '족저근막 급성 — 오늘 훈련 중단, 냉찜질·정형외과 진료.',
+        note: '욱신거림이나 붓기가 있으면 억지로 스트레칭하거나 주무르지 마세요. 가벼운 통증만 있고 ' +
+          PLANTAR_FASCIA_LOAD.painSafeMax + '/10 이하로 내려오면 4주 단족근·아치 1단계부터 다시 시작합니다.',
+        source: PLANTAR_FASCIA_LOAD.source,
+        sourceShort: PLANTAR_FASCIA_LOAD.sourceShort,
+        stats: PLANTAR_FASCIA_LOAD_STATS
+      };
+    }
+
+    if (painNow) {
+      var pSteps = PLANTAR_FASCIA_LOAD.painSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var pNoteBase = '메모에 ‘' + (noteWord || painWord) + '’';
+      var pTrigger = todayPlantar ? '오늘 ' + withJosa(todayPlantar, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : withJosa(pNoteBase, '이', '가') + ' 적혀 있어요.';
+      return {
+        on: true,
+        level: level,
+        title: PLANTAR_FASCIA_LOAD.title,
+        label: '통증 — 가벼운 단족근·마사지볼 · 약 ' + PLANTAR_FASCIA_LOAD.painMinutes + '분',
+        minutes: PLANTAR_FASCIA_LOAD.painMinutes,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: PLANTAR_FASCIA_LOAD.perWeekLabel,
+        why: why,
+        steps: pSteps,
+        cue: cue,
+        reason: pTrigger + ' 발바닥·뒤꿈치 통증·찌릿함이 있을 때는 점프 스매시·깊은 런지·연속 스플릿 스텝을 피하고, 통증 없는 범위의 가벼운 단족근·마사지볼·종아리/발바닥 스트레칭으로 지켜 주는 게 먼저예요.',
+        advice: '오늘은 점프 스매시·깊은 런지·연속 스플릿 스텝 제외 — 통증 3/10 이하 마사지볼 30초 + 앉아서 단족근 5초 × 8회 × 2세트 + 종아리·발바닥 스트레칭.',
+        brief: '족저근막 통증 — 점프 스매시·깊은 런지·연속 스플릿 스텝 제외, 마사지볼 + 가벼운 단족근·스트레칭 · 약 ' + PLANTAR_FASCIA_LOAD.painMinutes + '분.',
+        short: '족저근막 통증 — 점프 스매시·깊은 런지·연속 스플릿 스텝 제외, 마사지볼 + 가벼운 단족근·스트레칭.',
+        line: line,
+        guardLine: (todayPlantar ? '오늘 ' + todayPlantar + ' 통증으로'
+          : '메모의 ‘' + (noteWord || painWord) + '’' + withJosa(noteWord || painWord, '으로', '로')) +
+          ' 오늘은 점프 스매시·깊은 런지·연속 스플릿 스텝을 제외하고 마사지볼·가벼운 단족근·스트레칭만 합니다. ' + PAIN_RULE.stop +
+          ' 통증이 3/10을 넘으면 그 자리에서 멈추세요. ' + (redFlag ? redSentence : ''),
+        rehabLine: '족저근막 통증 — 오늘은 점프 스매시·깊은 런지·연속 스플릿 스텝 제외, 마사지볼·가벼운 단족근만.',
+        note: '통증이 있는 날은 무게를 욕심내지 말고 통증 3/10 이하에서만 하세요. ' +
+          '통증이 3/10을 넘거나 붓기·보행 파행이 있으면 훈련을 멈추고 진료를 먼저 받으세요. ' + redSentence,
+        source: PLANTAR_FASCIA_LOAD.source,
+        sourceShort: PLANTAR_FASCIA_LOAD.sourceShort,
+        stats: PLANTAR_FASCIA_LOAD_STATS
+      };
+    }
+
+    var light = lowCond;
+    var steps;
+    if (light) {
+      steps = PLANTAR_FASCIA_LOAD.lightSteps.map(function (s) { return { name: s.name, how: s.how }; });
+    } else {
+      steps = [
+        { name: detail ? t.detailLoad : t.load, how: t.loadHow },
+        { name: detail ? t.detailSfe : t.sfe, how: t.sfeHow },
+        { name: detail ? t.detailCalf : t.calf, how: t.calfHow },
+        { name: detail ? t.detailMassage : t.massage, how: t.massageHow }
+      ];
+    }
+    var trigger2 = weakWord ? '오늘 약점으로 ‘' + weakWord + '’를 골랐어요.'
+      : plantarNote ? '오늘 메모에 ‘' + plantarNote + '’라고 적었어요.'
+        : noteWord ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요.'
+          : pastPlantar ? '최근 일지에서 ' + withJosa(pastPlantar, '을', '를') + ' 아픈 부위로 남겼어요.'
+            : doneWord ? '오늘 완료훈련에 ‘' + doneWord + '’를 넣었어요.'
+              : planWord ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+                : '오늘은 발바닥 메모가 없어요.';
+    var reason = trigger2 + (light
+      ? ' 컨디션이 ' + PLANTAR_FASCIA_LOAD.condGuardMax + ' 이하라 점프 스매시·깊은 런지·연속 스플릿 스텝을 빼고 가벼운 단족근·스트레칭으로 강도를 ' + PLANTAR_FASCIA_LOAD.guardSpeedPct + '%로 낮춥니다.'
+      : detail ? ' 발바닥·족저근막 키워드가 있어 4단계 상세 루틴으로 — 부하 조절, 단족근(Short Foot)·발가락 들기, 카프레이즈, 마사지볼·종아리/발바닥 스트레칭을 지킵니다.'
+        : ' 단족근 운동과 마사지볼·카프레이즈·스트레칭이 발 안쪽 내재근을 강화하고 발 기능을 개선했어요. 4단계 예방 루틴으로 발바닥·아치를 미리 지켜 두세요.');
+    var advice = light
+      ? '오늘은 컨디션 ' + cond + '이라 점프 스매시·깊은 런지·연속 스플릿 스텝은 빼고 마사지볼 30초 + 앉아서 단족근 5초 × 8회 × 2세트·스트레칭만 — 통증 3/10 넘으면 멈추기.'
+      : detail ? '상세 루틴 4단계 — ' + t.detailSfe + '부터. 마사지볼·카프레이즈·종아리/발바닥 스트레칭.'
+        : '4단계 예방 — ' + t.sfe + '부터. 부하 조절·카프레이즈·마사지볼·스트레칭.';
+    var brief = light
+      ? '족저근막 가드 — 컨디션 ' + cond + ' · 점프 스매시·깊은 런지 제외, 가벼운 단족근·스트레칭.'
+      : detail ? '족저근막 상세 — ' + t.detailSfe + ' · 마사지볼·카프레이즈·스트레칭.'
+        : '족저근막 예방 — 4단계 · 부하 조절·단족근·카프레이즈·마사지볼·스트레칭.';
+    var label = light ? '가드 · 가벼운 단족근·스트레칭 · 약 ' + PLANTAR_FASCIA_LOAD.lightMinutes + '분'
+      : detail ? '상세 안내 · 약 ' + PLANTAR_FASCIA_LOAD.detailMinutes + '분' : PLANTAR_FASCIA_LOAD.label;
+    var guardLine = light
+      ? '오늘은 컨디션 ' + cond + '이라 점프 스매시·깊은 런지·연속 스플릿 스텝을 빼고 가벼운 단족근·스트레칭으로 강도를 ' +
+        PLANTAR_FASCIA_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' +
+        PLANTAR_FASCIA_LOAD.painSafeMax + '/10을 넘으면 그 자리에서 멈추세요.'
+      : '';
+    var extraCue = redFlag && !guarded ? ' ' + redSentence : '';
+
+    return {
+      on: true,
+      level: level,
+      title: PLANTAR_FASCIA_LOAD.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      perWeekLabel: PLANTAR_FASCIA_LOAD.perWeekLabel,
+      why: why,
+      steps: steps,
+      cue: cue,
+      reason: reason + extraCue,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: line,
+      guardLine: guardLine,
+      rehabLine: light ? '족저근막 — 오늘은 강도 낮춰 가벼운 단족근·마사지볼·스트레칭만.'
+        : detail ? '족저근막 상세 — ' + steps[0].name + '부터 · 단족근·카프레이즈·마사지볼·스트레칭.'
+          : '족저근막 예방 — 4주 단족근·아치 → 4주 카프레이즈·스트레칭 · 부하 조절·마사지볼.',
+      note: '논문들은 주로 족저근막병증 환자나 일반 성인을 대상으로 한 연구라 배드민턴 선수에게 그대로 적용되지는 않아요. ' +
+        '4주 단족근·아치 → 4주 카프레이즈·스트레칭 순서로, 통증 3/10 이하에서 진행하고 통증이 ' + PLANTAR_FASCIA_LOAD.painSafeMax +
+        '/10을 넘거나 붓기·보행 파행이 있으면 훈련을 멈추고 진료를 먼저 받으세요. ' + redSentence,
+      source: PLANTAR_FASCIA_LOAD.source,
+      sourceShort: PLANTAR_FASCIA_LOAD.sourceShort,
+      stats: PLANTAR_FASCIA_LOAD_STATS
+    };
+  }
+
+  /* ---------- 복식 로테이션 전환 · 공수 전환 & 전·후위 포지셔닝 — 급수 3단계 × 단식/복식 (bm-v1.228.0) ----------
+   * [XIE22] Xie, Xie, Xia & Zhao (2022), Hindawi (Scientific Programming 2022:6422442)
+   *   (DOI: 10.1155/2022/6422442) — BWF 슈퍼시리즈 결승 10경기 속도 파라미터 기반 최적 포지션 모델:
+   *   공격 구역은 전위(네트)·후위(공격), 수비 구역은 좌·우 수비, 공수 전환 때 직선 이동 경로로 이동 거리를 최소화.
+   * [KUS24] Kusnaedi, Apriantono, Bahri, Syafriani, Juniarsyah & Latief (2024), JPJO
+   *   (DOI: 10.17509/jpjo.v9i2.71968) — 남자 복식 전·후위 포지션별 생리 반응·경기 특성.
+   * [JHA26] Jhang et al. (2026), DShuttleNet (arXiv:2610.14016 · DOI: 10.48550/arxiv.2610.14016) —
+   *   BWF 월드투어 데이터셋: 팀원 상대각(TRA)이 공격 전후진 54~90° · 수비 좌우 0~18°,
+   *   수직 샷 각도(VSA)는 하향 샷→공격 대형 / 상향 샷→수비 리셋.
+   * [LEI21] Lei & Yu (2021), Journal of Physics: Conference Series 1744 032248
+   *   (DOI: 10.1088/1742-6596/1744/3/032248) — 남자 복식 서브·리시브 전술 코딩:
+   *   숏 서브 중심 + 기습 롱 서브 혼합으로 단조로움 방지.
+   * 분기: 약점·메모·훈련계획 키워드(복식·로테이션·사이드바이사이드·전위·후위·파트너·전후진·공수 전환)가 있으면
+   *   weak/note/plan, 없어도 base 단계 기본 접힘 카드. 급수 3단계(초심·D조 / C조·B조 / A조~자강·선수부) × 단식/복식.
+   * 가드: 컨디션 4 이하 또는 무릎·발목·아킬레스건·발바닥·허리 통증이면 깊은 스플릿 스텝·큰 이동을 줄이고
+   *   제자리 대형 확인만(강도 60%, guarded).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var DOUBLES_ROTATION_SHIFT = {
+    title: '복식 로테이션 · 공수 전환 & 전·후위 포지셔닝',
+    minutes: { singles: 8, doubles: 10 },
+    guardMinutes: { singles: 5, doubles: 6 },
+    weakWords: ['복식', '로테이션', '사이드바이사이드', '전위', '후위', '파트너', '전후진', '공수 전환', '공수전환'],
+    noteWords: ['복식', '로테이션', '사이드바이사이드', '전위', '후위', '파트너', '전후진', '공수 전환', '공수전환'],
+    planWords: ['복식', '로테이션', '사이드바이사이드', '전위', '후위', '파트너', '전후진', '공수 전환', '공수전환'],
+    doublesWords: ['복식', '혼복', '혼합', 'doubles'],
+    singlesWords: ['단식', 'singles'],
+    painAreas: ['무릎', '발목', '아킬레스건', '발바닥', '허리'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    attackAngle: [54, 90],
+    defenseAngle: [0, 18],
+    tiers: {
+      low: {
+        label: '초심·D조',
+        doubles: {
+          sets: '6구 × 2세트',
+          line: '초심·D조 복식은 내가 아래로 친 순간(스매시·드롭) 바로 전·후위, 상대가 띄운 순간(리프트·클리어) 바로 좌·우로 — 6구 × 2세트.',
+          advice: '내려 치면 전·후위 6구 × 2세트 → 띄우면 좌·우 6구 × 2세트.',
+          drills: [
+            { name: '내려 치면 전·후위 — 스매시·드롭 뒤 자리 잡기', sets: '6구 × 2세트',
+              how: '내가 스매시·드롭으로 아래로 보낸 순간 한 명은 네트 앞(전위), 한 명은 뒤 중앙(후위)으로 옵니다. 전위는 서비스 선 앞에 서고 후위는 코트 뒤 중앙을 맡아요. 6구 동안 몇 번 자리를 잡았는지 세어 보세요.' },
+            { name: '띄우면 좌·우 — 리프트·클리어 뒤 나란히', sets: '6구 × 2세트',
+              how: '리프트·클리어로 공을 높게 띄운 순간 파트너와 나란히 서서 각자 좌우 반쪽을 맡습니다. 내가 친 공이 높으면 곧바로 옆으로 벌어지세요.' }
+          ]
+        },
+        singles: {
+          sets: '6구 × 2세트',
+          line: '초심·D조 단식은 아래로 친 뒤 네트 앞으로 들어갔다가, 띄운 뒤에는 중앙으로 돌아오는 앞뒤 전환부터 — 6구 × 2세트.',
+          advice: '내려 치면 앞으로 6구 × 2세트 → 띄우면 중앙 복귀 6구 × 2세트.',
+          drills: [
+            { name: '내려 치면 앞으로 — 드롭·푸시 뒤 네트 앞', sets: '6구 × 2세트',
+              how: '드롭·푸시로 아래로 보낸 뒤 네트 앞으로 들어가 다음 공을 기다리고, 상대가 받아 올리면 바로 뒤로 물러나 스매시를 준비합니다.' },
+            { name: '띄우면 중앙 복귀 — 리프트·클리어 뒤', sets: '6구 × 2세트',
+              how: '리프트·클리어로 띄운 순간 코트 중앙으로 돌아와 스플릿 스텝을 밟습니다. 앞뒤로 오갈 때 중앙을 지나가는 길을 익히세요.' }
+          ]
+        }
+      },
+      mid: {
+        label: 'C조·B조',
+        doubles: {
+          sets: '10구 × 3세트',
+          line: 'C조·B조 복식은 하향 샷(스매시·드롭) 직후 전·후위 공격 대형, 상향 샷(리프트·클리어) 직후 좌·우 수비 대형으로 즉시 전환하고, 전환은 직선 이동 경로로 — 10구 × 3세트.',
+          advice: '공격 전환(하향 샷→전·후위) 10구 × 3세트 → 수비 전환(상향 샷→좌·우) 10구 × 3세트 → 직선 전환 10구 × 3세트.',
+          drills: [
+            { name: '하향 샷 → 전·후위 전환', sets: '10구 × 3세트',
+              how: '스매시·드롭·푸시로 아래로 보낸 순간 한 명은 네트 앞, 한 명은 후위 중앙으로 전환합니다. 전위는 상대 코너 쪽으로 붙어 앞을 막고, 후위는 후위 공격을 준비하세요.' },
+            { name: '상향 샷 → 좌·우 전환', sets: '10구 × 3세트',
+              how: '리프트·클리어로 띄운 순간 파트너와 나란히 좌·우 사이드바이사이드로 벌어져 각자 반쪽을 맡습니다. 상대 스매시가 오면 내 반쪽만 받는다는 생각으로 서세요.' },
+            { name: '직선 전환 — 이동 거리 줄이기', sets: '10구 × 3세트',
+              how: '전·후위와 좌·우 대형을 오갈 때 옆으로 돌아가지 말고 두 대형의 경계를 직선으로 가로지릅니다. 같은 상황에서 이동 거리를 줄이는 게 핵심이에요.' }
+          ]
+        },
+        singles: {
+          sets: '8구 × 3세트',
+          line: 'C조·B조 단식은 하향 샷(드롭·스매시) 뒤 네트 앞으로 들어가 다음 공을 압박하고, 상향 샷(리프트·클리어) 뒤에는 코트 중앙으로 돌아와 좌우를 커버합니다 — 8구 × 3세트.',
+          advice: '내려 치면 네트 앞 압박 8구 × 3세트 → 띄우면 중앙 복귀 8구 × 3세트 → 전환 직선 이동 8구 × 3세트.',
+          drills: [
+            { name: '하향 샷 → 네트 앞 압박', sets: '8구 × 3세트',
+              how: '드롭·스매시로 아래로 보낸 순간 네트 앞으로 들어가 상대 리시브를 압박합니다. 상대가 띄우면 곧바로 뒤로 물러나 스매시를 준비하세요.' },
+            { name: '상향 샷 → 중앙 복귀 후 좌우 커버', sets: '8구 × 3세트',
+              how: '리프트·클리어로 띄운 순간 코트 중앙으로 돌아와 스플릿 스텝. 상대가 좌우로 보내는 공에 한 걸음씩 반응하세요.' },
+            { name: '전환 직선 이동 — 우회 줄이기', sets: '8구 × 3세트',
+              how: '앞뒤 전환 때 옆으로 크게 돌지 말고 중앙을 지나는 직선으로 움직입니다. 같은 거리를 더 짧게 가는 게 목표예요.' }
+          ]
+        }
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        doubles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 복식은 공격 전환 때 팀원 상대각을 54~90°로 유지해 전·후위로 서고, 수비 전환 때는 0~18°로 좁혀 좌·우로 서며, 수직 샷 방향(하향→공격 대형 / 상향→수비 리셋)으로 전환을 미리 읽고 직선으로 움직입니다 — 12구 × 3세트.',
+          advice: '공격 대형(팀원 상대각 54~90°) 12구 × 3세트 → 수비 리셋(0~18°) 12구 × 3세트 → 서브·리시브 전술 12구 × 3세트.',
+          drills: [
+            { name: '공격 대형 유지 — 팀원 상대각 54~90°', sets: '12구 × 3세트',
+              how: '스매시·드롭로 아래로 보낸 순간 전·후위 대형을 만들고, 후위가 넓게 벌어져 전·후 상대각이 54~90° 안에 들어오게 섭니다. 전위는 네트 앞을 막고 후위는 다음 하향 샷을 준비하세요.' },
+            { name: '수비 리셋 — 좌우 상대각 0~18°', sets: '12구 × 3세트',
+              how: '리프트·클리어로 띄운 순간 파트너와 나란히(좌우 상대각 0~18°) 서서 각자 반쪽을 맡습니다. 상대가 아래로 치면 곧바로 전·후위로 되돌립니다.' },
+            { name: '서브·리시브 전술 — 숏 서브 중심 + 기습 롱 서브', sets: '12구 × 3세트',
+              how: '숏 서브로 3구 공격을 만들되 상대가 앞으로 붙으면 기습 롱 서브를 섞어 단조로움을 깨세요. 리시브에서는 높은 타점에서 직선·크로스를 고르고 4구 후위 공격으로 연결합니다.' }
+          ]
+        },
+        singles: {
+          sets: '12구 × 3세트',
+          line: 'A조~자강·선수부 단식은 하향 샷 직후 전후진으로 네트 앞을 압박하고, 상향 샷 직후 수비 대형으로 리셋하며, 직선 경로와 수직 샷 방향으로 전환을 미리 읽습니다 — 12구 × 3세트.',
+          advice: '내려 치면 전후진 압박 12구 × 3세트 → 띄우면 수비 리셋 12구 × 3세트 → 직선 전환·서브 전술 12구 × 3세트.',
+          drills: [
+            { name: '하향 샷 → 전후진 네트 압박', sets: '12구 × 3세트',
+              how: '스매시·드롭·푸시로 아래로 보낸 뒤 곧바로 네트 앞으로 들어가 전위 압박을 이어 갑니다. 상대가 받아 올리면 후위로 전환해 다음 하향 샷을 준비하세요.' },
+            { name: '상향 샷 → 수비 리셋 · 중앙 커버', sets: '12구 × 3세트',
+              how: '리프트·클리어로 띄운 순간 중앙으로 리셋해 좌우 커버를 최소화하고, 상대 하향 샷에 곧바로 전진 압박으로 되돌립니다.' },
+            { name: '서브·리시브 전술 — 숏 서브 중심 + 기습 롱 서브', sets: '12구 × 3세트',
+              how: '숏 서브로 3구 공격을 만들되 상대가 앞으로 붙으면 기습 롱 서브를 섞어 단조로움을 깨세요. 리시브에서는 높은 타점에서 직선·크로스를 고르고 다음 샷으로 연결합니다.' }
+          ]
+        }
+      }
+    },
+    guardDrills: {
+      doubles: {
+        name: '제자리 대형 확인 — 4구 × 1세트 (강도 60%)',
+        sets: { low: '4구 × 1세트', mid: '4구 × 1세트', high: '6구 × 1세트' },
+        how: '컨디션이 낮거나 무릎·발목·아킬레스건·발바닥·허리가 아픈 날은 깊은 스플릿 스텝과 큰 이동을 줄이고 제자리에서 전·후위 ↔ 좌·우 대형만 확인합니다. 강도 60%로 가볍게 하고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      },
+      singles: {
+        name: '제자리 대형 확인 — 4구 × 1세트 (강도 60%)',
+        sets: { low: '4구 × 1세트', mid: '4구 × 1세트', high: '6구 × 1세트' },
+        how: '컨디션이 낮거나 무릎·발목·아킬레스건·발바닥·허리가 아픈 날은 깊은 스플릿 스텝과 큰 이동을 줄이고 제자리에서 앞뒤 전환만 확인합니다. 강도 60%로 가볍게 하고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+      }
+    }
+  };
+  var DOUBLES_ROTATION_SHIFT_STATS = {
+    minutesSingles: DOUBLES_ROTATION_SHIFT.minutes.singles,
+    minutesDoubles: DOUBLES_ROTATION_SHIFT.minutes.doubles,
+    guardMinutesSingles: DOUBLES_ROTATION_SHIFT.guardMinutes.singles,
+    guardMinutesDoubles: DOUBLES_ROTATION_SHIFT.guardMinutes.doubles,
+    condGuardMax: DOUBLES_ROTATION_SHIFT.condGuardMax,
+    guardSpeedPct: DOUBLES_ROTATION_SHIFT.guardSpeedPct,
+    traAttackMin: 54, traAttackMax: 90, traDefenseMin: 0, traDefenseMax: 18,
+    finalsMatches: 10, doiCount: 4, arxivCount: 1,
+    tiers: 3, disciplines: 2
+  };
+  DOUBLES_ROTATION_SHIFT.source = 'Xie, Xie, Xia & Zhao, Hindawi (Scientific Programming 2022:6422442) ' +
+    '(DOI: 10.1155/2022/6422442) · ' +
+    'Kusnaedi, Apriantono, Bahri, Syafriani, Juniarsyah & Latief, JPJO 2024 ' +
+    '(DOI: 10.17509/jpjo.v9i2.71968) · ' +
+    'Jhang et al., DShuttleNet 2026 (arXiv:2610.14016 · DOI: 10.48550/arxiv.2610.14016) · ' +
+    'Lei & Yu, Journal of Physics: Conference Series 2021 1744 032248 ' +
+    '(DOI: 10.1088/1742-6596/1744/3/032248)';
+  DOUBLES_ROTATION_SHIFT.sourceShort = '참고 논문 · Xie 2022 Hindawi (BWF 슈퍼시리즈 결승 10경기: 공격 전후·수비 좌우·전환은 직선 이동) · ' +
+    'Kusnaedi 2024 JPJO (남자 복식 전·후위 생리 특성) · ' +
+    'Jhang 2026 DShuttleNet (팀원 상대각 공격 54~90°·수비 0~18°, 하향→공격·상향→수비) · ' +
+    'Lei & Yu 2021 J Phys Conf Ser (숏 서브 중심 + 기습 롱 서브)';
+
+  /* 급수 → 복식 로테이션 단계 (low 초심·D조 / mid C조·B조 / high A조~자강·선수부) */
+  function doublesRotationTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* 종목 문자열 → 'doubles' | 'singles' (복식 로테이션 카드는 프로필이 없거나 혼합복식이면 복식 기준) */
+  function doublesRotationModeOf(discipline) {
+    var s = String(discipline || '').toLowerCase();
+    if (s.indexOf('단식') >= 0 || s.indexOf('single') >= 0) return 'singles';
+    return 'doubles';
+  }
+
+  /* doublesRotationGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'plan'|'base', title, label, minutes, tier, tierLabel, mode,
+   *       disciplineLabel, guarded, why[], cue[], drills[], reason, advice, brief, short, line, guardLine,
+   *       rehabLine, note, source, sourceShort, stats }
+   * 약점·메모·훈련계획에 복식·로테이션·사이드바이사이드·전위·후위·파트너·전후진·공수 전환 키워드가 있으면 weak/note/plan,
+   * 없어도 base 단계 기본 접힘 카드로 열람합니다.
+   * 컨디션 4 이하 또는 무릎·발목·아킬레스건·발바닥·허리 통증이면 깊은 스플릿 스텝·큰 이동을 줄이고
+   * 제자리 대형 확인만 합니다(guarded, 강도 60%). */
+  function doublesRotationGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = doublesRotationTierOf(prof.level);
+    var t = DOUBLES_ROTATION_SHIFT.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var discipline = String(prof.discipline || entry.discipline || '');
+    var mode = doublesRotationModeOf(discipline);
+    var disciplineLabel = mode === 'doubles' ? '복식' : '단식';
+    var minutes = DOUBLES_ROTATION_SHIFT.minutes[mode];
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      var ww = wordIn(weak[i], DOUBLES_ROTATION_SHIFT.weakWords);
+      if (ww) weakHit = weak[i];
+    }
+    var word = wordIn(noteText, DOUBLES_ROTATION_SHIFT.noteWords);
+    var planWord = wordIn(planText, DOUBLES_ROTATION_SHIFT.planWords);
+    var level = weakHit ? 'weak' : (word ? 'note' : (planWord ? 'plan' : 'base'));
+
+    var todayPain = '';
+    DOUBLES_ROTATION_SHIFT.painAreas.forEach(function (p) { if (!todayPain && todayPains.indexOf(p) >= 0) todayPain = p; });
+    var pastPain = '';
+    DOUBLES_ROTATION_SHIFT.painAreas.forEach(function (p) { if (!pastPain && pains.indexOf(p) >= 0) pastPain = p; });
+    var notePain = '';
+    if (noteText) {
+      for (var pa = 0; pa < DOUBLES_ROTATION_SHIFT.painAreas.length && !notePain; pa++) {
+        var area = DOUBLES_ROTATION_SHIFT.painAreas[pa];
+        var areaAt = noteText.indexOf(area);
+        if (areaAt >= 0) {
+          var around = noteText.slice(areaAt, areaAt + area.length + 6);
+          if (/통증|아프|아파|아픈|뻐근|당김|당겨|쑤시/.test(around)) notePain = area;
+        }
+      }
+    }
+    var painHit = todayPain || notePain || pastPain;
+    var lowCond = cond != null && cond <= DOUBLES_ROTATION_SHIFT.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = 'BWF 슈퍼시리즈 결승 10경기 속도 파라미터로 만든 최적 포지션 모델은 공격 구역을 전위(네트)·후위(공격)로, ' +
+      '수비 구역을 좌·우로 나누고 공수 전환 때 직선 이동 경로로 이동 거리를 줄였습니다. ' +
+      '남자 복식 전·후위 포지션별 생리 반응 연구는 전위와 후위의 경기 특성이 다르다는 걸 보여 줍니다. ' +
+      'BWF 월드투어 데이터 연구에서는 팀원 상대각이 공격 전후진에서 54~90°, 수비 좌우에서 0~18°로 나뉘었고, ' +
+      '수직 샷 방향(하향 샷→공격 대형, 상향 샷→수비 리셋)이 전환을 결정했습니다. ' +
+      '남자 복식 서브·리시브 전술 연구는 숏 서브 중심에 기습 롱 서브를 섞어 단조로움을 피하라고 권합니다.';
+    var cue = [
+      '① 하향 샷(스매시·드롭·푸시) 뒤에는 전·후위 — 한 명은 네트 앞(전위), 한 명은 뒤 중앙(후위)으로 공격 대형을 만드세요.',
+      '② 상향 샷(리프트·클리어) 뒤에는 좌·우 — 파트너와 나란히 서서 각자 반쪽을 맡는 사이드바이사이드 수비 대형으로 리셋하세요.',
+      '③ 전환은 직선 이동 경로로 — 전·후위와 좌·우 대형의 경계를 옆으로 돌지 말고 바로 가로질러 이동 거리를 줄이세요.',
+      '④ 하향 샷은 공격 대형, 상향 샷은 수비 리셋 — 수직 샷 방향으로 다음 대형을 미리 읽으세요.',
+      '⑤ 팀원 상대각은 공격 전후진 54~90°, 수비 좌우 0~18° — 대형이 너무 벌어지거나 좁아지지 않게 파트너와 각도를 확인하세요.',
+      '⑥ 서브는 숏 서브 중심에 기습 롱 서브를 섞어 단조로움을 피하고, 리시브는 높은 타점에서 직선·크로스를 고르세요.',
+      tier === 'low' ? '⑦ 초심·D조는 내려 치면 전·후위, 띄우면 좌·우 두 대형만 먼저 — 6구 × 2세트로 천천히.'
+        : tier === 'mid' ? '⑦ C조·B조는 하향 샷→전·후위, 상향 샷→좌·우 전환을 직선 이동으로 이어 붙이세요.'
+          : '⑦ A조~자강·선수부는 팀원 상대각(공격 54~90°·수비 0~18°)과 수직 샷 방향을 함께 읽고 서브·리시브 전술까지 묶으세요.',
+      mode === 'doubles' ? '⑧ 복식은 파트너가 밀린 쪽의 반대편이 비면 내가 먼저 중앙으로 들어와 메우고, 전위는 공격 방향 쪽으로 붙으세요.'
+        : '⑧ 단식에서는 파트너가 없으니 같은 원칙을 앞뒤 전환과 중앙 복귀에 적용하세요 — 하향 샷 뒤 전진, 상향 샷 뒤 중앙 리셋.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 깊은 스플릿 스텝과 큰 이동을 줄이고 제자리 대형 확인만 합니다. ' +
+        '강도를 ' + DOUBLES_ROTATION_SHIFT.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '') + ' 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var d = t[mode];
+    var drills, advice, label, guardLine, rehabLine, brief;
+    if (guarded) {
+      var gd = DOUBLES_ROTATION_SHIFT.guardDrills[mode];
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+      minutes = DOUBLES_ROTATION_SHIFT.guardMinutes[mode];
+      advice = '오늘은 ' + drills[0].name + '만 — 제자리에서 대형만, 통증 3/10 넘으면 멈추기.';
+      label = '가드 · 제자리 대형 확인 60% · 약 ' + minutes + '분';
+      guardLine = '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 깊은 스플릿 스텝과 큰 이동을 줄이고 제자리 대형 확인만 합니다. ' +
+        '강도를 ' + DOUBLES_ROTATION_SHIFT.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '');
+      rehabLine = '복식 로테이션 — 오늘은 강도 ' + DOUBLES_ROTATION_SHIFT.guardSpeedPct + '% 제자리 대형 확인 ' + drills[0].sets + '만.';
+      brief = '복식 로테이션 — 강도 ' + DOUBLES_ROTATION_SHIFT.guardSpeedPct + '% · 제자리 대형 확인 · ' + t.label + ' · ' + drills[0].sets + '.';
+    } else {
+      drills = d.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+      advice = d.advice;
+      label = (mode === 'doubles' ? '공수 전환·전후위 ↔ 좌우' : '단식 전후 전환·중앙 리셋') + ' · 약 ' + minutes + '분';
+      guardLine = '';
+      rehabLine = '복식 로테이션 — ' + drills[0].name + ' ' + drills[0].sets + ' → 직선 전환으로 대형 이어 가기.';
+      brief = '복식 로테이션 — ' + (mode === 'doubles' ? '하향 샷 전후위 ↔ 상향 샷 좌우' : '하향 샷 전진 ↔ 상향 샷 중앙 리셋') +
+        ' · ' + t.label + ' · ' + drills[0].sets + '.';
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : level === 'plan' ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+          : '오늘은 복식 로테이션 메모가 없어 기본 로테이션 가이드로 보여요.';
+    var reason = trigger + ' ' + line;
+
+    return {
+      on: true,
+      level: level,
+      title: DOUBLES_ROTATION_SHIFT.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      mode: mode,
+      disciplineLabel: disciplineLabel,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: guarded
+        ? '오늘은 제자리에서 전·후위 ↔ 좌·우 대형만 가볍게 확인하고, 깊은 스플릿 스텝·큰 이동은 쉬세요. 통증이 3/10을 넘으면 그 자리에서 멈춥니다.'
+        : d.line,
+      guardLine: guardLine,
+      rehabLine: rehabLine,
+      note: '논문들은 엘리트·남자 복식 경기 데이터와 생리 측정이라 동호인 경기에서는 수치가 조금 다를 수 있어요. ' +
+        '파트너 성향과 코트 크기에 맞춰 팀원 상대각·서브 비율을 조절하고, 무릎·발목·아킬레스건·발바닥·허리가 아프면 강도를 낮추고 통증이 3/10을 넘으면 멈추세요.',
+      source: DOUBLES_ROTATION_SHIFT.source,
+      sourceShort: DOUBLES_ROTATION_SHIFT.sourceShort,
+      stats: DOUBLES_ROTATION_SHIFT_STATS
+    };
+  }
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -11104,6 +11820,16 @@
      *     컨디션 4 이하·어깨·팔꿈치·손목 통증이면 풀파워 스매시·오버헤드 스윙 대신 폼 체크(강도 60%) 가드. */
     var wristTfcc = wristTfccGuide(guideEntry, guideProfile);
     var dropShotDisguise = dropShotDisguiseGuide(guideEntry, guideProfile);
+    /* 발바닥·족저근막 보호 & 발 아치·내재근 강화 / 복식 로테이션·공수 전환 & 전·후위 포지셔닝 (bm-v1.228.0)
+     *   · 족저근막: prevent(4단계 예방 루틴) / detail(발바닥·족저·족저근막·아치·뒤꿈치·아침 첫발 키워드) /
+     *     pain(오늘 발바닥 통증·메모 통증 — 점프 스매시·깊은 런지·연속 스플릿 스텝 제외, guarded) /
+     *     acute(욱신거림·붓기·보행 파행·디딜 수 없음 — 오늘 훈련 중단·냉찜질·정형외과 진료, guarded).
+     *     컨디션 4 이하도 점프 스매시·깊은 런지·연속 스플릿 스텝을 빼고 가벼운 단족근·스트레칭(강도 60%) 가드.
+     *   · 복식 로테이션: 약점·메모·훈련계획에 복식·로테이션·사이드바이사이드·전위·후위·파트너·전후진·공수 전환 →
+     *     weak/note/plan, 없어도 base 기본 접힘 카드. 급수 3단계 × 단식/복식.
+     *     컨디션 4 이하·무릎·발목·아킬레스건·발바닥·허리 통증이면 제자리 대형 확인(강도 60%) 가드. */
+    var plantarFascia = plantarFasciaGuide(guideEntry, guideProfile);
+    var doublesRotation = doublesRotationGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -11467,6 +12193,15 @@
       insights.push({ icon: dropShotDisguise.guarded ? 'alert' : (dropShotDisguise.level === 'weak' ? 'weak' : 'gauge'),
         label: DROP_SHOT_DISGUISE.title, detail: dropShotDisguise.brief });
     }
+    /* 족저근막 / 복식 로테이션 (bm-v1.228.0) — prevent·base 기본 카드는 진단을 늘리지 않고 카드로만 */
+    if (plantarFascia.on && plantarFascia.level !== 'prevent') {
+      insights.push({ icon: (plantarFascia.level === 'acute' || plantarFascia.guarded) ? 'alert' : 'gauge',
+        label: PLANTAR_FASCIA_LOAD.title, detail: plantarFascia.brief });
+    }
+    if (doublesRotation.on && doublesRotation.level !== 'base') {
+      insights.push({ icon: doublesRotation.guarded ? 'alert' : (doublesRotation.level === 'weak' ? 'weak' : 'gauge'),
+        label: DOUBLES_ROTATION_SHIFT.title, detail: doublesRotation.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -11601,6 +12336,14 @@
     /* 드롭샷 위장 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
     if (dropShotDisguise.on && dropShotDisguise.level !== 'base') {
       pinAt(DROP_SHOT_DISGUISE.title, dropShotDisguise.guarded ? 2 : 3);
+    }
+    /* 족저근막 — 급성은 0번(안전), 통증·저컨디션 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    if (plantarFascia.on && plantarFascia.level !== 'prevent') {
+      pinAt(PLANTAR_FASCIA_LOAD.title, plantarFascia.level === 'acute' ? 0 : (plantarFascia.guarded ? 2 : 3));
+    }
+    /* 복식 로테이션 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
+    if (doublesRotation.on && doublesRotation.level !== 'base') {
+      pinAt(DOUBLES_ROTATION_SHIFT.title, doublesRotation.guarded ? 2 : 3);
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -11766,6 +12509,8 @@
     if (netPlayTransition.on && netPlayTransition.level !== 'base' && !careTodayOff(netPlayTransition)) careAdd.push(netPlayTransition.rehabLine);
     if (wristTfcc.on && wristTfcc.level !== 'prevent' && !careTodayOff(wristTfcc)) careAdd.push(wristTfcc.rehabLine);
     if (dropShotDisguise.on && dropShotDisguise.level !== 'base' && !careTodayOff(dropShotDisguise)) careAdd.push(dropShotDisguise.rehabLine);
+    if (plantarFascia.on && plantarFascia.level !== 'prevent' && !careTodayOff(plantarFascia)) careAdd.push(plantarFascia.rehabLine);
+    if (doublesRotation.on && doublesRotation.level !== 'base' && !careTodayOff(doublesRotation)) careAdd.push(doublesRotation.rehabLine);
     if (gird.on && gird.level !== 'pain' && !careTodayOff(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -11931,6 +12676,9 @@
       /* bm-v1.225.0 — 손목·TFCC·척측 통증 보호 · 드롭샷·리버스 슬라이스 감각 & 준비 자세 통일 */
       wristTfcc: wristTfcc,
       dropShotDisguise: dropShotDisguise,
+      /* bm-v1.228.0 — 발바닥·족저근막 보호·발 아치·내재근 강화 · 복식 로테이션·공수 전환 & 전·후위 포지셔닝 */
+      plantarFascia: plantarFascia,
+      doublesRotation: doublesRotation,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -12059,6 +12807,12 @@
     dropShotDisguiseGuide: dropShotDisguiseGuide, DROP_SHOT_DISGUISE: DROP_SHOT_DISGUISE,
     DROP_SHOT_DISGUISE_STATS: DROP_SHOT_DISGUISE_STATS, dropShotTierOf: dropShotTierOf,
     dropShotModeOf: dropShotModeOf,
+    /* bm-v1.228.0 — 발바닥·족저근막 보호·발 아치·내재근 강화 · 복식 로테이션·공수 전환 & 전·후위 포지셔닝 */
+    plantarFasciaGuide: plantarFasciaGuide, PLANTAR_FASCIA_LOAD: PLANTAR_FASCIA_LOAD,
+    PLANTAR_FASCIA_LOAD_STATS: PLANTAR_FASCIA_LOAD_STATS, plantarFasciaTierOf: plantarFasciaTierOf,
+    doublesRotationGuide: doublesRotationGuide, DOUBLES_ROTATION_SHIFT: DOUBLES_ROTATION_SHIFT,
+    DOUBLES_ROTATION_SHIFT_STATS: DOUBLES_ROTATION_SHIFT_STATS, doublesRotationTierOf: doublesRotationTierOf,
+    doublesRotationModeOf: doublesRotationModeOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,
