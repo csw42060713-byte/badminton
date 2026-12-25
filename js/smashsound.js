@@ -18,7 +18,10 @@
   var BM = root.BM || (root.BM = {});
 
   var KEY = 'bm_sound_v1';
-  var VOLUME = 0.46;
+  /* bm-v1.227.0 — 전체 음량 상향(사용자 "소리가 작다" 피칭): 0.46 → 0.72 (+3.9dB).
+   *  OfflineAudioContext 실측 피크: 기본 0.38 · 불꽃 0.39 · 셀레스티얼 0.44 · 바닥강타 0.43(-8~-7dBFS)
+   *  → 0.72 적용 시 0.60~0.68(-4.4~-3.3dBFS). 레이어·파형은 그대로. */
+  var VOLUME = 0.72;
   var AC = null, MASTER = null, NOISE = null;
   var MUTED = false;
 

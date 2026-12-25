@@ -65,7 +65,7 @@
     var ver = m[1];
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
 
-    eq(ver, '1.226.0', '이번 배포 버전');
+    eq(ver, '1.227.0', '이번 배포 버전');
     includes(readRoot('app.js'), "version: 'v" + ver + "'", 'app.js 화면 버전');
     includes(readRoot('js/push.js'), "version: 'v" + ver + "'", 'js/push.js 알림 버전');
     includes(readRoot('js/racket3d.js'), "var REV = '" + ver + "'", 'js/racket3d.js 3D 리비전');
@@ -74,8 +74,8 @@
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, ver, 'TWA 버전 이름');
     eq(twa.appVersion, ver, 'TWA 버전');
-    eq(twa.appVersionCode, 223, 'TWA 버전 코드(직전 191 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.226.0', 'README 기록');
+    eq(twa.appVersionCode, 224, 'TWA 버전 코드(직전 191 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.227.0', 'README 기록');
     /* 서비스워커가 실제로 그 키를 설명하고, 프리캐시에 화면·스타일이 들어 있는지 */
     includes(sw, 'v=20261219-1', 'sw.js 캐시 키 설명');
     includes(sw, "'./styles.css'", '프리캐시 스타일');
@@ -365,16 +365,16 @@
 
   test('v1.196 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.226.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.226.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.226.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.226.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.227.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.227.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.227.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.227.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.226.0', 'TWA 이름');
-    eq(twa.appVersion, '1.226.0', 'TWA 버전');
-    eq(twa.appVersionCode, 223, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.226.0', 'README');
+    eq(twa.appVersionName, '1.227.0', 'TWA 이름');
+    eq(twa.appVersion, '1.227.0', 'TWA 버전');
+    eq(twa.appVersionCode, 224, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.227.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1217-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

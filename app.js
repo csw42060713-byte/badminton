@@ -425,7 +425,8 @@
       osc.connect(gain);
       gain.connect(ac.destination);
       var t = ac.currentTime;
-      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.02);
+      /* bm-v1.227.0 — 알림 삑 소리 상향: 0.06(-24dBFS · 사실상 무음) → 0.22(-13dBFS) */
+      gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
       osc.start(t);
       osc.stop(t + 0.18);
@@ -1463,7 +1464,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.226.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.227.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);
