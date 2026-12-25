@@ -1731,7 +1731,31 @@
  *   ④ 보존: bm-v1.226.0 Day 36 고유 ID·중복 방지 가드 · 에메랄드 타월 108품목 · 이하 전부.
  *   ⑤ 버전: sw bm-v1.227.0 · app/push v1.227.0 · 3D REV 1.227.0 · styles.css?v=20261224-3 유지(CSS 변경 없음) ·
  *      TWA 1.227.0(224) · ?nocache=227. js 만 바뀌어 이 VERSION 을 올립니다(styles.css?v=20261224-3 유지). */
-var VERSION = 'bm-v1.227.0';
+/* bm-v1.228.0 (2026-12-25 16:00 · 배드민턴 AI 신규 2종 — 발바닥·족저근막 보호·발 아치 & 내재근 강화 · 복식 로테이션·공수 전환 & 전·후위 포지셔닝)
+ *   ① 배드민턴 AI › '발바닥·족저근막 보호 · 발 아치 & 내재근 강화' (PLANTAR_FASCIA_LOAD / plantarFasciaGuide)
+ *      - prevent(기본): 4단계 예방 루틴·약 10분 — 부하 조절 → 단족근(Short Foot)·발가락 들기 → 카프레이즈 → 마사지볼·종아리/발바닥 스트레칭.
+ *      - detail: 발바닥·족저·족저근막·아치·뒤꿈치·아침 첫발·아침 첫 걸음 키워드 4단계 상세 루틴(약 12분).
+ *      - pain(guarded): 오늘 발바닥 통증·메모 통증 — 점프 스매시·깊은 런지·연속 스플릿 스텝 제외, 마사지볼·가벼운 단족근·스트레칭(약 8분).
+ *      - acute(guarded): 욱신거림·붓기·보행 파행·디딜 수 없음 — 오늘 훈련 중단·냉찜질·정형외과 진료(0분).
+ *      - 급수 3단계(초심~D조 / C~B조 / A조~자강·선수부), 컨디션 4 이하 가드(강도 60%), 2주 이상 아침 첫발 통증·보행 파행·심한 부종 레드 플래그.
+ *      - 근거: Huffer 2016 Phys Ther Sport (DOI 10.1016/j.ptsp.2016.08.008, PMID 27692740) · Lynn 2012 J Sport Rehabil
+ *        (DOI 10.1123/jsr.21.4.327, PMID 22715143) · Mulligan & Cook 2013 Man Ther (DOI 10.1016/j.math.2013.02.007, PMID 23632367) ·
+ *        Xu 2025 MSSE (DOI 10.1249/01.mss.0001161220.26940.27).
+ *   ② 배드민턴 AI › '복식 로테이션 · 공수 전환 & 전·후위 포지셔닝' (DOUBLES_ROTATION_SHIFT / doublesRotationGuide)
+ *      - 약점·메모·훈련계획에 복식·로테이션·사이드바이사이드·전위·후위·파트너·전후진·공수 전환 → weak/note/plan,
+ *        없어도 base 기본 접힘 카드. 급수 3단계 × 단식/복식 — 하향 샷→전·후위 공격 대형, 상향 샷→좌·우 수비 대형,
+ *        직선 이동 경로, 서브·리시브 전술(숏 서브 중심 + 기습 롱 서브).
+ *      - 컨디션 4 이하·무릎·발목·아킬레스건·발바닥·허리 통증 guarded — 제자리 대형 확인(강도 60%).
+ *      - 근거: Xie 2022 Hindawi (DOI 10.1155/2022/6422442) · Kusnaedi 2024 JPJO (DOI 10.17509/jpjo.v9i2.71968) ·
+ *        Jhang 2026 DShuttleNet (arXiv:2610.14016 · DOI 10.48550/arxiv.2610.14016) · Lei & Yu 2021 J Phys Conf Ser
+ *        (DOI 10.1088/1742-6596/1744/3/032248).
+ *   ③ 화면 — 드롭샷 위장 바로 뒤에 두 카드 기본 접힘(data-plantar-fascia · data-doubles-rotation),
+ *      제목 동작·드릴 수 = 실제 카드 수. 진단·회복 처방은 비기본(prevent·base 제외) 단계만.
+ *   ④ 보존: bm-v1.227.0 소리 상향(VOLUME 0.72 · beep 0.22) · bm-v1.226.0 Day 36 고유 ID·중복 방지 가드 & emerald_towel 108품목 ·
+ *      bm-v1.221.0 js/labels.js · bm-v1.220.0 통합 APK vc216 연결 · Day 34 명암 대비 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.228.0 · app/push v1.228.0 · 3D REV 1.228.0 · styles.css?v=20261224-3 유지(CSS 변경 없음) ·
+ *      TWA 1.228.0(225) · ?nocache=228. js 만 바뀌어 이 VERSION 을 올립니다(styles.css?v=20261224-3 유지). */
+var VERSION = 'bm-v1.228.0';
 var SHELL = [
   './',
   './index.html',

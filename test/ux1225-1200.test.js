@@ -1,13 +1,13 @@
 /* ============================================================
- * test/ux1225-1200.test.js — bm-v1.227.0 (2026-12-25 11:30 · 소리 상향)
+ * test/ux1225-1200.test.js — bm-v1.228.0 (2026-12-25 11:30 · 소리 상향)
  *
  *   이번 버전이 지키는 약속
  *     1) 스매시 효과음 전체 음량 상향 — js/smashsound.js VOLUME 0.46 → 0.72 (+3.9dB).
  *        · 레이어·파형·타이밍(HIT_AT 0.346) · 음소거 저장키(bm_sound_v1)는 그대로.
  *        · 효과별 소리(기본·불꽃·얼음·번개·바닥강타·셀레스티얼·모션)가 여전히 서로 다릅니다.
  *     2) 앱 알림 삑 소리 상향 — app.js beep gain 0.06 → 0.22.
- *     3) 버전 동기화 — sw bm-v1.227.0 · app/push v1.227.0 · 3D REV 1.227.0 ·
- *        styles.css?v=20261224-3 유지(CSS 변경 없음) · TWA 1.227.0(224) · README · 테스트 목록.
+ *     3) 버전 동기화 — sw bm-v1.228.0 · app/push v1.228.0 · 3D REV 1.228.0 ·
+ *        styles.css?v=20261224-3 유지(CSS 변경 없음) · TWA 1.228.0(225) · README · 테스트 목록.
  *     4) 보존 — bm-v1.226.0 고유 ID·중복 방지 가드 · 에메랄드 타월 108품목 · 3D v1.28.33 동기화 기록.
  *
  *   실행: node test/run.js
@@ -54,21 +54,21 @@
     excludes(app, 'gain.gain.exponentialRampToValueAtTime(0.06, t + 0.02);', '예전 0.06 없음');
   });
 
-  test('12-25 11:30 버전: sw · app · push · 3D REV · TWA 1.227.0(224) · 스타일 캐시 유지', function () {
+  test('12-25 11:30 버전: sw · app · push · 3D REV · TWA 1.228.0(225) · 스타일 캐시 유지', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.227.0'", 'sw.js');
-    includes(readRoot('sw.js'), 'bm-v1.227.0 (2026-12-25', 'sw 변경 기록');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
+    includes(readRoot('sw.js'), 'bm-v1.228.0 (2026-12-25', 'sw 변경 기록');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.226.0'", '이전 VERSION 없음');
-    includes(readRoot('app.js'), "version: 'v1.227.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.227.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.227.0'", '3D 모듈');
+    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D 모듈');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시 유지');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.227.0', 'TWA 버전');
-    eq(twa.appVersionCode, 224, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.227.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.227.0', 'README');
+    eq(twa.appVersionName, '1.228.0', 'TWA 버전');
+    eq(twa.appVersionCode, 225, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.228.0', 'README');
     includes(readRoot('README.md'), 'VOLUME', 'README 소리 기록');
     includes(readRoot('test/run.js'), "'test/ux1225-1200.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), './js/smashsound.js', '서비스워커 캐시에 smashsound');
