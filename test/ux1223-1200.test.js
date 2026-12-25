@@ -69,8 +69,8 @@
     eq(countOf(cells, 'data-rk-part='), 6, '접힌 그립 카드 6종');
     includes(cells, 'data-rk-more="grip"', '그립 접기/펼치기 단추');
     includes(cells, 'aria-expanded="false"', '접힘 상태');
-    includes(cells, '그립 22종 모두 보기', '그립 전체 개수 안내');
-    includes(cells, '16종 더 보기', '남은 개수 안내');
+    includes(cells, '그립 23종 모두 보기', '그립 전체 개수 안내');
+    includes(cells, '17종 더 보기', '남은 개수 안내');
     excludes(cells, 'grip:cobalt_towel', '뒤쪽 그립은 접힘');
     var sheet = RC.sheetBody(st);
     var gripGroup = sheet.slice(sheet.indexOf('data-rk-group="grip"'), sheet.indexOf('data-rk-group="stencil"'));
@@ -85,7 +85,7 @@
     RC._partFold('grip', true);
     var st = stateOf();
     var cells = RC.partCells(st, 'grip');
-    eq(countOf(cells, 'data-rk-part='), 22, '펼친 그립 카드 22종');
+    eq(countOf(cells, 'data-rk-part='), 23, '펼친 그립 카드 23종');
     includes(cells, 'grip:cobalt_towel', '마지막 그립까지');
     includes(cells, 'aria-expanded="true"', '펼침 상태');
     includes(cells, '그립 접기', '접기 안내');
@@ -116,7 +116,7 @@
       includes(chips, 'data-rk-filter="' + slot + '"', slot + ' 등급 칩 줄');
       includes(chips, 'data-rk-rarity-filter="legend"', slot + ' 레전드 칩');
     });
-    includes(RC.partsChipsHtml('grip'), '전체<i>22</i>', '그립 전체 22종');
+    includes(RC.partsChipsHtml('grip'), '전체<i>23</i>', '그립 전체 23종');
     includes(RC.partsChipsHtml('frame'), '전체<i>18</i>', '프레임 전체 18종');
   });
 

@@ -239,6 +239,10 @@ public class TestWallpaperConfig {
         eqS(WallpaperConfig.nameOf("grip", "crimson_towel"), "크림슨 타월", "크림슨 타월 이름");
         eq(WallpaperConfig.parse("{\"grip\":\"crimson_towel\"}").gripColor, 0xFF8E1E23, "크림슨 타월 대표색");
         eqS(WallpaperConfig.weaveOf("crimson_towel"), "towel", "크림슨 타월 타월 결");
+        /* bm-v1.226.0 — 에메랄드 타월 그립(108품목) */
+        eqS(WallpaperConfig.nameOf("grip", "emerald_towel"), "에메랄드 타월", "에메랄드 타월 이름");
+        eq(WallpaperConfig.parse("{\"grip\":\"emerald_towel\"}").gripColor, 0xFF17684A, "에메랄드 타월 대표색");
+        eqS(WallpaperConfig.weaveOf("emerald_towel"), "towel", "에메랄드 타월 타월 결");
         /* bm-v1.214.0 — 크림슨 윙(105품목 · 크림슨 5종 세트) */
         eqS(WallpaperConfig.nameOf("charm", "crimson_wing"), "크림슨 윙", "크림슨 윙 이름");
         eq(WallpaperConfig.parse("{\"charm\":\"crimson_wing\"}").charmColor, 0xFF9E1F24, "크림슨 윙 대표색");

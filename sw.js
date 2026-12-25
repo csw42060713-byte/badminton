@@ -1706,7 +1706,23 @@
  *      bm-v1.221.0 js/labels.js 공통 라벨 표 · bm-v1.220.0 통합 APK vc216 연결 · Day 34 명암 대비 · 이하 전부.
  *   ⑥ 버전: sw bm-v1.225.0 · app/push v1.225.0 · 3D REV 1.225.0 · styles.css?v=20261224-3 ·
  *      TWA 1.225.0(222) · ?nocache=225. styles.css 캐시 키도 함께 올립니다(v=20261224-3). */
-var VERSION = 'bm-v1.225.0';
+/* bm-v1.226.0 (2026-12-25 09:00 · Day 36 고유 ID·중복 방지 자동 테스트 가드 · 새 그립 '에메랄드 타월(emerald_towel)' 108품목 · 3D v1.28.32 동기화)
+ *   ① Day 36 코딩 팁 — 고유 ID · 중복 방지(Deduplication & Unique Key) 자동 테스트 가드 (test/ux1225-0900.test.js)
+ *      · 카탈로그 전체(파츠·바디·모션 108품목)의 고유 ID 중복 0건을 검사합니다.
+ *      · PART_DUP 허용 별칭(emerald_wing → wing_tag)을 제외한 동일 표시 이름 중복 0건을 검사합니다.
+ *      · supabase/heart-rpc-v1.226-all.sql 가격표와 JS 카탈로그의 개수·ID·하트가 1:1 인지 검증합니다.
+ *      · PART_DUP 별칭 경로(보유 판정 · 같은 파츠 · 집계 · 이미 산 사람 중복 결제 방지)의 엣지케이스를 확인합니다.
+ *   ② 커스텀 라켓 새 그립 '에메랄드 타월(emerald_towel)' 2❤ 레어 — 딥 에메랄드 #17684a · weave towel ·
+ *      코발트 타월 · 크림슨 타월과 대칭. 2D 미니 라켓(SVG) · 공유/영상 카드(같은 drawRacket 캔버스) · 3D 쇼룸(타월 가지) ·
+ *      폰 바탕화면 Java 두 벌(WallpaperConfig · WallpaperArt) 반영. 파츠 104 + 바디 4 = 108품목(에메랄드 세트),
+ *      supabase/heart-rpc-v1.226-all.sql 도 108품목과 1:1. 기존 107품목 가격·속성·해금 로직은 그대로.
+ *   ③ SMASH RALLY 3D v1.28.32 — js/config.js PARTS.grip · 타월 질감 분기(js/racket.js)에 emerald_towel 동기화(108품목 1:1).
+ *      기존 야간 9~10차(v1.28.21~31) 자세·부드러움·성능 변경은 그대로.
+ *   ④ 보존: bm-v1.225.0 AI 2종(손목·TFCC · 드롭샷 위장) · bm-v1.224.0 에메랄드 윙 중복 방지 · bm-v1.221.0 공통 라벨 표 ·
+ *      bm-v1.220.0 통합 APK vc216 연결 · Day 34 명암 대비 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.226.0 · app/push v1.226.0 · 3D REV 1.226.0 · styles.css?v=20261224-3 유지(CSS 변경 없음) ·
+ *      TWA 1.226.0(223) · ?nocache=226. js 만 바뀌어 이 VERSION 을 올립니다(styles.css?v=20261224-3 유지). */
+var VERSION = 'bm-v1.226.0';
 var SHELL = [
   './',
   './index.html',

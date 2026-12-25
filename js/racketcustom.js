@@ -161,7 +161,15 @@
          *  · color 는 딥 크림슨(#8e1e23) — 크림슨 카본(#9e1f24)보다 한 톤 깊어 손잡이에서 구분됩니다.
          *    (id 는 이미 있는 '크림슨(crimson)' 거트·그립과 겹치지 않게 crimson_towel)
          *  · 크림슨 카본 프레임 · 크림슨 거트 · 크림슨 크레스트 · 크림슨 윙과 크림슨 타월 5종 세트 완성(전체 106품목). */
-        { id: 'crimson_towel', name: '크림슨 타월', color: '#8e1e23', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 크림슨 타월 오버그립' }
+        { id: 'crimson_towel', name: '크림슨 타월', color: '#8e1e23', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 크림슨 타월 오버그립' },
+        /* bm-v1.226.0 — 에메랄드 타월: 에메랄드 티탄 프레임·에메랄드 거트와 짝을 이루는 딥 에메랄드 타월 오버그립(2❤ 레어)
+         *  · 코발트 타월(cobalt_towel)·크림슨 타월(crimson_towel)과 대칭 — 결은 말랑한 타월(weave: 'towel')이라
+         *    2D 미니 라켓·3D 쇼룸·공유/영상 카드·폰 바탕화면이 같은 보풀 결로 그립니다.
+         *  · color 는 딥 에메랄드(#17684a) — 에메랄드 그립(#2fbf92)·에메랄드 티탄(#1f9d78)보다 한 톤 깊어
+         *    손잡이에서 구분됩니다.
+         *    (id 는 이미 있는 '에메랄드(emerald)' 거트·그립과 겹치지 않게 emerald_towel)
+         *  · 에메랄드 티탄 프레임 · 에메랄드/에메랄드 나노 거트 · 에메랄드 크레스트 · 에메랄드 윙과 에메랄드 타월 세트(전체 108품목). */
+        { id: 'emerald_towel', name: '에메랄드 타월', color: '#17684a', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 에메랄드 타월 오버그립' }
       ]
     },
     stencil: {
@@ -408,8 +416,8 @@
    *  · 참 '에메랄드 윙'이 기존 wing_tag(bm-v1.174.0)와 새 emerald_wing(bm-v1.221.0) 두 id 로
    *    이름·색·설명·2❤ 레어까지 똑같이 겹쳐 있어, 이미 wing_tag 를 가진 사람에게 같은 참이
    *    한 칸 더 '미리보기 ❤ 2'로 보여 두 번 결제할 위험이 있었습니다.
-   *  · emerald_wing 은 SQL(heart-rpc-v1.221-all.sql · 107품목)·바탕화면·3D 와 맞물려 있으니
-   *    id·가격·itemsOf 107품목 집계는 그대로 두고(이미 산 사람·SQL 모두 호환),
+   *  · emerald_wing 은 SQL(heart-rpc-v1.226-all.sql · 108품목)·바탕화면·3D 와 맞물려 있으니
+   *    id·가격·itemsOf 108품목 집계는 그대로 두고(이미 산 사람·SQL 모두 호환),
    *     ① 화면 카탈로그에서만 겹치는 새 칸(emerald_wing)을 접고(visibleItems → wing_tag 한 칸),
    *     ② 보유 상태는 두 id 를 한 벌로 이어 줍니다(isUnlocked 별칭).
    *    → wing_tag 보유자는 emerald_wing 도 보유로 보고, emerald_wing 보유자도 wing_tag 칸이 '보유'로 보입니다. */
@@ -434,7 +442,7 @@
     var m = PART_DUP[slot];
     return !!(m && m[id]);
   }
-  /* 화면에 보여 주는 칸 — 겹치는 새 id(emerald_wing)는 접습니다. 가격표·집계(itemsOf)는 107품목 그대로 */
+  /* 화면에 보여 주는 칸 — 겹치는 새 id(emerald_wing)는 접습니다. 가격표·집계(itemsOf)는 108품목 그대로 */
   function visibleItems(slot) {
     return itemsOf(slot).filter(function (it) { return !dupPart(slot, it.id); });
   }

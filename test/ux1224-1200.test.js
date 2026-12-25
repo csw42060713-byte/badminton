@@ -4,8 +4,8 @@
  *   ① 내 커스텀 라켓 › 참 — '에메랄드 윙' 중복 노출·중복 결제 방지
  *      · bm-v1.174.0 wing_tag 와 bm-v1.221.0 emerald_wing 이 이름·색·설명·2❤ 레어까지 똑같이
  *        두 칸으로 보여, 이미 산 사람이 또 2하트를 쓰고 살 위험이 있었습니다.
- *      · emerald_wing 은 SQL(heart-rpc-v1.221-all.sql · 107품목)·바탕화면·3D 와 맞물려 있어
- *        id·가격·itemsOf 107품목은 그대로 두고, 화면 카탈로그에서만 겹치는 새 칸을 접으며
+ *      · emerald_wing 은 SQL(heart-rpc-v1.226-all.sql · 108품목)·바탕화면·3D 와 맞물려 있어
+ *        id·가격·itemsOf 108품목은 그대로 두고, 화면 카탈로그에서만 겹치는 새 칸을 접으며
  *        (visibleItems), 보유 상태는 두 id 를 한 벌로 잇습니다(isUnlocked 별칭 · samePart).
  *      · 이미 가진 파츠(별칭 포함)는 buyPart 가 하트를 다시 빼지 않고 바로 입기만 합니다.
  *   ② 📱 폰 바탕화면으로 설정하기 — 웹(PC·아이폰) 클릭 시 토스트만 띄우고 끝나지 않고
@@ -56,7 +56,7 @@
     return st;
   }
 
-  /* bm-v1.225.0 부터는 참 탭도 6종 접힘으로 시작합니다(기준 저장소 18fe2025 에는 없음).
+  /* bm-v1.226.0 부터는 참 탭도 6종 접힘으로 시작합니다(기준 저장소 18fe2025 에는 없음).
    *  어느 쪽 기준에서도 같은 칸을 세도록, 펼치기 함수가 있으면 참 탭만 펼쳐 두고 봅니다. */
   function expandCharm() {
     var RC = BM.racketcustom;
@@ -71,9 +71,9 @@
    * ① 에메랄드 윙 중복 노출·중복 결제 방지
    * ========================================================= */
 
-  test('12-24 12시 라켓 참: 107품목·SQL 호환은 그대로 두고 화면 카탈로그에서만 겹치는 새 칸을 접는다', function () {
+  test('12-24 12시 라켓 참: 108품목·SQL 호환은 그대로 두고 화면 카탈로그에서만 겹치는 새 칸을 접는다', function () {
     var RC = BM.racketcustom;
-    eq(RC.itemsOf('charm').length, 13, '가격표·집계용 원본은 참 13종 그대로(107품목 호환)');
+    eq(RC.itemsOf('charm').length, 13, '가격표·집계용 원본은 참 13종 그대로(108품목 호환)');
     eq(RC.itemsOf('charm').filter(function (i) { return i.name === '에메랄드 윙'; }).length, 2, '원본에는 두 id');
     var vis = RC.visibleItems('charm');
     eq(vis.length, 12, '화면 카탈로그는 참 12칸');
@@ -154,22 +154,22 @@
     includes(rc, 'var on = samePart(slot, c[slot], it.id);', '카드 켜짐 표시도 별칭으로');
     eq(RC.canonicalPart('charm', 'emerald_wing'), 'wing_tag', '대표 id');
     eq(RC.canonicalPart('charm', 'wing_tag'), 'wing_tag', '대표 id 는 그대로');
-    /* 보유 수 집계는 저장된 열림 목록 그대로(14/107 처럼 둘로 세지 않는다) */
+    /* 보유 수 집계는 저장된 열림 목록 그대로(14/108 처럼 둘로 세지 않는다) */
     var L = BM.myLogic;
     var col = L.racketCollection(RC.blankCustom(), RC);
-    eq(col.total, 107, '107품목 유지');
+    eq(col.total, 108, '108품목 유지');
     var withWing = L.racketCollection({ unlocked: ['charm:wing_tag'] }, RC);
     var withEmerald = L.racketCollection({ unlocked: ['charm:emerald_wing'] }, RC);
     eq(withWing.owned, withEmerald.owned, 'wing_tag 하나든 emerald_wing 하나든 보유 수는 한 칸');
     eq(withEmerald.owned - col.owned, 1, '한 참을 열면 1개만 늘어난다');
   });
 
-  test('12-24 12시 SQL 호환: heart-rpc-v1.221-all.sql 은 107품목 그대로 — 서버 가격표는 건드리지 않는다', function () {
+  test('12-24 12시 SQL 호환: heart-rpc-v1.226-all.sql 은 108품목 그대로 — 서버 가격표는 건드리지 않는다', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.221-all.sql');
+    var sql = readRoot('supabase/heart-rpc-v1.226-all.sql');
     includes(sql, "when 'charm:wing_tag' then 2", 'wing_tag 가격');
     includes(sql, "when 'charm:emerald_wing' then 2", 'emerald_wing 가격');
-    includes(sql, '107품목', '107품목 표기 그대로');
+    includes(sql, '108품목', '108품목 표기 그대로');
   });
 
   /* =========================================================

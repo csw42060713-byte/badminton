@@ -443,29 +443,29 @@
 
   test('12-22 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.225.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.225.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.225.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.225.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.226.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.226.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.226.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.226.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.225.0', 'TWA 버전');
-    eq(twa.appVersionCode, 222, 'TWA 버전 코드(206 + 1)');
-    eq(twa.appVersion, '1.225.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.225.0', 'README');
+    eq(twa.appVersionName, '1.226.0', 'TWA 버전');
+    eq(twa.appVersionCode, 223, 'TWA 버전 코드(206 + 1)');
+    eq(twa.appVersion, '1.226.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.226.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1222-0000.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.211.0'", '이전 버전 VERSION 없음');
   });
 
-  test('12-22 보존: 107품목·서버 가격표·AI 카드·wallpaper 모듈·기존 기능은 그대로', function () {
+  test('12-22 보존: 108품목·서버 가격표·AI 카드·wallpaper 모듈·기존 기능은 그대로', function () {
     if (!hasNode) return;
     var RC0 = BM.racketcustom;
     var parts = 0;
     Object.keys(RC0.PARTS).forEach(function (s) { parts += RC0.itemsOf(s).length; });
-    eq(parts + Object.keys(RC0.BODIES).length, 107, '107품목');
-    includes(readRoot('supabase/heart-rpc-v1.221-all.sql'), '107품목', '서버 가격표 107품목');
+    eq(parts + Object.keys(RC0.BODIES).length, 108, '108품목');
+    includes(readRoot('supabase/heart-rpc-v1.226-all.sql'), '108품목', '서버 가격표 108품목');
     includes(readRoot('js/ai.js'), 'smashDefenseGuide', '스매시 수비 가이드 유지');
     includes(readRoot('js/ai.js'), 'hipGroinAdductorGuide', '고관절·내전근 가이드 유지');
     eq(BM.wallpaper.SCHEME, 'shuttlix', '통합 앱 스킴');
