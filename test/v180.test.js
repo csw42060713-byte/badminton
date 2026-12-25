@@ -120,7 +120,7 @@
     /* v1.81에서 '효과'(연출) 칸이 더해져 여섯 칸입니다 */
     eq(RC.SLOTS.join(','), 'frame,string,grip,stencil,charm,effect', '여섯 칸');
     /* bm-v1.162.0 — 깃털 아크까지 더해져 프레임 15 · 스트링 14 · 그립 19 · 효과 17 · 스텐실 9 · 참 9 */
-    var counts = { frame: 18, string: 16, grip: 22, effect: 17, stencil: 12, charm: 13 };   /* bm-v1.214.0 — 크림슨 윙 */
+    var counts = { frame: 18, string: 16, grip: 23, effect: 17, stencil: 12, charm: 13 };   /* bm-v1.226.0 — 에메랄드 타월 */
     RC.SLOTS.forEach(function (slot) {
       /* bm-v1.96.0 — '효과' 칸에 하트로 여는 스페셜 스매시 3종(불꽃·얼음·번개)이 더해져 8종입니다 */
       eq(RC.itemsOf(slot).length, counts[slot] || 5, slot + ' ' + (counts[slot] || 5) + '종');
@@ -376,7 +376,7 @@
       .filter(function (r) { return r.type === '매칭프로필'; })[0];
     ok(other, '매칭프로필 있음');
     rows.push({
-      type: '프로필', id: 'p-other', clientId: 'po', createdAt: '2026-11-25 10:00:00',
+      type: '프로필', id: 'p-other', clientId: 'po', createdAt: U.ymd() + ' 10:00:00', /* 날짜가 흘러도 데모 프로필(-29일)보다 새 행이 되게 오늘 날짜로 */
       userKey: other.userKey, nick: other.nick, level: 'B조',
       theme: { theme: 'th_night', gear: { custom: { frame: 'red', string: 'gold', unlocked: ['frame:red', 'string:gold'] } } }
     });
@@ -625,15 +625,15 @@
 
   test('v1.80 버전: sw · app · push · 스타일 캐시 · TWA · README · 테스트 목록이 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.225.0'", 'sw.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.226.0'", 'sw.js');
     includes(readRoot('sw.js'), "'./js/racketcustom.js'", 'sw 캐시에 라켓 모듈');
-    includes(readRoot('app.js'), "version: 'v1.225.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.225.0'", 'push.js');
+    includes(readRoot('app.js'), "version: 'v1.226.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.226.0'", 'push.js');
     includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.225.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.225.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 222, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.226.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.226.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 223, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v180.test.js', '테스트 목록 배선');
     includes(readRoot('test/run.js'), 'js/racketcustom.js', '테스트 로드');

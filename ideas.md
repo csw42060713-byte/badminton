@@ -1,5 +1,89 @@
 # 배드민턴 앱 아이디어 노트
 
+## 2026-12-25 (07:00 아침 구상 · 오전 9시 코드 수정용)
+
+지금 상태: `bm-v1.225.0`(`39118ca4` — 조환비 측 `bm-v1.222.0`~`v1.224.0` 에메랄드 윙 중복 노출·결제 방지·바탕화면 안내 시트·MY 빈 항목 안내 병합 + 배드민턴 AI 신규 2종 `WRIST_TFCC_LOAD`·`DROP_SHOT_DISGUISE`, 단위 `4,041/4,041`·로컬 `158/158`·라이브 `160/160` 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.31`(`c40b7af` — 야간 9~10차 11연속 라운드: 3인칭 뒷자세·실제 배드민턴 자세 교정, 반바지/밑단 비침 제거, 클로저·객체 제거로 GC `-17%`, `verify-v1280` 35/35·`qa1261` 20/0·`daily1272` 14/14·`v12816~20` 전원 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).
+
+### 1순위 [Day 36 코딩 팁 적용 × 고유 ID · 중복 방지 가드] 파츠·카탈로그 중복 0건 자동 검사 & 별칭 허용 목록 정리
+- **배경**: 어제(12-24) 저녁 도착한 Day 36 코딩 팁(`한글 이름 대신 영문 고유 ID로 먼저 중복 검사하고, ID가 달라도 역할이 같으면 별칭(alias) 표로 묶어 중복 등록·중복 노출·중복 결제를 한꺼번에 방지`)이 마침 어제 오전의 `에메랄드 윙`(`wing_tag` ↔ `emerald_wing`) 이슈와 정확히 맞닿음. `bm-v1.224.0`에서 `PART_DUP` 별칭 가드는 들어갔으나, 앞으로 새 파츠 추가 시 같은 중복이 재발하지 않게 **자동 테스트 가드**가 필요함.
+- **작업**:
+  1. `test/`에 카탈로그 전체(파츠 107품목·세트·배지·하트 상품 등)의 **고유 ID 중복 0건**, **동일 표시 이름 중복 0건(`PART_DUP` 허용 별칭 제외)**, **서버 가격표(`heart-rpc-*.sql`) 1:1 개수 일치**를 검사하는 단위 테스트 추가.
+  2. `js/racketcustom.js`·`js/my-logic.js`에서 `PART_DUP` 별칭 처리 경로가 리워드 광고 무료 하트·구매·보유 집계에서 모두 일관되게 동작하는지 엣지케이스 검증.
+
+### 2순위 [커스텀 라켓 108품목 × 에메랄드 타월 세트 완성] 신규 그립 `에메랄드 타월(emerald_towel)` 추가 & `heart-rpc-v1.226-all.sql` 갱신
+- **배경**: `cobalt`·`crimson` 세트는 모두 `*_towel`(타월 오버그립)을 갖췄으나, `emerald` 세트(`emerald` 프레임·`emerald`/`emerald_nano` 스트링·`emerald` 그립·`emerald_crest` 스텐실·`wing_tag` 참)엔 **타월 오버그립**만 빠져 있음. Day 36 기준으로 기존 `mint`·`mintcushion`·`emerald`와 ID·이름이 겹치지 않는 **`emerald_towel`('에메랄드 타월', `#17684a`, `weave: 'towel'`, 2❤ 레어)**를 추가해 108품목(파츠 104+바디 4)으로 확장.
+- **작업**:
+  1. `js/racketcustom.js`·`js/racket3d.js`·공유/영상 카드(`sharecard.js`/`sharevideo.js`)·`android-wallpaper` Java 정의 두 벌에 `emerald_towel` 동시 반영.
+  2. `supabase/heart-rpc-v1.226-all.sql`(108:108 일치) 생성 및 중복 0건 단위 테스트 통과 확인.
+
+### 3순위 [3D 게임 × 셔틀릭스 파츠 1:1 동기화] `SMASH RALLY 3D`에 `emerald_towel` 그립 동기화
+- **배경**: `SMASH RALLY 3D`가 `v1.28.19`까지 107품목을 1:1 동기화했으므로, 새로 추가되는 `emerald_towel`도 `js/config.js` `PARTS.grip`·타월 질감 분기에 맞춰 **108품목 1:1 호환**을 유지.
+- **작업**:
+  1. `work/badminton-rally-3d/badminton-rally-3d/js/config.js` `PARTS.grip`에 `emerald_towel` 추가 후 `verify-v1280`·`qa1261`·`daily1272` 회귀 통과 및 배포.
+
+## 2026-12-24 (07:00 아침 구상 · 오전 9시 코드 수정용)
+
+지금 상태: `bm-v1.220.0`(`debb0907` — 통합 APK `vc216` 웹앱 연결 마무리, `bm-v1.218.0` Day 34 명암 대비 전수 점검·`크림슨 타월` 106품목, `bm-v1.219.0` 배드민턴 AI 2종 `ELBOW_LATERAL_LOAD`·`NET_PLAY_TRANSITION` 포함, 단위 `3,943/3,943`·로컬 `54/54`·라이브 `56/56` 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.18`(`d1284ea` — 야간 7차: 런지 진입 양발 부양 제거·포즈 구간 발 미끄러짐 대폭 완화·`diagFwdL` 무릎 하한, `verify-v12818` `15/15`·`v12817` `45/45`·`v12816` `38/38`·`v1280` `35/35`·`qa1261` `20/20`·`daily1272` `14/14` 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).
+
+### 1순위 [Day 35 코딩 팁 적용 × 상태 동기화 & 용어 표 통일] 공통 라벨 표 1곳화 · `aria-pressed` 활성 표시 점검
+- **배경**: 어제(12-23) 저녁 도착한 Day 35 코딩 팁(`같은 상태 기준 문구를 공통 라벨 표 1곳에서 꺼내 쓰고, 분류·탭 전환 시 아래 피드 필터의 aria-pressed 활성 표시도 같은 상태 변수에서 함께 갱신하는 습관`).
+- **작업**:
+  1. `js/views/community.js`·`js/views/matching.js`·`js/views/log.js`·`js/views/my.js` 등에서 중복된 상태 문구(활동 없음/모집 마감/급수/필터 라벨)가 흩어진 곳을 공통 라벨 표(`js/data.js` 등) 1곳으로 묶기.
+  2. 상단 분류·탭·필터 전환 시 `aria-pressed` 및 활성 스타일(`is-on`)이 상태 변수와 어긋나지 않는지 Playwright(390×844·320×568)로 검증.
+
+### 2순위 [커스텀 라켓 107품목 × 에메랄드 세트 완성] 신규 참 `에메랄드 윙(emerald_wing)` 추가 & `heart-rpc-v1.221-all.sql` 갱신
+- **배경**: `cobalt`·`crimson` 세트는 각각 `*_crest`(스텐실)+`*_wing`(참)이 모두 갖춰졌으나, `emerald` 세트(`emerald` 티탄 프레임·`emerald`/`emerald_nano` 스트링·`emerald` 그립·`emerald_crest` 스텐실)엔 **참(Charm)**만 빠져 있음. `emerald_wing`('에메랄드 윙', `#1e7f5c` · `#e9fff6`, 2❤ 레어)을 추가해 전체 **107품목**(파츠 103+바디 4)으로 확장.
+- **작업**:
+  1. `js/racketcustom.js`·`js/racket3d.js`·공유/영상 카드(`sharecard.js`/`sharevideo.js`)·`android-wallpaper` Java 정의 두 벌에 `emerald_wing` 동시 반영.
+  2. `supabase/heart-rpc-v1.221-all.sql`(107:107 일치) 생성.
+
+### 3순위 [3D 게임 × 셔틀릭스 파츠 1:1 동기화] `SMASH RALLY 3D`에 `emerald_wing` 참 동기화
+- **배경**: `SMASH RALLY 3D`가 `v1.28.13`까지 106품목(`crimson_towel`)을 1:1 동기화했으므로, 새로 추가되는 `emerald_wing`도 `js/config.js` `PARTS.charm`에 맞춰 **107품목 1:1 호환**을 유지.
+- **작업**:
+  1. `work/badminton-rally-3d/badminton-rally-3d/js/config.js` `PARTS.charm`·렌더 분기에 `emerald_wing` 추가 후 `verify-v1280`·`qa1261`·`daily1272` 회귀 통과 및 배포.
+
+## 2026-12-23 (07:00 아침 구상 · 오전 9시 코드 수정용)
+
+지금 상태: `bm-v1.217.0`(`d5cc1f2d` — 조환비 측 `bm-v1.216.0`·`v1.217.0` 병합 완료: 인스타 공유 카드 대회 인증 프리셋·sticky 무대, 1:1 방 ✕, `.rkmore` 밝은 대비 `#f2ffe0`, 1:1 매칭 대화 서랍 일치, 주간 리포트 '최근 7일' 통일, 일지 `[비우기]`·삭제 후 저장 바 복구, 번개 직접 시각 선택 반영. `bm-v1.215.0` AI 2종 보존. 단위 3,890/3,890·라이브 105/105 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.12`(`f78b677`·`50b5123` — 야간 6차: 가위차기 0.42초 포물선 착지·대각 런지 복귀 진입 양발 부양 제거, `verify` 35/35·`qa1261` 19/19·`daily1272` 14/14 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).
+
+### 1순위 [Day 34 코딩 팁 적용 × 전수 명암 대비(Color Contrast) 점검] 라이트·다크 테마 고정 어두운 영역·보조 버튼 4.5:1 점검
+- **배경**: 어제(12-22) 저녁 도착한 Day 34 코딩 팁(`늘 어두운 3D 스튜디오·사진·영상 위 보조 버튼엔 --text-2 대신 전용 고정 밝은 색·반투명 배경 분리 + 라이트/다크 4.5:1 대비 확인`). `bm-v1.216.0`에서 `.rkparts .rkmore`는 선반영됐으나, `.rk3d`·공유 카드 시트(`.sc__stage`)·편지지 봉투/오버레이·`openHeartSheet` 보조 안내 버튼 등 나머지 고정 배경 영역은 아직 전수 확인되지 않음.
+- **작업**:
+  1. `styles.css` 내 `.rk3d`, `.sc__stage`, `letterfly`, 사진/영상 위 오버레이 버튼·칩에서 `--text-2` / 흐린 색상이 직접 쓰인 곳을 찾아 전용 고정 색·반투명 배경으로 분리.
+  2. Playwright로 **라이트·다크 테마 둘 다**(390×844·320×568) 주요 보조 버튼·안내 문구 대비(4.5:1 이상)를 측정해 어긋난 곳만 최소 보정하고 캡처로 확인.
+
+### 2순위 [커스텀 라켓 106품목 × 크림슨 타월 세트 완성] 신규 그립 `크림슨 타월(crimson_towel)` 추가 & `heart-rpc-v1.218-all.sql` 갱신
+- **배경**: 코발트 세트엔 `cobalt_towel`(딥 코발트 타월 오버그립)이 있으나, 크림슨 세트(`crimson_carbon` 프레임·`crimson` 스트링·`crimson_crest` 스텐실·`crimson_wing` 참)엔 타월 오버그립이 빠져 있음. `crimson_towel`('크림슨 타월', `#8e1e23`, `weave: 'towel'`, 2❤ 레어)을 추가해 크림슨 타월 5종 구성을 완성하고 전체 **106품목**으로 확장.
+- **작업**:
+  1. `js/racketcustom.js`·`js/racket3d.js`·공유/영상 카드(`sharecard.js`/`sharevideo.js`)·`android-wallpaper` Java 정의 두 벌에 `crimson_towel` 동시 반영.
+  2. `supabase/heart-rpc-v1.218-all.sql`(106:106 일치) 생성.
+
+### 3순위 [3D 게임 × 셔틀릭스 파츠 1:1 동기화] `SMASH RALLY 3D`에 `crimson_towel` 그립 동기화
+- **배경**: `SMASH RALLY 3D` `v1.28.11`에서 `crimson_wing`까지 105품목을 1:1 동기화했으므로, 새로 추가되는 `crimson_towel`도 `js/config.js` `PARTS.grip`에 맞춰 **106품목 1:1 호환**을 유지.
+- **작업**:
+  1. `work/badminton-rally-3d/badminton-rally-3d/js/config.js` `PARTS.grip`·타월 질감 분기에 `crimson_towel` 추가 후 `verify-v1280`·`qa1261`·`daily1272` 회귀 통과 및 배포.
+
+## 2026-12-22 (07:00 아침 구상 · 오전 9시 코드 수정용)
+
+지금 상태: `bm-v1.213.0`(`52813eea` — 밤새 `bm-v1.212.0` Day 33 기한 만료·상태 정리 + 1:1 매칭 편지지 버그 수정·디자인 통일과 **`v2.2` 바탕화면 APK(`1vJ5rxBPJ86ULrQg7Qwze2iwHn9TYDpcJ`, 202/2.2.0, 3D 초근접 셰이딩 + 스매시 셔틀콕 연출)** 라이브 연결 완료, 단위 3,791/3,791·로컬 107/107·라이브 109/109 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.10`(`e0d4406` — 밑창 관통 0·복귀 스텝 무릎 블렌딩) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).
+
+### 1순위 [커스텀 라켓 105품목 × 크림슨 5종 세트 완성] 신규 참 `크림슨 윙(crimson_wing)` 추가 & `heart-rpc-v1.214-all.sql` 갱신
+- **배경**: `crimson_carbon`(프레임)·`crimson`(스트링·그립)·`crimson_crest`(스텐실)까지 4종이 갖춰졌으나, `cobalt_wing`과 대칭되는 **크림슨 계열 참(Charm)**만 아직 빠져 있음. `crimson_wing`('크림슨 윙', `#9e1f24` · `#ffe4e6`, 2❤ 레어)을 추가해 크림슨 5종 세트를 완성하고 전체 **105품목**으로 확장.
+- **작업**:
+  1. `js/racketcustom.js`(SVG/2D/3D `charmPts`)·`js/racket3d.js`·공유/영상 카드(`sharecard.js`/`sharevideo.js`)·`android-wallpaper` Java 정의에 `crimson_wing` 동시 반영.
+  2. `supabase/heart-rpc-v1.214-all.sql`(105:105 일치) 생성.
+
+### 2순위 [1:1 매칭 편지지 잔여 결함 1건 + 출시 전 안정화] 편지지 날아오기 0.8초 중 바깥 클릭 닫힘 방지
+- **배경**: `bm-v1.212.0` 점검에서 **편지지 봉투가 날아오는 0.8초 동안 바깥 어두운 배경(`scrim`)을 누르면 편지지가 바로 닫히는** 기존 동작을 발견함. 실폰에서 사용자가 놀라 화면을 터치할 때 편지지가 사라지지 않도록, 착지·펼침 전(초기 0.8s)에는 바깥 클릭 닫기를 가드하고 `나중에 보기`/`✕`는 정상 동작하도록 다듬을 필요 있음.
+- **작업**:
+  1. `js/views/matching.js`(또는 편지지 오버레이 클릭 핸들러)에서 봉투 비행 중(`fly` 상태) scrim 탭 닫기 방지 + 390×844·320×568 실브라우저 확인.
+  2. `openHeartSheet` AdMob 연동 대비 무료 하트 적립(`txId` 중복·쿨타임·일일 5회 한도) 엣지케이스 회귀 확인.
+
+### 3순위 [3D 게임 × 셔틀릭스 파츠 1:1 동기화] `SMASH RALLY 3D`에 `crimson_wing` 참 동기화
+- **배경**: `SMASH RALLY 3D` `v1.28.9`에서 `crimson_crest`까지 맞췄으므로, 새로 추가되는 `crimson_wing`도 `js/config.js` `PARTS.charm`에 맞춰 **105품목 1:1 호환**을 유지.
+- **작업**:
+  1. `work/badminton-rally-3d/badminton-rally-3d/js/config.js` `PARTS.charm`·렌더 분기에 `crimson_wing` 추가 후 `verify-v1280`·`qa1261`·`daily1272` 회귀 통과 및 배포.
+
 ## 2026-12-21 (07:00 아침 구상 · 오전 9시 코드 수정용)
 
 지금 상태: `bm-v1.206.0`(`c3dbd629` — 어제 저녁 조환비 측에서 동호인 사용성 점검 9건 반영, `bm-v1.205.0` 드롭·클리어 위장 / 무릎 슬개건 AI 보존). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.8`(`198bb60` / `f14ab13` — 야간 4차 다듬기: 사이드 샤세 허벅지-반바지 관통 0·심긴 발 미끄러짐 0·최대 보폭 0.79~0.84m 복원, `verify` 35/35·`qa1261` 19/19·`daily` 14/14 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건), 폰 바탕화면 APK v2(`shuttlix-wallpaper-v2-clean.apk`)는 실기기 확인 대기.

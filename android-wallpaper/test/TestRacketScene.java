@@ -1,5 +1,5 @@
 /*
- * TestRacketScene — v2.1 장면·107품목 렌더 검증 (안드로이드 없이 javac/java · PC)
+ * TestRacketScene — v2.1 장면·108품목 렌더 검증 (안드로이드 없이 javac/java · PC)
  *
  *   javac -encoding UTF-8 -d out WallpaperConfig.java WallpaperArt.java WallpaperMotion.java \
  *         StringLife.java RacketScene.java WpLog.java test/shim/android/graphics/*.java \
@@ -10,7 +10,7 @@
  *   ① 여러 화면 크기(360×780 · 540×960 · 1080×2400)에서 배경·라켓이 실제로 픽셀을 남긴다
  *   ② 새 거트 → 마모 → 끊김 순서로 그림이 실제로 달라진다(끊긴 자리가 보인다)
  *   ③ 프레임·거트 색을 바꾸면 그림이 달라진다(캐시가 설정을 따라 다시 구워진다)
- *   ④ 107품목(바디 4 + 파츠 103) 전부가 예외 없이 그려지고 빈 화면이 아니다
+ *   ④ 108품목(바디 4 + 파츠 104) 전부가 예외 없이 그려지고 빈 화면이 아니다
  *   ⑤ 애니메이션(프레임 진행·터치 스매시/돌리기)이 반복돼도 예외 없이 픽셀을 유지한다
  */
 import com.shuttlix.wallpaper.RacketScene;
@@ -41,7 +41,7 @@ public class TestRacketScene {
             + "\"grip\":\"black\",\"stencil\":\"none\",\"charm\":\"none\",\"effect\":\"none\"}";
 
     public static void main(String[] args) throws Exception {
-        System.out.println("[RacketScene] v2.1 3D-Parity 장면 · 107품목 렌더 검증");
+        System.out.println("[RacketScene] v2.1 3D-Parity 장면 · 108품목 렌더 검증");
 
         /* ---------- ① 화면 크기별로 실제 픽셀이 그려진다 ---------- */
         int[][] sizes = {{360, 780}, {540, 960}, {1080, 2400}};
@@ -74,7 +74,7 @@ public class TestRacketScene {
         BufferedImage white = render(BASE.replace("\"lime\"", "\"pink\""), freshLife(), NOW, 360, 780, 1.0f);
         check(diff(a, white) > 150, "거트 색을 바꾸면 달라진다 (" + diff(a, white) + ")");
 
-        /* ---------- ④ 107품목 전부 ---------- */
+        /* ---------- ④ 108품목 전부 ---------- */
         String[] slots = {"body", "frame", "string", "grip", "stencil", "charm", "effect"};
         int total = 0;
         for (int s = 0; s < slots.length; s++) {
@@ -99,7 +99,7 @@ public class TestRacketScene {
                 total++;
             }
         }
-        /* 모션 5종 — 바탕화면은 라켓 동작으로 그립니다(파츠 100 안에 모션 5 포함) */
+        /* 모션 5종 — 바탕화면은 라켓 동작으로 그립니다(파츠 104 안에 모션 5 포함) */
         String[] motions = {"twist", "showcase", "flip", "prismspin", "flare"};
         for (int i = 0; i < motions.length; i++) {
             String m = motions[i];
@@ -123,10 +123,10 @@ public class TestRacketScene {
             check(maxDeg > need, "모션 " + m + " 돌리기가 실제로 돈다 (" + maxDeg + "°)");
             total++;
         }
-        System.out.println("  · 그린 품목 수: " + total + " (바디 4 + 파츠 98 + 모션 5 = 107 이어야 함)");
-        check(total == 107, "107품목 전부 그려짐 (" + total + ")");
+        System.out.println("  · 그린 품목 수: " + total + " (바디 4 + 파츠 99 + 모션 5 = 108 이어야 함)");
+        check(total == 108, "108품목 전부 그려짐 (" + total + ")");
 
-        /* ---------- 107품목 JSON 이 실제로 그 파츠로 들어갔나(안전장치) ---------- */
+        /* ---------- 108품목 JSON 이 실제로 그 파츠로 들어갔나(안전장치) ---------- */
         check("crimson_carbon".equals(WallpaperConfig.parse(jsonWith("frame", "crimson_carbon")).frame),
                 "크림슨 카본 프레임 반영");
         check("cobalt_wing".equals(WallpaperConfig.parse(jsonWith("charm", "cobalt_wing")).charm),
@@ -141,6 +141,10 @@ public class TestRacketScene {
                 "크림슨 타월 그립 반영");
         check(WallpaperConfig.parse(jsonWith("grip", "crimson_towel")).gripColor == 0xFF8E1E23,
                 "크림슨 타월 대표색 #8e1e23");
+        check("emerald_towel".equals(WallpaperConfig.parse(jsonWith("grip", "emerald_towel")).grip),
+                "에메랄드 타월 그립 반영");
+        check(WallpaperConfig.parse(jsonWith("grip", "emerald_towel")).gripColor == 0xFF17684A,
+                "에메랄드 타월 대표색 #17684a");
 
         /* ---------- ⑤ 반복 애니메이션·터치 동작이 예외 없이 유지된다 ---------- */
         WallpaperConfig cfg = WallpaperConfig.parse(

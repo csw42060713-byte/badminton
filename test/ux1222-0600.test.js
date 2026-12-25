@@ -226,8 +226,8 @@
       includes(RC.partsChipsHtml(slot), 'data-rk-rarity-filter="legend"', slot + ' 등급 칩');
     });
     var grip = RC.partCells(st, 'grip');
-    includes(grip, '그립 22종 모두 보기', '그립 전체 개수 안내');
-    includes(grip, '16종 더 보기', '그립 남은 개수 안내');
+    includes(grip, '그립 23종 모두 보기', '그립 전체 개수 안내');
+    includes(grip, '17종 더 보기', '그립 남은 개수 안내');
   });
 
   /* ============================================================
