@@ -1,0 +1,97 @@
+{
+ "mode": "local",
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.227.0",
+   "ok": true,
+   "detail": "bm-v1.227.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.227.0",
+   "ok": true,
+   "detail": "{'app': 'v1.227.0', 'push': 'v1.227.0', 'rev': '1.227.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261224-3 (CSS 무변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-3']"
+  },
+  {
+   "name": "390 A TWA 1.227.0(224) · wp.html v2.2 · vc216 링크 유지",
+   "ok": true,
+   "detail": "{'twa': ['1.227.0', 224], 'wp': [True, True]}"
+  },
+  {
+   "name": "390 B smashsound VOLUME 0.72 · HIT_AT 0.346 · 음소거 저장키 bm_sound_v1 유지",
+   "ok": true,
+   "detail": "{'vol': 0.72, 'hitAt': 0.346}"
+  },
+  {
+   "name": "390 B app.js 알림 삑 gain 0.22 (예전 0.06 없음)",
+   "ok": true,
+   "detail": "{'g22': True, 'g06': False}"
+  },
+  {
+   "name": "390 B 효과음 실측 피크 상향(기본 ≥0.55 · 불꽃 ≥0.55 · 셀레스티얼 ≥0.60 · 바닥강타 ≥0.60 · 1.0 미만)",
+   "ok": true,
+   "detail": "{'none_air': {'peak': 0.601, 'peakDb': -4.4, 'vol': 0.72, 'hitAt': 0.346}, 'fire_air': {'peak': 0.607, 'peakDb': -4.3, 'vol': 0.72, 'hitAt': 0.346}, 'celestial_air': {'peak': 0.684, 'peakDb': -3.3, 'vol': 0.72, 'hitAt': 0.346}, 'none_slam': {'peak': 0.672, 'peakDb': -3.4, 'vol': 0.72, 'hitAt': 0.346}}"
+  },
+  {
+   "name": "390 C 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 C 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.227.0",
+   "ok": true,
+   "detail": "bm-v1.227.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.227.0",
+   "ok": true,
+   "detail": "{'app': 'v1.227.0', 'push': 'v1.227.0', 'rev': '1.227.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261224-3 (CSS 무변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261224-3']"
+  },
+  {
+   "name": "320 A TWA 1.227.0(224) · wp.html v2.2 · vc216 링크 유지",
+   "ok": true,
+   "detail": "{'twa': ['1.227.0', 224], 'wp': [True, True]}"
+  },
+  {
+   "name": "320 B smashsound VOLUME 0.72 · HIT_AT 0.346 · 음소거 저장키 bm_sound_v1 유지",
+   "ok": true,
+   "detail": "{'vol': 0.72, 'hitAt': 0.346}"
+  },
+  {
+   "name": "320 B app.js 알림 삑 gain 0.22 (예전 0.06 없음)",
+   "ok": true,
+   "detail": "{'g22': True, 'g06': False}"
+  },
+  {
+   "name": "320 B 효과음 실측 피크 상향(기본 ≥0.55 · 불꽃 ≥0.55 · 셀레스티얼 ≥0.60 · 바닥강타 ≥0.60 · 1.0 미만)",
+   "ok": true,
+   "detail": "{'none_air': {'peak': 0.601, 'peakDb': -4.4, 'vol': 0.72, 'hitAt': 0.346}, 'fire_air': {'peak': 0.607, 'peakDb': -4.3, 'vol': 0.72, 'hitAt': 0.346}, 'celestial_air': {'peak': 0.684, 'peakDb': -3.3, 'vol': 0.72, 'hitAt': 0.346}, 'none_slam': {'peak': 0.672, 'peakDb': -3.4, 'vol': 0.72, 'hitAt': 0.346}}"
+  },
+  {
+   "name": "320 C 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 C 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}

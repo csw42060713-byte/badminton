@@ -11,7 +11,7 @@
  *        2D 미니 라켓(SVG)·공유/영상 카드(같은 drawRacket)·3D 쇼룸·폰 바탕화면 Java 두 벌 반영,
  *        파츠 102 + 바디 4 = 108품목(크림슨 타월 5종 세트 완성), supabase/heart-rpc-v1.226-all.sql 도 108품목과 1:1.
  *     3) 기존 105품목의 가격·속성·해금 로직은 그대로(코발트 타월·크림슨 윙 보존).
- *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 20261224-3 · TWA 1.226.0/214 · README · 테스트 목록)
+ *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 20261224-3 · TWA 1.227.0/214 · README · 테스트 목록)
  *     5) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -60,7 +60,7 @@
     var RC = BM.racketcustom;
     var list = RC.itemsOf('grip');
     eq(list.length, 23, '그립 23종');
-    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.226.0 에메랄드 타월');
+    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.227.0 에메랄드 타월');
     eq(list[list.length - 2].id, 'crimson_towel', '크림슨 타월은 그 앞(bm-v1.218.0)');
     eq(list[list.length - 3].id, 'cobalt_towel', '코발트 타월은 그 앞(기존 순서 그대로)');
     var it = RC.itemOf('grip', 'crimson_towel');
@@ -281,17 +281,17 @@
 
   test('12-23 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.226.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.226.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.226.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.226.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.227.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.227.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.227.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.227.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.226.0', 'TWA 버전');
-    eq(twa.appVersionCode, 223, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.226.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.226.0', 'README');
+    eq(twa.appVersionName, '1.227.0', 'TWA 버전');
+    eq(twa.appVersionCode, 224, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.227.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.227.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1223-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261224-3', '서비스워커 파일 주석');
   });
