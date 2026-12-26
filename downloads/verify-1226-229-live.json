@@ -1,0 +1,647 @@
+{
+ "mode": "live",
+ "checks": [
+  {
+   "name": "390 A sw.js VERSION = bm-v1.229.0",
+   "ok": true,
+   "detail": "bm-v1.229.0"
+  },
+  {
+   "name": "390 A 앱 · 푸시 · 3D REV = v1.229.0",
+   "ok": true,
+   "detail": "{'app': 'v1.229.0', 'push': 'v1.229.0', 'rev': '1.229.0'}"
+  },
+  {
+   "name": "390 A styles.css?v 한 곳 = 20261226-1 (CSS 변경: 토스트 pointer-events)",
+   "ok": true,
+   "detail": "['styles.css?v=20261226-1']"
+  },
+  {
+   "name": "390 A TWA 1.229.0(226) · wp.html v2.2 · vc216 링크 유지",
+   "ok": true,
+   "detail": "{'twa': ['1.229.0', 226], 'wp': [True, True]}"
+  },
+  {
+   "name": "390 A 서비스워커 캐시가 bm-v1.229.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.229.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 E1 일지 탭 하단 저장 바(.submit-wrap.savebar)가 떠 있다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 log pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "390 log [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 620, 'b': 664, 'l': 212, 'r': 286, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "390 log 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.submit-wrap.savebar': {'t': 682, 'b': 766, 'l': 12, 'r': 378, 'w': 366, 'h': 84}, '.tabbar': {'t': 774, 'b': 836, 'l': 12, 'r': 378, 'w': 366, 'h': 62}}, 'toast': {'t': 612, 'b': 672, 'l': 98, 'r': 293, 'w': 195, 'h': 61}}"
+  },
+  {
+   "name": "390 log 막대 위로 올라갔다 (inline bottom 172px · 기본 172px)",
+   "ok": true,
+   "detail": "{'inlineBottom': '172px', 'bottom': '172px'}"
+  },
+  {
+   "name": "390 log 문구 영역 클릭 통과 — elementFromPoint = .beg-slim__t",
+   "ok": true,
+   "detail": "{'hit': '.beg-slim__t', 'hitInToast': False}"
+  },
+  {
+   "name": "390 log 문구 영역 실제 클릭이 아래 요소에 닿았다 (.beg-slim__t)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.beg-slim__t'}"
+  },
+  {
+   "name": "390 log [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "390 B 카탈로그 109품목 · 고유 ID 중복 0건 · 화면 표시 이름 중복 0건",
+   "ok": true,
+   "detail": "{'dupIds': 0, 'nameDups': []}"
+  },
+  {
+   "name": "390 B 원본 이름 중복은 허용 별칭 한 쌍뿐",
+   "ok": true,
+   "detail": "['charm:wing_tag↔emerald_wing']"
+  },
+  {
+   "name": "390 C 스텐실 13종 · 맨 끝 violet_crest (앞에 코발트·크림슨)",
+   "ok": true,
+   "detail": "['cobalt_crest', 'crimson_crest', 'violet_crest']"
+  },
+  {
+   "name": "390 C 바이올렛 크레스트 = #4a3aa8 · #ede8ff · 2❤ · rare · note",
+   "ok": true,
+   "detail": "{'name': '바이올렛 크레스트', 'color': '#4a3aa8', 'color2': '#ede8ff', 'heart': 2, 'rarity': 'rare', 'note': '바이올렛 방패에 연보라 실버 V자 날개 아크'}"
+  },
+  {
+   "name": "390 C 2D SVG 에 바이올렛·연보라 실버 · 알파 0.86 · 다른 크레스트 색 없음",
+   "ok": true,
+   "detail": "{'violet': True, 'light': True, 'alpha': True}"
+  },
+  {
+   "name": "390 C 캔버스 바이올렛 픽셀 2113 · 밝은 선 1169 (크림슨 0 · 코발트 0 · 에메랄드 0)",
+   "ok": true,
+   "detail": "{'violet': 2113, 'light': 1169, 'total': 15493}"
+  },
+  {
+   "name": "390 C 공유 카드 스텐실 = 바이올렛 크레스트 #4a3aa8",
+   "ok": true,
+   "detail": "{'name': '바이올렛 크레스트', 'color': '#4a3aa8'}"
+  },
+  {
+   "name": "390 C 웹 바탕화면 설정 stencil = violet_crest · #4a3aa8",
+   "ok": true,
+   "detail": "{'stencil': 'violet_crest', 'stencilColor': '#4a3aa8'}"
+  },
+  {
+   "name": "390 C 파츠 105 + 바디 4 = 109품목 · 기존 108품목 보존",
+   "ok": true,
+   "detail": "{'parts': 105, 'total': 109, 'frameViolet': '#4a3aa8', 'emeraldTowel': '#17684a'}"
+  },
+  {
+   "name": "390 C SQL heart-rpc-v1.229-all.sql 109:109 일치 · violet_crest 2❤",
+   "ok": true,
+   "detail": "{'sqlLen': 17628, 'header': True, 'hasViolet': True, 'count109': True, 'hasOld226': True, 'appN': 109, 'dbN': 109, 'bad': [], 'extra': [], 'javOk': True, 'jtOk': True, 'artOk': True, 'scene109': True, 'sceneViolet': True}"
+  },
+  {
+   "name": "390 C Java 두 벌 정의(팔레트·설정 목록·그리기) · 테스트 13종·109품목",
+   "ok": true,
+   "detail": "{'sqlLen': 17628, 'header': True, 'hasViolet': True, 'count109': True, 'hasOld226': True, 'appN': 109, 'dbN': 109, 'bad': [], 'extra': [], 'javOk': True, 'jtOk': True, 'artOk': True, 'scene109': True, 'sceneViolet': True}"
+  },
+  {
+   "name": "390 D 스텐실 탭 6종 접힘 · [스텐실 13종 모두 보기 · 7종 더 보기]",
+   "ok": true,
+   "detail": "{'has': True, 'text': '스텐실 13종 모두 보기 · 7종 더 보기 ▾', 'cards': 6}"
+  },
+  {
+   "name": "390 D 스텐실 펼침 13칸 · 바이올렛 크레스트 칸이 화면 안에 선다(잠김 · 미리보기 ❤ 2)",
+   "ok": true,
+   "detail": "{'found': True, 'all': 13, 'text': '바이올렛 크레스트바이올렛 방패에 연보라 실버 V자 날개 아크미리보기 ❤ 2레어', 'inView': True, 'pressed': 'false', 'lock': True}"
+  },
+  {
+   "name": "390 D 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'stencil': 'violet_crest', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "390 D 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 276.921875, 'width': 352, 'height': 240, 'w': 528, 'h': 360}"
+  },
+  {
+   "name": "390 D 3D 캡처 시점에도 바이올렛 크레스트 장착 상태",
+   "ok": true,
+   "detail": "{'stencil': 'violet_crest'}"
+  },
+  {
+   "name": "390 D 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "390 sheet pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "390 sheet [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 702, 'b': 746, 'l': 212, 'r': 286, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "390 sheet 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.sc__savebar': {'t': 776, 'b': 844, 'l': 0, 'r': 390, 'w': 390, 'h': 68}}, 'toast': {'t': 694, 'b': 754, 'l': 98, 'r': 293, 'w': 195, 'h': 61}}"
+  },
+  {
+   "name": "390 sheet 올림 없이 기본 위치 그대로 (bottom 90px · inline 없음)",
+   "ok": true,
+   "detail": "{'inlineBottom': '', 'bottom': '90px'}"
+  },
+  {
+   "name": "390 sheet 문구 영역 클릭 통과 — elementFromPoint = .sc__stage",
+   "ok": true,
+   "detail": "{'hit': '.sc__stage', 'hitInToast': False}"
+  },
+  {
+   "name": "390 sheet 문구 영역 실제 클릭이 아래 요소에 닿았다 (.sc__stage)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.sc__stage'}"
+  },
+  {
+   "name": "390 sheet [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "390 E2 전체 점수판 도구 줄(.sb__tools)이 떴다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 sb pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "390 sb [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 664, 'b': 708, 'l': 212, 'r': 286, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "390 sb 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.sb__tools': {'t': 726, 'b': 780, 'l': 12, 'r': 378, 'w': 366, 'h': 54}, '.sb__foot': {'t': 788, 'b': 834, 'l': 12, 'r': 378, 'w': 366, 'h': 46}}, 'toast': {'t': 656, 'b': 716, 'l': 98, 'r': 293, 'w': 195, 'h': 61}}"
+  },
+  {
+   "name": "390 sb 문구 영역 클릭 통과 — elementFromPoint = .sb__btn.sb__side",
+   "ok": true,
+   "detail": "{'hit': '.sb__btn.sb__side', 'hitInToast': False}"
+  },
+  {
+   "name": "390 sb 문구 영역 실제 클릭이 아래 요소에 닿았다 (.sb__btn.sb__side)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.sb__btn.sb__side'}"
+  },
+  {
+   "name": "390 sb [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "390 E2 점수판 도구 줄과 겹침 0 — 토스트 아래끝 716 · 도구 줄 위 726 · 올림 True (화면 안 도구 줄 True)",
+   "ok": true,
+   "detail": "{'toast': {'t': 656, 'b': 716, 'l': 98, 'r': 293, 'w': 195, 'h': 61}, 'tools': {'t': 726, 'b': 780, 'l': 12, 'r': 378, 'w': 366, 'h': 54}, 'inlineBottom': '128px'}"
+  },
+  {
+   "name": "390 E4 채팅(DM) 입력줄(.dm__composer)이 떴다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390 dm pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "390 dm [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 702, 'b': 746, 'l': 212, 'r': 286, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "390 dm 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.dm__composer.dm__composer--apt': {'t': 777, 'b': 844, 'l': 0, 'r': 390, 'w': 390, 'h': 67}}, 'toast': {'t': 694, 'b': 754, 'l': 98, 'r': 293, 'w': 195, 'h': 61}}"
+  },
+  {
+   "name": "390 dm 올림 없이 기본 위치 그대로 (bottom 90px · inline 없음)",
+   "ok": true,
+   "detail": "{'inlineBottom': '', 'bottom': '90px'}"
+  },
+  {
+   "name": "390 dm 문구 영역 클릭 통과 — elementFromPoint = .dm__scroll.dm__scroll--chat",
+   "ok": true,
+   "detail": "{'hit': '.dm__scroll.dm__scroll--chat', 'hitInToast': False}"
+  },
+  {
+   "name": "390 dm 문구 영역 실제 클릭이 아래 요소에 닿았다 (.dm__scroll.dm__scroll--chat)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.dm__scroll.dm__scroll--chat'}"
+  },
+  {
+   "name": "390 dm [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "390 matching pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "390 matching [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 702, 'b': 746, 'l': 212, 'r': 286, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "390 matching 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.tabbar': {'t': 774, 'b': 836, 'l': 12, 'r': 378, 'w': 366, 'h': 62}}, 'toast': {'t': 694, 'b': 754, 'l': 98, 'r': 293, 'w': 195, 'h': 61}}"
+  },
+  {
+   "name": "390 matching 올림 없이 기본 위치 그대로 (bottom 90px · inline 없음)",
+   "ok": true,
+   "detail": "{'inlineBottom': '', 'bottom': '90px'}"
+  },
+  {
+   "name": "390 matching 문구 영역 클릭 통과 — elementFromPoint = .fbar.is-scroll",
+   "ok": true,
+   "detail": "{'hit': '.fbar.is-scroll', 'hitInToast': False}"
+  },
+  {
+   "name": "390 matching 문구 영역 실제 클릭이 아래 요소에 닿았다 (.fbar.is-scroll)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.fbar.is-scroll'}"
+  },
+  {
+   "name": "390 matching [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "390 E5 매칭 탭 토스트 기본 bottom = 90px (nav-h 62 + safe 0 + 28 = 90px)",
+   "ok": true,
+   "detail": "90px"
+  },
+  {
+   "name": "390 D2 라이트·다크 두 테마에서 바이올렛 크레스트 칸이 같은 고정 밝은 글자(테마 변수에 안 묻힘)",
+   "ok": true,
+   "detail": "{'light': {'name': '바이올렛 크레스트', 'nameColor': 'rgb(242, 246, 243)', 'priceColor': 'rgb(255, 122, 140)', 'pvColor': None, 'text': '바이올렛 크레스트바이올렛 방패에 연보라 실버 V자 날개 아크보유레어'}, 'dark': {'name': '바이올렛 크레스트', 'nameColor': 'rgb(242, 246, 243)', 'priceColor': 'rgb(255, 122, 140)', 'pvColor': None, 'text': '바이올렛 크레스트바이올렛 방패에 연보라 실버 V자 날개 아크보유레어'}}"
+  },
+  {
+   "name": "390 F 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "390 F 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 390, 'innerW': 390, 'over': []}, 'csp': []}"
+  },
+  {
+   "name": "320 A sw.js VERSION = bm-v1.229.0",
+   "ok": true,
+   "detail": "bm-v1.229.0"
+  },
+  {
+   "name": "320 A 앱 · 푸시 · 3D REV = v1.229.0",
+   "ok": true,
+   "detail": "{'app': 'v1.229.0', 'push': 'v1.229.0', 'rev': '1.229.0'}"
+  },
+  {
+   "name": "320 A styles.css?v 한 곳 = 20261226-1 (CSS 변경: 토스트 pointer-events)",
+   "ok": true,
+   "detail": "['styles.css?v=20261226-1']"
+  },
+  {
+   "name": "320 A TWA 1.229.0(226) · wp.html v2.2 · vc216 링크 유지",
+   "ok": true,
+   "detail": "{'twa': ['1.229.0', 226], 'wp': [True, True]}"
+  },
+  {
+   "name": "320 A 서비스워커 캐시가 bm-v1.229.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.229.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 E1 일지 탭 하단 저장 바(.submit-wrap.savebar)가 떠 있다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 log pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "320 log [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 344, 'b': 388, 'l': 172, 'r': 246, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "320 log 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.submit-wrap.savebar': {'t': 406, 'b': 490, 'l': 12, 'r': 308, 'w': 296, 'h': 84}, '.tabbar': {'t': 498, 'b': 560, 'l': 12, 'r': 308, 'w': 296, 'h': 62}}, 'toast': {'t': 336, 'b': 396, 'l': 67, 'r': 253, 'w': 185, 'h': 61}}"
+  },
+  {
+   "name": "320 log 막대 위로 올라갔다 (inline bottom 172px · 기본 172px)",
+   "ok": true,
+   "detail": "{'inlineBottom': '172px', 'bottom': '172px'}"
+  },
+  {
+   "name": "320 log 문구 영역 클릭 통과 — elementFromPoint = .card.card--rtn-ask",
+   "ok": true,
+   "detail": "{'hit': '.card.card--rtn-ask', 'hitInToast': False}"
+  },
+  {
+   "name": "320 log 문구 영역 실제 클릭이 아래 요소에 닿았다 (.card.card--rtn-ask)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.card.card--rtn-ask'}"
+  },
+  {
+   "name": "320 log [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "320 B 카탈로그 109품목 · 고유 ID 중복 0건 · 화면 표시 이름 중복 0건",
+   "ok": true,
+   "detail": "{'dupIds': 0, 'nameDups': []}"
+  },
+  {
+   "name": "320 B 원본 이름 중복은 허용 별칭 한 쌍뿐",
+   "ok": true,
+   "detail": "['charm:wing_tag↔emerald_wing']"
+  },
+  {
+   "name": "320 C 스텐실 13종 · 맨 끝 violet_crest (앞에 코발트·크림슨)",
+   "ok": true,
+   "detail": "['cobalt_crest', 'crimson_crest', 'violet_crest']"
+  },
+  {
+   "name": "320 C 바이올렛 크레스트 = #4a3aa8 · #ede8ff · 2❤ · rare · note",
+   "ok": true,
+   "detail": "{'name': '바이올렛 크레스트', 'color': '#4a3aa8', 'color2': '#ede8ff', 'heart': 2, 'rarity': 'rare', 'note': '바이올렛 방패에 연보라 실버 V자 날개 아크'}"
+  },
+  {
+   "name": "320 C 2D SVG 에 바이올렛·연보라 실버 · 알파 0.86 · 다른 크레스트 색 없음",
+   "ok": true,
+   "detail": "{'violet': True, 'light': True, 'alpha': True}"
+  },
+  {
+   "name": "320 C 캔버스 바이올렛 픽셀 2113 · 밝은 선 1169 (크림슨 0 · 코발트 0 · 에메랄드 0)",
+   "ok": true,
+   "detail": "{'violet': 2113, 'light': 1169, 'total': 15493}"
+  },
+  {
+   "name": "320 C 공유 카드 스텐실 = 바이올렛 크레스트 #4a3aa8",
+   "ok": true,
+   "detail": "{'name': '바이올렛 크레스트', 'color': '#4a3aa8'}"
+  },
+  {
+   "name": "320 C 웹 바탕화면 설정 stencil = violet_crest · #4a3aa8",
+   "ok": true,
+   "detail": "{'stencil': 'violet_crest', 'stencilColor': '#4a3aa8'}"
+  },
+  {
+   "name": "320 C 파츠 105 + 바디 4 = 109품목 · 기존 108품목 보존",
+   "ok": true,
+   "detail": "{'parts': 105, 'total': 109, 'frameViolet': '#4a3aa8', 'emeraldTowel': '#17684a'}"
+  },
+  {
+   "name": "320 C SQL heart-rpc-v1.229-all.sql 109:109 일치 · violet_crest 2❤",
+   "ok": true,
+   "detail": "{'sqlLen': 17628, 'header': True, 'hasViolet': True, 'count109': True, 'hasOld226': True, 'appN': 109, 'dbN': 109, 'bad': [], 'extra': [], 'javOk': True, 'jtOk': True, 'artOk': True, 'scene109': True, 'sceneViolet': True}"
+  },
+  {
+   "name": "320 C Java 두 벌 정의(팔레트·설정 목록·그리기) · 테스트 13종·109품목",
+   "ok": true,
+   "detail": "{'sqlLen': 17628, 'header': True, 'hasViolet': True, 'count109': True, 'hasOld226': True, 'appN': 109, 'dbN': 109, 'bad': [], 'extra': [], 'javOk': True, 'jtOk': True, 'artOk': True, 'scene109': True, 'sceneViolet': True}"
+  },
+  {
+   "name": "320 D 스텐실 탭 6종 접힘 · [스텐실 13종 모두 보기 · 7종 더 보기]",
+   "ok": true,
+   "detail": "{'has': True, 'text': '스텐실 13종 모두 보기 · 7종 더 보기 ▾', 'cards': 6}"
+  },
+  {
+   "name": "320 D 스텐실 펼침 13칸 · 바이올렛 크레스트 칸이 화면 안에 선다(잠김 · 미리보기 ❤ 2)",
+   "ok": true,
+   "detail": "{'found': True, 'all': 13, 'text': '바이올렛 크레스트바이올렛 방패에 연보라 실버 V자 날개 아크미리보기 ❤ 2레어', 'inView': True, 'pressed': 'false', 'lock': True}"
+  },
+  {
+   "name": "320 D 미리보기 → [❤ 2개로 열기]로 실제 착용 (하트 3→1)",
+   "ok": true,
+   "detail": "{'wear': {'stencil': 'violet_crest', 'unlocked': True, 'heart': 1}, 'buy': '❤ 2개로 열기', 'before': 3}"
+  },
+  {
+   "name": "320 D 3D 쇼룸 캔버스가 렌더링 크기로 있다",
+   "ok": true,
+   "detail": "{'x': 19, 'y': 243.390625, 'width': 282, 'height': 240, 'w': 423, 'h': 360}"
+  },
+  {
+   "name": "320 D 3D 캡처 시점에도 바이올렛 크레스트 장착 상태",
+   "ok": true,
+   "detail": "{'stencil': 'violet_crest'}"
+  },
+  {
+   "name": "320 D 꾸미기 시트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'innerW': 320}"
+  },
+  {
+   "name": "320 sheet pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "320 sheet [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 426, 'b': 470, 'l': 172, 'r': 246, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "320 sheet 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.sc__savebar': {'t': 500, 'b': 568, 'l': 0, 'r': 320, 'w': 320, 'h': 68}}, 'toast': {'t': 418, 'b': 478, 'l': 67, 'r': 253, 'w': 185, 'h': 61}}"
+  },
+  {
+   "name": "320 sheet 올림 없이 기본 위치 그대로 (bottom 90px · inline 없음)",
+   "ok": true,
+   "detail": "{'inlineBottom': '', 'bottom': '90px'}"
+  },
+  {
+   "name": "320 sheet 문구 영역 클릭 통과 — elementFromPoint = .sc__canvas",
+   "ok": true,
+   "detail": "{'hit': '.sc__canvas', 'hitInToast': False}"
+  },
+  {
+   "name": "320 sheet 문구 영역 실제 클릭이 아래 요소에 닿았다 (.sc__canvas)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.sc__canvas'}"
+  },
+  {
+   "name": "320 sheet [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "320 E2 전체 점수판 도구 줄(.sb__tools)이 떴다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 sb pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "320 sb [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 426, 'b': 470, 'l': 172, 'r': 246, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "320 sb 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.sb__tools': {'t': 565, 'b': 607, 'l': 12, 'r': 308, 'w': 296, 'h': 42}, '.sb__foot': {'t': 613, 'b': 635, 'l': 12, 'r': 308, 'w': 296, 'h': 22}}, 'toast': {'t': 418, 'b': 478, 'l': 67, 'r': 253, 'w': 185, 'h': 61}}"
+  },
+  {
+   "name": "320 sb 문구 영역 클릭 통과 — elementFromPoint = .sb__board",
+   "ok": true,
+   "detail": "{'hit': '.sb__board', 'hitInToast': False}"
+  },
+  {
+   "name": "320 sb 문구 영역 실제 클릭이 아래 요소에 닿았다 (.sb__board)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.sb__board'}"
+  },
+  {
+   "name": "320 sb [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "320 E2 점수판 도구 줄과 겹침 0 — 토스트 아래끝 478 · 도구 줄 위 565 · 올림 False (화면 안 도구 줄 False)",
+   "ok": true,
+   "detail": "{'toast': {'t': 418, 'b': 478, 'l': 67, 'r': 253, 'w': 185, 'h': 61}, 'tools': {'t': 565, 'b': 607, 'l': 12, 'r': 308, 'w': 296, 'h': 42}, 'inlineBottom': ''}"
+  },
+  {
+   "name": "320 E4 채팅(DM) 입력줄(.dm__composer)이 떴다",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "320 dm pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "320 dm [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 426, 'b': 470, 'l': 172, 'r': 246, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "320 dm 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.dm__composer.dm__composer--apt': {'t': 501, 'b': 568, 'l': 0, 'r': 320, 'w': 320, 'h': 67}}, 'toast': {'t': 418, 'b': 478, 'l': 67, 'r': 253, 'w': 185, 'h': 61}}"
+  },
+  {
+   "name": "320 dm 올림 없이 기본 위치 그대로 (bottom 90px · inline 없음)",
+   "ok": true,
+   "detail": "{'inlineBottom': '', 'bottom': '90px'}"
+  },
+  {
+   "name": "320 dm 문구 영역 클릭 통과 — elementFromPoint = .dm__scroll.dm__scroll--chat",
+   "ok": true,
+   "detail": "{'hit': '.dm__scroll.dm__scroll--chat', 'hitInToast': False}"
+  },
+  {
+   "name": "320 dm 문구 영역 실제 클릭이 아래 요소에 닿았다 (.dm__scroll.dm__scroll--chat)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.dm__scroll.dm__scroll--chat'}"
+  },
+  {
+   "name": "320 dm [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "320 matching pointer-events — 상자 none · 글자 none · [되돌리기] auto",
+   "ok": true,
+   "detail": "{'pe': 'none', 'msgPe': 'none', 'actPe': 'auto'}"
+  },
+  {
+   "name": "320 matching [되돌리기] 터치 영역 74×44 (≥44×44)",
+   "ok": true,
+   "detail": "{'t': 426, 'b': 470, 'l': 172, 'r': 246, 'w': 74, 'h': 44}"
+  },
+  {
+   "name": "320 matching 하단 주요 막대와 겹침 0 (겹침 [])",
+   "ok": true,
+   "detail": "{'overlaps': [], 'bars': {'.tabbar': {'t': 498, 'b': 560, 'l': 12, 'r': 308, 'w': 296, 'h': 62}}, 'toast': {'t': 418, 'b': 478, 'l': 67, 'r': 253, 'w': 185, 'h': 61}}"
+  },
+  {
+   "name": "320 matching 올림 없이 기본 위치 그대로 (bottom 90px · inline 없음)",
+   "ok": true,
+   "detail": "{'inlineBottom': '', 'bottom': '90px'}"
+  },
+  {
+   "name": "320 matching 문구 영역 클릭 통과 — elementFromPoint = .invitebar",
+   "ok": true,
+   "detail": "{'hit': '.invitebar', 'hitInToast': False}"
+  },
+  {
+   "name": "320 matching 문구 영역 실제 클릭이 아래 요소에 닿았다 (.invitebar)",
+   "ok": true,
+   "detail": "{'inToast': False, 'tag': '.invitebar'}"
+  },
+  {
+   "name": "320 matching [되돌리기] 클릭 → onAct 1회 · 토스트 닫힘",
+   "ok": true,
+   "detail": "{'undone': 1, 'on': False}"
+  },
+  {
+   "name": "320 E5 매칭 탭 토스트 기본 bottom = 90px (nav-h 62 + safe 0 + 28 = 90px)",
+   "ok": true,
+   "detail": "90px"
+  },
+  {
+   "name": "320 D2 라이트·다크 두 테마에서 바이올렛 크레스트 칸이 같은 고정 밝은 글자(테마 변수에 안 묻힘)",
+   "ok": true,
+   "detail": "{'light': {'name': '바이올렛 크레스트', 'nameColor': 'rgb(242, 246, 243)', 'priceColor': 'rgb(255, 122, 140)', 'pvColor': None, 'text': '바이올렛 크레스트바이올렛 방패에 연보라 실버 V자 날개 아크보유레어'}, 'dark': {'name': '바이올렛 크레스트', 'nameColor': 'rgb(242, 246, 243)', 'priceColor': 'rgb(255, 122, 140)', 'pvColor': None, 'text': '바이올렛 크레스트바이올렛 방패에 연보라 실버 V자 날개 아크보유레어'}}"
+  },
+  {
+   "name": "320 F 다섯 탭 모두 이동",
+   "ok": true,
+   "detail": "['log:ok', 'matching:ok', 'community:ok', 'coach:ok', 'my:ok']"
+  },
+  {
+   "name": "320 F 화면 가로 넘침 0 · CSP 위반 0",
+   "ok": true,
+   "detail": "{'overflow': {'scrollW': 320, 'innerW': 320, 'over': []}, 'csp': []}"
+  }
+ ],
+ "console": [],
+ "pageerrors": []
+}
