@@ -113,9 +113,9 @@
   test('v1.174 파츠: 앱 전체 98품목 (파츠 93 + 바디 4)', function () {
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (k) { parts += RC.PARTS[k].items.length; });
-    eq(parts, 104, '파츠 94종(bm-v1.180.0 에메랄드 크레스트까지 · 모션 5 포함)');
+    eq(parts, 105, '파츠 94종(bm-v1.180.0 에메랄드 크레스트까지 · 모션 5 포함)');
     eq(RC.MOTIONS.length, 5, '모션 5종 그대로');
-    eq(parts + Object.keys(RC.BODIES).length, 108, '앱 99품목');
+    eq(parts + Object.keys(RC.BODIES).length, 109, '앱 99품목');
   });
 
   test('v1.174 2D: 미니 라켓(SVG)이 에메랄드 태그·화이트 깃털 여섯 장·고리를 그린다', function () {
@@ -195,9 +195,9 @@
 
   test('v1.174 SQL: 가격표(최신 heart-rpc-v1.196-all.sql)가 앱 가격표 98품목과 1:1', function () {
     if (!hasNode) return;
-    var sql = readRoot('supabase/heart-rpc-v1.226-all.sql');
-    includes(sql, 'heart-rpc-v1.226-all.sql — bm-v1.226.0', '파일 머리');
-    includes(sql, '108품목', '품목 수');
+    var sql = readRoot('supabase/heart-rpc-v1.229-all.sql');
+    includes(sql, 'heart-rpc-v1.229-all.sql — bm-v1.229.0', '파일 머리');
+    includes(sql, '109품목', '품목 수');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
     includes(sql, 'grant execute on function public.heart_balance', '권한');
@@ -219,8 +219,8 @@
       (RC.PARTS[slot].items || []).forEach(function (it) { app[slot + ':' + it.id] = it.heart == null ? 0 : it.heart; });
     });
     Object.keys(RC.BODIES).forEach(function (id) { app['body:' + id] = RC.BODIES[id].heart == null ? 0 : RC.BODIES[id].heart; });
-    eq(Object.keys(app).length, 108, '앱 96품목');
-    eq(Object.keys(db).length, 108, '서버 96품목');
+    eq(Object.keys(app).length, 109, '앱 96품목');
+    eq(Object.keys(db).length, 109, '서버 96품목');
     Object.keys(app).forEach(function (key) { eq(db[key], app[key], key + ' 가격'); });
     Object.keys(db).forEach(function (key) { ok(app[key] != null, '서버에만 있는 품목 없음: ' + key); });
     /* 지난 파일은 그대로 — 되돌리기 쉽게 남겨 둡니다 */
@@ -311,7 +311,8 @@
     includes(ui, "node.dataset.kind = kind || 'info';", '종류 표시 그대로');
     var css = readRoot('styles.css');
     includes(css, '.toast .toast__act {', '단추 스타일');
-    includes(css, '.toast.has-act { pointer-events: auto; }', '누를 수 있게');
+    includes(css, '.toast.has-act { pointer-events: none; }', 'bm-v1.229.0 Day 37 — 단추가 붙어도 토스트 상자는 클릭을 통과');
+    includes(css, 'pointer-events: auto;', '내부 [되돌리기] 단추(.toast__act)만 누를 수 있게');
     includes(css, 'min-height: 44px; min-width: 44px;', '44px 터치 영역');
     includes(css, '.toast .toast__msg { min-width: 0; flex: 1 1 auto;', '320px에서도 넘치지 않게');
   });
@@ -333,14 +334,14 @@
 
   test('v1.174 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA 이름');
-    eq(twa.appVersionCode, 225, 'TWA 코드');
+    eq(twa.appVersionName, '1.229.0', 'TWA 이름');
+    eq(twa.appVersionCode, 226, 'TWA 코드');
     includes(readRoot('test/run.js'), 'test/ux1212-0900.test.js', '테스트 목록');
   });
 

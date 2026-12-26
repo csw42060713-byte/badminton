@@ -11470,13 +11470,15 @@ html, body {
 .coachcard__type .coachlock__tag .ico { width: 10px; height: 10px; }
 .coachcard__note--lock { flex: 1 1 100%; margin-top: 2px; line-height: 1.45; }
 
-/* ---------- bm-v1.174.0 — Day 23 되돌리기 토스트 ----------
+/* ---------- bm-v1.174.0 — Day 23 되돌리기 토스트 · bm-v1.229.0 Day 37 비간섭 토스트 ----------
  *  점수판 '세트 초기화'·루틴 '체크 지우기'를 실수로 눌렀을 때 한 번에 복구하는 단추.
  *  · 글자는 왼쪽, 단추는 오른쪽 · 좁은 폭(320)에서는 글자가 줄바꿈되고 단추는 그대로 44px.
- *  · 단추가 붙은 토스트만 누를 수 있습니다(pointer-events) — 예전 토스트는 그대로 통과. */
+ *  · Day 37(비간섭 토스트 · pointer-events) — 토스트 상자(.toast·.toast.has-act)와 글자 칸(.toast__msg)은
+ *    늘 pointer-events: none 이라 안내 영역은 아래 버튼 클릭을 그대로 통과시킵니다.
+ *    내부 [되돌리기] 단추(.toast .toast__act)만 pointer-events: auto 로 그 단추 하나만 누를 수 있습니다. */
 .toast { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 92vw; text-align: center; }
-.toast .toast__msg { min-width: 0; flex: 1 1 auto; text-align: center; padding: 0 1px; }
-.toast.has-act { pointer-events: auto; }
+.toast .toast__msg { min-width: 0; flex: 1 1 auto; text-align: center; padding: 0 1px; pointer-events: none; }
+.toast.has-act { pointer-events: none; }
 .toast .toast__act {
   flex: 0 0 auto;
   min-height: 44px; min-width: 44px;
@@ -11488,6 +11490,7 @@ html, body {
   font: inherit; font-weight: 800; font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
+  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 .toast .toast__act:active { background: rgba(255, 255, 255, 0.3); }

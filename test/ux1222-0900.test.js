@@ -4,7 +4,7 @@
  *   이번 버전이 지키는 약속
  *     1) 커스텀 라켓 새 참 '크림슨 윙(crimson_wing)' — 짙은 크림슨 #9e1f24 · 핑크 실버 #ffe4e6 · 2❤ 레어.
  *        2D 미니 라켓(SVG)·공유 카드·영상 카드·3D 쇼룸·소프트웨어 3D·폰 바탕화면(Java 두 벌) 반영,
- *        파츠 102 + 바디 4 = 108품목(크림슨 5종 세트 완성), supabase/heart-rpc-v1.226-all.sql 도 108품목과 1:1.
+ *        파츠 102 + 바디 4 = 109품목(크림슨 5종 세트 완성), supabase/heart-rpc-v1.229-all.sql 도 109품목과 1:1.
  *     2) 1:1 매칭 편지지 날아오기 0.8초 가드 — 봉투가 날아와 착지·펼침(is-open) 전에는 바깥 어두운 배경(scrim)
  *        탭으로 닫히지 않습니다. 펼친 뒤에는 배경·✕·나중에 보기가 정상 동작(모션 줄이기 is-static 은 예외).
  *     3) 하트 적립 엣지 회귀 — txId 중복(다음 날·공백 정규화·한도보다 우선) · 30초 쿨타임 ·
@@ -74,7 +74,7 @@
   }
 
   /* =========================================================
-   * 1. 크림슨 윙 · 108품목
+   * 1. 크림슨 윙 · 109품목
    * ========================================================= */
   test('12-22 09시 크림슨 윙: 참 12번째(맨 끝) · 짙은 크림슨 #9e1f24 · 핑크 실버 #ffe4e6 · 2❤ 레어', function () {
     var RC = BM.racketcustom;
@@ -98,7 +98,7 @@
     /* 순서: 에메랄드 윙 → 코발트 윙 → 크림슨 윙 → 에메랄드 윙(emerald_wing · 맨 끝) */
     eq(list[list.length - 3].id, 'cobalt_wing', '그 앞이 코발트 윙');
     eq(list[list.length - 4].id, 'wing_tag', '그 앞이 에메랄드 윙');
-    eq(list[list.length - 1].id, 'emerald_wing', '맨 끝은 bm-v1.228.0 에메랄드 윙');
+    eq(list[list.length - 1].id, 'emerald_wing', '맨 끝은 bm-v1.229.0 에메랄드 윙');
     /* 크림슨 5종 세트 완성 — 프레임 · 거트 · 그립 · 스텐실 · 참 */
     eq(RC.itemOf('frame', 'crimson_carbon').color, '#9e1f24', '크림슨 카본 프레임 유지');
     eq(RC.itemOf('string', 'crimson').color, '#d63c3c', '크림슨 거트 유지');
@@ -173,7 +173,7 @@
     includes(r3, 'var wingWhite3 = look.charm.color2', '3D 깃 색은 파츠 color2');
     includes(rc, '크림슨 윙', '파츠 주석');
     includes(r3, '크림슨 윙', '3D 주석');
-    includes(r3, "var REV = '1.228.0'", '3D REV 1.214.0');
+    includes(r3, "var REV = '1.229.0'", '3D REV 1.214.0');
   });
 
   test('12-22 09시 크림슨 윙: 공유 카드·영상 카드·폰 바탕화면 웹 설정이 같은 파츠 정의를 읽는다', function () {
@@ -227,16 +227,16 @@
     });
   });
 
-  test('12-22 09시 108품목: 앱(파츠 102 + 바디 4)과 서버 가격표(heart-rpc-v1.226-all.sql)가 1:1', function () {
+  test('12-22 09시 109품목: 앱(파츠 102 + 바디 4)과 서버 가격표(heart-rpc-v1.229-all.sql)가 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 104, '파츠 102(모션 5 포함)');
-    eq(parts + Object.keys(RC.BODIES).length, 108, '전체 108품목');
-    var sql = readRoot('supabase/heart-rpc-v1.226-all.sql');
-    includes(sql, 'heart-rpc-v1.226-all.sql — bm-v1.226.0', '파일 머리');
-    includes(sql, '108품목', '품목 수');
+    eq(parts, 105, '파츠 102(모션 5 포함)');
+    eq(parts + Object.keys(RC.BODIES).length, 109, '전체 109품목');
+    var sql = readRoot('supabase/heart-rpc-v1.229-all.sql');
+    includes(sql, 'heart-rpc-v1.229-all.sql — bm-v1.229.0', '파일 머리');
+    includes(sql, '109품목', '품목 수');
     includes(sql, "when 'charm:crimson_wing' then 2", '서버 가격 2❤');
     includes(sql, 'bm_racket_price', '가격표 함수');
     includes(sql, 'heart_balance', '잔액 함수 포함');
@@ -252,8 +252,8 @@
       var mm = line.match(/when '([^']+)'\s+then (\d+)/);
       db[mm[1]] = Number(mm[2]);
     });
-    eq(Object.keys(app).length, 108, '앱 108품목');
-    eq(Object.keys(db).length, 108, '서버 108품목');
+    eq(Object.keys(app).length, 109, '앱 109품목');
+    eq(Object.keys(db).length, 109, '서버 109품목');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
     Object.keys(db).forEach(function (k) { ok(app[k] != null, '서버에만 있는 품목 없음: ' + k); });
     ok(readRoot('supabase/heart-rpc-v1.208-all.sql').indexOf('bm_racket_price') > 0, '지난 가격표(v1.208) 유지');
@@ -403,17 +403,17 @@
 
   test('12-22 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA 버전');
-    eq(twa.appVersionCode, 225, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.228.0', 'README');
+    eq(twa.appVersionName, '1.229.0', 'TWA 버전');
+    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.229.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1222-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.213.0'", '이전 버전 VERSION 없음');
@@ -422,7 +422,7 @@
   test('12-22 09시 안전: 새 코드·문구에 실존 선수 이름과 시트 ID 가 없다', function () {
     if (!hasNode) return;
     var files = ['js/racketcustom.js', 'js/racket3d.js', 'js/views/letterfly.js', 'app.js', 'sw.js',
-      'supabase/heart-rpc-v1.226-all.sql', 'android-wallpaper/WallpaperConfig.java',
+      'supabase/heart-rpc-v1.229-all.sql', 'android-wallpaper/WallpaperConfig.java',
       'android-wallpaper/v14/WallpaperConfig.java', 'android-wallpaper/WallpaperArt.java',
       'android-wallpaper/v14/WallpaperArt.java'];
     var names = ['김원호', '안세영', '서승재'];

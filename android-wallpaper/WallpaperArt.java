@@ -2044,9 +2044,11 @@ public final class WallpaperArt {
                 }
             }
             p.setStyle(Paint.Style.FILL);
-        } else if ("emerald_crest".equals(st) || "cobalt_crest".equals(st) || "crimson_crest".equals(st)) {
+        } else if ("emerald_crest".equals(st) || "cobalt_crest".equals(st) || "crimson_crest".equals(st) || "violet_crest".equals(st)) {
             int crestLight = "crimson_crest".equals(st) ? 0xFFFFE4E6
                     : ("cobalt_crest".equals(st) ? 0xFFE8F3FF : 0xFFE9FFF6);
+            /* bm-v1.229.0 — 바이올렛 크레스트: 판은 바이올렛(#4a3aa8), 밝은 선은 연보라 실버(#EDE8FF)입니다. */
+            if ("violet_crest".equals(st)) crestLight = 0xFFEDE8FF;
             float cx = 112f * ux, cy = 120f * uy;
             float[][] plate = {
                     {-0.44f, -0.50f}, {0.44f, -0.50f}, {0.44f, -0.06f}, {0.30f, 0.20f},

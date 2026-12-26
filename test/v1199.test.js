@@ -173,9 +173,9 @@
     if (!hasNode) return;
     var RC = BM.racketcustom;
     var list = RC.itemsOf('stencil');
-    eq(list.length, 12, '스텐실 12종');
-    var it = list[list.length - 2];
-    eq(it.id, 'cobalt_crest', '뒤에서 두 번째(뒤에 크림슨 크레스트가 붙음)');
+    eq(list.length, 13, '스텐실 13종');
+    var it = list[list.length - 3];
+    eq(it.id, 'cobalt_crest', '뒤에서 세 번째(뒤에 크림슨·바이올렛 크레스트가 붙음)');
     eq(it.name, '코발트 크레스트', '이름');
     eq(it.color, '#1e4fa3', '짙은 코발트');
     eq(it.color2, '#e8f3ff', '아이스 실버');
@@ -189,11 +189,11 @@
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 104, '파츠 97(모션 5 포함)');
-    eq(parts + Object.keys(RC.BODIES).length, 108, '전체 102품목');
-    var sql = readRoot('supabase/heart-rpc-v1.226-all.sql');
-    includes(sql, 'heart-rpc-v1.226-all.sql — bm-v1.226.0', '파일 머리');
-    includes(sql, '108품목', '품목 수');
+    eq(parts, 105, '파츠 97(모션 5 포함)');
+    eq(parts + Object.keys(RC.BODIES).length, 109, '전체 102품목');
+    var sql = readRoot('supabase/heart-rpc-v1.229-all.sql');
+    includes(sql, 'heart-rpc-v1.229-all.sql — bm-v1.229.0', '파일 머리');
+    includes(sql, '109품목', '품목 수');
     includes(sql, "when 'stencil:cobalt_crest' then 2", '서버 가격 2❤');
     var app = {}, db = {};
     Object.keys(RC.PARTS).forEach(function (slot) {
@@ -204,8 +204,8 @@
       var mm = line.match(/when '([^']+)'\s+then (\d+)/);
       db[mm[1]] = Number(mm[2]);
     });
-    eq(Object.keys(app).length, 108, '앱 102품목');
-    eq(Object.keys(db).length, 108, '서버 102품목');
+    eq(Object.keys(app).length, 109, '앱 102품목');
+    eq(Object.keys(db).length, 109, '서버 102품목');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
     ok(readRoot('supabase/heart-rpc-v1.196-all.sql').indexOf('bm_racket_price') > 0, '지난 가격표 유지');
   });
@@ -213,10 +213,10 @@
   test('v1.199 코발트 2D·3D·바탕화면: 같은 방패 좌표로 코발트·아이스 실버를 그린다', function () {
     if (!hasNode) return;
     var rc = readRoot('js/racketcustom.js');
-    includes(rc, "id === 'emerald_crest' || id === 'cobalt_crest' || id === 'crimson_crest'", 'SVG 미니 라켓 가지');
-    includes(rc, "st === 'emerald_crest' || st === 'cobalt_crest' || st === 'crimson_crest'", '캔버스(공유 카드·영상) 가지');
+    includes(rc, "id === 'emerald_crest' || id === 'cobalt_crest' || id === 'crimson_crest' || id === 'violet_crest'", 'SVG 미니 라켓 가지');
+    includes(rc, "st === 'emerald_crest' || st === 'cobalt_crest' || st === 'crimson_crest' || st === 'violet_crest'", '캔버스(공유 카드·영상) 가지');
     includes(rc, "(itemOf('stencil', id) || {}).color2", '밝은 선은 파츠 색에서');
-    includes(readRoot('js/racket3d.js'), "id === 'emerald_crest' || id === 'cobalt_crest' || id === 'crimson_crest'", '3D 쇼룸 텍스처 가지');
+    includes(readRoot('js/racket3d.js'), "id === 'emerald_crest' || id === 'cobalt_crest' || id === 'crimson_crest' || id === 'violet_crest'", '3D 쇼룸 텍스처 가지');
     includes(readRoot('js/racket3d.js'), "itemOf('stencil', id)", '3D 도 파츠 색에서');
     /* 공유 카드는 이 2D 페인터(drawRacket)를 그대로 씁니다 */
     includes(readRoot('js/sharecard.js'), 'RC.drawRacket', '공유 카드가 같은 2D 페인터');
@@ -229,21 +229,21 @@
     ['android-wallpaper/WallpaperArt.java', 'android-wallpaper/v14/WallpaperArt.java'].forEach(function (f) {
       includes(readRoot(f), '"cobalt_crest".equals(st)', f + ' 그리기');
     });
-    includes(readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java'), 'STENCIL_PRESETS.length == 12', 'Java 시험 11종');
+    includes(readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java'), 'STENCIL_PRESETS.length == 13', 'Java 시험 11종');
   });
 
   /* ---------- 6. 버전 동기화 ---------- */
   test('v1.199 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA 버전');
-    eq(twa.appVersionCode, 225, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.228.0', 'README');
+    eq(twa.appVersionName, '1.229.0', 'TWA 버전');
+    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.229.0', 'README');
     includes(readRoot('test/run.js'), "'test/v1199.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261219-1', '서비스워커 이력');
   });
@@ -262,7 +262,7 @@
   /* ---------- 7. 안전 ---------- */
   test('v1.199 안전: 새 코드·문구에 실존 선수 이름과 시트 ID 가 없다', function () {
     if (!hasNode) return;
-    var add = readRoot('js/ads.js') + readRoot('supabase/heart-rpc-v1.226-all.sql') + BM.ads.spendRowsHtml(hearts());
+    var add = readRoot('js/ads.js') + readRoot('supabase/heart-rpc-v1.229-all.sql') + BM.ads.spendRowsHtml(hearts());
     ['김원호', '안세영', '서승재'].forEach(function (n) { excludes(add, n, '실존 선수 이름'); });
     excludes(add, 'script.google.com', '시트 주소');
     excludes(add, 'AKfycb', '시트 배포 ID');

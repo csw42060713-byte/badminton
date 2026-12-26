@@ -250,13 +250,13 @@
    * ========================================================= */
   test('v1.37 버전: sw · app · index · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-3', 'index.html 스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
+    includes(readRoot('index.html'), 'styles.css?v=20261226-1', 'index.html 스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 225, 'TWA 버전 코드(웹만 바뀌면 그대로)');
+    eq(twa.appVersionName, '1.229.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 226, 'TWA 버전 코드(웹만 바뀌면 그대로)');
   });
 
   test('v1.37 버전: sw.js 변경 이력에 이번 사이클이 남는다', function () {
