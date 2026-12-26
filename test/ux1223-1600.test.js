@@ -31,7 +31,7 @@
  *   ④ 진단 — prevent·base 기본 카드는 진단 줄을 늘리지 않고 카드로만, 키워드·통증·급성·가드는 진단 줄
  *   ⑤ 보존 — bm-v1.218.0(109품목·크림슨 타월·Day 34 대비)·기존 AI 가이드 유지
  *   ⑥ 근거·안전 — DOI·PMID 명시, 실존 선수 이름·시트 ID 없음, 화면에 통계 기호·전문용어 없음
- *   ⑦ 버전 — sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-1 ·
+ *   ⑦ 버전 — sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-2 ·
  *      TWA 1.231.0(214) · README · 테스트 목록 · verify-v1219.py
  *
  *   실행: node test/run.js
@@ -812,7 +812,7 @@
     includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261227-1', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261227-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA 이름');
     eq(twa.appVersion, '1.231.0', 'TWA 버전');

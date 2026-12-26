@@ -354,7 +354,7 @@
     includes(css, '/* bm-v1.218.0 (Day 34)', 'Day 34 대비 보정 주석 보존');
     includes(css, 'color: #f2f6f3; cursor: pointer;', 'Day 34 .rkpart 고정 밝은 글자 보존');
     includes(css, '--warn: #9a6a00', '경고 토큰 보존');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시 유지');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-2', '스타일 캐시 유지');
   });
 
   test('12-25 09시 버전: sw · app · push · 3D REV · 스타일 캐시 유지 · TWA 1.231.0(225) · README · 테스트 목록', function () {
