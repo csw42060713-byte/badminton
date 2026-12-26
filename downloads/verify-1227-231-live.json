@@ -1,0 +1,210 @@
+{
+ "mode": "live",
+ "base": "https://csw42060713-byte.github.io/badminton/?nocache=231",
+ "passed": 40,
+ "total": 40,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.231.0",
+   "ok": true,
+   "detail": "bm-v1.231.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.231.0",
+   "ok": true,
+   "detail": "{'app': 'v1.231.0', 'push': 'v1.231.0', 'rev': '1.231.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261227-2(CSS 변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261227-2']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.231.0(228)",
+   "ok": true,
+   "detail": "{'name': '1.231.0', 'code': 228}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.231.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.231.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 ① 코치 카드 있음 · 이미 보낸 대화 [1:1 채팅] 활성(잠금 아님)",
+   "ok": true,
+   "detail": "{'cards': 1, 'coachLogin': 0, 'gologin': 1, 'mentorLogin': 0, 'mentorGuest': 1, 'already': 1, 'lockTag': 0, 'chatDisabled': False, 'chatClass': 'btn btn--ghost btn--sm', 'chatKey': 'u_coach_1224', 'askDisabled': True, 'askClass': 'btn btn--ghost btn--sm coachlock', 'cardText': '🦉네트앞여우동호인 멘토활동 증명됨나래울 배드민턴장경기 화성 동탄B조 · 복식코치 소개 보기피드백 요청1:1 채팅이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요'}"
+  },
+  {
+   "name": "390 ① [피드백 요청]은 잠금 · 로그인 필요 이름표 없음 · 이미 보낸 대화 안내",
+   "ok": true,
+   "detail": "{'cards': 1, 'coachLogin': 0, 'gologin': 1, 'mentorLogin': 0, 'mentorGuest': 1, 'already': 1, 'lockTag': 0, 'chatDisabled': False, 'chatClass': 'btn btn--ghost btn--sm', 'chatKey': 'u_coach_1224', 'askDisabled': True, 'askClass': 'btn btn--ghost btn--sm coachlock', 'cardText': '🦉네트앞여우동호인 멘토활동 증명됨나래울 배드민턴장경기 화성 동탄B조 · 복식코치 소개 보기피드백 요청1:1 채팅이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요'}"
+  },
+  {
+   "name": "390 ① 로그인 단추는 상단 [로그인하기] 한 곳 · 카드/멘토 단추 없음",
+   "ok": true,
+   "detail": "{'cards': 1, 'coachLogin': 0, 'gologin': 1, 'mentorLogin': 0, 'mentorGuest': 1, 'already': 1, 'lockTag': 0, 'chatDisabled': False, 'chatClass': 'btn btn--ghost btn--sm', 'chatKey': 'u_coach_1224', 'askDisabled': True, 'askClass': 'btn btn--ghost btn--sm coachlock', 'cardText': '🦉네트앞여우동호인 멘토활동 증명됨나래울 배드민턴장경기 화성 동탄B조 · 복식코치 소개 보기피드백 요청1:1 채팅이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요'}"
+  },
+  {
+   "name": "390 ① [1:1 채팅] 클릭 → 코치 방 열림 · 로그인 토스트 없음",
+   "ok": true,
+   "detail": "{'chatOpen': True, 'room': 'coach_demo_me__u_coach_1224', 'toast': ''}"
+  },
+  {
+   "name": "390 ② 채팅 서랍: 휴식 중 배지(pill--rest) · 오래된 대화 없음",
+   "ok": true,
+   "detail": "{'html': '<div class=\"dm__panel\"><header class=\"dmhead\"><button class=\"iconbtn\" data-dm-close=\"\" aria-label=\"채팅 닫기\"><svg class=\"ico \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"></path></svg></button><div class=\"dmhead__title\"><strong>채팅</strong><span>1개 대화</span></div><button class=\"iconbtn dmhead__bell is-on\" data-dm-notify=\"\" aria-pressed=\"true\" aria-label=\"새 메시지 알림 끄기\" title=\"새 메시지 알림 켜짐\"><svg class=\"ico \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 15V10a6 6 0 1 0-12 0v5l-2 3h16z\"></path><path d=\"M10 21h4\"></path></svg></button><button class=\"iconbtn\" data-dm-add=\"\" aria-label=\"친구 코드로 친구 추가\"><svg class=\"ico \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curr"
+  },
+  {
+   "name": "390 ② 휴식 중 대화 줄: 배지 옆 날짜 그대로 · 아래 활동 줄(presence--row) 없음",
+   "ok": true,
+   "detail": "<li class=\"dmroom\" data-thread=\"coach_demo_me__u_coach_1224\" data-other=\"u_coach_1224\"><span class=\"avx avx--basic avx--bg-plain\" data-frame=\"basic\" data-bg=\"plain\" style=\"--av:48px\"><span class=\"avx__inner\"><span class=\"avx__emoji\">🦉</span></span></span><div class=\"dmroom__mid\"><div class=\"dmroom__"
+  },
+  {
+   "name": "390 ② 휴식 중 배지 ↔ 오른쪽 날짜 겹침 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'overlap': False, 'pill': [255, 253, 306, 272], 'time': [344, 265, 368, 281], 'scrollW': 390, 'innerW': 390}"
+  },
+  {
+   "name": "390 ④ 코치 소개: 코치가 매긴 만족도 4 / 5 라벨 · 추천 점수 아님 안내",
+   "ok": true,
+   "detail": "코치 소개🦉네트앞여우동호인 멘토활동 증명됨로그인 필요B조 · 복식나래울 배드민턴장경기 화성 동탄경력7년 · B조 리그 3회수상시 대회 3위한마디스매시 폼과 어깨 부상 예방 위주로 봐드립니다.피드백 예시예시코치 한 줄 피드백★★★★★코치가 매긴 만족도 4 / 5드라이브 타점이 뒤로 밀려요. 몸 앞에서 잡는 연습 3세트 해보세요.드라이브풋워크별점은 코치가 피드백과 함께 남기는 만족도(5개 만점) 예시예요 — 코치 추천 점수가 아니에요.[피드백 요청]을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열리고, 코치가 일지를 보고 이렇게 한 줄과 드릴을 남깁니다.체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요닫기로그인하기"
+  },
+  {
+   "name": "390 ④ 별점 aria-label = 별 5개 만점에 4개",
+   "ok": true,
+   "detail": "별 5개 만점에 4개"
+  },
+  {
+   "name": "390 ③ 초안: 손목 통증 · 드롭 약점 선택",
+   "ok": true,
+   "detail": "{'pain': ['손목'], 'weakness': ['드롭'], 'cond': 6}"
+  },
+  {
+   "name": "390 ③ 손목+드롭 드릴 3개 · 드롭 낙하 지점 목표·리시브 반응 훈련 빠짐 · 뺀 3개",
+   "ok": true,
+   "detail": "{'metrics': ['오늘 통증: 손목', '드롭 · 클리어 위장', '손목·TFCC 보호 · 척측 지지 & 전완 안정화'], 'drills': ['하체 풋워크 6방향', '코어 · 호흡 정리', '통증 부위 가벼운 스트레칭'], 'swapped': 3, 'note': '손목 통증이 있어 손목에 부담이 큰 드릴 3개를 빼고, 부담 없는 드릴로 채웠어요.', 'insights': ['오늘 통증: 손목', '드롭 · 클리어 위장', '손목·TFCC 보호 · 척측 지지 & 전완 안정화', '기만 — 같은 자세, 다른 타구', '전위 런지 착지', '점프 착지 발 각도 · 아킬레스건 보호'], 'egHtml': '<summary class=\"fold__sum\"><span>처음이라면 · 쉬운 설명 <small>드롭</small></span><i class=\"fold__val\">1가지</i><svg class=\"ico fold__car\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"></path></svg></summary><div class=\"fold__body\"><div class=\"easy\"><p class=\"easy__name\">드롭</p><p class=\"easy__p\">주로 코트 뒤쪽에서 친 셔틀콕을 네트 너머 상대 코트 앞쪽에 짧게 떨어뜨리는 타구예요. 상대가 뒤쪽 공격을 예상해 물러나 있을 때 앞쪽 공간을 노릴 수 있어요. 힘을 무조건 빼는 것이 아니라 타점과 라켓 면을 조절해 네트를 넘길 만큼의 속도를 확보해야 해요.</p></div><"
+  },
+  {
+   "name": "390 ③ 요약 배지 첫 3줄: 오늘 통증: 손목 · 손목·TFCC 보호 · 드롭 · 클리어 위장",
+   "ok": true,
+   "detail": "['오늘 통증: 손목', '드롭 · 클리어 위장', '손목·TFCC 보호 · 척측 지지 & 전완 안정화']"
+  },
+  {
+   "name": "390 ③ 쉬운 설명: 오늘 고른 드롭(용어 사전 원문) · 지난 약점 스매시 아님",
+   "ok": true,
+   "detail": "{'eg': '처음이라면 · 쉬운 설명 드롭1가지드롭주로 코트 뒤쪽에서 친 셔틀콕을 네트 너머 상대 코트 앞쪽에 짧게 떨어뜨리는 타구예요. 상대가 뒤쪽 공격을 예상해 물러나 있을 때 앞쪽 공간을 노릴 수 있어요. 힘을 무조건 빼는 것이 아니라 타점과 라켓 면을 조절해 네트를 넘길 만큼의 속도를 확보해야 해요.기술 가이드에서 더 보기'}"
+  },
+  {
+   "name": "390 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.231.0",
+   "ok": true,
+   "detail": "bm-v1.231.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.231.0",
+   "ok": true,
+   "detail": "{'app': 'v1.231.0', 'push': 'v1.231.0', 'rev': '1.231.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261227-2(CSS 변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261227-2']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.231.0(228)",
+   "ok": true,
+   "detail": "{'name': '1.231.0', 'code': 228}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.231.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.231.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 ① 코치 카드 있음 · 이미 보낸 대화 [1:1 채팅] 활성(잠금 아님)",
+   "ok": true,
+   "detail": "{'cards': 1, 'coachLogin': 0, 'gologin': 1, 'mentorLogin': 0, 'mentorGuest': 1, 'already': 1, 'lockTag': 0, 'chatDisabled': False, 'chatClass': 'btn btn--ghost btn--sm', 'chatKey': 'u_coach_1224', 'askDisabled': True, 'askClass': 'btn btn--ghost btn--sm coachlock', 'cardText': '🦉네트앞여우동호인 멘토활동 증명됨나래울 배드민턴장경기 화성 동탄B조 · 복식코치 소개 보기피드백 요청1:1 채팅이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요'}"
+  },
+  {
+   "name": "320 ① [피드백 요청]은 잠금 · 로그인 필요 이름표 없음 · 이미 보낸 대화 안내",
+   "ok": true,
+   "detail": "{'cards': 1, 'coachLogin': 0, 'gologin': 1, 'mentorLogin': 0, 'mentorGuest': 1, 'already': 1, 'lockTag': 0, 'chatDisabled': False, 'chatClass': 'btn btn--ghost btn--sm', 'chatKey': 'u_coach_1224', 'askDisabled': True, 'askClass': 'btn btn--ghost btn--sm coachlock', 'cardText': '🦉네트앞여우동호인 멘토활동 증명됨나래울 배드민턴장경기 화성 동탄B조 · 복식코치 소개 보기피드백 요청1:1 채팅이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요'}"
+  },
+  {
+   "name": "320 ① 로그인 단추는 상단 [로그인하기] 한 곳 · 카드/멘토 단추 없음",
+   "ok": true,
+   "detail": "{'cards': 1, 'coachLogin': 0, 'gologin': 1, 'mentorLogin': 0, 'mentorGuest': 1, 'already': 1, 'lockTag': 0, 'chatDisabled': False, 'chatClass': 'btn btn--ghost btn--sm', 'chatKey': 'u_coach_1224', 'askDisabled': True, 'askClass': 'btn btn--ghost btn--sm coachlock', 'cardText': '🦉네트앞여우동호인 멘토활동 증명됨나래울 배드민턴장경기 화성 동탄B조 · 복식코치 소개 보기피드백 요청1:1 채팅이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요'}"
+  },
+  {
+   "name": "320 ① [1:1 채팅] 클릭 → 코치 방 열림 · 로그인 토스트 없음",
+   "ok": true,
+   "detail": "{'chatOpen': True, 'room': 'coach_demo_me__u_coach_1224', 'toast': ''}"
+  },
+  {
+   "name": "320 ② 채팅 서랍: 휴식 중 배지(pill--rest) · 오래된 대화 없음",
+   "ok": true,
+   "detail": "{'html': '<div class=\"dm__panel\"><header class=\"dmhead\"><button class=\"iconbtn\" data-dm-close=\"\" aria-label=\"채팅 닫기\"><svg class=\"ico \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"></path></svg></button><div class=\"dmhead__title\"><strong>채팅</strong><span>1개 대화</span></div><button class=\"iconbtn dmhead__bell is-on\" data-dm-notify=\"\" aria-pressed=\"true\" aria-label=\"새 메시지 알림 끄기\" title=\"새 메시지 알림 켜짐\"><svg class=\"ico \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 15V10a6 6 0 1 0-12 0v5l-2 3h16z\"></path><path d=\"M10 21h4\"></path></svg></button><button class=\"iconbtn\" data-dm-add=\"\" aria-label=\"친구 코드로 친구 추가\"><svg class=\"ico \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curr"
+  },
+  {
+   "name": "320 ② 휴식 중 대화 줄: 배지 옆 날짜 그대로 · 아래 활동 줄(presence--row) 없음",
+   "ok": true,
+   "detail": "<li class=\"dmroom\" data-thread=\"coach_demo_me__u_coach_1224\" data-other=\"u_coach_1224\"><span class=\"avx avx--basic avx--bg-plain\" data-frame=\"basic\" data-bg=\"plain\" style=\"--av:48px\"><span class=\"avx__inner\"><span class=\"avx__emoji\">🦉</span></span></span><div class=\"dmroom__mid\"><div class=\"dmroom__"
+  },
+  {
+   "name": "320 ② 휴식 중 배지 ↔ 오른쪽 날짜 겹침 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'overlap': False, 'pill': [86, 272, 137, 292], 'time': [274, 273, 298, 288], 'scrollW': 320, 'innerW': 320}"
+  },
+  {
+   "name": "320 ④ 코치 소개: 코치가 매긴 만족도 4 / 5 라벨 · 추천 점수 아님 안내",
+   "ok": true,
+   "detail": "코치 소개🦉네트앞여우동호인 멘토활동 증명됨로그인 필요B조 · 복식나래울 배드민턴장경기 화성 동탄경력7년 · B조 리그 3회수상시 대회 3위한마디스매시 폼과 어깨 부상 예방 위주로 봐드립니다.피드백 예시예시코치 한 줄 피드백★★★★★코치가 매긴 만족도 4 / 5드라이브 타점이 뒤로 밀려요. 몸 앞에서 잡는 연습 3세트 해보세요.드라이브풋워크별점은 코치가 피드백과 함께 남기는 만족도(5개 만점) 예시예요 — 코치 추천 점수가 아니에요.[피드백 요청]을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열리고, 코치가 일지를 보고 이렇게 한 줄과 드릴을 남깁니다.체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요닫기로그인하기"
+  },
+  {
+   "name": "320 ④ 별점 aria-label = 별 5개 만점에 4개",
+   "ok": true,
+   "detail": "별 5개 만점에 4개"
+  },
+  {
+   "name": "320 ③ 초안: 손목 통증 · 드롭 약점 선택",
+   "ok": true,
+   "detail": "{'pain': ['손목'], 'weakness': ['드롭'], 'cond': 6}"
+  },
+  {
+   "name": "320 ③ 손목+드롭 드릴 3개 · 드롭 낙하 지점 목표·리시브 반응 훈련 빠짐 · 뺀 3개",
+   "ok": true,
+   "detail": "{'metrics': ['오늘 통증: 손목', '드롭 · 클리어 위장', '손목·TFCC 보호 · 척측 지지 & 전완 안정화'], 'drills': ['하체 풋워크 6방향', '코어 · 호흡 정리', '통증 부위 가벼운 스트레칭'], 'swapped': 3, 'note': '손목 통증이 있어 손목에 부담이 큰 드릴 3개를 빼고, 부담 없는 드릴로 채웠어요.', 'insights': ['오늘 통증: 손목', '드롭 · 클리어 위장', '손목·TFCC 보호 · 척측 지지 & 전완 안정화', '기만 — 같은 자세, 다른 타구', '전위 런지 착지', '점프 착지 발 각도 · 아킬레스건 보호'], 'egHtml': '<summary class=\"fold__sum\"><span>처음이라면 · 쉬운 설명 <small>드롭</small></span><i class=\"fold__val\">1가지</i><svg class=\"ico fold__car\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"></path></svg></summary><div class=\"fold__body\"><div class=\"easy\"><p class=\"easy__name\">드롭</p><p class=\"easy__p\">주로 코트 뒤쪽에서 친 셔틀콕을 네트 너머 상대 코트 앞쪽에 짧게 떨어뜨리는 타구예요. 상대가 뒤쪽 공격을 예상해 물러나 있을 때 앞쪽 공간을 노릴 수 있어요. 힘을 무조건 빼는 것이 아니라 타점과 라켓 면을 조절해 네트를 넘길 만큼의 속도를 확보해야 해요.</p></div><"
+  },
+  {
+   "name": "320 ③ 요약 배지 첫 3줄: 오늘 통증: 손목 · 손목·TFCC 보호 · 드롭 · 클리어 위장",
+   "ok": true,
+   "detail": "['오늘 통증: 손목', '드롭 · 클리어 위장', '손목·TFCC 보호 · 척측 지지 & 전완 안정화']"
+  },
+  {
+   "name": "320 ③ 쉬운 설명: 오늘 고른 드롭(용어 사전 원문) · 지난 약점 스매시 아님",
+   "ok": true,
+   "detail": "{'eg': '처음이라면 · 쉬운 설명 드롭1가지드롭주로 코트 뒤쪽에서 친 셔틀콕을 네트 너머 상대 코트 앞쪽에 짧게 떨어뜨리는 타구예요. 상대가 뒤쪽 공격을 예상해 물러나 있을 때 앞쪽 공간을 노릴 수 있어요. 힘을 무조건 빼는 것이 아니라 타점과 라켓 면을 조절해 네트를 넘길 만큼의 속도를 확보해야 해요.기술 가이드에서 더 보기'}"
+  },
+  {
+   "name": "320 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
