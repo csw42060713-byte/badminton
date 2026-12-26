@@ -129,7 +129,7 @@
     includes(gd, 'needWatchdog', 'watchdog 을 시험');
     var cfg = readRoot('android-wallpaper/v14/test/TestWallpaperConfig.java');
     includes(cfg, 'WallpaperConfig.CHARM_PRESETS.length == 13', '참 11종(코발트 윙 포함)');
-    includes(cfg, 'WallpaperConfig.STENCIL_PRESETS.length == 12', '스텐실 9종(깃털 아크 포함)');
+    includes(cfg, 'WallpaperConfig.STENCIL_PRESETS.length == 13', '스텐실 9종(깃털 아크 포함)');
     var mo = readRoot('android-wallpaper/v14/test/TestWallpaperMotion.java');
     includes(mo, 'WallpaperMotion', '동작 검증');
   });

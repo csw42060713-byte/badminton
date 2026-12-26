@@ -438,7 +438,7 @@ public final class WallpaperConfig {
         GRIPS.put("crimson_towel", 0xFF8E1E23);   /* bm-v1.218.0 — 크림슨 타월(딥 크림슨 오버그립) */
         GRIPS.put("emerald_towel", 0xFF17684A);   /* bm-v1.226.0 — 에메랄드 타월(딥 에메랄드 오버그립) */
 
-        /* 스텐실 12종 (none 은 색 없음) */
+        /* 스텐실 13종 (none 은 색 없음) */
         STENCILS.put("none", 0);
         STENCILS.put("x", 0xFFF2C14E);
         STENCILS.put("bolt", 0xFFC6F24E);
@@ -459,6 +459,9 @@ public final class WallpaperConfig {
         /* bm-v1.208.0 — 크림슨 크레스트(짙은 크림슨 방패 판 #9e1f24 + 핑크 실버 #ffe4e6 V자 날개 아크).
          *  단색으로 그리는 곳은 크림슨을 대표색으로 씁니다(웹앱 PARTS.stencil 과 같은 색). */
         STENCILS.put("crimson_crest", 0xFF9E1F24);
+        /* bm-v1.229.0 — 바이올렛 크레스트(짙은 바이올렛 방패 판 #4a3aa8 + 연보라 실버 #ede8ff V자 날개 아크).
+         *  단색으로 그리는 곳은 바이올렛을 대표색으로 씁니다(웹앱 PARTS.stencil 과 같은 색). */
+        STENCILS.put("violet_crest", 0xFF4A3AA8);
 
         /* 참 13종 (none 은 색 없음) — bm-v1.119.0 골드 셔틀 참 · bm-v1.214.0 크림슨 윙 · bm-v1.221.0 에메랄드 윙까지 */
         CHARMS.put("none", 0);
@@ -601,7 +604,8 @@ public final class WallpaperConfig {
             {"starcrown", "스타 크라운"},
             {"emerald_crest", "에메랄드 크레스트"},
             {"cobalt_crest", "코발트 크레스트"},
-            {"crimson_crest", "크림슨 크레스트"}
+            {"crimson_crest", "크림슨 크레스트"},
+            {"violet_crest", "바이올렛 크레스트"}
     };
     public static final String[][] EFFECT_PRESETS = {
             {"none", "없음"}, {"speed", "스피드 링"}, {"spark", "스파크 전기"},

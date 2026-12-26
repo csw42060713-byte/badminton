@@ -1,18 +1,18 @@
 /* ============================================================
- * test/ux1225-0900.test.js — bm-v1.228.0 (2026-12-25 아침 · 09:00 정기 코드 수정)
+ * test/ux1225-0900.test.js — bm-v1.229.0 (2026-12-25 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) Day 36 코딩 팁 — 고유 ID · 중복 방지(Deduplication & Unique Key) 자동 테스트 가드
- *        · 카탈로그 전체(파츠 104 + 바디 4 = 108품목 · 모션 5 포함)의 고유 ID 중복 0건.
+ *        · 카탈로그 전체(파츠 105 + 바디 4 = 109품목 · 모션 5 포함)의 고유 ID 중복 0건.
  *        · PART_DUP 허용 별칭(emerald_wing → wing_tag)을 제외한 동일 표시 이름 중복 0건.
- *        · supabase/heart-rpc-v1.226-all.sql 가격표와 JS 카탈로그 1:1 개수·ID·하트 일치.
+ *        · supabase/heart-rpc-v1.229-all.sql 가격표와 JS 카탈로그 1:1 개수·ID·하트 일치.
  *        · PART_DUP 별칭 경로(보유 판정 · 같은 파츠 · 집계 · 이미 산 사람 중복 결제 방지)의 엣지케이스.
  *     2) 커스텀 라켓 새 그립 '에메랄드 타월(emerald_towel)' — #17684a · weave towel · 2❤ 레어.
  *        2D 미니 라켓(SVG)·공유/영상 카드(캔버스)·3D 쇼룸(타월 가지)·폰 바탕화면 Java 두 벌 반영,
- *        파츠 104 + 바디 4 = 108품목(에메랄드 세트), supabase/heart-rpc-v1.226-all.sql 도 108품목과 1:1.
+ *        파츠 105 + 바디 4 = 109품목(에메랄드 세트), supabase/heart-rpc-v1.229-all.sql 도 109품목과 1:1.
  *     3) 보존 — bm-v1.225.0 AI 2종 · v1.224.0 에메랄드 윙 중복 방지 · v1.221.0 공통 라벨 표 ·
  *        v1.220.0 통합 APK vc216 연결 · Day 34 명암 대비 · 기존 107품목 가격과 속성.
- *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 유지 · TWA 1.228.0/223 · README · 테스트 목록)
+ *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 유지 · TWA 1.229.0/223 · README · 테스트 목록)
  *     5) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -70,13 +70,13 @@
   /* =========================================================
    * 1. Day 36 — 고유 ID · 중복 방지 자동 테스트 가드
    * ========================================================= */
-  test('12-25 09시 Day 36: 카탈로그 전체 108품목(파츠 104 + 바디 4 · 모션 5 포함)의 고유 ID 중복 0건', function () {
+  test('12-25 09시 Day 36: 카탈로그 전체 109품목(파츠 105 + 바디 4 · 모션 5 포함)의 고유 ID 중복 0건', function () {
     var RC = BM.racketcustom;
     var cats = catalogKeys(RC);
-    eq(cats.length, 108, '전체 108품목');
+    eq(cats.length, 109, '전체 109품목');
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 104, '파츠 104(모션 5 포함)');
+    eq(parts, 105, '파츠 105(모션 5 포함)');
     eq(Object.keys(RC.BODIES).length, 4, '바디 4');
     eq(RC.MOTIONS.length, 5, '모션 5종 그대로');
     var seen = {}, dupIds = [];
@@ -141,12 +141,12 @@
     });
   });
 
-  test('12-25 09시 Day 36: heart-rpc-v1.226-all.sql 가격표가 JS 카탈로그 108품목과 1:1 (개수·ID·하트)', function () {
+  test('12-25 09시 Day 36: heart-rpc-v1.229-all.sql 가격표가 JS 카탈로그 109품목과 1:1 (개수·ID·하트)', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
-    var sql = readRoot('supabase/heart-rpc-v1.226-all.sql');
-    includes(sql, 'heart-rpc-v1.226-all.sql — bm-v1.226.0', '파일 머리');
-    includes(sql, '108품목', '품목 수 표기');
+    var sql = readRoot('supabase/heart-rpc-v1.229-all.sql');
+    includes(sql, 'heart-rpc-v1.229-all.sql — bm-v1.229.0', '파일 머리');
+    includes(sql, '109품목', '품목 수 표기');
     includes(sql, "when 'grip:emerald_towel' then 2", '서버 가격 2❤');
     includes(sql, "when 'grip:crimson_towel' then 2", '크림슨 타월 가격 보존');
     includes(sql, "when 'grip:cobalt_towel' then 2", '코발트 타월 가격 보존');
@@ -168,9 +168,9 @@
       var mm = line.match(/when '([^']+)'\s+then (\d+)/);
       db[mm[1]] = Number(mm[2]);
     });
-    eq(Object.keys(app).length, 108, '앱 108품목');
-    eq(Object.keys(db).length, 108, '서버 108품목');
-    eq(lines.length, 108, 'SQL when 줄 108개(중복 없음)');
+    eq(Object.keys(app).length, 109, '앱 109품목');
+    eq(Object.keys(db).length, 109, '서버 109품목');
+    eq(lines.length, 109, 'SQL when 줄 109개(중복 없음)');
     var missing = [], extra = [], diff = [];
     Object.keys(app).forEach(function (k) {
       if (db[k] == null) missing.push(k);
@@ -214,10 +214,10 @@
     eq(vis.filter(function (i) { return i.name === '에메랄드 윙'; }).length, 1, '화면에 에메랄드 윙 한 칸');
     eq(vis.filter(function (i) { return i.id === 'emerald_wing'; }).length, 0, 'emerald_wing 칸은 접힘');
     eq(RC.itemsOf('charm').length, 13, '가격표 원본은 참 13종');
-    /* 집계 — 어느 id 로 열든 보유 수가 한 칸만 늘고 총계는 108 */
+    /* 집계 — 어느 id 로 열든 보유 수가 한 칸만 늘고 총계는 109 */
     var L = BM.myLogic;
     var base = L.racketCollection(RC.blankCustom(), RC);
-    eq(base.total, 108, '집계 총계 108품목');
+    eq(base.total, 109, '집계 총계 109품목');
     var withWing = L.racketCollection({ unlocked: ['charm:wing_tag'] }, RC);
     var withEmerald = L.racketCollection({ unlocked: ['charm:emerald_wing'] }, RC);
     eq(withWing.owned - base.owned, 1, 'wing_tag 열면 1개');
@@ -236,14 +236,14 @@
   });
 
   /* =========================================================
-   * 2. 새 그립 — 에메랄드 타월(emerald_towel) · 108품목
+   * 2. 새 그립 — 에메랄드 타월(emerald_towel) · 109품목
    * ========================================================= */
   test('12-25 09시 에메랄드 타월: 그립 23번째(맨 끝) · #17684a · towel · 2❤ 레어', function () {
     var RC = BM.racketcustom;
     var list = RC.itemsOf('grip');
     eq(list.length, 23, '그립 23종');
     var it = list[list.length - 1];
-    eq(it.id, 'emerald_towel', '맨 끝은 bm-v1.228.0 에메랄드 타월');
+    eq(it.id, 'emerald_towel', '맨 끝은 bm-v1.229.0 에메랄드 타월');
     eq(list[list.length - 2].id, 'crimson_towel', '그 앞은 크림슨 타월');
     eq(list[list.length - 3].id, 'cobalt_towel', '그 앞은 코발트 타월');
     eq(it.name, '에메랄드 타월', '이름');
@@ -305,7 +305,7 @@
     var r3 = readRoot('js/racket3d.js');
     includes(r3, 'if (weave === \'towel\') return towelTexture();', '타월 결 가지');
     includes(r3, '에메랄드 타월(emerald_towel)', '3D 타월 가지 주석');
-    includes(r3, "var REV = '1.228.0'", '3D 모듈 버전');
+    includes(r3, "var REV = '1.229.0'", '3D 모듈 버전');
     var rc = readRoot('js/racketcustom.js');
     includes(rc, "var matte = weave === 'towel';", '소프트웨어 3D 타월 결');
     includes(rc, "{ id: 'emerald_towel', name: '에메랄드 타월', color: '#17684a', heart: 2, rarity: 'rare', weave: 'towel', note: '딥 에메랄드 타월 오버그립' }", '파츠 정의');
@@ -327,7 +327,7 @@
       includes(jt, 'eqS(WallpaperConfig.weaveOf("emerald_towel"), "towel"', f + ' 타월 결');
     });
     var sc = readRoot('android-wallpaper/test/TestRacketScene.java');
-    includes(sc, 'check(total == 108,', '장면 시험 108품목');
+    includes(sc, 'check(total == 109,', '장면 시험 109품목');
     includes(sc, '"emerald_towel".equals(WallpaperConfig.parse(jsonWith("grip", "emerald_towel")).grip)', '장면 시험 그립 반영');
     includes(sc, '0xFF17684A', '장면 시험 대표색');
   });
@@ -354,22 +354,22 @@
     includes(css, '/* bm-v1.218.0 (Day 34)', 'Day 34 대비 보정 주석 보존');
     includes(css, 'color: #f2f6f3; cursor: pointer;', 'Day 34 .rkpart 고정 밝은 글자 보존');
     includes(css, '--warn: #9a6a00', '경고 토큰 보존');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시 유지');
+    includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시 유지');
   });
 
-  test('12-25 09시 버전: sw · app · push · 3D REV · 스타일 캐시 유지 · TWA 1.228.0(225) · README · 테스트 목록', function () {
+  test('12-25 09시 버전: sw · app · push · 3D REV · 스타일 캐시 유지 · TWA 1.229.0(225) · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
-    includes(readRoot('sw.js'), 'bm-v1.228.0 (2026-12-25', 'sw 변경 기록');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
+    includes(readRoot('sw.js'), 'bm-v1.229.0 (2026-12-26', 'sw 변경 기록');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA 버전');
-    eq(twa.appVersionCode, 225, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.228.0', 'README');
+    eq(twa.appVersionName, '1.229.0', 'TWA 버전');
+    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.229.0', 'README');
     includes(readRoot('README.md'), 'emerald_towel', 'README 새 그립 기록');
     includes(readRoot('test/run.js'), "'test/ux1225-0900.test.js'", '테스트 목록');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.225.0'", '이전 버전 VERSION 없음');
@@ -378,7 +378,7 @@
 
   test('12-25 09시 안전: 새 코드·문구에 실존 선수 이름·시트 ID·비밀값이 없다', function () {
     if (!hasNode) return;
-    var files = ['js/racketcustom.js', 'js/racket3d.js', 'supabase/heart-rpc-v1.226-all.sql',
+    var files = ['js/racketcustom.js', 'js/racket3d.js', 'supabase/heart-rpc-v1.229-all.sql',
       'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/v14/WallpaperConfig.java',
       'android-wallpaper/test/TestWallpaperConfig.java', 'android-wallpaper/v14/test/TestWallpaperConfig.java',
       'android-wallpaper/test/TestRacketScene.java'];

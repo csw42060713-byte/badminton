@@ -118,8 +118,42 @@
   var toastTimer = null;
   /* bm-v1.174.0 — Day 23(삭제·초기화 확인 & 되돌리기): 토스트에 한 개짜리 단추를 달 수 있게 넓혔습니다.
    *  · toast('세트를 초기화했어요', 'info', { action: { label: '되돌리기', onAct: fn }, ms: 5200 })
-   *  · 단추가 없으면 예전과 똑같이 글자만 뜨고, 단추가 있는 동안만 누를 수 있습니다(pointer-events).
-   *  · 단추를 누르거나 시간이 지나면 토스트는 사라지고, 같은 일을 두 번 되돌리지 못합니다. */
+   *  · 단추를 누르거나 시간이 지나면 토스트는 사라지고, 같은 일을 두 번 되돌리지 못합니다.
+   *  · bm-v1.229.0 — Day 37(비간섭 토스트 · pointer-events): 토스트 상자·글자 칸은 늘
+   *    pointer-events: none 이라 안내 영역 클릭은 아래 버튼으로 그대로 통과하고, [되돌리기]
+   *    단추(.toast__act) 하나만 pointer-events: auto 로 눌립니다. 하단 고정 막대(일지 저장 바·
+   *    시트 저장 바·전체 점수판 도구 줄·채팅 입력줄)와 같은 높이면 toastLift 로 그 막대 위로 띄웁니다. */
+  var TOAST_BARS = '.submit-wrap.savebar, .sheet.is-on .sc__savebar, .sheet.is-on .deco__savebar, ' +
+    '.sbfull.is-on .sb__tools, .sbfull.is-on .sb__foot, .dm__composer, .chat__input';
+  /* bm-v1.229.0 — Day 37: 토스트가 하단 주요 버튼 막대를 덮지 않게 그 위로 올립니다.
+   *  · 기본 위치(CSS bottom: nav-h + safe + 28px)로 재고, 토스트와 가로로 겹치는 막대가
+   *    화면 아래쪽 절반에 떠 있으면 그 막대 윗변 + 10px 위로 bottom 을 옮깁니다.
+   *  · 막대가 없거나(숨김·화면 밖) 이미 아래에 있으면 아무것도 하지 않습니다(인라인 style 제거). */
+  function toastLift(node) {
+    node.style.bottom = '';
+    if (!hasDom || !window.innerHeight || !window.getComputedStyle) return;
+    var vh = window.innerHeight;
+    var base = parseFloat(window.getComputedStyle(node).bottom) || 0;
+    var box = node.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    var need = base;
+    /* 전체 점수판·시트·대화 같은 오버레이가 열려 있으면 그 안에서만 막대를 찾습니다
+     * (뒤에 깔린 일지 저장 바처럼 눌러지지 않는 막대로 토스트를 불필요하게 올리지 않게). */
+    var scope = document.querySelector('.sbfull.is-on') || document.querySelector('.sheet.is-on') ||
+      document.querySelector('.chat.is-on') || document.querySelector('.dm:not([hidden])') || document;
+    var bars = scope.querySelectorAll(TOAST_BARS);
+    for (var i = 0; i < bars.length; i++) {
+      var r = bars[i].getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;               /* 숨은 막대 */
+      if (r.top >= vh || r.bottom <= 0) continue;               /* 화면 밖 */
+      if (r.right <= box.left || r.left >= box.right) continue; /* 가로로 안 겹침 */
+      if (r.top < vh * 0.5) continue;                           /* 화면 위쪽 절반까지 차지한 영역은 막대로 보지 않음 */
+      if (r.top >= vh - base) continue;                         /* 이미 토스트 아래에 있음 */
+      var up = vh - r.top + 10;
+      if (up > need) need = up;
+    }
+    if (need > base) node.style.bottom = Math.round(need) + 'px';
+  }
   function toast(msg, kind, opts) {
     if (!hasDom) return;
     if (kind && typeof kind === 'object') { opts = kind; kind = ''; }
@@ -155,6 +189,7 @@
     node.dataset.kind = kind || 'info';
     node.classList.toggle('has-act', !!act);
     node.classList.add('is-on');
+    toastLift(node);
     if (toastTimer) clearTimeout(toastTimer);
     var ms = opts.ms || (act ? 5200 : kind === 'error' ? 3600 : 2400);
     toastTimer = setTimeout(function () { node.classList.remove('is-on'); }, ms);
@@ -166,7 +201,7 @@
     if (!hasDom) return;
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
     var node = $('#toast');
-    if (node) { node.classList.remove('is-on'); node.classList.remove('has-act'); }
+    if (node) { node.classList.remove('is-on'); node.classList.remove('has-act'); node.style.bottom = ''; }
   }
 
   /* ---------- 바텀시트 ---------- */

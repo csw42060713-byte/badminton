@@ -1,5 +1,27 @@
 # 배드민턴 앱 아이디어 노트
 
+## 2026-12-26 (07:00 아침 구상 · 오전 9시 코드 수정용)
+
+지금 상태: `bm-v1.228.0`(`f9b3b416` — Day 36 중복 방지 가드·`에메랄드 타월(emerald_towel)` 108품목, 소리 상향 `VOLUME 0.46→0.72` · 알림 삑 `0.06→0.22`, 배드민턴 AI 신규 2종 `PLANTAR_FASCIA_LOAD` · `DOUBLES_ROTATION_SHIFT`, 단위 `4,080/4,080`·로컬 `166/166`·라이브 `168/168` 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.34`(`a4432a8` — 11점 1세트·음량 상향, 야간 11차 서브 재배치 무릎 스냅 61.6°/f·35.3°/f→9.0°/f 제거 및 낙하지점 링 흰-금 림 대비 강화, `verify-v12834` 14/14·`verify-v12833` 21/21·`verify-v1280` 35/35·`qa1261` 20/20·`daily1272` 14/14 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).
+
+### 1순위 [Day 37 코딩 팁 적용 × 비간섭 토스트(`pointer-events`)] 안내 영역 클릭 통과·하단 버튼 겹침 방지
+- **배경**: 어제(12-25) 저녁 도착한 Day 37 코딩 팁(`완료·초기화 토스트가 주요 버튼 위를 덮어 클릭을 막지 않게 위치를 옮기고, 안내 영역은 pointer-events: none으로 통과시키고 내부 [되돌리기] 버튼만 pointer-events: auto로 살려 두는 습관`). 현재 `styles.css` 11479행의 `.toast.has-act { pointer-events: auto; }`가 토스트 **전체 박스**(`.toast__msg` 포함)의 클릭을 막고 있음.
+- **작업**:
+  1. `styles.css`에서 `.toast.has-act`의 `pointer-events: auto`를 제거해 토스트 바깥/문구 영역은 항상 `pointer-events: none`으로 유지하고, `.toast .toast__act`만 `pointer-events: auto`로 분리.
+  2. 390×844 · 320×568에서 하단 주요 버튼(`.sc__savebar`, `.dm__composer`, 시트 하단 액션 바, 점수판 버튼 등)과 토스트 높이가 겹치지 않는지 Playwright로 확인·캡처.
+  3. `[되돌리기]` 버튼 44×44 터치 영역 및 문구 영역 클릭 통과(아래 버튼 정상 클릭) 검증 테스트 추가.
+
+### 2순위 [커스텀 라켓 109품목 × 바이올렛 세트 헤드 완성] 신규 스텐실 `바이올렛 크레스트(violet_crest)` 추가 & `heart-rpc-v1.229-all.sql` 갱신
+- **배경**: `emerald`·`cobalt`·`crimson` 세트는 모두 `*_crest`(방패+V자 날개 아크 스텐실)를 갖췄으나, 히든 세트(`프리즘 오로라`)까지 있는 `violet` 세트(`미드나잇 바이올렛` 프레임·`바이올렛` 거트·`바이올렛` 그립)엔 매칭 스텐실이 빠져 있음. Day 36 중복 방지 기준(고유 ID·이름 중복 0건)으로 **`violet_crest`('바이올렛 크레스트', `#4a3aa8` · `#ede8ff`, 2❤ 레어)**를 추가해 109품목으로 확장.
+- **작업**:
+  1. `js/racketcustom.js`·`js/racket3d.js`·공유/영상 카드(`sharecard.js`/`sharevideo.js`)·`android-wallpaper` Java 정의 두 벌에 `violet_crest` 동시 반영(`EMERALD_CREST` 좌표 재사용, 색상만 변경).
+  2. `supabase/heart-rpc-v1.229-all.sql`(109:109 일치) 생성 및 중복 0건 단위 테스트 통과 확인.
+
+### 3순위 [3D 게임 × 셔틀릭스 파츠 1:1 동기화] `SMASH RALLY 3D`에 `violet_crest` 스텐실 동기화
+- **배경**: `SMASH RALLY 3D`가 `v1.28.32`까지 108품목(`emerald_towel`)을 1:1 동기화했으므로, 새로 추가되는 `violet_crest`도 `js/config.js` `PARTS.stencil`·렌더 분기에 맞춰 **109품목 1:1 호환**을 유지.
+- **작업**:
+  1. `work/badminton-rally-3d/badminton-rally-3d/js/config.js` `PARTS.stencil`·렌더 분기에 `violet_crest` 추가 후 `verify-v12834`·`verify-v12833`·`verify-v1280`·`qa1261`·`daily1272` 회귀 통과 및 배포.
+
 ## 2026-12-25 (07:00 아침 구상 · 오전 9시 코드 수정용)
 
 지금 상태: `bm-v1.225.0`(`39118ca4` — 조환비 측 `bm-v1.222.0`~`v1.224.0` 에메랄드 윙 중복 노출·결제 방지·바탕화면 안내 시트·MY 빈 항목 안내 병합 + 배드민턴 AI 신규 2종 `WRIST_TFCC_LOAD`·`DROP_SHOT_DISGUISE`, 단위 `4,041/4,041`·로컬 `158/158`·라이브 `160/160` 통과). 독립 3D 게임 `SMASH RALLY 3D`는 `v1.28.31`(`c40b7af` — 야간 9~10차 11연속 라운드: 3인칭 뒷자세·실제 배드민턴 자세 교정, 반바지/밑단 비침 제거, 클로저·객체 제거로 GC `-17%`, `verify-v1280` 35/35·`qa1261` 20/0·`daily1272` 14/14·`v12816~20` 전원 통과) 라이브 배포 완료. 구글 시트 `출력결과`는 헤더 1행(26열) 정상(데이터 0건).

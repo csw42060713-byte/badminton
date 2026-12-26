@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1224-1600.test.js — bm-v1.228.0 (2026-12-24 16:00 · 배드민턴 AI 신규 2종)
+ * test/ux1224-1600.test.js — bm-v1.229.0 (2026-12-24 16:00 · 배드민턴 AI 신규 2종)
  *
  *   ① 배드민턴 AI › '손목·TFCC 보호 · 척측 지지 & 전완 안정화'
  *      (WRIST_TFCC_LOAD / wristTfccGuide)
@@ -26,10 +26,10 @@
  *        (DOI 10.5297/ser.1304.006) · Tsai, Huang, Lin & Chang 2000 ISBS
  *   ③ 화면 — 두 카드가 네트 플레이 바로 뒤에 기본 접힘으로 서고, 제목 동작·드릴 수 = 실제 카드 수
  *   ④ 진단 — prevent·base 기본 카드는 진단 줄을 늘리지 않고 카드로만, 키워드·통증·급성·가드는 진단 줄
- *   ⑤ 보존 — bm-v1.224.0·bm-v1.219.0 카드·108품목·Day 34 대비 그대로
+ *   ⑤ 보존 — bm-v1.224.0·bm-v1.219.0 카드·109품목·Day 34 대비 그대로
  *   ⑥ 근거·안전 — DOI·PMID 명시, 실존 선수 이름·시트 ID 없음, 화면에 통계 기호·전문용어 없음
- *   ⑦ 버전 — sw bm-v1.228.0 · app/push v1.228.0 · 3D REV 1.228.0 · styles.css?v=20261224-3 ·
- *      TWA 1.228.0(225) · README · 테스트 목록 · verify-v1225.py
+ *   ⑦ 버전 — sw bm-v1.229.0 · app/push v1.229.0 · 3D REV 1.229.0 · styles.css?v=20261226-1 ·
+ *      TWA 1.229.0(225) · README · 테스트 목록 · verify-v1225.py
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -722,7 +722,7 @@
     excludes(srcText, '1sqxAM6esk', '출처에 시트 ID 없음');
   });
 
-  test('12-24 16시 보존: 기존 AI 카드와 bm-v1.224.0·108품목 기능은 그대로다', function () {
+  test('12-24 16시 보존: 기존 AI 카드와 bm-v1.224.0·109품목 기능은 그대로다', function () {
     if (!hasNode) return;
     var draft = { cond: 6, intensity: 6, minutes: 60, weakness: ['헤어핀', '드라이브', '서브'], pain: [], note: '' };
     var an = analyze(draft, { discipline: '복식' });
@@ -748,8 +748,8 @@
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts + Object.keys(RC.BODIES).length, 108, '전체 108품목 보존');
-    includes(readRoot('supabase/heart-rpc-v1.226-all.sql'), '108품목', '서버 가격표 108품목 보존');
+    eq(parts + Object.keys(RC.BODIES).length, 109, '전체 109품목 보존');
+    includes(readRoot('supabase/heart-rpc-v1.229-all.sql'), '109품목', '서버 가격표 109품목 보존');
     includes(readRoot('styles.css'), '/* bm-v1.218.0 (Day 34)', 'Day 34 대비 보정 주석 보존');
     includes(readRoot('styles.css'), '.planbox__src { font-size: 10px; line-height: 1.4; color: var(--muted); opacity: 1; }', 'Day 34 .planbox__src 흐림 .72 → 4.5:1 이상');
     includes(readRoot('js/wallpaper.js'), '1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL', '통합 앱 vc216 링크 보존');
@@ -782,20 +782,20 @@
     includes(py, 'ratio', '대비 비율 계산');
   });
 
-  test('v1.228.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
+  test('v1.229.0 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.228.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.229.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261224-3', '스타일 캐시 키');
+    eq(styles[0], 'styles.css?v=20261226-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA 이름');
-    eq(twa.appVersion, '1.228.0', 'TWA 버전');
-    eq(twa.appVersionCode, 225, 'TWA 코드(221 + 1)');
-    includes(readRoot('README.md'), 'bm-v1.228.0', 'README');
+    eq(twa.appVersionName, '1.229.0', 'TWA 이름');
+    eq(twa.appVersion, '1.229.0', 'TWA 버전');
+    eq(twa.appVersionCode, 226, 'TWA 코드(221 + 1)');
+    includes(readRoot('README.md'), 'bm-v1.229.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1224-1600.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

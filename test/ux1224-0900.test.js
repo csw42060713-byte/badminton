@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1224-0900.test.js — bm-v1.228.0 (2026-12-24 아침 · 09:00 정기 코드 수정)
+ * test/ux1224-0900.test.js — bm-v1.229.0 (2026-12-24 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) Day 35 코딩 팁 — 상태 동기화(UI State Sync) · 용어 표 통일
@@ -9,10 +9,10 @@
  *        · 탭·분류·필터를 바꿀 때 is-on 과 aria-pressed 를 같은 상태 값에서 함께 다시 계산합니다.
  *     2) 커스텀 라켓 새 참 '에메랄드 윙(emerald_wing)' — #1e7f5c · 화이트 깃털 #e9fff6 · 2❤ 레어.
  *        2D 미니 라켓(SVG)·공유/영상 카드(캔버스)·3D 쇼룸·소프트웨어 3D·폰 바탕화면 Java 두 벌 반영,
- *        파츠 103 + 바디 4 = 108품목(에메랄드 세트), supabase/heart-rpc-v1.226-all.sql 도 108품목과 1:1.
+ *        파츠 103 + 바디 4 = 109품목(에메랄드 세트), supabase/heart-rpc-v1.229-all.sql 도 109품목과 1:1.
  *     3) 보존 — bm-v1.220.0 통합 APK vc216(wp.html) · v1.219.0 AI 2종 · v1.218.0 Day 34 명암 대비 ·
  *        기존 106품목(크림슨 타월·크림슨 윙·코발트 윙·wing_tag) 가격과 속성.
- *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 유지 · TWA 1.228.0/219 · README · 테스트 목록)
+ *     4) 버전 동기화 (sw · app · push · 3D rev · 스타일 캐시 유지 · TWA 1.229.0/219 · README · 테스트 목록)
  *     5) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -234,14 +234,14 @@
   });
 
   /* =========================================================
-   * 3. 새 참 — 에메랄드 윙(emerald_wing) · 108품목
+   * 3. 새 참 — 에메랄드 윙(emerald_wing) · 109품목
    * ========================================================= */
   test('12-24 09시 에메랄드 윙: 참 13번째(맨 끝) · #1e7f5c · #e9fff6 · 2❤ 레어', function () {
     var RC = BM.racketcustom;
     var list = RC.itemsOf('charm');
     eq(list.length, 13, '참 13종');
     var it = list[list.length - 1];
-    eq(it.id, 'emerald_wing', '맨 끝은 bm-v1.228.0 에메랄드 윙');
+    eq(it.id, 'emerald_wing', '맨 끝은 bm-v1.229.0 에메랄드 윙');
     eq(list[list.length - 2].id, 'crimson_wing', '그 앞은 크림슨 윙');
     eq(list[list.length - 3].id, 'cobalt_wing', '그 앞은 코발트 윙');
     eq(list[list.length - 4].id, 'wing_tag', '기존 에메랄드 윙(wing_tag) 보존');
@@ -343,20 +343,20 @@
       includes(jt, '0xFF1E7F5C, "에메랄드 윙(emerald_wing) 대표색"', f + ' Java 시험 대표색');
     });
     var sc = readRoot('android-wallpaper/test/TestRacketScene.java');
-    includes(sc, 'check(total == 108,', '장면 시험 108품목');
+    includes(sc, 'check(total == 109,', '장면 시험 109품목');
     includes(sc, '"emerald_wing".equals(WallpaperConfig.parse(jsonWith("charm", "emerald_wing")).charm)', '장면 시험 참 반영');
   });
 
-  test('12-24 09시 108품목: 앱(파츠 103 + 바디 4)과 서버 가격표(heart-rpc-v1.226-all.sql)가 1:1', function () {
+  test('12-24 09시 109품목: 앱(파츠 103 + 바디 4)과 서버 가격표(heart-rpc-v1.229-all.sql)가 1:1', function () {
     if (!hasNode) return;
     var RC = BM.racketcustom;
     var parts = 0;
     Object.keys(RC.PARTS).forEach(function (s) { parts += RC.itemsOf(s).length; });
-    eq(parts, 104, '파츠 103(모션 5 포함)');
-    eq(parts + Object.keys(RC.BODIES).length, 108, '전체 108품목');
-    var sql = readRoot('supabase/heart-rpc-v1.226-all.sql');
-    includes(sql, 'heart-rpc-v1.226-all.sql — bm-v1.226.0', '파일 머리');
-    includes(sql, '108품목', '품목 수');
+    eq(parts, 105, '파츠 103(모션 5 포함)');
+    eq(parts + Object.keys(RC.BODIES).length, 109, '전체 109품목');
+    var sql = readRoot('supabase/heart-rpc-v1.229-all.sql');
+    includes(sql, 'heart-rpc-v1.229-all.sql — bm-v1.229.0', '파일 머리');
+    includes(sql, '109품목', '품목 수');
     includes(sql, "when 'charm:emerald_wing' then 2", '서버 가격 2❤');
     includes(sql, "when 'charm:crimson_wing' then 2", '크림슨 윙 가격 보존');
     includes(sql, 'bm_racket_price', '가격표 함수');
@@ -373,8 +373,8 @@
       var mm = line.match(/when '([^']+)'\s+then (\d+)/);
       db[mm[1]] = Number(mm[2]);
     });
-    eq(Object.keys(app).length, 108, '앱 108품목');
-    eq(Object.keys(db).length, 108, '서버 108품목');
+    eq(Object.keys(app).length, 109, '앱 109품목');
+    eq(Object.keys(db).length, 109, '서버 109품목');
     Object.keys(app).forEach(function (k) { eq(db[k], app[k], k + ' 가격'); });
     Object.keys(db).forEach(function (k) { ok(app[k] != null, '서버에만 있는 품목 없음: ' + k); });
     /* 지난 파일은 그대로 남아 되돌리기 쉬움 */
@@ -404,21 +404,21 @@
     includes(wp, 'shuttlix://wallpaper', '통합 앱 딥링크 보존');
   });
 
-  test('12-24 09시 버전: sw · app · push · 3D REV · 스타일 캐시 유지 · TWA 1.228.0(219) · README · 테스트 목록', function () {
+  test('12-24 09시 버전: sw · app · push · 3D REV · 스타일 캐시 유지 · TWA 1.229.0(219) · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
-    includes(readRoot('sw.js'), 'bm-v1.228.0 (2026-12-25', 'sw 변경 기록');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-3', '스타일 캐시 유지');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
+    includes(readRoot('sw.js'), 'bm-v1.229.0 (2026-12-26', 'sw 변경 기록');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시 유지');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     eq((readRoot('index.html').match(/js\/labels\.js/g) || []).length, 1, 'labels.js 한 번만 로드');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA 버전');
-    eq(twa.appVersionCode, 225, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.228.0', 'README');
+    eq(twa.appVersionName, '1.229.0', 'TWA 버전');
+    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.229.0', 'README');
     includes(readRoot('README.md'), 'emerald_wing', 'README 새 참 기록');
     includes(readRoot('test/run.js'), "'test/ux1224-0900.test.js'", '테스트 목록');
     includes(readRoot('test/run.js'), "'js/labels.js'", '테스트가 labels.js 를 싣는다');
@@ -430,7 +430,7 @@
   test('12-24 09시 안전: 새 코드·문구에 실존 선수 이름·시트 ID·비밀값이 없다', function () {
     if (!hasNode) return;
     var files = ['js/labels.js', 'js/racketcustom.js', 'js/racket3d.js', 'js/views/community.js',
-      'js/views/matching.js', 'js/views/log.js', 'js/views/my.js', 'supabase/heart-rpc-v1.226-all.sql',
+      'js/views/matching.js', 'js/views/log.js', 'js/views/my.js', 'supabase/heart-rpc-v1.229-all.sql',
       'android-wallpaper/WallpaperConfig.java', 'android-wallpaper/v14/WallpaperConfig.java',
       'android-wallpaper/WallpaperArt.java', 'android-wallpaper/v14/WallpaperArt.java'];
     var names = ['김원호', '안세영', '서승재'];

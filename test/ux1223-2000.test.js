@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1223-2000.test.js — bm-v1.228.0 (2026-12-23 20:50 · 🔗 셔틀릭스 웹앱 ↔ 통합 APK(vc216) 연결 마무리)
+ * test/ux1223-2000.test.js — bm-v1.229.0 (2026-12-23 20:50 · 🔗 셔틀릭스 웹앱 ↔ 통합 APK(vc216) 연결 마무리)
  *
  *   승우 님 지시: "그리고 합치는것까지 오늘 완료해"
  *   1) wp.html · js/wallpaper.js · js/racketcustom.js — 폰 바탕화면 딥링크·intent 를 옛 별도 배경화면
@@ -8,9 +8,9 @@
  *   2) APK 링크 — 셔틀릭스 통합 앱(v2.2 · vc216) 받기 = Drive 1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL (?usp=drivesdk).
  *       "따로 앱을 깔 필요 없이 셔틀릭스 통합 앱 하나에 합쳐졌어요" 문구. 라켓 코드 복사 보조 버튼은 유지.
  *   3) android-wallpaper/ vc216 소스·시험 동기화 (TapGate 신규 · BUILD "v2.2.0-unified (216)" · TestTapGate/SwipeLag/BreakImpact).
- *   4) 버전 — sw bm-v1.228.0 · app/push v1.228.0 · 3D REV 1.228.0 · styles.css?v=20261224-3 유지 ·
- *      TWA 1.228.0(217 — 이미 배포된 vc216 다음 번호, README 에 기록) · ?nocache=221.
- *   5) 보존 — bm-v1.219.0 AI 가이드 2종 · crimson_towel 108품목 · Day 34 명암 대비 보정.
+ *   4) 버전 — sw bm-v1.229.0 · app/push v1.229.0 · 3D REV 1.229.0 · styles.css?v=20261226-1 유지 ·
+ *      TWA 1.229.0(217 — 이미 배포된 vc216 다음 번호, README 에 기록) · ?nocache=221.
+ *   5) 보존 — bm-v1.219.0 AI 가이드 2종 · crimson_towel 109품목 · Day 34 명암 대비 보정.
  *
  *   실행: node test/run.js
  * ============================================================ */
@@ -296,22 +296,22 @@
    * ⑤ 버전 · 배포 기록
    * ========================================================= */
 
-  test('12-23 20시 버전: sw bm-v1.228.0 · app/push v1.228.0 · 3D REV 1.228.0 · styles.css 유지 · TWA 1.228.0(217)', function () {
+  test('12-23 20시 버전: sw bm-v1.229.0 · app/push v1.229.0 · 3D REV 1.229.0 · styles.css 유지 · TWA 1.229.0(217)', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.228.0'", 'sw.js');
-    includes(readRoot('sw.js'), 'bm-v1.228.0 (2026-12-25', 'sw 변경 기록');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
+    includes(readRoot('sw.js'), 'bm-v1.229.0 (2026-12-26', 'sw 변경 기록');
     includes(readRoot('sw.js'), APK_ID, 'sw 기록에 통합 APK Drive ID');
-    includes(readRoot('app.js'), "version: 'v1.228.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.228.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.228.0'", 'racket3d REV');
-    includes(readRoot('index.html'), 'styles.css?v=20261224-3', 'styles.css 캐시 키 유지');
+    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", 'racket3d REV');
+    includes(readRoot('index.html'), 'styles.css?v=20261226-1', 'styles.css 캐시 키 유지');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, 'styles.css 한 곳');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.228.0', 'TWA appVersionName');
-    eq(twa.appVersion, '1.228.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 225, 'TWA appVersionCode — vc216 다음 번호');
+    eq(twa.appVersionName, '1.229.0', 'TWA appVersionName');
+    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 226, 'TWA appVersionCode — vc216 다음 번호');
     var readme = readRoot('README.md');
-    includes(readme, 'bm-v1.228.0', 'README 새 기록');
+    includes(readme, 'bm-v1.229.0', 'README 새 기록');
     includes(readme, 'appVersionCode', 'README appVersionCode 설명');
     includes(readme, '218', 'README 217 기록');
     includes(readRoot('test/run.js'), "'test/ux1223-2000.test.js'", '테스트 목록');
@@ -336,7 +336,7 @@
    * ⑥ 보존 · 안전
    * ========================================================= */
 
-  test('12-23 20시 보존: bm-v1.219.0 AI 가이드 2종 · crimson_towel 108품목 · Day 34 명암 대비가 그대로다', function () {
+  test('12-23 20시 보존: bm-v1.219.0 AI 가이드 2종 · crimson_towel 109품목 · Day 34 명암 대비가 그대로다', function () {
     if (!hasNode) return;
     var ai = readRoot('js/ai.js');
     includes(ai, 'elbowLateralGuide', '팔꿈치 외측 가이드 보존');
@@ -346,9 +346,9 @@
     var RC0 = BM.racketcustom;
     var parts = 0;
     Object.keys(RC0.PARTS).forEach(function (s) { parts += RC0.itemsOf(s).length; });
-    eq(parts + Object.keys(RC0.BODIES).length, 108, '108품목');
+    eq(parts + Object.keys(RC0.BODIES).length, 109, '109품목');
     ok(!!RC0.itemOf('grip', 'crimson_towel'), 'crimson_towel 보존');
-    includes(readRoot('supabase/heart-rpc-v1.226-all.sql'), '108품목', '서버 가격표 108품목');
+    includes(readRoot('supabase/heart-rpc-v1.229-all.sql'), '109품목', '서버 가격표 109품목');
     var css = readRoot('styles.css');
     includes(css, '/* bm-v1.218.0 (Day 34)', 'Day 34 대비 보정 주석 보존');
     includes(css, 'color: #f2f6f3; cursor: pointer;', 'Day 34 .rkpart 고정 밝은 글자 보존');

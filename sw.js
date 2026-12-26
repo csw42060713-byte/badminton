@@ -1755,7 +1755,25 @@
  *      bm-v1.221.0 js/labels.js · bm-v1.220.0 통합 APK vc216 연결 · Day 34 명암 대비 · 이하 전부.
  *   ⑤ 버전: sw bm-v1.228.0 · app/push v1.228.0 · 3D REV 1.228.0 · styles.css?v=20261224-3 유지(CSS 변경 없음) ·
  *      TWA 1.228.0(225) · ?nocache=228. js 만 바뀌어 이 VERSION 을 올립니다(styles.css?v=20261224-3 유지). */
-var VERSION = 'bm-v1.228.0';
+/* bm-v1.229.0 (2026-12-26 09:00 · Day 37 비간섭 토스트(pointer-events) · 새 스텐실 '바이올렛 크레스트(violet_crest)' 109품목 · 3D v1.28.35 동기화)
+ *   ① Day 37 코딩 팁 — 비간섭 토스트(Non-blocking Toast · pointer-events):
+ *      - styles.css: .toast.has-act { pointer-events: auto; } → pointer-events: none 으로 바꿔 토스트 상자·글자 칸(.toast__msg)은
+ *        늘 아래 버튼 클릭을 통과시키고, 내부 [되돌리기] 단추(.toast .toast__act)만 pointer-events: auto 로 살립니다.
+ *      - js/ui.js toastLift: 하단 고정 막대(일지 저장 바 .submit-wrap.savebar · 시트 저장 바 .sc__savebar/.deco__savebar ·
+ *        전체 점수판 도구 줄 .sb__tools/.sb__foot · 채팅 입력줄 .dm__composer/.chat__input)와 같은 높이면 그 막대 위로
+ *        토스트를 띄웁니다(오버레이가 열려 있으면 그 안의 막대만 봅니다). 390×844 · 320×568 실측 겹침 0.
+ *      - toastClear 는 인라인 bottom 도 함께 비웁니다.
+ *   ② 커스텀 라켓 새 스텐실 '바이올렛 크레스트(violet_crest)' 2❤ 레어 — 바이올렛 방패 #4a3aa8 · 연보라 실버 #ede8ff ·
+ *      note '바이올렛 방패에 연보라 실버 V자 날개 아크' · EMERALD_CREST(방패+V자 날개 아크) 좌표 재사용.
+ *      2D 미니 라켓(SVG) · 캔버스(공유/영상 카드) · 3D 쇼룸(크레스트 가지) · 폰 바탕화면 Java 두 벌(WallpaperConfig · WallpaperArt) 반영.
+ *      파츠 105 + 바디 4 = 109품목(바이올렛 세트), supabase/heart-rpc-v1.229-all.sql 도 109품목과 1:1(stencil:violet_crest 2❤).
+ *      기존 108품목 가격·속성·해금 로직은 그대로. Day 36 고유 ID·이름 중복 0건 가드 유지(test/ux1226-0900.test.js).
+ *   ③ SMASH RALLY 3D v1.28.35 — js/config.js PARTS.stencil · 렌더 분기에 violet_crest 동기화(109품목 1:1).
+ *   ④ 보존: bm-v1.228.0 배드민턴 AI 2종(발바닥·족저근막 · 복식 로테이션) · bm-v1.227.0 소리 상향(VOLUME 0.72 · beep 0.22) ·
+ *      bm-v1.226.0 Day 36 중복 방지 가드 & emerald_towel · bm-v1.221.0 js/labels.js · bm-v1.220.0 통합 APK vc216 연결 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.229.0 · app/push v1.229.0 · 3D REV 1.229.0 · styles.css?v=20261226-1(CSS 변경: 토스트 pointer-events) ·
+ *      TWA 1.229.0(226) · ?nocache=229. */
+var VERSION = 'bm-v1.229.0';
 var SHELL = [
   './',
   './index.html',
