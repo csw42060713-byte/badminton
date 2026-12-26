@@ -883,6 +883,7 @@
       var mineGroup = !!(group && gpost && String(gpost.userKey || '') === String(me));
       var confirming = mineGroup && String(listConfirm.roomId) === String(r.roomId);
       var kp = roomKindPill(r.kind);
+      var rpres = group ? null : D.chatPresenceOf(state.data.idx, r.other, r.messages, meKey(state));
       return '<li class="room' + (group ? ' room--group' : '') + (nu ? ' is-new' : '') + '"' +
         ' data-open-chat="' + U.esc(r.roomId) + '" data-other="' + U.esc(r.other) + '"' +
         (nu ? ' aria-label="' + U.esc(who + ' · 새 메시지 ' + nu + '개 · 눌러서 읽기') + '"' : '') + '>' +
@@ -894,7 +895,10 @@
         U.esc(who) +
         (group ? ' <span class="dmroom__n">' + (r.memberCount || 0) + '명</span>' : '') +
         (!group && rp.level ? ' <span class="pill pill--grade">' + U.esc(rp.level) + '</span>' : '') +
-        (kp ? ' ' + kp : '') + '</strong>' +
+        (kp ? ' ' + kp : '') +
+        /* 2026-12-24 18:00 점검 — 1:1 채팅 서랍과 같은 모양: 7일(OLD_DAYS)+ 대화는 이름 옆 '휴식 중' 배지로 */
+        (rpres && rpres.rest ? ' <span class="pill pill--rest" title="' + U.esc(rpres.at || '') + '">' + U.esc(rpres.label) + '</span>' : '') +
+        '</strong>' +
         '<p' + (nu ? ' class="is-new"' : '') + '>' +
         U.esc(U.truncate(preview, 34)) + '</p>' +
         /* 새 메시지가 있으면 그 줄에 '새 메시지 N개'를 (활동 시각 대신), 없으면 활동 표시.
@@ -902,7 +906,7 @@
          * 최근 활동 시각(11/17)을 보여 줘 기준이 어긋났습니다. 1:1 서랍·대화방 상단과
          * 같은 규칙(D.chatPresenceOf — 방 안 마지막 말풍선까지 함께 봅니다)으로 맞춥니다. */
         (nu ? '<span class="room__new">새 메시지 ' + nu + '개</span>'
-          : (group ? '' : UI.presence(D.chatPresenceOf(state.data.idx, r.other, r.messages, meKey(state)), { cls: 'presence--row' }))) +
+          : (rpres && !rpres.rest ? UI.presence(rpres, { cls: 'presence--row' }) : '')) +
         (confirming
           ? '<div class="dmroom__delbar" data-roomdel-bar>' +
             '<p class="dmroom__delbar-t">단체방을 삭제할까요? <b>모집 글도 함께</b> 내려가고 되돌릴 수 없어요.</p>' +

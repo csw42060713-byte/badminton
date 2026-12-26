@@ -225,19 +225,25 @@
     else U.storage.removeItem(BM.auth.SESSION_KEY);
   }
 
-  test('ux1211-1200 코치: 체험 모드에서는 두 단추가 잠긴다', function () {
+  test('ux1211-1200 코치: 체험 모드에서도 이미 대화가 있는 코치는 [1:1 채팅]만 열고 [피드백 요청]은 잠근다 (12-24 18시 점검)', function () {
     withSession(null);
     var html = COACH.render(stateOf(BM.fixtures.demo(), { ui: { tab: 'coach', coachTab: 'feedback' } }));
     checkHtml(html, '코치(체험)');
     includes(html, 'coachlock', '잠금 단추 모양');
-    includes(html, '로그인 필요', '로그인 필요 이름표');
     includes(html, 'disabled aria-disabled="true"', '눌리지 않는다');
-    eq(countOf(html, 'class="btn btn--ghost btn--sm coachlock"'), 2, '피드백 요청·1:1 채팅 둘 다 잠금');
+    eq(countOf(html, 'class="btn btn--ghost btn--sm coachlock"'), 1, '이미 대화(네트앞여우)가 있으면 피드백 요청만 잠금');
     includes(html, 'title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다"', '이름표는 그대로');
-    includes(html, 'title="코치와의 1:1 대화를 이어서 봅니다"', '채팅 이름표도 그대로');
-    includes(html, 'MY › 계정에서 로그인하면 열려요', '로그인 경로 안내');
+    includes(html, 'data-coach-chat="demo_net"', '이미 보낸 대화는 [1:1 채팅]으로 연다');
+    includes(html, 'data-coach-demo-already', '이미 보낸 대화 안내');
+    includes(html, 'data-coach-gologin', '로그인 경로 안내(상단 [로그인하기] 한 곳)');
     includes(html, 'data-coach-demo-note', '체험 모드 안내와 같은 화면');
     excludes(html, 'class="btn btn--primary btn--sm" data-coach-ask', '활성 요청 단추는 없다');
+    /* 대화가 아직 없는 코치는 두 단추 모두 잠금 */
+    var noChat = BM.fixtures.demo().filter(function (r) { return r[1] !== '매칭채팅' && r[1] !== '매칭신청'; });
+    var html2 = COACH.render(stateOf(noChat, { ui: { tab: 'coach', coachTab: 'feedback' } }));
+    eq(countOf(html2, 'class="btn btn--ghost btn--sm coachlock"'), 2, '대화가 없는 코치란 두 단추 다 잠금');
+    includes(html2, '로그인 필요', '로그인 필요 이름표');
+    includes(html2, 'title="코치와의 1:1 대화를 이어서 봅니다"', '채팅 이름표도 그대로');
   });
 
   test('ux1211-1200 코치: 로그인하면 두 단추가 다시 열린다', function () {

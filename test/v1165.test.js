@@ -113,9 +113,9 @@
     eq(pres({ messages: [{ mine: true, mins: 30 }, { mine: false, mins: 3 }] }).label, '활동 중', '방금 답장은 활동 중');
   });
 
-  test('v1.165 채팅: 일주일을 넘긴 대화는 오래된 대화로만 적는다', function () {
+  test('v1.165 채팅: 일주일을 넘긴 대화는 휴식 중으로만 적는다 (12-24 18시 점검)', function () {
     var p = pres({ messages: [{ mine: false, mins: 60 * 24 * 12 }] });
-    eq(p.label, '오래된 대화', '12일');
+    eq(p.label, '휴식 중', '12일 — 매칭과 같은 말');
     eq(p.state, 'old', '옛 상태');
   });
 
@@ -337,15 +337,15 @@
    * ========================================================= */
 
   test('v1.165 버전: sw · app · push · 3D · 스타일 캐시 · TWA · README · 테스트 목록', function () {
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.230.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.230.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.230.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.230.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.231.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.231.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.231.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시');
     var twa = readJson('twa-manifest.json');
-    eq(twa.appVersionName, '1.230.0', 'TWA 이름');
-    eq(twa.appVersion, '1.230.0', 'TWA 버전');
-    eq(twa.appVersionCode, 227, 'TWA 코드');
+    eq(twa.appVersionName, '1.231.0', 'TWA 이름');
+    eq(twa.appVersion, '1.231.0', 'TWA 버전');
+    eq(twa.appVersionCode, 228, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README');
     includes(readRoot('test/run.js'), 'test/v1165.test.js', '테스트 목록');
     /* 12/9 코치 방 표시(coachAsk)와 이번 1:1 활동 표시(chatPresenceOf)가 함께 서야 합니다 */

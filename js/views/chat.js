@@ -129,9 +129,13 @@
       '<strong>' + U.esc(isGroup ? (t.title || D.MEET.roomLabel) : (p.nick || '회원')) + '</strong>' +
       (isGroup ? '<span class="dmroom__n">' + (t.memberCount || 0) + '명</span>' : '') +
       (!isGroup && p.level ? '<span class="pill pill--grade">' + U.esc(p.level) + '</span>' : '') +
-      kindPill(t.kind) + '</div>' +
+      kindPill(t.kind) +
+      /* 2026-12-24 18:00 점검 — 7일(OLD_DAYS)을 넘긴 대화는 매칭과 같은 '휴식 중' 배지를 이름 옆에 답니다.
+       * 아래 줄에 글자로 두면 오른쪽 날짜(12/10)와 같은 말을 두 번 하는 꼴이라 그 줄은 걐습니다. */
+      (pres && pres.rest ? '<span class="pill pill--rest" title="' + U.esc(pres.at || '') + '">' + U.esc(pres.label) + '</span>' : '') +
+      '</div>' +
       '<p class="' + (t.unread ? 'is-unread' : '') + '">' + U.esc(U.truncate(preview, 42)) + '</p>' +
-      (pres ? UI.presence(pres, { cls: 'presence--row' }) : '') +
+      (pres && !pres.rest ? UI.presence(pres, { cls: 'presence--row' }) : '') +
       (confirming
         ? '<div class="dmroom__delbar" data-roomdel-bar>' +
           '<p class="dmroom__delbar-t">단체방을 삭제할까요? <b>모집 글도 함께</b> 내려가고 되돌릴 수 없어요.</p>' +

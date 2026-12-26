@@ -229,11 +229,31 @@
   function guideForSkill(skill) { return pick(SKILL_GUIDE, skill); }
   function drillForSkill(skill) { return pick(DRILLS, skill); }
 
+  /* 용어 사전의 한 낱말(예: 드롭)을 쉬운 설명 카드 모양으로 꺼냅니다.
+   * 2026-12-24 18:00 점검 — '손목 + 드롭' 저장 때 '처음이라면 · 쉬운 설명'이 오늘 고른 드롭 대신
+   * 지난 약점인 '스매시'를 보여 주던 것을 맞춥니다. 기술 가이드 5종에 없는 약점 중
+   * 드롭·리시브는 용어 사전 원문을 그대로 쉬운 설명으로 보여 줍니다.
+   * (풋워크·서브는 예전처럼 가이드 없음 — v1.25 단언 유지) */
+  var TERM_EASY_SKILLS = { '드롭': 1, '리시브': 1 };
+  function termGuideForSkill(skill) {
+    var key = low(skill);
+    if (!key || !TERM_EASY_SKILLS[key]) return null;
+    for (var i = 0; i < TERMS.length; i++) {
+      var label = termLabelOf(TERMS[i][0]);
+      if (low(label) === key) {
+        return { skill: label, name: label, sets: '', paragraphs: [{ label: '', text: TERMS[i][1] }], fromTerm: true };
+      }
+    }
+    return null;
+  }
+
   /* 여러 기술 이름(약점 칩·드릴 이름)에서 가이드가 있는 것만 겹치지 않게 */
-  function guidesForSkills(names) {
+  function guidesForSkills(names, opts) {
     var out = [], seen = {};
+    var allowTerms = !!(opts && opts.terms);
     (names || []).forEach(function (n) {
       var g = guideForSkill(n);
+      if (!g && allowTerms) g = termGuideForSkill(n);
       if (g && !seen[g.skill]) { seen[g.skill] = 1; out.push(g); }
     });
     return out;
@@ -371,8 +391,8 @@
   }
 
   /* ---------- AI 분석 카드: 쉬운 설명 → 논문 드릴 ---------- */
-  function easyGuideHtml(names) {
-    var guides = guidesForSkills(names);
+  function easyGuideHtml(names, opts) {
+    var guides = guidesForSkills(names, opts);
     if (!guides.length) return '';
     var namesText = guides.map(function (g) { return g.name; }).join(' · ');
     return '<details class="fold fold--ai fold--beg" data-fold="easy-guide">' +

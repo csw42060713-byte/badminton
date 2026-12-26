@@ -3737,14 +3737,19 @@
     var mins = Math.floor((now.getTime() - d.getTime()) / 60000);
     if (mins < 0) mins = 0;
     var mine = String(last.userKey || '') === String(meKey || '');
-    var out = { state: mine ? 'sent' : 'recent', label: '', at: last.createdAt, minutes: mins, dot: false, mine: mine };
+    var out = { state: mine ? 'sent' : 'recent', label: '', at: last.createdAt, minutes: mins, dot: false, mine: mine,
+      /* 2026-12-24 18:00 점검 — OLD_DAYS(7일)를 넘겨 '휴식 중'으로 적는 대화인지
+       * 표시용으로 함께 돌려줍니다(내가 마지막에 보냈으면 state 는 'sent' 로 남기 때문). */
+      rest: mins > PRESENCE.DAY_MIN * PRESENCE.OLD_DAYS };
     var verb = mine ? '보냄' : '답장';
     if (mins <= PRESENCE.ACTIVE_MIN) out.label = '방금 ' + verb;
     else if (mins <= PRESENCE.HOUR_MIN) out.label = mins + '분 전 ' + verb;
     else if (sameDay(d, now)) out.label = '오늘 ' + verb;
     else if (sameDay(d, U.addDays(now, -1))) out.label = '어제 ' + verb;
     else if (mins <= PRESENCE.DAY_MIN * PRESENCE.OLD_DAYS) out.label = Math.max(1, Math.floor(mins / PRESENCE.DAY_MIN)) + '일 전 ' + verb;
-    else out.label = '오래된 대화';
+    /* 2026-12-24 18:00 점검 — OLD_DAYS(7일)를 넘긴 조용한 대화를 '오래된 대화' 대신 매칭과 같은 말 '휴식 중'으로
+     * 통일합니다(bm-v1.223.0). 옆에 놓인 날짜(12/10)와 같은 뜻을 두 번 말하던 자리도 함께 정리합니다(chat.js). */
+    else out.label = (BM.labels && BM.labels.status && BM.labels.status.rest) || '휴식 중';
     /* 보낸 말풍선의 상태(점) — 방금 보낸 말은 살아 있는 점, 지난 말은 옅은 점 */
     if (!mine) {
       out.state = mins <= PRESENCE.ACTIVE_MIN ? 'recent'

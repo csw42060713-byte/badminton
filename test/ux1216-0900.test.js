@@ -309,7 +309,7 @@
     eq(it.weave, 'towel', '타월 결');
     includes(it.note || '', '코발트', '특징 한 줄');
     eq(list[list.length - 2].id, 'crimson_towel', '크림슨 타월은 그 앞(bm-v1.218.0)');
-    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.230.0 에메랄드 타월');
+    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.231.0 에메랄드 타월');
     eq(RC.priceOf('grip', 'cobalt_towel'), 2, '가격 2❤');
     eq(RC.colorOf('grip', 'cobalt_towel'), '#2356b8', '대표색');
     eq(RC.isUnlocked(RC.blankCustom(), 'grip', 'cobalt_towel'), false, '기본은 잠김');
@@ -389,16 +389,16 @@
 
   test('v1.192 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.230.0'", '서비스워커');
-    includes(readRoot('app.js'), "version: 'v1.230.0'", '앱');
-    includes(readRoot('js/push.js'), "version: 'v1.230.0'", '푸시');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.230.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시(CSS 변경 없음)');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.231.0'", '서비스워커');
+    includes(readRoot('app.js'), "version: 'v1.231.0'", '앱');
+    includes(readRoot('js/push.js'), "version: 'v1.231.0'", '푸시');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시(CSS 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.230.0', 'TWA 이름');
-    eq(twa.appVersion, '1.230.0', 'TWA 버전');
-    eq(twa.appVersionCode, 227, 'TWA 코드');
-    includes(readRoot('README.md'), 'bm-v1.230.0', 'README');
+    eq(twa.appVersionName, '1.231.0', 'TWA 이름');
+    eq(twa.appVersion, '1.231.0', 'TWA 버전');
+    eq(twa.appVersionCode, 228, 'TWA 코드');
+    includes(readRoot('README.md'), 'bm-v1.231.0', 'README');
     includes(readRoot('test/run.js'), 'test/ux1216-0900.test.js', '테스트 목록');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

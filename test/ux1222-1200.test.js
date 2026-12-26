@@ -255,7 +255,7 @@
     includes(src, 'if (ctx.signOut) ctx.signOut();', '로그인 화면으로');
   });
 
-  test('12-22 점심 ③ 체험 모드 코치 탭: 멘토 신청 경로 안내와 [로그인하고 신청] 버튼', function () {
+  test('12-22 점심 ③ 체험 모드 코치 탭: 멘토 신청 경로 안내 — 12-24 18시 점검으로 로그인 단추는 상단 한 곳만 남긴다', function () {
     withSession(null);
     var rows = BM.fixtures.demo().concat([coachRow('동호인 멘토')]);
     var html = COACH.render(coachStateOf(rows));
@@ -264,13 +264,12 @@
     includes(html, '코치·지도자이신가요?', '안내 제목');
     includes(html, '<strong>멘토 신청</strong>', '멘토 신청 경로 문구');
     includes(html, '동호인 멘토·체육관 코치 등으로 신청할 수 있어요', '무엇을 신청할 수 있는지');
-    includes(html, 'data-mentor-login', '로그인하고 신청 버튼');
-    includes(html, '로그인하고 신청', '버튼 글자');
+    excludes(html, 'data-mentor-login', '하단 [로그인하고 신청] 단추 없음 (상단으로 모음)');
     var cardAt = html.indexOf('class="coachcard"');
     var entryAt = html.indexOf('data-coachmentor-guest');
     ok(cardAt >= 0 && entryAt > cardAt, '코치 카드 아래에 붙는다');
-    eq(countOf(html, 'data-coach-gologin'), 1, '상단 [로그인하기]는 그대로 1개');
-    eq(countOf(html, 'data-coach-login'), countOf(html, 'class="coachcard"'), '카드별 로그인 단추 그대로');
+    eq(countOf(html, 'data-coach-gologin'), 1, '로그인 단추는 상단 [로그인하기] 한 곳만');
+    eq(countOf(html, 'data-coach-login'), 0, '카드별 로그인 단추 없음');
     ok(html.indexOf('undefined') < 0, 'undefined 없음');
     withSession(null);
   });
