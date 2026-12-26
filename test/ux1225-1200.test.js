@@ -7,7 +7,7 @@
  *        · 효과별 소리(기본·불꽃·얼음·번개·바닥강타·셀레스티얼·모션)가 여전히 서로 다릅니다.
  *     2) 앱 알림 삑 소리 상향 — app.js beep gain 0.06 → 0.22.
  *     3) 버전 동기화 — sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 ·
- *        styles.css?v=20261227-1 유지(CSS 변경 없음) · TWA 1.231.0(225) · README · 테스트 목록.
+ *        styles.css?v=20261227-2 유지(CSS 변경 없음) · TWA 1.231.0(225) · README · 테스트 목록.
  *     4) 보존 — bm-v1.226.0 고유 ID·중복 방지 가드 · 에메랄드 타월 109품목 · 3D v1.28.33 동기화 기록.
  *
  *   실행: node test/run.js
@@ -63,7 +63,7 @@
     includes(readRoot('js/push.js'), "version: 'v1.231.0'", 'push.js');
     includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시 유지');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-2', '스타일 캐시 유지');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA 버전');
     eq(twa.appVersionCode, 228, 'TWA 버전 코드');

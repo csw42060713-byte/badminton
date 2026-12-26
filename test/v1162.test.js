@@ -332,7 +332,7 @@
     includes(readRoot('app.js'), "version: 'v1.231.0'", '앱 버전');
     includes(readRoot('js/push.js'), "version: 'v1.231.0'", '푸시 버전');
     includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈 버전');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시 키');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-2', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA 이름');
     eq(twa.appVersion, '1.231.0', 'TWA appVersion');

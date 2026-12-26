@@ -197,7 +197,7 @@
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.231.0'", 'sw.js');
     includes(readRoot('app.js'), "version: 'v1.231.0'", 'app.js');
     includes(readRoot('js/push.js'), "version: 'v1.231.0'", 'push.js');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-2', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA 이름');
     eq(twa.appVersionCode, 228, 'TWA 코드');

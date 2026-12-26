@@ -340,7 +340,7 @@
     eq(twa.appVersionName, '1.231.0', 'TWA 버전 이름');
     eq(twa.appVersion, '1.231.0', 'TWA appVersion');
     eq(twa.appVersionCode, 228, 'TWA 버전 코드는 그대로');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시 키');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-2', '스타일 캐시 키');
   });
 
   test('v1.41.1 문서: README·아이디어 노트에 이번 사이클이 남는다', function () {

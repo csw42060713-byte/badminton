@@ -191,7 +191,7 @@
     includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈');
     var styles = readRoot('index.html').match(/styles\.css\?v=([0-9-]+)/g) || [];
     eq(styles.length, 1, '스타일 캐시 키는 한 곳');
-    eq(styles[0], 'styles.css?v=20261227-1', '스타일 캐시 키(스타일 변경)');
+    eq(styles[0], 'styles.css?v=20261227-2', '스타일 캐시 키(스타일 변경)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA 이름');
     eq(twa.appVersion, '1.231.0', 'TWA 버전');

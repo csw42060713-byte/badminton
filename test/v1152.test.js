@@ -388,6 +388,6 @@
     eq(twa.appVersionCode, 228, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('test/run.js'), 'test/v1152.test.js', '테스트 목록');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-1', '스타일 캐시 키');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-2', '스타일 캐시 키');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

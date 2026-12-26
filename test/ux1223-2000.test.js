@@ -8,7 +8,7 @@
  *   2) APK 링크 — 셔틀릭스 통합 앱(v2.2 · vc216) 받기 = Drive 1WQqBbuqXJgx0qMvyavTSp_GTlhUBXISL (?usp=drivesdk).
  *       "따로 앱을 깔 필요 없이 셔틀릭스 통합 앱 하나에 합쳐졌어요" 문구. 라켓 코드 복사 보조 버튼은 유지.
  *   3) android-wallpaper/ vc216 소스·시험 동기화 (TapGate 신규 · BUILD "v2.2.0-unified (216)" · TestTapGate/SwipeLag/BreakImpact).
- *   4) 버전 — sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-1 유지 ·
+ *   4) 버전 — sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-2 유지 ·
  *      TWA 1.231.0(217 — 이미 배포된 vc216 다음 번호, README 에 기록) · ?nocache=221.
  *   5) 보존 — bm-v1.219.0 AI 가이드 2종 · crimson_towel 109품목 · Day 34 명암 대비 보정.
  *
@@ -304,7 +304,7 @@
     includes(readRoot('app.js'), "version: 'v1.231.0'", 'app.js');
     includes(readRoot('js/push.js'), "version: 'v1.231.0'", 'push.js');
     includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", 'racket3d REV');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-1', 'styles.css 캐시 키 유지');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-2', 'styles.css 캐시 키 유지');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, 'styles.css 한 곳');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA appVersionName');

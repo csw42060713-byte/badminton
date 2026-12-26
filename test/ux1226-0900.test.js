@@ -14,7 +14,7 @@
  *     3) Day 36 중복 방지 가드 유지 — 109품목 고유 ID 중복 0건 · 의도치 않은 이름 중복 0건 · SQL 109:109.
  *     4) 보존 — bm-v1.228.0 AI 2종(PLANTAR_FASCIA_LOAD · DOUBLES_ROTATION_SHIFT) · bm-v1.227.0 소리 상향 ·
  *        bm-v1.226.0 emerald_towel · Day 34 명암 대비 · PART_DUP 별칭.
- *     5) 버전 동기화 (sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-1 ·
+ *     5) 버전 동기화 (sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-2 ·
  *        TWA 1.231.0/226 · README · 테스트 목록 · verify-v1229.py)
  *     6) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
@@ -331,7 +331,7 @@
     includes(readRoot('styles.css'), '/* bm-v1.218.0 (Day 34)', 'Day 34 대비 보정 주석 보존');
   });
 
-  test('12-26 09시 버전: sw · app · push · 3D REV · styles.css?v=20261227-1 · TWA 1.231.0(226) · README · 테스트 목록', function () {
+  test('12-26 09시 버전: sw · app · push · 3D REV · styles.css?v=20261227-2 · TWA 1.231.0(226) · README · 테스트 목록', function () {
     if (!hasNode) return;
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.231.0'", 'sw.js');
     includes(readRoot('sw.js'), 'bm-v1.231.0 (2026-12-27 01:40', 'sw 변경 기록');
@@ -339,7 +339,7 @@
     includes(readRoot('js/push.js'), "version: 'v1.231.0'", 'push.js');
     includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈');
     var idx = readRoot('index.html');
-    eq(idx.match(/styles\.css\?v=[0-9-]+/g).join(','), 'styles.css?v=20261227-1', '스타일 캐시 한 곳 = 20261227-1(CSS 변경)');
+    eq(idx.match(/styles\.css\?v=[0-9-]+/g).join(','), 'styles.css?v=20261227-2', '스타일 캐시 한 곳 = 20261227-2(CSS 변경)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA 버전');
     eq(twa.appVersionCode, 228, 'TWA 버전 코드');

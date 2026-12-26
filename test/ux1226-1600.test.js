@@ -31,7 +31,7 @@
  *   ④ 진단 — prevent·base 기본 카드는 진단 줄을 늘리지 않고 카드로만, 키워드·통증·급성·가드는 진단 줄
  *   ⑤ 보존 — bm-v1.229.0 Day 37 비간섭 토스트·바이올렛 크레스트 109품목 · bm-v1.228.0 AI 2종 그대로
  *   ⑥ 근거·안전 — DOI·PMID 명시, 실존 선수 이름·시트 ID 없음, 화면에 통계 기호·전문용어 없음
- *   ⑦ 버전 — sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-1 ·
+ *   ⑦ 버전 — sw bm-v1.231.0 · app/push v1.231.0 · 3D REV 1.231.0 · styles.css?v=20261227-2 ·
  *      TWA 1.231.0(227) · README · 테스트 목록 · verify-v1230.py
  *
  *   실행: node test/run.js
@@ -656,7 +656,7 @@
     ok(an.lumbarCore && an.gazeAnticipation, '새 두 카드 함께 계산');
   });
 
-  test('12-26 16시 버전: sw · app · push · 3D REV · styles.css?v=20261227-1 · TWA 1.231.0(227) · README · 테스트 목록', function () {
+  test('12-26 16시 버전: sw · app · push · 3D REV · styles.css?v=20261227-2 · TWA 1.231.0(227) · README · 테스트 목록', function () {
     if (!hasNode) return;
     includes(readRoot('sw.js'), "var VERSION = 'bm-v1.231.0'", 'sw.js');
     includes(readRoot('sw.js'), 'bm-v1.231.0 (2026-12-27 01:40', 'sw 변경 기록');
@@ -664,7 +664,7 @@
     includes(readRoot('js/push.js'), "version: 'v1.231.0'", 'push.js');
     includes(readRoot('js/racket3d.js'), "var REV = '1.231.0'", '3D 모듈');
     var idx = readRoot('index.html');
-    eq(idx.match(/styles\.css\?v=[0-9-]+/g).join(','), 'styles.css?v=20261227-1', '스타일 캐시 한 곳 = 20261227-1(CSS 변경 없음)');
+    eq(idx.match(/styles\.css\?v=[0-9-]+/g).join(','), 'styles.css?v=20261227-2', '스타일 캐시 한 곳 = 20261227-2(CSS 변경 없음)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
     eq(twa.appVersionName, '1.231.0', 'TWA 이름');
     eq(twa.appVersionCode, 228, 'TWA 버전 코드');
