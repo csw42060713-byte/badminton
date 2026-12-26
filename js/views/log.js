@@ -721,6 +721,9 @@
     /* 발바닥·족저근막 보호 / 복식 로테이션 전환 — bm-v1.228.0 카드. 드롭샷 위장 바로 뒤 */
     addCard('족저근막', plantarFasciaBlock(an && an.plantarFascia), an && an.plantarFascia);
     addCard('복식 로테이션', doublesRotationBlock(an && an.doublesRotation), an && an.doublesRotation);
+    /* 허리·요추 과부하 보호·코어 안정화 / 상대 시선·타구음 예측 — bm-v1.230.0 카드. 복식 로테이션 바로 뒤 */
+    addCard('허리·코어', lumbarCoreBlock(an && an.lumbarCore), an && an.lumbarCore);
+    addCard('시선·타구음 예측', gazeAnticipationBlock(an && an.gazeAnticipation), an && an.gazeAnticipation);
 
     /* 2026-12-18 18:00 점검(팔꿈치 통증 날 두 카드가 맨 아래) → 2026-12-20 18:00 점검에서
      * 오늘 통증 카드(why[0]이 '오늘 …')가 있는 날은 오늘 고른 약점 이름이 제목인 카드까지 함께 앞으로 올립니다.
@@ -2054,6 +2057,82 @@
       (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
       (drills ? '<p class="planbox__t mt8">' + U.esc(g.tierLabel || '') + ' · ' + U.esc(g.disciplineLabel || '') +
         ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
+  }
+
+  /* 허리·요추 과부하 보호 · 코어 안정화 & 회전 지구력 (bm-v1.230.0)
+   *   prevent — 3단계 허리·코어 안정화 안내(급성 완화 → 코어 안정화·회전 균형 → 코트 복귀).
+   *   detail — 허리·요통·요추·디스크·골반·척추·등허리 키워드 3단계 상세.
+   *   load — 점프·스매시·과신전 고부하·편측 회전 불균형 신호: 2단계 코어 안정화 강조.
+   *   pain(guarded) — 오늘 허리 통증·메모 통증: 급성 완화·가벼운 코어 안정화(약 12분).
+   *   acute(guarded) — 다리 저림·방사통·수면 중 통증·전방 굴곡 시 급성 악화: 오늘 훈련 중단·병원 진료(0분). */
+  function lumbarCoreBlock(g) {
+    if (!g || !g.on) return '';
+    var steps = (g.steps || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var cue = (g.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var nStep = (g.steps || []).length;
+    var head = g.guarded
+      ? (g.level === 'acute' ? '급성 허리 보호'
+        : (g.level === 'pain' ? '통증 — 급성 완화·가벼운 코어 안정화' : '가드 — 가벼운 코어 안정화·스트레칭'))
+      : (g.level === 'load' ? '부하 주의 · 코어 안정화·회전 균형'
+        : (g.level === 'detail' ? '3단계 상세 안내' : '3단계 허리·코어 안정화'));
+    var sub = g.guarded
+      ? (g.level === 'acute' ? '오늘 훈련 중단 · 병원 진료'
+        : (g.level === 'pain' ? '스매시·점프 스매시·과신전 제외' : '스매시·점프 스매시·과신전 제외 · 강도 60%'))
+      : (g.level === 'load' ? '점프·스매시·과신전 부하 · 편측 회전 신호'
+        : '급성 완화 → 코어 안정화·회전 균형 → 코트 복귀 · 주 3회 40분(6주)');
+    var listTitle = g.guarded ? '지금 이렇게' : (g.level === 'detail' ? '3단계 상세 안내' : '3단계 루틴');
+    return '<div class="planbox mt8" data-lumbar-core="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-lumbar-core-guard="on"' : '') +
+      ' data-lumbar-core-tier="' + U.esc(g.tier || '') + '">' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-lumbar-core-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="lumbar-core">' +
+      '<summary class="fold__sum"><span>' + head + ' <small>' + sub +
+      (g.tierLabel ? ' · ' + U.esc(g.tierLabel) : '') + (nStep ? ' · 단계 ' + nStep + '개' : '') +
+      '</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-lumbar-core-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (steps ? '<p class="planbox__t mt8">' + listTitle + '</p><ul class="bullets">' + steps + '</ul>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
+      (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
+      (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +
+      '<p class="planbox__src">' + U.esc(g.sourceShort || g.source) + '</p></div></details></div>';
+  }
+
+  /* 상대 시선·타구음 예측 & 반응 속도 (bm-v1.230.0)
+   *   급수 3단계(초심~D조 / C조~B조 / A조~자강·선수부) — 플레이 암(어깨·팔꿈치·손목)+라켓각 고정 주시(임팩트 100~200ms 전 단서),
+   *   타구음 병행(반응은 약 0.3초 느리지만 방향·코스 판별 정확도를 높이는 보조 단서), 짧은 오클루전·랜덤 피딩.
+   *   약점·메모·훈련계획에 반응·예측·시선·타이밍·늦음·페인트·속음·리시브·서브·눈·타구음·스타트 → weak/note/plan,
+   *   없어도 base 기본 접힘 카드. 컨디션 4 이하·관절 통증이면 제자리 시선 고정·타구음 듣기(강도 60%). */
+  function gazeAnticipationBlock(g) {
+    if (!g || !g.on) return '';
+    var cue = (g.cue || []).map(function (c) { return '<li>' + U.esc(c) + '</li>'; }).join('');
+    var drills = (g.drills || []).map(function (x) {
+      return '<li><b>' + U.esc(x.name) + '</b> · ' + U.esc(x.sets) + ' — ' + U.esc(x.how) + '</li>';
+    }).join('');
+    var nDrill = (g.drills || []).length;
+    var head = g.guarded ? '가드 — 제자리 시선 고정·타구음 60%'
+      : (g.level === 'base' ? '시선·타구음 예측 기본' : '플레이 암 고정 주시 + 타구음 병행');
+    return '<div class="planbox mt8" data-gaze-anticipation="' + U.esc(g.level) + '"' +
+      (g.guarded ? ' data-gaze-anticipation-guard="on"' : '') +
+      ' data-gaze-anticipation-tier="' + U.esc(g.tier || '') + '">' +
+      '<p class="planbox__t">' + U.esc(g.title) + ' · ' + U.esc(g.label) + '</p>' +
+      (g.advice ? '<p class="planbox__v" data-gaze-anticipation-advice>오늘 이렇게 — ' + U.esc(smashAdviceLine(g.advice)) + '</p>' : '') +
+      '<details class="fold fold--smash" data-fold="gaze-anticipation">' +
+      '<summary class="fold__sum"><span>' + head + ' <small>' + U.esc(g.tierLabel || '') +
+      (nDrill ? ' · 드릴 ' + nDrill + '개' : '') +
+      '</small></span>' + UI.icon('arrow', 'fold__car') + '</summary>' +
+      '<div class="fold__body">' +
+      (g.guardLine ? '<p class="planbox__v" data-gaze-anticipation-guard-line>' + U.esc(g.guardLine) + '</p>' : '') +
+      (cue ? '<p class="planbox__t mt8">코치 포인트</p><ul class="bullets">' + cue + '</ul>' : '') +
+      (drills ? '<p class="planbox__t mt8">' + U.esc(g.tierLabel || '') + ' 드릴</p><ul class="bullets">' + drills + '</ul>' : '') +
       (g.line ? '<p class="planbox__v">' + U.esc(g.line) + '</p>' : '') +
       (g.reason ? '<p class="planbox__v mt8">왜 이렇게 — ' + U.esc(g.reason) + '</p>' : '') +
       (g.note ? '<p class="planbox__v">' + U.esc(g.note) + '</p>' : '') +

@@ -145,7 +145,7 @@
     /* 순서: 에메랄드 → 코발트 → 크림슨 → 바이올렛(맨 끝) */
     eq(list[list.length - 3].id, 'cobalt_crest', '그 앞이 코발트 크레스트');
     eq(list[list.length - 4].id, 'emerald_crest', '그 앞이 에메랄드 크레스트');
-    eq(list[list.length - 1].id, 'violet_crest', '맨 끝은 bm-v1.229.0 바이올렛 크레스트');
+    eq(list[list.length - 1].id, 'violet_crest', '맨 끝은 bm-v1.230.0 바이올렛 크레스트');
     /* 크림슨 4종 세트 완성 — 프레임 · 거트 · 그립 · 스텐실 */
     eq(RC.itemOf('frame', 'crimson_carbon').color, '#9e1f24', '크림슨 카본 프레임 유지');
     eq(RC.itemOf('string', 'crimson').color, '#d63c3c', '크림슨 거트 유지');
@@ -316,18 +316,18 @@
 
   test('12-21 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.230.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.230.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.230.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.230.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시');
     includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시 한 곳');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.229.0', 'TWA 버전');
-    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.229.0', 'README');
+    eq(twa.appVersionName, '1.230.0', 'TWA 버전');
+    eq(twa.appVersionCode, 227, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.230.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.230.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1221-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261221-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.207.0'", '이전 버전 VERSION 없음');

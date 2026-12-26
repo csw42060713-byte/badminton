@@ -1,5 +1,5 @@
 /* ============================================================
- * test/ux1226-0900.test.js — bm-v1.229.0 (2026-12-26 아침 · 09:00 정기 코드 수정)
+ * test/ux1226-0900.test.js — bm-v1.230.0 (2026-12-26 아침 · 09:00 정기 코드 수정)
  *
  *   이번 버전이 지키는 약속
  *     1) Day 37 코딩 팁 — 비간섭 토스트(Non-blocking Toast · pointer-events)
@@ -14,8 +14,8 @@
  *     3) Day 36 중복 방지 가드 유지 — 109품목 고유 ID 중복 0건 · 의도치 않은 이름 중복 0건 · SQL 109:109.
  *     4) 보존 — bm-v1.228.0 AI 2종(PLANTAR_FASCIA_LOAD · DOUBLES_ROTATION_SHIFT) · bm-v1.227.0 소리 상향 ·
  *        bm-v1.226.0 emerald_towel · Day 34 명암 대비 · PART_DUP 별칭.
- *     5) 버전 동기화 (sw bm-v1.229.0 · app/push v1.229.0 · 3D REV 1.229.0 · styles.css?v=20261226-1 ·
- *        TWA 1.229.0/226 · README · 테스트 목록 · verify-v1229.py)
+ *     5) 버전 동기화 (sw bm-v1.230.0 · app/push v1.230.0 · 3D REV 1.230.0 · styles.css?v=20261226-1 ·
+ *        TWA 1.230.0/226 · README · 테스트 목록 · verify-v1229.py)
  *     6) 안전 — 새 코드·문구에 실존 선수 이름과 시트 ID 가 없습니다.
  *
  *   실행: node test/run.js
@@ -149,7 +149,7 @@
     var list = RC.itemsOf('stencil');
     eq(list.length, 13, '스텐실 13종');
     var it = list[list.length - 1];
-    eq(it.id, 'violet_crest', '맨 끝은 bm-v1.229.0 바이올렛 크레스트');
+    eq(it.id, 'violet_crest', '맨 끝은 bm-v1.230.0 바이올렛 크레스트');
     eq(list[list.length - 2].id, 'crimson_crest', '그 앞은 크림슨 크레스트');
     eq(list[list.length - 3].id, 'cobalt_crest', '그 앞은 코발트 크레스트');
     eq(list[list.length - 4].id, 'emerald_crest', '그 앞은 에메랄드 크레스트');
@@ -220,7 +220,7 @@
     includes(rc, "color: '#4a3aa8', color2: '#ede8ff', heart: 2, rarity: 'rare'", '파츠 정의 두 색');
     includes(rc, '바이올렛 크레스트', '파츠 주석');
     includes(r3, '바이올렛 크레스트', '3D 주석');
-    includes(r3, "var REV = '1.229.0'", '3D 모듈 버전');
+    includes(r3, "var REV = '1.230.0'", '3D 모듈 버전');
   });
 
   test('12-26 09시 바이올렛 크레스트: Java 두 벌(WallpaperConfig·WallpaperArt) 팔레트·설정 목록·그리기·시험이 1:1', function () {
@@ -331,21 +331,21 @@
     includes(readRoot('styles.css'), '/* bm-v1.218.0 (Day 34)', 'Day 34 대비 보정 주석 보존');
   });
 
-  test('12-26 09시 버전: sw · app · push · 3D REV · styles.css?v=20261226-1 · TWA 1.229.0(226) · README · 테스트 목록', function () {
+  test('12-26 09시 버전: sw · app · push · 3D REV · styles.css?v=20261226-1 · TWA 1.230.0(226) · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
-    includes(readRoot('sw.js'), 'bm-v1.229.0 (2026-12-26 09:00', 'sw 변경 기록');
-    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.230.0'", 'sw.js');
+    includes(readRoot('sw.js'), 'bm-v1.230.0 (2026-12-26 16:00', 'sw 변경 기록');
+    includes(readRoot('app.js'), "version: 'v1.230.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.230.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.230.0'", '3D 모듈');
     var idx = readRoot('index.html');
     eq(idx.match(/styles\.css\?v=[0-9-]+/g).join(','), 'styles.css?v=20261226-1', '스타일 캐시 한 곳 = 20261226-1(CSS 변경)');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.229.0', 'TWA 버전');
-    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
+    eq(twa.appVersionName, '1.230.0', 'TWA 버전');
+    eq(twa.appVersionCode, 227, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.230.0', 'TWA appVersion');
     var readme = readRoot('README.md');
-    includes(readme, 'bm-v1.229.0', 'README 버전');
+    includes(readme, 'bm-v1.230.0', 'README 버전');
     includes(readme, 'violet_crest', 'README 새 스텐실 기록');
     includes(readme, 'toastLift', 'README 토스트 기록');
     includes(readRoot('test/run.js'), "'test/ux1226-0900.test.js'", '테스트 목록');
