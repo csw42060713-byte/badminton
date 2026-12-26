@@ -52,7 +52,7 @@
     var RC = BM.racketcustom;
     var list = RC.itemsOf('grip');
     eq(list.length, 23, '그립 23종');
-    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.230.0 에메랄드 타월');
+    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.231.0 에메랄드 타월');
     eq(list[list.length - 2].id, 'crimson_towel', '크림슨 타월은 그 앞(bm-v1.218.0)');
     eq(list[list.length - 3].id, 'cobalt_towel', '코발트 타월은 그 앞(bm-v1.192.0)');
     eq(list[list.length - 4].id, 'mintcushion', '민트 쿠션은 그 앞(기존 순서 그대로)');

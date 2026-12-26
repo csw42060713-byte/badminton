@@ -309,7 +309,7 @@
     var acts = html.slice(actsStart, actsEnd);
     ok(acts.indexOf('data-act="go-log"') >= 0 && acts.indexOf('data-coach-gologin') >= 0, '두 버튼이 한 줄에 나란히');
     eq(countOf(html, 'data-coach-gologin'), 1, '상단 로그인 바로가기 1개');
-    eq(countOf(html, 'data-coach-login'), countOf(html, 'class="coachcard"'), '코치 카드의 로그인 단추는 그대로 카드마다 1개');
+    eq(countOf(html, 'data-coach-login'), 0, '카드마다 있던 로그인 단추는 12-24 18시 점검으로 상단으로 모음');
     ok(html.indexOf('undefined') < 0, 'undefined 없음');
     withSession(null);
   });

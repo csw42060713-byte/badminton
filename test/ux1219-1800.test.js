@@ -266,19 +266,22 @@
     eq(oldPres.at !== c.msgAt, true, '예전 기준 툴팁은 마지막 메시지 시각과 다르다');
     /* 새 기준: 1:1 서랍·대화방 상단과 같은 chatPresenceOf */
     var newPres = D.chatPresenceOf(c.state.data.idx, OTHER, th.messages, ME);
-    eq(newPres.label, '오래된 대화', '마지막 말풍선이 10일 전이면 오래된 대화');
+    eq(newPres.label, '휴식 중', '마지막 말풍선이 10일 전이면 휴식 중 (매칭과 같은 말)');
     eq(newPres.at, c.msgAt, '툴팁 시각 = 마지막 메시지 시각');
     var html = MATCH.render(c.state);
     var msgTime = D.chatListTime(c.msgAt);
     includes(html, '<time>' + msgTime + '</time>', '오른쪽 마지막 메시지 시간');
     includes(html, 'title="' + c.msgAt + '"', '배지 툴팁 = 마지막 메시지 시각');
-    includes(html, '오래된 대화', '대화 목록 배지 문구');
+    includes(html, '휴식 중', '대화 목록 배지 문구');
+    excludes(html, '오래된 대화', '오래된 대화 배지 없음');
     excludes(html, 'title="' + c.actAt + '"', '활동 시각(11/17)을 툴팁으로 보여 주지 않음');
     excludes(html, '>오래전<', '오래전 배지 없음');
     /* 1:1 채팅 서랍 목록도 같은 문구·시각 — 두 목록이 일치합니다 */
     var chatHtml = CHAT.listHtml(c.state);
     includes(chatHtml, 'title="' + c.msgAt + '"', '서랍 목록도 같은 툴팁');
-    includes(chatHtml, '오래된 대화', '서랍 목록도 같은 문구');
+    includes(chatHtml, '휴식 중', '서랍 목록도 같은 문구');
+    excludes(chatHtml, '오래된 대화', '서랍 목록에 옛 문구 없음');
+    excludes(chatHtml, 'presence--row', '서랍 목록 휴식 중은 날짜 옆 줄에 겹치지 않는다');
   });
 
   test('12-19 18시 대화: 지금 활동 중인 상대는 활동 상태를 그대로 보여 준다', function () {

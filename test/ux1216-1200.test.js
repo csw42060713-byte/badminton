@@ -129,16 +129,17 @@
     withSession(null);
   });
 
-  test('12-16 ① 코치(체험): 잠긴 단추 아래 안내는 누를 수 있는 로그인 단추다', function () {
+  test('12-16 ① 코치(체험): 잠긴 단추 아래 따로 있던 로그인 단추는 12-24 18시 점검으로 상단 [로그인하기] 한 곳만 남긴다', function () {
     withSession(null);
     var html = COACH.render(stateOf(BM.fixtures.demo(), { ui: { tab: 'coach', coachTab: 'feedback' } }));
-    includes(html, 'data-coach-login', '로그인 바로가기 단추');
-    includes(html, 'class="coachcard__note coachcard__note--lock coachcard__login"', '안내 모양을 단추로');
-    includes(html, '<button type="button" class="coachcard__note coachcard__note--lock coachcard__login" data-coach-login', 'button 태그');
-    includes(html, 'MY › 계정에서 로그인하면 열려요', '안내 문구는 그대로');
-    excludes(html, '<span class="coachcard__note coachcard__note--lock">MY › 계정에서 로그인하면 열려요</span>', '누르지 못하는 글자는 없음');
-    eq(countOf(html, 'class="btn btn--ghost btn--sm coachlock"'), 2, '피드백 요청·1:1 채팅은 그대로 잠금');
-    eq(countOf(html, 'data-coach-login'), countOf(html, 'class="coachcard"'), '코치 카드마다 로그인 단추');
+    eq(countOf(html, 'data-coach-login'), 0, '카드마다 있던 로그인 단추 없음');
+    eq(countOf(html, 'data-coach-gologin'), 1, '상단 [로그인하기] 한 곳');
+    includes(html, '로그인하면 열려요', '체험 안내에 로그인하면 열린다는 말');
+    eq(countOf(html, 'class="btn btn--ghost btn--sm coachlock"'), 1, '이미 대화가 있는 네트앞여우는 피드백 요청만 잠금 · 없는 코치는 둘 다 잠금');
+    includes(html, '<button type="button" class="btn btn--ghost btn--sm coachlock" data-coach-ask', '잠긴 피드백 요청 단추 그대로');
+    var noChat = BM.fixtures.demo().filter(function (r) { return r[1] !== '매칭채팅' && r[1] !== '매칭신청'; });
+    var html2 = COACH.render(stateOf(noChat, { ui: { tab: 'coach', coachTab: 'feedback' } }));
+    eq(countOf(html2, 'class="btn btn--ghost btn--sm coachlock"'), 2, '대화 없는 코치 카드 둘 다 잠금');
     withSession(null);
   });
 

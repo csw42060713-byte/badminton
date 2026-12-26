@@ -2492,8 +2492,12 @@
      * 예전에는 '무릎 쉬기' 안내 바로 아래에 '"처음이라면 · 쉬운 설명 드라이브"'가
      * 함께 붙어 흐름을 끊었습니다(2026-12-03 18시 점검). */
     var names = (drills || []).map(function (d) { return d.name; });
-    if (!recoveryModeOf(an)) names = names.concat(an.weakness || []);
-    return BM.beginner.easyGuideHtml(names);
+    var todayWeak = (an.todayWeak || []).filter(Boolean);
+    /* 2026-12-24 18:00 점검 — 오늘 고른 약점(예: 드롭)이 있으면 그것부터 쉬운 설명에 답니다.
+     * 예전에는 지난 일지의 반복 약점(스매시)까지 붙어 '드롭' 대신 '스매시'만 보였습니다.
+     * 오늘 고른 약점이 기술 가이드 5종에 없으면 용어 사전 원문(드롭 등)을 쉬운 설명으로 씁니다. */
+    if (!recoveryModeOf(an)) names = names.concat(todayWeak.length ? todayWeak : (an.weakness || []));
+    return BM.beginner.easyGuideHtml(names, { terms: true });
   }
 
   /* 공유 미리보기 — 일지에서 시간·훈련·전적만 담백하게 */

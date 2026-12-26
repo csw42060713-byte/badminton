@@ -615,13 +615,18 @@
     /* 친구·매칭 방이 이미 있으면 그 방을, 없으면 코치 방을 씁니다 */
     var thread = (state.data.threads || []).filter(function (t) { return t.other === c.key; })[0];
     var canChat = D.canChatWith(state.data.idx, state.me && state.me.key, c.key);
+    /* 2026-12-24 18:00 점검 — 체험 모드에서도 이미 보낸 1:1 대화방(예: 12/9 일지 요청)이 있으면
+     * [1:1 채팅]은 그 대화를 여는 단추로 살아 있습니다. 안의 체험 모드 안내가 보내기·답장의 한계를
+     * 밝히고, 새 [피드백 요청]·새 상대와의 채팅만 로그인하면 열립니다(상태 모순 제거). */
+    var hasThread = !!thread;
+    var chatOpen = demo && canChat && hasThread;
     return '<li class="coachcard" data-coach="' + key + '">' +
       '<div class="coachcard__top">' + UI.avatar(p, 42) +
       '<div class="coachcard__id"><strong>' + U.esc(c.nick) +
       (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</strong>' +
       '<p class="coachcard__type">' + typePill(c.mentorType) +
       (c.proofed ? '<span class="coachcard__aff">' + UI.icon('shield') + '활동 증명됨</span>' : '') +
-      (demo ? '<span class="coachlock__tag">' + UI.icon('lock') + '로그인 필요</span>' : '') + '</p>' +
+      (demo && !hasThread ? '<span class="coachlock__tag">' + UI.icon('lock') + '로그인 필요</span>' : '') + '</p>' +
       affRow(c.affiliation) +
       (meta ? '<p class="coachcard__meta">' + meta + '</p>' : '') + '</div></div>' +
       /* 2026-12-14 아침 점검 ③ — 체험 모드에서도 코치 소개(경력·피드백 예시)는 눌러 볼 수 있게
@@ -630,19 +635,23 @@
       '<button type="button" class="linkbtn coachcard__more" data-coach-view="' + key + '"' +
       ' aria-label="' + U.esc(c.nick) + ' 코치 소개 보기 · 경력과 피드백 예시">' +
       UI.icon('doc') + '<span>코치 소개 보기</span><i class="coachcard__more-ar" aria-hidden="true"></i></button>' +
-      '<div class="coachcard__act' + (demo ? ' coachcard__act--lock' : '') + '">' +
+      '<div class="coachcard__act' + (demo && !chatOpen ? ' coachcard__act--lock' : '') + '">' +
       (demo
         ? '<button type="button" class="btn btn--ghost btn--sm coachlock" data-coach-ask="' + key + '" disabled aria-disabled="true"' +
           ' title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다">' +
           UI.icon('lock') + '피드백 요청</button>' +
           (canChat
-            ? '<button type="button" class="btn btn--ghost btn--sm coachlock" data-coach-chat="' + key + '" disabled aria-disabled="true"' +
-              ' title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('lock') + '1:1 채팅' +
-              (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>'
+            ? (chatOpen
+              ? '<button type="button" class="btn btn--ghost btn--sm" data-coach-chat="' + key + '"' +
+                ' title="이미 보낸 대화를 봅니다 · 새 메시지는 로그인하면 보내요">' + UI.icon('community') + '1:1 채팅' +
+                (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>'
+              : '<button type="button" class="btn btn--ghost btn--sm coachlock" data-coach-chat="' + key + '" disabled aria-disabled="true"' +
+                ' title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('lock') + '1:1 채팅</button>')
             : '<span class="coachcard__note">채팅은 승인된 코치와만 열립니다</span>') +
-          '<button type="button" class="coachcard__note coachcard__note--lock coachcard__login" data-coach-login' +
-            ' aria-label="로그인 화면으로 이동 · MY 계정에서 로그인하면 열려요">' +
-            UI.icon('lock') + '<span>MY › 계정에서 로그인하면 열려요</span>' + UI.icon('arrow', 'coachcard__login-ar') + '</button>'
+          /* 2026-12-24 18:00 점검 — 카드마다 있던 로그인 버튼은 위 상단 [로그인하기] 하나로 모읍니다. */
+          (chatOpen
+            ? '<span class="coachcard__note coachcard__note--lock" data-coach-demo-already>이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요</span>'
+            : '')
         : '<button type="button" class="btn btn--primary btn--sm" data-coach-ask="' + key + '" title="최근 일지 요약을 담아 코치 1:1 채팅을 엽니다">' + UI.icon('spark') + '피드백 요청</button>' +
           (canChat
             ? '<button type="button" class="btn btn--ghost btn--sm" data-coach-chat="' + key + '" title="코치와의 1:1 대화를 이어서 봅니다">' + UI.icon('community') + '1:1 채팅' +
@@ -684,9 +693,14 @@
         : '<p class="coachview__hint">코치가 아직 경력·수상을 적지 않았어요.</p>') +
       '<p class="coachview__t">' + UI.icon('spark') + '피드백 예시<span class="coachview__sample">예시</span></p>' +
       '<div class="fb">' +
-      '<div class="fb__top"><strong>코치 한 줄 피드백</strong><span class="stars stars--sm">' + UI.stars(4) + '</span></div>' +
+      /* 2026-12-24 18:00 점검 — 별점이 무엇의 점수인지 알 수 없어 별 옆에 '만족도 4 / 5' 라벨을
+       * 붙이고, 아래 안내로 코치 추천 점수가 아님을 밝힙니다. */
+      '<div class="fb__top"><strong>코치 한 줄 피드백</strong>' +
+      '<span class="fb__rate"><span class="stars stars--sm" role="img" aria-label="별 5개 만점에 4개">' + UI.stars(4) + '</span>' +
+      '<small class="fb__rate-lab">코치가 매긴 만족도 <b>4</b> / 5</small></span></div>' +
       '<p>' + U.esc(FB_SAMPLE.line) + '</p>' +
       '<div class="tags">' + FB_SAMPLE.drills.map(function (d) { return '<span class="tag">' + U.esc(d) + '</span>'; }).join('') + '</div></div>' +
+      '<p class="coachview__hint fb__rate-hint" data-fb-rate-hint>별점은 코치가 피드백과 함께 남기는 만족도(5개 만점) 예시예요 — 코치 추천 점수가 아니에요.</p>' +
       '<p class="coachview__hint">[피드백 요청]을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열리고, 코치가 일지를 보고 이렇게 한 줄과 드릴을 남깁니다.</p>' +
       (demo
         ? '<p class="coachview__hint coachview__hint--lock">' + UI.icon('lock') + '체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요</p>'
@@ -870,12 +884,12 @@
    *  체험 모드에서만 맨 아래에 "로그인하면 멘토 신청으로 신청할 수 있어요" 안내와 로그인 버튼을 보여 줍니다.
    *  (로그인 상태의 기존 보조 줄·신청 흐름은 그대로 둡니다) */
   function mentorGuestEntryHtml() {
+    /* 2026-12-24 18:00 점검 — 체험 모드 코치 화면에 로그인 유도 버튼이 상단·카드·하단 세 곳에
+     * 겹쳐 있었습니다. 로그인 버튼은 상단 [로그인하기] 한 곳만 남기고, 여기는 안내 글만 둡니다. */
     return '<section class="coachmentor coachmentor--guest" data-coachmentor-guest>' +
       '<span class="coachmentor__ic" aria-hidden="true">' + UI.icon('coach') + '</span>' +
       '<div class="coachmentor__t"><b>코치·지도자이신가요?</b>' +
       '<p>체험 모드예요 · 로그인하면 <strong>멘토 신청</strong>에서 동호인 멘토·체육관 코치 등으로 신청할 수 있어요.</p></div>' +
-      '<button type="button" class="btn btn--ghost btn--sm coachmentor__b coachmentor__login" data-mentor-login' +
-      ' aria-label="로그인 화면으로 이동 · 로그인하면 멘토 신청을 할 수 있어요">' + UI.icon('lock') + '로그인하고 신청</button>' +
       '</section>';
   }
 

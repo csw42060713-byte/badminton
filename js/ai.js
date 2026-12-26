@@ -11042,7 +11042,10 @@
      * 그대로 남아 안내("부담 큰 드릴 1개를 빼고")와 목록이 어긋났습니다. 스매시·드라이브·클리어 말고도
      * 전완에 부담을 싣는 리시브·리프트·킬·푸시·손목 스냅·스윙 드릴까지 팔꿈치 부담으로 봅니다. */
     '팔꿈치': ['스매시', '드라이브', '클리어', '리시브', '리프트', '킬', '푸시', '손목', '스윙'],
-    '손목': ['스매시', '드라이브', '헤어핀', '푸시', '킬'],
+    /* 2026-12-24 18:00 점검 — 손목 통증 날 '추천 드릴' 안내("부담 큰 드릴을 빼고")와 달리
+     * 손목 스냅·전완을 많이 쓰는 드롭·리시브·스윙 드릴이 그대로 남았습니다. 드롭 낙하 지점·리시브
+     * 반응처럼 손목을 비트는 동작까지 손목 부담으로 봅니다. */
+    '손목': ['스매시', '드라이브', '헤어핀', '푸시', '킬', '드롭', '리시브', '스윙', '스냅', '전완', '커트', '슬라이스', '백핸드', '클리어'],
     '손가락': ['스매시', '드라이브', '헤어핀', '푸시']
   };
   var PAIN_LOWER_AREAS = ['무릎', '발목', '아킬레스건', '종아리', '허벅지', '고관절', '발', '정강이'];
@@ -12987,8 +12990,14 @@
     if (rotation.on && !rotation.paused) {
       pinAt(RECOVERY_ROTATION.title, rotation.level === 'load' ? 2 : (rotation.today ? 3 : 4));
     }
-    /* 네트 그립 카드 — 오늘 고른 약점·메모는 3번, 손목·팔꿈치 통증은 0번 */
-    if (netGrip.on) pinAt(NET_GRIP.title, netGrip.guarded ? 0 : 3);
+    /* 네트 그립 카드 — 오늘 고른 약점·메모는 3번, 손목·팔꿈치 통증은 0번.
+     * 2026-12-24 18:00 점검 — 오늘 고른 약점이 아니고 지난 약점(헤어핀 등)이 손목 통증으로 가드된 것뿐이면
+     * 요약 배지 상단(0번)이 아니라 2번 자리로 내려, 오늘 직접 고른 카드(손목·TFCC·드롭·클리어 위장)가 먼저 섭니다. */
+    if (netGrip.on) {
+      var netGripToday = hasWeakWord(todayWeak, NET_GRIP.weakWords) ||
+        NET_GRIP.noteWords.some(function (k) { return noteText.indexOf(k) >= 0; });
+      pinAt(NET_GRIP.title, netGrip.guarded ? (netGripToday ? 0 : 2) : 3);
+    }
     /* 드라이브·백핸드 전환 — 약점·메모·완료훈련은 3번, 복식 주력+기록만이면 4번, 가드(통증·저컨디션)는 2번.
      * 2026-12-18 18:00 점검 — 오늘 직접 고른 약점(드라이브 등)이 통증으로 가드된 날은
      *   위로 올려 요약 태그·진단 상단에 '드라이브·백핸드 전환'이 함께 서게 합니다. */
@@ -13000,14 +13009,28 @@
         ? (driveToday ? 1 : 2)
         : (driveBackhand.level === 'doubles' ? 4 : 3));
     }
-    /* 백핸드 엘보·어깨 보호 — 통증은 0번(안전), 약점+고강도·저컨디션은 3번 */
-    if (backhandElbow.on) pinAt(BACKHAND_ELBOW.title, backhandElbow.level === 'pain' ? 0 : 3);
+    /* 백핸드 엘보·어깨 보호 — 통증은 0번(안전), 약점+고강도·저컨디션은 3번.
+     * 2026-12-24 18:00 점검 — 손목 통증처럼 더 구체적인 카드(손목·TFCC)가 따로 서는 날에는
+     * 이 카드가 요약 배지 상단을 차지하지 않고 2번 자리로 물러납니다(팔꿈치·어깨·전완 통증은 그대로 0번). */
+    if (backhandElbow.on) {
+      var beMainPain = painToday.some(function (p) { return p === '팔꿈치' || p === '어깨' || p === '전완'; });
+      pinAt(BACKHAND_ELBOW.title, backhandElbow.level === 'pain' ? (beMainPain ? 0 : 2) : 3);
+    }
     /* 서브·3구 주도권 — 약점·메모·완료훈련은 3번, 가드(통증·저컨디션)는 2번 */
     if (serveThirdShot.on) pinAt(SERVE_THIRD_SHOT.title, serveThirdShot.guarded ? 2 : 3);
     /* 발목 균형 — 급성 통증은 0번(안전), 키워드는 3번, 저컨디션은 2번 */
     if (ankleBalance.on) pinAt(ANKLE_BALANCE.title, ankleBalance.level === 'acute' ? 0 : (ankleBalance.level === 'lowcond' ? 2 : 3));
-    /* 드롭·클리어 위장 — 약점·메모·완료훈련은 3번, 가드(통증·저컨디션)는 2번 */
-    if (dropClearDisguise.on) pinAt(DROP_CLEAR_DISGUISE.title, dropClearDisguise.guarded ? 2 : 3);
+    /* 드롭·클리어 위장 — 약점·메모·완료훈련은 3번, 가드(통증·저컨디션)는 2번.
+     * 2026-12-24 18:00 점검 — 오늘 직접 고른 약점·메모·완료훈련이면 통증으로 가드된 날에도 1번으로 올려
+     * 요약 배지에 '오늘 고른 카드'가 서게 합니다(지난 약점으로만 켜진 날은 예전처럼 2·3번). */
+    if (dropClearDisguise.on) {
+      var dropToday = (dropClearDisguise.why || []).some(function (w) {
+        if (/^(메모|완료훈련) /.test(w)) return true;
+        if (/^약점 /.test(w)) return todayWeak.indexOf(w.replace(/^약점 /, '')) >= 0;
+        return false;
+      });
+      pinAt(DROP_CLEAR_DISGUISE.title, dropToday ? 1 : (dropClearDisguise.guarded ? 2 : 3));
+    }
     /* 무릎 슬개건 — 급성은 0번(안전), 통증·키워드는 3번 (일반 예방 루틴은 진단 줄 없음) */
     if (kneePatellar.on && kneePatellar.level !== 'prevent') {
       pinAt(KNEE_PATELLAR.title, kneePatellar.level === 'acute' ? 0 : 3);
@@ -13036,9 +13059,11 @@
     if (netPlayTransition.on && netPlayTransition.level !== 'base') {
       pinAt(NET_PLAY_TRANSITION.title, netPlayTransition.guarded ? 2 : 3);
     }
-    /* 손목·TFCC — 급성은 0번(안전), 통증·저컨디션 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    /* 손목·TFCC — 급성은 0번(안전), 오늘 손목 통증은 1번, 저컨디션 가드는 2번, 상세·키워드는 3번.
+     * 2026-12-24 18:00 점검 — 오늘 고른 손목 통증 카드가 요약 배지에 서도록 한 칸 올립니다. */
     if (wristTfcc.on && wristTfcc.level !== 'prevent') {
-      pinAt(WRIST_TFCC_LOAD.title, wristTfcc.level === 'acute' ? 0 : (wristTfcc.guarded ? 2 : 3));
+      var wristToday = String((wristTfcc.why || [])[0] || '').indexOf('오늘 ') === 0;
+      pinAt(WRIST_TFCC_LOAD.title, wristTfcc.level === 'acute' ? 0 : (wristToday ? 1 : (wristTfcc.guarded ? 2 : 3)));
     }
     /* 드롭샷 위장 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
     if (dropShotDisguise.on && dropShotDisguise.level !== 'base') {
@@ -13085,6 +13110,21 @@
     /* 2026-12-18 18:00 점검 — 밀려난 후보가 여럿일 때 순위(r)가 높은(숫자가 작은) 후보부터
      *   자리를 잡게 합니다. 예전에는 뒤에 붙은 순서대로라 낮은 순위 후보가 빈 자리를 먼저 차지해
      *   오늘 통증(백핸드 엘보)·오늘 고른 약점(드라이브 전환) 카드가 한 장만 들어오고 잘렸습니다. */
+    /* 2026-12-24 18:00 점검 — 오늘 직접 고른 두 카드(손목·TFCC, 드롭·클리어 위장)는
+     * 여섯 줄 밖으로 밀려 상단 요약 배지에서 빠지지 않게, r>=4 빈 자리가 없으면 자기보다 순위가 낮은
+     * 자리 중 가장 낮은 곳과 바꿔 들어갑니다(r=3으로 묶인 카드는 보호). 그 밖의 후보는 예전처럼 r>=4 자리만. */
+    var todayDirect = {};
+    if (wristTfcc.on && wristTfcc.level !== 'prevent' && String((wristTfcc.why || [])[0] || '').indexOf('오늘 ') === 0) {
+      todayDirect[WRIST_TFCC_LOAD.title] = 1;
+    }
+    if (dropClearDisguise.on) {
+      var dropDirect = (dropClearDisguise.why || []).some(function (w) {
+        if (/^(메모|완료훈련) /.test(w)) return true;
+        if (/^약점 /.test(w)) return todayWeak.indexOf(w.replace(/^약점 /, '')) >= 0;
+        return false;
+      });
+      if (dropDirect) todayDirect[DROP_CLEAR_DISGUISE.title] = 1;
+    }
     insights.slice(6).map(function (it, i) { return { it: it, r: insRank(it), i: i }; })
       .filter(function (c) {
         /* 오늘 통증·오늘 고른 약점·오늘 강도 브레이크만 자리를 바꿉니다 */
@@ -13095,6 +13135,17 @@
         var spot = -1;
         for (var fi = topIns.length - 1; fi >= 0; fi--) {
           if (insRank(topIns[fi]) >= 4) { spot = fi; break; }
+        }
+        if (spot < 0 && todayDirect[cand.it.label]) {
+          /* 빈 자리가 없으면 자기보다 순위가 낮은 자리 중 위계가 가장 낮은 곳과 바꿉니다.
+           * r=3으로 묶인 카드(오늘 고른 약점·메모)는 건드리지 않습니다. */
+          var worst = -1;
+          for (var fj = 0; fj < topIns.length; fj++) {
+            var sr2 = insRank(topIns[fj]);
+            if (sr2 <= cand.r) continue;
+            if (sr2 === 3 && pin[topIns[fj].label] != null) continue;
+            if (sr2 >= worst) { worst = sr2; spot = fj; }
+          }
         }
         if (spot >= 0) topIns[spot] = cand.it;
       });
