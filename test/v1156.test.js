@@ -350,16 +350,16 @@
    * ========================================================= */
   test('v1.156 버전: sw·app·push·3D·TWA·스타일 캐시·README 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw 버전');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.230.0'", 'sw 버전');
     includes(readRoot('sw.js'), 'styles.css 캐시 키 v=20261209-6', 'sw 이력의 스타일 캐시 키');
-    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
+    includes(readRoot('app.js'), "version: 'v1.230.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.230.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.230.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.229.0', 'TWA 이름');
-    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
+    eq(twa.appVersionName, '1.230.0', 'TWA 이름');
+    eq(twa.appVersion, '1.230.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 227, 'TWA 버전 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('README.md'), '몸통 코어', 'README ①');
     includes(readRoot('README.md'), '스플릿 스텝', 'README ②');

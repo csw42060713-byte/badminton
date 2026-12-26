@@ -517,12 +517,12 @@
   /* ---------- 6. 버전 · 문서 ---------- */
   test('v1.43 버전: sw · app · TWA 가 함께 올라간다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.230.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.230.0'", 'app.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.229.0', 'TWA 버전 이름');
-    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 226, 'appVersionCode 유지');
+    eq(twa.appVersionName, '1.230.0', 'TWA 버전 이름');
+    eq(twa.appVersion, '1.230.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 227, 'appVersionCode 유지');
     includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시 키');
   });
 

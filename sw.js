@@ -1773,7 +1773,31 @@
  *      bm-v1.226.0 Day 36 중복 방지 가드 & emerald_towel · bm-v1.221.0 js/labels.js · bm-v1.220.0 통합 APK vc216 연결 · 이하 전부.
  *   ⑤ 버전: sw bm-v1.229.0 · app/push v1.229.0 · 3D REV 1.229.0 · styles.css?v=20261226-1(CSS 변경: 토스트 pointer-events) ·
  *      TWA 1.229.0(226) · ?nocache=229. */
-var VERSION = 'bm-v1.229.0';
+/* bm-v1.230.0 (2026-12-26 16:00 · 배드민턴 AI 신규 2종 — 허리·요추 과부하 보호·코어 안정화 & 회전 지구력 · 상대 시선·타구음 예측 & 반응 속도)
+ *   ① 배드민턴 AI › '허리·요추 과부하 보호 · 코어 안정화 & 회전 지구력' (LUMBAR_CORE_LOAD / lumbarCoreGuide)
+ *      - 3단계: 급성 완화 → 코어 안정화·회전 균형(주 3회 40분 코어 안정화 + 스트레칭 · 6주) → 코트 복귀(불규칙 랜덤 피딩 점진 도입).
+ *      - prevent(기본) / detail(허리·요통·요추·디스크·골반·척추·등허리 키워드) / load(점프·스매시·과신전 고부하·편측 회전 불균형 신호) /
+ *        pain(오늘 허리 통증·메모 통증 — 급성 완화·가벼운 코어 안정화, guarded, 12분) /
+ *        acute(다리 저림·방사통·수면 중 통증·전방 굴곡 시 급성 악화 — 오늘 훈련 중단·병원 진료, guarded, 0분).
+ *      - 좌·우 측면 플랭크·굴곡-회전 지구력 비대칭 체크(약한 쪽 1세트 더), 급수 3단계, 컨디션 4 이하 가드(강도 60%).
+ *      - 근거: Satra & Bhurke 2025 IOSR-JSPE (DOI 10.9790/6737-1205010612) · Smith, Jessop, Grimes & Baczala 2023 Int J Racket Sports Sci
+ *        (DOI 10.30827/ijrss.33234) · Shaharudin, Che Muhamed & Yusof 2025 Res Sports Med (DOI 10.1080/15438627.2025.2596737) ·
+ *        Feng & Wang 2023 Rev Bras Med Esporte (DOI 10.1590/1517-8692202329012022_0255 · SciELO PCH35GrCYHVnLZzmzMbgrZq).
+ *   ② 배드민턴 AI › '상대 시선·타구음 예측 & 반응 속도' (GAZE_ANTICIPATION / gazeAnticipationGuide)
+ *      - 라켓만 보지 말고 플레이 암(어깨·팔꿈치·손목) + 라켓각 고정 주시(임팩트 100~200ms 전 단서) · 타구음 병행
+ *        (시각보다 반응은 약 0.3초 느리지만 방향·코스 판별 정확도를 높이는 보조 단서) · 짧은 오클루전(40→100→200ms)·불규칙(랜덤) 피딩.
+ *      - 약점·메모·훈련계획에 반응·예측·시선·타이밍·늦음·페인트·속음·리시브·서브·눈·타구음·스타트 → weak/note/plan, 없어도 base 기본 접힘 카드.
+ *      - 급수 3단계(초심~D조 / C조~B조 / A조~자강·선수부), 컨디션 4 이하·관절 통증이면 제자리 시선 고정·타구음 듣기(강도 60%) 가드.
+ *      - 근거: Alder, Ford, Causer & Williams 2014 Hum Mov Sci (DOI 10.1016/j.humov.2014.07.002, PMID 25222127) ·
+ *        Lan, Shi, Gao, Zhou & Yang 2026 Behav Sci (DOI 10.3390/bs16071203) · Robertson, De Waelle, Deconinck & Lenoir 2021
+ *        Int J Sports Sci Coach (DOI 10.1177/17479541211046910) · Abernethy & Russell 1987 J Sport Psychol (DOI 10.1123/jsp.9.4.326).
+ *   ③ 화면 — 복식 로테이션 바로 뒤에 두 카드 기본 접힘(data-lumbar-core · data-gaze-anticipation),
+ *      제목 동작·드릴 수 = 실제 카드 수. 진단·회복 처방은 비기본(prevent·base 제외) 단계만.
+ *   ④ 보존: bm-v1.229.0 Day 37 비간섭 토스트·바이올렛 크레스트 109품목 · bm-v1.228.0 AI 2종 · bm-v1.227.0 소리 상향 ·
+ *      bm-v1.226.0 Day 36 중복 방지 가드 & emerald_towel · bm-v1.221.0 js/labels.js · bm-v1.220.0 통합 APK vc216 연결 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.230.0 · app/push v1.230.0 · 3D REV 1.230.0 · styles.css?v=20261226-1 유지(CSS 변경 없음) ·
+ *      TWA 1.230.0(227) · ?nocache=230. js 만 바뀌어 이 VERSION 을 올립니다(styles.css?v=20261226-1 유지). */
+var VERSION = 'bm-v1.230.0';
 var SHELL = [
   './',
   './index.html',

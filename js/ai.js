@@ -8648,6 +8648,694 @@
     };
   }
 
+  /* ---------- 허리·요추 과부하 보호 · 코어 안정화 & 회전 지구력 (bm-v1.230.0) ----------
+   * [SAT25] Satra & Bhurke (2025), IOSR Journal of Sports and Physical Education 12(5)
+   *   (DOI: 10.9790/6737-1205010612) — 허리 통증이 4주 이상 있는 여자 동호인 128명(18~40세) 단면 연구:
+   *   몸통 굴곡·신전 지구력, 좌·우 측면 플랭크, 좌·우 굴곡-회전(FLEX-ROT) 지구력을 재고 Modified ODI와 비교.
+   *   · 우측 굴곡-회전 지구력이 중등도 장애군에서 유의하게 높음(p = 0.0313) · ODI와 약한 양의 상관(r = 0.1741)
+   *   · 측면 플랭크 평균 우 75.27초 · 좌 67.70초(좌우 비대칭 신호)
+   *   → 일반 코어 강화만이 아니라 '동작별·좌우별' 지구력 비대칭을 봐야 한다는 결론.
+   * [SMI23] Smith, Jessop, Grimes & Baczala (2023), Int J Racket Sports Sci 5(2):1-8
+   *   (DOI: 10.30827/ijrss.33234) — 국가·국제 수준 선수 19명에 IMU 센서(요추 5번·라켓 다리 정강이):
+   *   경기(match play) 때 하체 앞·뒤 코너 이동의 최대 기계적 하중이 예측 가능한 멀티피드보다 유의하게 크고 변동도 큼.
+   *   → 경기 하중은 예측 가능한 멀티피드로 대비할 수 없음, 불규칙(unpredictable) 피딩을 권장.
+   * [SHA25] Shaharudin, Che Muhamed & Yusof (2025), Research in Sports Medicine
+   *   (DOI: 10.1080/15438627.2025.2596737) — 엘리트 배드민턴 부상 체계적 문헌고찰(11편):
+   *   지난 1년 부상 경험 45% 이상, 몸통 부상 중 허리(요추)가 가장 흔함.
+   *   코어 안정화 훈련 주 3회·40분·6주 + 마사지 병행 연구에서 허리 부상군의 통증(VAS)이 더 감소.
+   * [FEN23] Feng & Wang (2023), Revista Brasileira de Medicina do Esporte 29
+   *   (DOI: 10.1590/1517-8692202329012022_0255 · SciELO PCH35GrCYHVnLZzmzMbgrZq) —
+   *   허리 부상 배드민턴 선수 60명 무작위 대조시험: 대조군 전통 마사지 + 실험군 코어 안정화 훈련 주 3회 40분 × 6주.
+   *   실험군 허리 굴곡·신전·좌우 측굴 가동범위 유의 개선(P < 0.01), 통증 감소가 더 빠르고 컸음.
+   * 분기: prevent(기본 — 3단계 허리·코어 안정화 안내) /
+   *   detail(허리·요통·요추·디스크·골반·척추·등허리 키워드 — 3단계 상세) /
+   *   load(점프·스매시·과신전 부하가 높은 날 또는 편측 회전 불균형 신호) /
+   *   pain(오늘 허리 통증·메모 통증 — 급성 완화 단계, guarded) /
+   *   acute(다리 저림·방사통·수면 중 통증·전방 굴곡 시 급성 악화 — 즉시 중단·병원 진료, guarded).
+   * 가드: 컨디션 4 이하도 점프 스매시·과신전을 빼고 급성 완화·가벼운 코어 안정화(강도 60%).
+   * 같은 입력이면 항상 같은 결과(순수 함수). */
+  var LUMBAR_CORE_LOAD = {
+    title: '허리·요추 과부하 보호 · 코어 안정화 & 회전 지구력',
+    label: '3단계 코어 안정화 · 주 3회 40분(6주)',
+    minutes: 40,
+    detailMinutes: 40,
+    painMinutes: 12,
+    lightMinutes: 12,
+    perWeek: 3,
+    rehabWeeks: 6,
+    painSafeMax: 3,
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    asymPct: 20,
+    hardIntensity: 8,
+    longMinutes: 90,
+    perWeekLabel: '주 3회 × 40분 코어 안정화 + 스트레칭 (총 6주)',
+    words: ['허리', '요통', '요추', '허리통증', '허리 통증', '허리디스크', '디스크', '골반', '척추', '등허리'],
+    painWords: ['통증', '아파', '아프', '아픈', '뻐근', '찌릿', '쑤시', '당김', '당겨', '시큰', '불편', '결림', '결려', '뻣뻣'],
+    acuteWords: ['저림', '다리가 저', '방사통', '엉덩이까지', '종아리까지', '발까지', '수면 중', '자다가', '잠에서', '밤에 아', '전방 굴곡', '숙이면', '앞으로 숙이', '숙일 때', '마비', '감각이 없', '힘이 빠'],
+    loadWords: ['과신전', '젖히', '점프 스매시', '연속 스매시', '점프', '스매시'],
+    imbalanceWords: ['한쪽', '좌우', '비대칭', '왼쪽만', '오른쪽만', '돌릴 때', '회전이 안', '비틀'],
+    trainWords: ['스매시', '점프', '풋워크'],
+    painAreas: ['허리'],
+    tiers: {
+      low: {
+        label: '초심~D조',
+        sidePlank: '15초 × 좌우 2세트',
+        flexRot: '8회 × 좌우 1세트',
+        deadbug: '8회 × 2세트',
+        birddog: '8회 × 2세트',
+        stretch: '고양이-소 8회 + 엉덩이 앞 스트레칭 20초 × 좌우 2회',
+        cue: '초심~D조는 측면 플랭크 15초 × 좌우 2세트, 굴곡-회전 8회 × 좌우 1세트부터 — 좌우 같은 횟수로 하고 주 3회 40분(6주).'
+      },
+      mid: {
+        label: 'C~B조',
+        sidePlank: '30초 × 좌우 3세트',
+        flexRot: '12회 × 좌우 2세트',
+        deadbug: '10회 × 3세트',
+        birddog: '10회 × 3세트',
+        stretch: '고양이-소 10회 + 엉덩이 앞·옆 스트레칭 30초 × 좌우 2회',
+        cue: 'C~B조는 측면 플랭크 30초 × 3세트, 굴곡-회전 12회 × 좌우 2세트 — 매주 좌우 시간 차이를 기록하며 주 3회 40분(6주).'
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        sidePlank: '45초 × 좌우 3세트',
+        flexRot: '15회 × 좌우 3세트',
+        deadbug: '12회 × 3세트',
+        birddog: '12회 × 3세트',
+        stretch: '고양이-소 12회 + 엉덩이 앞·옆 스트레칭 40초 × 좌우 2회',
+        cue: 'A조~자강·선수부는 측면 플랭크 45초 × 3세트, 굴곡-회전 15회 × 좌우 3세트 — 마지막 세트에서 약한 쪽이 먼저 무너지는지 기록하며 주 3회 40분(6주).'
+      }
+    },
+    lightSteps: [
+      { name: '오늘은 점프 스매시·연속 스매시·과신전 빼기',
+        how: '컨디션이 4 이하인 날은 점프 스매시, 연속 스매시, 허리를 뒤로 젖히는 과신전 동작을 빼고 다음 훈련으로 미룹니다.' },
+      { name: '가벼운 코어 안정화(강도 60%) — 측면 플랭크 시간 절반·굴곡-회전 횟수 절반',
+        how: '측면 플랭크와 굴곡-회전 지구력은 평소 시간·횟수의 절반만, 좌우 같은 횟수로 가볍게 합니다. 허리가 뜨거나 통증이 3/10을 넘으면 그 자리에서 멈추세요.' },
+      { name: '스트레칭 병행 — 고양이-소·엉덩이 앞 스트레칭 20~30초',
+        how: '통증 없는 범위에서 고양이-소와 엉덩이 앞 스트레칭을 20~30초씩 좌우로 부드럽게 늘립니다.' },
+      { name: '빨간불 — 다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화면 즉시 중단·병원 진료',
+        how: '다리 저림, 방사통, 수면 중 통증, 앞으로 숙일 때 급성 악화가 있으면 훈련을 즉시 멈추고 정형외과·재활의학과 진료를 먼저 받으세요.' }
+    ],
+    painSteps: [
+      { name: '오늘은 스매시·점프 스매시·과신전 제외 — 통증 3/10 넘으면 그 자리에서 멈추기',
+        how: '허리가 아프거나 뻐근한 날은 스매시, 점프 스매시, 허리를 뒤로 젖히는 과신전 동작을 빼세요. 통증이 3/10을 넘으면 참지 말고 바로 멈춥니다.' },
+      { name: '급성 완화 — 편안한 자세로 호흡하며 통증 3/10 이하까지 안정',
+        how: '편안한 자세로 눕거나 엎드려 천천히 호흡하며, 둔부와 복부에 가볍게 힘을 주기만 합니다. 억지로 숙이거나 비틀지 말고 통증이 가라앉을 때까지 기다리세요.' },
+      { name: '가벼운 코어 안정화(강도 60%) — 무릎 대고 측면 버티기·데드버그 천천히',
+        how: '측면 플랭크는 무릎을 대고 버티는 버전으로 10~15초, 데드버그는 천천히 8회만 합니다. 통증이 3/10을 넘으면 멈추고, 다음 날 아침 허리 상태를 확인하세요.' },
+      { name: '스트레칭은 통증 없는 범위에서만 · 다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화면 즉시 중단·병원 진료',
+        how: '고양이-소와 엉덩이 앞 스트레칭은 통증 없는 범위에서만 20초씩 합니다. 다리 저림, 방사통, 수면 중 통증, 앞으로 숙일 때 급성 악화가 있으면 스트레칭도 멈추고 병원 진료를 먼저 받으세요.' }
+    ],
+    acuteSteps: [
+      { name: '오늘 훈련 즉시 중단 — 스윙·점프·코어 드릴 모두 쉬기',
+        how: '허리 통증이 급성으로 악화되었거나 다리로 저림·방사통이 내려오면 오늘은 라켓을 잡지 않습니다. 스윙·점프·코어 드릴을 모두 멈추세요.' },
+      { name: '편안한 자세로 눕거나 엎드려 쉬기 — 억지로 숙이거나 비틀지 않기',
+        how: '누워서 무릎을 세우거나 옆으로 누워 편한 자세로 쉽니다. 앞으로 깊게 숙이기, 허리 비틀기, 무거운 것 들기를 하지 마세요.' },
+      { name: '다리 저림·방사통·수면 중 통증·전방 굴곡 시 급성 악화 → 정형외과·재활의학과 진료',
+        how: '다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화·감각 이상·힘 빠짐이 있으면 정형외과나 재활의학과에서 허리(요추·디스크)를 확인받으세요.' },
+      { name: '통증이 3/10 이하로 내려오면 급성 완화 단계부터 다시 — 6주 코어 안정화는 진료와 상의해 진행',
+        how: '통증이 3/10 이하로 내려오면 급성 완화 단계부터 천천히 다시 시작합니다. 6주 코어 안정화·회전 균형 계획은 진료 받은 뒤 상의해 진행하세요.' }
+    ]
+  };
+  var LUMBAR_CORE_LOAD_STATS = {
+    minutes: LUMBAR_CORE_LOAD.minutes,
+    detailMinutes: LUMBAR_CORE_LOAD.detailMinutes,
+    painMinutes: LUMBAR_CORE_LOAD.painMinutes,
+    lightMinutes: LUMBAR_CORE_LOAD.lightMinutes,
+    perWeek: LUMBAR_CORE_LOAD.perWeek,
+    rehabWeeks: LUMBAR_CORE_LOAD.rehabWeeks,
+    painSafeMax: LUMBAR_CORE_LOAD.painSafeMax,
+    condGuardMax: LUMBAR_CORE_LOAD.condGuardMax,
+    guardSpeedPct: LUMBAR_CORE_LOAD.guardSpeedPct,
+    asymPct: LUMBAR_CORE_LOAD.asymPct,
+    hardIntensity: LUMBAR_CORE_LOAD.hardIntensity,
+    longMinutes: LUMBAR_CORE_LOAD.longMinutes,
+    randomFeedPct: [30, 50, 70],
+    nLbp: 128, rctN: 60, nImu: 19, reviewN: 11, eliteInjuredPct: 45,
+    sidePlankRightSec: 75.27, sidePlankLeftSec: 67.70, flexRotP: 0.0313,
+    steps: 3, lightSteps: 4, painSteps: 4, acuteSteps: 4,
+    tiers: 3, doiCount: 4, scieloCount: 1
+  };
+  LUMBAR_CORE_LOAD.source = 'Satra & Bhurke, IOSR Journal of Sports and Physical Education 12(5), 2025 ' +
+    '(DOI: 10.9790/6737-1205010612) · ' +
+    'Smith, Jessop, Grimes & Baczala, International Journal of Racket Sports Science 5(2):1-8, 2023 ' +
+    '(DOI: 10.30827/ijrss.33234) · ' +
+    'Shaharudin, Che Muhamed & Yusof, Research in Sports Medicine 2025 ' +
+    '(DOI: 10.1080/15438627.2025.2596737) · ' +
+    'Feng & Wang, Revista Brasileira de Medicina do Esporte 2023;29 ' +
+    '(DOI: 10.1590/1517-8692202329012022_0255 · SciELO PCH35GrCYHVnLZzmzMbgrZq)';
+  LUMBAR_CORE_LOAD.sourceShort = '참고 논문 · Satra & Bhurke 2025 IOSR-JSPE (허리 통증 여자 동호인 128명: 일반 코어 힘보다 굴곡-회전 지구력 좌우 비대칭·측면 플랭크 차이가 허리 장애와 연관) · ' +
+    'Smith 2023 Int J Racket Sports Sci (선수 19명 충격 센서: 경기 때 허리·라켓 다리 하중이 예측 가능한 멀티피드보다 유의하게 큼 → 불규칙 피딩) · ' +
+    'Shaharudin 2025 Res Sports Med (엘리트 선수 부상 리뷰 11편: 몸통 부상 중 허리가 가장 흔함, 코어 안정화 주 3회 40분·6주) · ' +
+    'Feng & Wang 2023 Rev Bras Med Esporte (허리 부상 선수 60명 6주 코어 안정화 RCT: 주 3회 40분 + 스트레칭·마사지 → 허리 가동범위·통증 개선)';
+
+  /* 급수 → 허리·코어 단계 (low 초심~D조 / mid C~B조 / high A조~자강·선수부) */
+  function lumbarCoreTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* lumbarCoreGuide(entry, profile)
+   *   entry: { weakness, todayWeak, note, plan, done, cond, intensity, minutes, pain, todayPains }
+   *   → { on, level:'acute'|'pain'|'detail'|'load'|'prevent', title, label, minutes, tier, tierLabel,
+   *       guarded, perWeekLabel, why[], steps[], cue[], reason, advice, brief, short, line, guardLine,
+   *       rehabLine, note, source, sourceShort, stats }
+   * 일반 상태는 3단계 예방 안내(prevent) — ① 급성 완화 ② 코어 안정화·회전 균형(주 3회 40분·6주) ③ 코트 복귀(불규칙 피딩).
+   * 허리·요통·요추·디스크·골반·척추·등허리 키워드는 detail, 점프·스매시·과신전 부하가 높거나 편측 회전 불균형 신호는 load.
+   * 오늘 허리 통증·메모 통증은 pain(guarded, 급성 완화 12분).
+   * 다리 저림·방사통·수면 중 통증·전방 굴곡 시 급성 악화는 acute(guarded, 0분 — 즉시 중단·병원 진료).
+   * 컨디션 4 이하도 점프 스매시·과신전을 빼고 가벼운 코어 안정화(강도 60%)로 전환(guarded). */
+  function lumbarCoreGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = lumbarCoreTierOf(prof.level);
+    var t = LUMBAR_CORE_LOAD.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var done = (entry.done || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var pains = (entry.pain || []).filter(Boolean).map(String);
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean).map(String);
+    var painAll = U.uniq(pains.concat(todayPains));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var intensity = entry.intensity == null || entry.intensity === '' ? null : Number(entry.intensity);
+    var minutes = entry.minutes == null || entry.minutes === '' ? null : Number(entry.minutes);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    function areaIn(list) {
+      for (var x = 0; x < list.length; x++) {
+        if (LUMBAR_CORE_LOAD.painAreas.indexOf(String(list[x])) >= 0) return String(list[x]);
+      }
+      return '';
+    }
+    var todayLumbar = areaIn(todayPains);
+    var pastLumbar = areaIn(painAll);
+    var noteWord = wordIn(noteText, LUMBAR_CORE_LOAD.words);
+    var weakWord = '';
+    for (var i = 0; i < weak.length && !weakWord; i++) {
+      var ww = wordIn(weak[i], LUMBAR_CORE_LOAD.words);
+      if (ww) weakWord = weak[i];
+    }
+    var doneWord = '';
+    for (var d = 0; d < done.length && !doneWord; d++) {
+      var dd = wordIn(done[d], LUMBAR_CORE_LOAD.words);
+      if (dd) doneWord = done[d];
+    }
+    var planWord = wordIn(planText, LUMBAR_CORE_LOAD.words);
+    var acuteWord = wordIn(noteText, LUMBAR_CORE_LOAD.acuteWords);
+    var painWord = wordIn(noteText, LUMBAR_CORE_LOAD.painWords);
+    var imbalanceWord = wordIn(noteText, LUMBAR_CORE_LOAD.imbalanceWords);
+    var extensionWord = wordIn(noteText, ['과신전', '젖히']);
+    var trainDone = '';
+    for (var td = 0; td < done.length && !trainDone; td++) {
+      var tw = wordIn(done[td], LUMBAR_CORE_LOAD.trainWords);
+      if (tw) trainDone = done[td];
+    }
+    var hardLoad = !!trainDone && ((intensity != null && intensity >= LUMBAR_CORE_LOAD.hardIntensity) ||
+      (minutes != null && minutes >= LUMBAR_CORE_LOAD.longMinutes));
+    var context = !!todayLumbar || !!pastLumbar || !!noteWord || !!weakWord || !!doneWord || !!planWord;
+    var acute = !!acuteWord && (context || !!imbalanceWord);
+    var painNow = !acute && (!!todayLumbar || (!!context && !!painWord));
+    var detail = !acute && !painNow && context;
+    var loadHit = !acute && !painNow && !detail && (hardLoad || !!extensionWord || !!imbalanceWord);
+    var redFlag = acute || (!!acuteWord && context);
+    var lowCond = cond != null && cond <= LUMBAR_CORE_LOAD.condGuardMax;
+    var level = acute ? 'acute' : (painNow ? 'pain' : (detail ? 'detail' : (loadHit ? 'load' : 'prevent')));
+    var guarded = acute || painNow || lowCond;
+    var light = lowCond && !acute && !painNow;
+    var totalMinutes = acute ? 0
+      : (painNow || lowCond) ? LUMBAR_CORE_LOAD.painMinutes
+        : (detail ? LUMBAR_CORE_LOAD.detailMinutes : LUMBAR_CORE_LOAD.minutes);
+
+    var why = [];
+    if (todayLumbar) why.push('오늘 ' + todayLumbar + ' 통증');
+    else if (pastLumbar) why.push('최근 일지 ' + pastLumbar + ' 통증');
+    if (noteWord && (acuteWord || painWord)) why.push('메모 ‘' + noteWord + '’');
+    else if (noteWord) why.push('메모 ‘' + noteWord + '’');
+    if (acuteWord && why.indexOf('메모 ‘' + (noteWord || acuteWord) + '’') < 0) why.push('메모 ‘' + acuteWord + '’');
+    if (imbalanceWord && why.indexOf('메모 ‘' + imbalanceWord + '’') < 0) why.push('메모 ‘' + imbalanceWord + '’');
+    if (extensionWord && why.indexOf('메모 ‘' + extensionWord + '’') < 0) why.push('메모 ‘' + extensionWord + '’');
+    if (weakWord) why.push('약점 ' + weakWord);
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (loadHit && hardLoad && !why.length) why.push('점프·스매시 고부하' + (intensity != null && intensity >= LUMBAR_CORE_LOAD.hardIntensity ? ' · 강도 ' + intensity : ' · ' + minutes + '분'));
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var paint = LUMBAR_CORE_LOAD.painSafeMax;
+    var redSentence = '다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화가 있으면 즉시 중단하고 병원(정형외과·재활의학과) 진료를 먼저 받으세요.';
+    var line = '배드민턴의 스매시·점프 착지·상체 회전은 허리(요추)에 부담을 크게 줍니다. 엘리트 선수 부상 리뷰에서는 허리가 몸통 부상 중 가장 흔한 부위였고, ' +
+      '허리 부상 배드민턴 선수 60명을 대상으로 한 6주 연구에서는 주 3회 40분 코어 안정화 훈련에 스트레칭·마사지를 병행한 쪽의 허리 가동범위와 통증이 더 좋아졌습니다. ' +
+      '허리 통증이 있는 여자 동호인 128명 연구에서는 일반 코어 힘보다 굴곡-회전 지구력의 좌우 비대칭이 허리 장애와 이어졌습니다. ' +
+      '선수 19명에게 충격 센서를 단 연구에서는 경기 때 허리와 라켓 다리 하중이 예측 가능한 멀티피드보다 유의하게 컸습니다.';
+    var phase1 = {
+      name: '1단계 급성 완화 — 스매시·점프·과신전 멈추고 통증 3/10 이하까지 가라앉히기',
+      how: '허리가 아프거나 뻐근한 날은 스매시·점프 스매시·허리를 뒤로 젖히는 과신전 동작을 멈추고, 편안한 자세로 호흡하며 둔부와 복부에 가볍게 힘을 주기만 합니다. ' +
+        '통증이 ' + paint + '/10 이하로 가라앉을 때까지 스윙은 쉬고, 다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화가 있으면 이 단계 대신 바로 병원 진료를 받으세요.'
+    };
+    var phase2 = {
+      name: '2단계 코어 안정화·회전 균형 — 측면 플랭크 ' + t.sidePlank + ' · 굴곡-회전 ' + t.flexRot + ' · 스트레칭 병행',
+      how: '주 3회 40분 코어 안정화 + 스트레칭을 6주 병행합니다. 좌·우 측면 플랭크와 좌·우 굴곡-회전 지구력을 같은 시간·횟수로 재고, 약한 쪽이 먼저 무너지거나 ' +
+        LUMBAR_CORE_LOAD.asymPct + '% 넘게 차이 나면 그쪽을 1세트 더 합니다. 데드버그 ' + t.deadbug + ' · 버드독 ' + t.birddog + ' — 허리가 뜨지 않는 범위에서만 하고, ' +
+        '일반 코어만 반복하지 말고 좌우·동작별 지구력 차이를 매주 기록하세요. 스트레칭은 ' + t.stretch + '.'
+    };
+    var phase3 = {
+      name: '3단계 코트 복귀 — 예측 가능한 멀티피드에서 불규칙(랜덤) 피딩으로 점진 전환',
+      how: '예측 가능한 멀티피드만으로는 경기 때 허리 하중을 대비할 수 없습니다. 통증이 ' + paint + '/10 이하로 내려오면 짧은 랠리부터 시작해 피딩의 30%를 불규칙(랜덤)으로 섞고, ' +
+        '다음 주 50% → 70% 순서로 늘립니다. 스매시·점프 스매시는 주 1회부터, 허리를 젖히는 과신전 동작은 마지막에 넣고 다음 날 아침 허리 상태를 확인하세요.'
+    };
+    var cue = [
+      '① 허리가 아프거나 뻐근하면 스매시·점프 스매시·허리를 뒤로 젖히는 과신전 동작을 먼저 줄이고, 통증 ' + paint + '/10을 넘으면 그 자리에서 멈추세요.',
+      '② 급성 완화 → 코어 안정화·회전 균형 → 코트 복귀 3단계 — 주 3회 40분 코어 안정화 + 스트레칭을 6주 병행합니다.',
+      '③ 일반 코어만 반복하지 말고 좌·우 측면 플랭크와 좌·우 굴곡-회전 지구력을 같은 시간·횟수로 재서, 약한 쪽이 먼저 무너지거나 ' + LUMBAR_CORE_LOAD.asymPct + '% 넘게 차이 나면 그쪽을 1세트 더 하세요.',
+      '④ 측면 플랭크는 머리·어깨·골반·발이 일직선인지, 허리가 아래로 처지지 않는지 보고 좌우 시간을 매주 기록하세요.',
+      '⑤ 예측 가능한 멀티피드만으로는 경기 때 허리 하중을 대비할 수 없습니다 — 복귀 단계에서 피딩의 30% → 50% → 70%를 불규칙(랜덤)으로 섞으세요.',
+      '⑥ 빨간불 — ' + redSentence,
+      '⑦ ' + t.cue
+    ];
+    if (guarded && !acute) {
+      var cueWord = noteWord || painWord || imbalanceWord;
+      var cueLead = painNow
+        ? (todayLumbar ? '오늘 ' + todayLumbar + ' 통증이 있어' : '메모의 ‘' + cueWord + '’' + withJosa(cueWord, '이', '가') + ' 있어')
+        : '컨디션 ' + cond + '이라';
+      cue.push('오늘은 ' + cueLead + ' 점프 스매시·과신전 동작은 빼고 급성 완화·가벼운 코어 안정화·스트레칭으로 강도를 ' +
+        LUMBAR_CORE_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' + paint + '/10을 넘으면 그 자리에서 멈추세요.');
+    }
+
+    if (acute) {
+      var aSteps = LUMBAR_CORE_LOAD.acuteSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var aTrigger = todayLumbar ? '오늘 ' + withJosa(todayLumbar, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : '메모에 ‘' + (acuteWord || noteWord) + '’라고 적었어요.';
+      return {
+        on: true,
+        level: level,
+        title: LUMBAR_CORE_LOAD.title,
+        label: '급성 — 오늘 훈련 중단 · 병원 진료',
+        minutes: 0,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: LUMBAR_CORE_LOAD.perWeekLabel,
+        why: why,
+        steps: aSteps,
+        cue: cue,
+        reason: aTrigger + ' 다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화는 허리(요추·디스크)를 먼저 확인해야 하는 빨간불이에요. 오늘은 라켓을 쉬고 병원 진료를 먼저 받으세요.',
+        advice: '오늘은 훈련 중단 — 다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화면 병원 진료 먼저.',
+        brief: '허리·코어 급성 — 오늘 훈련 중단, 병원(정형외과·재활의학과) 진료.',
+        short: '허리·코어 급성 — 오늘 훈련 중단, 병원 진료.',
+        line: line,
+        guardLine: (todayLumbar ? '오늘 ' + todayLumbar + ' 통증이 있어'
+          : '메모 ‘' + (acuteWord || noteWord) + '’' + withJosa(acuteWord || noteWord, '이', '가') + ' 있어') +
+          ' 오늘은 스윙·점프·코어 드릴을 즉시 중단합니다. ' + PAIN_RULE.stop + ' ' + redSentence,
+        rehabLine: '허리·코어 급성 — 오늘 훈련 중단, 병원(정형외과·재활의학과) 진료.',
+        note: '다리 저림·방사통이 있으면 억지로 스트레칭하거나 비틀지 마세요. 통증이 ' + paint + '/10 이하로 내려오면 급성 완화 단계부터 다시 시작하고, 6주 코어 안정화는 진료와 상의해 진행하세요.',
+        source: LUMBAR_CORE_LOAD.source,
+        sourceShort: LUMBAR_CORE_LOAD.sourceShort,
+        stats: LUMBAR_CORE_LOAD_STATS
+      };
+    }
+
+    if (painNow) {
+      var pSteps = LUMBAR_CORE_LOAD.painSteps.map(function (s) { return { name: s.name, how: s.how }; });
+      var pNoteBase = '메모에 ‘' + (noteWord || painWord) + '’';
+      var pTrigger = todayLumbar ? '오늘 ' + withJosa(todayLumbar, '을', '를') + ' 아픈 부위로 남겼어요.'
+        : withJosa(pNoteBase, '이', '가') + ' 적혀 있어요.';
+      return {
+        on: true,
+        level: level,
+        title: LUMBAR_CORE_LOAD.title,
+        label: '통증 — 급성 완화 · 가벼운 코어 안정화 · 약 ' + LUMBAR_CORE_LOAD.painMinutes + '분',
+        minutes: LUMBAR_CORE_LOAD.painMinutes,
+        tier: tier,
+        tierLabel: t.label,
+        guarded: true,
+        perWeekLabel: LUMBAR_CORE_LOAD.perWeekLabel,
+        why: why,
+        steps: pSteps,
+        cue: cue,
+        reason: pTrigger + ' 허리 통증·뻐근함이 있을 때는 스매시·점프 스매시·과신전을 피하고, 통증 없는 범위의 급성 완화와 가벼운 코어 안정화·스트레칭으로 지켜 주는 게 먼저예요.',
+        advice: '오늘은 스매시·점프 스매시·과신전 제외 — 급성 완화로 통증 3/10 이하까지, 무릎 대고 측면 버티기·데드버그 천천히.',
+        brief: '허리·코어 통증 — 스매시·점프 스매시·과신전 제외, 급성 완화 + 가벼운 코어 안정화·스트레칭 · 약 ' + LUMBAR_CORE_LOAD.painMinutes + '분.',
+        short: '허리·코어 통증 — 스매시·점프 스매시·과신전 제외, 급성 완화 + 가벼운 코어 안정화.',
+        line: line,
+        guardLine: (todayLumbar ? '오늘 ' + todayLumbar + ' 통증으로'
+          : '메모의 ‘' + (noteWord || painWord) + '’' + withJosa(noteWord || painWord, '으로', '로')) +
+          ' 오늘은 스매시·점프 스매시·과신전을 제외하고 급성 완화·가벼운 코어 안정화·스트레칭만 합니다. ' + PAIN_RULE.stop +
+          ' 통증이 ' + paint + '/10을 넘으면 그 자리에서 멈추세요. ' + (redFlag ? redSentence : ''),
+        rehabLine: '허리·코어 통증 — 오늘은 스매시·점프 스매시·과신전 제외, 급성 완화·가벼운 코어 안정화만.',
+        note: '통증이 있는 날은 무게를 욕심내지 말고 통증 ' + paint + '/10 이하에서만 하세요. 통증이 3/10을 넘거나 다리 저림·방사통·수면 중 통증·앞으로 숙일 때 급성 악화가 있으면 훈련을 멈추고 병원 진료를 먼저 받으세요. ' + redSentence,
+        source: LUMBAR_CORE_LOAD.source,
+        sourceShort: LUMBAR_CORE_LOAD.sourceShort,
+        stats: LUMBAR_CORE_LOAD_STATS
+      };
+    }
+
+    var steps;
+    if (light) {
+      steps = LUMBAR_CORE_LOAD.lightSteps.map(function (s) { return { name: s.name, how: s.how }; });
+    } else {
+      steps = [phase1, phase2, phase3];
+    }
+    var trigger2 = weakWord ? '오늘 약점으로 ‘' + weakWord + '’를 골랐어요.'
+      : noteWord ? '오늘 메모에 ‘' + noteWord + '’라고 적었어요.'
+        : imbalanceWord ? '오늘 메모에 ‘' + imbalanceWord + '’라고 적었어요.'
+          : extensionWord ? '오늘 메모에 ‘' + extensionWord + '’라고 적었어요.'
+            : pastLumbar ? '최근 일지에서 ' + withJosa(pastLumbar, '을', '를') + ' 아픈 부위로 남겼어요.'
+              : planWord ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+                : hardLoad ? '오늘 ' + trainDone + '를 ' + (intensity != null && intensity >= LUMBAR_CORE_LOAD.hardIntensity ? '강도 ' + intensity + '로' : (minutes || 0) + '분 하면서') + ' 지치게 했어요.'
+                  : '오늘은 허리 메모가 없어요.';
+    var reason = trigger2 + (light
+      ? ' 컨디션이 ' + LUMBAR_CORE_LOAD.condGuardMax + ' 이하라 점프 스매시·과신전을 빼고 급성 완화·가벼운 코어 안정화·스트레칭으로 강도를 ' + LUMBAR_CORE_LOAD.guardSpeedPct + '%로 낮춥니다.'
+      : level === 'load'
+        ? ' 점프·스매시·과신전 부하가 높거나 회전이 한쪽으로 치우치는 신호예요. 오늘은 3단계 중 2단계 코어 안정화·회전 균형(주 3회 40분·6주)을 바로 시작하고, 좌우 측면 플랭크·굴곡-회전 지구력 차이를 기록하세요.'
+        : detail
+          ? ' 허리·요추 키워드가 있어 3단계 상세 안내로 — 급성 완화 → 코어 안정화·회전 균형(주 3회 40분·6주, 좌우 지구력 비대칭 체크) → 코트 복귀(불규칙 랜덤 피딩)를 지킵니다.'
+          : ' 허리는 스매시·점프 착지·상체 회전이 겹칠 때 부담이 커요. 3단계 허리·코어 안정화 안내로 미리 지켜 두세요.');
+    var advice = light
+      ? '오늘은 컨디션 ' + cond + '이라 점프 스매시·과신전은 빼고 가벼운 코어 안정화(강도 60%)·스트레칭만 — 통증 3/10 넘으면 멈추기.'
+      : level === 'load'
+        ? '오늘은 점프·스매시 양을 줄이고 2단계 코어 안정화·회전 균형 — 측면 플랭크 ' + t.sidePlank + ' · 굴곡-회전 ' + t.flexRot + ' 좌우 차이 기록.'
+        : detail ? '3단계 상세 — 측면 플랭크 ' + t.sidePlank + ' · 굴곡-회전 ' + t.flexRot + '부터. 주 3회 40분(6주) + 복귀 때 불규칙 피딩.'
+          : '3단계 예방 — 측면 플랭크 ' + t.sidePlank + ' · 굴곡-회전 ' + t.flexRot + ' · 주 3회 40분(6주).';
+    var brief = light
+      ? '허리·코어 가드 — 컨디션 ' + cond + ' · 점프 스매시·과신전 제외, 가벼운 코어 안정화·스트레칭.'
+      : level === 'load'
+        ? '허리·코어 부하 주의 — 점프·스매시·과신전 부하·회전 편측 신호 · 2단계 코어 안정화·회전 균형(주 3회 40분·6주).'
+        : detail ? '허리·코어 상세 — 3단계 · 측면 플랭크 ' + t.sidePlank + ' · 굴곡-회전 ' + t.flexRot + ' · 불규칙 피딩 복귀.'
+          : '허리·코어 예방 — 3단계 · 코어 안정화·회전 균형 · 주 3회 40분(6주).';
+    var label = light ? '가드 · 가벼운 코어 안정화·스트레칭 · 약 ' + LUMBAR_CORE_LOAD.lightMinutes + '분'
+      : level === 'load' ? '부하 주의 · 코어 안정화·회전 균형 · 주 3회 40분(6주)'
+        : detail ? '3단계 상세 · 주 3회 40분(6주)' : LUMBAR_CORE_LOAD.label;
+    var guardLine = light
+      ? '오늘은 컨디션 ' + cond + '이라 점프 스매시·과신전을 빼고 가벼운 코어 안정화·스트레칭으로 강도를 ' +
+        LUMBAR_CORE_LOAD.guardSpeedPct + '%로 낮춥니다. 통증이 ' + paint + '/10을 넘으면 그 자리에서 멈추세요.'
+      : '';
+    var extraCue = redFlag && !guarded ? ' ' + redSentence : '';
+
+    return {
+      on: true,
+      level: level,
+      title: LUMBAR_CORE_LOAD.title,
+      label: label,
+      minutes: totalMinutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      perWeekLabel: LUMBAR_CORE_LOAD.perWeekLabel,
+      why: why,
+      steps: steps,
+      cue: cue,
+      reason: reason + extraCue,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: light
+        ? '오늘은 점프 스매시·과신전을 빼고 가벼운 코어 안정화와 스트레칭만 — 통증이 ' + paint + '/10을 넘으면 그 자리에서 멈춥니다.'
+        : line,
+      guardLine: guardLine,
+      rehabLine: light ? '허리·코어 — 오늘은 강도 ' + LUMBAR_CORE_LOAD.guardSpeedPct + '% 가벼운 코어 안정화·스트레칭만.'
+        : level === 'load' ? '허리·코어 부하 주의 — 2단계 코어 안정화·회전 균형 · 좌우 측면 플랭크·굴곡-회전 지구력 비대칭 체크.'
+          : detail ? '허리·코어 상세 — 3단계 · 측면 플랭크 ' + t.sidePlank + ' · 굴곡-회전 ' + t.flexRot + ' · 주 3회 40분(6주) · 복귀 불규칙 피딩.'
+            : '허리·코어 예방 — 3단계 · 주 3회 40분 코어 안정화 + 스트레칭(6주) · 좌우 지구력 비대칭 체크.',
+      note: '논문들은 주로 허리 통증이 있는 배드민턴 선수나 여자 동호인을 대상으로 한 연구라 모든 선수에게 그대로 적용되지는 않아요. ' +
+        '주 3회 40분 코어 안정화 + 스트레칭을 6주 병행하고, 통증 ' + paint + '/10 이하에서 진행하세요. ' + redSentence,
+      source: LUMBAR_CORE_LOAD.source,
+      sourceShort: LUMBAR_CORE_LOAD.sourceShort,
+      stats: LUMBAR_CORE_LOAD_STATS
+    };
+  }
+
+  /* ---------- 상대 시선·타구음 예측 & 반응 속도 (bm-v1.230.0) ----------
+   * [ALD14] Alder, Ford, Causer & Williams (2014), Human Movement Science 37:167-179
+   *   (DOI: 10.1016/j.humov.2014.07.002 · PMID: 25222127) — 국제 수준 선수 4명의 서브 동작을 시간 가림(40ms 전·접촉·40ms 후)
+   *   영상으로 만들어 숙련 8명·초심 8명이 서브 위치를 예측. 숙련 54/72 vs 초심 39/72 정답.
+   *   · 숙련자는 라켓·손목 고정 주시가 더 길고(1,154ms vs 968ms), 라켓·손목을 더 자주 봄.
+   *   · 서브 종류의 운동학 차이는 준비 동작이 아니라 실행 국면의 팔·손목·라켓에서 나타남 → 손목·라켓각이 핵심 단서.
+   * [LAN26] Lan, Shi, Gao, Zhou & Yang (2026), Behavioral Sciences 16(7):1203
+   *   (DOI: 10.3390/bs16071203 · PMID: 42510324) — 66명(숙련 33·초심 33) 시각 단독 vs 타구음 단독 예측:
+   *   타구음 단독 조건이 정확도는 유의하게 높지만(F = 12.69, p = 0.001) 반응 시간은 유의하게 느림(F = 150.32, p < 0.001).
+   *   → 타구음은 '빠른 반응'이 아니라 방향·코스 판별 정확도를 높이는 보조 단서로 함께 사용(약 0.3초 느림).
+   * [ROB21] Robertson, De Waelle, Deconinck & Lenoir (2021), Int J Sports Sci Coach
+   *   (DOI: 10.1177/17479541211046910) — 엘리트 26·경쟁 15·초심 17명(58명), -200·-100ms·접촉·+100ms 오클루전:
+   *   엘리트가 더 빠르고 정확, 인게임 스트로크가 서브보다 반응 빠름. → 오클루전·급수별 드릴 근거.
+   * [ABE87] Abernethy & Russell (1987), Journal of Sport Psychology 9(4):326-345
+   *   (DOI: 10.1123/jsp.9.4.326) — 숙련 20·초심 35명 배드민턴 영상 예측: 숙련자는 라켓뿐 아니라
+   *   '플레이 암(어깨·팔꿈치·손목)'에서 미리 정보를 뽑았고, 접촉 170~85ms 전이 숙련-초심 차이가 갈리는 구간.
+   * 분기: 약점·메모·훈련계획에 반응·예측·시선·타이밍·늦음·페인트·속음·리시브·서브·눈·타구음·스타트가 있으면 weak/note/plan,
+   *   없어도 base 단계 기본 접힘 카드. 급수 3단계(초심~D조 / C조~B조 / A조~자강·선수부).
+   *   핵심: 라켓만 보지 말고 플레이 암(어깨·팔꿈치·손목) + 라켓각 고정 주시(임팩트 100~200ms 전 단서),
+   *   타구음(청각 단서) 병행 — 반응은 약 0.3초 느리지만 방향·코스 판별 정확도를 높이는 보조 단서,
+   *   짧은 오클루전(40→100→200ms)·불규칙(랜덤) 피딩 점진 도입.
+   * 가드: 컨디션 4 이하 또는 무릎·발목·아킬레스건·손목·어깨·팔꿈치·허리 통증이면 큰 스텝·랜덤 피딩을 줄이고
+   *   제자리 시선 고정·타구음 듣기만(강도 60%, guarded). */
+  var GAZE_ANTICIPATION = {
+    title: '상대 시선·타구음 예측 & 반응 속도',
+    guardMinutes: 6,
+    cueLeadMs: [100, 200],
+    auditoryLagSec: 0.3,
+    occlusionMs: [40, 100, 200],
+    randomFeedPct: [30, 50, 70],
+    weakWords: ['반응', '예측', '시선', '타이밍', '늦음', '페인트', '속음', '리시브', '서브', '눈', '타구음', '스타트'],
+    noteWords: ['반응', '예측', '시선', '타이밍', '늦음', '페인트', '속음', '리시브', '서브', '눈', '타구음', '스타트'],
+    planWords: ['반응', '예측', '시선', '타이밍', '늦음', '페인트', '속음', '리시브', '서브', '눈', '타구음', '스타트'],
+    painAreas: ['무릎', '발목', '아킬레스건', '손목', '어깨', '팔꿈치', '허리'],
+    condGuardMax: 4,
+    guardSpeedPct: 60,
+    tiers: {
+      low: {
+        label: '초심~D조',
+        sets: '10구 × 2세트',
+        minutes: 10,
+        line: '초심~D조는 라켓 하나만 보지 말고 상대 어깨·손목·라켓각을 한 곳에 고정 주시하고, 타구음만으로 방향 맞히기 10구 × 2세트 — 짧은 40ms 오클루전부터.',
+        advice: '시선 고정 10구 × 2세트 → 타구음 방향 맞히기 10구 × 2세트 → 40ms 오클루전 10구 × 2세트.',
+        cue: '초심~D조는 어깨·손목·라켓각 고정 주시 10구 × 2세트, 타구음 방향 맞히기 10구 × 2세트, 40ms 오클루전부터.',
+        drills: [
+          { name: '① 플레이 암 + 라켓각 고정 주시 — 임팩트 100~200ms 전 단서 찾기', sets: '10구 × 2세트',
+            how: '상대가 서브·리시브를 준비할 때 라켓만 보지 말고 어깨·팔꿈치·손목과 라켓각을 함께 봅니다. 공이 라켓에 닿기 100~200ms 전에 나오는 손목 꺾임·라켓면 방향 단서를 찾아 방향을 먼저 외쳐 보세요.' },
+          { name: '② 타구음 듣기 — 눈 감고 방향·길이 맞히기', sets: '10구 × 2세트',
+            how: '파트너가 서브·리시브를 칠 때 눈을 감거나 벽 뒤에서 소리만 듣고 방향(왼쪽·오른쪽)과 길이(짧게·길게)를 말해 봅니다. 타구음은 시각 단서보다 반응이 약 0.3초 느리지만 방향·코스 판별 정확도를 높이는 보조 단서로 함께 씁니다.' },
+          { name: '③ 짧은 오클루전 40ms — 가린 뒤 첫 발 떼기', sets: '10구 × 2세트',
+            how: '파트너가 라켓을 휘두르는 순간 손이나 판으로 라켓을 40ms만 가리고, 공이 떨어질 곳을 먼저 외친 뒤 첫 발을 뗍니다. 틀려도 괜찮으니 방향부터 맞혀 보세요.' }
+        ]
+      },
+      mid: {
+        label: 'C조~B조',
+        sets: '12구 × 3세트',
+        minutes: 12,
+        line: 'C조~B조는 플레이 암(어깨·팔꿈치·손목)과 라켓각을 함께 고정 주시해 임팩트 100~200ms 전 단서를 읽고, 타구음 병행·100ms 오클루전·랜덤 피딩 30%를 12구 × 3세트로 — 주 2~3회.',
+        advice: '시선 고정 주시 12구 × 3세트 → 타구음 병행 12구 × 3세트 → 100ms 오클루전 + 랜덤 피딩 30% 12구 × 3세트.',
+        cue: 'C~B조는 플레이 암 고정 주시 12구 × 3세트, 타구음 병행 12구 × 3세트, 100ms 오클루전·랜덤 피딩 30% 12구 × 3세트.',
+        drills: [
+          { name: '① 플레이 암 고정 주시 — 임팩트 100~200ms 전 단서', sets: '12구 × 3세트',
+            how: '어깨·팔꿈치·손목과 라켓각을 함께 고정 주시하며 임팩트 100~200ms 전 단서로 방향·코스를 미리 읽습니다. 공이 아니라 상대 몸을 본다는 느낌으로 시선을 고정하세요.' },
+          { name: '② 타구음 병행 — 소리 먼저 듣고 방향·코스 판별', sets: '12구 × 3세트',
+            how: '시각 단서를 보며 동시에 타구음을 듣고, 이어서 눈을 감고 같은 공을 소리만으로 맞혀 봅니다. 타구음은 시각보다 반응이 약 0.3초 느리지만 방향·코스 판별 정확도를 높이는 보조 단서로 씁니다.' },
+          { name: '③ 오클루전 100ms + 랜덤 피딩 30%', sets: '12구 × 3세트',
+            how: '라켓을 100ms 가린 오클루전과 불규칙(랜덤) 피딩 30%를 섞습니다. 예측 가능한 멀티피드보다 불규칙 피딩에서 첫 발이 늦어지지 않는지 확인하세요.' }
+        ]
+      },
+      high: {
+        label: 'A조~자강·선수부',
+        sets: '15구 × 3세트',
+        minutes: 15,
+        line: 'A조~자강·선수부는 인게임 스트로크와 서브를 나눠 플레이 암·라켓각 고정 주시로 100~200ms 전 단서의 방향·길이를 읽고, 타구음 정확도를 기록하며 200ms 오클루전·랜덤 피딩 50→70%를 15구 × 3세트로.',
+        advice: '시선 고정·서브/인게임 구분 15구 × 3세트 → 타구음 정확도 기록 15구 × 3세트 → 200ms 오클루전 + 랜덤 피딩 50→70% 15구 × 3세트.',
+        cue: 'A조~자강·선수부는 200ms 오클루전·랜덤 피딩 50→70% 15구 × 3세트, 타구음 정확도와 첫 발 시작 시간을 함께 기록.',
+        drills: [
+          { name: '① 플레이 암·라켓각 고정 주시 — 인게임 스트로크와 서브 구분', sets: '15구 × 3세트',
+            how: '어깨·팔꿈치·손목과 라켓각을 함께 고정 주시하고, 서브보다 인게임 스트로크에서 더 빠르고 정확해지는지 확인합니다. 임팩트 100~200ms 전 단서로 방향은 물론 길이(짧게·길게)까지 예측하세요.' },
+          { name: '② 타구음 단독 판별 — 방향·코스 정확도 기록', sets: '15구 × 3세트',
+            how: '눈을 감고 타구음만으로 방향·코스를 판별해 정확도를 셉니다. 타구음은 시각보다 반응이 약 0.3초 느리므로 빠른 반응용이 아니라 방향·코스 판별 정확도를 높이는 보조 단서로만 씁니다.' },
+          { name: '③ 오클루전 200ms + 랜덤 피딩 50→70%', sets: '15구 × 3세트',
+            how: '라켓을 200ms 가린 오클루전과 불규칙(랜덤) 피딩을 50% → 70%로 늘리며, 첫 발 시작 시간과 정확도를 함께 기록하세요.' }
+        ]
+      }
+    },
+    guardDrills: {
+      name: '제자리 시선 고정·타구음 듣기 (강도 60%)',
+      sets: { low: '6구 × 1세트', mid: '8구 × 1세트', high: '10구 × 1세트' },
+      how: '컨디션이 낮거나 관절이 아픈 날은 큰 스텝·랜덤 피딩을 줄이고 제자리에서 상대의 어깨·팔꿈치·손목·라켓각 고정 주시와 타구음 듣기만 합니다. 강도 60%로 가볍게 하고, 통증이 3/10을 넘으면 그 자리에서 멈추세요.'
+    }
+  };
+  var GAZE_ANTICIPATION_STATS = {
+    guardMinutes: GAZE_ANTICIPATION.guardMinutes,
+    cueLeadMsMin: 100, cueLeadMsMax: 200, auditoryLagSec: 0.3,
+    occlusionMs: 40, occlusionMsMax: 200, randomFeedPct: [30, 50, 70],
+    condGuardMax: GAZE_ANTICIPATION.condGuardMax,
+    guardSpeedPct: GAZE_ANTICIPATION.guardSpeedPct,
+    alderN: 16, alderExpertCorrect: 54, alderNoviceCorrect: 39, alderTrials: 72,
+    alderExpertFixMs: 1154, alderNoviceFixMs: 968,
+    lanN: 66, lanAuditoryAccP: 0.001, lanAuditoryRtP: 0.001,
+    robertsonN: 58, occlusionPoints: 4, abernethyN: 55, criticalWindowMs: [85, 170],
+    minutesLow: 10, minutesMid: 12, minutesHigh: 15,
+    tiers: 3, drills: 3, doiCount: 4, pmidCount: 1
+  };
+  GAZE_ANTICIPATION.source = 'Alder, Ford, Causer & Williams, Human Movement Science 37:167-179, 2014 ' +
+    '(DOI: 10.1016/j.humov.2014.07.002, PMID: 25222127) · ' +
+    'Lan, Shi, Gao, Zhou & Yang, Behavioral Sciences 16(7):1203, 2026 ' +
+    '(DOI: 10.3390/bs16071203) · ' +
+    'Robertson, De Waelle, Deconinck & Lenoir, International Journal of Sports Science & Coaching 2021 ' +
+    '(DOI: 10.1177/17479541211046910) · ' +
+    'Abernethy & Russell, Journal of Sport Psychology 9(4):326-345, 1987 ' +
+    '(DOI: 10.1123/jsp.9.4.326)';
+  GAZE_ANTICIPATION.sourceShort = '참고 논문 · Alder 2014 Hum Mov Sci (숙련 8·초심 8명: 숙련자는 라켓·손목 고정 주시가 더 길고 정확 — 손목·라켓각이 핵심 단서) · ' +
+    'Lan 2026 Behav Sci (66명: 타구음 단독 단서가 시각 단독보다 정확하지만 반응은 약 0.3초 느림) · ' +
+    'Robertson 2021 Int J Sports Sci Coach (엘리트·경쟁·초심 58명: 숙련자가 -200~-100ms 가림에서도 더 빠르고 정확, 서브보다 인게임 스트로크가 빠름) · ' +
+    'Abernethy & Russell 1987 J Sport Psychol (숙련자는 라켓＋플레이 암에서 미리 정보를 뽑음, 접촉 170~85ms 전이 갈리는 구간)';
+
+  /* 급수 → 시선·타구음 예측 단계 (low 초심~D조 / mid C조~B조 / high A조~자강·선수부) */
+  function gazeAnticipationTierOf(level) {
+    var tier = GRADE_TIER[gradeOf(level)];
+    if (tier == null || tier < 0) return 'mid';
+    if (tier <= 1) return 'low';
+    if (tier <= 3) return 'mid';
+    return 'high';
+  }
+
+  /* gazeAnticipationGuide(entry, profile)
+   *   entry: { weakness, note, plan, done, cond, intensity, pain, todayPains }
+   *   profile: { level, discipline } (급수 문자열 하나만 넘겨도 됨)
+   *   → { on, level:'weak'|'note'|'plan'|'base', title, label, minutes, tier, tierLabel, guarded,
+   *       why[], cue[], drills[], reason, advice, brief, short, line, guardLine, rehabLine, note,
+   *       source, sourceShort, stats }
+   * 약점·메모·훈련계획에 반응·예측·시선·타이밍·늦음·페인트·속음·리시브·서브·눈·타구음·스타트가 있으면 weak/note/plan,
+   * 없어도 base 단계 기본 접힘 카드로 열람합니다.
+   * 컨디션 4 이하 또는 무릎·발목·아킬레스건·손목·어깨·팔꿈치·허리 통증이면 큰 스텝·랜덤 피딩을 줄이고
+   * 제자리 시선 고정·타구음 듣기만 합니다(guarded, 강도 60%). */
+  function gazeAnticipationGuide(entry, profile) {
+    entry = entry || {};
+    var prof = guideProfileOf(profile);
+    var tier = gazeAnticipationTierOf(prof.level);
+    var t = GAZE_ANTICIPATION.tiers[tier];
+    var weak = (entry.weakness || entry.weakSkills || []).filter(Boolean).map(String);
+    var noteText = String(entry.note != null ? entry.note : (entry.text || ''));
+    var planText = String(entry.plan != null ? entry.plan
+      : (entry.trainingPlan != null ? entry.trainingPlan : (entry.trainPlan || '')));
+    var cond = entry.cond == null || entry.cond === '' ? null : Number(entry.cond);
+    var minutes = t.minutes;
+    var pains = U.uniq((entry.pain || []).concat(entry.todayPains || []).filter(Boolean));
+    var todayPains = (entry.todayPains || entry.pain || []).filter(Boolean);
+
+    function wordIn(text, list) {
+      for (var x = 0; x < list.length; x++) if (String(text).indexOf(list[x]) >= 0) return list[x];
+      return '';
+    }
+    var weakHit = '';
+    for (var i = 0; i < weak.length && !weakHit; i++) {
+      var ww = wordIn(weak[i], GAZE_ANTICIPATION.weakWords);
+      if (ww) weakHit = weak[i];
+    }
+    var word = wordIn(noteText, GAZE_ANTICIPATION.noteWords);
+    var planWord = wordIn(planText, GAZE_ANTICIPATION.planWords);
+    var level = weakHit ? 'weak' : (word ? 'note' : (planWord ? 'plan' : 'base'));
+
+    var todayPain = '';
+    GAZE_ANTICIPATION.painAreas.forEach(function (p) { if (!todayPain && todayPains.indexOf(p) >= 0) todayPain = p; });
+    var pastPain = '';
+    GAZE_ANTICIPATION.painAreas.forEach(function (p) { if (!pastPain && pains.indexOf(p) >= 0) pastPain = p; });
+    var notePain = '';
+    if (noteText) {
+      for (var pa = 0; pa < GAZE_ANTICIPATION.painAreas.length && !notePain; pa++) {
+        var area = GAZE_ANTICIPATION.painAreas[pa];
+        var areaAt = noteText.indexOf(area);
+        if (areaAt >= 0) {
+          var around = noteText.slice(areaAt, areaAt + area.length + 6);
+          if (/통증|아프|아파|아픈|뻐근|당김|당겨|쑤시|결림/.test(around)) notePain = area;
+        }
+      }
+    }
+    var painHit = todayPain || notePain || pastPain;
+    var lowCond = cond != null && cond <= GAZE_ANTICIPATION.condGuardMax;
+    var guarded = !!painHit || lowCond;
+
+    var why = [];
+    if (weakHit) why.push('약점 ' + weakHit);
+    if (word) why.push('메모 ‘' + word + '’');
+    if (planWord) why.push('훈련계획 ‘' + planWord + '’');
+    if (painHit) why.push(painHit + ' 통증');
+    if (lowCond) why.push('컨디션 ' + cond);
+
+    var line = '국제 수준 선수의 서브 영상을 40ms 전·후로 가린 실험에서 숙련 선수는 초심보다 예측이 더 정확했고(72구 중 54 대 39), 라켓과 손목을 더 오래·더 자주 고정 주시했습니다. ' +
+      '또 다른 실험에서는 숙련 선수가 라켓뿐 아니라 플레이 암(어깨·팔꿈치·손목)에서 미리 정보를 뽑았고, 임팩트 170~85ms 전이 숙련과 초심이 갈리는 구간이었습니다. ' +
+      '배드민턴 선수 66명 연구에서는 타구음만 듣고 방향을 맞힌 쪽이 시각만 볼 때보다 정확도는 높았지만 반응은 더 느렸습니다. ' +
+      '엘리트·경쟁·초심 58명을 -200·-100ms와 접촉 시점에 가려 본 연구에서는 숙련 선수가 더 빠르고 정확했고, 서브보다 인게임 스트로크가 더 빨랐습니다.';
+    var cue = [
+      '① 라켓만 보지 말고 상대 플레이 암(어깨·팔꿈치·손목)과 라켓각을 함께 고정 주시 — 임팩트 100~200ms 전 단서(손목 꺾임·라켓면 방향)로 방향·코스를 먼저 읽으세요.',
+      '② 타구음(청각 단서)을 병행 — 소리만으로 방향·코스를 말해 보기. 타구음은 시각보다 반응이 약 0.3초 느리지만 방향·코스 판별 정확도를 높이는 보조 단서입니다.',
+      '③ 짧은 오클루전(40ms → 100ms → 200ms)으로 라켓 일부만 가려 보고 첫 발 떼기 — 맞히든 틀리든 방향을 먼저 외친 뒤 움직이세요.',
+      '④ 예측 가능한 멀티피드만 하지 말고 불규칙(랜덤) 피딩을 30% → 50% → 70%로 섞어 첫 발 시작이 늦어지지 않게 하세요.',
+      '⑤ 첫 반응이 늦으면 첫 발보다 시선이 공으로 먼저 가는지 확인 — 시선은 상대 어깨→팔꿈치→손목→라켓각 순서로 옮기세요.',
+      '⑥ 서브는 인게임 스트로크보다 반응이 늦게 나오기 쉬우니 서브 리시브만 따로 오클루전 드릴로 분리하세요.',
+      tier === 'low' ? '⑦ 초심~D조는 고정 주시 → 타구음 방향 맞히기 → 40ms 오클루전 순서로 10구 × 2세트씩.'
+        : tier === 'mid' ? '⑦ C조~B조는 플레이 암 고정 주시 → 타구음 병행 → 100ms 오클루전·랜덤 피딩 30%를 12구 × 3세트로.'
+          : '⑦ A조~자강·선수부는 200ms 오클루전·랜덤 피딩 50→70%까지 올리고 타구음 정확도·첫 발 시작 시간을 기록하세요.',
+      '⑧ 리시브·서브 약점이라면 짧은 서브와 긴 서브를 번갈아 주는 랜덤 서브 리시브로 방향을 먼저 외치고 움직이세요.'
+    ];
+    if (guarded) {
+      cue.push('오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 큰 스텝과 랜덤 피딩을 줄이고 제자리 시선 고정·타구음 듣기만 합니다. ' +
+        '강도를 ' + GAZE_ANTICIPATION.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '') + ' 통증이 3/10을 넘으면 멈추세요.');
+    }
+
+    var drills, advice, label, guardLine, rehabLine, brief;
+    if (guarded) {
+      var gd = GAZE_ANTICIPATION.guardDrills;
+      drills = [{ name: gd.name, sets: gd.sets[tier] || gd.sets.mid, how: gd.how }];
+      minutes = GAZE_ANTICIPATION.guardMinutes;
+      advice = '오늘은 ' + drills[0].name + '만 — 제자리에서 어깨·손목·라켓각 고정 주시와 타구음 듣기, 통증 3/10 넘으면 멈추기.';
+      label = '가드 · 제자리 시선 고정·타구음 60% · 약 ' + minutes + '분';
+      guardLine = '오늘은 ' + (painHit ? painHit + ' 통증' : '컨디션 ' + cond) + '이 있어 큰 스텝과 랜덤 피딩을 줄이고 제자리 시선 고정·타구음 듣기만 합니다. ' +
+        '강도를 ' + GAZE_ANTICIPATION.guardSpeedPct + '%로 낮춥니다.' + (painHit ? ' ' + PAIN_RULE.stop : '');
+      rehabLine = '시선·타구음 예측 — 오늘은 강도 ' + GAZE_ANTICIPATION.guardSpeedPct + '% 제자리 시선 고정·타구음 듣기 ' + drills[0].sets + '만.';
+      brief = '시선·타구음 예측 — 강도 ' + GAZE_ANTICIPATION.guardSpeedPct + '% · 제자리 시선 고정·타구음 듣기 · ' + t.label + ' · ' + drills[0].sets + '.';
+    } else {
+      drills = t.drills.map(function (x) { return { name: x.name, sets: x.sets, how: x.how }; });
+      advice = t.advice;
+      label = '플레이 암 고정 주시·타구음 병행·오클루전 · 약 ' + minutes + '분';
+      guardLine = '';
+      rehabLine = '시선·타구음 예측 — ' + drills[0].name + ' ' + drills[0].sets + ' → 타구음·오클루전으로 이어 가기.';
+      brief = '시선·타구음 예측 — 어깨·손목·라켓각 고정 주시(100~200ms 전 단서) + 타구음(0.3초 느림·정확도 보조) + 오클루전·랜덤 피딩 · ' + t.label + ' · ' + drills[0].sets + '.';
+    }
+
+    var trigger = level === 'weak' ? '오늘 약점으로 ‘' + weakHit + '’를 골랐어요.'
+      : level === 'note' ? '오늘 메모에 ‘' + word + '’라고 적었어요.'
+        : level === 'plan' ? '오늘 훈련계획에 ‘' + planWord + '’가 들어 있어요.'
+          : '오늘은 시선·예측 메모가 없어 기본 예측 가이드로 보여요.';
+    var reason = trigger + ' ' + line;
+
+    return {
+      on: true,
+      level: level,
+      title: GAZE_ANTICIPATION.title,
+      label: label,
+      minutes: minutes,
+      tier: tier,
+      tierLabel: t.label,
+      guarded: guarded,
+      why: why,
+      cue: cue,
+      drills: drills,
+      reason: reason,
+      advice: advice,
+      brief: brief,
+      short: brief,
+      line: guarded
+        ? '오늘은 제자리에서 어깨·손목·라켓각 고정 주시와 타구음 듣기만 가볍게 하고, 큰 스텝·랜덤 피딩은 쉬세요. 통증이 3/10을 넘으면 그 자리에서 멈춥니다.'
+        : t.line,
+      guardLine: guardLine,
+      rehabLine: rehabLine,
+      note: '논문들은 주로 실험실 영상 가림 과제와 숙련·초심 비교라 코트에서 수치가 조금 다를 수 있어요. ' +
+        '라켓만 보지 말고 어깨·팔꿈치·손목·라켓각을 함께 보고, 타구음은 빠른 반응용이 아니라 방향·코스 판별을 돕는 보조 단서로 쓰세요. 무릎·발목·허리 등이 아프면 강도를 낮추고 통증이 3/10을 넘으면 멈추세요.',
+      source: GAZE_ANTICIPATION.source,
+      sourceShort: GAZE_ANTICIPATION.sourceShort,
+      stats: GAZE_ANTICIPATION_STATS
+    };
+  }
+
   /* ---------- 점프 착지 발 각도 — 아킬레스건 부하 25% 줄이기 (bm-v1.171.0) ----------
    * [KALD22] Kaldau N.C., Nedergaard N.J., Hölmich P., Bencke J. (2022). Adjusted Landing Technique
    *   Reduces the Load on the Achilles Tendon in Badminton Players. Journal of Sports Science and Medicine
@@ -11768,7 +12456,7 @@
      *   · 백핸드 엘보·어깨 보호: 팔꿈치·손목·전완·어깨 통증 또는 백핸드·하이클리어 약점 + 강도 8+·컨디션 5 이하. */
     var guideEntry = {
       weakness: realWeak, todayWeak: todayWeak, note: noteText, plan: planText, done: done,
-      cond: cond, intensity: intensity, pain: painList, todayPains: painToday
+      cond: cond, intensity: intensity, minutes: minutes, pain: painList, todayPains: painToday
     };
     var guideProfile = { level: level, discipline: discipline };
     var driveBackhand = driveBackhandGuide(guideEntry, guideProfile);
@@ -11830,6 +12518,16 @@
      *     컨디션 4 이하·무릎·발목·아킬레스건·발바닥·허리 통증이면 제자리 대형 확인(강도 60%) 가드. */
     var plantarFascia = plantarFasciaGuide(guideEntry, guideProfile);
     var doublesRotation = doublesRotationGuide(guideEntry, guideProfile);
+    /* 허리·요추 과부하 보호·코어 안정화 & 회전 지구력 / 상대 시선·타구음 예측 & 반응 속도 (bm-v1.230.0)
+     *   · 허리·코어: prevent(3단계 예방 안내) / detail(허리·요통·요추·디스크·골반·척추·등허리 키워드) /
+     *     load(점프·스매시·과신전 고부하·편측 회전 불균형 신호) / pain(오늘 허리 통증·메모 통증 — 급성 완화, guarded) /
+     *     acute(다리 저림·방사통·수면 중 통증·전방 굴곡 시 급성 악화 — 즉시 중단·병원 진료, guarded).
+     *     컨디션 4 이하도 점프 스매시·과신전을 빼고 가벼운 코어 안정화(강도 60%) 가드.
+     *   · 시선·타구음 예측: 약점·메모·훈련계획에 반응·예측·시선·타이밍·늦음·페인트·속음·리시브·서브·눈·타구음·스타트 →
+     *     weak/note/plan, 없어도 base 기본 접힘 카드. 급수 3단계(초심~D조 / C조~B조 / A조~자강·선수부).
+     *     컨디션 4 이하·관절 통증이면 제자리 시선 고정·타구음 듣기(강도 60%) 가드. */
+    var lumbarCore = lumbarCoreGuide(guideEntry, guideProfile);
+    var gazeAnticipation = gazeAnticipationGuide(guideEntry, guideProfile);
     /* 다리 통증으로 하체 드릴을 쉬는 날 — 위 세 카드는 진단(왜)만 남기고 드릴 목록은 접습니다.
      *  · 화면('자세히 보기')은 카드마다 '쉬어요'를 세 번 반복하지 않고,
      *    한 장(pauseBlock)에서 무엇을 왜 쉬는지 한 번에 알려 줍니다.
@@ -12202,6 +12900,15 @@
       insights.push({ icon: doublesRotation.guarded ? 'alert' : (doublesRotation.level === 'weak' ? 'weak' : 'gauge'),
         label: DOUBLES_ROTATION_SHIFT.title, detail: doublesRotation.brief });
     }
+    /* 허리·코어 / 시선·타구음 예측 (bm-v1.230.0) — prevent·base 기본 카드는 진단을 늘리지 않고 카드로만 */
+    if (lumbarCore.on && lumbarCore.level !== 'prevent') {
+      insights.push({ icon: (lumbarCore.level === 'acute' || lumbarCore.guarded) ? 'alert' : 'gauge',
+        label: LUMBAR_CORE_LOAD.title, detail: lumbarCore.brief });
+    }
+    if (gazeAnticipation.on && gazeAnticipation.level !== 'base') {
+      insights.push({ icon: gazeAnticipation.guarded ? 'alert' : (gazeAnticipation.level === 'weak' ? 'weak' : 'gauge'),
+        label: GAZE_ANTICIPATION.title, detail: gazeAnticipation.brief });
+    }
     /* 점프 착지 발 각도·아킬레스건 (bm-v1.171.0) — 오늘 고른 약점이면 앞쪽에 한 줄,
      * 오늘 통증·고강도·메모로 켜진 날은 뒤에 붙이고 pin(0·2)으로 자리만 지킵니다.
      * 훈련만 있는 날(train)은 진단을 늘리지 않고 카드로만 보여 줍니다. */
@@ -12344,6 +13051,14 @@
     /* 복식 로테이션 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
     if (doublesRotation.on && doublesRotation.level !== 'base') {
       pinAt(DOUBLES_ROTATION_SHIFT.title, doublesRotation.guarded ? 2 : 3);
+    }
+    /* 허리·코어 — 급성은 0번(안전), 통증·저컨디션·부하 주의는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    if (lumbarCore.on && lumbarCore.level !== 'prevent') {
+      pinAt(LUMBAR_CORE_LOAD.title, lumbarCore.level === 'acute' ? 0 : (lumbarCore.guarded ? 2 : (lumbarCore.level === 'load' ? 2 : 3)));
+    }
+    /* 시선·타구음 예측 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
+    if (gazeAnticipation.on && gazeAnticipation.level !== 'base') {
+      pinAt(GAZE_ANTICIPATION.title, gazeAnticipation.guarded ? 2 : 3);
     }
     /* 착지 카드 — 오늘 통증은 0번, 고강도는 2번, 오늘 고른 약점은 3번 (같은 rank끼리는 뒤에 붙은 순서) */
     if (landing.on && !landing.paused) {
@@ -12511,6 +13226,8 @@
     if (dropShotDisguise.on && dropShotDisguise.level !== 'base' && !careTodayOff(dropShotDisguise)) careAdd.push(dropShotDisguise.rehabLine);
     if (plantarFascia.on && plantarFascia.level !== 'prevent' && !careTodayOff(plantarFascia)) careAdd.push(plantarFascia.rehabLine);
     if (doublesRotation.on && doublesRotation.level !== 'base' && !careTodayOff(doublesRotation)) careAdd.push(doublesRotation.rehabLine);
+    if (lumbarCore.on && lumbarCore.level !== 'prevent' && !careTodayOff(lumbarCore)) careAdd.push(lumbarCore.rehabLine);
+    if (gazeAnticipation.on && gazeAnticipation.level !== 'base' && !careTodayOff(gazeAnticipation)) careAdd.push(gazeAnticipation.rehabLine);
     if (gird.on && gird.level !== 'pain' && !careTodayOff(gird)) careAdd.push(gird.rehabLine);
     if (careAdd.length && care.rehab.length < 6) {
       care.rehab = U.uniq(care.rehab.concat(careAdd)).slice(0, 6);
@@ -12679,6 +13396,9 @@
       /* bm-v1.228.0 — 발바닥·족저근막 보호·발 아치·내재근 강화 · 복식 로테이션·공수 전환 & 전·후위 포지셔닝 */
       plantarFascia: plantarFascia,
       doublesRotation: doublesRotation,
+      /* bm-v1.230.0 — 허리·요추 과부하 보호·코어 안정화 & 회전 지구력 · 상대 시선·타구음 예측 & 반응 속도 */
+      lumbarCore: lumbarCore,
+      gazeAnticipation: gazeAnticipation,
       cool: cool,
       jump: jump,
       hydration: hydration,
@@ -12813,6 +13533,11 @@
     doublesRotationGuide: doublesRotationGuide, DOUBLES_ROTATION_SHIFT: DOUBLES_ROTATION_SHIFT,
     DOUBLES_ROTATION_SHIFT_STATS: DOUBLES_ROTATION_SHIFT_STATS, doublesRotationTierOf: doublesRotationTierOf,
     doublesRotationModeOf: doublesRotationModeOf,
+    /* bm-v1.230.0 — 허리·요추 과부하 보호·코어 안정화 & 회전 지구력 · 상대 시선·타구음 예측 & 반응 속도 */
+    lumbarCoreGuide: lumbarCoreGuide, LUMBAR_CORE_LOAD: LUMBAR_CORE_LOAD,
+    LUMBAR_CORE_LOAD_STATS: LUMBAR_CORE_LOAD_STATS, lumbarCoreTierOf: lumbarCoreTierOf,
+    gazeAnticipationGuide: gazeAnticipationGuide, GAZE_ANTICIPATION: GAZE_ANTICIPATION,
+    GAZE_ANTICIPATION_STATS: GAZE_ANTICIPATION_STATS, gazeAnticipationTierOf: gazeAnticipationTierOf,
     SHOULDER_RISK: SHOULDER_RISK, LOWER_RISK: LOWER_RISK,
     SHOULDER_BRAKE: SHOULDER_BRAKE, KNEE_BRAKE: KNEE_BRAKE, brakeTierOf: brakeTierOf,
     proBalance: proBalance, loadRhythm: loadRhythm, PRO_BAL: PRO_BAL, RHYTHM: RHYTHM,

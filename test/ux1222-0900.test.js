@@ -98,7 +98,7 @@
     /* 순서: 에메랄드 윙 → 코발트 윙 → 크림슨 윙 → 에메랄드 윙(emerald_wing · 맨 끝) */
     eq(list[list.length - 3].id, 'cobalt_wing', '그 앞이 코발트 윙');
     eq(list[list.length - 4].id, 'wing_tag', '그 앞이 에메랄드 윙');
-    eq(list[list.length - 1].id, 'emerald_wing', '맨 끝은 bm-v1.229.0 에메랄드 윙');
+    eq(list[list.length - 1].id, 'emerald_wing', '맨 끝은 bm-v1.230.0 에메랄드 윙');
     /* 크림슨 5종 세트 완성 — 프레임 · 거트 · 그립 · 스텐실 · 참 */
     eq(RC.itemOf('frame', 'crimson_carbon').color, '#9e1f24', '크림슨 카본 프레임 유지');
     eq(RC.itemOf('string', 'crimson').color, '#d63c3c', '크림슨 거트 유지');
@@ -173,7 +173,7 @@
     includes(r3, 'var wingWhite3 = look.charm.color2', '3D 깃 색은 파츠 color2');
     includes(rc, '크림슨 윙', '파츠 주석');
     includes(r3, '크림슨 윙', '3D 주석');
-    includes(r3, "var REV = '1.229.0'", '3D REV 1.214.0');
+    includes(r3, "var REV = '1.230.0'", '3D REV 1.214.0');
   });
 
   test('12-22 09시 크림슨 윙: 공유 카드·영상 카드·폰 바탕화면 웹 설정이 같은 파츠 정의를 읽는다', function () {
@@ -403,17 +403,17 @@
 
   test('12-22 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.229.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.229.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.229.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.229.0'", '3D 모듈');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.230.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.230.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.230.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.230.0'", '3D 모듈');
     includes(readRoot('index.html'), 'styles.css?v=20261226-1', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.229.0', 'TWA 버전');
-    eq(twa.appVersionCode, 226, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.229.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.229.0', 'README');
+    eq(twa.appVersionName, '1.230.0', 'TWA 버전');
+    eq(twa.appVersionCode, 227, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.230.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.230.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1222-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261222-2', '서비스워커 이력');
     excludes(readRoot('sw.js'), "var VERSION = 'bm-v1.213.0'", '이전 버전 VERSION 없음');
