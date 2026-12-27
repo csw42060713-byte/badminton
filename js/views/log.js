@@ -2709,14 +2709,15 @@
   /* '아직 안 고름' 상태에서 보여 주는 선택 카드
    *  v1.35: 첫 화면이 길어지지 않게 한 장을 160px쯤으로 줄였습니다 —
    *  큰 지표 상자 3개를 한 줄 메타 칩으로, 세로로 쌓인 두 버튼을 한 줄로.
-   *  알려 주던 정보(4주·연습 13개·20~30분·주 2~3회)는 그대로입니다. */
+   *  알려 주던 정보(4주·연습 13개·하루 15~25분·주 2~3회)는 그대로입니다. */
   function routineAskCard(state) {
     return '' +
       '<section class="card card--rtn-ask" data-region="routine" data-sig="' + U.esc(routineSig(state)) + '">' +
       '<div class="ask__head">' +
       '<span class="ask__eyebrow">' + UI.icon('spark') + '처음 시작하는 분께</span>' +
       '<h2 class="ask__t">초보자 4주 루틴, 같이 시작할까요?</h2>' +
-      '<p class="ask__s">라켓을 처음 잡아도 괜찮아요. 하루 20~30분이면 기본기를 하나씩 익힐 수 있어요.</p>' +
+      /* 2026-12-27 점심 점검 ③ — 상단 부제·주차 안내와 같은 시간 범위(하루 15~25분)로 맞춥니다 */
+      '<p class="ask__s">라켓을 처음 잡아도 괜찮아요. 하루 15~25분이면 기본기를 하나씩 익힐 수 있어요.</p>' +
       '<div class="ask__meta">' +
       '<span><b>4주</b> 과정</span><span>연습 <b>13개</b></span><span>주 <b>2~3회</b></span>' +
       '</div>' +
@@ -2824,10 +2825,19 @@
       '<ul class="rtn__list">' + items + '</ul>' +
       '</div>' +
       nextLine +
-      '<div class="rtn__foot">' +
-      '<p>' + U.esc(R.GUARD) + '</p>' +
-      '<button type="button" class="rtn__reset" data-act="routine-reset">체크 지우기</button></div>' +
+      '<div class="rtn__foot"><p>' + U.esc(R.GUARD) + '</p></div>' +
       '<p class="rtn__save">체크는 이 기기에 저장돼요 · 오늘은 한두 개만 해도 충분해요</p>' +
+      /* 2026-12-27 점심 점검 ③ — '체크 지우기'가 체크리스트 바로 아래에 그대로 드러나
+       * 실수로 누르기 쉬웠습니다. 체크한 항목이 있을 때만 '체크 관리' 접힌 영역 안에 두고,
+       * 누르면 확인창 + [되돌리기] 토스트까지 한 단계 더 거칩니다. */
+      (st.done
+        ? '<details class="rtn__manage" data-rtn-manage>' +
+          '<summary class="rtn__manage-sum"><span>체크 관리</span>' + UI.icon('arrow', 'rtn__manage-car') + '</summary>' +
+          '<div class="rtn__manage-body">' +
+          '<p>체크한 내용을 모두 지워요. 누르면 한 번 더 확인해요.</p>' +
+          '<button type="button" class="rtn__reset" data-act="routine-reset">' + UI.icon('trash') + '<span>체크 지우기</span></button>' +
+          '</div></details>'
+        : '') +
       '</div></details>' +
       '</section>';
   }

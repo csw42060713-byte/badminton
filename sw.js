@@ -1822,7 +1822,22 @@
  *      .dmroom__top flex-wrap · styles.css?v=20261227-2 · bm-v1.230.0 AI 2종 · bm-v1.229.0 Day 37 토스트·바이올렛 크레스트 109품목 · 이하 전부.
  *   ⑧ 버전: sw bm-v1.232.0 · app/push v1.232.0 · 3D REV 1.232.0 · styles.css?v=20261227-3(CSS 변경: .logrow__note · .logmemo) ·
  *      TWA 1.232.0(229) · ?nocache=232. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
-var VERSION = 'bm-v1.232.0';
+/* bm-v1.233.0 (2026-12-27 18:16 · 12/27 점심 동호인 사용성 점검 3건 반영 — preview-1227-1200)
+ *   ① 커뮤니티 내 글 안내 정리 — 카드마다 반복되던 '내 글엔 좋아요를 누를 수 없어요' 긴 문장을 거두고,
+ *      좋아요 수 옆의 작은 '내 글' 꼬리표(.post__minehint 칩)만 남김(안내는 aria-label · title 에 그대로 · role=img).
+ *      내 체육관 후기 하트 안내는 '좋아요 받으면 하트 +1 · 오늘 N/3'으로 줄이고, 하트 아이콘 옆에 겹치던 '❤️' 글자 제거
+ *      (전체 문장은 title · aria-label · gymHeartLine 의 full). 남의 후기 안내·좋아요 버튼은 그대로.
+ *   ② 종료된 게스트 모집 카드 구분 — 지난 모집(.vite--ended)은 점선 테두리 · 무채색 배경 · 차분한 제목, '종료' 배지(.pill--ended)는
+ *      뚜렷한 테두리, [단체방 열기]는 보조(ghost · 점선 vite__btn--ended) 단추, [명단 보기](vite__members)는 테두리 칩으로.
+ *      좁은 화면에서는 참여 인원 줄(.vite__row--cap)을 wrap. 진행 중 모집은 강조(primary) 그대로, 기능 유지.
+ *   ③ 초보자 4주 루틴 — 부제·시작 카드 시간을 '하루 15~25분'으로 통일(js/routine.js SUB · js/views/log.js routineAskCard,
+ *      주차별 pace 15·24·21·22분과 일치). [체크 지우기]는 체크한 항목이 있을 때만 접힌 '체크 관리'(details[data-rtn-manage]) 안으로
+ *      옮기고 확인창 · [되돌리기] 토스트는 그대로 둠.
+ *   ④ 보존: bm-v1.232.0 12/26 아침·점심 점검 6건 · bm-v1.231.0 코치 탭·1:1 채팅 상태 통일 · bm-v1.230.0 AI 2종 ·
+ *      bm-v1.229.0 Day 37 토스트·바이올렛 크레스트 109품목 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.233.0 · app/push v1.233.0 · 3D REV 1.233.0 · styles.css?v=20261227-4(CSS 변경: .react--mine · .post__minehint · .rtn__manage · .vite--ended) ·
+ *      TWA 1.233.0(230) · ?nocache=233. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
+var VERSION = 'bm-v1.233.0';
 var SHELL = [
   './',
   './index.html',

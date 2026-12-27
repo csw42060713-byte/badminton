@@ -1784,9 +1784,15 @@ input[type="date"] { min-height: 34px; width: auto; padding: 4px 9px; font-size:
 .react:active { transform: scale(0.92); }
 .react.is-on { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
 .react.is-on .ico { fill: color-mix(in srgb, var(--bad) 30%, transparent); }
-/* 2026-12-21 06:00 점검 ③ — 내 글 좋아요 자리(누를 수 없음)와 안내 */
-.react--mine { pointer-events: none; }
-.post__minehint { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: -0.1px; }
+/* 2026-12-21 06:00 점검 ③ — 내 글 좋아요 자리(누를 수 없음)와 안내
+ * 2026-12-27 점심 점검 ① — 카드마다 반복하던 긴 안내 문장은 접근성 이름(aria-label · title)으로 옮기고,
+ *  화면에는 좋아요 수 옆에 작은 '내 글' 꼬리표만 두어 피드를 깔끔하게 합니다. */
+.react--mine { pointer-events: none; opacity: 0.72; }
+.post__minehint {
+  padding: 1px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: -0.1px;
+}
 .replies { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
 .replies ul { display: grid; gap: 10px; }
 .replies__who { display: flex; align-items: baseline; gap: 6px; }
@@ -3158,14 +3164,38 @@ summary { display: list-item; }
 .rtn__next.is-done { background: color-mix(in srgb, var(--good) 10%, transparent); }
 .rtn__next.is-done .ico { color: var(--good); }
 
-.rtn__foot { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; }
-.rtn__foot p { flex: 1; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
-.rtn__reset {
-  flex: 0 0 auto; padding: 3px 2px; border: 0; background: none;
-  font-size: 11.5px; font-weight: 700; color: var(--muted);
-  text-decoration: underline; text-underline-offset: 3px;
-}
+.rtn__foot { margin-top: 12px; }
+.rtn__foot p { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
 .rtn__save { margin-top: 8px; font-size: 11px; color: var(--muted); }
+/* 2026-12-27 점심 점검 ③ — '체크 지우기'는 접힌 '체크 관리' 안으로 옮겨 실수로 누르지 않게
+ * 하고, 보조 버튼 모양으로 낮춰 둡니다(누르면 확인창 + [되돌리기] 토스트는 그대로). */
+.rtn__manage { margin-top: 10px; border-top: 1px dashed var(--line); }
+.rtn__manage-sum {
+  display: flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 2px;
+  font-size: 12px; font-weight: 800; color: var(--muted);
+  cursor: pointer; list-style: none;
+}
+.rtn__manage-sum::-webkit-details-marker { display: none; }
+.rtn__manage-sum::marker { content: ''; }
+.rtn__manage-car {
+  margin-left: auto; width: 14px; height: 14px; color: var(--muted);
+  transform: rotate(90deg); transition: transform 160ms ease;
+}
+.rtn__manage[open] .rtn__manage-car { transform: rotate(-90deg); }
+.rtn__manage-body {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 2px; padding: 10px 11px; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.rtn__manage-body p { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.rtn__reset {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 11px;
+  background: transparent; font-size: 12px; font-weight: 800; color: var(--text-2); white-space: nowrap;
+}
+.rtn__reset .ico { width: 13px; height: 13px; }
+.rtn__reset:active { transform: scale(0.97); border-color: color-mix(in srgb, var(--bad) 35%, transparent); color: var(--bad); }
 
 /* 2026-12-07 12시 점검 — 펼친 루틴에서 오늘 일지로 바로 건너가기 */
 .rtn__jump {
@@ -11463,13 +11493,38 @@ html, body {
 }
 .bgtier--next .bgt__p { font-size: 12px; }
 
-/* ② 지난 모집 — 종료 배지와 흐림 */
+/* ② 지난 모집 — 종료 배지와 카드 톤 다운
+ * 2026-12-27 점심 점검 ② — 카드 전체를 흐리게(opacity) 덮기만 해서 진행 중 모집과
+ * 구분이 약했습니다. 지난 모집은 점선 테두리 · 무채색 배경 · 차분한 제목으로 낮추고
+ * '종료' 배지를 뚜렷하게, 단추는 보조(ghost · 점선) 모양으로 바꿔 한눈에 끝난 글로 보이게 합니다. */
 .pill--ended {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--muted); font-weight: 800;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+  font-weight: 800;
 }
-.vite--ended { opacity: 0.62; }
-.vite--ended .vite__t b { color: var(--text-2); }
+.vite--ended {
+  border: 1px dashed color-mix(in srgb, var(--text) 28%, transparent);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.vite--ended .vite__t { color: var(--muted); }
+.vite--ended .vite__t .ico { opacity: 0.75; }
+.vite--ended .vite__t b {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--text-2);
+}
+.vite--ended .vite__row { color: var(--text-2); }
+.vite--ended .vite__row--fee { color: var(--muted); }
+.vite--ended .vite__row .ico { color: var(--muted); opacity: 0.8; }
+.vite--ended .vite__btn { opacity: 1; color: var(--text-2); }
+.vite--ended .vite__btn--ended { border-style: dashed; }
+.vite--ended .vite__btn--wait { opacity: 0.72; }
+.vite--ended .vite__members {
+  padding: 3px 8px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: transparent; color: var(--text-2);
+}
+/* 좁은 화면에서는 '참여 1/6명' 글자가 잘리지 않게 보조 단추만 아래 줄로 내립니다 */
+.vite--ended .vite__row--cap { flex-wrap: wrap; }
 
 /* ② ⚡ 번개 인원·급수 칩 — 줄바꿈 없이 한 줄에서 시작하고 넘치면 접힘 */
 .boltform__chips[data-boltcaps] .chip,

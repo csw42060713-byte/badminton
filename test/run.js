@@ -172,7 +172,8 @@ const files = [
   'test/ux1226-1600.test.js',
   'test/ux1224-1800.test.js',
   'test/ux1226-0600.test.js',
-  'test/ux1226-1200.test.js'
+  'test/ux1226-1200.test.js',
+  'test/ux1227-1200.test.js'
 ];
 
 const sandbox = {
