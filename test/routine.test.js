@@ -40,7 +40,7 @@
     eq(R.ALL_ITEMS.length, 13, '항목 13개');
     eq(R.TITLE, '초보자 배드민턴 4주 루틴', '프로그램 이름');
     includes(R.SUB, '주 2~3회', '주 2~3회');
-    includes(R.SUB, '20~30분', '하루 20~30분');
+    includes(R.SUB, '15~25분', '하루 15~25분');
     eq(R.WEEKS[0].name, '그립과 기본 자세', '1주차');
     eq(R.WEEKS[1].name, '제자리 기본 타구와 빈 스윙', '2주차');
     eq(R.WEEKS[2].name, '서브와 랠리 감각', '3주차');
@@ -79,7 +79,7 @@
     R.WEEKS.forEach(function (w) {
       var min = w.items.reduce(function (s, it) { return s + it.min; }, 0);
       ok(min >= 12 && min <= 30, w.no + '주차 ' + min + '분');
-      if (w.no > 1) ok(min >= 20, w.no + '주차는 20분 이상 (하루 20~30분 기준)');
+      if (w.no > 1) ok(min >= 20, w.no + '주차는 20분 이상 (하루 15~25분 기준)');
     });
     includes(R.WEEKS[1].pace, '2~3회', '2주차 주 2~3회');
     includes(R.GUARD, '통증', '무리하지 않기 안내');
@@ -338,7 +338,7 @@
     var app = fs.readFileSync(path.join(rootDir, 'app.js'), 'utf8');
     includes(index, 'js/routine.js', 'index.html 스크립트');
     includes(sw, "'./js/routine.js'", 'sw.js 캐시');
-    ok(/var VERSION = 'bm-v1.232.0'/.test(sw), 'sw.js');
-    includes(app, "version: 'v1.232.0'", 'app.js v1.17.0');
+    ok(/var VERSION = 'bm-v1.233.0'/.test(sw), 'sw.js');
+    includes(app, "version: 'v1.233.0'", 'app.js v1.17.0');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

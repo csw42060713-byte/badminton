@@ -311,11 +311,16 @@
       '<footer class="post__foot">' +
       /* 2026-12-21 06:00 점검 ③ — 내 글에 타인용 좋아요 버튼이 그대로 붙어
        * 셀프 좋아요 가능 여부가 헷갈리지 않도록, 내 글은 좋아요 수만 보여 주고
-       * 누를 수 없는 안내를 적습니다. 로그인 전(me 없음)에는 기존 버튼 그대로. */
+       * 누를 수 없는 안내를 적습니다. 로그인 전(me 없음)에는 기존 버튼 그대로.
+       * 2026-12-27 점심 점검 ① — 내 글마다 '내 글엔 좋아요를 누를 수 없어요' 긴 문장이
+       * 반복돼 피드가 답답하던 것을, 좋아요 수 옆의 작은 '내 글' 꼬리표로 줄이고
+       * 전체 안내는 접근성 이름(aria-label · title)에 그대로 남깁니다. */
       ((mine)
-        ? '<span class="react react--mine" data-like-mine="1" aria-label="내 글에는 좋아요를 누를 수 없어요">' +
+        ? '<span class="react react--mine" data-like-mine="1" role="img"' +
+          ' aria-label="좋아요 ' + p.likes + '개 · 내 글엔 좋아요를 누를 수 없어요"' +
+          ' title="내 글엔 좋아요를 누를 수 없어요">' +
           UI.icon('heart') + '<span data-like-count>' + p.likes + '</span></span>' +
-          '<span class="post__minehint">내 글엔 좋아요를 누를 수 없어요</span>'
+          '<span class="post__minehint" aria-hidden="true">내 글</span>'
         : '<button class="react' + (p.likedByMe ? ' is-on' : '') + '" data-like="' + U.esc(p.id) + '" aria-pressed="' + (p.likedByMe ? 'true' : 'false') + '">' +
           UI.icon('heart') + '<span data-like-count>' + p.likes + '</span></button>') +
       '<button class="react" data-toggle-reply="' + U.esc(p.id) + '">' + UI.icon('community') +
@@ -371,19 +376,27 @@
 
   /* bm-v1.99.0 — 후기 좋아요 하트 보상 한 줄
    *  · 내 후기: 지금까지 받은 수(오늘 N/3)를 보여 주고
-   *  · 남의 후기: ❤ 를 누르면 후기 주인에게 하트가 간다고 알려 줍니다. */
+   *  · 남의 후기: ❤ 를 누르면 후기 주인에게 하트가 간다고 알려 줍니다.
+   * 2026-12-27 점심 점검 ① — 하트 아이콘 옆에 '❤️' 글자가 겹쳐 하트가 두 번 보이던 것과
+   *  내 후기에 붙던 긴 문장을 줄입니다. 큰 안내 문장은 title · aria-label 에 그대로 둡니다. */
   function gymHeartLine(p, state) {
     var me = (state && state.me && state.me.key) || '';
     var mine = !!me && String(p.userKey || '') === String(me);
     var rl = state && state.data && state.data.hearts && state.data.hearts.reviewLike;
     /* 2026-12-21 06:00 점검 ③ — 내 후기는 내가 누르는 것이 아니라 다른 동호인이
      * 눌러 주는 것임을 분명히 적습니다(위 좋아요 자리도 누를 수 없는 표시로 바뀜). */
+    var full = mine
+      ? (rl
+        ? '다른 동호인에게 좋아요를 받으면 하트 +1 · 오늘 ' + rl.today + '/' + rl.perDay
+        : '다른 동호인에게 좋아요를 받으면 하트 +1 · 하루 3개까지')
+      : '누르면 이 후기 주인에게 하트 +1';
     var text = mine
       ? (rl
-        ? '❤️ 다른 동호인에게 좋아요를 받으면 하트 +1 · 오늘 ' + rl.today + '/' + rl.perDay
-        : '❤️ 다른 동호인에게 좋아요를 받으면 하트 +1 · 하루 3개까지')
-      : '❤️ 누르면 이 후기 주인에게 하트 +1';
-    return '<p class="gymreview__hb">' + UI.icon('heart') + '<span>' + U.esc(text) + '</span></p>';
+        ? '좋아요 받으면 하트 +1 · 오늘 ' + rl.today + '/' + rl.perDay
+        : '좋아요 받으면 하트 +1 · 하루 3개까지')
+      : '누르면 이 후기 주인에게 하트 +1';
+    return '<p class="gymreview__hb" title="' + U.esc(full) + '" aria-label="' + U.esc(full) + '">' +
+      UI.icon('heart') + '<span aria-hidden="true">' + U.esc(text) + '</span></p>';
   }
 
   /* 글 본문 — 후기 카드가 같은 내용을 보여 주므로, 저장할 때 본문 앞에 붙여 둔
@@ -472,14 +485,19 @@
     var id = U.esc(p.id);
     var who = U.esc(p.nick || '글쓴이');
     var dot = joined ? '<i class="vite__dot" aria-hidden="true"></i>' : '';
+    /* 2026-12-27 점심 점검 ② — 지난 모집의 [단체방 열기]는 진행 중 모집의 강조 버튼(primary)
+     * 대신 보조 버튼(ghost · 점선 테두리)으로 두어 끝난 글임을 한눈에 구분합니다.
+     * 단체방을 여는 기능 자체는 그대로라 지난 모집의 단체방도 계속 볼 수 있어요. */
+    var past = !!st.ended && !st.closed;
     if (mine || myGuest === D.GUEST.accept) {
-      return '<button type="button" class="btn btn--primary btn--sm vite__btn" data-vite-group="' + id + '" data-vite-go="room"' +
-        ' aria-label="' + who + '님 글의 ' + U.esc(D.MEET.roomLabel) + ' 열기">' +
+      return '<button type="button" class="btn ' + (past ? 'btn--ghost vite__btn--ended' : 'btn--primary') + ' btn--sm vite__btn" data-vite-group="' + id + '" data-vite-go="room"' +
+        ' aria-label="' + who + '님 글의 ' + U.esc(D.MEET.roomLabel) + ' 열기"' +
+        (past ? ' title="지난 모집이에요 · 단체방은 계속 볼 수 있어요"' : '') + '>' +
         UI.icon('users') + '<span>' + U.esc(D.MEET.openLabel) + '</span>' + dot + '</button>';
     }
     /* 2026-12-11 12:00 점검 — 이미 지난 일시의 모집은 누를 수 없는 '종료'로 둡니다 */
     if (st.ended && !st.closed) {
-      return '<button type="button" class="btn btn--ghost btn--sm vite__btn vite__btn--wait" data-vite-group="' + id + '"' +
+      return '<button type="button" class="btn btn--ghost btn--sm vite__btn vite__btn--wait vite__btn--ended" data-vite-group="' + id + '"' +
         ' data-vite-go="ended" disabled aria-disabled="true" title="일시가 지난 모집이에요 · 참여 신청을 받지 않아요">' +
         UI.icon('clock') + '<span>' + U.esc(D.MEET.endedLabel) + '</span></button>';
     }
