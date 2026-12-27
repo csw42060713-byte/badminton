@@ -716,6 +716,9 @@
     if (painting) return;
     if (state.ui.tab !== currentTab) {
       if (booting) return;    /* 진입 중에는 아래 enterApp 의 mountView 가 한 번만 그립니다 */
+      /* 2026-12-26 점심 점검 ③ — 탭을 옮기면 이전 탭의 일회성 토스트(#toast · role=status)가
+       * 새 화면 아래에 그대로 남지 않게 지웁니다. (탭을 바꾼 뒤 새로 띄우는 안내는 그대로 보입니다) */
+      if (typeof UI !== 'undefined' && UI.toastClear) UI.toastClear();
       mountView(state.ui.tab);
       if (location.hash !== '#/' + state.ui.tab) {
         /* bm-v1.204.0 — OAuth 해시는 덮어쓰지 않고, 겹침 기록(bmOverlay)은 그대로 보존 */
@@ -1464,7 +1467,7 @@
   /* bm-v1.82.0 — 내 상태(매칭 ON/휴식 중)를 바꾼 화면이 헤더 배지를 바로 다시 그리게 */
   function paintChromeNow() { if (store && store.state && !gated) paintChrome(store.state); }
 
-  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.231.0' };
+  BM.app = { boot: boot, repaint: repaint, paintChrome: paintChromeNow, TABS: TABS, ctx: ctx, onRewardAdResult: onRewardAdResult, pendingRewardAd: null, signOut: signOut, netBarText: netBarText, version: 'v1.232.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

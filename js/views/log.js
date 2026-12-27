@@ -745,10 +745,25 @@
       return todayWeak.some(function (t) { return t && title.indexOf(t) >= 0; }) &&
         why.some(function (w) { return todayWeak.some(function (t) { return t && w.indexOf(t) >= 0 && w.indexOf('약점') >= 0; }); });
     }
-    if (cards.length && cards.some(function (c) { return whyTodayPain(c) || todayWeakCard(c); })) {
+    /* 2026-12-26 06:00 점검 — 메모 키워드로 매칭된 신규 AI 카드(발바닥·족저근막 보호, 복식 로테이션)는
+     * '자세히 보기' 목록 상단에 서게 합니다. 오늘 통증 안전 카드(1) 바로 뒤, 오늘 고른 약점 카드보다 앞(2). */
+    function noteGuardCard(c) {
+      if (!c || (c.name !== '족저근막' && c.name !== '복식 로테이션')) return false;
+      var g = c.guide || {};
+      if (!g.on || g.level === 'prevent' || g.level === 'base') return false;
+      return (g.why || []).some(function (w) { return String(w).indexOf('메모 ') === 0; });
+    }
+    function frontRank(c) {
+      if (c.name === '하체 드릴 쉼') return 0;
+      if (whyTodayPain(c)) return 1;
+      if (noteGuardCard(c)) return 2;
+      return 3; /* 오늘 고른 약점 카드 */
+    }
+    if (cards.length && (cards.some(function (c) { return whyTodayPain(c) || todayWeakCard(c); }) ||
+        cards.some(function (c) { return noteGuardCard(c); }))) {
       var frontCards = [], restCards = [];
       cards.forEach(function (c) {
-        if (c.name === '하체 드릴 쉼' || whyTodayPain(c) || todayWeakCard(c)) frontCards.push(c);
+        if (c.name === '하체 드릴 쉼' || whyTodayPain(c) || todayWeakCard(c) || noteGuardCard(c)) frontCards.push(c);
         else restCards.push(c);
       });
       /* 오늘 약점 이름이 제목인 카드가 여러 장이면 오늘 약점을 더 많이 담은 제목(드롭·클리어 위장)을 먼저 */
@@ -760,10 +775,9 @@
         return n;
       }
       frontCards.sort(function (a, b) {
-        var ra = a.name === '하체 드릴 쉼' ? 0 : (whyTodayPain(a) ? 1 : 2);
-        var rb = b.name === '하체 드릴 쉼' ? 0 : (whyTodayPain(b) ? 1 : 2);
+        var ra = frontRank(a), rb = frontRank(b);
         if (ra !== rb) return ra - rb;
-        if (ra === 2) return weakTitleHits(b) - weakTitleHits(a);
+        if (ra === 3) return weakTitleHits(b) - weakTitleHits(a);
         return 0;
       });
       cards = frontCards.concat(restCards);
@@ -2854,6 +2868,8 @@
     var meta = D.logMeta(r);
     var sub = [meta.partner ? '함께 ' + meta.partner : '', meta.rival ? 'vs ' + meta.rival : '', tagTxt, doneTxt].filter(Boolean).join(' · ');
     var proTxt = D.proLine(D.proOf(r), 2);
+    /* 2026-12-26 06:00 점검 — 일지 메모는 text 칸에 저장됩니다. 목록에서도 한 줄로 보여 줍니다. */
+    var noteTxt = String(r.text || r.note || '').replace(/\s+/g, ' ').trim();
     /* 선수 7대 훈련에서 적은 내용을 최근 기록에서도 한 줄로 (bm-v1.40.0)
      *  2026-12-08 저녁 점검: 선수 모드가 꺼진 일반 동호인 화면에도 "7대 훈련 스트록"처럼
      *  선수용 이름표가 그대로 나왔습니다. 동호인에게는 '완료 훈련'으로 보여 줍니다. */
@@ -2862,6 +2878,8 @@
       '<div class="logrow__date"><strong>' + U.shortDay(r.date) + '</strong><span>' + U.relDay(r.date) + '</span></div>' +
       '<div class="logrow__mid"><p class="logrow__title">' + (r.cond != null ? '컨디션 ' + r.cond : '훈련') +
       (r.minutes ? ' · ' + r.minutes + '분' : '') + '</p>' +
+      /* 2026-12-26 06:00 점검 — 저장한 메모 한 줄을 '최근 기록'에서도 한 줄 미리보기로 보여 줍니다. */
+      (noteTxt ? '<p class="logrow__note" data-log-note><span>메모</span> ' + U.esc(noteTxt) + '</p>' : '') +
       (sub ? '<p class="logrow__sub">' + U.esc(sub) + '</p>' : '') +
       /* 선수 7대 훈련에서 적은 내용을 최근 기록에서도 한 줄로 (bm-v1.40.0) */
       (proTxt ? '<p class="logrow__pro"><span>' + U.esc(proName) + '</span> ' + U.esc(proTxt) + '</p>' : '') +
@@ -4968,9 +4986,12 @@
       .map(function (it) {
         return '<li><b>' + U.esc(it.name) + '</b>' + (pro[it.name] ? ' — ' + U.esc(pro[it.name]) : '') + '</li>';
       }).join('');
+    /* 2026-12-26 06:00 점검 — 상세 창에도 저장한 메모를 보여 줘 나중에 왜 그날 처방이 바뀌었는지 알 수 있게 합니다. */
+    var memo = String(rec.text || rec.note || '').trim();
     return '<dl class="kv">' + rows.map(function (r) {
       return '<dt>' + U.esc(r[0]) + '</dt><dd>' + U.esc(r[1]) + '</dd>';
     }).join('') + '</dl>' +
+      (memo ? '<div class="logmemo" data-log-memo><b>메모</b><p>' + U.esc(memo) + '</p></div>' : '') +
       /* 선수 7대 훈련 상세 — 어떤 걸 했는지 (bm-v1.40.0)
        *  · 2026-12-08 — 동호인 모드에서는 '완료 훈련'으로 적습니다(최근 기록과 같은 이름표). */
       (proRows ? '<h3 class="sec-title">' + (proOn(state) ? '선수 7대 훈련' : '완료 훈련') + '</h3><ul class="bullets prodetail">' + proRows + '</ul>' : '') +

@@ -11261,6 +11261,58 @@
     return out;
   }
 
+  /* ---------- 족저근막 가드 날의 추천 드릴·처방 충돌 정리 (2026-12-26 06:00 점검) ----------
+   * 카드엔 "점프 스매시·깊은 런지·연속 스플릿 스텝 제외"라고 해 두고, 위 '추천 드릴'엔
+   * '스매시 임팩트 반복'·'육각 풋워크', '저장된 처방'엔 '점프 착지 5회'·'점프 최고점 스매시'가
+   * 그대로 남았습니다. 족저근막 가드(pain·acute·저컨디션 light)가 켜진 날은 그 동작이 들어간
+   * 드릴을 빼고 마사지볼·가벼운 단족근·스트레칭으로 바꿉니다. */
+  var PLANTAR_GUARD_LOAD = ['점프', '스매시', '런지', '스플릿', '풋워크', '착지', '섀도', '사다리', '전후 스텝'];
+  var PLANTAR_SAFE_DRILLS = [
+    { name: '마사지볼 이완 — 발바닥 30초 × 2회', sets: '30초 × 2', point: '통증 3/10 이하로만',
+      method: '마사지볼을 발바닥에 두고 체중을 실어 앞뒤로 천천히 굴리며 풉니다. 통증이 3/10을 넘으면 그 자리에서 멈추세요.' },
+    { name: '가벼운 단족근(Short Foot) — 앉아서 발 아치 들기', sets: '5초 × 8회 × 2세트', point: '발가락은 구부리지 말고 아치만',
+      method: '의자에 앉아 발가락을 구부리지 말고 발바닥 아치를 살짝 들어 올려 5초 버티기 8회 × 2세트. 통증이 3/10을 넘으면 멈추세요.' },
+    { name: '종아리·발바닥 스트레칭 20초 × 좌우 2회', sets: '20초 × 좌우 2회', point: '아프지 않은 범위까지',
+      method: '벽에 손을 대고 종아리와 발바닥을 부드럽게 늘립니다. 붓기·보행 파행이 있으면 멈추고 진료를 먼저 받으세요.' }
+  ];
+  var PLANTAR_SAFE_WARMUP = [
+    '발바닥 준비 — 마사지볼 발바닥 30초 × 2회 + 벽 짚고 종아리 스트레칭 20초 × 좌우 2회',
+    '제자리 발목 돌리기 10회씩 + 팔·어깨 돌리기(앞뒤 10회씩)'
+  ];
+  function plantarGuardActive(guide) {
+    return !!(guide && guide.on && guide.guarded && guide.level !== 'prevent');
+  }
+  function plantarGuardDrills(drills, level) {
+    var list = (drills || []).slice();
+    var out = { drills: [], swapped: [], note: '' };
+    var pool = PLANTAR_SAFE_DRILLS.map(function (d) {
+      return { name: d.name, level: level || LEVEL_FALLBACK, method: d.method, sets: d.sets, point: d.point };
+    });
+    var pi = 0;
+    list.forEach(function (d) {
+      if (drillLoadHit(d, PLANTAR_GUARD_LOAD)) {
+        out.swapped.push(d.name);
+        if (pool[pi]) out.drills.push(pool[pi++]);
+      } else {
+        out.drills.push(d);
+      }
+    });
+    while (out.drills.length < list.length && pool[pi]) out.drills.push(pool[pi++]);
+    if (out.swapped.length) {
+      out.note = '족저근막 가드 — 점프 스매시·깊은 런지·연속 스플릿 스텝에 부담이 큰 드릴 ' + out.swapped.length +
+        '개를 빼고, 마사지볼·가벼운 단족근·스트레칭으로 바꿨어요.';
+    }
+    return out;
+  }
+  /* 저장된 처방(회복·웜업)에서 금지 동작을 그대로 권하는 줄을 걸러 냅니다.
+   * "…는 제외·빼고·대신·중단"처럼 빼라는 안내 문장은 남깁니다. */
+  var PLANTAR_CARE_BAN = /점프\s*착지|점프\s*스매시|점프\s*최고점|스매시\s*임팩트|연속\s*스매시|전위\s*런지|깊은\s*(?:전위\s*)?런지|런지\s*워크|스플릿\s*스텝|스플릿스텝|스플릿\s*타이밍|육각\s*풋워크|풋워크|섀도\s*배드민턴|전후\s*스텝|스텝\s*사다리/;
+  function plantarCareConflict(line) {
+    var s = String(line || '');
+    if (!PLANTAR_CARE_BAN.test(s)) return false;
+    return !/제외|빼고|대신|중단|쉬세요|쉬고|하지 않|멈추|말기|줄이/.test(s);
+  }
+
   /* ---------- 실전 감각연습 + 오후 보강 웨이트 (bm-v1.68.0) ----------
    * 체전 1등 선수 현장에서 하던 하루를 그대로 옮겼습니다(사용자 제보·승인 2026-11-24).
    *   오전 코트: 몸풀기(양쪽 약 5분) → 2대1 감각연습 30분 → 뒷코트 감각연습 10분 = 약 45~50분
@@ -13069,13 +13121,16 @@
     if (dropShotDisguise.on && dropShotDisguise.level !== 'base') {
       pinAt(DROP_SHOT_DISGUISE.title, dropShotDisguise.guarded ? 2 : 3);
     }
-    /* 족저근막 — 급성은 0번(안전), 통증·저컨디션 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
+    /* 족저근막 — 급성은 0번(안전), 통증·저컨디션 가드는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음).
+     * 2026-12-26 06:00 점검 — 메모 키워드로 매칭된 가드 카드는 요약 배지 상단에 서게 1번으로 올립니다. */
     if (plantarFascia.on && plantarFascia.level !== 'prevent') {
-      pinAt(PLANTAR_FASCIA_LOAD.title, plantarFascia.level === 'acute' ? 0 : (plantarFascia.guarded ? 2 : 3));
+      pinAt(PLANTAR_FASCIA_LOAD.title, plantarFascia.level === 'acute' ? 0
+        : (noteWhyHit(plantarFascia) ? 1 : (plantarFascia.guarded ? 2 : 3)));
     }
-    /* 복식 로테이션 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음) */
+    /* 복식 로테이션 — 약점·메모·훈련계획은 3번, 가드(통증·저컨디션)는 2번 (base 기본 카드 없음).
+     * 메모 키워드로 매칭된 가드 카드는 2026-12-26 06:00 점검에 따라 1번으로 올립니다. */
     if (doublesRotation.on && doublesRotation.level !== 'base') {
-      pinAt(DOUBLES_ROTATION_SHIFT.title, doublesRotation.guarded ? 2 : 3);
+      pinAt(DOUBLES_ROTATION_SHIFT.title, noteWhyHit(doublesRotation) ? 1 : (doublesRotation.guarded ? 2 : 3));
     }
     /* 허리·코어 — 급성은 0번(안전), 통증·저컨디션·부하 주의는 2번, 상세·키워드는 3번 (prevent 기본 카드 없음) */
     if (lumbarCore.on && lumbarCore.level !== 'prevent') {
@@ -13091,6 +13146,9 @@
         (landing.level === 'pain' || landing.level === 'past') ? 0 : (landing.level === 'hard' ? 2 : 3));
     }
     if (smashPoint.on) pinAt('스매시 타점·점프 힘', (smashPoint.level === 'note' || hasWeakWord(todayWeak, SMASH_POINT.weakWords)) ? 3 : 4);
+    function noteWhyHit(guide) {
+      return ((guide && guide.why) || []).some(function (w) { return String(w).indexOf('메모 ') === 0; });
+    }
     var insRank = function (it) {
       var l = String(it.label || '');
       if (pin[l] != null) return pin[l];
@@ -13107,6 +13165,15 @@
       return 3;
     };
     var topIns = insights.slice(0, 6);
+    /* 2026-12-26 06:00 점검 — 메모 키워드로 매칭된 족저근막·복식 로테이션 카드는 자리(rank>=4 빈칸)가
+     * 없어도 자기보다 낮은 순위 자리와 바꿔 요약 배지 상단에 서게 합니다. */
+    var noteGuardBoost = {};
+    if (plantarFascia.on && plantarFascia.level !== 'prevent' && noteWhyHit(plantarFascia)) {
+      noteGuardBoost[PLANTAR_FASCIA_LOAD.title] = true;
+    }
+    if (doublesRotation.on && doublesRotation.level !== 'base' && noteWhyHit(doublesRotation)) {
+      noteGuardBoost[DOUBLES_ROTATION_SHIFT.title] = true;
+    }
     /* 2026-12-18 18:00 점검 — 밀려난 후보가 여럿일 때 순위(r)가 높은(숫자가 작은) 후보부터
      *   자리를 잡게 합니다. 예전에는 뒤에 붙은 순서대로라 낮은 순위 후보가 빈 자리를 먼저 차지해
      *   오늘 통증(백핸드 엘보)·오늘 고른 약점(드라이브 전환) 카드가 한 장만 들어오고 잘렸습니다. */
@@ -13136,9 +13203,11 @@
         for (var fi = topIns.length - 1; fi >= 0; fi--) {
           if (insRank(topIns[fi]) >= 4) { spot = fi; break; }
         }
-        if (spot < 0 && todayDirect[cand.it.label]) {
+        if (spot < 0 && (todayDirect[cand.it.label] || noteGuardBoost[cand.it.label])) {
           /* 빈 자리가 없으면 자기보다 순위가 낮은 자리 중 위계가 가장 낮은 곳과 바꿉니다.
-           * r=3으로 묶인 카드(오늘 고른 약점·메모)는 건드리지 않습니다. */
+           * r=3으로 묶인 카드(오늘 고른 약점·메모)는 건드리지 않습니다.
+           * 2026-12-26 06:00 점검 — 메모 키워드로 켜진 족저근막·복식 로테이션 카드(noteGuardBoost)도
+           * 같은 방식으로 빈 자리가 없을 때 아래 순위 자리와 바꿔 요약 배지 상단에 서게 합니다. */
           var worst = -1;
           for (var fj = 0; fj < topIns.length; fj++) {
             var sr2 = insRank(topIns[fj]);
@@ -13171,6 +13240,11 @@
      * — 위에서 "무릎 쉬기"라고 해 놓고 아래에서 육각 풋워크를 권하던 모순 제거 */
     var drillSwap = painSafeDrills(drills, painToday, level);
     drills = drillSwap.drills;
+    /* 2026-12-26 06:00 점검 — 족저근막 가드(pain·acute·저컨디션 light) 날은 카드에 적은 대로
+     * 점프 스매시·깊은 런지·연속 스플릿 스텝 부담 드릴을 빼고 마사지볼·가벼운 단족근·스트레칭으로 바꿉니다. */
+    var plantarGuard = plantarGuardActive(plantarFascia);
+    var plantarSwap = plantarGuard ? plantarGuardDrills(drills, level) : { drills: drills, swapped: [], note: '' };
+    drills = plantarSwap.drills;
     /* 피로가 쌓인 날의 점프·연속 스매시 드릴 → 네트 앞·낮은 스텝 드릴로 교체 (bm-v1.83.0)
      * 통증으로 이미 통째로 바뀐 날은 바꿀 것이 없어 그대로 둡니다. */
     var jumpSwap = jump.on ? jumpSafeDrills(drills, level) : { drills: drills, swapped: [], note: '' };
@@ -13230,7 +13304,7 @@
     }
     /* 스매시 타점·점프 힘 (bm-v1.144.0) — 회복 처방에 '타점 되찾기' 한 줄.
      * 오늘 직접 적은 기술 문제라 어깨 브레이크 안내보다 앞에 두어, 통증 날 6줄이 차도 남습니다. */
-    if (smashPoint.on && !careTodayOff(smashPoint)) {
+    if (smashPoint.on && !careTodayOff(smashPoint) && !plantarGuard) {
       care.rehab = U.uniq(care.rehab.concat([smashPoint.drillLine])).slice(0, 6);
     }
     /* 어깨 브레이크 (bm-v1.143.0) — 스트레칭 처방에는 세 동작, 회복 처방에는 그날 강도 안내.
@@ -13252,12 +13326,12 @@
      * 기존 여섯 줄(멈춤 기준·부위별 관리·강도 안내)을 밀어내지 않게, 자리가 있을 때만 한 줄 더합니다.
      * 처방 내용은 카드(일지 화면)가 그대로 보여 주고, 통증·부하가 겹쳐 자리가 없으면 카드만 남깁니다. */
     var careAdd = [];
-    if (landing.on && !landing.paused && !careTodayOff(landing)) careAdd.push(landing.rehabLine);
+    if (landing.on && !landing.paused && !careTodayOff(landing) && !plantarGuard) careAdd.push(landing.rehabLine);
     if (serveReturn.on && !serveReturn.paused && !careTodayOff(serveReturn)) careAdd.push(serveReturn.rehabLine);
     if (deception.on && !careTodayOff(deception)) careAdd.push(deception.rehabLine);
     if (backhand.on && !careTodayOff(backhand)) careAdd.push(backhand.rehabLine);
-    if (splitStep.on && !splitStep.paused && !careTodayOff(splitStep)) careAdd.push(splitStep.rehabLine);
-    if (lunge.on && !lunge.paused && !careTodayOff(lunge)) careAdd.push(lunge.rehabLine);
+    if (splitStep.on && !splitStep.paused && !careTodayOff(splitStep) && !plantarGuard) careAdd.push(splitStep.rehabLine);
+    if (lunge.on && !lunge.paused && !careTodayOff(lunge) && !plantarGuard) careAdd.push(lunge.rehabLine);
     if (interval.on && !interval.paused && !careTodayOff(interval)) careAdd.push(interval.rehabLine);
     if (rotation.on && !rotation.paused && !careTodayOff(rotation)) careAdd.push(rotation.rehabLine);
     if (netGrip.on && !careTodayOff(netGrip)) careAdd.push(netGrip.rehabLine);
@@ -13312,6 +13386,17 @@
         : [mental.mentalLine].concat(care.mental)).slice(0, 3);
     }
     care.mental = U.uniq(care.mental).slice(0, 3);
+    /* 2026-12-26 06:00 점검 — 족저근막 가드 날 '저장된 처방'에서 금지 동작을 그대로 권하는 줄
+     * (점프 착지 5회·점프 최고점 스매시·런지·스플릿 등)을 거르고, 발바닥·종아리 준비로 바꿉니다. */
+    if (plantarGuard) {
+      care.rehab = care.rehab.filter(function (s) { return !plantarCareConflict(s); });
+      care.stretch = care.stretch.filter(function (s) { return !plantarCareConflict(s); });
+      care.warmup = care.warmup.filter(function (s) { return !plantarCareConflict(s); });
+      PLANTAR_SAFE_WARMUP.forEach(function (s) { if (care.warmup.indexOf(s) < 0) care.warmup.push(s); });
+      if (plantarFascia.rehabLine && care.rehab.indexOf(plantarFascia.rehabLine) < 0) {
+        care.rehab = U.uniq([plantarFascia.rehabLine].concat(care.rehab)).slice(0, 6);
+      }
+    }
 
     /* ---------- 다음 목표 + 이번 주 루틴 ---------- */
     var focus = weakSkills[0] + ' 정확도 1개';
@@ -13388,8 +13473,8 @@
       load: load,
       drills: {
         drills: drills,
-        note: [drillSwap.note || '', jumpSwap.note || '', restSwap.note || ''].filter(Boolean).join(' '),
-        swapped: (drillSwap.swapped || []).concat(jumpSwap.swapped || []).slice(),
+        note: [drillSwap.note || '', plantarSwap.note || '', jumpSwap.note || '', restSwap.note || ''].filter(Boolean).join(' '),
+        swapped: (drillSwap.swapped || []).concat(plantarSwap.swapped || [], jumpSwap.swapped || []).slice(),
         jumpSwapped: (jumpSwap.swapped || []).slice(),
         areas: painList.slice(),
         /* bm-v1.135.0 — 'pain'(다리를 쓰지 않는 상체·스트레칭·회복) · 'rest'(회복 우선) · ''(평소) */
@@ -13597,6 +13682,8 @@
     matchDay: matchDay, MATCH_DAY: MATCH_DAY,
     paceGuide: paceGuide, SELF_PACE: SELF_PACE, PAIN_RULE: PAIN_RULE,
     painSafeDrills: painSafeDrills, PAIN_SAFE_DRILLS: PAIN_SAFE_DRILLS, PAIN_LOAD_WORDS: PAIN_LOAD_WORDS,
+    plantarGuardActive: plantarGuardActive, plantarGuardDrills: plantarGuardDrills, plantarCareConflict: plantarCareConflict,
+    PLANTAR_GUARD_LOAD: PLANTAR_GUARD_LOAD, PLANTAR_SAFE_DRILLS: PLANTAR_SAFE_DRILLS, PLANTAR_SAFE_WARMUP: PLANTAR_SAFE_WARMUP,
     disciplineKey: disciplineKey, PREVENT: PREVENT, LOAD_GUIDE: LOAD_GUIDE,
     /* 논문 기준값 — 화면 문구와 같은 숫자 */
     SPLIT_STEP: SPLIT_STEP, DOUBLES_SERVE: DOUBLES_SERVE, DOUBLES_RECEIVE: DOUBLES_RECEIVE,
