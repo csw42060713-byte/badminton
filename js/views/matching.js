@@ -281,13 +281,19 @@
    *  어디서나 공통 라벨의 '휴식 중' 하나만 쓰고, 왜 목록에 남았는지는 title(이유)로만 덧붙입니다.
    * 2026-12-19 12:00 점검 ③ — '오래전'인데도 왜 목록에 있는지 배지 옆에 이유를 붙입니다
    *  (친구는 이미 '친구' 배지가 있고, 1:1 대화 중·요청 중만 덧붙입니다). */
-  function keepTag(state, p) {
+  function keepTag(state, p, opts) {
     if (!state || !p) return '';
     var idx = state.data && state.data.idx;
     var fs = (idx && D.friendState) ? D.friendState(idx, meKey(state), p.userKey) : null;
     if (fs && fs.state === 'friends') return '';        /* '친구' 배지가 이미 이유를 말합니다 */
     var st = statusOf(state, p);
-    if (st.canChat || st.room) return '<span class="pill pill--keep" title="1:1 대화 중인 상대라 활동이 오래돼도 함께 보여요">대화 중</span>';
+    /* 2026-12-27 18:00 점검 ③ — 기본 추천 '친구 · 대화 중인 분' 묶음 안에서는 구역 제목이
+     *  이미 대화 중인 분이라고 알려 주므로 카드에 '대화 중' 배지를 겹쳐 붙이지 않습니다.
+     *  (받은 요청·요청 중은 제목에 없는 내용이라 그대로 둡니다) */
+    if (st.canChat || st.room) {
+      if (opts && opts.keptGroup) return '';
+      return '<span class="pill pill--keep" title="1:1 대화 중인 상대라 활동이 오래돼도 함께 보여요">대화 중</span>';
+    }
     if (st.incoming) return '<span class="pill pill--keep" title="받은 매칭 요청이 있어 활동이 오래돼도 함께 보여요">받은 요청</span>';
     if (st.mine && st.mine.status && st.mine.status !== '거절' && st.mine.status !== '취소') {
       return '<span class="pill pill--keep" title="보낸 매칭 요청이 있어 활동이 오래돼도 함께 보여요">요청 중</span>';
@@ -295,26 +301,27 @@
     return '';
   }
 
-  function restBadge(state, p) {
+  function restBadge(state, p, opts) {
     if (!D.isInactiveProfile(p)) return '';
     /* 2026-12-21 06:00 점검 ② — '전체 선수 보기'에서도 이미 대화 중인 상대는
      * '휴식 중'만 남기지 않고 '대화 중' 이유 배지를 함께 붙여, 기본 추천 화면과
      * 같은 기준으로 대화 중인 상대를 알아볼 수 있게 합니다.
      * 2026-12-23 저녁 점검 ① — 배지 글자·클래스는 어느 목록에서나 하나로 통일합니다.
-     * 기본 추천에 남은 친구·대화 중인 분만 말풍선(title)으로 이유를 알려 줍니다. */
+     * 기본 추천에 남은 친구·대화 중인 분만 말풍선(title)으로 이유를 알려 줍니다.
+     * 2026-12-27 18:00 점검 ③ — 묶음 제목과 겹치는 '대화 중' 배지는 묶음 안 카드에서 뺍니다(opts.keptGroup). */
     var keptReason = !showsResting(state);
     var title = keptReason ? LB.quietTitle(D.INACTIVE_HIDE_DAYS) : LB.restTitle(D.INACTIVE_HIDE_DAYS);
-    return '<span class="pill pill--rest" title="' + U.esc(title) + '">' + LB.status.rest + '</span>' + keepTag(state, p);
+    return '<span class="pill pill--rest" title="' + U.esc(title) + '">' + LB.status.rest + '</span>' + keepTag(state, p, opts);
   }
 
-  function playerCard(p, state) {
+  function playerCard(p, state, opts) {
     var st = statusOf(state, p);
     var mp = myProfile(state);
     var scored = D.matchScore(mp, p, mp);
     var key = U.esc(p.userKey);
     var meta = metaHtml(p);
     var quiet = D.isInactiveProfile(p);
-    var restBadgeHtml = restBadge(state, p);
+    var restBadgeHtml = restBadge(state, p, opts);
     var spec = [p.availability, p.experience].filter(Boolean).join(' · ');
 
     var action;
@@ -475,7 +482,9 @@
     if (groups.kept.length) {
       cards += '<p class="pcardgroup" data-rec-group="kept"><b>' + U.esc(LB.keptTitle) + '</b>' +
         '<span>' + U.esc(LB.keptSub) + '</span></p>' +
-        groups.kept.map(function (p) { return playerCard(p, state); }).join('');
+        /* 2026-12-27 18:00 점검 ③ — 묶음 제목이 이미 '친구 · 대화 중인 분'이라
+         * 카드의 '대화 중' 배지는 겹치지 않게 뺍니다(휴식 중 배지는 유지). */
+        groups.kept.map(function (p) { return playerCard(p, state, { keptGroup: true }); }).join('');
     }
     return recommendBar(state, list.length) + inactiveNote(state, groups) +
       '<div class="pcards pcards--rec">' + cards + '</div>' +
@@ -492,7 +501,11 @@
   function inactiveNote(state, rec) {
     var hidden = D.inactiveHiddenCount(matchedPlayers(state), state.data.idx, meKey(state));
     var days = D.INACTIVE_HIDE_DAYS;
-    /* 친구·대화 중인 분은 대화가 끼지 않게 계속 보여 주므로, 안내도 그 예외까지 적습니다 */
+    var hasKept = !!(rec && rec.kept && rec.kept.length);
+    /* 친구·대화 중인 분은 대화가 끼지 않게 계속 보여 주므로, 안내도 그 예외까지 적습니다
+     * 2026-12-27 18:00 점검 ③ — 바로 아래 '친구 · 대화 중인 분' 구역 제목·설명이 같은 말을
+     *  해 주므로, 묶음이 보이는 화면에서는 상단 안내에서 그 문장을 덜어 반복을 줄입니다.
+     *  (묶음이 없을 때는 예전처럼 상단 안내에 함께 적습니다) */
     if (showsResting(state)) {
       return '<p class="resultbar__quiet" data-rest-note>전체 선수를 보여 드려요' +
         (hidden ? ' · 오래 쉬고 있는 <b>' + hidden + '명</b>은 이름 옆에 <b>' + LB.status.rest + '</b> 표시가 붙어요' : '') +
@@ -500,11 +513,10 @@
     }
     if (rec && groupsAllKept(rec)) {
       return '<p class="resultbar__quiet" data-rec-note="kept">최근 ' + days + '일 안에 새로 활동한 추천 선수는 없어요' +
-        ' · ' + U.esc(LB.keptNote) +
         (hidden ? ' · ' + U.esc(LB.keptHidden(hidden)) : '') + '</p>';
     }
     return '<p class="resultbar__quiet">' + U.esc(LB.recentOnly(days)) +
-      ' · ' + U.esc(LB.keptNote) +
+      (hasKept ? '' : ' · ' + U.esc(LB.keptNote)) +
       (hidden ? ' · ' + U.esc(LB.keptHidden(hidden)) : '') + '</p>';
   }
 
@@ -868,6 +880,8 @@
     var me = meKey(state);
     return '<ul class="roomlist">' + rooms.map(function (r) {
       var group = r.kind === 'group';
+      /* 2026-12-27 18:00 점검 ① — 일시가 지난 모집의 단체방은 '종료' 배지·무채색 톤, 안내 문구로 구분 */
+      var endedGroup = !!(group && r.ended);
       var rp = group ? null : personOf(state, r.other);
       /* 2026-12-07 저녁 점검 — 어떤 대화에 새 메시지가 왔는지 행에서 바로 보이게.
        *  예전에는 오른쪽 숫자 배지만 있어 목록만 훑어서는 알기 어려웠습니다. */
@@ -877,15 +891,17 @@
       var last = r.last || null;
       var preview = last
         ? (last.userKey === me ? '나: ' : (group ? (last.nick || '') + ': ' : '')) + D.chatTextPreview(last.text)
-        : '대화를 시작해 보세요';
+        : (endedGroup ? '종료된 모집 방이에요' : '대화를 시작해 보세요');
       /* 글쓴이(모집 글 작성자)만 단체방을 목록에서 지울 수 있습니다 — 서랍과 같은 인라인 확인 */
       var gpost = group ? postOf(state, r.postId || r.roomId) : null;
       var mineGroup = !!(group && gpost && String(gpost.userKey || '') === String(me));
       var confirming = mineGroup && String(listConfirm.roomId) === String(r.roomId);
-      var kp = roomKindPill(r.kind);
+      /* 2026-12-27 18:00 점검 ② — 코치와 매칭 방으로 열렸어도 일지 피드백 대화면 '코치' 배지(서랍과 같은 기준) */
+      var kp = roomKindPill(D.isCoachThread(state.data.idx, r, me) ? 'coach' : r.kind);
       var rpres = group ? null : D.chatPresenceOf(state.data.idx, r.other, r.messages, meKey(state));
-      return '<li class="room' + (group ? ' room--group' : '') + (nu ? ' is-new' : '') + '"' +
+      return '<li class="room' + (group ? ' room--group' : '') + (endedGroup ? ' room--ended' : '') + (nu ? ' is-new' : '') + '"' +
         ' data-open-chat="' + U.esc(r.roomId) + '" data-other="' + U.esc(r.other) + '"' +
+        (endedGroup ? ' title="종료된 모집 방이에요 · 대화 내역만 볼 수 있어요"' : '') +
         (nu ? ' aria-label="' + U.esc(who + ' · 새 메시지 ' + nu + '개 · 눌러서 읽기') + '"' : '') + '>' +
         (group
           ? '<span class="dmgroupav dmgroupav--sm" aria-hidden="true">' + UI.icon('users') + '</span>'
@@ -896,6 +912,7 @@
         (group ? ' <span class="dmroom__n">' + (r.memberCount || 0) + '명</span>' : '') +
         (!group && rp.level ? ' <span class="pill pill--grade">' + U.esc(rp.level) + '</span>' : '') +
         (kp ? ' ' + kp : '') +
+        (endedGroup ? ' <span class="pill pill--ended chatend" title="일시가 지난 모집의 단체방이에요">' + U.esc(D.MEET.endedLabel) + '</span>' : '') +
         /* 2026-12-24 18:00 점검 — 1:1 채팅 서랍과 같은 모양: 7일(OLD_DAYS)+ 대화는 이름 옆 '휴식 중' 배지로 */
         (rpres && rpres.rest ? ' <span class="pill pill--rest" title="' + U.esc(rpres.at || '') + '">' + U.esc(rpres.label) + '</span>' : '') +
         '</strong>' +
@@ -939,6 +956,7 @@
   function roomsSig(state) {
     return (state.data.threads || []).map(function (r) {
       return r.roomId + ':' + r.unread + ':' + r.at + ':' + (r.kind || '') + ':' + (r.memberCount || 0) +
+        ':' + (r.ended ? '1' : '0') + ':' + (D.isCoachThread(state.data.idx, r, meKey(state)) ? 'c' : '') +
         ':' + ((r.last && r.last.userKey) || '') + ':' + ((r.last && r.last.nick) || '') + ':' + ((r.last && r.last.text) || '');
     }).join(',') + '|del:' + listConfirm.roomId;
   }
