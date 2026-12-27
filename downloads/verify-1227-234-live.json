@@ -1,0 +1,296 @@
+{
+ "mode": "live",
+ "base": "https://csw42060713-byte.github.io/badminton/?nocache=234",
+ "passed": 57,
+ "total": 57,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "cspErrors": [],
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.234.0",
+   "ok": true,
+   "detail": "bm-v1.234.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.234.0",
+   "ok": true,
+   "detail": "{'app': 'v1.234.0', 'push': 'v1.234.0', 'rev': '1.234.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261227-5(CSS 변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261227-5']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.234.0(231)",
+   "ok": true,
+   "detail": "{'name': '1.234.0', 'code': 231}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.234.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.234.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 ③ 찾기 상단 안내: 기준만 남고 \"친구·대화 중인 분은…\" 반복 없음",
+   "ok": true,
+   "detail": "{'note': '최근 14일 안에 활동한 분들만 보여 드려요', 'hasNoteKept': False}"
+  },
+  {
+   "name": "390 ③ 구역 제목은 한 번만: \"친구 · 대화 중인 분\" + \"활동이 오래돼도 함께 보여요\"",
+   "ok": true,
+   "detail": "{'kept': '친구 · 대화 중인 분활동이 오래돼도 함께 보여요', 'subCount': 1}"
+  },
+  {
+   "name": "390 ③ 화면에 \"대화 중\" 글자는 구역 제목 한 번만",
+   "ok": true,
+   "detail": "{'count': 1}"
+  },
+  {
+   "name": "390 ③ 묶음 안 카드: 대화 상대는 휴식 중만(대화 중 배지 겹침 없음)",
+   "ok": true,
+   "detail": "{'pills': ['선수부', '여성', '휴식 중'], 'name': '네트앞여우선수부여성휴식 중'}"
+  },
+  {
+   "name": "390 ③ 묶음 안 친구 카드: 친구 + 휴식 중만, 대화 중 배지 없음",
+   "ok": true,
+   "detail": "{'pills': ['C조', '남성', '친구', '휴식 중'], 'name': '셔틀버스C조남성친구휴식 중'}"
+  },
+  {
+   "name": "390 ③ 최근 활동 추천이 묶음보다 먼저",
+   "ok": true,
+   "detail": "{'freshTop': 761, 'groupTop': 1043}"
+  },
+  {
+   "name": "390 ③ 찾기 탭 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ① 대화 탭: 종료된 단체방은 room--ended · 종료 배지 · 종료 안내",
+   "ok": true,
+   "detail": "{'id': 'post_ended_1800', 'cls': 'room room--group room--ended', 'title': '종료된 모집 방이에요 · 대화 내역만 볼 수 있어요', 'pills': ['단체', '종료'], 'preview': '종료된 모집 방이에요', 'hasEnter': False}"
+  },
+  {
+   "name": "390 ② 대화 탭: 코치 피드백 방은 코치 배지(매칭 없음) · 미리보기 유지",
+   "ok": true,
+   "detail": "{'id': 'mt_net_1800', 'cls': 'room', 'title': None, 'pills': ['선수부', '코치', '휴식 중'], 'preview': '나: 코치님, 12/9 일지(약점 리시브 · 아픈 곳 어깨)…', 'hasEnter': False}"
+  },
+  {
+   "name": "390 대화 탭: 친구 방은 친구 배지 그대로",
+   "ok": true,
+   "detail": "{'id': 'fr_bus_1800', 'cls': 'room', 'title': None, 'pills': ['C조', '친구'], 'preview': '대화를 시작해 보세요', 'hasEnter': True}"
+  },
+  {
+   "name": "390 대화 탭: 세 대화(단체·코치·친구) 모두 보인다",
+   "ok": true,
+   "detail": "['mt_net_1800', 'fr_bus_1800', 'post_ended_1800']"
+  },
+  {
+   "name": "390 ① ② 대화 탭 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ① 채팅 서랍: 종료 단체방에 dmroom--ended · 종료 배지 · 종료 안내",
+   "ok": true,
+   "detail": "{'id': 'post_ended_1800', 'cls': 'dmroom dmroom--group dmroom--ended', 'title': '종료된 모집 방이에요 · 대화 내역만 볼 수 있어요', 'pills': ['단체', '종료'], 'preview': '종료된 모집 방이에요', 'hasEnter': False}"
+  },
+  {
+   "name": "390 ① 종료 배지·제목 톤이 뚜렷하게 적용됐다 (테두리 solid · 무채색 글자)",
+   "ok": true,
+   "detail": "{'border': 'solid 1px', 'bg': 'color(srgb 0.054902 0.101961 0.0784314 / 0.14)', 'titleColor': 'rgb(58, 76, 68)'}"
+  },
+  {
+   "name": "390 ② 채팅 서랍: 코치 피드백 방은 코치 배지(매칭 없음)",
+   "ok": true,
+   "detail": "{'id': 'mt_net_1800', 'cls': 'dmroom', 'title': None, 'pills': ['선수부', '코치', '휴식 중'], 'preview': '나: 코치님, 12/9 일지(약점 리시브 · 아픈 곳 어깨) 보고 한 줄 …', 'hasEnter': False}"
+  },
+  {
+   "name": "390 채팅 서랍: 친구 방은 친구 배지 그대로",
+   "ok": true,
+   "detail": "{'id': 'fr_bus_1800', 'cls': 'dmroom', 'title': None, 'pills': ['C조', '친구'], 'preview': '대화를 시작해 보세요', 'hasEnter': True}"
+  },
+  {
+   "name": "390 ① ② 채팅 서랍 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ① 종료된 단체방을 열면 방 안에도 종료 배지 · 입력창 닫힘",
+   "ok": true,
+   "detail": "{'head': '게스트 모집 단체방단체방 · 2명 참여🐧🦋', 'meetbar': '참여 2/4명종료명단', 'endedBadge': '종료', 'input': False, 'locked': '종료된 모집이에요 · 새 메시지는 남길 수 없어요', 'start': '게스트 모집 단체방 12/10(목) 19:00~21:00 · 나래울 배드민턴장 · 4명 · 급수 C조 · 게스트비 1만원 일시가 지난 모집이에요 · 대화는 그대로 볼 수 있어요.'}"
+  },
+  {
+   "name": "390 서랍 닫은 뒤 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ② 코치 피드백 방을 열면 헤더가 \"코치 피드백\" · data-coach-room · 매칭 평가 카드 없음",
+   "ok": true,
+   "detail": "{'headText': '🦉네트앞여우선수부 · 코치 피드백', 'coachAttr': '1', 'bodyText': '🦉네트앞여우선수부 · 코치 피드백코치 피드백최근 일지 요약을 담아 보낸 대화예요. 매칭 활동 대신 코치 답변을 기다려요.12월 10일 (목)코치님, 12/9 일지(약점 리시브 · 아픈 곳 어깨) 보고 한 줄 피드백 부탁드려요.12/10 20:10📅 약속 잡기', 'hasMatchCard': False}"
+  },
+  {
+   "name": "390 코치 방 닫은 뒤 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.234.0",
+   "ok": true,
+   "detail": "bm-v1.234.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.234.0",
+   "ok": true,
+   "detail": "{'app': 'v1.234.0', 'push': 'v1.234.0', 'rev': '1.234.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261227-5(CSS 변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261227-5']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.234.0(231)",
+   "ok": true,
+   "detail": "{'name': '1.234.0', 'code': 231}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.234.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.234.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 ③ 찾기 상단 안내: 기준만 남고 \"친구·대화 중인 분은…\" 반복 없음",
+   "ok": true,
+   "detail": "{'note': '최근 14일 안에 활동한 분들만 보여 드려요', 'hasNoteKept': False}"
+  },
+  {
+   "name": "320 ③ 구역 제목은 한 번만: \"친구 · 대화 중인 분\" + \"활동이 오래돼도 함께 보여요\"",
+   "ok": true,
+   "detail": "{'kept': '친구 · 대화 중인 분활동이 오래돼도 함께 보여요', 'subCount': 1}"
+  },
+  {
+   "name": "320 ③ 화면에 \"대화 중\" 글자는 구역 제목 한 번만",
+   "ok": true,
+   "detail": "{'count': 1}"
+  },
+  {
+   "name": "320 ③ 묶음 안 카드: 대화 상대는 휴식 중만(대화 중 배지 겹침 없음)",
+   "ok": true,
+   "detail": "{'pills': ['선수부', '여성', '휴식 중'], 'name': '네트앞여우선수부여성휴식 중'}"
+  },
+  {
+   "name": "320 ③ 묶음 안 친구 카드: 친구 + 휴식 중만, 대화 중 배지 없음",
+   "ok": true,
+   "detail": "{'pills': ['C조', '남성', '친구', '휴식 중'], 'name': '셔틀버스C조남성친구휴식 중'}"
+  },
+  {
+   "name": "320 ③ 최근 활동 추천이 묶음보다 먼저",
+   "ok": true,
+   "detail": "{'freshTop': 775, 'groupTop': 1102}"
+  },
+  {
+   "name": "320 ③ 찾기 탭 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ① 대화 탭: 종료된 단체방은 room--ended · 종료 배지 · 종료 안내",
+   "ok": true,
+   "detail": "{'id': 'post_ended_1800', 'cls': 'room room--group room--ended', 'title': '종료된 모집 방이에요 · 대화 내역만 볼 수 있어요', 'pills': ['단체', '종료'], 'preview': '종료된 모집 방이에요', 'hasEnter': False}"
+  },
+  {
+   "name": "320 ② 대화 탭: 코치 피드백 방은 코치 배지(매칭 없음) · 미리보기 유지",
+   "ok": true,
+   "detail": "{'id': 'mt_net_1800', 'cls': 'room', 'title': None, 'pills': ['선수부', '코치', '휴식 중'], 'preview': '나: 코치님, 12/9 일지(약점 리시브 · 아픈 곳 어깨)…', 'hasEnter': False}"
+  },
+  {
+   "name": "320 대화 탭: 친구 방은 친구 배지 그대로",
+   "ok": true,
+   "detail": "{'id': 'fr_bus_1800', 'cls': 'room', 'title': None, 'pills': ['C조', '친구'], 'preview': '대화를 시작해 보세요', 'hasEnter': True}"
+  },
+  {
+   "name": "320 대화 탭: 세 대화(단체·코치·친구) 모두 보인다",
+   "ok": true,
+   "detail": "['mt_net_1800', 'fr_bus_1800', 'post_ended_1800']"
+  },
+  {
+   "name": "320 ① ② 대화 탭 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ① 채팅 서랍: 종료 단체방에 dmroom--ended · 종료 배지 · 종료 안내",
+   "ok": true,
+   "detail": "{'id': 'post_ended_1800', 'cls': 'dmroom dmroom--group dmroom--ended', 'title': '종료된 모집 방이에요 · 대화 내역만 볼 수 있어요', 'pills': ['단체', '종료'], 'preview': '종료된 모집 방이에요', 'hasEnter': False}"
+  },
+  {
+   "name": "320 ① 종료 배지·제목 톤이 뚜렷하게 적용됐다 (테두리 solid · 무채색 글자)",
+   "ok": true,
+   "detail": "{'border': 'solid 1px', 'bg': 'color(srgb 0.054902 0.101961 0.0784314 / 0.14)', 'titleColor': 'rgb(58, 76, 68)'}"
+  },
+  {
+   "name": "320 ② 채팅 서랍: 코치 피드백 방은 코치 배지(매칭 없음)",
+   "ok": true,
+   "detail": "{'id': 'mt_net_1800', 'cls': 'dmroom', 'title': None, 'pills': ['선수부', '코치', '휴식 중'], 'preview': '나: 코치님, 12/9 일지(약점 리시브 · 아픈 곳 어깨) 보고 한 줄 …', 'hasEnter': False}"
+  },
+  {
+   "name": "320 채팅 서랍: 친구 방은 친구 배지 그대로",
+   "ok": true,
+   "detail": "{'id': 'fr_bus_1800', 'cls': 'dmroom', 'title': None, 'pills': ['C조', '친구'], 'preview': '대화를 시작해 보세요', 'hasEnter': True}"
+  },
+  {
+   "name": "320 ① ② 채팅 서랍 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ① 종료된 단체방을 열면 방 안에도 종료 배지 · 입력창 닫힘",
+   "ok": true,
+   "detail": "{'head': '게스트 모집 단체방단체방 · 2명 참여🐧🦋', 'meetbar': '참여 2/4명종료명단', 'endedBadge': '종료', 'input': False, 'locked': '종료된 모집이에요 · 새 메시지는 남길 수 없어요', 'start': '게스트 모집 단체방 12/10(목) 19:00~21:00 · 나래울 배드민턴장 · 4명 · 급수 C조 · 게스트비 1만원 일시가 지난 모집이에요 · 대화는 그대로 볼 수 있어요.'}"
+  },
+  {
+   "name": "320 서랍 닫은 뒤 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ② 코치 피드백 방을 열면 헤더가 \"코치 피드백\" · data-coach-room · 매칭 평가 카드 없음",
+   "ok": true,
+   "detail": "{'headText': '🦉네트앞여우선수부 · 코치 피드백', 'coachAttr': '1', 'bodyText': '🦉네트앞여우선수부 · 코치 피드백코치 피드백최근 일지 요약을 담아 보낸 대화예요. 매칭 활동 대신 코치 답변을 기다려요.12월 10일 (목)코치님, 12/9 일지(약점 리시브 · 아픈 곳 어깨) 보고 한 줄 피드백 부탁드려요.12/10 20:10📅 약속 잡기', 'hasMatchCard': False}"
+  },
+  {
+   "name": "320 코치 방 닫은 뒤 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
