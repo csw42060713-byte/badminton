@@ -201,7 +201,12 @@
     if (!hasDom) return;
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
     var node = $('#toast');
-    if (node) { node.classList.remove('is-on'); node.classList.remove('has-act'); node.style.bottom = ''; }
+    if (node) {
+      node.classList.remove('is-on'); node.classList.remove('has-act'); node.style.bottom = '';
+      /* 2026-12-26 점심 점검 ③ — 숨긴 토스트 안에 옛 안내 문구가 role=status 영역에 그대로 남지 않게 비웁니다 */
+      while (node.firstChild) node.removeChild(node.firstChild);
+      node.removeAttribute('data-kind');
+    }
   }
 
   /* ---------- 바텀시트 ---------- */

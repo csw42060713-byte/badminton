@@ -113,6 +113,9 @@
    * '대회 인증 영수증'이라고 찍히는데 버튼 부제만 '오늘의 민턴 영수증'으로 남아 있었어요. */
   function designNoteText(mode, id) {
     if (mode === 'comp' && id === 'receipt') return '오늘의 대회 영수증';
+    /* 2026-12-26 점심 점검 ② — 대회 인증의 매거진 카드는 큰 숫자가 아니라 대회명·성적이 주인공입니다.
+     * 버튼 부제만 '사진 꽉 차게 · 큰 숫자'로 남아 대회 맥락과 어긋났습니다 → 대회 문구로. */
+    if (mode === 'comp' && id === 'magazine') return '성적 크게 · 매거진 표지';
     var d = designById(id);
     return d ? d.note : '';
   }

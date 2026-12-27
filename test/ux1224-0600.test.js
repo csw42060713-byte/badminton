@@ -170,11 +170,13 @@
     excludes(html, '오늘의 대회 영수증', '대회 부제는 나오지 않는다');
   });
 
-  test('12-24 ③ designNoteText: 영수증만 탭에 따라 바뀌고 다른 디자인 부제는 그대로다', function () {
+  test('12-24 ③ designNoteText: 영수증과 매거진 부제가 탭에 따라 바뀌고 스티커는 그대로다', function () {
     var sc = BM.sharecard;
     eq(sc.designNoteText('comp', 'receipt'), '오늘의 대회 영수증', '대회 인증 영수증 부제');
     eq(sc.designNoteText('today', 'receipt'), '오늘의 민턴 영수증', '오늘 운동 영수증 부제');
-    eq(sc.designNoteText('comp', 'magazine'), '사진 꽉 차게 · 큰 숫자', '매거진 부제 유지');
+    /* 2026-12-26 점심 점검 ② — 대회 인증 매거진은 '성적 크게 · 매거진 표지'(사진 꽉 차게 · 큰 숫자 아님) */
+    eq(sc.designNoteText('comp', 'magazine'), '성적 크게 · 매거진 표지', '대회 인증 매거진 부제');
+    eq(sc.designNoteText('today', 'magazine'), '사진 꽉 차게 · 큰 숫자', '오늘 운동 매거진 부제 유지');
     eq(sc.designNoteText('comp', 'sticker'), '투명 · 스토리에 붙이기', '스티커 부제 유지');
   });
 

@@ -6376,6 +6376,13 @@
    *  · 탭 줄이 화면 위쪽에 닿을 만큼 내려오면 카드가 작은 미리보기로 붙습니다.
    *  · 붙일 때 카드의 흐름 높이(style.height)를 그대로 굳혀서 아래 내용이 한 픽셀도 튀지 않습니다.
    *  · 큰 3D 로 돌아오려면 그냥 위로 쓸어 올리면 됩니다(자동으로 풀립니다). */
+  /* 2026-12-26 점심 점검 ① — 붙박이 카드가 화면에 보이는 영역의 높이.
+   * CSS 의 clip-path inset(… - 240px) / 520px 이상은 284px, sticky top 은 -16px 과 같은 값입니다. */
+  function miniStickBottom() {
+    var h = (hasDom && window.matchMedia && window.matchMedia('(min-width: 520px)').matches) ? 284 : 240;
+    return h - 16;
+  }
+
   function syncMini(host) {
     if (!hasDom || !host) return;
     var body = host.querySelector('.sheet__body');
@@ -6390,14 +6397,22 @@
     var cv = body.querySelector('.rk3d__cv');
     if (!tabs || !cv) return;
     var bTop = body.getBoundingClientRect().top;
-    /* 붙박이로 바뀌기 전에 잰 '캔버스 아래 끝'을 기억해 두고 그 기준으로 켜고 끕니다
+    /* 붙박이로 바뀌기 전에 잰 '캔버스 아래 끝'과 '3D 카드 아래 끝'을 기억해 두고 그 기준으로 켜고 끕니다
      * (미니 상태에서 다시 재면 작은 캔버스 기준이 돼 버려 바로 풀리는 문제가 있습니다) */
     if (!card.classList.contains('is-mini') && !card.style.height) {
       card.dataset.cvBottom = String(Math.round(cv.getBoundingClientRect().bottom - bTop + body.scrollTop));
+      /* 2026-12-26 점심 점검 ① — 붙박이로 접히는 기준을 '3D 카드의 아래 끝이 붙박이 카드의
+       * 보이는 아래 끝에 닿을 때'로 맞춥니다. 예전에는 캔버스가 화면 위로 지나가는 순간(스크롤 ~239px)
+       * 접혀서, 부위 탭 줄이 화면 아래에 막 들어왔을 때 위 카드가 줄고 그 아래가 비었습니다.
+       * 카드 아래 끝이 닿을 때 접으면 아래 내용과 틈 없이 이어지고, 탭을 바꿀 때도 카드 모양이 그대로입니다. */
+      card.dataset.rkBottom = String(Math.round(card.getBoundingClientRect().bottom - bTop + body.scrollTop));
     }
     var cvBottom = Number(card.dataset.cvBottom) || 0;
-    var want = body.scrollTop > Math.max(120, cvBottom - 90);
+    var rkBottom = Number(card.dataset.rkBottom) || 0;
+    var threshold = rkBottom ? Math.max(120, rkBottom - miniStickBottom()) : Math.max(120, cvBottom - 90);
     var has = card.classList.contains('is-mini');
+    /* 경계에서 오르내릴 때 접기/펴기가 깜빡이지 않게 24px 여유를 둡니다 */
+    var want = has ? body.scrollTop > threshold - 24 : body.scrollTop > threshold;
     if (want === has) return;
     if (want) {
       if (!card.style.height) card.style.height = card.offsetHeight + 'px';
@@ -6418,6 +6433,14 @@
     var keepTop = body.scrollTop;
     var tabsEl = body.querySelector('.rk3d__tabs');
     var tabY = tabsEl ? tabsEl.getBoundingClientRect().top : null;
+    /* 2026-12-26 점심 점검 ① — 탭을 바꿔 다시 그릴 때도 위 3D 카드의 모양(큰 카드/붙박이)과
+     * 굳혀 둔 높이·기준값을 그대로 이어받습니다. 새 카드를 기준 없이 다시 재면 탭을 누를 때마다
+     * 위 카드가 커지거나 작아져 화면이 출렁입니다. */
+    var oldCard = body.querySelector('.rk3d');
+    var wasMini = !!(oldCard && oldCard.classList.contains('is-mini'));
+    var wasH = oldCard ? oldCard.style.height : '';
+    var wasCv = oldCard ? (oldCard.dataset.cvBottom || '') : '';
+    var wasRk = oldCard ? (oldCard.dataset.rkBottom || '') : '';
     tryOnObj = null;   /* 다시 그릴 때는 미리보기 조합도 지금 저장값으로 새로 맞춥니다 */
     body.innerHTML = sheetBody(ctx.store.state);
     body.scrollTop = keepTop;
@@ -6432,6 +6455,12 @@
     if (host.classList) host.classList.toggle('is-rkfull', fullOn);
     if (fullOn) setSheetChrome(true, host);   /* 다시 그린 뒤에도 감춤 유지(bm-v1.106.0) */
     mount3d(host, ctx);
+    var nextCard = body.querySelector('.rk3d');
+    if (nextCard) {
+      if (wasMini && wasH) { nextCard.style.height = wasH; nextCard.classList.add('is-mini'); }
+      if (wasCv) nextCard.dataset.cvBottom = wasCv;
+      if (wasRk) nextCard.dataset.rkBottom = wasRk;
+    }
     syncMini(host);
     firePendingBurst();
   }
