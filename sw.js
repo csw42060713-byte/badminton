@@ -1837,7 +1837,21 @@
  *      bm-v1.229.0 Day 37 토스트·바이올렛 크레스트 109품목 · 이하 전부.
  *   ⑤ 버전: sw bm-v1.233.0 · app/push v1.233.0 · 3D REV 1.233.0 · styles.css?v=20261227-4(CSS 변경: .react--mine · .post__minehint · .rtn__manage · .vite--ended) ·
  *      TWA 1.233.0(230) · ?nocache=233. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
-var VERSION = 'bm-v1.233.0';
+/* bm-v1.234.0 (2026-12-27 23:00 · 12/27 저녁 동호인 사용성 점검 3건 반영 — preview-1227-1800)
+ *   ① 종료된 게스트 모집 단체방 — groupThread 에 ended(meetStatus.ended) 를 담아 1:1 채팅 서랍(.dmroom--ended)과
+ *      1:1 매칭 '대화' 탭(.room--ended) 모두에서 '종료' 배지(.pill--ended.chatend)·무채색 톤으로 구분.
+ *      대화가 없는 종료 방은 '종료된 모집 방이에요'로 안내(title: 종료된 모집 방이에요 · 대화 내역만 볼 수 있어요).
+ *      진행 중 모집 단체방과 대화가 오간 종료 방의 미리보기는 그대로.
+ *   ② 코치 피드백 대화방 배지 — isCoachThread(js/domain.js): coach 방이거나 코치·멘토와의 매칭 방에 일지 피드백 요청 문구·
+ *      코치피드백 기록이 있으면 대화 목록 배지를 '매칭' 대신 '코치'(pill--ok)로, 방 안은 같은 기준으로 '코치 피드백' 헤더(data-coach-room).
+ *      원본 kind 는 보존, 피드백 문맥 없는 매칭 잡담 방은 '매칭' 그대로.
+ *   ③ '찾기' 탭 '대화 중' 3중 중복 정리 — 상단 안내의 '친구·대화 중인 분은 활동이 오래돼도 함께 보여요' 문장을 덜어 내고
+ *      (아래 '친구 · 대화 중인 분' 구역 제목·설명이 안내), 그 묶음 안 카드에서는 '대화 중' 이유 배지를 뺌
+ *      (휴식 중·친구 배지·받은 요청/요청 중·전체 선수 보기 배지는 유지).
+ *   ④ 보존: bm-v1.233.0 12/27 점심 3건 · bm-v1.232.0 12/26 아침·점심 6건 · bm-v1.231.0 코치 탭·1:1 채팅 상태 통일 · bm-v1.230.0 AI 2종 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.234.0 · app/push v1.234.0 · 3D REV 1.234.0 · styles.css?v=20261227-5(CSS 변경: .pill--ended.chatend · .dmroom--ended · .room--ended) ·
+ *      TWA 1.234.0(231) · ?nocache=234. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
+var VERSION = 'bm-v1.234.0';
 var SHELL = [
   './',
   './index.html',

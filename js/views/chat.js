@@ -115,10 +115,16 @@
     /* 내가 만든 단체방(모집 글 글쓴이)만 목록에서 바로 지울 수 있습니다 (bm-v1.48.0) */
     var mineGroup = !!(isGroup && gpost && String(gpost.userKey || '') === String(me));
     var confirming = mineGroup && String(listConfirm.roomId) === String(t.roomId);
+    /* 2026-12-27 18:00 점검 ① — 일시가 지난 모집의 단체방은 '종료' 배지·무채색 톤으로 구분하고,
+     *  대화가 없을 때 '대화를 시작해 보세요' 대신 종료된 모집 방임을 알립니다. */
+    var endedGroup = !!(isGroup && t.ended);
+    /* 2026-12-27 18:00 점검 ② — 코치·멘토와 매칭 방으로 열렸더라도 일지 피드백 대화면 '코치' 배지 */
+    var coachThread = !isGroup && D.isCoachThread(state.data.idx, t, me);
     var preview = t.last
       ? (t.last.userKey === me ? '나: ' : (isGroup ? (t.last.nick || '') + ': ' : '')) + D.chatTextPreview(t.last.text)
-      : '대화를 시작해 보세요';
-    return '<li class="dmroom' + (isGroup ? ' dmroom--group' : '') + (t.unread ? ' is-new' : '') + '" data-thread="' + U.esc(t.roomId) + '" data-other="' + U.esc(t.other) + '"' +
+      : (endedGroup ? '종료된 모집 방이에요' : '대화를 시작해 보세요');
+    return '<li class="dmroom' + (isGroup ? ' dmroom--group' : '') + (endedGroup ? ' dmroom--ended' : '') + (t.unread ? ' is-new' : '') + '" data-thread="' + U.esc(t.roomId) + '" data-other="' + U.esc(t.other) + '"' +
+      (endedGroup ? ' title="종료된 모집 방이에요 · 대화 내역만 볼 수 있어요"' : '') +
       (t.unread ? ' aria-label="' + U.esc((isGroup ? (t.title || D.MEET.roomLabel) : (p.nick || '회원')) + ' · 새 메시지 ' + t.unread + '개') + '"' : '') + '>' +
       (isGroup
         ? '<span class="dmgroupav" aria-hidden="true">' + UI.icon('users') + '</span>'
@@ -129,7 +135,8 @@
       '<strong>' + U.esc(isGroup ? (t.title || D.MEET.roomLabel) : (p.nick || '회원')) + '</strong>' +
       (isGroup ? '<span class="dmroom__n">' + (t.memberCount || 0) + '명</span>' : '') +
       (!isGroup && p.level ? '<span class="pill pill--grade">' + U.esc(p.level) + '</span>' : '') +
-      kindPill(t.kind) +
+      kindPill(coachThread ? 'coach' : t.kind) +
+      (endedGroup ? '<span class="pill pill--ended chatend" title="일시가 지난 모집의 단체방이에요">' + U.esc(D.MEET.endedLabel) + '</span>' : '') +
       /* 2026-12-24 18:00 점검 — 7일(OLD_DAYS)을 넘긴 대화는 매칭과 같은 '휴식 중' 배지를 이름 옆에 답니다.
        * 아래 줄에 글자로 두면 오른쪽 날짜(12/10)와 같은 말을 두 번 하는 꼴이라 그 줄은 걐습니다. */
       (pres && pres.rest ? '<span class="pill pill--rest" title="' + U.esc(pres.at || '') + '">' + U.esc(pres.label) + '</span>' : '') +
@@ -632,17 +639,20 @@
     var coachRoom = !!((room && room.kind === 'coach') ||
       (roomId && other && state.me && state.me.key && String(roomId) === D.coachRoomId(state.me.key, other)));
     var roomKind = (room && room.kind) || (coachRoom ? 'coach' : '');
+    var p = UI.person(state, other);
+    var messages = (room && room.messages) || [];
+    /* 2026-12-27 18:00 점검 ② — 코치와 매칭 방으로 열렸어도 일지 피드백 문맥이 있는 방은
+     *  대화 목록의 '코치' 배지와 같은 기준(isCoachThread)으로 코치 피드백 대화로 그립니다. */
+    var coachFeedback = !!(other && D.isCoachThread(state.data.idx, { kind: roomKind, other: other, messages: messages }, state.me && state.me.key));
     /* 12/9 06:00 점검 — 코치 '피드백 요청'으로 열린 대화가 일반 매칭 대화처럼
      * '· 매칭 오래전'으로만 보였습니다. 방 ID(coach_…)·요청으로 열린 표시를 모아
      * 코치 피드백 대화로 표시하고, 매칭 활동 상태('오래전') 대신 코치용 안내를 씁니다. */
-    var coachAsk = !!(coachRoom || (state.ui && state.ui.chatCoach && String(state.ui.chatCoach) === String(other)));
+    var coachAsk = !!(coachRoom || coachFeedback || (state.ui && state.ui.chatCoach && String(state.ui.chatCoach) === String(other)));
     /* 상대가 승인된 코치·멘토인가 — 매칭으로 열린 대화방이라도 코치와의 방에는
      * 경기 평가 카드를 두지 않습니다 (12/12 12:00 점검) */
     var coachPerson = !!(other && D.approvedMentorOf && D.approvedMentorOf(state.data.idx, other));
-    var p = UI.person(state, other);
-    var messages = (room && room.messages) || [];
     var canChat = other ? D.canChatWith(state.data.idx, state.me && state.me.key, other) : false;
-    var lastFromCoach = !!(coachRoom && messages.length && String(messages[messages.length - 1].userKey) !== String(state.me && state.me.key));
+    var lastFromCoach = !!((coachRoom || coachFeedback) && messages.length && String(messages[messages.length - 1].userKey) !== String(state.me && state.me.key));
     return '' +
       '<header class="dmhead dmhead--room"' + (coachAsk ? ' data-coach-room="1"' : '') + '>' +
       '<button class="iconbtn" data-dm-back aria-label="대화 목록">' + UI.icon('arrow') + '</button>' +

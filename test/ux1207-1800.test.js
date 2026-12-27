@@ -176,7 +176,7 @@
     if (!hasNode) return;
     var src = readRoot('js/views/chat.js');
     includes(src, 'room__dot', '서랍 목록 점');
-    includes(src, 'dmroom\' + (isGroup ? \' dmroom--group\' : \'\') + (t.unread ? \' is-new\' : \'\')', '행 클래스');
+    includes(src, 'dmroom\' + (isGroup ? \' dmroom--group\' : \'\') + (endedGroup ? \' dmroom--ended\' : \'\') + (t.unread ? \' is-new\' : \'\')', '행 클래스');
     includes(src, '새 메시지 \' + t.unread + \'개', '행 이름');
   });
 

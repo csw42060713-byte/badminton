@@ -3261,6 +3261,37 @@
     return (idx.byType['매칭채팅'] || []).some(function (m) { return String(m.team || '') === room; });
   }
 
+  /* 승인된 코치·멘토인가 — 코치 탭(coachesOf)과 같은 기준(멘토신청·코치신청 승인) */
+  function isCoachPerson(idx, key) {
+    if (!idx || !key) return false;
+    return isCoach(idx, key) || !!approvedMentorOf(idx, key);
+  }
+
+  /* 코치에게 보내는 일지 피드백 요청 문구인가 — feedbackAskText 가 만드는
+   * '코치님, 12/9 일지(…) 보고 한 줄 피드백 부탁드려요.' 꼴을 알아봅니다. */
+  function isCoachAskText(text) {
+    var s = String(text == null ? '' : text);
+    return s.indexOf('코치님') >= 0 && (s.indexOf('피드백') >= 0 || s.indexOf('일지') >= 0);
+  }
+
+  /* 2026-12-27 18:00 점검 ② — 코치 피드백 대화방인지 구분합니다.
+   *  · 방 ID가 코치 방 규칙(coach_…)이면 kind 가 'coach' 입니다.
+   *  · 코치·멘토와 1:1 매칭이 성사돼 일반 매칭 방(kind 'match')이 됐더라도, 그 방에
+   *    일지 피드백 요청이 오갔거나 그 코치가 남긴 코치피드백 기록이 있으면 코치 상담방으로 봅니다.
+   *    (openCoachChat 이 이미 있는 매칭 방을 그대로 써서 피드백 요청을 보내는 흐름이 있어요.)
+   *  · 그냥 매칭으로 친 코치와의 잡담 방은 피드백 문맥이 없으므로 일반 매칭방 그대로입니다. */
+  function isCoachThread(idx, thread, meKey) {
+    if (!thread) return false;
+    if (thread.kind === 'coach') return true;
+    var other = String(thread.other || '');
+    if (!idx || !other || !isCoachPerson(idx, other)) return false;
+    if ((thread.messages || []).some(function (m) { return m && isCoachAskText(m.text); })) return true;
+    if (!meKey) return false;
+    return (idx.byType['코치피드백'] || []).some(function (f) {
+      return String(f.userKey || '') === other && String(f.target || '') === String(meKey);
+    });
+  }
+
   /* ---------- 모집 글 단체방 (참여 문의) ----------
    * 글마다 하나인 고정 방입니다. 방 ID는 글 ID를 그대로 씁니다.
    *  · '팀' 칸은 브리지가 레코드 ID만 그대로 내려주고 사람 키처럼 보이면
@@ -3306,17 +3337,21 @@
     return out;
   }
 
-  /* 단체방 하나의 모습 — 참여자·메시지·안 읽음 */
+  /* 단체방 하나의 모습 — 참여자·메시지·안 읽음
+   * 2026-12-27 18:00 점검 ① — 대화 목록에서도 연결된 모집 글의 상태를 알 수 있게
+   *  일시가 지난 모집(종료)인지 함께 담습니다(화면은 '종료' 배지·무채색 톤으로 구분). */
   function groupThread(idx, post, list, meKey, readAt) {
     var msgs = U.sortBy(list || [], function (m) { return m.createdAt || ''; });
     var last = msgs[msgs.length - 1] || null;
     var since = (readAt || {})[String((post && post.id) || '')] || '';
     var members = groupMembers(idx, post, msgs, meKey);
+    var mst = post ? meetStatus(idx, post, meKey) : null;
     return {
       roomId: String((post && post.id) || ''), other: '', kind: 'group', postId: String((post && post.id) || ''),
       title: groupTitle(post), note: groupNote(post),
       members: members, memberCount: members.length,
       messages: msgs, last: last, at: (last && last.createdAt) || '',
+      ended: !!(mst && mst.ended),
       unread: msgs.filter(function (m) {
         return m.userKey !== meKey && (!since || (m.createdAt || '') > since);
       }).length
@@ -4280,6 +4315,8 @@
     friendCodeParse: friendCodeParse, friendCodeDirectory: friendCodeDirectory, friendCodeFind: friendCodeFind,
     matchBetween: matchBetween, canChatWith: canChatWith,
     coachRoomId: coachRoomId, coachChatAllowed: coachChatAllowed,
+    /* 2026-12-27 18:00 점검 ② — 코치 피드백 대화방 구분 */
+    isCoachPerson: isCoachPerson, isCoachAskText: isCoachAskText, isCoachThread: isCoachThread,
     POST_TOPICS: POST_TOPICS, MEET: MEET, BOLT: BOLT, LEGACY_TOPICS: LEGACY_TOPICS, normalizeTopic: normalizeTopic, topicOf: topicOf,
     /* 2026-12-09 12:00 점검 — ⚡ 번개 글쓰기 빠른 선택 (시간·내 체육관) */
     BOLT_QUICK: BOLT_QUICK, boltQuickWhens: boltQuickWhens, normalizeBolt: normalizeBolt,

@@ -60,7 +60,7 @@
     var RC = BM.racketcustom;
     var list = RC.itemsOf('grip');
     eq(list.length, 23, '그립 23종');
-    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.233.0 에메랄드 타월');
+    eq(list[list.length - 1].id, 'emerald_towel', '맨 끝은 bm-v1.234.0 에메랄드 타월');
     eq(list[list.length - 2].id, 'crimson_towel', '크림슨 타월은 그 앞(bm-v1.218.0)');
     eq(list[list.length - 3].id, 'cobalt_towel', '코발트 타월은 그 앞(기존 순서 그대로)');
     var it = RC.itemOf('grip', 'crimson_towel');
@@ -281,17 +281,17 @@
 
   test('12-23 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.233.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.233.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.233.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.233.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-4', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.234.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.234.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.234.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.234.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261227-5', '스타일 캐시');
     eq((readRoot('index.html').match(/styles\.css\?v=/g) || []).length, 1, '스타일 캐시 한 곳만');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.233.0', 'TWA 버전');
-    eq(twa.appVersionCode, 230, 'TWA 버전 코드');
-    eq(twa.appVersion, '1.233.0', 'TWA appVersion');
-    includes(readRoot('README.md'), 'bm-v1.233.0', 'README');
+    eq(twa.appVersionName, '1.234.0', 'TWA 버전');
+    eq(twa.appVersionCode, 231, 'TWA 버전 코드');
+    eq(twa.appVersion, '1.234.0', 'TWA appVersion');
+    includes(readRoot('README.md'), 'bm-v1.234.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1223-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261224-3', '서비스워커 파일 주석');
   });

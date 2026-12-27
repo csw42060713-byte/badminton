@@ -11958,3 +11958,28 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 .topicguide__i { padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .topicguide__i b { margin-right: 3px; color: var(--text); font-weight: 900; }
 .topicguide__eg { flex-basis: 100%; font-size: 10.5px; font-weight: 600; line-height: 1.45; color: var(--muted); }
+
+/* ============================================================
+ * 2026-12-27 18:00 저녁 동호인 사용성 점검 3건 (로컬 미리보기 · bm-v1.232.0 기준)
+ *  ① 대화 목록의 종료된 게스트 모집 단체방 — '종료' 배지(.chatend) · 무채색 톤(.dmroom--ended · .room--ended)
+ *  ② 코치 피드백 대화방 배지 — '코치'(기존 .pill--ok)로 구분 (js/domain.js isCoachThread)
+ *  ③ 1:1 매칭 찾기 탭 — 구역 제목과 겹치는 '대화 중' 배지·상단 안내 반복을 덜어 냄 (새 CSS 없음)
+ * ============================================================ */
+/* ① 종료된 모집 단체방 — '단체' 배지 옆에 뚜렷한 '종료' 배지 */
+.pill--ended.chatend {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+  font-weight: 800;
+}
+/* ① 종료된 모집 단체방 행 — 무채색 톤: 제목·아이콘·미리보기를 차분하게 내립니다 */
+.dmroom--ended .dmroom__top strong,
+.room--ended .room__mid strong { color: var(--text-2); }
+.dmroom--ended .dmgroupav,
+.room--ended .dmgroupav {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.dmroom--ended .dmroom__mid p,
+.room--ended .room__mid p { color: var(--muted); }
