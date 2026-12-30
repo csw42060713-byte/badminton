@@ -595,6 +595,20 @@
     return v ? gymChip(v, s, { area: false }) : U.esc(s);
   }
 
+  /* 코치 카드와 코치 소개 시트가 같은 급수·종목·지역/체육관 줄을 쓰도록 한 곳에 모읍니다
+   *  (2026-12-30 06:00 점검 ③ — 시트 안에서도 등록 체육관 이름이 지도 칩으로 동작하게).
+   *  · 지역·클럽 줄의 클럽 이름이 등록 체육관과 겹치면 카드에서처럼 누를 수 있는 지도 칩(gymChip)이 됩니다. */
+  function coachMetaHtml(c) {
+    var bits = [];
+    if (c.level) bits.push(U.esc(c.level));
+    if (c.discipline) bits.push(U.esc(c.discipline));
+    var place = [];
+    if (c.region) place.push(U.esc(c.region));
+    if (c.club) place.push(gymLinkOrText(c.club));
+    if (place.length) bits.push(place.join(' '));
+    return bits.join(' · ');
+  }
+
   /* 코치 카드 — 누르면 바로 피드백 요청(DM 미리 채움) 또는 1:1 채팅으로 이어집니다
    *  2026-12-11 12:00 점검 — 체험 모드(로그인 전)에서는 위 안내와 달리 두 단추가 활성으로 보여
    *   눌러 보게 됩니다. 이 모드에서는 단추를 잠금 모양(점선·자물쇠·'로그인 필요')으로 그려
@@ -603,14 +617,7 @@
     var key = U.esc(c.key);
     var demo = guestNow();
     /* 프로필의 지역·클럽 줄 — 클럽이 등록 체육관이면 '경기 나래울'에서 이름을 눌러 지도 (bm-v1.52.2) */
-    var place = [];
-    if (c.region) place.push(U.esc(c.region));
-    if (c.club) place.push(gymLinkOrText(c.club));
-    var metaBits = [];
-    if (c.level) metaBits.push(U.esc(c.level));
-    if (c.discipline) metaBits.push(U.esc(c.discipline));
-    if (place.length) metaBits.push(place.join(' '));
-    var meta = metaBits.join(' · ');
+    var meta = coachMetaHtml(c);
     var p = UI.person(state, c.key);
     /* 친구·매칭 방이 이미 있으면 그 방을, 없으면 코치 방을 씁니다 */
     var thread = (state.data.threads || []).filter(function (t) { return t.other === c.key; })[0];
@@ -673,7 +680,14 @@
   function coachViewHtml(c, state) {
     var p = UI.person(state, c.key);
     var demo = guestNow();
-    var meta = [c.level, c.discipline, [c.region, c.club].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    var key = U.esc(c.key);
+    var meta = coachMetaHtml(c);
+    /* 2026-12-30 06:00 점검 ③ — 밖 카드와 같은 기준으로: 이미 보낸 1:1 대화가 있으면
+     *  체험 모드에서도 그 대화를 열 수 있고, 새 메시지·피드백 요청만 로그인하면 열립니다. */
+    var thread = (state.data.threads || []).filter(function (t) { return t.other === c.key; })[0];
+    var canChat = D.canChatWith(state.data.idx, state.me && state.me.key, c.key);
+    var hasThread = !!thread;
+    var chatOpen = demo && canChat && hasThread;
     /* 있는 것만 보여 줍니다(빈 칸을 '아직 적지 않았어요'로 늘어놓지 않음) */
     var facts = [['경력', c.experience], ['수상', c.awards], ['한마디', c.intro]].filter(function (r) { return r[1]; });
     return '<div class="coachview">' +
@@ -681,8 +695,8 @@
       '<div class="coachview__id"><strong>' + U.esc(c.nick) + '</strong>' +
       '<p class="coachcard__type">' + typePill(c.mentorType) +
       (c.proofed ? '<span class="coachcard__aff">' + UI.icon('shield') + '활동 증명됨</span>' : '') +
-      (demo ? '<span class="coachlock__tag">' + UI.icon('lock') + '로그인 필요</span>' : '') + '</p>' +
-      (meta ? '<p class="coachcard__meta">' + U.esc(meta) + '</p>' : '') +
+      (demo && !hasThread ? '<span class="coachlock__tag">' + UI.icon('lock') + '로그인 필요</span>' : '') + '</p>' +
+      (meta ? '<p class="coachcard__meta">' + meta + '</p>' : '') +
       '</div></div>' +
       affRow(c.affiliation) +
       (facts.length
@@ -702,7 +716,17 @@
       '<div class="tags">' + FB_SAMPLE.drills.map(function (d) { return '<span class="tag">' + U.esc(d) + '</span>'; }).join('') + '</div></div>' +
       '<p class="coachview__hint fb__rate-hint" data-fb-rate-hint>별점은 코치가 피드백과 함께 남기는 만족도(5개 만점) 예시예요 — 코치 추천 점수가 아니에요.</p>' +
       '<p class="coachview__hint">[피드백 요청]을 누르면 최근 일지 요약이 담긴 1:1 채팅이 열리고, 코치가 일지를 보고 이렇게 한 줄과 드릴을 남깁니다.</p>' +
-      (demo
+      /* 2026-12-30 06:00 점검 ③ — 체험 모드에서도 지난 대화가 있으면 [1:1 채팅]으로 열 수 있고,
+       *  로그인이 필요한 전송 기능(새 메시지·피드백 요청)만 분리해 안내합니다. */
+      (chatOpen
+        ? '<button type="button" class="btn btn--ghost btn--big mt12 coachview__chat" data-coach-chat="' + key + '"' +
+          ' title="이미 보낸 대화를 봅니다 · 새 메시지는 로그인하면 보내요">' +
+          UI.icon('community') + '1:1 채팅' +
+          (thread && thread.unread ? ' <i class="badge">' + thread.unread + '</i>' : '') + '</button>' +
+          '<p class="coachview__hint coachview__hint--lock" data-coach-demo-already>' + UI.icon('lock') +
+          '체험 모드예요 · 이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요</p>'
+        : '') +
+      (demo && !chatOpen
         ? '<p class="coachview__hint coachview__hint--lock">' + UI.icon('lock') + '체험 모드예요 · 보내기와 1:1 채팅은 로그인하면 열려요</p>'
         : '') +
       /* 2026-12-22 점심 점검 ② — 체험 모드에서는 안내 문구와 [닫기]뿐이라 로그인으로 갈 길이 없었습니다.
@@ -732,6 +756,16 @@
           UI.haptic(6);
           if (ctx.signOut) ctx.signOut();
           else if (ctx.actions && ctx.actions.setTab) ctx.actions.setTab('my');
+        });
+        /* 2026-12-30 06:00 점검 ③ — 시트 안 [1:1 채팅]도 밖 카드와 같은 동작: 시트를 닫고 그 대화를 엽니다. */
+        wrap.addEventListener('click', function (ev) {
+          var chatBtn = ev.target.closest('[data-coach-chat]');
+          if (!chatBtn) return;
+          ev.preventDefault();
+          UI.closeSheet();
+          var res = ctx.actions.openCoachChat(chatBtn.getAttribute('data-coach-chat'), '');
+          if (res && res.ok) UI.haptic(8);
+          else UI.toast('대화를 열지 못했어요', 'error');
         });
       }
     });

@@ -1868,7 +1868,21 @@
  *   ⑤ 보존: bm-v1.234.0 12/27 저녁 3건 · bm-v1.233.0 12/27 점심 3건 · bm-v1.232.0 12/26 아침·점심 6건 · 이하 전부.
  *   ⑥ 버전: sw bm-v1.235.0 · app/push v1.235.0 · 3D REV 1.235.0 · styles.css?v=20261230-1(CSS 변경: .sb__meta 계열 · .rpt__prevsum/.rpt__shiftbar/.rpt__emptyacts · .decofill__go · .aptcard__acts--past · .resultbar--rec) ·
  *      TWA 1.235.0(232) · ?nocache=235. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
-var VERSION = 'bm-v1.235.0';
+/* bm-v1.236.0 (2026-12-30 17:45 · 12/30 아침 동호인 사용성 점검 3건 반영 — preview-1230-0600)
+ *   ① 초보자 4주 루틴 '다음 연습' 이동 버튼(js/views/log.js focusRoutineItem · .rtn__next--go · .rtn__item.is-target) —
+ *      '다음 연습 · N주차 이름' 줄(data-act="rtn-goto-next" · data-rtn-next-week · data-rtn-next-item · role 은 button)을 누르면
+ *      다른 주차면 그 주차 탭으로 먼저 옮기고(setRoutineWeek), 항목으로 부드럽게 스크롤·포커스한 뒤 2.4초 동안 강조(.is-target).
+ *      같은 주차면 카드를 다시 그리지 않고 스크롤만, 4주를 다 마치면 버튼 없음(기존 완료 줄 그대로).
+ *   ② 홈 '누적 승률 · N건'(heroWinBasis · heroSig 에 기록 건수 포함) — 기간을 두지 않은 누적 승률임을 밝히고 title 로 기준 안내.
+ *      월간·주간 리포트 운동 시간 비교에는 지난 기간 기록 횟수·합계를 함께(minutesPrevBit · .rpt__mprev · data-rpt-mprev) —
+ *      '지난달 동기에는 12번 중 10번 기록 · 770분이었어요.' · 시간을 적은 일지가 없는 지난 기간도 한 문장.
+ *   ③ 코치 소개 모달(coachMetaHtml · .coachview__chat) — 지역·클럽 줄을 밖 카드처럼 지도 칩(gymChip)으로 열고,
+ *      체험 모드에서 이미 보낸 1:1 대화가 있으면 [1:1 채팅](data-coach-chat · 안 읽음 배지)을 열 수 있으며
+ *      '이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요'로 안내를 나눔(지난 대화 없으면 기존 잠금 안내).
+ *   ④ 보존: bm-v1.235.0 12/28 점심·12/29 아침·점심·저녁 4벌 12건 · bm-v1.234.0 12/27 저녁 3건 · bm-v1.233.0 12/27 점심 3건 · bm-v1.232.0 12/26 아침·점심 6건 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.236.0 · app/push v1.236.0 · 3D REV 1.236.0 · styles.css?v=20261230-2(CSS 변경: button.rtn__next · .rtn__next-car · .rtn__item.is-target · .stat-strip span · .rpt__mprev · .coachview__chat) ·
+ *      TWA 1.236.0(233) · ?nocache=236. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
+var VERSION = 'bm-v1.236.0';
 var SHELL = [
   './',
   './index.html',
