@@ -2755,6 +2755,35 @@
    *    false면 카드 자체를 숨깁니다. 무엇을 보여 줄지는 routineBlock()이 정합니다.
    * ============================================================ */
   var routineOpen = false;   /* 루틴 카드를 펼쳤는지 (탭을 옮겼다 와도 기억) */
+  var rtnFocusTimer = null;
+
+  /* 2026-12-30 06:00 점검 ① — '다음 연습'을 눌러 옮겨 온 항목으로 부드럽게 스크롤하고 잠시 강조합니다.
+   *  · 주차 탭이 바뀌면 카드가 다시 그려진 뒤라 새 항목을 찾아야 하므로 다시 그린 다음에 부릅니다. */
+  function focusRoutineItem(root, id) {
+    if (!root || !id) return false;
+    var safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, '');
+    var cb = root.querySelector('[data-rtn-item="' + safeId + '"]');
+    if (!cb) return false;
+    var li = cb.closest ? cb.closest('.rtn__item') : null;
+    var target = li || cb;
+    try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { try { target.scrollIntoView(); } catch (e2) { /* 아주 옛 웹뷰 */ } }
+    if (li) {
+      li.classList.remove('is-target');
+      li.classList.add('is-target');
+    }
+    try { cb.focus({ preventScroll: true }); }
+    catch (e) { try { cb.focus(); } catch (e2) { /* 아주 옛 웹뷰 */ } }
+    if (rtnFocusTimer && typeof window !== 'undefined') window.clearTimeout(rtnFocusTimer);
+    if (typeof window !== 'undefined') {
+      rtnFocusTimer = window.setTimeout(function () {
+        var on = root.querySelector('.rtn__item.is-target');
+        if (on) on.classList.remove('is-target');
+        rtnFocusTimer = null;
+      }, 2400);
+    }
+    return true;
+  }
 
   /* '아직 안 고름' 상태에서 보여 주는 선택 카드
    *  v1.35: 첫 화면이 길어지지 않게 한 장을 160px쯤으로 줄였습니다 —
@@ -2835,9 +2864,15 @@
         '</span></label></li>';
     }).join('');
 
+    /* 2026-12-30 06:00 점검 ① — '다음 연습' 줄을 눌러 바로 그 주차·항목으로 이동합니다.
+     *  · 지금 보고 있는 주차와 다르면 그 주차 탭으로 먼저 옮기고, 같은 주차면 스크롤만 합니다. */
     var nextLine = st.complete
       ? '<p class="rtn__next is-done">' + UI.icon('check') + '13개 모두 완료했어요. 4주 동안 수고했어요!</p>'
-      : '<p class="rtn__next">' + UI.icon('arrow') + '다음 연습 · ' + next.week + '주차 ' + U.esc(next.name) + '</p>';
+      : '<button type="button" class="rtn__next rtn__next--go" data-act="rtn-goto-next"' +
+        ' data-rtn-next-week="' + next.week + '" data-rtn-next-item="' + U.esc(next.id) + '"' +
+        ' aria-label="다음 연습 ' + next.week + '주차 ' + U.esc(next.name) + '로 이동">' +
+        UI.icon('arrow') + '<span>다음 연습 · ' + next.week + '주차 ' + U.esc(next.name) + '</span>' +
+        UI.icon('arrow', 'rtn__next-car') + '</button>';
 
     /* 접힌 한 줄 요약 — 지금 상태와 다음에 할 한 가지만 */
     var sumNext = st.complete
@@ -4112,13 +4147,24 @@
     return [
       st.streak || 0, st.sessions14 || 0,
       st.winRate == null ? '-' : st.winRate,
+      heroWinBasis(st),
       st.minutesMonth || 0, st.avgCond == null ? '-' : st.avgCond,
       (state && state.me && state.me.nick) || ''
     ].join('|');
   }
 
+  /* 2026-12-30 06:00 점검 ② — 홈 요약의 승률은 기간을 따로 두지 않은 '지금까지 누적' 기준입니다.
+   *  (승패가 남은 일지 기록 wins+losses 기준 · 월간 리포트의 '이번 달 전체 승률'과 기준이 달라요) */
+  function heroWinBasis(st) {
+    var w = Number(st && st.wins), l = Number(st && st.losses);
+    if (!isFinite(w) || !isFinite(l)) return 0;
+    return w + l;
+  }
+
   function heroBlock(state) {
     var stats = (state.data && state.data.stats) || {};
+    var winBasis = heroWinBasis(stats);
+    var winTitle = '지금까지 승패가 남은 기록 ' + winBasis + '건 기준';
     return '' +
       '<section class="card card--hero" data-sig="' + U.esc(heroSig(state)) + '">' +
       '<div class="hero__top"><div><p class="hero__hi">' + U.esc((state.me && state.me.nick) || '회원') + '님, 오늘 어땠나요?</p>' +
@@ -4127,7 +4173,9 @@
        *  '최근 2주' 숫자에 '회'를 붙입니다(9 → 9회). 숫자 자체·서명(heroSig)은 그대로입니다. */
       '<div class="hero__stat"><strong>' + (stats.sessions14 || 0) + '<i>회</i></strong><span>최근 2주</span></div></div>' +
       '<div class="stat-strip">' +
-      '<div><span>승률</span><strong>' + (stats.winRate == null ? '—' : stats.winRate + '%') + '</strong></div>' +
+      '<div' + (winBasis ? ' title="' + U.esc(winTitle) + '"' : '') + '>' +
+      '<span>' + (winBasis ? '누적 승률 · ' + winBasis + '건' : '누적 승률') + '</span>' +
+      '<strong>' + (stats.winRate == null ? '—' : stats.winRate + '%') + '</strong></div>' +
       '<div><span>이번 달</span><strong>' + (stats.minutesMonth || 0) + '<i>분</i></strong></div>' +
       '<div><span>평균 컨디션</span><strong>' + (stats.avgCond == null ? '—' : stats.avgCond) + '</strong></div>' +
       '</div>' +
@@ -4784,6 +4832,24 @@
           UI.haptic(6);
           return;
         }
+        /* 2026-12-30 06:00 점검 ① — '다음 연습'을 누르면 그 항목이 있는 주차 탭으로 옮기고 스크롤·강조 */
+        var rtnNext = ev.target.closest('[data-act="rtn-goto-next"]');
+        if (rtnNext) {
+          ev.preventDefault();
+          var nextWeek = +rtnNext.getAttribute('data-rtn-next-week') || 0;
+          var nextItemId = rtnNext.getAttribute('data-rtn-next-item') || '';
+          var rtnState = ctx.store && ctx.store.state;
+          var pickedWeek = (rtnState && rtnState.ui && rtnState.ui.routineWeek) || 0;
+          var shownWeek = pickedWeek ? pickedWeek
+            : ((BM.routine && rtnState) ? BM.routine.currentWeek(rtnState.routine || {}) : nextWeek);
+          routineOpen = true;
+          if (nextWeek && nextWeek !== shownWeek) {
+            ctx.actions.setRoutineWeek(nextWeek);   /* 다른 주차면 그 주차 탭으로 먼저 (카드를 다시 그림) */
+          }
+          focusRoutineItem(root, nextItemId);
+          UI.haptic(8);
+          return;
+        }
         /* 2026-12-04 — 어제 초안 안내: 그 날짜로 남기거나 안내만 닫기 */
         if (ev.target.closest('[data-act="draft-carry-back"]')) {
           ev.preventDefault();
@@ -5210,6 +5276,8 @@
   view.routineFillPlan = routineFillPlan;       /* 12-16 아침: 루틴 → 오늘 일지 채우기 */
   view.routineFillPatch = routineFillPatch;
   view.routineFillToast = routineFillToast;
+  view.focusRoutineItem = focusRoutineItem;     /* 12-30 아침: 다음 연습 → 해당 항목 스크롤·강조 */
+  view.heroWinBasis = heroWinBasis;             /* 12-30 아침: 홈 승률 계산 기준(기록 건수) */
   view.scoreboardHtml = scoreboardHtml;
   view.scoreboardOpen = scoreboardOpen;
   view._resetScoreboard = function () { sbState = null; };

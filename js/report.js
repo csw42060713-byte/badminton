@@ -452,16 +452,40 @@
     return statCell('미입력', '운동 시간', '<i class="rpt__d is-flat">' + U.esc(prevTxt) + '</i>');
   }
 
+  /* 2026-12-30 06:00 점검 ② — 운동 시간 급감(예: -670분)이 왜 생겼는지 한눈에 보이도록
+   * 지난 기간에 몇 번 기록했고 합계가 몇 분이었는지 함께 적습니다.
+   *  예: '지난달 동기에는 12번 중 10번 기록 · 770분이었어요.' */
+  function minutesPrevBit(r) {
+    var p = r.prev || {};
+    if (!p.sessions) return '';
+    if (p.minuteSessions > 0) {
+      return ' <span class="rpt__mprev" data-rpt-mprev="1">' + U.esc(r.prevPeriodLabel) + '에는 ' +
+        (p.minuteSessions < p.sessions ? p.sessions + '번 중 ' : '') +
+        '<b>' + p.minuteSessions + '번</b> 기록 · <b>' + p.minutes + '분</b>이었어요.</span>';
+    }
+    return ' <span class="rpt__mprev" data-rpt-mprev="1">' + U.esc(r.prevPeriodLabel) +
+      '에는 운동 시간을 적은 일지가 없었어요(훈련 <b>' + p.sessions + '번</b>).</span>';
+  }
+
   /* 시간을 적은 일지가 몇 건인지 — 숫자 위에서 바로 알 수 있게 한 줄 */
-  function minutesNote(c) {
-    if (!c.sessions || c.minuteSessions >= c.sessions) return '';
+  function minutesNote(r) {
+    var c = r.current;
+    var prevBit = minutesPrevBit(r);
+    if (!c.sessions) return '';
+    if (c.minuteSessions >= c.sessions) {
+      if (!prevBit || !r.minutesDiff) return '';
+      return '<p class="rpt__note rpt__mnote rpt__mcmp" data-rpt-mnote="all">' +
+        U.esc(r.periodLabel) + '은 <b>' + c.sessions + '번</b> 모두 기록 · <b>' + c.minutes + '분</b>이에요.' +
+        prevBit + '</p>';
+    }
     if (!c.minuteSessions) {
       return '<p class="rpt__note rpt__mnote" data-rpt-mnote="none">' +
-        '훈련 <b>' + c.sessions + '번</b> 중 운동 시간을 적은 일지는 없어요 · 시간을 비운 ‘0분’이 아니라 <b>미입력</b>이에요.</p>';
+        '훈련 <b>' + c.sessions + '번</b> 중 운동 시간을 적은 일지는 없어요 · 시간을 비운 ‘0분’이 아니라 <b>미입력</b>이에요.' +
+        prevBit + '</p>';
     }
     return '<p class="rpt__note rpt__mnote" data-rpt-mnote="some">' +
       '훈련 <b>' + c.sessions + '번</b> 중 <b>' + c.minuteSessions + '번</b>만 운동 시간을 적었어요(' + c.minutes +
-      '분) · 나머지 ' + (c.sessions - c.minuteSessions) + '번은 시간 없이 센 거예요.</p>';
+      '분) · 나머지 ' + (c.sessions - c.minuteSessions) + '번은 시간 없이 센 거예요.' + prevBit + '</p>';
   }
 
   /* 2026-12-20 06:00 점검 — 리포트 첫 칸(훈련 N회)은 '이번 주/달 전체 기록'을 센 숫자이고,
@@ -490,7 +514,7 @@
       statCell(c.close.rate == null ? '—' : c.close.rate + '%', '접전 승률', rateDeltaHtml(c.close.rate, r.prev.close.rate, r, '%p', 'close')) +
       '</div>' +
       scopeNote(r) +
-      minutesNote(c) +
+      minutesNote(r) +
       '<p class="rpt__note">' + U.esc(gamesNote(c)) + '</p>' +
       /* bm-v1.151.0 — 경기 점수가 없어 승률·접전 승률이 비었을 때, 안내만 남기지 않고
        *  그 자리에서 일지 작성으로 넘어가는 버튼을 둡니다(패널을 닫고 일지 폼으로). */

@@ -3156,13 +3156,28 @@ summary { display: list-item; }
 
 .rtn__next {
   display: flex; align-items: center; gap: 6px;
-  margin-top: 12px; padding: 9px 11px; border-radius: var(--r-sm);
+  width: 100%; margin-top: 12px; padding: 9px 11px; border-radius: var(--r-sm);
+  border: 1px solid transparent;
   background: color-mix(in srgb, var(--accent) 8%, transparent);
-  font-size: 12px; font-weight: 700; color: var(--text-2); line-height: 1.45;
+  font: inherit; font-size: 12px; font-weight: 700; color: var(--text-2); line-height: 1.45;
+  text-align: left;
 }
+/* 2026-12-30 06:00 점검 ① — '다음 연습'을 누르면 그 주차·항목으로 이동 (누를 수 있는 줄) */
+button.rtn__next { min-height: 44px; cursor: pointer; }
+button.rtn__next:active { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+button.rtn__next:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.rtn__next > span { flex: 1 1 auto; min-width: 0; }
 .rtn__next .ico { flex: 0 0 auto; width: 14px; height: 14px; color: var(--accent); }
+.rtn__next-car { opacity: 0.7; }
 .rtn__next.is-done { background: color-mix(in srgb, var(--good) 10%, transparent); }
 .rtn__next.is-done .ico { color: var(--good); }
+/* '다음 연습'으로 건너온 항목을 잠시 강조 (2.4초 뒤 사라짐) */
+.rtn__item.is-target {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
 
 .rtn__foot { margin-top: 12px; }
 .rtn__foot p { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
@@ -4019,7 +4034,7 @@ input[type="date"] {
 }
 .stat-strip div { text-align: center; padding: 0 4px; }
 .stat-strip div + div { border-left: 1px solid var(--line); }
-.stat-strip span { font-size: 10px; letter-spacing: 0.1px; color: var(--muted); font-weight: 700; }
+.stat-strip span { font-size: 10px; line-height: 1.3; letter-spacing: 0.1px; color: var(--muted); font-weight: 700; word-break: keep-all; }
 .stat-strip strong { font-size: 16.5px; font-weight: 900; letter-spacing: -0.5px; }
 
 .card--rtn { box-shadow: var(--shadow-soft); }
@@ -5929,6 +5944,8 @@ body {
 /* 2026-12-15 06:00 점검 — 운동 시간을 안 적은 일지가 있을 때 그 사실을 숫자 바로 아래에 */
 .rpt__mnote { border-top: 0; padding-top: 0; margin-top: 8px; }
 .rpt__mnote b { font-weight: 900; color: var(--text-2); }
+/* 2026-12-30 06:00 점검 ② — 왜 분 차이가 큰지 지난 기간 기록 횟수·합계를 함께 (예: 지난달 동기에는 10번 기록 · 770분) */
+.rpt__mprev { color: var(--text-2); }
 /* 2026-12-15 06:00 점검 — 리포트 결과 글로 복사 · 이미지로 저장/공유 */
 .rpt__acts { display: flex; gap: 8px; margin: 10px 2px 0; }
 .rpt__act { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 10px; }
@@ -11783,6 +11800,9 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 }
 .coachview__hint .ico { width: 12px; height: 12px; margin-top: 2px; flex: 0 0 auto; }
 .coachview__hint--lock { color: var(--text-2); font-weight: 700; }
+/* 2026-12-30 06:00 점검 ③ — 코치 소개 시트 안에서도 지난 대화 [1:1 채팅]을 열 수 있게 */
+.coachview__chat { width: 100%; }
+.coachview__chat .ico { width: 16px; height: 16px; margin-right: 6px; }
 
 /* ============================================================
  * 2026-12-16 점심 점검 — 로컬 미리보기
