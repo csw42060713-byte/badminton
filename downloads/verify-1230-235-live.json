@@ -1,0 +1,726 @@
+{
+ "mode": "live",
+ "base": "https://csw42060713-byte.github.io/badminton/?nocache=235",
+ "passed": 143,
+ "total": 143,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "cspErrors": [],
+ "checks": [
+  {
+   "name": "390 ⓪ sw.js VERSION = bm-v1.235.0",
+   "ok": true,
+   "detail": "bm-v1.235.0"
+  },
+  {
+   "name": "390 ⓪ 앱 · 푸시 · 3D REV = v1.235.0",
+   "ok": true,
+   "detail": "{'app': 'v1.235.0', 'push': 'v1.235.0', 'rev': '1.235.0'}"
+  },
+  {
+   "name": "390 ⓪ styles.css?v 한 곳 = 20261230-1(CSS 변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261230-1']"
+  },
+  {
+   "name": "390 ⓪ TWA 1.235.0(232)",
+   "ok": true,
+   "detail": "{'name': '1.235.0', 'code': 232}"
+  },
+  {
+   "name": "390 ⓪ 서비스워커 캐시가 bm-v1.235.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.235.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "390 ① 단식 세로: 이름 나/상대 · 서브/리시브 · 오른쪽 코트",
+   "ok": true,
+   "detail": "{'a': '서브오른쪽 코트', 'b': '리시브오른쪽 코트'}"
+  },
+  {
+   "name": "390 ① 단식 가로: 작은 배지가 내 팀/상대 팀이 아니라 나/상대",
+   "ok": true,
+   "detail": "{'a': '나', 'b': '상대', 'view': 'land'}"
+  },
+  {
+   "name": "390 ① 단식 가로: 0:0 서브 a · 오른쪽 코트 · 읽어 주기 이름에 서브·코트",
+   "ok": true,
+   "detail": "{'a': '나 · 서브 · 오른쪽 코트 · 1점 올리기', 'b': '상대 · 리시브 · 오른쪽 코트 · 1점 올리기'}"
+  },
+  {
+   "name": "390 ① +1(a) → 1:0 · 서브 a · 홀수라 왼쪽 코트",
+   "ok": true,
+   "detail": "{'a': '서브왼쪽 코트', 'b': '리시브왼쪽 코트'}"
+  },
+  {
+   "name": "390 ① +1(b) → 1:1 · 서브가 b로 · 왼쪽 코트",
+   "ok": true,
+   "detail": "{'a': '리시브왼쪽 코트', 'b': '서브왼쪽 코트'}"
+  },
+  {
+   "name": "390 ① +1(b) → 1:2 · 서브 b · 2점 짝수 → 오른쪽 코트",
+   "ok": true,
+   "detail": "{'a': '리시브오른쪽 코트', 'b': '서브오른쪽 코트'}"
+  },
+  {
+   "name": "390 ① 단식 가로 점수판 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ① 서브 배지(a)를 누르면 서브권만 a로 — 점수 1:2 그대로 · a 홀수라 왼쪽 코트",
+   "ok": true,
+   "detail": "{'a': '서브왼쪽 코트', 'b': '리시브왼쪽 코트'}"
+  },
+  {
+   "name": "390 ① −1 되돌리기: 1:1 · 서브권도 b로 함께 되돌아간다",
+   "ok": true,
+   "detail": "{'num': ['1', '1'], 'a': '리시브왼쪽 코트', 'b': '서브왼쪽 코트'}"
+  },
+  {
+   "name": "390 ② 초기화 → 0:0 · 서브 a · 토스트 되돌리기 + sb-reset 태그",
+   "ok": true,
+   "detail": "{'nums': ['0', '0'], 'toast': {'on': True, 'text': '세트를 초기화했어요', 'act': '되돌리기', 'tag': 'sb-reset'}}"
+  },
+  {
+   "name": "390 ② 점수판을 닫으면(×) 초기화 토스트가 함께 사라진다",
+   "ok": true,
+   "detail": "{'on': False, 'text': '', 'tag': None, 'sbPresent': False, 'sbOn': False}"
+  },
+  {
+   "name": "390 ② 점수판을 닫은 뒤 연 리포트 하단에 초기화 토스트가 남지 않는다",
+   "ok": true,
+   "detail": "{'on': False, 'text': '', 'tag': None}"
+  },
+  {
+   "name": "390 ③ 빈 주간: 최근 7일 빈 상태 + 직전 7일 안내 (\"일지를 1건 이상…\" 막음 없음)",
+   "ok": true,
+   "detail": "{'empty': True, 'canPrev': True, 'hasEmptyMsg': False}"
+  },
+  {
+   "name": "390 ③ [직전 7일 보기] 버튼 + 직전 7일 요약 카드(2회 · 75분 · 드라이브 2번 · 어깨 1번)",
+   "ok": true,
+   "detail": "{'shift1': '직전 7일 보기', 'prevsum': '직전 7일 요약 12월 17일 ~ 12월 23일2회일지직전 7일75분운동 시간2건 입력50%전체 승률2경기100%접전 승률1경기가장 자주 뜬 약점 드라이브 2번(67%) · 아픈 부위 어깨 1번'}"
+  },
+  {
+   "name": "390 ③ 빈 주간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ③ [직전 7일 보기] → 직전 7일을 최근 7일 자리로 · 그 전 7일과 비교 · [최근 7일 보기]",
+   "ok": true,
+   "detail": "{'range': '직전 7일 · 12월 17일 ~ 12월 23일 (7일)그 전 7일(12월 10일 ~ 12월 16일)과 비교했어요', 'sections': ['volume', 'weak', 'pain', 'next'], 'shift0': '최근 7일 보기'}"
+  },
+  {
+   "name": "390 ③ [최근 7일 보기] → 빈 주간 화면으로 복귀",
+   "ok": true,
+   "detail": "{'empty': True, 'shift1': True}"
+  },
+  {
+   "name": "390 ③ 월간 탭: 이번 달 기록으로 채워지고 직전 7일 버튼 없음",
+   "ok": true,
+   "detail": "{'mode': 'month', 'empty': False}"
+  },
+  {
+   "name": "390 ③ 주간 탭으로 돌아오면 다시 빈 주간 화면(shift 초기화)",
+   "ok": true,
+   "detail": "{'empty': True, 'shift1': True}"
+  },
+  {
+   "name": "390 ③ 직전 7일 보기 · 월간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ② 뒤로 가기로 점수판을 닫아도 초기화 토스트가 함께 사라진다",
+   "ok": true,
+   "detail": "{'sbOn': False, 'toastOn': False, 'toastText': '', 'tag': None}"
+  },
+  {
+   "name": "390 A CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "390 ② 빈 폼: 저장 버튼 잠금",
+   "ok": true,
+   "detail": "{'disabled': True, 'aria': 'true'}"
+  },
+  {
+   "name": "390 ② 빈 폼 안내: 운동 시간·컨디션·훈련·메모 중 하나는 남겨 주세요",
+   "ok": true,
+   "detail": "운동 시간·컨디션·훈련·메모 중 하나는 남겨 주세요"
+  },
+  {
+   "name": "390 ② 빈 폼: 지난 운동 그대로 채우기 있고 비우기 버튼은 없다 · 경기 점수 접기 닫힘",
+   "ok": true,
+   "detail": "{'fill': True, 'clear': False, 'gamesOpen': False}"
+  },
+  {
+   "name": "390 ② 스트록만 체크해도 저장 버튼이 열린다 (실제 조건) · 안내는 평소 문구",
+   "ok": true,
+   "detail": "{'disabled': False, 'need': '비워 둔 항목은 저장하지 않아요'}"
+  },
+  {
+   "name": "390 ② 스트록 직접 체크: 비우기 버튼이 뜨지 않는다 (오노출 해소) · quickFill 없음",
+   "ok": true,
+   "detail": "{'hasClear': False, 'quickFill': None}"
+  },
+  {
+   "name": "390 ② 게임 연습 경기를 체크하면 경기 점수 선택 접기가 바로 펼쳐진다",
+   "ok": true,
+   "detail": "{'chip': 'true', 'open': True, 'rows': 1}"
+  },
+  {
+   "name": "390 ② 가로 넘침 0 (게임 체크 후)",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ② 런닝만 체크하면 경기 점수 선택 접기는 닫힌 채 (게임만 연동)",
+   "ok": true,
+   "detail": "{'run': 'true', 'game': 'false', 'open': False}"
+  },
+  {
+   "name": "390 ② 지난 운동 그대로 채우기 직후: 비우기 버튼 + 이름 지난 운동에서 채운 값 비우기",
+   "ok": true,
+   "detail": "{'hasClear': True, 'aria': '지난 운동에서 채운 값 비우기'}"
+  },
+  {
+   "name": "390 ② 채운 값: 60분 · 컨디션 7 · 강도 6 · 스트록 · 드라이브 · quickFill from=last",
+   "ok": true,
+   "detail": "{'draft': {'done': ['스트록'], 'minutes': 60, 'cond': 7, 'intensity': 6, 'weakness': ['드라이브'], 'pro': []}, 'qf': {'from': 'last', 'snap': '[[\"스트록\"],[\"드라이브\"],60,7,6]'}}"
+  },
+  {
+   "name": "390 ② 비우기: 값이 비고 버튼 사라짐 + 토스트 \"채운 값을 비웠어요\" · 되돌리기",
+   "ok": true,
+   "detail": "{'hasClear': False, 'toast': '채운 값을 비웠어요', 'draft': {'done': [], 'minutes': None, 'cond': None, 'intensity': None, 'weakness': [], 'pro': []}}"
+  },
+  {
+   "name": "390 ② 되돌리기: 채운 값과 비우기 버튼이 함께 돌아온다",
+   "ok": true,
+   "detail": "{'hasClear': True, 'draft': {'done': ['스트록'], 'minutes': 60, 'cond': 7, 'intensity': 6, 'weakness': ['드라이브'], 'pro': []}}"
+  },
+  {
+   "name": "390 ② 채운 값을 손대면 비우기 버튼이 사라진다",
+   "ok": true,
+   "detail": "{'hasClear': False, 'qf': None}"
+  },
+  {
+   "name": "390 ③ 상단 카드: 비어 있는 성별·플레이 스타일 두 줄 + [채우기] 두 개",
+   "ok": true,
+   "detail": "{'rows': ['gender', 'style']}"
+  },
+  {
+   "name": "390 ③ 상단 카드에는 선택 칩 0개 · 시트 전체 성별 3 · 플레이 스타일 4 (한 묶음씩)",
+   "ok": true,
+   "detail": "{'chips': 0, 'gender': 3, 'style': 4}"
+  },
+  {
+   "name": "390 ③ 지금 고른 값(성별 비공개)은 아래 성별 칸에 켜져 있다",
+   "ok": true,
+   "detail": "{'gender': ['비공개'], 'style': []}"
+  },
+  {
+   "name": "390 ③ 꾸미기 상단 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ③ [채우기] 클릭 → 성별 칸으로 스크롤 · 성별 선택 칩에 초점(지금 고른 비공개)",
+   "ok": true,
+   "detail": "{'scrollTop': 1038, 'active': {'tag': 'BUTTON', 'cls': 'chip chip--sm is-on', 'dfield': 'gender', 'dval': '비공개', 'text': '비공개'}, 'rect': {'top': 500, 'bottom': 516, 'bodyTop': 173, 'bodyBottom': 844}}"
+  },
+  {
+   "name": "390 ③ 스크롤 뒤에도 성별·플레이 스타일 칩은 한 묶음씩만",
+   "ok": true,
+   "detail": "{'gender': 3, 'style': 4}"
+  },
+  {
+   "name": "390 ③ 아래 칸에서 플레이 스타일을 고르면 상단 [채우기] 줄에서 스타일이 빠진다",
+   "ok": true,
+   "detail": "{'rows': ['gender'], 'style': ['공격형']}"
+  },
+  {
+   "name": "390 ③ 한 번 더 누르면 해제되고 상단 줄이 원래대로",
+   "ok": true,
+   "detail": "{'rows': ['gender', 'style'], 'style': []}"
+  },
+  {
+   "name": "390 ③ 하트 내역: 옛 11/15 하트합치기 행이 \"이전에 모은 하트 · 기존 기록 합산 +1\" · \"하트 합치기\" 문구 없음",
+   "ok": true,
+   "detail": "{'hit': '이전에 모은 하트 · 기존 기록 합산+111/15', 'hasOld': False}"
+  },
+  {
+   "name": "390 ③ 바뀐 하트 내역 줄이 화면 안에 들어온다",
+   "ok": true,
+   "detail": "{'visible': True}"
+  },
+  {
+   "name": "390 ③ 하트 내역 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ③ 셔틀버스 방: 지난 약속 카드 + [다시 잡기] 버튼(카드 안 · 높이 ≥ 32) · 답하기 버튼 없음",
+   "ok": true,
+   "detail": "{'cls': 'aptcard is-me aptcard--past', 'st': '🕘 지난 약속답을 받지 못한 채 지났어요', 'again': {'id': 'ap-1210', 'text': '다시 잡기', 'aria': '지난 약속 다시 잡기', 'gym': '나래울 배드민턴장', 'time': '19:00', 'w': 204, 'h': 36, 'inside': True}}"
+  },
+  {
+   "name": "390 ③ 채팅 방 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ③ [다시 잡기] → 약속 시트: 체육관·시간 유지 · 날짜는 지나지 않은 날 · 안내 문구",
+   "ok": true,
+   "detail": "{'title': '📅 코트 약속 잡기', 'gym': '나래울 배드민턴장', 'time': '19:00', 'date': '2026-12-30', 'today': '2026-12-30'}"
+  },
+  {
+   "name": "390 ③ 약속 보내기 → 시트 닫힘 · 새 약속 카드(지난 약속 아님) · 토스트",
+   "ok": true,
+   "detail": "{'sheetOpen': False, 'cards': 2, 'lastCls': 'aptcard is-me', 'toast': '📅 약속 카드를 보냈어요'}"
+  },
+  {
+   "name": "390 ④ 상단: 추천 0명 / 친구·대화 중인 분 2명 두 줄 (추천 N명 찾음 아님)",
+   "ok": true,
+   "detail": "추천 0명친구·대화 중인 분 2명"
+  },
+  {
+   "name": "390 ④ 안내: 최근 14일 안에 새로 활동한 추천 선수는 없어요 · 쉬고 있는 5명은 잠시 감춰 뒀어요",
+   "ok": true,
+   "detail": "최근 14일 안에 새로 활동한 추천 선수는 없어요 · 쉬고 있는 5명은 잠시 감춰 뒀어요"
+  },
+  {
+   "name": "390 ④ 묶음: 친구 · 대화 중인 분 · 활동이 오래돼도 함께 보여요 / 카드 2장",
+   "ok": true,
+   "detail": "{'group': '친구 · 대화 중인 분활동이 오래돼도 함께 보여요', 'cards': ['네트앞여우C조남성휴식 중', '셔틀버스C조남성친구휴식 중']}"
+  },
+  {
+   "name": "390 ④ 상단 내 카드: 하트 · 수락하면 보낸 분 하트 2개 차감 그대로 · 카드 반복 하트 문구(.pcard__cost) 없음",
+   "ok": true,
+   "detail": "{'hearts': '하트 11· 수락하면 보낸 분 하트 2개 차감', 'costCount': 0}"
+  },
+  {
+   "name": "390 ④ 추천 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ④ 전체 선수 보기: 카드 7장 · 요청 버튼 그대로",
+   "ok": true,
+   "detail": "{'cards': 7, 'btns': 6}"
+  },
+  {
+   "name": "390 ④ 카드마다 반복하던 하트 문구 0 (.pcard__cost 0 · \"수락 시 하트\" 0 · \"보유 N개\" 0)",
+   "ok": true,
+   "detail": "{'cost': 0, 'costText': 0, 'holdText': 0}"
+  },
+  {
+   "name": "390 ④ 상단 내 카드는 그대로: 하트 · 수락하면 보낸 분 하트 2개 차감",
+   "ok": true,
+   "detail": "하트 11· 수락하면 보낸 분 하트 2개 차감"
+  },
+  {
+   "name": "390 ④ 전체 선수 보기 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ④ 프로필 시트 상단: 수락 시 하트 2개 차감 · 보유 그대로",
+   "ok": true,
+   "detail": "매칭 요청 · 수락 시 하트 2개 차감 · 보유 11개"
+  },
+  {
+   "name": "390 ④ 빈 화면: [경기 후기 쓰기](data-topic-write=후기 · primary) + [전체 글 보기] · 안내 유지",
+   "ok": true,
+   "detail": "{'write': {'text': '경기 후기 쓰기', 'topic': '후기', 'cls': 'btn btn--primary btn--sm', 'label': None}, 'all': '전체 글 보기', 'on': '경기 후기'}"
+  },
+  {
+   "name": "390 ④ 커뮤니티 빈 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 ④ 클릭: 작성 분류가 후기(경기 후기)로 바뀌고 · 후기 틀 · 입력칸 포커스 · 작성 카드 보임",
+   "ok": true,
+   "detail": "{'topic': '후기', 'now': '경기 후기', 'focused': True, 'visible': True}"
+  },
+  {
+   "name": "390 ④ 작성 카드 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "390 B CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 ⓪ sw.js VERSION = bm-v1.235.0",
+   "ok": true,
+   "detail": "bm-v1.235.0"
+  },
+  {
+   "name": "320 ⓪ 앱 · 푸시 · 3D REV = v1.235.0",
+   "ok": true,
+   "detail": "{'app': 'v1.235.0', 'push': 'v1.235.0', 'rev': '1.235.0'}"
+  },
+  {
+   "name": "320 ⓪ styles.css?v 한 곳 = 20261230-1(CSS 변경)",
+   "ok": true,
+   "detail": "['styles.css?v=20261230-1']"
+  },
+  {
+   "name": "320 ⓪ TWA 1.235.0(232)",
+   "ok": true,
+   "detail": "{'name': '1.235.0', 'code': 232}"
+  },
+  {
+   "name": "320 ⓪ 서비스워커 캐시가 bm-v1.235.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.235.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "320 ① 단식 세로: 이름 나/상대 · 서브/리시브 · 오른쪽 코트",
+   "ok": true,
+   "detail": "{'a': '서브오른쪽 코트', 'b': '리시브오른쪽 코트'}"
+  },
+  {
+   "name": "320 ① 단식 가로: 작은 배지가 내 팀/상대 팀이 아니라 나/상대",
+   "ok": true,
+   "detail": "{'a': '나', 'b': '상대', 'view': 'land'}"
+  },
+  {
+   "name": "320 ① 단식 가로: 0:0 서브 a · 오른쪽 코트 · 읽어 주기 이름에 서브·코트",
+   "ok": true,
+   "detail": "{'a': '나 · 서브 · 오른쪽 코트 · 1점 올리기', 'b': '상대 · 리시브 · 오른쪽 코트 · 1점 올리기'}"
+  },
+  {
+   "name": "320 ① +1(a) → 1:0 · 서브 a · 홀수라 왼쪽 코트",
+   "ok": true,
+   "detail": "{'a': '서브왼쪽 코트', 'b': '리시브왼쪽 코트'}"
+  },
+  {
+   "name": "320 ① +1(b) → 1:1 · 서브가 b로 · 왼쪽 코트",
+   "ok": true,
+   "detail": "{'a': '리시브왼쪽 코트', 'b': '서브왼쪽 코트'}"
+  },
+  {
+   "name": "320 ① +1(b) → 1:2 · 서브 b · 2점 짝수 → 오른쪽 코트",
+   "ok": true,
+   "detail": "{'a': '리시브오른쪽 코트', 'b': '서브오른쪽 코트'}"
+  },
+  {
+   "name": "320 ① 단식 가로 점수판 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ① 서브 배지(a)를 누르면 서브권만 a로 — 점수 1:2 그대로 · a 홀수라 왼쪽 코트",
+   "ok": true,
+   "detail": "{'a': '서브왼쪽 코트', 'b': '리시브왼쪽 코트'}"
+  },
+  {
+   "name": "320 ① −1 되돌리기: 1:1 · 서브권도 b로 함께 되돌아간다",
+   "ok": true,
+   "detail": "{'num': ['1', '1'], 'a': '리시브왼쪽 코트', 'b': '서브왼쪽 코트'}"
+  },
+  {
+   "name": "320 ② 초기화 → 0:0 · 서브 a · 토스트 되돌리기 + sb-reset 태그",
+   "ok": true,
+   "detail": "{'nums': ['0', '0'], 'toast': {'on': True, 'text': '세트를 초기화했어요', 'act': '되돌리기', 'tag': 'sb-reset'}}"
+  },
+  {
+   "name": "320 ② 점수판을 닫으면(×) 초기화 토스트가 함께 사라진다",
+   "ok": true,
+   "detail": "{'on': False, 'text': '', 'tag': None, 'sbPresent': False, 'sbOn': False}"
+  },
+  {
+   "name": "320 ② 점수판을 닫은 뒤 연 리포트 하단에 초기화 토스트가 남지 않는다",
+   "ok": true,
+   "detail": "{'on': False, 'text': '', 'tag': None}"
+  },
+  {
+   "name": "320 ③ 빈 주간: 최근 7일 빈 상태 + 직전 7일 안내 (\"일지를 1건 이상…\" 막음 없음)",
+   "ok": true,
+   "detail": "{'empty': True, 'canPrev': True, 'hasEmptyMsg': False}"
+  },
+  {
+   "name": "320 ③ [직전 7일 보기] 버튼 + 직전 7일 요약 카드(2회 · 75분 · 드라이브 2번 · 어깨 1번)",
+   "ok": true,
+   "detail": "{'shift1': '직전 7일 보기', 'prevsum': '직전 7일 요약 12월 17일 ~ 12월 23일2회일지직전 7일75분운동 시간2건 입력50%전체 승률2경기100%접전 승률1경기가장 자주 뜬 약점 드라이브 2번(67%) · 아픈 부위 어깨 1번'}"
+  },
+  {
+   "name": "320 ③ 빈 주간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ③ [직전 7일 보기] → 직전 7일을 최근 7일 자리로 · 그 전 7일과 비교 · [최근 7일 보기]",
+   "ok": true,
+   "detail": "{'range': '직전 7일 · 12월 17일 ~ 12월 23일 (7일)그 전 7일(12월 10일 ~ 12월 16일)과 비교했어요', 'sections': ['volume', 'weak', 'pain', 'next'], 'shift0': '최근 7일 보기'}"
+  },
+  {
+   "name": "320 ③ [최근 7일 보기] → 빈 주간 화면으로 복귀",
+   "ok": true,
+   "detail": "{'empty': True, 'shift1': True}"
+  },
+  {
+   "name": "320 ③ 월간 탭: 이번 달 기록으로 채워지고 직전 7일 버튼 없음",
+   "ok": true,
+   "detail": "{'mode': 'month', 'empty': False}"
+  },
+  {
+   "name": "320 ③ 주간 탭으로 돌아오면 다시 빈 주간 화면(shift 초기화)",
+   "ok": true,
+   "detail": "{'empty': True, 'shift1': True}"
+  },
+  {
+   "name": "320 ③ 직전 7일 보기 · 월간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ② 뒤로 가기로 점수판을 닫아도 초기화 토스트가 함께 사라진다",
+   "ok": true,
+   "detail": "{'sbOn': False, 'toastOn': False, 'toastText': '', 'tag': None}"
+  },
+  {
+   "name": "320 A CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "320 ② 빈 폼: 저장 버튼 잠금",
+   "ok": true,
+   "detail": "{'disabled': True, 'aria': 'true'}"
+  },
+  {
+   "name": "320 ② 빈 폼 안내: 운동 시간·컨디션·훈련·메모 중 하나는 남겨 주세요",
+   "ok": true,
+   "detail": "운동 시간·컨디션·훈련·메모 중 하나는 남겨 주세요"
+  },
+  {
+   "name": "320 ② 빈 폼: 지난 운동 그대로 채우기 있고 비우기 버튼은 없다 · 경기 점수 접기 닫힘",
+   "ok": true,
+   "detail": "{'fill': True, 'clear': False, 'gamesOpen': False}"
+  },
+  {
+   "name": "320 ② 스트록만 체크해도 저장 버튼이 열린다 (실제 조건) · 안내는 평소 문구",
+   "ok": true,
+   "detail": "{'disabled': False, 'need': '비워 둔 항목은 저장하지 않아요'}"
+  },
+  {
+   "name": "320 ② 스트록 직접 체크: 비우기 버튼이 뜨지 않는다 (오노출 해소) · quickFill 없음",
+   "ok": true,
+   "detail": "{'hasClear': False, 'quickFill': None}"
+  },
+  {
+   "name": "320 ② 게임 연습 경기를 체크하면 경기 점수 선택 접기가 바로 펼쳐진다",
+   "ok": true,
+   "detail": "{'chip': 'true', 'open': True, 'rows': 1}"
+  },
+  {
+   "name": "320 ② 가로 넘침 0 (게임 체크 후)",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ② 런닝만 체크하면 경기 점수 선택 접기는 닫힌 채 (게임만 연동)",
+   "ok": true,
+   "detail": "{'run': 'true', 'game': 'false', 'open': False}"
+  },
+  {
+   "name": "320 ② 지난 운동 그대로 채우기 직후: 비우기 버튼 + 이름 지난 운동에서 채운 값 비우기",
+   "ok": true,
+   "detail": "{'hasClear': True, 'aria': '지난 운동에서 채운 값 비우기'}"
+  },
+  {
+   "name": "320 ② 채운 값: 60분 · 컨디션 7 · 강도 6 · 스트록 · 드라이브 · quickFill from=last",
+   "ok": true,
+   "detail": "{'draft': {'done': ['스트록'], 'minutes': 60, 'cond': 7, 'intensity': 6, 'weakness': ['드라이브'], 'pro': []}, 'qf': {'from': 'last', 'snap': '[[\"스트록\"],[\"드라이브\"],60,7,6]'}}"
+  },
+  {
+   "name": "320 ② 비우기: 값이 비고 버튼 사라짐 + 토스트 \"채운 값을 비웠어요\" · 되돌리기",
+   "ok": true,
+   "detail": "{'hasClear': False, 'toast': '채운 값을 비웠어요', 'draft': {'done': [], 'minutes': None, 'cond': None, 'intensity': None, 'weakness': [], 'pro': []}}"
+  },
+  {
+   "name": "320 ② 되돌리기: 채운 값과 비우기 버튼이 함께 돌아온다",
+   "ok": true,
+   "detail": "{'hasClear': True, 'draft': {'done': ['스트록'], 'minutes': 60, 'cond': 7, 'intensity': 6, 'weakness': ['드라이브'], 'pro': []}}"
+  },
+  {
+   "name": "320 ② 채운 값을 손대면 비우기 버튼이 사라진다",
+   "ok": true,
+   "detail": "{'hasClear': False, 'qf': None}"
+  },
+  {
+   "name": "320 ③ 상단 카드: 비어 있는 성별·플레이 스타일 두 줄 + [채우기] 두 개",
+   "ok": true,
+   "detail": "{'rows': ['gender', 'style']}"
+  },
+  {
+   "name": "320 ③ 상단 카드에는 선택 칩 0개 · 시트 전체 성별 3 · 플레이 스타일 4 (한 묶음씩)",
+   "ok": true,
+   "detail": "{'chips': 0, 'gender': 3, 'style': 4}"
+  },
+  {
+   "name": "320 ③ 지금 고른 값(성별 비공개)은 아래 성별 칸에 켜져 있다",
+   "ok": true,
+   "detail": "{'gender': ['비공개'], 'style': []}"
+  },
+  {
+   "name": "320 ③ 꾸미기 상단 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ③ [채우기] 클릭 → 성별 칸으로 스크롤 · 성별 선택 칩에 초점(지금 고른 비공개)",
+   "ok": true,
+   "detail": "{'scrollTop': 1241, 'active': {'tag': 'BUTTON', 'cls': 'chip chip--sm is-on', 'dfield': 'gender', 'dval': '비공개', 'text': '비공개'}, 'rect': {'top': 346, 'bottom': 362, 'bodyTop': 139, 'bodyBottom': 568}}"
+  },
+  {
+   "name": "320 ③ 스크롤 뒤에도 성별·플레이 스타일 칩은 한 묶음씩만",
+   "ok": true,
+   "detail": "{'gender': 3, 'style': 4}"
+  },
+  {
+   "name": "320 ③ 아래 칸에서 플레이 스타일을 고르면 상단 [채우기] 줄에서 스타일이 빠진다",
+   "ok": true,
+   "detail": "{'rows': ['gender'], 'style': ['공격형']}"
+  },
+  {
+   "name": "320 ③ 한 번 더 누르면 해제되고 상단 줄이 원래대로",
+   "ok": true,
+   "detail": "{'rows': ['gender', 'style'], 'style': []}"
+  },
+  {
+   "name": "320 ③ 하트 내역: 옛 11/15 하트합치기 행이 \"이전에 모은 하트 · 기존 기록 합산 +1\" · \"하트 합치기\" 문구 없음",
+   "ok": true,
+   "detail": "{'hit': '이전에 모은 하트 · 기존 기록 합산+111/15', 'hasOld': False}"
+  },
+  {
+   "name": "320 ③ 바뀐 하트 내역 줄이 화면 안에 들어온다",
+   "ok": true,
+   "detail": "{'visible': True}"
+  },
+  {
+   "name": "320 ③ 하트 내역 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ③ 셔틀버스 방: 지난 약속 카드 + [다시 잡기] 버튼(카드 안 · 높이 ≥ 32) · 답하기 버튼 없음",
+   "ok": true,
+   "detail": "{'cls': 'aptcard is-me aptcard--past', 'st': '🕘 지난 약속답을 받지 못한 채 지났어요', 'again': {'id': 'ap-1210', 'text': '다시 잡기', 'aria': '지난 약속 다시 잡기', 'gym': '나래울 배드민턴장', 'time': '19:00', 'w': 204, 'h': 36, 'inside': True}}"
+  },
+  {
+   "name": "320 ③ 채팅 방 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ③ [다시 잡기] → 약속 시트: 체육관·시간 유지 · 날짜는 지나지 않은 날 · 안내 문구",
+   "ok": true,
+   "detail": "{'title': '📅 코트 약속 잡기', 'gym': '나래울 배드민턴장', 'time': '19:00', 'date': '2026-12-30', 'today': '2026-12-30'}"
+  },
+  {
+   "name": "320 ③ 약속 보내기 → 시트 닫힘 · 새 약속 카드(지난 약속 아님) · 토스트",
+   "ok": true,
+   "detail": "{'sheetOpen': False, 'cards': 2, 'lastCls': 'aptcard is-me', 'toast': '📅 약속 카드를 보냈어요'}"
+  },
+  {
+   "name": "320 ④ 상단: 추천 0명 / 친구·대화 중인 분 2명 두 줄 (추천 N명 찾음 아님)",
+   "ok": true,
+   "detail": "추천 0명친구·대화 중인 분 2명"
+  },
+  {
+   "name": "320 ④ 안내: 최근 14일 안에 새로 활동한 추천 선수는 없어요 · 쉬고 있는 5명은 잠시 감춰 뒀어요",
+   "ok": true,
+   "detail": "최근 14일 안에 새로 활동한 추천 선수는 없어요 · 쉬고 있는 5명은 잠시 감춰 뒀어요"
+  },
+  {
+   "name": "320 ④ 묶음: 친구 · 대화 중인 분 · 활동이 오래돼도 함께 보여요 / 카드 2장",
+   "ok": true,
+   "detail": "{'group': '친구 · 대화 중인 분활동이 오래돼도 함께 보여요', 'cards': ['네트앞여우C조남성휴식 중', '셔틀버스C조남성친구휴식 중']}"
+  },
+  {
+   "name": "320 ④ 상단 내 카드: 하트 · 수락하면 보낸 분 하트 2개 차감 그대로 · 카드 반복 하트 문구(.pcard__cost) 없음",
+   "ok": true,
+   "detail": "{'hearts': '하트 11· 수락하면 보낸 분 하트 2개 차감', 'costCount': 0}"
+  },
+  {
+   "name": "320 ④ 추천 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ④ 전체 선수 보기: 카드 7장 · 요청 버튼 그대로",
+   "ok": true,
+   "detail": "{'cards': 7, 'btns': 6}"
+  },
+  {
+   "name": "320 ④ 카드마다 반복하던 하트 문구 0 (.pcard__cost 0 · \"수락 시 하트\" 0 · \"보유 N개\" 0)",
+   "ok": true,
+   "detail": "{'cost': 0, 'costText': 0, 'holdText': 0}"
+  },
+  {
+   "name": "320 ④ 상단 내 카드는 그대로: 하트 · 수락하면 보낸 분 하트 2개 차감",
+   "ok": true,
+   "detail": "하트 11· 수락하면 보낸 분 하트 2개 차감"
+  },
+  {
+   "name": "320 ④ 전체 선수 보기 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ④ 프로필 시트 상단: 수락 시 하트 2개 차감 · 보유 그대로",
+   "ok": true,
+   "detail": "매칭 요청 · 수락 시 하트 2개 차감 · 보유 11개"
+  },
+  {
+   "name": "320 ④ 빈 화면: [경기 후기 쓰기](data-topic-write=후기 · primary) + [전체 글 보기] · 안내 유지",
+   "ok": true,
+   "detail": "{'write': {'text': '경기 후기 쓰기', 'topic': '후기', 'cls': 'btn btn--primary btn--sm', 'label': None}, 'all': '전체 글 보기', 'on': '경기 후기'}"
+  },
+  {
+   "name": "320 ④ 커뮤니티 빈 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 ④ 클릭: 작성 분류가 후기(경기 후기)로 바뀌고 · 후기 틀 · 입력칸 포커스 · 작성 카드 보임",
+   "ok": true,
+   "detail": "{'topic': '후기', 'now': '경기 후기', 'focused': True, 'visible': True}"
+  },
+  {
+   "name": "320 ④ 작성 카드 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "320 B CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
