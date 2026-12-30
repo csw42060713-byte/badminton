@@ -64,6 +64,7 @@
     scope: 'guest', onlyFav: false, query: '', region: 'all', club: '', geo: null, geoState: 'idle', focus: '',
     home: null, posts: [], profiles: [], now: null,
     onlyLit: false, recruitOpen: false, draft: null, pickHome: false, person: '',
+    peopleAll: false,       /* '동네 동호인'에서 5km 밖까지 전국으로 펼쳤는지 (2026-12-30 12:00 점검 ③) */
     farOpen: false,          /* '그 밖 N건'을 펼쳤는지 (2026-12-10 12:00 점검) */
     radiusAll: false,       /* 목록에 전국을 다 펼쳤는지 (2026-12-06 점심 점검 ①) */
     suggestOpen: false      /* 검색 후보 목록이 열려 있는지 (bm-v1.82.0) */
@@ -267,15 +268,22 @@
       '</section>';
   }
 
-  /* 반경 안 동호인 (상태 포함) — 지도·목록·안내가 같은 계산을 씁니다 */
+  /* 반경 안 동호인 (상태 포함) — 지도·목록·안내가 같은 계산을 씁니다
+   * 2026-12-30 12:00 점검 ③ — '전국 동호인 모두 보기'를 위해 거리순 전체(all)도 함께 돌려줍니다. */
   function peopleOf(m) {
     var origin = homeOf(m);
     var list = N().all({ me: { key: m.scope }, data: { matchProfiles: (m && m.profiles) || [] } });
-    var inside = N().near(list, origin).map(function (p) {
+    var all = N().allNear(list, origin).map(function (p) {
       p.status = N().statusOf(p, nowOf(m));
       return p;
     });
-    return { inside: inside, outside: N().outside(list, origin), home: origin };
+    var inside = all.filter(function (p) { return p.dist <= N().RADIUS_KM; });
+    return { inside: inside, all: all, outside: all.length - inside.length, home: origin };
+  }
+
+  /* 지금 목록에 보여 줄 범위 — 5km 안(기본) 또는 5km 밖까지 전국 */
+  function peopleScope(m, pack) {
+    return (m && m.peopleAll) ? pack.all : pack.inside;
   }
 
   /* 동호인 한 명 — 지도 바로 위에 가로로 늘어놓는 카드 (불 켜짐/꺼짐이 한눈에) */
@@ -337,28 +345,66 @@
       '</div>';
   }
 
+  /* 반경 5km 밖 동호인 넓혀 보기 토글 — 아래 체육관 목록의 [전국 N곳 모두 보기] 와 같은 모양·동선
+   * (2026-12-30 12:00 점검 ③) */
+  function nearPeopleToggleHtml(m, pack) {
+    if (m && m.peopleAll) {
+      return '<button type="button" class="nearall" data-gym-people-all aria-pressed="true">' +
+        UI.icon('pin') + '<span>반경 5km 이내만 보기</span><i>' + pack.inside.length + '명</i></button>';
+    }
+    if (!pack.outside) return '';
+    return '<button type="button" class="nearall" data-gym-people-all aria-pressed="false">' +
+      UI.icon('pin') + '<span>전국 동호인 모두 보기</span><i>5km 밖 ' + pack.outside + '명</i></button>';
+  }
+
   function nearHtml(m) {
     var pack = peopleOf(m);
-    var lit = pack.inside.filter(function (p) { return p.status.lit; }).length;
-    var rows = m.onlyLit ? pack.inside.filter(function (p) { return p.status.lit; }) : pack.inside;
+    var allMode = !!(m && m.peopleAll);
+    var scopeList = allMode ? pack.all : pack.inside;
+    var lit = scopeList.filter(function (p) { return p.status.lit; }).length;
+    var working = scopeList.filter(function (p) { return p.status.working; }).length;
+    /* 보여 줄 동호인이 하나도 없으면 '불 켜진 사람만'은 아무것도 바꾸지 못하므로 누를 수 없게 둡니다.
+     * 켰는데 0명이 된 경우(불이 모두 꺼진 경우)는 끌 수 있어야 하므로 그대로 활성입니다. */
+    var canFilter = scopeList.length > 0;
+    var onlyOn = !!(m && m.onlyLit && canFilter);
+    var rows = onlyOn ? scopeList.filter(function (p) { return p.status.lit; }) : scopeList;
     var head = '<div class="near__head">' +
-      '<h3>반경 5km 동네 동호인 <span class="near__demo">예시</span></h3>' +
-      '<button type="button" class="mchip near__only' + (m.onlyLit ? ' is-on' : '') + '" data-gym-onlylit' +
-      ' aria-pressed="' + (m.onlyLit ? 'true' : 'false') + '">' + lamp(true) + '불 켜진 사람만</button>' +
+      '<h3>' + (allMode ? '전국' : '반경 5km') + ' 동네 동호인 <span class="near__demo">예시</span></h3>' +
+      '<button type="button" class="mchip near__only' + (onlyOn ? ' is-on' : '') + '" data-gym-onlylit' +
+      ' aria-pressed="' + (onlyOn ? 'true' : 'false') + '"' +
+      (canFilter ? '' : ' disabled aria-disabled="true" title="' +
+        (allMode ? '동네 동호인이 아직 없어요' : '반경 5km 안에 동호인이 없어요') + '"') + '>' +
+      lamp(true) + '불 켜진 사람만</button>' +
       '</div>' +
-      '<p class="near__sum" data-near-sum>파란 불 <b>' + lit + '명</b> · 운동 중 ' +
-      pack.inside.filter(function (p) { return p.status.working; }).length + '명' +
-      (pack.outside ? ' · 5km 밖 ' + pack.outside + '명은 뺐어요' : '') + '</p>';
-    var body = rows.length
-      ? '<div class="nearlist">' + rows.map(function (p) { return personRowHtml(p, m); }).join('') + '</div>'
-      : '<p class="near__empty">' + lamp(true) + '지금 불이 켜진 동호인이 없어요. 운동 가능 시간을 켜 두면 여기에 보여요.</p>';
+      '<p class="near__sum" data-near-sum>파란 불 <b>' + lit + '명</b> · 운동 중 ' + working + '명' +
+      (allMode
+        ? (pack.outside ? ' · 5km 밖 ' + pack.outside + '명 포함' : '')
+        : (pack.outside ? ' · 5km 밖 ' + pack.outside + '명은 뺐어요' : '')) + '</p>' +
+      nearPeopleToggleHtml(m, pack);
+    var body;
+    if (rows.length) {
+      body = '<div class="nearlist">' + rows.map(function (p) { return personRowHtml(p, m); }).join('') + '</div>';
+    } else if (!canFilter) {
+      /* 원래 보여 줄 동호인이 0명 — '불 켜진 사람만'과는 상관없이 아무도 없다는 것을 알려 줍니다 */
+      var noneMsg = allMode
+        ? '아직 보여 줄 동네 동호인이 없어요.'
+        : (pack.outside
+          ? '반경 5km 안에는 아직 동호인이 없어요 · 전국 동호인 ' + pack.outside + '명은 위 버튼으로 볼 수 있어요.'
+          : '반경 5km 안에 등록된 동호인이 아직 없어요.');
+      body = '<p class="near__empty" data-near-empty="none">' + U.esc(noneMsg) + '</p>';
+    } else {
+      /* 불 켜진 사람만 켰는데 지금 불이 켜진 사람이 없는 경우 — 끄면 몇 명이 보이는지 알려 줍니다 */
+      body = '<p class="near__empty" data-near-empty="filtered">' + lamp(true) +
+        '지금 불이 켜진 동호인이 없어요 · 불 켜진 사람만 보기를 끄면 ' + scopeList.length + '명이 보여요.</p>';
+    }
     return '<section class="near" data-gymnear>' + head + body + '</section>';
   }
 
   /* 고른 사람(카드) — 지금 고른 사람을 반경 안에서 다시 찾아 줍니다 */
   function pickedOf(m) {
     if (!m || !m.person) return null;
-    return peopleOf(m).inside.filter(function (p) { return p.id === m.person; })[0] || null;
+    var pack = peopleOf(m);
+    return peopleScope(m, pack).filter(function (p) { return p.id === m.person; })[0] || null;
   }
 
   function actHostHtml(m) {
@@ -874,8 +920,9 @@
       out += '<span class="gymhome-pin is-flat" style="left:' + hp.x + '%;top:' + hp.y + '%" aria-hidden="true">🏠</span>';
     }
     var pack = peopleOf(m);
-    out += pack.inside.filter(function (p) { return !m.onlyLit || p.status.lit; }).map(function (p) {
-      var pos = boxPos(box, p.lat, p.lng);
+    var allMode = !!m.peopleAll;
+    out += peopleScope(m, pack).filter(function (p) { return !m.onlyLit || p.status.lit; }).map(function (p) {
+      var pos = boxPos(box, p.lat, p.lng, allMode);
       if (!pos) return '';
       return '<button type="button" class="gymp is-flat' + (p.status.lit ? ' is-lit' : '') +
         (m.person === p.id ? ' is-sel' : '') + '"' +
@@ -1175,6 +1222,7 @@
       farOpen: !!(m && m.farOpen),
       draft: (m && m.draft) || null,
       person: (m && m.person) || '',
+      peopleAll: !!(m && m.peopleAll),
       radiusAll: !!(m && m.radiusAll),
       reviewName: (m && m.reviewName) || '',
       suggestOpen: !!(m && m.suggestOpen)
@@ -1336,7 +1384,7 @@
     if (!L || !map || !peopleLayer) return;
     peopleLayer.clearLayers();
     var pack = peopleOf(model);
-    pack.inside.forEach(function (p) {
+    peopleScope(model, pack).forEach(function (p) {
       if (model.onlyLit && !p.status.lit) return;
       var mk = L.marker([p.lat, p.lng], {
         icon: personIcon(p), title: p.name + ' · ' + p.status.label,
@@ -1474,7 +1522,7 @@
     var act = page.querySelector('.nearact');
     if (act && act.scrollIntoView) act.scrollIntoView({ behavior: 'smooth', block: 'center' });
     var pack = peopleOf(model);
-    var p = pack.inside.filter(function (x) { return x.id === id; })[0];
+    var p = peopleScope(model, pack).filter(function (x) { return x.id === id; })[0];
     if (p && map) map.setView([p.lat, p.lng], 14, { animate: true });
   }
 
@@ -1485,7 +1533,8 @@
   }
 
   function personById(id) {
-    return peopleOf(model).inside.filter(function (p) { return p.id === id; })[0] || null;
+    var pack = peopleOf(model);
+    return peopleScope(model, pack).filter(function (p) { return p.id === id; })[0] || null;
   }
 
   /* 1:1 매칭에서 실제 동호인 찾기 — 예시 프로필 단추와 '동네 동호인' 시트가 같이 씁니다.
@@ -1952,6 +2001,7 @@
       idx: (st && st.data && st.data.idx) || null,
       now: optsRef.now || null,
       onlyLit: false, recruitOpen: !!optsRef.recruitOpen,
+      peopleAll: false,
       farOpen: false,
       draft: { place: focusVenue ? focusVenue.name : '', when: '', cap: '', fee: '', level: '' },
       pickHome: false, person: '', reviewName: reviewInit, suggestOpen: false
@@ -2178,7 +2228,18 @@
       if (ev.target.closest('[data-gym-home]')) { ev.preventDefault(); openHomeSheet(); return; }
       if (ev.target.closest('[data-gym-onlylit]')) {
         ev.preventDefault();
+        /* 보여 줄 동호인이 없으면 누를 수 없게 두었습니다(비활성) — 여기서도 한 번 더 막습니다 */
+        var litPack = peopleOf(model);
+        if (!peopleScope(model, litPack).length) return;
         model.onlyLit = !model.onlyLit;
+        UI.haptic(6);
+        refresh();
+        return;
+      }
+      /* 동네 동호인 — 5km 밖까지 전국으로 넓혀 보기 ↔ 다시 5km 이내만 (2026-12-30 12:00 점검 ③) */
+      if (ev.target.closest('[data-gym-people-all]')) {
+        ev.preventDefault();
+        model.peopleAll = !model.peopleAll;
         UI.haptic(6);
         refresh();
         return;

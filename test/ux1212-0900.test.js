@@ -311,7 +311,7 @@
     includes(ui, "node.dataset.kind = kind || 'info';", '종류 표시 그대로');
     var css = readRoot('styles.css');
     includes(css, '.toast .toast__act {', '단추 스타일');
-    includes(css, '.toast.has-act { pointer-events: none; }', 'bm-v1.236.0 Day 37 — 단추가 붙어도 토스트 상자는 클릭을 통과');
+    includes(css, '.toast.has-act { pointer-events: none; }', 'bm-v1.237.0 Day 37 — 단추가 붙어도 토스트 상자는 클릭을 통과');
     includes(css, 'pointer-events: auto;', '내부 [되돌리기] 단추(.toast__act)만 누를 수 있게');
     includes(css, 'min-height: 44px; min-width: 44px;', '44px 터치 영역');
     includes(css, '.toast .toast__msg { min-width: 0; flex: 1 1 auto;', '320px에서도 넘치지 않게');
@@ -334,14 +334,14 @@
 
   test('v1.174 버전: sw · app · push · 3D rev · 스타일 캐시 · TWA · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.236.0'", 'sw 버전');
-    includes(readRoot('app.js'), "version: 'v1.236.0'", 'app 버전');
-    includes(readRoot('js/push.js'), "version: 'v1.236.0'", 'push 버전');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.236.0'", '3D rev');
-    includes(readRoot('index.html'), 'styles.css?v=20261230-2', '스타일 캐시 키');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.237.0'", 'sw 버전');
+    includes(readRoot('app.js'), "version: 'v1.237.0'", 'app 버전');
+    includes(readRoot('js/push.js'), "version: 'v1.237.0'", 'push 버전');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.237.0'", '3D rev');
+    includes(readRoot('index.html'), 'styles.css?v=20261230-3', '스타일 캐시 키');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.236.0', 'TWA 이름');
-    eq(twa.appVersionCode, 233, 'TWA 코드');
+    eq(twa.appVersionName, '1.237.0', 'TWA 이름');
+    eq(twa.appVersionCode, 234, 'TWA 코드');
     includes(readRoot('test/run.js'), 'test/ux1212-0900.test.js', '테스트 목록');
   });
 
