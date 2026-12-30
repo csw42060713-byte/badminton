@@ -413,10 +413,10 @@
     return out;
   }
 
-  /* 내 집에서 km 안의 사람만 (거리 붙여 가까운 순) */
-  function near(list, origin, km) {
+  /* 반경 제한 없이 거리를 붙여 가까운 순 — '전국 동호인 모두 보기'가 near 와 같은 계산을 씁니다
+   * (2026-12-30 12:00 점검 ③) */
+  function allNear(list, origin) {
     var G = BM.gyms;
-    var max = km == null ? RADIUS_KM : km;
     var out = (list || []).map(function (p) {
       var c = {
         id: p.id, name: p.name, level: p.level, gymId: p.gymId, gym: p.gym, area: p.area,
@@ -425,9 +425,15 @@
       };
       c.dist = G ? G.distanceKm(origin, p) : null;
       return c;
-    }).filter(function (p) { return p.dist != null && p.dist <= max; });
+    }).filter(function (p) { return p.dist != null; });
     out.sort(function (a, b) { return a.dist - b.dist; });
     return out;
+  }
+
+  /* 내 집에서 km 안의 사람만 (거리 붙여 가까운 순) */
+  function near(list, origin, km) {
+    var max = km == null ? RADIUS_KM : km;
+    return allNear(list, origin).filter(function (p) { return p.dist <= max; });
   }
 
   /* 5km 밖 사람 수 */
@@ -474,6 +480,6 @@
     myStatus: myStatus, saveMyStatus: saveMyStatus, meAsPerson: meAsPerson,
     statusOf: statusOf, availableAt: availableAt, rangeLabel: rangeLabel, rangeOf: rangeOf, sameDays: sameDays, toMin: toMin,
     searchPlaces: searchPlaces, normPlaceQuery: normPlaceQuery, placeLabel: placeLabel,
-    all: all, near: near, outside: outside, summary: summary
+    all: all, near: near, allNear: allNear, outside: outside, summary: summary
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

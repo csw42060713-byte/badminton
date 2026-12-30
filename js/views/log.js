@@ -2591,7 +2591,9 @@
       '#' + (last ? String(last.id || '') : '') +
       '#' + (hasFillValues(state) ? '1' : '0') +
       '#' + (quickFilled(state) ? '1' : '0') +
-      '#' + ((state && state.ui && state.ui.quickFill && state.ui.quickFill.from) || '');
+      '#' + ((state && state.ui && state.ui.quickFill && state.ui.quickFill.from) || '') +
+      /* 2026-12-30 12:00 점검 ② — 수정 모드로 들어가고 나올 때 그 자리에서 채우기 줄이 사라지고 돌아오게 */
+      '#' + ((state && state.ui && state.ui.editLogId) ? String(state.ui.editLogId) : '');
   }
 
   /* 저장 직후에만 폼 맨 위에 남기는 한 줄 (bm-v1.135.0)
@@ -2679,6 +2681,10 @@
    *    필요한 두 가지만 남깁니다(지난 운동 그대로 채우기 · 방금 저장한 기록 이어 쓰기).
    *    새 값을 하나라도 고르면 이 줄도 함께 사라집니다. */
   function quickFillBar(state) {
+    /* 2026-12-30 12:00 점검 ② — 과거 일지를 고치는 중에는 '지난 운동 그대로 채우기'를 숨깁니다.
+     *  수정 중인 기록 위에 다른 날짜의 값을 덮어쓰지 못하게, 채우기·비우기 줄 자체를 그리지 않습니다.
+     *  새 일지 작성 모드(editLogId 없음)에서는 예전처럼 그대로 보입니다. */
+    if (state && state.ui && state.ui.editLogId) return '';
     var rec = L.lastFillSource(state);
     var patch = rec ? L.fillPatchOf(rec) : null;
     var hasPrimary = !!(rec && patch && Object.keys(patch).length);
@@ -4876,7 +4882,8 @@
         if (ev.target.closest('[data-act="cancel-edit"]')) {
           ev.preventDefault();
           ctx.actions.cancelEditLog();
-          UI.toast('수정을 그만됐어요');
+          /* 2026-12-30 12:00 점검 ① — 어색한 오타 문구를 자연스러운 '수정을 취소했어요'로 */
+          UI.toast('수정을 취소했어요');
           UI.haptic(6);
           if (ctx.repaint) ctx.repaint();
           return;

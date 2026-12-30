@@ -1882,7 +1882,18 @@
  *   ④ 보존: bm-v1.235.0 12/28 점심·12/29 아침·점심·저녁 4벌 12건 · bm-v1.234.0 12/27 저녁 3건 · bm-v1.233.0 12/27 점심 3건 · bm-v1.232.0 12/26 아침·점심 6건 · 이하 전부.
  *   ⑤ 버전: sw bm-v1.236.0 · app/push v1.236.0 · 3D REV 1.236.0 · styles.css?v=20261230-2(CSS 변경: button.rtn__next · .rtn__next-car · .rtn__item.is-target · .stat-strip span · .rpt__mprev · .coachview__chat) ·
  *      TWA 1.236.0(233) · ?nocache=236. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
-var VERSION = 'bm-v1.236.0';
+/* bm-v1.237.0 (2026-12-30 18:05 · 12/30 점심 동호인 사용성 점검 3건 반영 — preview-1230-1200)
+ *   ① '지난 일지 수정' 취소 토스트 오타 수정(js/views/log.js) — '수정을 그만됐어요' 를 '수정을 취소했어요' 로.
+ *   ② '지난 일지 수정' 중에는 '지난 운동 그대로 채우기' 줄 숨김 — quickFillBar(state) 가 ui.editLogId 가 있으면 빈 문자열을 돌려주고
+ *      quickFillSig 에 editLogId 를 넣어 수정 모드로 들어가고 나올 때 그 자리에서 다시 그립니다(새 일지 작성 모드는 그대로).
+ *   ③ 체육관 지도 '동네 동호인' — N().allNear(list, origin) 로 5km 밖까지 거리순 전체를 돌려 peopleOf 가 all·inside·outside 를 함께 계산.
+ *      '전국 동호인 모두 보기 · 5km 밖 N명' ↔ '반경 5km 이내만 보기 · N명' 토글(button.nearall · data-gym-people-all · model.peopleAll · peopleScope)을
+ *      넣고 지도 마커·목록·선택 카드가 같은 범위를 씁니다. 보여 줄 동호인이 0명이면 '불 켜진 사람만' 칩을 disabled 로 두고
+ *      빈 상태 안내를 data-near-empty="none" 과 "filtered" 두 가지로 구분합니다(styles.css: .nearall · .near__only:disabled).
+ *   ④ 보존: bm-v1.236.0 12/30 아침 3건 · bm-v1.235.0 12/28 점심·12/29 4벌 12건 · 이하 전부.
+ *   ⑤ 버전: sw bm-v1.237.0 · app/push v1.237.0 · 3D REV 1.237.0 · styles.css?v=20261230-3(CSS 변경: .nearall · .near__only:disabled) ·
+ *      TWA 1.237.0(234) · ?nocache=237. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
+var VERSION = 'bm-v1.237.0';
 var SHELL = [
   './',
   './index.html',

@@ -5635,6 +5635,26 @@ body {
 .nearp__s.is-work, .nearp__s.is-avail { border-color: var(--live-line); background: var(--live-soft); color: var(--live); }
 .near__empty { display: flex; align-items: center; gap: 6px; margin-top: 9px; font-size: 11.5px; color: var(--muted); }
 .near__hint { margin-top: 7px; font-size: 9.8px; }
+/* 2026-12-30 12:00 점검 ③ — 반경 5km 밖 동호인 넓혀 보기 토글(목록의 .gymradius 와 같은 모양) ·
+ * 보여 줄 동호인이 없을 때 '불 켜진 사람만' 칩은 누를 수 없게 */
+.nearall {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 40px; margin: 8px 0 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--line-2);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  color: var(--text-2);
+  font-size: 12px; font-weight: 800; letter-spacing: -0.2px;
+}
+.nearall:active { transform: scale(0.99); }
+.nearall .ico { flex: none; width: 13px; height: 13px; opacity: 0.75; }
+.nearall span { min-width: 0; }
+.nearall i {
+  flex: none; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--muted);
+  padding: 2px 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.near__only:disabled { opacity: 0.45; }
 
 /* 선택한 동호인 — 동네 동호인 바로 아래에 매칭 요청 · 1:1 채팅 · 프로필 (bm-v1.63.0)
  * 12-06 12:00 점검 — 예전에는 화면 맨 아래에 떠 있어 120곳 목록을 지나야 보였습니다.
