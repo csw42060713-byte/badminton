@@ -1,0 +1,286 @@
+{
+ "mode": "live",
+ "base": "https://csw42060713-byte.github.io/badminton/?nocache=236",
+ "passed": 55,
+ "total": 55,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "cspErrors": [],
+ "checks": [
+  {
+   "name": "⓪ sw.js VERSION = bm-v1.236.0",
+   "ok": true,
+   "detail": "bm-v1.236.0"
+  },
+  {
+   "name": "⓪ 앱 · 푸시 · 3D REV = v1.236.0",
+   "ok": true,
+   "detail": "{'app': 'v1.236.0', 'push': 'v1.236.0', 'rev': '1.236.0'}"
+  },
+  {
+   "name": "⓪ styles.css?v 한 곳 = 20261230-2(CSS 변경)",
+   "ok": true,
+   "detail": "['20261230-2']"
+  },
+  {
+   "name": "⓪ TWA 1.236.0(233)",
+   "ok": true,
+   "detail": "{'name': '1.236.0', 'code': 233, 'appVersion': '1.236.0'}"
+  },
+  {
+   "name": "⓪ 서비스워커 캐시가 bm-v1.236.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.236.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "② 홈 요약: 승률 라벨이 \"누적 승률 · 10건\" · 70% · 기준 설명",
+   "ok": true,
+   "detail": "{'label': '누적 승률 · 10건', 'value': '70%', 'title': '지금까지 승패가 남은 기록 10건 기준'}"
+  },
+  {
+   "name": "② 홈 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "① 2주차 화면: \"다음 연습 · 1주차 준비 자세 만들기\"가 누를 수 있는 버튼",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': '다음 연습 · 1주차 준비 자세 만들기', 'week': '1', 'item': 'w1_ready', 'aria': '다음 연습 1주차 준비 자세 만들기로 이동', 'minH': '44px', 'cursor': 'pointer', 'w': 288}"
+  },
+  {
+   "name": "① 루틴 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "① \"다음 연습\" 클릭 → 1주차 탭으로 전환 + 준비 자세 만들기로 스크롤·강조·포커스",
+   "ok": true,
+   "detail": "{'activeWeek': '1주차1/3', 'target': {'item': 'w1_ready', 'cls': 'rtn__item is-target', 'top': 398, 'bottom': 559}, 'focused': 'w1_ready'}"
+  },
+  {
+   "name": "① 같은 주차면 카드를 다시 그리지 않고 스크롤·강조만",
+   "ok": true,
+   "detail": "{'sameNode': True, 'info': {'activeWeek': '1주차1/3', 'target': 'w1_ready', 'focused': 'w1_ready'}}"
+  },
+  {
+   "name": "① 강조는 2.4초 뒤 사라진다",
+   "ok": true,
+   "detail": "{'target': False}"
+  },
+  {
+   "name": "② 월간 리포트: 운동 시간 100분 · -670분 · 지난달 동기 12번 중 10번 기록 · 770분 병기",
+   "ok": true,
+   "detail": "{'st': {'value': '100분', 'label': '운동 시간', 'delta': '-670분'}, 'mprev': '지난달 동기에는 12번 중 10번 기록 · 770분이었어요.', 'mnote': '훈련 13번 중 2번만 운동 시간을 적었어요(100분) · 나머지 11번은 시간 없이 센 거예요. 지난달 동기에는 12번 중 10번 기록 · 770분이었어요.'}"
+  },
+  {
+   "name": "② 월간 리포트: 전체 승률 67%(3경기 2승 1패)와 홈 누적 승률 70%가 기준과 함께 구분된다",
+   "ok": true,
+   "detail": "{'rate': {'value': '67%', 'label': '전체 승률', 'delta': '지난달 동기 경기 없음'}, 'range': '2026년 12월 1일 ~ 12월 30일지난달 동기(11/1~11/30) 대비 · 같은 날짜까지 비교했어요'}"
+  },
+  {
+   "name": "② 월간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "② 주간 리포트: 최근 7일 미입력(시간 적은 일지 없음) · 직전 7일에는 6번 중 2번 기록 · 100분이었어요. 병기",
+   "ok": true,
+   "detail": "{'st': {'value': '미입력', 'label': '운동 시간', 'delta': '직전 7일 100분'}, 'mprev': '직전 7일에는 6번 중 2번 기록 · 100분이었어요.', 'mnote': '훈련 7번 중 운동 시간을 적은 일지는 없어요 · 시간을 비운 ‘0분’이 아니라 미입력이에요. 직전 7일에는 6번 중 2번 기록 · 100분이었어요.'}"
+  },
+  {
+   "name": "② 주간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "③ 밖 카드(지난 대화 있음): [1:1 채팅] 활성 · 분리 안내 · 지도 칩",
+   "ok": true,
+   "detail": "{'chat': {'disabled': None, 'cls': 'btn btn--ghost btn--sm', 'text': '1:1 채팅 1'}, 'already': True, 'lockTag': False, 'gym': True}"
+  },
+  {
+   "name": "③ 코치 소개 모달: 지역·클럽 줄이 밖 카드처럼 지도 칩(나래울)으로 열린다",
+   "ok": true,
+   "detail": "{'meta': 'B조 · 복식 · 경기 나래울', 'gym': {'tag': 'BUTTON', 'id': 'naraeul', 'cls': 'gymlink', 'aria': '나래울 배드민턴장 경기 화성 동탄 · 체육관 지도 열기', 'text': '나래울'}}"
+  },
+  {
+   "name": "③ 코치 소개 모달(체험·지난 대화 있음): [1:1 채팅] 버튼 + 분리 안내, 예전 모순 안내 없음",
+   "ok": true,
+   "detail": "{'chat': {'tag': 'BUTTON', 'key': 'u_coach_1230', 'text': '1:1 채팅 1', 'cls': 'btn btn--ghost btn--big mt12 coachview__chat', 'title': '이미 보낸 대화를 봅니다 · 새 메시지는 로그인하면 보내요'}, 'alreadyText': '체험 모드예요 · 이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요', 'lockTag': False, 'oldHint': False}"
+  },
+  {
+   "name": "③ 코치 소개 모달 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "③ 모달 안 지도 칩 클릭 → 체육관 지도(나래울)가 모달 위에 열린다",
+   "ok": true,
+   "detail": "{'page': True, 'hasNaraeul': True, 'sheetStill': True, 'z': '96'}"
+  },
+  {
+   "name": "③ 지도 닫으면 코치 소개 모달이 그대로 돌아온다",
+   "ok": true,
+   "detail": "{'none': None, 'chat': {'tag': 'BUTTON', 'key': 'u_coach_1230', 'text': '1:1 채팅 1', 'cls': 'btn btn--ghost btn--big mt12 coachview__chat', 'title': '이미 보낸 대화를 봅니다 · 새 메시지는 로그인하면 보내요'}}"
+  },
+  {
+   "name": "③ 모달 안 [1:1 채팅] 클릭 → 시트 닫고 그 코치와의 대화가 열린다",
+   "ok": true,
+   "detail": "{'dmVisible': True, 'sheetGone': True, 'chatOpen': True, 'chatOther': 'u_coach_1230', 'chatRoom': 'coach_demo_me__u_coach_1230', 'dmText': '🦉네트앞여우B조 · 코치 피드백코치 피드백코치가 최근 일지에 한 줄 남겼어요. 여기서 이어서 물어보세요.체험 모드예요 · 이 방의 메시지는 실제 코치에게 가지 않고 답장도 오지 않아요.로그인하면 진짜 코치에게 보내고 한 줄 피드백을 받을 수 있어요.12월 9일 (수)코치님, 12/9 일지(60분 · 컨디션 5~6점) 보고 한 줄 피드백 부탁드려요.12/9 20:10🦉드라이브 타점이 뒤로 밀려요. 몸 앞에서 잡는 연습 3세트 해보세요.12/9 21:05📅 약속 잡기'}"
+  },
+  {
+   "name": "③ 대화 없는 코치 모달(체험): 예전처럼 잠금 안내만 · [1:1 채팅] 버튼 없음",
+   "ok": true,
+   "detail": "{'chat': None, 'oldHint': True, 'lockTag': True, 'gym': {'tag': 'BUTTON', 'id': 'banwol', 'cls': 'gymlink', 'aria': '화성반월체육센터 화성시 병점구 · 체육관 지도 열기', 'text': '화성반월체육센터'}}"
+  },
+  {
+   "name": "A 최종 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "⓪ sw.js VERSION = bm-v1.236.0",
+   "ok": true,
+   "detail": "bm-v1.236.0"
+  },
+  {
+   "name": "⓪ 앱 · 푸시 · 3D REV = v1.236.0",
+   "ok": true,
+   "detail": "{'app': 'v1.236.0', 'push': 'v1.236.0', 'rev': '1.236.0'}"
+  },
+  {
+   "name": "⓪ styles.css?v 한 곳 = 20261230-2(CSS 변경)",
+   "ok": true,
+   "detail": "['20261230-2']"
+  },
+  {
+   "name": "⓪ TWA 1.236.0(233)",
+   "ok": true,
+   "detail": "{'name': '1.236.0', 'code': 233, 'appVersion': '1.236.0'}"
+  },
+  {
+   "name": "⓪ 서비스워커 캐시가 bm-v1.236.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.236.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "② 홈 요약: 승률 라벨이 \"누적 승률 · 10건\" · 70% · 기준 설명",
+   "ok": true,
+   "detail": "{'label': '누적 승률 · 10건', 'value': '70%', 'title': '지금까지 승패가 남은 기록 10건 기준'}"
+  },
+  {
+   "name": "② 홈 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "① 2주차 화면: \"다음 연습 · 1주차 준비 자세 만들기\"가 누를 수 있는 버튼",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': '다음 연습 · 1주차 준비 자세 만들기', 'week': '1', 'item': 'w1_ready', 'aria': '다음 연습 1주차 준비 자세 만들기로 이동', 'minH': '44px', 'cursor': 'pointer', 'w': 218}"
+  },
+  {
+   "name": "① 루틴 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "① \"다음 연습\" 클릭 → 1주차 탭으로 전환 + 준비 자세 만들기로 스크롤·강조·포커스",
+   "ok": true,
+   "detail": "{'activeWeek': '1주차1/3', 'target': {'item': 'w1_ready', 'cls': 'rtn__item is-target', 'top': 260, 'bottom': 439}, 'focused': 'w1_ready'}"
+  },
+  {
+   "name": "① 같은 주차면 카드를 다시 그리지 않고 스크롤·강조만",
+   "ok": true,
+   "detail": "{'sameNode': True, 'info': {'activeWeek': '1주차1/3', 'target': 'w1_ready', 'focused': 'w1_ready'}}"
+  },
+  {
+   "name": "① 강조는 2.4초 뒤 사라진다",
+   "ok": true,
+   "detail": "{'target': False}"
+  },
+  {
+   "name": "② 월간 리포트: 운동 시간 100분 · -670분 · 지난달 동기 12번 중 10번 기록 · 770분 병기",
+   "ok": true,
+   "detail": "{'st': {'value': '100분', 'label': '운동 시간', 'delta': '-670분'}, 'mprev': '지난달 동기에는 12번 중 10번 기록 · 770분이었어요.', 'mnote': '훈련 13번 중 2번만 운동 시간을 적었어요(100분) · 나머지 11번은 시간 없이 센 거예요. 지난달 동기에는 12번 중 10번 기록 · 770분이었어요.'}"
+  },
+  {
+   "name": "② 월간 리포트: 전체 승률 67%(3경기 2승 1패)와 홈 누적 승률 70%가 기준과 함께 구분된다",
+   "ok": true,
+   "detail": "{'rate': {'value': '67%', 'label': '전체 승률', 'delta': '지난달 동기 경기 없음'}, 'range': '2026년 12월 1일 ~ 12월 30일지난달 동기(11/1~11/30) 대비 · 같은 날짜까지 비교했어요'}"
+  },
+  {
+   "name": "② 월간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "② 주간 리포트: 최근 7일 미입력(시간 적은 일지 없음) · 직전 7일에는 6번 중 2번 기록 · 100분이었어요. 병기",
+   "ok": true,
+   "detail": "{'st': {'value': '미입력', 'label': '운동 시간', 'delta': '직전 7일 100분'}, 'mprev': '직전 7일에는 6번 중 2번 기록 · 100분이었어요.', 'mnote': '훈련 7번 중 운동 시간을 적은 일지는 없어요 · 시간을 비운 ‘0분’이 아니라 미입력이에요. 직전 7일에는 6번 중 2번 기록 · 100분이었어요.'}"
+  },
+  {
+   "name": "② 주간 리포트 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "③ 밖 카드(지난 대화 있음): [1:1 채팅] 활성 · 분리 안내 · 지도 칩",
+   "ok": true,
+   "detail": "{'chat': {'disabled': None, 'cls': 'btn btn--ghost btn--sm', 'text': '1:1 채팅 1'}, 'already': True, 'lockTag': False, 'gym': True}"
+  },
+  {
+   "name": "③ 코치 소개 모달: 지역·클럽 줄이 밖 카드처럼 지도 칩(나래울)으로 열린다",
+   "ok": true,
+   "detail": "{'meta': 'B조 · 복식 · 경기 나래울', 'gym': {'tag': 'BUTTON', 'id': 'naraeul', 'cls': 'gymlink', 'aria': '나래울 배드민턴장 경기 화성 동탄 · 체육관 지도 열기', 'text': '나래울'}}"
+  },
+  {
+   "name": "③ 코치 소개 모달(체험·지난 대화 있음): [1:1 채팅] 버튼 + 분리 안내, 예전 모순 안내 없음",
+   "ok": true,
+   "detail": "{'chat': {'tag': 'BUTTON', 'key': 'u_coach_1230', 'text': '1:1 채팅 1', 'cls': 'btn btn--ghost btn--big mt12 coachview__chat', 'title': '이미 보낸 대화를 봅니다 · 새 메시지는 로그인하면 보내요'}, 'alreadyText': '체험 모드예요 · 이미 보낸 대화는 그대로 볼 수 있어요 · 새 메시지·피드백 요청은 로그인하면 열려요', 'lockTag': False, 'oldHint': False}"
+  },
+  {
+   "name": "③ 코치 소개 모달 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "③ 모달 안 지도 칩 클릭 → 체육관 지도(나래울)가 모달 위에 열린다",
+   "ok": true,
+   "detail": "{'page': True, 'hasNaraeul': True, 'sheetStill': True, 'z': '96'}"
+  },
+  {
+   "name": "③ 지도 닫으면 코치 소개 모달이 그대로 돌아온다",
+   "ok": true,
+   "detail": "{'none': None, 'chat': {'tag': 'BUTTON', 'key': 'u_coach_1230', 'text': '1:1 채팅 1', 'cls': 'btn btn--ghost btn--big mt12 coachview__chat', 'title': '이미 보낸 대화를 봅니다 · 새 메시지는 로그인하면 보내요'}}"
+  },
+  {
+   "name": "③ 모달 안 [1:1 채팅] 클릭 → 시트 닫고 그 코치와의 대화가 열린다",
+   "ok": true,
+   "detail": "{'dmVisible': True, 'sheetGone': True, 'chatOpen': True, 'chatOther': 'u_coach_1230', 'chatRoom': 'coach_demo_me__u_coach_1230', 'dmText': '🦉네트앞여우B조 · 코치 피드백코치 피드백코치가 최근 일지에 한 줄 남겼어요. 여기서 이어서 물어보세요.체험 모드예요 · 이 방의 메시지는 실제 코치에게 가지 않고 답장도 오지 않아요.로그인하면 진짜 코치에게 보내고 한 줄 피드백을 받을 수 있어요.12월 9일 (수)코치님, 12/9 일지(60분 · 컨디션 5~6점) 보고 한 줄 피드백 부탁드려요.12/9 20:10🦉드라이브 타점이 뒤로 밀려요. 몸 앞에서 잡는 연습 3세트 해보세요.12/9 21:05📅 약속 잡기'}"
+  },
+  {
+   "name": "③ 대화 없는 코치 모달(체험): 예전처럼 잠금 안내만 · [1:1 채팅] 버튼 없음",
+   "ok": true,
+   "detail": "{'chat': None, 'oldHint': True, 'lockTag': True, 'gym': {'tag': 'BUTTON', 'id': 'banwol', 'cls': 'gymlink', 'aria': '화성반월체육센터 화성시 병점구 · 체육관 지도 열기', 'text': '화성반월체육센터'}}"
+  },
+  {
+   "name": "A 최종 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
