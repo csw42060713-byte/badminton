@@ -200,7 +200,12 @@
   function build(records, opts) {
     opts = opts || {};
     var mode = opts.mode === 'month' ? 'month' : 'week';
-    var w = period(mode, opts.now);
+    /* 2026-12-28 점심 점검 ③ — 주간 '직전 7일 보기'(shift = 1):
+     *  최근 7일이 비어 있어도 직전 7일 기록을 그 주의 '최근 7일'로 놓고 같은 리포트를 계산합니다.
+     *  (비교 기간은 그 전 7일이 됩니다) */
+    var shift = (mode === 'week' && opts.shift === 1) ? 1 : 0;
+    var baseNow = shift ? U.addDays(dateOf(opts.now), -(WEEK_DAYS * shift)) : opts.now;
+    var w = period(mode, baseNow);
     var cur = aggregate(records, w.from, w.to);
     var prev = aggregate(records, w.prevFrom, w.prevTo);
 
@@ -215,28 +220,37 @@
     var pains = rank(cur.pain, D.VOCAB.pain).map(function (it) {
       return { name: it.name, n: it.n, prev: prev.pain[it.name] || 0 };
     });
+    /* 직전 7일 요약(빈 주간 화면)에 쓸 약점·통증 — prev 기간 기준 */
+    var prevWeaknesses = rank(prev.weak, D.VOCAB.weakness).slice(0, TOP_N).map(function (it) {
+      return { name: it.name, n: it.n, share: prev.weakTotal ? Math.round((it.n / prev.weakTotal) * 100) : 0 };
+    });
+    var prevPains = rank(prev.pain, D.VOCAB.pain).map(function (it) {
+      return { name: it.name, n: it.n };
+    });
 
     var out = {
       mode: mode,
+      shift: shift,
       modeLabel: mode === 'month' ? '월간' : '주간',
       /* 2026-12-22 저녁 점검 ① — 리포트 '주간' 탭은 굴러가는 최근 7일(오늘 포함 7일) 기준입니다.
        *  예전엔 기간은 최근 7일인데 문구는 '이번 주'·'지난주'·'다음 주'라서
        *  달력 주(월~일) 기준인 일지 & AI의 '주간 약점 챌린지'와 숫자가 달라 보였습니다.
        *  기간 계산(최근 7일 vs 직전 7일)은 그대로 두고 문구만 '최근 7일'·'직전 7일'·'다음 7일'로 맞춥니다. */
-      periodLabel: mode === 'month' ? '이번 달' : '최근 7일',
+      periodLabel: mode === 'month' ? '이번 달' : (shift ? '직전 7일' : '최근 7일'),
       /* 월간은 '지난달 한 달'이 아니라 '지난달 같은 날짜까지'와 비교합니다 (bm-v1.135.0) */
-      prevPeriodLabel: mode === 'month' ? '지난달 동기' : '직전 7일',
+      prevPeriodLabel: mode === 'month' ? '지난달 동기' : (shift ? '그 전 7일' : '직전 7일'),
       nextLabel: mode === 'month' ? '다음 달' : '다음 7일',
       from: w.from, to: w.to, days: w.days,
       prevFrom: w.prevFrom, prevTo: w.prevTo, prevDays: w.prevDays,
       rangeText: mode === 'month'
         ? monthOf(w.from) + ' ' + (+w.from.slice(8, 10)) + '일 ~ ' + shortOf(w.to)
-        : '최근 7일 · ' + shortOf(w.from) + ' ~ ' + shortOf(w.to) + ' (' + w.days + '일)',
+        : (shift ? '직전 7일' : '최근 7일') + ' · ' + shortOf(w.from) + ' ~ ' + shortOf(w.to) + ' (' + w.days + '일)',
+      prevRangeText: shortOf(w.prevFrom) + ' ~ ' + shortOf(w.prevTo),
       /* 비교 기간을 화면에서 한눈에 — 예: '지난달 동기(11/1~11/3) 대비' */
-      compareShort: mode === 'month' ? '지난달 동기 대비' : '직전 7일 대비',
+      compareShort: mode === 'month' ? '지난달 동기 대비' : (shift ? '그 전 7일 대비' : '직전 7일 대비'),
       compareText: mode === 'month'
         ? '지난달 동기(' + mdRangeOf(w.prevFrom, w.prevTo) + ') 대비 · 같은 날짜까지 비교했어요'
-        : '직전 7일(' + shortOf(w.prevFrom) + ' ~ ' + shortOf(w.prevTo) + ')과 비교했어요',
+        : (shift ? '그 전 7일' : '직전 7일') + '(' + shortOf(w.prevFrom) + ' ~ ' + shortOf(w.prevTo) + ')과 비교했어요',
       /* 일지 & AI의 '주간 약점 챌린지'가 세는 달력 주(월~일) — 주간 탭에서 기간이 다르다고 알려 줄 때 씁니다 */
       calendarWeekText: (function () {
         var t = dateOf(opts.now);
@@ -251,6 +265,8 @@
       weaknesses: weakTop,
       pains: pains,
       repeatedPains: pains.filter(function (p) { return p.n >= 2; }),
+      prevWeaknesses: prevWeaknesses,
+      prevPains: prevPains,
       role: opts.role || '',
       level: opts.level || '',
       /* 2026-12-20 06:00 점검 — 메인 '최근 기록'은 최신 8건만 보여 주는데
@@ -263,7 +279,9 @@
         var key = D.dayKey(r && r.date);
         return key && key >= w.from && key <= w.to;
       }).length,
-      empty: cur.sessions === 0
+      empty: cur.sessions === 0,
+      /* 주간인데 최근 7일만 비었고 직전 7일에 일지가 있으면 [직전 7일 보기]를 엽니다 */
+      canViewPrev: mode === 'week' && !shift && cur.sessions === 0 && prev.sessions > 0
     };
     out.direction = out.empty ? [] : direction(out);
     return out;
@@ -451,7 +469,7 @@
   function scopeNote(r) {
     var c = r.current;
     if (!c.sessions) return '';
-    var scope = r.mode === 'month' ? '이번 달' : '최근 7일';
+    var scope = r.mode === 'month' ? '이번 달' : (r.shift ? '직전 7일' : '최근 7일');
     var hidden = r.hiddenInPeriod || 0;
     return '<p class="rpt__note rpt__mnote rpt__scope" data-rpt-scope="' + r.mode + '">' +
       U.esc(scope) + ' 전체 기록 <b>' + c.sessions + '회</b>를 세었어요' +
@@ -466,7 +484,7 @@
     return '<section class="rpt__sec" data-rpt-sec="volume">' +
       '<h3 class="rpt__h">운동량 &amp; 승률 <small>' + U.esc(r.compareShort || (r.prevPeriodLabel + ' 대비')) + '</small></h3>' +
       '<div class="rpt__stats">' +
-      statCell(c.sessions + '회', r.mode === 'month' ? '이번 달 전체 기록' : '최근 7일 전체 기록', deltaHtml(r.volumeDiff, '회')) +
+      statCell(c.sessions + '회', r.mode === 'month' ? '이번 달 전체 기록' : (r.shift ? '직전 7일 전체 기록' : '최근 7일 전체 기록'), deltaHtml(r.volumeDiff, '회')) +
       minutesCell(r) +
       statCell(c.rate == null ? '—' : c.rate + '%', '전체 승률', rateDeltaHtml(c.rate, r.prev.rate, r, '%p', 'rate')) +
       statCell(c.close.rate == null ? '—' : c.close.rate + '%', '접전 승률', rateDeltaHtml(c.close.rate, r.prev.close.rate, r, '%p', 'close')) +
@@ -540,13 +558,58 @@
       }).join('') + '</ol></section>';
   }
 
+  /* 2026-12-28 점심 점검 ③ — 직전 7일 요약 카드
+   *  · 최근 7일은 비었지만 직전 7일에 일지가 있을 때, 숫자·약점·통증을 한눈에 먼저 보여 줍니다. */
+  function prevSummaryHtml(r) {
+    var p = r.prev;
+    var mins = p.minutes > 0 ? p.minutes + '분' : '미입력';
+    var weak = (r.prevWeaknesses || [])[0];
+    var pain = (r.prevPains || []).filter(function (x) { return x.n > 0; })[0];
+    var bits = [];
+    if (weak) bits.push('가장 자주 뜬 약점 ' + weak.name + ' ' + weak.n + '번(' + weak.share + '%)');
+    if (pain) bits.push('아픈 부위 ' + pain.name + ' ' + pain.n + '번');
+    if (!bits.length) bits.push(p.games ? '경기 ' + p.games + '경기 기록' : '약점 · 통증 기록은 없었어요');
+    return '<section class="rpt__sec rpt__prevsum" data-rpt-prevsum="1">' +
+      '<h3 class="rpt__h">직전 7일 요약 <small>' + U.esc(shortOf(r.prevFrom) + ' ~ ' + shortOf(r.prevTo)) + '</small></h3>' +
+      '<div class="rpt__stats">' +
+        statCell(p.sessions + '회', '일지', '<i class="rpt__d is-flat">' + U.esc(r.prevPeriodLabel) + '</i>') +
+        statCell(mins, '운동 시간', '<i class="rpt__d is-flat">' + (p.minuteSessions ? p.minuteSessions + '건 입력' : '시간 입력 없음') + '</i>') +
+        statCell(p.rate == null ? '—' : p.rate + '%', '전체 승률', '<i class="rpt__d is-flat">' + p.games + '경기</i>') +
+        statCell(p.close.rate == null ? '—' : p.close.rate + '%', '접전 승률', '<i class="rpt__d is-flat">' + p.close.games + '경기</i>') +
+      '</div>' +
+      '<p class="rpt__note">' + U.esc(bits.join(' · ')) + '</p>' +
+      '</section>';
+  }
+
+  /* 빈 주간 + 직전 7일 기록 있음 — [직전 7일 보기] 전환 버튼과 직전 주간 요약을 바로 */
+  function prevEmptyHtml(r) {
+    var sub = r.prevPeriodLabel + '에는 일지 ' + r.prev.sessions + '건을 남겼어요. 그 주 기록으로 바로 볼 수 있어요.';
+    var acts = '<div class="empty__acts rpt__emptyacts">' +
+      '<button type="button" class="btn btn--primary" data-rpt-shift="1">' + UI.icon('chart') + '직전 7일 보기</button>' +
+      '<button type="button" class="btn btn--ghost" data-rpt-go-log="1">일지 쓰러 가기</button>' +
+      '</div>';
+    return '<div class="rpt__empty rpt__empty--prev" data-rpt-empty="1" data-rpt-can-prev="1">' +
+      UI.emptyState('chart', '최근 7일에는 일지가 없어요', sub, acts) +
+      '</div>' + prevSummaryHtml(r);
+  }
+
   function emptyHtml(r) {
+    /* 주간인데 최근 7일만 비었고 직전 7일에 일지가 있으면 직전 주간 요약과 전환 버튼부터 */
+    if (r.mode === 'week' && r.prev.sessions > 0) return prevEmptyHtml(r);
     var sub = r.prev.sessions
       ? r.prevPeriodLabel + '에는 일지 ' + r.prev.sessions + '건을 남겼어요. 이번엔 아직 비어 있어요.'
       : '오늘 일지를 저장하면 운동량 · 승률 · 약점이 한 번에 정리돼요.';
     var act = '<button type="button" class="btn btn--primary mt12" data-rpt-go-log="1">일지 쓰러 가기</button>';
     return '<div class="rpt__empty" data-rpt-empty="1">' +
       UI.emptyState('chart', '일지를 1건 이상 남기면 리포트가 채워져요', sub, act) +
+      '</div>';
+  }
+
+  /* 직전 7일 보기(shift=1) 중임을 알리고 최근 7일로 돌아가는 버튼 */
+  function shiftBar(r) {
+    return '<div class="rpt__shiftbar" data-rpt-shiftbar="1">' +
+      '<p><b>직전 7일</b> 리포트를 보고 있어요<span>' + U.esc(shortOf(r.from) + ' ~ ' + shortOf(r.to)) + '</span></p>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-rpt-shift="0">최근 7일 보기</button>' +
       '</div>';
   }
 
@@ -563,7 +626,7 @@
     if (!r) return '';
     if (r.empty) return emptyHtml(r);
     return '<p class="rpt__range"><b>' + U.esc(r.rangeText) + '</b><span>' + U.esc(r.compareText) + '</span></p>' +
-      challengeNote(r) +
+      (r.shift ? shiftBar(r) : challengeNote(r)) +
       actionsHtml(r) +
       volumeHtml(r) + weakHtml(r) + painHtml(r) + nextHtml(r) +
       '<p class="rpt__foot">일지에 남긴 기록만 세었어요. 같은 기간이면 언제 열어도 같은 숫자가 나와요.</p>';
@@ -871,7 +934,7 @@
 
   /* ---------- 전체화면 패널 (DOM) ---------- */
   var panelEl = null;
-  var panel = { mode: 'week', data: null, onGoLog: null };
+  var panel = { mode: 'week', shift: 0, data: null, onGoLog: null };
 
   function shellHtml() {
     return '' +
@@ -891,7 +954,8 @@
     if (!panelEl || !panel.data) return;
     var body = panelEl.querySelector('[data-rpt-body]');
     var r = build(panel.data.records, {
-      mode: panel.mode, now: panel.data.now, role: panel.data.role, level: panel.data.level
+      mode: panel.mode, shift: panel.mode === 'week' ? (panel.shift || 0) : 0,
+      now: panel.data.now, role: panel.data.role, level: panel.data.level
     });
     panel.r = r;   /* [글로 복사]·[이미지] 단추가 지금 보이는 숫자를 그대로 쓰도록 */
     if (body) {
@@ -943,8 +1007,21 @@
       var next = tab.getAttribute('data-rpt-tab') === 'month' ? 'month' : 'week';
       if (next === panel.mode) return;
       panel.mode = next;
+      panel.shift = 0;               /* 탭을 바꾸면 다시 최근 7일/이번 달부터 */
       paint();
       if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
+      return;
+    }
+    /* 2026-12-28 점심 점검 ③ — [직전 7일 보기] / [최근 7일 보기] 전환 */
+    var shiftBtn = ev.target.closest('[data-rpt-shift]');
+    if (shiftBtn) {
+      ev.preventDefault();
+      var wantShift = shiftBtn.getAttribute('data-rpt-shift') === '1' ? 1 : 0;
+      if (panel.mode === 'week' && panel.shift !== wantShift) {
+        panel.shift = wantShift;
+        paint();
+        if (BM.ui && BM.ui.haptic) BM.ui.haptic(6);
+      }
       return;
     }
     if (ev.target.closest('[data-rpt-go-log]')) {
@@ -975,6 +1052,7 @@
     if (!hasDom) return null;
     opts = opts || {};
     panel.mode = opts.mode === 'month' ? 'month' : 'week';
+    panel.shift = (panel.mode === 'week' && opts.shift === 1) ? 1 : 0;
     panel.data = {
       records: opts.records || [],
       role: opts.role || '',
@@ -1001,10 +1079,11 @@
   }
 
   /* 화면 쪽에서 한 줄로 여는 길 — ctx만 넘기면 됩니다 */
-  function openFrom(ctx, mode) {
+  function openFrom(ctx, mode, opts) {
     var st = (ctx && ctx.store && ctx.store.state) || {};
     return open({
       mode: mode || 'week',
+      shift: (opts && opts.shift === 1) ? 1 : 0,
       records: (st.data && st.data.records) || [],
       role: D.roleOf(st.me || {}),
       level: (st.me && st.me.level) || '',

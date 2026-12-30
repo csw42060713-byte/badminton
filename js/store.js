@@ -247,6 +247,9 @@
         routineWeek: 0,          /* 초보자 루틴: 보고 있는 주차 (0이면 아직 덜 끝낸 주차) */
         editLogId: null,         /* 수정 중인 일지 ID (있으면 저장은 새 줄이 아니라 갱신) */
         lastSavedLog: null,      /* 방금 저장한 일지 → 커뮤니티 원탭 공유 */
+        /* 2026-12-29 06:00 점검 ② — '지난 운동 그대로 채우기'/'방금 저장한 기록 그대로 채우기'로 값이 들어올 때
+         *  일지 화면이 { from:'last'|'saved', snap } 을 적어 둡니다. 값을 손대거나 저장하면 비웁니다. */
+        quickFill: null,
         /* 2026-12-04 — 날이 바뀐 뒤 어제 초안을 되살렸을 때의 안내
          *  { from:'2026-12-03', to:'2026-12-04' } · 없으면 안내하지 않습니다. */
         draftCarry: null,
@@ -514,6 +517,7 @@
       if (!rec) {                     /* 그 사이에 지워졌다면 수정 모드를 끝냅니다 */
         state.ui.editLogId = null;
         state.drafts.log = defaultDraft();
+        state.ui.quickFill = null;
         emit();
         return { ok: false, reason: 'not_found' };
       }
@@ -539,6 +543,7 @@
       state.ui.editLogId = null;
       state.drafts.log = defaultDraft();
       state.ui.lastSavedLog = null;     /* 수정 저장에서는 공유 카드를 띄우지 않습니다 */
+      state.ui.quickFill = null;        /* 저장했으니 '채우기로 채운 값' 표시도 비웁니다 */
       state.analysis = built.an;
       clearDraftCache();                /* v1.132 — 저장했으니 초안은 비웁니다 */
       commit();
@@ -1231,6 +1236,7 @@
         Object.keys(patch).forEach(function (k) { state.drafts.log[k] = patch[k]; });
         state.analysis = null;
         state.ui.lastSavedLog = null;     /* 다시 고치면 공유 카드는 감춥니다 */
+        state.ui.quickFill = null;        /* 2026-12-29 06:00 점검 ② — 값을 손대면 '채우기로 채운 값' 표시를 풉니다 */
         /* 날짜를 직접 골랐으면 그 선택을 기억합니다 — 같은 초안을 다시 열어도
          * '어제 날짜로 남기기'를 고른 사람에게 안내를 되풀이하지 않습니다. */
         if (typeof patch.date === 'string' && patch.date) {
@@ -1252,6 +1258,7 @@
         state.drafts.log = defaultDraft();
         state.analysis = null;
         state.ui.lastSavedLog = null;
+        state.ui.quickFill = null;
         /* 수정 중에 비우는 경우에는 수정 모드를 유지해야 그 줄을 고칠 수 있습니다.
          * 그래서 초안 캐시도 '지우기'가 아니라 지금 상태로 다시 적습니다(수정 중이면 editId 유지). */
         saveDraftCache();
@@ -1311,6 +1318,7 @@
          * keepDraft로 초안을 남겨 두어 방금 쓴 컨디션·무릎·시간이 그대로 남았습니다.
          * (같은 날 일지를 한 번 더 저장하기 쉬웠습니다 — 2026-12-03 18시 점검)
          * 이제 초안을 먼저 비우고 알린 뒤(commit) 화면이 빈 폼을 그립니다. */
+        state.ui.quickFill = null;        /* 2026-12-29 06:00 점검 ② — 저장했으니 채운 값 표시를 비웁니다 */
         if (opts.keepDraft !== true) { state.drafts.log = defaultDraft(); clearDraftCache(); }
         commit();
         return { ok: true, entity: entity, analysis: built.an };
@@ -1332,6 +1340,7 @@
         state.ui.editLogId = rec.id;
         state.ui.tab = 'log';
         state.ui.lastSavedLog = null;
+        state.ui.quickFill = null;
         state.analysis = null;
         saveDraftCache();                 /* v1.132 — 고치다 새로고침해도 수정 중이던 일지로 */
         emit();
@@ -1342,6 +1351,7 @@
         if (!state.ui.editLogId) return { ok: false };
         state.ui.editLogId = null;
         state.drafts.log = defaultDraft();
+        state.ui.quickFill = null;
         state.analysis = null;
         clearDraftCache();
         emit();
@@ -1363,6 +1373,7 @@
         if (state.ui.editLogId && String(state.ui.editLogId) === key) {
           state.ui.editLogId = null;
           state.drafts.log = defaultDraft();
+          state.ui.quickFill = null;
           clearDraftCache();
         }
         if (state.ui.lastSavedLog && String(state.ui.lastSavedLog.id) === key) state.ui.lastSavedLog = null;

@@ -2304,8 +2304,11 @@
     Object.keys(adByDay).forEach(function (day) {
       add('ad-boost', DAILY_BOOST.label, DAILY_BOOST.amount, adByDay[day], '하루 1회', ':daily');
     });
+    /* 2026-12-29 12:00 점검 ② — '하트합치기'는 지금 앱이 새로 만들지 않는 옛 기록 호환용 행입니다
+     *  (README '기존 데이터 호환' · 이전에 모아 둔 하트를 새 원장에 합산해 옮겨 온 기록).
+     *  '하트 합치기'만으로는 어떤 활동인지 알 수 없어, 이전 기록에서 넘어온 하트임을 바로 알게 씁니다. */
     listOf(idx, '하트합치기', userKey).forEach(function (h) {
-      add('merge', '하트 합치기', h.likes || 1, h);
+      add('merge', '이전에 모은 하트', h.likes || 1, h, '기존 기록 합산');
     });
     /* 내 체육관 후기에 다른 사람이 누른 ❤ 좋아요 (bm-v1.99.0) — 사람·글당 1회, 하루 3개
      *  · 메모에는 누른 사람 닉네임(행에 적힌 값 → 프로필)을 붙여 누가 눌렀는지 보이게 합니다. */

@@ -187,6 +187,9 @@
       node.appendChild(btn);
     }
     node.dataset.kind = kind || 'info';
+    /* bm-v1.235.0 preview(2026-12-28 점심) — 화면(코트 점수판 등)이 붙인 토스트만 골라 지우도록 태그 */
+    if (opts.tag) node.setAttribute('data-toast-tag', String(opts.tag));
+    else node.removeAttribute('data-toast-tag');
     node.classList.toggle('has-act', !!act);
     node.classList.add('is-on');
     toastLift(node);
@@ -206,7 +209,17 @@
       /* 2026-12-26 점심 점검 ③ — 숨긴 토스트 안에 옛 안내 문구가 role=status 영역에 그대로 남지 않게 비웁니다 */
       while (node.firstChild) node.removeChild(node.firstChild);
       node.removeAttribute('data-kind');
+      node.removeAttribute('data-toast-tag');
     }
+  }
+
+  /* 태그가 붙은 토스트만 골라서 지움 — 2026-12-28 점심 점검 ②
+   *  · 코트 점수판을 닫을 때 그 화면의 '세트를 초기화했어요 · 되돌리기' 토스트만 정리하고,
+   *    다른 화면에서 띄운 안내는 건드리지 않습니다. */
+  function toastClearTag(tag) {
+    if (!hasDom || tag == null) return;
+    var node = $('#toast');
+    if (node && node.classList.contains('is-on') && node.getAttribute('data-toast-tag') === String(tag)) toastClear();
   }
 
   /* ---------- 바텀시트 ---------- */
@@ -435,7 +448,7 @@
   }
 
   BM.ui = {
-    $: $, $$: $$, icon: icon, toast: toast, toastClear: toastClear, haptic: haptic,
+    $: $, $$: $$, icon: icon, toast: toast, toastClear: toastClear, toastClearTag: toastClearTag, haptic: haptic,
     openSheet: openSheet, closeSheet: closeSheet, confirm: confirmSheet,
     onSheetClose: onSheetClose,
     paint: paint, chips: chips, readChips: readChips, toggleChip: toggleChip,

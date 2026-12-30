@@ -1447,9 +1447,28 @@
       rec ? '지난 훈련 기록이 그대로 첫 글이 돼요.' : '오늘 훈련을 남기면 첫 글이 돼요.', action);
   }
 
+  /* 2026-12-29 18:00 점검 ③ — 빈 말머리 화면의 단추 이름. 말머리마다 글자에 맞춰
+   *  '경기 후기 쓰기' · '용품 쓰기' · '⚡ 번개 쓰기' 처럼 바뀝니다. */
+  function writeTopicLabel(topic) {
+    var t = D.normalizeTopic(topic);
+    if (t === '자유' || t === '전체') return '글 쓰기';
+    if (t === D.MEET.topic) return D.MEET.topic + ' 글쓰기';
+    return topicLabel(t) + ' 쓰기';
+  }
+
   function filteredEmpty(topic) {
+    /* 2026-12-29 18:00 점검 ③ — "이 말머리로 첫 글을 남겨 보세요"라고 안내하면서
+     *  글을 쓸 입구는 [전체 글 보기]뿐이라, 위 작성창의 분류를 손으로 바꿔야 했습니다.
+     *  말머리 이름을 단 [경기 후기 쓰기]를 함께 두어 누르면 작성 분류를 그 말머리로
+     *  바꾸고 작성 칸으로 포커스를 옮깁니다(data-topic-write). */
+    var t = D.normalizeTopic(topic);
+    var writeBtn = (topic && topic !== '전체')
+      ? '<button type="button" class="btn btn--primary btn--sm" data-act="write-topic" data-topic-write="' + U.esc(t) + '">' +
+        UI.icon('edit') + U.esc(writeTopicLabel(t)) + '</button>'
+      : '';
+    var allBtn = '<button type="button" class="btn btn--ghost btn--sm" data-topicall="1">전체 글 보기</button>';
     return UI.emptyState('community', '‘' + topicLabel(topic) + '’ 말머리 글이 아직 없어요', '다른 말머리를 골라 보거나 이 말머리로 첫 글을 남겨 보세요.',
-      '<button type="button" class="btn btn--ghost btn--sm mt8" data-topicall="1">전체 글 보기</button>');
+      '<div class="empty__acts">' + writeBtn + allBtn + '</div>');
   }
 
   function postsHtml(state) {
@@ -2064,6 +2083,26 @@
         if (ev.target.closest('[data-act="write-log"]')) {
           ev.preventDefault();
           ctx.actions.setTab('log');
+          return;
+        }
+        /* 2026-12-29 18:00 점검 ③ — 빈 말머리 화면의 [경기 후기 쓰기] 등.
+         *  작성 분류를 그 말머리로 바꾸면 update()가 분류 칩·안내를 맞추고,
+         *  작성 카드로 스크롤해 본문 입력칸에 커서를 놓습니다. */
+        var writeTopic = ev.target.closest('[data-topic-write]');
+        if (writeTopic) {
+          ev.preventDefault();
+          ctx.actions.setComposerTopic(writeTopic.getAttribute('data-topic-write') || '자유');
+          UI.haptic(8);
+          var goWriteTopic = function () {
+            var wcard = root.querySelector('.card--composer');
+            var wta = root.querySelector('[data-composer]');
+            if (wcard && wcard.scrollIntoView) wcard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (wta && wta.focus) {
+              try { wta.focus({ preventScroll: true }); } catch (e4) { wta.focus(); }
+            }
+          };
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(goWriteTopic);
+          else goWriteTopic();
           return;
         }
         /* 빈 화면 '게스트 모집 글쓰기' (2026-11-23)

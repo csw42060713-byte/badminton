@@ -3623,7 +3623,9 @@ summary { display: list-item; }
 .decostudio__note { font-size: 10.5px; color: var(--muted); align-self: center; }
 
 /* bm-v1.151.0 — 프로필 꾸미기 상단 '매칭 추천' 채우기 카드
- *  비어 있는 항목(성별·플레이 스타일 등)만 골라 보여 주고, 그 자리에서 고르게 합니다. */
+ *  비어 있는 항목(성별·플레이 스타일 등)만 골라 보여 주고, 그 자리에서 고르게 합니다.
+ *  2026-12-29 12:00 점검 ① — 카드는 항목 이름과 '채우기' 바로가기만 두고,
+ *  선택 칩은 아래 본문 한 곳에만 그립니다(중복 노출 제거). */
 .decofill {
   display: flex; flex-direction: column; gap: 9px;
   padding: 11px 12px; margin-bottom: 10px;
@@ -3638,6 +3640,8 @@ summary { display: list-item; }
 .decofill__k { flex: 0 0 70px; font-size: 11px; font-weight: 800; color: var(--text-2); letter-spacing: -0.2px; }
 .decofill__row .chips { flex: 1 1 auto; min-width: 0; }
 .decofill__row .chip { min-height: 30px; padding: 0 9px; font-size: 11.8px; }
+.decofill__go { margin-left: auto; color: var(--accent); }
+.decofill__go .chip__ic { margin-right: 0; margin-left: 2px; }
 .decofill__hint { font-size: 10.5px; color: var(--muted); line-height: 1.45; }
 .decofill__done { display: flex; gap: 7px; align-items: flex-start; font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
 .decofill__done .ico { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--good); }
@@ -5995,6 +5999,20 @@ body {
 }
 .rpt__empty { margin-top: 10px; }
 .rpt__empty .empty { padding: 22px 8px 10px; }
+/* 2026-12-28 점심 점검 ③ — 빈 주간: 직전 주간 요약 카드 · [직전 7일 보기] · 보기 표시줄 */
+.rpt__emptyacts { width: 100%; }
+.rpt__emptyacts .btn { width: 100%; max-width: 260px; justify-content: center; }
+.rpt__emptyacts .btn .ico { width: 15px; height: 15px; margin-right: 5px; }
+.rpt__prevsum { margin-top: 6px; }
+.rpt__shiftbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap;
+  margin-top: 10px; padding: 10px 12px;
+  border-radius: 13px; border: 1px solid var(--accent-line); background: var(--accent-soft);
+}
+.rpt__shiftbar p { display: grid; gap: 1px; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.45; }
+.rpt__shiftbar p b { font-weight: 900; }
+.rpt__shiftbar p span { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.rpt__shiftbar .btn { flex: none; }
 
 /* ============================================================
  * 18. 체육관 지도 · 자주 가는 체육관 (로컬 검토용)
@@ -7877,6 +7895,7 @@ body {
 .aptcard__st.is-ok { color: var(--good); }
 .aptcard__acts { display: flex; gap: 6px; margin-top: 9px; }
 .aptcard__acts .btn { flex: 1; min-height: 36px; font-size: 12.5px; }
+.aptcard__acts--past { margin-top: 8px; }
 .dbubble--apt {
   background: color-mix(in srgb, var(--good) 12%, var(--card));
   color: var(--text);
@@ -9234,6 +9253,49 @@ body {
 .sbfull.is-land .sb__card.sb__btn--b::before { left: 0; background: var(--sb-rvl); }
 .sbfull.is-land .sb__card .sb__who { opacity: 1; font-weight: 900; }
 .sbfull.is-land .sb__card .sb__num { letter-spacing: -2px; }
+
+/* ---------- 2026-12-28 점심 점검 ① — 서브권(서브/리시브) · 좌우 서비스 코트 ----------
+ *  · 서브하는 쪽 점수가 짝수면 오른쪽 코트, 홀수면 왼쪽 코트(배드민턴 서비스 코트 규칙).
+ *  · 두 카드 모두 .sb__meta 한 줄에 [서브|리시브] + [오른쪽 코트|왼쪽 코트] 배지를 답니다. */
+.sb__card .sb__who:empty { display: none; }
+.sb__card .sb__meta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  margin-top: 2px; font-weight: 800; flex-wrap: wrap;
+}
+.sb__card .sb__serve,
+.sb__card .sb__recv,
+.sb__card .sb__court {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  padding: 1px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; letter-spacing: -0.1px; line-height: 1.5;
+}
+.sb__card .sb__serve { background: var(--accent-ink); color: var(--accent); font-weight: 900; }
+.sb__card.sb__btn--b .sb__serve { background: var(--accent); color: var(--accent-ink); }
+.sb__card .sb__recv { background: color-mix(in srgb, currentColor 12%, transparent); opacity: .78; }
+.sb__card .sb__court { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); opacity: .9; }
+.sbfull.is-land .sb__card .sb__meta { margin-top: 0; gap: 3px; }
+.sbfull.is-land .sb__card .sb__serve,
+.sbfull.is-land .sb__card .sb__recv,
+.sbfull.is-land .sb__card .sb__court { padding: 0 6px; font-size: 9.5px; }
+@media (max-height: 640px) {
+  .sb__card .sb__meta { gap: 3px; margin-top: 0; }
+  .sb__card .sb__serve,
+  .sb__card .sb__recv,
+  .sb__card .sb__court { padding: 0 5px; font-size: 9.5px; }
+  /* 배지 줄이 한 줄 늘어난 만큼 짧은 화면(320×568)에서는 숫자를 한 단계 줄여 카드 안에 들어가게 */
+  .sb--full .sb__card .sb__num,
+  .sb--full.is-fold .sb__card .sb__num { font-size: clamp(32px, 8.8vh, 56px); }
+  .sb--full .sb__card .sb__who { line-height: 1.2; }
+  .sb--full .sb__plus { padding: 1px 7px; line-height: 1.3; }
+}
+/* 좁은 화면(320×568)에서 가로 보기 — 90도 회전이라 세로 여유가 특히 짧습니다
+ *  · 접힌 가로 보기의 큰 숫자 규칙(.sbfull.is-land .sb--full.is-fold …)까지 덮어씁니다. */
+@media (max-width: 380px) {
+  .sbfull.is-land .sb__card .sb__num,
+  .sbfull.is-land .sb--full.is-fold .sb__card .sb__num { font-size: clamp(30px, 9vh, 56px); }
+  .sbfull.is-land .sb__card .sb__tag { padding: 1px 8px; font-size: 10px; }
+  .sbfull.is-land .sb__card .sb__plus { padding: 0 6px; }
+}
 
 /* ============================================================
  * bm-v1.84.0 — 라켓 꾸미기: 탭 바로 아래 선택창 · 하트 지갑
@@ -11983,3 +12045,12 @@ html, body, button, a, summary, label, [role="button"], [data-tab], [data-close]
 }
 .dmroom--ended .dmroom__mid p,
 .room--ended .room__mid p { color: var(--muted); }
+
+/* ============================================================
+ * 2026-12-29 18:00 동호인 사용성 점검 3건 (로컬 미리보기)
+ *  ① 1:1 매칭 기본 추천 — 남은 추천이 모두 친구·대화 중인 분이면 '추천 0명'과
+ *     '친구·대화 중인 분 N명'을 또렷한 두 줄로 나눠 적습니다(낱말 중간 줄바꿈 방지).
+ *  ③ 커뮤니티 빈 말머리 화면 — [경기 후기 쓰기] · [전체 글 보기]는 기존 .empty__acts 정렬.
+ * ============================================================ */
+.resultbar--rec .resultbar__line,
+.resultbar--rec .resultbar__kept { display: block; white-space: nowrap; }
