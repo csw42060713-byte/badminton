@@ -175,7 +175,7 @@
     includes(readRoot('js/views/log.js'), '비워 둔 항목은 저장하지 않아요', '저장 버튼 아래 안내');
     var app = readRoot('app.js');
     includes(app, "res.reason === 'blank'", '빈 초안 응답을 화면이 받는다');
-    includes(app, '오늘 운동 시간이나 컨디션을 하나만 골라 주세요', '토스트 안내 문구');
+    includes(app, '오늘 운동 시간·컨디션·훈련·메모 중 하나만 남겨 주세요', '토스트 안내 문구');
     var storeSrc = readRoot('js/store.js');
     includes(storeSrc, 'function isBlankLogDraft', '빈 초안 판정');
     includes(storeSrc, "reason: 'blank'", '저장 거절 이유');
@@ -257,14 +257,14 @@
    * ============================================================ */
   test('v1.131 버전: sw.js · app.js · js/push.js · twa-manifest.json · README가 맞는다', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.234.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.234.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.234.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.234.0'", 'racket3d.js');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.235.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.235.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.235.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.235.0'", 'racket3d.js');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.234.0', 'TWA 이름');
-    eq(twa.appVersion, '1.234.0', 'TWA appVersion');
-    eq(twa.appVersionCode, 231, 'TWA 코드');
+    eq(twa.appVersionName, '1.235.0', 'TWA 이름');
+    eq(twa.appVersion, '1.235.0', 'TWA appVersion');
+    eq(twa.appVersionCode, 232, 'TWA 코드');
     includes(readRoot('README.md'), 'bm-v1.168.0', 'README 변경 이력');
     includes(readRoot('sw.js'), 'bm-v1.168.0', 'sw.js 변경 이력');
   });

@@ -149,13 +149,13 @@
   });
 
   /* ================= 3. 매칭 — 하트 소모 안내 ================= */
-  test('화면: 매칭 카드에 하트 소모가 요청 버튼 옆에 먼저 보인다', function () {
+  test('화면: 매칭 하트 소모는 상단 내 카드 한 곳에만 적고 목록 카드마다 되풀이하지 않는다 (2026-12-29 저녁 점검 ②)', function () {
     var state = stateOf();
     var html = BM.views.matching.render(state);
     checkHtml(html, '매칭 목록');
-    includes(html, 'pcard__cost', '카드의 하트 안내');
-    includes(html, '수락 시 하트 2개 차감', '수락할 때 차감되는 비용');
-    ok(html.indexOf('pcard__cost') < html.indexOf('프로필 보고 요청하기'), '버튼보다 먼저 읽힘');
+    includes(html, 'mycard__hearts', '상단 내 카드의 하트 안내');
+    includes(html, '수락하면 <b>보낸 분</b> 하트 2개 차감', '수락할 때 보낸 분 하트가 차감되는 비용');
+    excludes(html, 'pcard__cost', '목록 카드마다 같은 문구를 반복하지 않음');
   });
 
   test('화면: 프로필 시트 상단에 하트 소모가 보인다 (요청 버튼까지 스크롤 불필요)', function () {

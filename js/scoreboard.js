@@ -21,6 +21,12 @@
  *   · 선취(듀스 없음)는 목표 점수에서 바로 끝나므로 상한이 없는 그대로입니다.
  *   · 15점제는 이번 점검 항목이 아니라 종전대로 둡니다(상한 없음 · 듀스 계속).
  *
+ * 2026-12-28 점심 점검 — 서브권(serve)과 좌우 서비스 코트를 함께 셉니다.
+ *   · 랠리를 이긴 쪽이 다음 서브(serve = 'a' | 'b', 랠리 스코어링).
+ *   · 서브하는 쪽 점수가 짝수면 오른쪽 코트, 홀수면 왼쪽 코트(배드민턴 서비스 코트 규칙).
+ *   · 다음 세트는 그 세트를 가져간 쪽이 먼저 서브, 세트 초기화는 내 쪽(a) 서브로 시작.
+ *   · 되돌리기는 점수와 함께 서브권도 그대로 되돌립니다.
+ *
  * 2026-12-11 아침 점검 — 동호인 연습 경기용 '선취(듀스 없음)'를 고를 수 있게 했습니다.
  *   · sudden: true — 목표 점수(11·15·21·25)에 먼저 닿는 쪽이 세트를 가져갑니다.
  *     2점 차도, 듀스도 없습니다(11-10에서 11점을 먼저 가져가면 그대로 세트 종료).
@@ -75,6 +81,7 @@
       rival: cleanName(opts.rival),
       rival2: cleanName(opts.rival2),
       sudden: opts.sudden === true,   /* true = 선취(듀스 없음) · false = 2점 차(듀스) */
+      serve: opts.serve === 'b' ? 'b' : 'a',   /* 서브권 — 0:0 시작은 내 쪽(a) */
       a: 0,
       b: 0,
       over: '',        /* '' | 'a' | 'b' — 지금 세트가 끝났는지 */
@@ -92,6 +99,7 @@
       rival: cleanName(st.rival),
       rival2: cleanName(st.rival2),
       sudden: !!st.sudden,
+      serve: st.serve === 'b' ? 'b' : 'a',
       a: Number(st.a) || 0,
       b: Number(st.b) || 0,
       over: st.over === 'a' || st.over === 'b' ? st.over : '',
@@ -170,7 +178,7 @@
 
   function snapshot(st) {
     return {
-      a: st.a, b: st.b, over: st.over,
+      a: st.a, b: st.b, over: st.over, serve: st.serve === 'b' ? 'b' : 'a',
       sets: st.sets.map(function (s) { return { a: s.a, b: s.b }; })
     };
   }
@@ -181,7 +189,8 @@
     if (next.over) return next;                  /* 세트가 끝났으면 더 안 쌓입니다 */
     next.history.push(snapshot(next));
     if (next.history.length > MAX_UNDO) next.history.shift();
-    if (side === 'b') next.b += 1; else next.a += 1;
+    /* 랠리를 이긴 쪽이 다음 서브 (2026-12-28 점심 점검 — 서브권) */
+    if (side === 'b') { next.b += 1; next.serve = 'b'; } else { next.a += 1; next.serve = 'a'; }
     next.over = winner(next);
     return next;
   }
@@ -194,6 +203,7 @@
     next.a = snap.a;
     next.b = snap.b;
     next.over = snap.over;
+    if (snap.serve === 'a' || snap.serve === 'b') next.serve = snap.serve;
     next.sets = (snap.sets || []).map(function (s) { return { a: s.a, b: s.b }; });
     return next;
   }
@@ -208,6 +218,7 @@
     next.a = 0;
     next.b = 0;
     next.over = '';
+    next.serve = 'a';                  /* 세트를 새로 시작하니 내 쪽(a) 서브로 */
     return next;
   }
 
@@ -218,10 +229,31 @@
     next.history.push(snapshot(next));
     if (next.history.length > MAX_UNDO) next.history.shift();
     next.sets.push({ a: next.a, b: next.b });
+    var won = next.over === 'b' ? 'b' : 'a';   /* 그 세트를 가져간 쪽이 다음 세트에 먼저 서브 */
     next.a = 0;
     next.b = 0;
     next.over = '';
+    next.serve = won;
     return next;
+  }
+
+  /* ---------- 서브권 · 서비스 코트 (2026-12-28 점심 점검) ---------- */
+  /* 지금 서브하는 쪽 — 'a'(나·내 팀) | 'b'(상대) */
+  function serveSide(st) { return st && st.serve === 'b' ? 'b' : 'a'; }
+
+  /* 서브권 바꾸기 — 점수는 그대로 두고 서브하는 쪽만 바꿉니다(시작 서브 정정용) */
+  function setServe(st, side) {
+    var next = copy(st);
+    next.serve = side === 'b' ? 'b' : 'a';
+    return next;
+  }
+
+  /* 서비스 코트 — 서브하는 쪽 점수가 짝수면 오른쪽, 홀수면 왼쪽.
+   *  · 리시버는 서버의 대각선 반대 코트(리시버 자신 기준 같은 오른쪽/왼쪽)에 섭니다. */
+  function serveCourt(st) {
+    var side = serveSide(st);
+    var score = Number(side === 'b' ? (st && st.b) : (st && st.a)) || 0;
+    return score % 2 === 0 ? 'right' : 'left';
   }
 
   /* 지금 몇 세트째인지 — 끝난 세트 수 + 1 (세트가 끝난 뒤면 그 세트 번호) */
@@ -332,6 +364,7 @@
     isSudden: isSudden, setSudden: setSudden, capFor: capFor,
     winner: winner, deuce: deuce, matchPoint: matchPoint,
     point: point, undo: undo, nextSet: nextSet, resetSet: resetSet,
+    serveSide: serveSide, setServe: setServe, serveCourt: serveCourt,
     setNo: setNo, setScore: setScore,
     games: games, scoreText: scoreText, summary: summary, memoText: memoText,
     draftPatch: draftPatch, stateText: stateText

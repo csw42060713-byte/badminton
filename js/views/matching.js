@@ -261,11 +261,6 @@
     };
   }
 
-  function heartBuyText(state) {
-    var sum = heartSummaryOf(state);
-    var cost = sum.matchCost;
-    return { cost: cost, balance: sum.balance, short: !sum.canAfford(cost) };
-  }
   /* bm-v1.80.0 — 다른 사람의 커스텀 라켓 한 자루 (급수·지역 옆에 작게)
    *  bm-v1.87.0 — 탭하면 그 사람 라켓 구경 시트(응원 · 1:1 매칭)로 이어집니다 */
   function racketMini(state, userKey) {
@@ -325,7 +320,6 @@
     var spec = [p.availability, p.experience].filter(Boolean).join(' · ');
 
     var action;
-    var costNote = '';
     if (st.incoming) {
       action = '<button class="btn btn--primary btn--sm" data-open-profile="' + key + '">' +
         '받은 요청 확인</button>';
@@ -337,10 +331,9 @@
     } else {
       action = '<button class="btn btn--ghost btn--sm" data-open-profile="' + key + '">' +
         '프로필 보고 요청하기</button>';
-      /* 요청 전에 하트가 어떻게 드는지 카드에서 바로 보이게 (수락될 때 차감) */
-      var hb = heartBuyText(state);
-      costNote = '<span class="pcard__cost">' + UI.icon('heart') + '수락 시 하트 ' + hb.cost + '개 차감 · 보유 ' + hb.balance + '개' +
-        (hb.short ? ' <b class="down">· ' + (hb.cost - hb.balance) + '개 부족</b>' : '') + '</span>';
+      /* 2026-12-29 18:00 점검 ② — 카드마다 '수락 시 하트 N개 차감 · 보유 M개'를 되풀이해
+       *  카드가 길고 산만했습니다. 바로 위 내 카드의 '하트 M · 수락하면 보낸 분 하트 N개 차감'과
+       *  프로필·요청 확인 시트의 안내로 충분히 전달되므로 목록 카드에서는 덧붙이지 않습니다. */
     }
 
     /* bm-v1.120.0 — 카드 한 장이 한눈에 읽히도록 3단으로 정리했습니다.
@@ -363,7 +356,7 @@
       (p.bio ? '<p class="pcard__bio">' + U.esc(p.bio) + '</p>' : '') +
       (scored.reasons.length ? '<p class="pcard__why">' + U.esc(scored.reasons.slice(0, 2).join(' · ')) + '</p>' : '') +
       '</div>' +
-      '<div class="pcard__act">' + costNote +
+      '<div class="pcard__act">' +
       /* bm-v1.79.0 — 요청 전에도 부담 없이 건네는 '응원 하트 1개'(카드 안에서 바로)
        * 2026-11-30 — 💛가 단순 좋아요인지 하트를 쓰는지 몰랐던 지적: 잃는 하트 수를 버튼에 표시
        * bm-v1.120.0 — 상단에서 액션 줄 왼쪽으로 옮겨 시선이 위→아래로 흐르게
@@ -441,9 +434,19 @@
     return list.slice(0, Math.max(1, max || 6)).map(function (x) { return x.p; });
   }
 
-  function recommendBar(state, n) {
+  /* 2026-12-29 18:00 점검 ① — 추천에 남은 분이 모두 오래 쉬는 친구·대화 중인 분뿐일 때
+   *  '추천 2명 찾음'은 새로 활동한 추천이 2명 있는 것처럼 읽혀, 바로 아래 안내
+   *  ('최근 14일 안에 새로 활동한 추천 선수는 없어요')와 어긋났습니다.
+   *  이때는 새 활동 추천 0명과 친구·대화 중인 분 N명을 나눠 적습니다. */
+  function recommendBar(state, rec) {
+    var active = (rec && rec.active) ? rec.active.length : 0;
+    var kept = (rec && rec.kept) ? rec.kept.length : 0;
+    var head = groupsAllKept(rec)
+      ? '<span class="resultbar__line"><span class="resultbar__rec">추천</span> <b>0</b>명</span>' +
+        '<span class="resultbar__kept">친구·대화 중인 분 <b>' + kept + '</b>명</span>'
+      : '<span class="resultbar__rec">추천</span> <b>' + (active + kept) + '</b>명 찾음';
     return '<div class="resultbar resultbar--rec">' +
-      '<p><span class="resultbar__rec">추천</span> <b>' + n + '</b>명 찾음</p>' +
+      '<p>' + head + '</p>' +
       sortSeg(state) + '</div>';
   }
 
@@ -486,7 +489,7 @@
          * 카드의 '대화 중' 배지는 겹치지 않게 뺍니다(휴식 중 배지는 유지). */
         groups.kept.map(function (p) { return playerCard(p, state, { keptGroup: true }); }).join('');
     }
-    return recommendBar(state, list.length) + inactiveNote(state, groups) +
+    return recommendBar(state, groups) + inactiveNote(state, groups) +
       '<div class="pcards pcards--rec">' + cards + '</div>' +
       '<p class="resultbar__quiet">내 동네 · 비슷한 급수를 먼저 보여 드려요 · ‘전체 선수 보기’를 누르면 쉬고 있는 선수까지 모두 볼 수 있어요</p>';
   }

@@ -171,10 +171,16 @@
     };
   }
 
-  test('12-22 ② 채우기 뒤 폼에 값이 있으면 작은 비우기 버튼이 보인다', function () {
+  test('12-22 ② 비우기 버튼은 채우기로 채운 값이 그대로일 때만 보인다 (2026-12-29 06:00 점검 ②)', function () {
     var prev = rec({ date: day(-1), minutes: 60, cond: 7, intensity: 6, done: ['스트록'], weakness: ['드라이브'] });
     var st = logState(filledDraft(), [prev]);
     eq(LOG.hasFillValues(st), true, '채운 값 있음');
+    /* 2026-12-29 06:00 점검 ② — 채우기 버튼을 누른 것이 아니라 직접 입력한 값만 있으면 비우기 버튼은 없다 */
+    excludes(LOG.quickFillBar(st), 'data-act="quick-fill-clear"', '직접 입력한 값에는 비우기 없음');
+    includes(LOG.quickFillBar(st), 'data-act="quick-fill"', '채우기 버튼은 그대로');
+    /* 채우기 버튼이 값을 넣은 직후(state.ui.quickFill)에는 비우기 버튼이 보인다 */
+    st.ui.quickFill = { from: 'last', snap: LOG.fillSnapOf(st.drafts.log) };
+    eq(LOG.quickFilled(st), true, '채우기로 채운 값 그대로');
     var bar = LOG.quickFillBar(st);
     includes(bar, 'data-act="quick-fill-clear"', '비우기 동작');
     includes(bar, 'quickfill__clear', '비우기 스타일');
@@ -182,6 +188,13 @@
     includes(bar, 'aria-label="지난 운동에서 채운 값 비우기"', '접근성 이름');
     includes(bar, 'quickfill__btn', '채우기 버튼은 그대로');
     includes(bar, 'data-act="quick-fill"', '채우기 동작 그대로');
+    /* 값을 하나라도 고치면 지문이 달라져 비우기 버튼이 사라진다 */
+    var edited = logState(filledDraft({ minutes: 45 }), [prev], { quickFill: { from: 'last', snap: LOG.fillSnapOf(filledDraft()) } });
+    eq(LOG.quickFilled(edited), false, '값을 고치면 채운 값이 아님');
+    excludes(LOG.quickFillBar(edited), 'data-act="quick-fill-clear"', '고친 뒤에는 비우기 없음');
+    /* 방금 저장한 오늘 기록으로 채운 경우에는 이름이 다르다 */
+    var savedQF = logState(filledDraft(), [prev], { quickFill: { from: 'saved', snap: LOG.fillSnapOf(filledDraft()) } });
+    includes(LOG.quickFillBar(savedQF), 'aria-label="방금 저장한 기록에서 채운 값 비우기"', '방금 저장한 기록의 이름');
     /* 채운 값이 없으면(빈 폼·메모만 있는 폼) 비우기 버튼도 없다 */
     var empty = logState(logState().drafts.log, [prev]);
     eq(LOG.hasFillValues(empty), false, '빈 폼');
@@ -189,10 +202,10 @@
     excludes(LOG.quickFillBar(empty), 'data-act="quick-fill-clear"', '빈 폼에는 비우기 없음');
     var noteOnly = logState(filledDraft({ cond: null, intensity: null, minutes: null, done: [], weakness: [], note: '메모만' }), [prev]);
     eq(LOG.hasFillValues(noteOnly), false, '메모만은 채우기 값이 아님');
-    /* 지난 일지가 없어도 폼에 채운 값이 남아 있으면 비우기만 보여 준다 */
-    var onlyClear = LOG.quickFillBar(logState(filledDraft(), []));
-    includes(onlyClear, 'data-act="quick-fill-clear"', '지난 일지 없어도 비우기');
-    includes(onlyClear, 'quickfill--onlyclear', '비우기만 있는 자리');
+    /* 지난 일지가 없어도 방금 저장한 기록에서 채운 값이 남아 있으면 비우기만 보여 준다 */
+    var onlyClear = logState(filledDraft(), [], { quickFill: { from: 'saved', snap: LOG.fillSnapOf(filledDraft()) } });
+    includes(LOG.quickFillBar(onlyClear), 'data-act="quick-fill-clear"', '지난 일지 없어도 비우기');
+    includes(LOG.quickFillBar(onlyClear), 'quickfill--onlyclear', '비우기만 있는 자리');
     /* 저장 직후(폼은 비어 있음)에는 비우기 버튼이 없다 */
     var saved = logState(logState().drafts.log, [prev], { lastSavedLog: prev });
     excludes(LOG.quickFillBar(saved), 'data-act="quick-fill-clear"', '저장 직후 빈 폼에는 비우기 없음');

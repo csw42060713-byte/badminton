@@ -109,7 +109,9 @@
     includes(m, 'BM.ads.heartSummary(src)', 'ads 의 summary 를 그대로');
     excludes(m, 'var balance = hearts.balance || 0;', '프로필 시트에서 잔액을 따로 세지 않음');
     excludes(m, 'hearts.balance', '매칭 파일에 hearts.balance 직접 참조 0');
-    includes(m, "'수락 시 하트 ' + hb.cost + '개 차감 · 보유 ' + hb.balance + '개'", '카드 안내는 summary 값으로 만든다');
+    includes(m, "수락하면 <b>보낸 분</b> 하트 ' + cost + '개 차감", '상단 내 카드 안내는 summary 값으로 만든다');
+    /* 2026-12-29 저녁 점검 ② — 목록 카드마다 반복하던 비용 문구는 걷어 냈습니다 */
+    excludes(m, "'수락 시 하트 ' + hb.cost", '카드 반복 문구 없음');
   });
 
   test('12-19 09시 화면: MY 하트 카드·미리보기 시트도 summary 값만 쓴다', function () {
@@ -256,15 +258,15 @@
   /* ---------- 4. 버전 ---------- */
   test('12-19 09시 버전: sw · app · push · 3D REV · 스타일 캐시 · TWA · README · 테스트 목록', function () {
     if (!hasNode) return;
-    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.234.0'", 'sw.js');
-    includes(readRoot('app.js'), "version: 'v1.234.0'", 'app.js');
-    includes(readRoot('js/push.js'), "version: 'v1.234.0'", 'push.js');
-    includes(readRoot('js/racket3d.js'), "var REV = '1.234.0'", '3D 모듈');
-    includes(readRoot('index.html'), 'styles.css?v=20261227-5', '스타일 캐시');
+    includes(readRoot('sw.js'), "var VERSION = 'bm-v1.235.0'", 'sw.js');
+    includes(readRoot('app.js'), "version: 'v1.235.0'", 'app.js');
+    includes(readRoot('js/push.js'), "version: 'v1.235.0'", 'push.js');
+    includes(readRoot('js/racket3d.js'), "var REV = '1.235.0'", '3D 모듈');
+    includes(readRoot('index.html'), 'styles.css?v=20261230-1', '스타일 캐시');
     var twa = JSON.parse(readRoot('twa-manifest.json'));
-    eq(twa.appVersionName, '1.234.0', 'TWA 버전');
-    eq(twa.appVersionCode, 231, 'TWA 버전 코드');
-    includes(readRoot('README.md'), 'bm-v1.234.0', 'README');
+    eq(twa.appVersionName, '1.235.0', 'TWA 버전');
+    eq(twa.appVersionCode, 232, 'TWA 버전 코드');
+    includes(readRoot('README.md'), 'bm-v1.235.0', 'README');
     includes(readRoot('test/run.js'), "'test/ux1219-0900.test.js'", '테스트 목록');
     includes(readRoot('sw.js'), 'v=20261219-1', '서비스워커 이력');
   });

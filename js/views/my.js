@@ -2199,7 +2199,10 @@
    *  · MY 카드의 '성별 · 플레이 스타일을 채우면…' 안내와 같은 목록(missingOf)을 씁니다.
    *  · 예전에는 성별·플레이 스타일 칸이 닉네임·사진·프레임·배경·아이콘·배지·급수 아래
    *    한참 스크롤해야 나타나서, 무엇이 비었는지 모른 채 지나치기 쉬웠습니다.
-   *  · 값을 고르면 이 카드와 아래 같은 칩이 함께 따라가고, 다 채우면 완료 한 줄로 바뀡니다. */
+   *  · 값을 고르면 이 카드의 안내 줄도 함께 줄고, 다 채우면 완료 한 줄로 바뀝니다. */
+  /* 2026-12-29 12:00 점검 ① — 이 카드와 아래 본문에 같은 선택 칩을 두 번 그리면서
+   *  성별·플레이 스타일이 중복 노출됐습니다. 이제 이 카드는 '무엇이 비었는지'만 알리고
+   *  고르는 칸은 아래 본문 한 곳에만 둡니다. '채우기'는 그 실제 칸으로 데려갑니다. */
   var FILL_FIELDS = [
     { key: 'level', label: '실력(' + LB.filterOf('level') + ')', values: function () { return D.VOCAB.grades; } },
     { key: 'discipline', label: '주력 종목', values: function () { return D.VOCAB.disciplines; } },
@@ -2223,20 +2226,21 @@
         '<span><b>매칭 추천 항목을 모두 채웠어요.</b> 같은 급수·지역·스타일과 더 잘 이어집니다.</span></p>';
     }
     var names = open.map(function (f) { return f.label; }).join(' · ');
+    /* 2026-12-29 12:00 점검 ① — 선택 칩은 아래 본문(data-sec)에만 한 번 그립니다.
+     *  여기에는 비어 있는 항목 이름과 그 칸으로 내려가는 '채우기' 버튼만 둡니다. */
     return '<p class="decofill__t"><span class="decofill__ico" aria-hidden="true">🎯</span>' +
       '<span><b>' + U.esc(names) + '</b>을 채우면 매칭이 더 잘 맞춰져요.</span></p>' +
       open.map(function (f) {
         return '<div class="decofill__row" data-fill="' + U.esc(f.key) + '">' +
           '<span class="decofill__k">' + U.esc(f.label) + '</span>' +
-          (f.values
-            ? decoChips(f.key, f.values(), draft[f.key])
-            : '<button type="button" class="chip chip--sm" data-fill-go="club">' + UI.icon('pin') + '체육관 고르기</button>') +
+          '<button type="button" class="chip chip--sm decofill__go" data-fill-go="' + U.esc(f.key) + '"' +
+          ' aria-label="' + U.esc(f.label) + ' 입력 칸으로 이동">채우기' + UI.icon('arrow', 'chip__ic') + '</button>' +
           '</div>';
       }).join('') +
-      '<p class="decofill__hint">고른 값은 아래 <b>저장</b>을 누르면 프로필과 매칭에 함께 적용돼요.</p>';
+      '<p class="decofill__hint">아래 칸에서 고르고 <b>저장</b>을 누르면 프로필과 매칭에 함께 적용돼요.</p>';
   }
 
-  /* 같은 항목의 칩을 한 번에 맞춥니다 — 상단 카드와 아래 본문 두 곳에 있기 때문입니다 */
+  /* 같은 항목의 칩을 한 번에 맞춥니다 — 아래 본문의 같은 항목 칩을 한 번에 켜고 끕니다 */
   function syncDecoChips(node, field, draft) {
     Array.prototype.forEach.call(node.querySelectorAll('[data-dfield="' + field + '"]'), function (b) {
       var on = b.getAttribute('data-dval') === draft[field];
@@ -2504,16 +2508,21 @@
             UI.haptic(5);
             return;
           }
-          /* 상단 카드의 '체육관 고르기' — 주 체육관 칸으로 데려다 줍니다 */
+          /* 상단 카드의 '채우기' — 아래 실제 입력 칸으로 데려다 줍니다.
+           *  텍스트 칸(주 체육관)은 입력칸에, 선택 칩(성별·실력 등)은 지금 고른 칩(없으면 첫 칩)에 초점을 둡니다. */
           if (ev.target.closest('[data-fill-go]')) {
             ev.preventDefault();
             var goKey = ev.target.closest('[data-fill-go]').getAttribute('data-fill-go');
             var goSec = node.querySelector('[data-sec="' + goKey + '"]');
-            if (goSec && goSec.scrollIntoView) goSec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            if (goSec && goSec.scrollIntoView) goSec.scrollIntoView({ block: 'center', behavior: 'smooth' });
             var goInp = node.querySelector('[data-dtext="' + goKey + '"]');
+            var goChip = node.querySelector('[data-dgroup="' + goKey + '"] .chip[aria-pressed="true"]') ||
+              node.querySelector('[data-dgroup="' + goKey + '"] .chip');
+            var goFocus = goInp || goChip;
             setTimeout(function () {
-              if (goInp && goInp.focus) { try { goInp.focus({ preventScroll: true }); } catch (e) { /* 구형 브라우저 */ } }
+              if (goFocus && goFocus.focus) { try { goFocus.focus({ preventScroll: true }); } catch (e) { /* 구형 브라우저 */ } }
             }, 320);
+            UI.haptic(5);
             return;
           }
           /* 주 체육관 칸의 '지도에서 고르기' — 고른 이름을 칸과 미리보기에 바로 넣습니다 */

@@ -376,8 +376,15 @@
         (ans.kind === 'ok' ? '✅ 약속 확정' : '🕗 시간 조정 제안') +
         '<span>' + U.esc(who + (ans.kind === 'ok' ? ' 좋아요' : ' 조정 제안')) + '</span></p>';
     } else if (past) {
+      /* 2026-12-29 12:00 점검 ③ — 지난 약속도 카드 안에서 바로 다시 잡을 수 있게 [다시 잡기] 버튼을 둡니다.
+       *  (하단 📅 아이콘을 찾지 않아도 되고, 누르면 기존 약속 시트가 새 날짜·같은 체육관·시간으로 열립니다) */
       footer = '<p class="aptcard__st is-past">🕘 지난 약속' +
-        '<span>' + (mine ? '답을 받지 못한 채 지났어요' : '답을 보낼 수 없어요') + '</span></p>';
+        '<span>' + (mine ? '답을 받지 못한 채 지났어요' : '답을 보낼 수 없어요') + '</span></p>' +
+        '<div class="aptcard__acts aptcard__acts--past">' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-apt-again="' + U.esc(ap.id) + '"' +
+        ' data-apt-gym="' + U.esc(ap.gym) + '" data-apt-time="' + U.esc(ap.time) + '"' +
+        ' aria-label="지난 약속 다시 잡기">' + UI.icon('refresh') + '다시 잡기</button>' +
+        '</div>';
     } else if (mine) {
       footer = '<p class="aptcard__st">답을 기다리는 중</p>';
     } else {
@@ -476,7 +483,9 @@
         '<input type="text" data-apt-field="note" maxlength="' + D.APPT.maxNote + '" placeholder="첫 게임은 같이 워밍업해요"></label>' +
         '<p class="hint" data-apt-hint>보내면 대화방에 카드로 남아요.</p>' +
         '<button type="button" class="btn btn--primary btn--big mt8" data-apt-send>약속 카드 보내기</button>' +
-        (prefill ? '<p class="hint">상대가 제안한 시간을 바꿔 새 카드로 보냅니다.</p>' : ''),
+        (prefill ? '<p class="hint">' + (prefill.rebook
+          ? '지난 약속의 체육관·시간을 담았어요. 새 날짜를 골라 다시 보내요.'
+          : '상대가 제안한 시간을 바꿔 새 카드로 보냅니다.') + '</p>' : ''),
       onMount: function (wrap) {
         wrap.addEventListener('click', function (ev) {
           /* 자주 가는 체육관 칩 — 누르면 체육관 칸이 그 이름으로 (다시 누르면 지움) */
@@ -840,6 +849,23 @@
           date: aptAdj.getAttribute('data-apt-date') || '',
           time: aptAdj.getAttribute('data-apt-time') || ''
         }, adjState.ui.chatRoom);
+        return;
+      }
+      /* 지난 약속 카드의 [다시 잡기] — 지난 날짜는 비워 두고 체육관·시간만 담아 약속 시트를 엽니다.
+       *  날짜를 비우면 openApptSheet 이 지나지 않은 날짜(오늘/내일)를 기본값으로 고릅니다. */
+      var aptAgain = ev.target.closest('[data-apt-again]');
+      if (aptAgain) {
+        ev.preventDefault();
+        var againState = ctx.store.state;
+        var againRoom = findThread(againState, againState.ui.chatRoom);
+        var againOther = (againRoom && againRoom.other) || againState.ui.chatOther || '';
+        if (!againOther) { UI.toast('약속을 잡을 상대를 먼저 골라 주세요'); return; }
+        UI.haptic(8);
+        openApptSheet(ctx, againOther, {
+          gym: aptAgain.getAttribute('data-apt-gym') || '',
+          time: aptAgain.getAttribute('data-apt-time') || '',
+          rebook: true
+        }, againState.ui.chatRoom);
         return;
       }
       /* 매너 한 줄 카드 접기/펼치기 (bm-v1.84.0) — 화면을 다시 그리지 않고 자리만 바꿉니다 */

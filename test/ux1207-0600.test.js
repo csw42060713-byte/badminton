@@ -154,10 +154,17 @@
     includes(html, '채우면 매칭이 더 잘 맞춰져요', '무엇을 채우면 되는지');
     includes(html, 'data-fill="gender"', '성별 줄');
     includes(html, 'data-fill="style"', '플레이 스타일 줄');
-    /* 성별 칩은 그 자리에서 고를 수 있어야 한다 */
-    var seg = html.slice(fillAt, html.indexOf('data-fill="style"'));
-    includes(seg, 'data-dfield="gender"', '상단에서 바로 고르는 성별 칩');
-    includes(seg, 'data-dval="비공개"', '지금 고른 값(비공개)이 드러난다');
+    /* 2026-12-29 12:00 점검 ① — 상단 카드는 항목 이름과 아래 칸으로 가는 [채우기]만 두고,
+     *  선택 칩은 아래 본문에 한 번만 그린다(성별·플레이 스타일 중복 노출 제거). */
+    var seg = html.slice(fillAt, stageAt);
+    includes(seg, 'data-fill-go="gender"', '상단 성별 줄은 아래 성별 칸으로 가는 버튼');
+    includes(seg, 'data-fill-go="style"', '상단 플레이 스타일 줄도 아래 칸으로 가는 버튼');
+    excludes(seg, 'data-dfield=', '상단 카드에는 선택 칩이 없다');
+    excludes(seg, 'data-dval=', '상단 카드에 선택지가 중복되지 않는다');
+    var body = html.slice(stageAt);
+    eq((body.match(/data-dfield="gender"/g) || []).length, D.VOCAB.genders.length, '성별 선택 칩은 아래 본문 한 묶음만');
+    eq((body.match(/data-dfield="style"/g) || []).length, D.VOCAB.styles.length, '플레이 스타일 선택 칩도 아래 본문 한 묶음만');
+    includes(body, 'data-dval="비공개"', '아래 성별 칸에 지금 고른 값(비공개)이 있다');
   });
 
   test('12-07 아침 꾸미기: 다 채우면 카드가 완료 한 줄로 바뀐다', function () {

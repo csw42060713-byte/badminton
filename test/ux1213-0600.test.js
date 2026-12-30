@@ -283,11 +283,12 @@
     excludes(body, 'pill--rest', '쉬는 선수가 아니면 배지 없음');
   });
 
-  test('ux1213-0600 프로필: 목록 카드의 하트·요청 문구는 그대로', function () {
+  test('ux1213-0600 프로필: 목록 카드에는 하트 안내를 되풀이하지 않고 요청 버튼만 둔다 (2026-12-29 저녁 점검 ②)', function () {
     var st = stateOf({ matchShowRest: true });
     var card = M.playerCard(profileOf(st, 'u1213_chi'), st);
-    includes(card, '수락 시 하트 2개 차감', '카드 하트 안내');
+    excludes(card, 'pcard__cost', '카드마다 하트 문구 반복 없음');
+    excludes(card, '수락 시 하트', '카드에 비용 문구 없음');
     includes(card, '프로필 보고 요청하기', '요청 버튼 그대로');
-    eq(countOf(card, '수락 시 하트'), 1, '카드에서도 한 번');
+    includes(M.render(st), '수락하면 <b>보낸 분</b> 하트 2개 차감', '상단 내 카드에는 그대로');
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

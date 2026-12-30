@@ -83,12 +83,16 @@
       out.blocking.push({ key: 'note', text: out.note });
     }
 
-    /* ④ 빈 일지 — 운동 시간·컨디션·완료 훈련·점수 등 하나도 없으면 저장하지 않습니다 */
+    /* ④ 빈 일지 — 운동 시간·컨디션·완료 훈련·점수 등 하나도 없으면 저장하지 않습니다
+     * 2026-12-29 06:00 점검 ① — 실제로는 '선수 7대 훈련'(스트록 등)·메모·아픈 부위처럼
+     *  LOG_INPUT_KEYS 의 값 하나만 있어도 저장이 열리는데, 안내는 '운동 시간·컨디션'만 말해
+     *  빈 폼에서 무엇이면 저장되는지 어긋났습니다. 실제 조건(LOG_INPUT_KEYS·게임 점수)에 맞춰
+     *  훈련·메모도 함께 적습니다. */
     var any = LOG_INPUT_KEYS.some(function (k) { return hasLogInput(d[k]); });
     if (!any) {
       var games = (d.games || []).some(function (g) { return g && (hasLogInput(g.a) || hasLogInput(g.b)); });
       if (!games) {
-        var t = '운동 시간·컨디션 중 하나는 골라 주세요';
+        var t = '운동 시간·컨디션·훈련·메모 중 하나는 남겨 주세요';
         out.blocking.push({ key: 'blank', text: t });
       }
     }
@@ -555,14 +559,33 @@
       '</div>';
   }
 
-  /* 게임 점수는 '선택' 입력 — 기본은 접어 두고, 점수가 있으면 펼칩니다 */
+  /* 게임 점수는 '선택' 입력 — 기본은 접어 두고, 점수가 있으면 펼칩니다
+   * 2026-12-29 06:00 점검 ③ — '게임 연습 경기'(완료 훈련 '게임')를 체크해도 접기가 저절로 펼쳐집니다.
+   *  선수 7대 훈련 항목처럼 누르자마자 적을 칸이 열려야 하는데, 예전에는 한 번 더 눌러야 했습니다. */
   function hasGames(d) {
     var games = (d && d.games) || [];
     return games.some(function (g) { return (g && g.a !== '' && g.a != null) || (g && g.b !== '' && g.b != null); });
   }
 
+  /* 완료 훈련에 '게임'이 체크돼 있는지 (7대 훈련의 '게임 · 연습 경기' 칩과 동호인의 완료 훈련 칩 둘 다) */
+  function gameChecked(d) {
+    return ((d && d.done) || []).indexOf('게임') >= 0;
+  }
+
+  function gamesShouldOpen(d) {
+    return hasGames(d) || gameChecked(d);
+  }
+
+  /* '게임 연습 경기'를 켠 순간 경기 점수 선택 접기를 바로 펼칩니다 */
+  function openGamesFold(scope) {
+    var el = scope && scope.querySelector ? scope.querySelector('[data-fold="games"]') : null;
+    if (!el || el.open) return false;
+    el.open = true;
+    return true;
+  }
+
   function gamesFold(d, state) {
-    var open = hasGames(d);
+    var open = gamesShouldOpen(d);
     var sum = D.gamesSummary(D.cleanGames(L.draftGames(d)));
     var val = sum.count ? sum.count + '경기 ' + sum.wins + '승 ' + sum.losses + '패' : '';
     return '<details class="fold" data-fold="games"' + (open ? ' open' : '') + '>' +
@@ -2562,10 +2585,13 @@
     var last = justSavedFillSource(state);
     /* 2026-12-09 — 저장 직후 '방금 저장한 오늘 기록' 줄이 그 자리에서 서도록,
      *  방금 저장한 일지도 서명에 넣습니다(예전엔 지난 운동만 보아 새 줄이 늦게 떴습니다).
-     * 2026-12-22 — 폼에 채운 값이 생기고 사라질 때 '비우기' 버튼도 바로 따라오게 그 여부를 더합니다. */
+     * 2026-12-22 — 폼에 채운 값이 생기고 사라질 때 '비우기' 버튼도 바로 따라오게 그 여부를 더합니다.
+     * 2026-12-29 06:00 점검 ② — '비우기'는 채우기 버튼으로 채운 값이 그대로일 때만 보이므로 그 여부도 더합니다. */
     return (rec ? String(rec.id || '') + '|' + String(rec.date || '') : '') +
       '#' + (last ? String(last.id || '') : '') +
-      '#' + (hasFillValues(state) ? '1' : '0');
+      '#' + (hasFillValues(state) ? '1' : '0') +
+      '#' + (quickFilled(state) ? '1' : '0') +
+      '#' + ((state && state.ui && state.ui.quickFill && state.ui.quickFill.from) || '');
   }
 
   /* 저장 직후에만 폼 맨 위에 남기는 한 줄 (bm-v1.135.0)
@@ -2605,8 +2631,13 @@
     return '<div data-quickfill-slot data-sig="' + U.esc(quickFillSig(state)) + '">' + quickFillBar(state) + '</div>';
   }
 
-  /* 2026-12-22 저녁 점검 ② — '지난 운동 그대로 채우기'로 채운 값을 한 번에 비우는 작은 버튼.
-   *  · '채우기'가 채우는 칸(완료 훈련·운동 시간·컨디션·훈련강도·약점 기술) 중 하나라도 값이 있으면 보입니다.
+  /* 2026-12-22 저녁 점검 ② — 채우기로 채운 값을 한 번에 비우는 작은 버튼.
+   *  · 2026-12-29 06:00 점검 ② — 이 버튼은 '지난 운동 그대로 채우기'(또는 '방금 저장한 오늘 기록 그대로
+   *    채우기')로 채운 값이 그대로 남아 있을 때만 보입니다. 스트록 하나를 직접 눌러 적은 값까지
+   *    '지난 운동에서 채운 값'처럼 보여 어디까지 지워지는지 헷갈리던 문제를 없앴습니다.
+   *    → state.ui.quickFill = { from: 'last' | 'saved', snap: fillSnapOf(draft) } 를 채우기 버튼이 기록하고,
+   *      지금 초안의 다섯 칸(완료 훈련·약점·시간·컨디션·강도) 지문이 그대로일 때만 '비우기'를 보입니다.
+   *      하나라도 고치거나 지우면 지문이 달라져 버튼이 사라집니다.
    *  · 비울 때는 컨디션 5단계(라디오) 선택도 함께 풀립니다(cond = null → 구간 카드 다시 그리면 선택 없음).
    *  · 잘못 눌렀으면 토스트의 '되돌리기'로 비우기 전 값을 그대로 되살립니다. */
   function hasFillValues(state) {
@@ -2615,12 +2646,30 @@
       (d.minutes != null && d.minutes !== '') || (d.cond != null && d.cond !== '') ||
       (d.intensity != null && d.intensity !== ''));
   }
+  /* 채우기가 채우는 다섯 칸의 값 지문 — 값이 하나라도 바뀌면 달라집니다 */
+  function fillSnapOf(d) {
+    d = d || {};
+    return JSON.stringify([
+      (d.done || []).slice(), (d.weakness || []).slice(),
+      d.minutes == null ? '' : d.minutes,
+      d.cond == null ? '' : d.cond,
+      d.intensity == null ? '' : d.intensity
+    ]);
+  }
+  /* 채우기 버튼으로 채운 값이 아직 그대로 남아 있는지 (직접 입력한 값만 있으면 false) */
+  function quickFilled(state) {
+    var q = state && state.ui && state.ui.quickFill;
+    if (!q || !q.snap || !hasFillValues(state)) return false;
+    var d = (state && state.drafts && state.drafts.log) || {};
+    return fillSnapOf(d) === q.snap;
+  }
   function quickFillClearPatch() {
     return { cond: null, intensity: null, minutes: null, done: [], weakness: [] };
   }
-  function quickClearBtn() {
+  function quickClearBtn(from) {
+    var label = from === 'saved' ? '방금 저장한 기록에서 채운 값 비우기' : '지난 운동에서 채운 값 비우기';
     return '<button type="button" class="quickfill__clear" data-act="quick-fill-clear"' +
-      ' aria-label="지난 운동에서 채운 값 비우기">비우기</button>';
+      ' aria-label="' + label + '">비우기</button>';
   }
 
   /* 저장 직후 채우기 줄 (2026-12-11 18:00 → 2026-12-13 18:00 점검)
@@ -2635,8 +2684,9 @@
     var hasPrimary = !!(rec && patch && Object.keys(patch).length);
     var last = justSavedFillSource(state);
     if (last && rec && String(last.id) === String(rec.id)) last = null;
-    var hasClear = hasFillValues(state);
-    var clearBtn = hasClear ? quickClearBtn() : '';
+    var qFrom = (state && state.ui && state.ui.quickFill && state.ui.quickFill.from) || 'last';
+    var hasClear = quickFilled(state);
+    var clearBtn = hasClear ? quickClearBtn(qFrom) : '';
     if (!hasPrimary && !last && !hasClear) return '';
     /* 저장 직후 — 큰 단추 없이 작은 줄 하나(링크 두 개는 각각 한 덩어리로 묶어 줄바꿈) */
     if (state && state.ui && state.ui.lastSavedLog && (hasPrimary || last)) {
@@ -2674,7 +2724,7 @@
         (clearBtn ? '<div class="quickfill__row quickfill__row--clear">' + clearBtn + '</div>' : '') + '</div>';
     }
     if (!prevBtn) {
-      /* 지난 운동은 없지만 폼에 채운 값이 남아 있을 때 — 비우기 버튼만 보여 줍니다 */
+      /* 지난 운동 단추는 없지만 '방금 저장한 기록 그대로 채우기'로 채운 값이 남아 있을 때 — 비우기 버튼만 보여 줍니다 */
       return '<div class="quickfill quickfill--onlyclear" data-quickfill>' +
         '<div class="quickfill__row quickfill__row--end">' + clearBtn + '</div></div>';
     }
@@ -3360,30 +3410,71 @@
     } catch (e) { return false; }
   }
 
+  /* 2026-12-28 점심 점검 ① — 단식은 '나'/'상대', 복식은 '내 팀'/'상대 팀' */
+  function sbSideLabel(st, side) {
+    if (side === 'a') return st.type === '단식' ? '나' : '내 팀';
+    return st.type === '단식' ? '상대' : '상대 팀';
+  }
+
+  /* 서브권 — 지금 서브하는 쪽 ('a' | 'b'). 계산은 js/scoreboard.js */
+  function sbServeSide(st) {
+    var SB = BM.scoreboard;
+    return (SB && SB.serveSide) ? SB.serveSide(st) : 'a';
+  }
+
+  /* 서비스 코트 — 서브하는 쪽 점수가 짝수면 오른쪽, 홀수면 왼쪽
+   *  · 리시버는 대각선 반대 코트라 리시버 자신 기준으로도 같은 오른쪽/왼쪽입니다. */
+  function sbCourtText(st) {
+    var SB = BM.scoreboard;
+    var court = (SB && SB.serveCourt) ? SB.serveCourt(st) : 'right';
+    return court === 'left' ? '왼쪽 코트' : '오른쪽 코트';
+  }
+
+  /* 카드 위 서브권 · 코트 위치 한 줄 — 서브하는 쪽엔 '서브' 배지, 반대쪽엔 '리시브'.
+   *  · 배지를 누르면 그 쪽으로 서브권을 바꿀 수 있습니다(data-sb-serve). */
+  function sbMetaHtml(st, side) {
+    var serve = sbServeSide(st) === side;
+    return '<span class="sb__meta">' +
+      '<span class="sb__' + (serve ? 'serve' : 'recv') + '" data-sb-serve="' + side + '">' + (serve ? '서브' : '리시브') + '</span>' +
+      '<span class="sb__court">' + U.esc(sbCourtText(st)) + '</span></span>';
+  }
+
+  /* 점수 카드의 읽어 주기 이름 — 누가·서브/리시브·어느 코트에서 1점을 올리는지 */
+  function sbCardAria(st, side, who) {
+    var badge = sbSideLabel(st, side);
+    var serve = sbServeSide(st) === side;
+    var whoTxt = (!who || who === badge || who.indexOf(badge + ' · ') === 0) ? (who || badge) : who + ' · ' + badge;
+    return whoTxt + ' · ' + (serve ? '서브' : '리시브') + ' · ' + sbCourtText(st) + ' · 1점 올리기';
+  }
+
   function sbCard(st, side, land) {
     var mine = side === 'a';
     var who = land ? sbShort(st, side) : sbTeam(st, side);
-    /* bm-v1.84.0 — 가로 보기에서는 어느 쪽이 내 점수인지 배지로 한 번 더 알립니다 */
+    /* bm-v1.84.0 — 가로 보기에서는 어느 쪽이 내 점수인지 배지로 한 번 더 알립니다
+     *  · 2026-12-28 점심 점검 ① — 단식에서는 '나'/'상대'로 바꿔 보여 줍니다 */
     var tag = land
-      ? '<span class="sb__tag sb__tag--' + (mine ? 'mine' : 'rvl') + '">' + (mine ? '내 팀' : '상대 팀') + '</span>'
+      ? '<span class="sb__tag sb__tag--' + (mine ? 'mine' : 'rvl') + '">' + U.esc(sbSideLabel(st, side)) + '</span>'
       : '';
     return '<button type="button" class="sb__btn sb__side sb__card' + (mine ? ' sb__btn--a' : ' sb__btn--b sb__side--b') + '"' +
-      ' data-sb-point="' + side + '" aria-label="' + U.esc(who + (mine ? ' · 내 팀' : ' · 상대 팀') + ' 1점 올리기') + '">' +
+      ' data-sb-point="' + side + '" aria-label="' + U.esc(sbCardAria(st, side, who)) + '">' +
       tag +
       '<span class="sb__who">' + U.esc(who) + '</span>' +
       '<b class="sb__num" data-sb-num="' + side + '">' + (mine ? st.a : st.b) + '</b>' +
+      sbMetaHtml(st, side) +
       '<span class="sb__plus">' + UI.icon('plus') + '1점</span>' +
       '</button>';
   }
 
-  /* 가로 보기 카드 위 이름 — 팀 이름표는 배지가 맡고, 여기엔 상대 이름만 */
+  /* 가로 보기 카드 위 이름 — 팀 이름표(배지)가 역할을 맡고, 여기엔 이름만
+   *  · 2026-12-28 점심 점검 ① — 배지가 '나'/'상대'로 바뀌면서 같은 글자가 두 번 나오지 않게,
+   *    이름을 안 적었으면 비워 둡니다(.sb__who:empty 는 숨김). */
   function sbShort(st, side) {
     if (side === 'a') {
       var n = st.type === '단식' ? '' : st.partner;
-      return n || (st.type === '단식' ? '나' : '내 팀');
+      return n || '';
     }
     var rt = (BM.scoreboard && BM.scoreboard.rivalText) ? BM.scoreboard.rivalText(st) : String(st.rival || '');
-    return rt || (st.type === '단식' ? '상대' : '상대 팀');
+    return rt || '';
   }
 
   /* 설정 접기 여부 — 사용자가 그 방향에서 고른 적이 없으면 가로 보기에서 자동으로 접습니다.
@@ -3624,12 +3715,21 @@
         }
         var card = host.querySelector('[data-sb-point="' + side + '"]');
         if (card) {
-          var mine = side === 'a';
           var who = land ? sbShort(st, side) : sbTeam(st, side);
-          var lab = who + (mine ? ' · 내 팀' : ' · 상대 팀') + ' 1점 올리기';
+          var lab = sbCardAria(st, side, who);
           if (card.getAttribute('aria-label') !== lab) card.setAttribute('aria-label', lab);
           var whoEl = card.querySelector('.sb__who');
           if (whoEl && whoEl.textContent !== who) whoEl.textContent = who;
+          /* 서브권(서브/리시브)·코트 위치는 점수·서브권이 바뀔 때마다 그 자리에서 */
+          var metaEl = card.querySelector('.sb__meta');
+          var metaHtml = sbMetaHtml(st, side);
+          if (metaEl && metaEl.outerHTML !== metaHtml) metaEl.outerHTML = metaHtml;
+          /* 가로 보기의 작은 배지도 단식/복식에 맞춰 (paintScores 뒤에 오는 type 전환에서도) */
+          var tagEl = card.querySelector('.sb__tag');
+          if (tagEl) {
+            var tagTxt = sbSideLabel(st, side);
+            if (tagEl.textContent !== tagTxt) tagEl.textContent = tagTxt;
+          }
         }
       });
       var stt = SB.stateText(st);
@@ -3693,6 +3793,9 @@
       if (!node) return;
       var n = node;
       node = null;
+      /* 2026-12-28 점심 점검 ② — 점수판을 닫으면 '세트를 초기화했어요 · 되돌리기' 토스트도 함께 정리.
+       *  다른 화면(주간·월간 리포트 등)을 열었을 때 하단에 남아 가리지 않게 합니다. */
+      if (UI.toastClearTag) UI.toastClearTag('sb-reset');
       window.removeEventListener('popstate', sbOnPop);
       window.removeEventListener('resize', sbOnResize);
       window.removeEventListener('orientationchange', sbOnResize);
@@ -3719,6 +3822,7 @@
       if (!node) return;
       var n = node;
       node = null;
+      if (UI.toastClearTag) UI.toastClearTag('sb-reset');   /* 2026-12-28 점심 점검 ② */
       UI.overlay.reset();
       window.removeEventListener('popstate', sbOnPop);
       window.removeEventListener('resize', sbOnResize);
@@ -3836,6 +3940,18 @@
         paintScores('');
         return;
       }
+      /* 서브권 배지(서브/리시브)를 누르면 그 쪽으로 서브권을 바꿉니다 — 점수는 그대로 */
+      if ((el = ev.target.closest('[data-sb-serve]'))) {
+        ev.preventDefault();
+        sync();
+        var serveTo = el.getAttribute('data-sb-serve') === 'b' ? 'b' : 'a';
+        if (sbServeSide(sbState) !== serveTo) {
+          sbState = SB.setServe(sbState, serveTo);
+          UI.haptic(6);
+          paintScores('');
+        }
+        return;
+      }
       if ((el = ev.target.closest('[data-sb-point]'))) {
         ev.preventDefault();
         sync();
@@ -3939,6 +4055,7 @@
         paintScores('');
         if (hadSet) {
           UI.toast('세트를 초기화했어요', 'info', {
+            tag: 'sb-reset',
             action: {
               label: '되돌리기',
               onAct: function () {
@@ -4446,6 +4563,8 @@
           extraBtn.setAttribute('aria-pressed', extraWasOn ? 'false' : 'true');
           var extraMark = extraBtn.querySelector('.pro__extra-mark');
           if (extraMark) extraMark.textContent = extraWasOn ? '' : '✓';
+          /* 2026-12-29 06:00 점검 ③ — '게임 연습 경기'를 체크하면 바로 아래 '경기 점수 선택' 접기를 저절로 펼칩니다 */
+          if (!extraWasOn && extraName === '게임') openGamesFold(form);
           UI.haptic(extraWasOn ? 4 : 8);
           return;
         }
@@ -4458,6 +4577,8 @@
           var vals = UI.readChips(group);
           var patch = {}; patch[name] = vals;
           ctx.actions.setDraft(patch);
+          /* 2026-12-29 06:00 점검 ③ — 완료 훈련(동호인)에서도 '게임'을 체크하면 경기 점수 선택 접기를 펼칩니다 */
+          if (name === 'done' && vals.indexOf('게임') >= 0) openGamesFold(form);
           UI.haptic(6);
           return;
         }
@@ -4481,6 +4602,8 @@
           if (!fillRec) { UI.toast('지난 일지가 아직 없어요'); return; }
           if (!Object.keys(fillPatch).length) { UI.toast('지난 일지에 채울 값이 없어요'); return; }
           ctx.actions.setDraft(fillPatch);
+          /* 2026-12-29 06:00 점검 ② — 이 값들은 '채우기로 채운 값'이라고 표시해 둡니다(비우기 버튼은 이 표시가 있을 때만) */
+          ctx.store.state.ui.quickFill = { from: 'last', snap: fillSnapOf(ctx.store.state.drafts.log) };
           if (ctx.repaint) ctx.repaint();   /* 폼 칸(컨디션 카드·슬라이더·칩)이 채워진 값으로 바로 바뀍니다 */
           UI.haptic(12);
           UI.toast('지난 운동 그대로 채웠어요 · 고치고 저장만 누르면 돼요');
@@ -4493,6 +4616,7 @@
           var clearSt = ctx.store.state;
           if (!hasFillValues(clearSt)) { UI.toast('비울 값이 없어요'); return; }
           var beforeClear = JSON.parse(JSON.stringify(clearSt.drafts.log));
+          var beforeQF = (clearSt.ui && clearSt.ui.quickFill) || null;
           ctx.actions.setDraft(quickFillClearPatch());
           if (ctx.repaint) ctx.repaint();
           UI.haptic(8);
@@ -4501,6 +4625,8 @@
               label: '되돌리기',
               onAct: function () {
                 ctx.actions.setDraft(beforeClear);
+                /* 2026-12-29 06:00 점검 ② — 되돌리면 '채운 값' 표시도 함께 돌려 비우기 버튼이 다시 보이게 */
+                ctx.store.state.ui.quickFill = beforeQF;
                 if (ctx.repaint) ctx.repaint();
                 UI.haptic(8);
                 UI.toast('비우기 전 값으로 되돌렸어요');
@@ -4517,6 +4643,7 @@
           if (!savedRec) { UI.toast('방금 저장한 기록이 없어요'); return; }
           if (!Object.keys(savedPatch).length) { UI.toast('방금 저장한 기록에 채울 값이 없어요'); return; }
           ctx.actions.setDraft(savedPatch);
+          ctx.store.state.ui.quickFill = { from: 'saved', snap: fillSnapOf(ctx.store.state.drafts.log) };
           if (ctx.repaint) ctx.repaint();
           UI.haptic(12);
           UI.toast('방금 저장한 오늘 기록으로 채웠어요 · 고치고 저장만 누르면 돼요');
@@ -5047,6 +5174,11 @@
   view.recentRivalNames = L.recentRivalNames;
   view.quickFillBar = quickFillBar;
   view.hasFillValues = hasFillValues;
+  view.fillSnapOf = fillSnapOf;               /* 2026-12-29 아침: 채우기 값 지문 (테스트·재사용) */
+  view.quickFilled = quickFilled;             /* 2026-12-29 아침: 채우기 버튼으로 채운 값이 그대로인지 */
+  view.gameChecked = gameChecked;             /* 2026-12-29 아침: 완료 훈련에 '게임'이 있는지 */
+  view.gamesShouldOpen = gamesShouldOpen;     /* 2026-12-29 아침: 경기 점수 접기 자동 펼침 조건 */
+  view.openGamesFold = openGamesFold;
   view.quickFillClearPatch = quickFillClearPatch;
   view.revealLogFormAfterDelete = revealLogFormAfterDelete;
   view.justSavedFillSource = justSavedFillSource;   /* 2026-12-09: 방금 저장한 오늘 일지로 채우기 */

@@ -1851,7 +1851,24 @@
  *   ④ 보존: bm-v1.233.0 12/27 점심 3건 · bm-v1.232.0 12/26 아침·점심 6건 · bm-v1.231.0 코치 탭·1:1 채팅 상태 통일 · bm-v1.230.0 AI 2종 · 이하 전부.
  *   ⑤ 버전: sw bm-v1.234.0 · app/push v1.234.0 · 3D REV 1.234.0 · styles.css?v=20261227-5(CSS 변경: .pill--ended.chatend · .dmroom--ended · .room--ended) ·
  *      TWA 1.234.0(231) · ?nocache=234. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
-var VERSION = 'bm-v1.234.0';
+/* bm-v1.235.0 (2026-12-30 09:05 · 12/28 점심 · 12/29 아침·점심·저녁 동호인 사용성 점검 4벌 12건 일괄 반영 — preview-1228-1200 · preview-1229-0600 · preview-1229-1200 · preview-1229-1800)
+ *   ① 12/28 점심 ① 코트 점수판 — 단식은 '나'/'상대' 배지(sbSideLabel · .sb__tag), 랠리를 이긴 쪽이 다음 서브(serve),
+ *      서브하는 쪽 점수가 짝수면 오른쪽 · 홀수면 왼쪽 코트(serveCourt). 다음 세트는 그 세트를 가져간 쪽이 먼저 서브, 세트 초기화는 내 쪽(a) 서브,
+ *      되돌리기는 서브권까지 복귀. 서브/리시브 배지(data-sb-serve)를 누르면 서브권을 바꿉니다(.sb__meta · .sb__serve · .sb__recv · .sb__court · .sb__who:empty).
+ *      ② 점수판을 닫으면(× · 뒤로 가기) '세트를 초기화했어요' 토스트(tag 'sb-reset')만 UI.toastClearTag 로 정리 — 다른 화면 안내는 그대로.
+ *      ③ 주간 리포트 빈 주간 — 최근 7일은 비고 직전 7일에 일지가 있으면 직전 7일 요약(rpt__prevsum) + [직전 7일 보기](data-rpt-shift="1") .
+ *      shift=1 은 직전 7일을 '최근 7일' 자리로 놓고 그 전 7일과 비교하며 .rpt__shiftbar · [최근 7일 보기]로 돌아옵니다(.rpt__empty--prev · .rpt__emptyacts · .rpt__shiftbar).
+ *   ② 12/29 아침 ① '오늘 일지' 빈 폼 안내·저장 막힘 토스트를 실제 저장 조건('운동 시간·컨디션·훈련·메모 중 하나')에 맞춤.
+ *      ② [비우기] 버튼은 '지난 운동 그대로 채우기' 로 채운 값이 남아 있을 때만(state.ui.quickFill 지문) · 스트록만 적은 값엔 나오지 않음.
+ *      ③ '게임 · 연습 경기'(완료 훈련 '게임' 포함) 칩을 체크하면 '경기 점수 선택' 접기를 자동으로 펼침.
+ *   ③ 12/29 점심 ① MY '프로필 꾸미기' 중복 칩 제거 — 상단 '매칭 추천' 카드는 빈 항목 이름 + [채우기 ›](.decofill__go · 해당 칸 스크롤·포커스)만, 선택 칩은 본문에 한 번.
+ *      ② 하트 내역 '하트합치기' 행 → '이전에 모은 하트 · 기존 기록 합산' · ③ 1:1 채팅 지난 약속 카드에 [다시 잡기](data-apt-again · .aptcard__acts--past · 체육관·시간 유지, 날짜는 지나지 않은 날로).
+ *   ④ 12/29 저녁 ① 1:1 매칭 '추천 0명 · 친구·대화 중인 분 N명' 분리(추천 N명 찾음으로 쓰지 않음 · .resultbar--rec) · ② 전체 선수 보기 카드의 반복 하트 문구 제거(상단 내 카드만) ·
+ *      ③ 커뮤니티 빈 말머리에 말머리별 글쓰기 단추(data-topic-write · [경기 후기 쓰기] 등).
+ *   ⑤ 보존: bm-v1.234.0 12/27 저녁 3건 · bm-v1.233.0 12/27 점심 3건 · bm-v1.232.0 12/26 아침·점심 6건 · 이하 전부.
+ *   ⑥ 버전: sw bm-v1.235.0 · app/push v1.235.0 · 3D REV 1.235.0 · styles.css?v=20261230-1(CSS 변경: .sb__meta 계열 · .rpt__prevsum/.rpt__shiftbar/.rpt__emptyacts · .decofill__go · .aptcard__acts--past · .resultbar--rec) ·
+ *      TWA 1.235.0(232) · ?nocache=235. js·styles.css 가 바뀌어 이 VERSION 을 올립니다. */
+var VERSION = 'bm-v1.235.0';
 var SHELL = [
   './',
   './index.html',
