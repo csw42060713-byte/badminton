@@ -1,0 +1,346 @@
+{
+ "mode": "live",
+ "base": "https://csw42060713-byte.github.io/badminton/?nocache=237",
+ "passed": 67,
+ "total": 67,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "cspErrors": [],
+ "checks": [
+  {
+   "name": "⓪ sw.js VERSION = bm-v1.237.0",
+   "ok": true,
+   "detail": "bm-v1.237.0"
+  },
+  {
+   "name": "⓪ 앱 · 푸시 · 3D REV = v1.237.0",
+   "ok": true,
+   "detail": "{'app': 'v1.237.0', 'push': 'v1.237.0', 'rev': '1.237.0'}"
+  },
+  {
+   "name": "⓪ styles.css?v 한 곳 = 20261230-3(CSS 변경)",
+   "ok": true,
+   "detail": "['20261230-3']"
+  },
+  {
+   "name": "⓪ TWA 1.237.0(234)",
+   "ok": true,
+   "detail": "{'name': '1.237.0', 'code': 234, 'appVersion': '1.237.0'}"
+  },
+  {
+   "name": "⓪ 서비스워커 캐시가 bm-v1.237.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.237.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "② 기본 새 일지 화면: \"지난 운동 그대로 채우기\" 버튼이 보인다",
+   "ok": true,
+   "detail": "{'heading': '오늘 일지', 'fill': '⚡지난 운동 그대로 채우기12/11 일지 · 90분 · 컨디션 5~6점 · 강도 6 · 어깨 통증 · 스트록 · 드라이브'}"
+  },
+  {
+   "name": "② 새 일지 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "② 12/11 일지 상세 시트에 [수정] 버튼이 열린다",
+   "ok": true,
+   "detail": "{'sheet': True, 'editBtn': True}"
+  },
+  {
+   "name": "② 지난 일지 수정 모드: 수정 안내·수정 취소는 있고 \"지난 운동 그대로 채우기\"는 없다",
+   "ok": true,
+   "detail": "{'editId': 'rec_1211', 'heading': '지난 일지 수정', 'banner': True, 'cancelBtn': True, 'date': '2026-12-11', 'quickfillEls': 0, 'hasFillBtn': False, 'hasFillText': False}"
+  },
+  {
+   "name": "② 수정 모드 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "① [수정 취소] 토스트가 \"수정을 취소했어요\"로 뜬다 (오타 없음)",
+   "ok": true,
+   "detail": "수정을 취소했어요"
+  },
+  {
+   "name": "② 수정 취소 뒤 새 일지 화면으로 돌아오고 \"지난 운동 그대로 채우기\" 버튼도 다시 보인다",
+   "ok": true,
+   "detail": "{'editId': None, 'heading': '오늘 일지', 'banner': False, 'hasFillBtn': True, 'fillBtnText': '⚡지난 운동 그대로 채우기12/11 일지 · 90분 · 컨디션 5~6점 · 강도 6 · 어깨 통증 · 스트록 · 드라이브'}"
+  },
+  {
+   "name": "236 회귀 ① 2주차 화면: \"다음 연습 · 1주차 준비 자세 만들기\"가 누를 수 있는 버튼",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': '다음 연습 · 1주차 준비 자세 만들기', 'week': '1', 'item': 'w1_ready', 'aria': '다음 연습 1주차 준비 자세 만들기로 이동'}"
+  },
+  {
+   "name": "236 회귀 ① 루틴 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "236 회귀 ① \"다음 연습\" 클릭 → 1주차 탭 전환 + 준비 자세 만들기로 스크롤·강조·포커스",
+   "ok": true,
+   "detail": "{'activeWeek': '1주차1/3', 'target': {'item': 'w1_ready', 'cls': 'rtn__item is-target', 'top': 398, 'bottom': 559}, 'focused': 'w1_ready'}"
+  },
+  {
+   "name": "236 회귀 ① 강조는 2.4초 뒤 사라진다",
+   "ok": true,
+   "detail": "{'target': False}"
+  },
+  {
+   "name": "③ 체육관 지도(망원동): 목록에 7명만 있고 [전국 동호인 모두 보기 · 5km 밖 2명] 버튼이 뜬다",
+   "ok": true,
+   "detail": "{'loc': {'open': True, 'hasNear': True, 'home': '망원동'}, 'title': '반경 5km 동네 동호인 예시', 'sum': '파란 불 4명 · 운동 중 2명 · 5km 밖 2명은 뺐어요', 'btn': {'cls': 'nearall', 'text': '전국 동호인 모두 보기5km 밖 2명', 'pressed': 'false'}, 'rows': 7}"
+  },
+  {
+   "name": "③ 접힌 상태에서는 5km 밖 동호인(배수아·서지훈)이 목록에 없다",
+   "ok": true,
+   "detail": "['정정하늘초보 · 약 0.8 km운동 가능 시간', '박박준영A조 · 약 2.0 km운동 끝', '김김도현B조 · 약 2.7 km운동 중', '최최민지B조 · 약 3.4 km운동 시간 아님', '이이서연C조 · 약 3.5 km운동 가능 시간', '윤윤도영B조 · 약 4.1 km운동 시간 아님', '한한지우C조 · 약 4.6 km운동 중']"
+  },
+  {
+   "name": "③ 체육관 지도(접힘) 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "③ [전국 동호인 모두 보기] 클릭 → 5km 밖까지 9명이 가까운 순으로 보인다",
+   "ok": true,
+   "detail": "{'title': '전국 동네 동호인 예시', 'sum': '파란 불 6명 · 운동 중 3명 · 5km 밖 2명 포함', 'rowsCount': 9, 'rows': ['정정하늘초보 · 약 0.8 km운동 가능 시간', '박박준영A조 · 약 2.0 km운동 끝', '김김도현B조 · 약 2.7 km운동 중', '최최민지B조 · 약 3.4 km운동 시간 아님', '이이서연C조 · 약 3.5 km운동 가능 시간', '윤윤도영B조 · 약 4.1 km운동 시간 아님', '한한지우C조 · 약 4.6 km운동 중', '배배수아C조 · 약 6.4 km운동 중', '서서지훈B조 · 약 10.2 km운동 가능 시간']}"
+  },
+  {
+   "name": "③ 펼친 상태의 버튼이 [반경 5km 이내만 보기 · 7명]으로 바뀐다",
+   "ok": true,
+   "detail": "{'cls': 'nearall', 'text': '반경 5km 이내만 보기7명', 'pressed': 'true'}"
+  },
+  {
+   "name": "③ 체육관 지도(펼침) 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "③ [반경 5km 이내만 보기] 클릭 → 다시 7명으로 줄어든다",
+   "ok": true,
+   "detail": "{'rowsCount': 7, 'btn': {'cls': 'nearall', 'text': '전국 동호인 모두 보기5km 밖 2명', 'pressed': 'false'}}"
+  },
+  {
+   "name": "③ [불 켜진 사람만] 켜면 불 켜진 사람만 걸러진다 (망원동)",
+   "ok": true,
+   "detail": "{'rowsCount': 4, 'onlyPressed': 'true'}"
+  },
+  {
+   "name": "③ 반경 5km 안 0명(부산): \"불 켜진 사람만\" 칩이 비활성화된다",
+   "ok": true,
+   "detail": "{'onlyDisabled': True, 'onlyAriaDisabled': 'true', 'onlyPressed': 'false', 'onlyClass': 'mchip near__only'}"
+  },
+  {
+   "name": "③ 반경 5km 안 0명: 빈 안내가 사람이 없다는 뜻으로 구분되고 [전국 동호인 모두 보기 · 5km 밖 9명] 버튼이 있다",
+   "ok": true,
+   "detail": "{'empty': {'kind': 'none', 'text': '반경 5km 안에는 아직 동호인이 없어요 · 전국 동호인 9명은 위 버튼으로 볼 수 있어요.'}, 'btn': {'cls': 'nearall', 'text': '전국 동호인 모두 보기5km 밖 9명', 'pressed': 'false'}}"
+  },
+  {
+   "name": "③ 비활성 \"불 켜진 사람만\"을 눌러도 상태가 바뀌지 않는다",
+   "ok": true,
+   "detail": "{'onlyPressed': 'false', 'rowsCount': 0}"
+  },
+  {
+   "name": "③ 반경 0명에서 [전국 동호인 모두 보기] → 9명 모두 보이고 \"불 켜진 사람만\" 칩도 활성",
+   "ok": true,
+   "detail": "{'rowsCount': 9, 'onlyDisabled': False, 'title': '전국 동네 동호인 예시', 'btn': {'cls': 'nearall', 'text': '반경 5km 이내만 보기0명', 'pressed': 'true'}}"
+  },
+  {
+   "name": "③ 북쪽 기준: 반경 안 2명(둘 다 불 꺼짐) · \"불 켜진 사람만\" 칩은 활성",
+   "ok": true,
+   "detail": "{'rowsCount': 2, 'onlyDisabled': False, 'onlyPressed': 'false'}"
+  },
+  {
+   "name": "③ \"불 켜진 사람만\" 켜서 0명 → 칩은 활성 그대로 · 끄면 2명이 보인다는 안내로 구분된다",
+   "ok": true,
+   "detail": "{'empty': {'kind': 'filtered', 'text': '지금 불이 켜진 동호인이 없어요 · 불 켜진 사람만 보기를 끄면 2명이 보여요.'}, 'onlyPressed': 'true', 'onlyDisabled': False}"
+  },
+  {
+   "name": "③ \"불 켜진 사람만\"을 다시 끄면 2명이 그대로 돌아온다",
+   "ok": true,
+   "detail": "{'rowsCount': 2, 'onlyPressed': 'false'}"
+  },
+  {
+   "name": "③ 지도 닫은 뒤 일지 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 390, 'clientW': 390, 'over': []}"
+  },
+  {
+   "name": "⓪ sw.js VERSION = bm-v1.237.0",
+   "ok": true,
+   "detail": "bm-v1.237.0"
+  },
+  {
+   "name": "⓪ 앱 · 푸시 · 3D REV = v1.237.0",
+   "ok": true,
+   "detail": "{'app': 'v1.237.0', 'push': 'v1.237.0', 'rev': '1.237.0'}"
+  },
+  {
+   "name": "⓪ styles.css?v 한 곳 = 20261230-3(CSS 변경)",
+   "ok": true,
+   "detail": "['20261230-3']"
+  },
+  {
+   "name": "⓪ TWA 1.237.0(234)",
+   "ok": true,
+   "detail": "{'name': '1.237.0', 'code': 234, 'appVersion': '1.237.0'}"
+  },
+  {
+   "name": "⓪ 서비스워커 캐시가 bm-v1.237.0 하나 · activated · controlled",
+   "ok": true,
+   "detail": "{'keys': ['bm-v1.237.0'], 'active': True, 'controlled': True}"
+  },
+  {
+   "name": "② 기본 새 일지 화면: \"지난 운동 그대로 채우기\" 버튼이 보인다",
+   "ok": true,
+   "detail": "{'heading': '오늘 일지', 'fill': '⚡지난 운동 그대로 채우기12/11 일지 · 90분 · 컨디션 5~6점 · 강도 6 · 어깨 통증 · 스트록 · 드라이브'}"
+  },
+  {
+   "name": "② 새 일지 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "② 12/11 일지 상세 시트에 [수정] 버튼이 열린다",
+   "ok": true,
+   "detail": "{'sheet': True, 'editBtn': True}"
+  },
+  {
+   "name": "② 지난 일지 수정 모드: 수정 안내·수정 취소는 있고 \"지난 운동 그대로 채우기\"는 없다",
+   "ok": true,
+   "detail": "{'editId': 'rec_1211', 'heading': '지난 일지 수정', 'banner': True, 'cancelBtn': True, 'date': '2026-12-11', 'quickfillEls': 0, 'hasFillBtn': False, 'hasFillText': False}"
+  },
+  {
+   "name": "② 수정 모드 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "① [수정 취소] 토스트가 \"수정을 취소했어요\"로 뜬다 (오타 없음)",
+   "ok": true,
+   "detail": "수정을 취소했어요"
+  },
+  {
+   "name": "② 수정 취소 뒤 새 일지 화면으로 돌아오고 \"지난 운동 그대로 채우기\" 버튼도 다시 보인다",
+   "ok": true,
+   "detail": "{'editId': None, 'heading': '오늘 일지', 'banner': False, 'hasFillBtn': True, 'fillBtnText': '⚡지난 운동 그대로 채우기12/11 일지 · 90분 · 컨디션 5~6점 · 강도 6 · 어깨 통증 · 스트록 · 드라이브'}"
+  },
+  {
+   "name": "236 회귀 ① 2주차 화면: \"다음 연습 · 1주차 준비 자세 만들기\"가 누를 수 있는 버튼",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': '다음 연습 · 1주차 준비 자세 만들기', 'week': '1', 'item': 'w1_ready', 'aria': '다음 연습 1주차 준비 자세 만들기로 이동'}"
+  },
+  {
+   "name": "236 회귀 ① 루틴 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "236 회귀 ① \"다음 연습\" 클릭 → 1주차 탭 전환 + 준비 자세 만들기로 스크롤·강조·포커스",
+   "ok": true,
+   "detail": "{'activeWeek': '1주차1/3', 'target': {'item': 'w1_ready', 'cls': 'rtn__item is-target', 'top': 260, 'bottom': 439}, 'focused': 'w1_ready'}"
+  },
+  {
+   "name": "236 회귀 ① 강조는 2.4초 뒤 사라진다",
+   "ok": true,
+   "detail": "{'target': False}"
+  },
+  {
+   "name": "③ 체육관 지도(망원동): 목록에 7명만 있고 [전국 동호인 모두 보기 · 5km 밖 2명] 버튼이 뜬다",
+   "ok": true,
+   "detail": "{'loc': {'open': True, 'hasNear': True, 'home': '망원동'}, 'title': '반경 5km 동네 동호인 예시', 'sum': '파란 불 4명 · 운동 중 2명 · 5km 밖 2명은 뺐어요', 'btn': {'cls': 'nearall', 'text': '전국 동호인 모두 보기5km 밖 2명', 'pressed': 'false'}, 'rows': 7}"
+  },
+  {
+   "name": "③ 접힌 상태에서는 5km 밖 동호인(배수아·서지훈)이 목록에 없다",
+   "ok": true,
+   "detail": "['정정하늘초보 · 약 0.8 km운동 가능 시간', '박박준영A조 · 약 2.0 km운동 끝', '김김도현B조 · 약 2.7 km운동 중', '최최민지B조 · 약 3.4 km운동 시간 아님', '이이서연C조 · 약 3.5 km운동 가능 시간', '윤윤도영B조 · 약 4.1 km운동 시간 아님', '한한지우C조 · 약 4.6 km운동 중']"
+  },
+  {
+   "name": "③ 체육관 지도(접힘) 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "③ [전국 동호인 모두 보기] 클릭 → 5km 밖까지 9명이 가까운 순으로 보인다",
+   "ok": true,
+   "detail": "{'title': '전국 동네 동호인 예시', 'sum': '파란 불 6명 · 운동 중 3명 · 5km 밖 2명 포함', 'rowsCount': 9, 'rows': ['정정하늘초보 · 약 0.8 km운동 가능 시간', '박박준영A조 · 약 2.0 km운동 끝', '김김도현B조 · 약 2.7 km운동 중', '최최민지B조 · 약 3.4 km운동 시간 아님', '이이서연C조 · 약 3.5 km운동 가능 시간', '윤윤도영B조 · 약 4.1 km운동 시간 아님', '한한지우C조 · 약 4.6 km운동 중', '배배수아C조 · 약 6.4 km운동 중', '서서지훈B조 · 약 10.2 km운동 가능 시간']}"
+  },
+  {
+   "name": "③ 펼친 상태의 버튼이 [반경 5km 이내만 보기 · 7명]으로 바뀐다",
+   "ok": true,
+   "detail": "{'cls': 'nearall', 'text': '반경 5km 이내만 보기7명', 'pressed': 'true'}"
+  },
+  {
+   "name": "③ 체육관 지도(펼침) 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "③ [반경 5km 이내만 보기] 클릭 → 다시 7명으로 줄어든다",
+   "ok": true,
+   "detail": "{'rowsCount': 7, 'btn': {'cls': 'nearall', 'text': '전국 동호인 모두 보기5km 밖 2명', 'pressed': 'false'}}"
+  },
+  {
+   "name": "③ [불 켜진 사람만] 켜면 불 켜진 사람만 걸러진다 (망원동)",
+   "ok": true,
+   "detail": "{'rowsCount': 4, 'onlyPressed': 'true'}"
+  },
+  {
+   "name": "③ 반경 5km 안 0명(부산): \"불 켜진 사람만\" 칩이 비활성화된다",
+   "ok": true,
+   "detail": "{'onlyDisabled': True, 'onlyAriaDisabled': 'true', 'onlyPressed': 'false', 'onlyClass': 'mchip near__only'}"
+  },
+  {
+   "name": "③ 반경 5km 안 0명: 빈 안내가 사람이 없다는 뜻으로 구분되고 [전국 동호인 모두 보기 · 5km 밖 9명] 버튼이 있다",
+   "ok": true,
+   "detail": "{'empty': {'kind': 'none', 'text': '반경 5km 안에는 아직 동호인이 없어요 · 전국 동호인 9명은 위 버튼으로 볼 수 있어요.'}, 'btn': {'cls': 'nearall', 'text': '전국 동호인 모두 보기5km 밖 9명', 'pressed': 'false'}}"
+  },
+  {
+   "name": "③ 비활성 \"불 켜진 사람만\"을 눌러도 상태가 바뀌지 않는다",
+   "ok": true,
+   "detail": "{'onlyPressed': 'false', 'rowsCount': 0}"
+  },
+  {
+   "name": "③ 반경 0명에서 [전국 동호인 모두 보기] → 9명 모두 보이고 \"불 켜진 사람만\" 칩도 활성",
+   "ok": true,
+   "detail": "{'rowsCount': 9, 'onlyDisabled': False, 'title': '전국 동네 동호인 예시', 'btn': {'cls': 'nearall', 'text': '반경 5km 이내만 보기0명', 'pressed': 'true'}}"
+  },
+  {
+   "name": "③ 북쪽 기준: 반경 안 2명(둘 다 불 꺼짐) · \"불 켜진 사람만\" 칩은 활성",
+   "ok": true,
+   "detail": "{'rowsCount': 2, 'onlyDisabled': False, 'onlyPressed': 'false'}"
+  },
+  {
+   "name": "③ \"불 켜진 사람만\" 켜서 0명 → 칩은 활성 그대로 · 끄면 2명이 보인다는 안내로 구분된다",
+   "ok": true,
+   "detail": "{'empty': {'kind': 'filtered', 'text': '지금 불이 켜진 동호인이 없어요 · 불 켜진 사람만 보기를 끄면 2명이 보여요.'}, 'onlyPressed': 'true', 'onlyDisabled': False}"
+  },
+  {
+   "name": "③ \"불 켜진 사람만\"을 다시 끄면 2명이 그대로 돌아온다",
+   "ok": true,
+   "detail": "{'rowsCount': 2, 'onlyPressed': 'false'}"
+  },
+  {
+   "name": "③ 지도 닫은 뒤 일지 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "{'scrollW': 320, 'clientW': 320, 'over': []}"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "페이지 예외 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "CSP 위반 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
